@@ -597,8 +597,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "CLSA cut it to Underperform (Aug 2026): much of its sales may miss the hurdle unless exports grow",
       "Kotak estimates MPMS adds only 0.14-0.22 percentage points to EBITDA margin",
       "Thin margins and high customer concentration"
-    ],
-    "note": "Phones are the bulk of revenue; MPMS Track 1 claims run through its brand customers"
+    ]
   },
   {
     "symbol": "EMBASSY",
@@ -877,8 +876,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Group figures are dominated by property, consumer and financial holdings",
       "Palm oil price swings"
-    ],
-    "note": "Holding company; chemicals are one segment"
+    ]
   },
   {
     "symbol": "GODREJPROP",
@@ -996,8 +994,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
       "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
-    ],
-    "note": "Only integrated Indian copper miner; KABIL partner"
+    ]
   },
   {
     "symbol": "HINDPETRO",
@@ -1011,8 +1008,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Fuel under-recoveries",
       "Project delays and costs"
-    ],
-    "note": "Petrochemicals are a small part of revenue"
+    ]
   },
   {
     "symbol": "HUDCO",
@@ -1774,8 +1770,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
       "No overseas lithium acquisition had been signed by Nov 2026"
-    ],
-    "note": "Rare earths at MoU stage; lithium abroad still being scouted"
+    ]
   },
   {
     "symbol": "NTPCGREEN",
@@ -1822,8 +1817,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Grid is a small share of sales; alumina prices drive earnings",
       "State ownership limits capital allocation choices"
-    ],
-    "note": "Indirect: wire rod for conductors"
+    ]
   },
   {
     "symbol": "NAM-INDIA",
@@ -1870,8 +1864,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Minerals are immaterial next to oil and gas",
       "The block is at exploration stage"
-    ],
-    "note": "Graphite-vanadium block winner (Arunachal Pradesh)"
+    ]
   },
   {
     "symbol": "PAYTM",
@@ -2155,8 +2148,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Refrigerant prices could fall if Chinese supply returns",
       "Packaging films are cyclical"
-    ],
-    "note": "Chemicals are the largest segment; also films and textiles"
+    ]
   },
   {
     "symbol": "SCHAEFFLER",
@@ -2383,8 +2375,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Crop-protection revenue fell 8% in the Sep 2026 quarter on weather and markets",
       "High debt and long receivables in Brazil",
       "Chinese generic price pressure"
-    ],
-    "note": "Group includes Advanta seeds and specialty chemicals"
+    ]
   },
   {
     "symbol": "UBL",

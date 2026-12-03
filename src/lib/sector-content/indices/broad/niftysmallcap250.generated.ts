@@ -312,8 +312,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Earnings still dominated by seasonal room-AC business; FY26 profit fell to ₹226 Cr",
       "₹4,200 Cr of PCB capex before meaningful PCB revenue",
       "Commissioning delays flagged by brokers"
-    ],
-    "note": "ECMS: multi-layer PCB (Ascent), HDI/flex PCB (Ascent-K JV)"
+    ]
   },
   {
     "symbol": "ANANDRATHI",
@@ -1661,8 +1660,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
       "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
-    ],
-    "note": "Lithium-ion recycling at pilot stage (Mundra, Jan 2026)"
+    ]
   },
   {
     "symbol": "GESHIP",
@@ -1690,8 +1688,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are pre-revenue; earnings come from lignite and other minerals",
       "Stock rallied on the theme and then fell back over the past year - sentiment-driven"
-    ],
-    "note": "Rare-earth project at pilot/MoU stage"
+    ]
   },
   {
     "symbol": "HBLENGINE",
@@ -1723,8 +1720,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Anode start-up slipped from 2025 to FY28",
       "Chinese anode pricing",
       "After the demerger the electrode cash flows sit in HEG Ltd, not in this stock"
-    ],
-    "note": "Graphite anode via TACC (20,000 t plant)"
+    ]
   },
   {
     "symbol": "HEGRAPHITE",
@@ -1869,8 +1865,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Most hydrogen exports will move as ammonia, which needs different tanks",
       "Hydrogen orders are occasional, not a steady stream"
-    ],
-    "note": "Hydrogen equipment is a small share of revenue"
+    ]
   },
   {
     "symbol": "IRB",
@@ -2207,8 +2202,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Must match Japanese/Taiwanese machines on precision and uptime for electronics",
       "Lumpy orders and working capital typical of machine tools",
       "Rich valuation"
-    ],
-    "note": "ECMS: capital equipment (machine tools)"
+    ]
   },
   {
     "symbol": "KPITTECH",
@@ -2301,8 +2295,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Q4 FY26 profit fell ~21% and Q1 FY27 profit ~24% YoY despite 40% revenue growth",
       "Kotak flagged accounting and disclosure issues in Dec 2025 (company disputed them); stock fell sharply",
       "Heavy, simultaneous capex in PCBs, laminate and an OSAT plant"
-    ],
-    "note": "ECMS: HDI + multi-layer PCB, laminate, camera modules"
+    ]
   },
   {
     "symbol": "KEC",
@@ -2448,8 +2441,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Also supplies space (LOX/LH2) and energy (Bloom Energy) customers - aero-engine-specific revenue isn't separately broken out",
       "Customer concentration among a small number of global names"
-    ],
-    "note": "Supplier to Rafael, GE, Bloom Energy"
+    ]
   },
   {
     "symbol": "MGL",
@@ -2699,8 +2691,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Missed the Dec 2024 PLI milestone; on 12 Aug 2026 MHI revised its timelines (incentives of up to ₹7,240 Cr, paid quarterly, through CY2031) and Ola reversed its ₹57 Cr penalty provision - payouts still depend on hitting the new targets",
       "New targets of 12 GWh by Jul 2027 and 20 GWh by end-FY28 are far above today's running capacity",
       "Loss-making scooter business funds the cell plant; market share has fallen"
-    ],
-    "note": "PLI-ACC awardee (20 GWh); only running PLI cell line"
+    ]
   },
   {
     "symbol": "OLECTRA",
@@ -2759,8 +2750,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "A few brand customers account for most orders",
       "Summer weather swings AC orders",
       "FY26 profit fell to ₹197 Cr despite higher revenue"
-    ],
-    "note": "Exposure here is contract-making of ACs and washing machines"
+    ]
   },
   {
     "symbol": "PNBHOUSING",
@@ -3395,8 +3385,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "PCB plant commissioning guided for late 2026/FY27 - not yet producing",
       "JV structure with a Korean partner for know-how",
       "Stretched valuation (see the figures)"
-    ],
-    "note": "ECMS: multi-layer PCB, camera modules, coils"
+    ]
   },
   {
     "symbol": "TBOTEK",

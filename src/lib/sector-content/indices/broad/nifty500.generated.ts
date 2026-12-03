@@ -257,8 +257,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Data centres are one of several incubating businesses in a diversified group",
       "Group financing and governance scrutiny"
-    ],
-    "note": "Data centres sit inside a diversified holding company"
+    ]
   },
   {
     "symbol": "ADANIGREEN",
@@ -547,8 +546,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Earnings still dominated by seasonal room-AC business; FY26 profit fell to ₹226 Cr",
       "₹4,200 Cr of PCB capex before meaningful PCB revenue",
       "Commissioning delays flagged by brokers"
-    ],
-    "note": "ECMS: multi-layer PCB (Ascent), HDI/flex PCB (Ascent-K JV)"
+    ]
   },
   {
     "symbol": "AMBUJACEM",
@@ -900,8 +898,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     ],
     "aka": [
       "dmart"
-    ],
-    "note": "Exposure here is general merchandise and apparel aisles in DMart stores"
+    ]
   },
   {
     "symbol": "AXISBANK",
@@ -1278,8 +1275,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Premium valuation already prices in continued scale and margin expansion",
       "Naval electronics is one of several defence verticals BEL serves - naval-specific revenue isn't separately broken out"
-    ],
-    "note": "Anchor tenant of naval electronics - best combination of scale and margin expansion in the sector"
+    ]
   },
   {
     "symbol": "BHARATFORG",
@@ -1329,8 +1325,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Thin returns at ₹279/kg if costs overrun",
       "Green hydrogen is immaterial to refining and marketing earnings",
       "Execution in Assam (land, power)"
-    ],
-    "note": "Hydrogen is a small new business"
+    ]
   },
   {
     "symbol": "BHARTIARTL",
@@ -1971,8 +1966,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "No magnet, rare-earth or lithium operating experience",
       "The Chile deal waits on a Chilean licence; overseas diversification has produced little so far",
       "Immaterial to Coal India's earnings even if it all works - the stock trades on coal volumes and dividends"
-    ],
-    "note": "Magnet scheme bidder; critical-mineral blocks and Chile lithium plans"
+    ]
   },
   {
     "symbol": "COCHINSHIP",
@@ -2371,8 +2365,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "CLSA cut it to Underperform (Aug 2026): much of its sales may miss the hurdle unless exports grow",
       "Kotak estimates MPMS adds only 0.14-0.22 percentage points to EBITDA margin",
       "Thin margins and high customer concentration"
-    ],
-    "note": "Phones are the bulk of revenue; MPMS Track 1 claims run through its brand customers"
+    ]
   },
   {
     "symbol": "LALPATHLAB",
@@ -3064,8 +3057,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Group figures are dominated by property, consumer and financial holdings",
       "Palm oil price swings"
-    ],
-    "note": "Holding company; chemicals are one segment"
+    ]
   },
   {
     "symbol": "GODREJPROP",
@@ -3129,8 +3121,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Paints are one segment of a holding company, so housing demand is diluted",
       "Entering against entrenched paint leaders invites price competition"
-    ],
-    "note": "Paints are one segment of a holding company"
+    ]
   },
   {
     "symbol": "GRAVITA",
@@ -3145,8 +3136,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
       "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
-    ],
-    "note": "Lithium-ion recycling at pilot stage (Mundra, Jan 2026)"
+    ]
   },
   {
     "symbol": "GESHIP",
@@ -3189,8 +3179,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are pre-revenue; earnings come from lignite and other minerals",
       "Stock rallied on the theme and then fell back over the past year - sentiment-driven"
-    ],
-    "note": "Rare-earth project at pilot/MoU stage"
+    ]
   },
   {
     "symbol": "HBLENGINE",
@@ -3305,8 +3294,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Anode start-up slipped from 2025 to FY28",
       "Chinese anode pricing",
       "After the demerger the electrode cash flows sit in HEG Ltd, not in this stock"
-    ],
-    "note": "Graphite anode via TACC (20,000 t plant)"
+    ]
   },
   {
     "symbol": "HEGRAPHITE",
@@ -3411,8 +3399,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Custom smelters earn processing fees, which a global concentrate shortage has squeezed close to zero",
       "Copper and recycling are smaller earnings drivers than aluminium and Novelis"
-    ],
-    "note": "Copper smelting at Dahej; e-waste recycling planned"
+    ]
   },
   {
     "symbol": "HAL",
@@ -3428,8 +3415,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Revenue almost entirely military/government - minimal civil aviation diversification",
       "Execution risk on large, multi-year platform programmes (Tejas, helicopters)",
       "ROH/MRO is roughly a third of HAL's revenue - the larger share is manufacturing/integration, not sustainment"
-    ],
-    "note": "Almost entirely military-aircraft MRO"
+    ]
   },
   {
     "symbol": "HINDCOPPER",
@@ -3444,8 +3430,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
       "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
-    ],
-    "note": "Only integrated Indian copper miner; KABIL partner"
+    ]
   },
   {
     "symbol": "HINDPETRO",
@@ -3459,8 +3444,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Fuel under-recoveries",
       "Project delays and costs"
-    ],
-    "note": "Petrochemicals are a small part of revenue"
+    ]
   },
   {
     "symbol": "HINDUNILVR",
@@ -3492,8 +3476,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "The new blocks are at exploration stage - years from revenue",
       "Zinc and silver prices, not critical minerals, drive earnings"
-    ],
-    "note": "Tungsten, rare-earth and potash blocks won at auction"
+    ]
   },
   {
     "symbol": "POWERINDIA",
@@ -3739,8 +3722,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Most hydrogen exports will move as ammonia, which needs different tanks",
       "Hydrogen orders are occasional, not a steady stream"
-    ],
-    "note": "Hydrogen equipment is a small share of revenue"
+    ]
   },
   {
     "symbol": "IRB",
@@ -3918,8 +3900,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     ],
     "risks": [
       "Fuel price controls and under-recoveries in 2026"
-    ],
-    "note": "Petrochemicals are a small part of revenue"
+    ]
   },
   {
     "symbol": "IOB",
@@ -4449,8 +4430,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Must match Japanese/Taiwanese machines on precision and uptime for electronics",
       "Lumpy orders and working capital typical of machine tools",
       "Rich valuation"
-    ],
-    "note": "ECMS: capital equipment (machine tools)"
+    ]
   },
   {
     "symbol": "KPRMILL",
@@ -4599,8 +4579,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Q4 FY26 profit fell ~21% and Q1 FY27 profit ~24% YoY despite 40% revenue growth",
       "Kotak flagged accounting and disclosure issues in Dec 2025 (company disputed them); stock fell sharply",
       "Heavy, simultaneous capex in PCBs, laminate and an OSAT plant"
-    ],
-    "note": "ECMS: HDI + multi-layer PCB, laminate, camera modules"
+    ]
   },
   {
     "symbol": "KEC",
@@ -4819,8 +4798,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Defence is a small share of a ~₹2.9L Cr revenue group",
       "Many defence wins depend on foreign design partners",
       "Lumpy order timing"
-    ],
-    "note": "Defence is a small share of group revenue"
+    ]
   },
   {
     "symbol": "LAURUSLABS",
@@ -5000,8 +4978,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Also supplies space (LOX/LH2) and energy (Bloom Energy) customers - aero-engine-specific revenue isn't separately broken out",
       "Customer concentration among a small number of global names"
-    ],
-    "note": "Supplier to Rafael, GE, Bloom Energy"
+    ]
   },
   {
     "symbol": "MGL",
@@ -5404,8 +5381,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
       "No overseas lithium acquisition had been signed by Nov 2026"
-    ],
-    "note": "Rare earths at MoU stage; lithium abroad still being scouted"
+    ]
   },
   {
     "symbol": "NSLNISP",
@@ -5481,8 +5457,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Grid is a small share of sales; alumina prices drive earnings",
       "State ownership limits capital allocation choices"
-    ],
-    "note": "Indirect: wire rod for conductors"
+    ]
   },
   {
     "symbol": "NAVA",
@@ -5649,8 +5624,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Minerals are immaterial next to oil and gas",
       "The block is at exploration stage"
-    ],
-    "note": "Graphite-vanadium block winner (Arunachal Pradesh)"
+    ]
   },
   {
     "symbol": "OLAELEC",
@@ -5667,8 +5641,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Missed the Dec 2024 PLI milestone; on 12 Aug 2026 MHI revised its timelines (incentives of up to ₹7,240 Cr, paid quarterly, through CY2031) and Ola reversed its ₹57 Cr penalty provision - payouts still depend on hitting the new targets",
       "New targets of 12 GWh by Jul 2027 and 20 GWh by end-FY28 are far above today's running capacity",
       "Loss-making scooter business funds the cell plant; market share has fallen"
-    ],
-    "note": "PLI-ACC awardee (20 GWh); only running PLI cell line"
+    ]
   },
   {
     "symbol": "OLECTRA",
@@ -5779,8 +5752,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "A few brand customers account for most orders",
       "Summer weather swings AC orders",
       "FY26 profit fell to ₹197 Cr despite higher revenue"
-    ],
-    "note": "Exposure here is contract-making of ACs and washing machines"
+    ]
   },
   {
     "symbol": "PIIND",
@@ -6366,8 +6338,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Solar is a small, separately undisclosed slice of a conglomerate driven by oil-to-chemicals, retail and digital services",
       "Project is still pre-commissioning at the scale needed to meaningfully close India's polysilicon gap"
-    ],
-    "note": "Solar is not reported as a separate segment"
+    ]
   },
   {
     "symbol": "RPOWER",
@@ -6479,8 +6450,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Refrigerant prices could fall if Chinese supply returns",
       "Packaging films are cyclical"
-    ],
-    "note": "Chemicals are the largest segment; also films and textiles"
+    ]
   },
   {
     "symbol": "SAGILITY",
@@ -6705,8 +6675,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Data centres are a small part of a diversified company",
       "Strong rivals in electrical distribution (ABB, Schneider)"
-    ],
-    "note": "Data centres are a small part of a diversified company"
+    ]
   },
   {
     "symbol": "SIGNATURE",
@@ -6754,8 +6723,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Ammonium nitrate costs",
       "Rich valuation (see the figures)"
-    ],
-    "note": "Mining explosives; defence is covered in Defence"
+    ]
   },
   {
     "symbol": "SONACOMS",
@@ -6987,8 +6955,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "PCB plant commissioning guided for late 2026/FY27 - not yet producing",
       "JV structure with a Korean partner for know-how",
       "Stretched valuation (see the figures)"
-    ],
-    "note": "ECMS: multi-layer PCB, camera modules, coils"
+    ]
   },
   {
     "symbol": "TBOTEK",
@@ -7626,8 +7593,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Crop-protection revenue fell 8% in the Sep 2026 quarter on weather and markets",
       "High debt and long receivables in Brazil",
       "Chinese generic price pressure"
-    ],
-    "note": "Group includes Advanta seeds and specialty chemicals"
+    ]
   },
   {
     "symbol": "UTIAMC",

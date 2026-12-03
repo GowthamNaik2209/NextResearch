@@ -8,15 +8,16 @@
 //
 // Source files: https://niftyindices.com/IndexConstituent/ind_nifty500list.csv, ind_niftymidcap150list.csv,
 // ind_niftysmallcap250list.csv (download all three the same day over data/<slug>.csv, then run this).
-// A record's text is its current home supplier record (text fields only, never figures), skipping the broad
-// indices themselves; else NEW_COMPANIES; else the build fails naming the symbol.
+// A record's text is its current home supplier record (text fields only, never figures; its sector note only
+// when it is about the whole company), skipping the broad indices themselves; else NEW_COMPANIES; else the
+// build fails naming the symbol.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { sectorNoteOf } from "../src/lib/financials/store";
 import type { SupplierFinancials } from "../src/lib/sector-content";
 import { getSector, primaryLink } from "../src/lib/sector-content/index";
 import { readConstituents, type IndexRow } from "../src/lib/sector-content/index-coverage";
-import { INDUSTRY_ZONE, keyOf, type BroadIndexSlug, type ConstituentRecord } from "../src/lib/sector-content/indices/broad/keys";
+import { INDUSTRY_ZONE, isCompanyWideNote, keyOf, type BroadIndexSlug, type ConstituentRecord } from "../src/lib/sector-content/indices/broad/keys";
 import { NEW_COMPANIES, NOT_YET_COVERED } from "../src/lib/sector-content/indices/broad/new-companies";
 
 type Text = Omit<ConstituentRecord, "symbol" | "key" | "industry">;
@@ -26,7 +27,11 @@ export const BROAD_SLUGS: BroadIndexSlug[] = ["nifty500", "niftymidcap150", "nif
 const COMMAND = "npx tsx scripts/build-index-constituents.ts --as-of=YYYY-MM-DD";
 const BROAD_DIR = resolve(__dirname, "../src/lib/sector-content/indices/broad");
 
-/** The text of a company's home supplier record (name, role, strengths, risks, aka), or null when the home is a broad index or there is none. */
+/**
+ * The text of a company's home supplier record (name, role, strengths, risks, aka, and its sector note
+ * when that is about the whole company: keys.ts isCompanyWideNote), or null when the home is a broad
+ * index or there is none.
+ */
 export function homeLookup(symbol: string): Text | null {
   const link = primaryLink(symbol);
   if (!link || (BROAD_SLUGS as string[]).includes(link.slug)) return null;
@@ -39,7 +44,7 @@ export function homeLookup(symbol: string): Text | null {
   if (sup.risks) t.risks = [...sup.risks];
   if (sup.aka) t.aka = [...sup.aka];
   const note = sectorNoteOf(sup.f);
-  if (note) t.note = note;
+  if (note && isCompanyWideNote(note)) t.note = note;
   return t;
 }
 

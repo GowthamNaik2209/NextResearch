@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { INDUSTRY_ZONE, keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
+import { INDUSTRY_ZONE, isCompanyWideNote, keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
 import { NEW_COMPANIES, NOT_YET_COVERED, PENDING_RECORDS } from "./new-companies";
 import { readConstituents } from "../../index-coverage";
 import { getSector } from "../../index";
@@ -86,4 +86,16 @@ test("every new company has a role, two strengths and two risks, and the only ga
     assert.equal(t.strengths?.length, 2, `${symbol} strengths`);
     assert.equal(t.risks?.length, 2, `${symbol} risks`);
   }
+});
+
+test("an index tile carries only company-wide notes; one-off years still reach the screens", () => {
+  for (const [slug, f] of Object.entries(FILES)) for (const r of f.records) if (r.note) assert.ok(isCompanyWideNote(r.note), `${slug}: ${r.symbol} carries a home-industry note: ${r.note}`);
+  // The coverage tests' one-off rule reads these notes on the index tiles.
+  const notes = new Map(Object.values(FILES).flatMap((f) => f.records.filter((r) => r.note).map((r) => [r.symbol, r.note!] as const)));
+  for (const t of ["ESCORTS", "HINDUNILVR", "ZYDUSWELL", "VEDPOWER", "JSWCEMENT", "RAMCOCEM"]) assert.match(notes.get(t) ?? "", /one-off/, t);
+  // Kinds that stay on the home page.
+  for (const n of ["Data centres are a small part of a diversified company", "Exposure here is contract-making of ACs and washing machines", "ECMS: multi-layer PCB, camera modules, coils", "Solar is not reported as a separate segment", "Hydrogen equipment is a small share of revenue"])
+    assert.equal(isCompanyWideNote(n), false, n);
+  for (const n of ["Consolidated figures include REC", "Calendar-year (Jan-Dec) reporting", "Name changed from LTIMindtree on 17 Apr 2026", "Listed Jun 2026 after the Vedanta demerger", "Combined ratio reported as CISR (Ind AS)", "Earnings are its share of Bajaj Finserv and Bajaj Auto"])
+    assert.equal(isCompanyWideNote(n), true, n);
 });
