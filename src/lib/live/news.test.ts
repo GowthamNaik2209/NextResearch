@@ -1659,3 +1659,90 @@ test("isAbout: recent listings (Nov 2026) match their own headlines, not look-al
   ];
   for (const [h, c, want] of cases) assert.equal(isAbout(h, c), want, `${c.ticker}: ${h}`);
 });
+
+// Broad indices (Dec 2026): the 25 constituents no module covered. Same-name siblings (MMTC-PAMP, IRB InvIT,
+// Indraprastha Medical, Mahanagar Telephone, NMDC vs NMDC Steel), the two graphite-electrode makers, foreign parents
+// (KSB SE, RHI Magnesita N.V.) and names that are everyday words ("ace", "graphite", "prime focus", "Martin", "Lloyds").
+test("isAbout tells the broad-index newcomers apart from siblings, parents, each other and everyday words", () => {
+  const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India";
+  const HEGAM = "HEG Advanced Materials (TACC anode)", IGL = "Indraprastha Gas", MGL = "Mahanagar Gas", IRB = "IRB Infrastructure Developers";
+  const PF = "Prime Focus", MMTC = "MMTC", SW = "Swan Corp", UM = "Usha Martin", LM = "Lloyds Metals & Energy", JSL = "Jindal Stainless";
+  check([
+    // Each name in the shape the coverage check uses, and in the short forms headlines use.
+    ...([
+      ["AIA Engineering", "AIAENG"], [ACE, "ACE"], [CP, "CPPLUS"], [CU, "CARBORUNIV"], ["Elecon Engineering", "ELECON"],
+      ["Godawari Power & Ispat", "GPIL"], [GR, "GRAPHITE"], ["Jindal Saw", "JINDALSAW"], ["KSB", "KSB"],
+      ["RHI Magnesita India", "RHIM"], ["Tega Industries", "TEGA"], [UM, "USHAMART"], ["Welspun Corp", "WELCORP"], [JSL, "JSL"],
+      [LM, "LLOYDSME"], ["NMDC Steel", "NSLNISP"], ["Sarda Energy & Minerals", "SARDAEN"], ["Adani Total Gas", "ATGL"],
+      ["Bharat Coking Coal", "BHARATCOAL"], [IGL, "IGL"], [MGL, "MGL"], [SW, "SWANCORP"], [IRB, "IRB"], [PF, "PFOCUS"], [MMTC, "MMTC"],
+    ] as [string, string][]).map(([name, ticker]): [string, string, string, boolean] => [`${name} shares jump after Q2 results`, name, ticker, true]),
+    ["ACE shares jump 6% on defence order win", ACE, "ACE", true],
+    ["Ace investor Ashish Kacholia picks up stake in a smallcap", ACE, "ACE", false],
+    ["Rate cut could be RBI's ace for growth", ACE, "ACE", false],
+    ["AceVector shares slip after Snapdeal results", ACE, "ACE", false],
+    ["CP Plus maker Aditya Infotech posts higher profit", CP, "CPPLUS", true],
+    ["Infotech stocks rally on deal wins", CP, "CPPLUS", false],
+    ["Aditya Birla Capital Q2 profit rises", CP, "CPPLUS", false],
+    ["CUMI profit rises on ceramics demand", CU, "CARBORUNIV", true],
+    ["Murugappa group's Tube Investments Q2 profit up", CU, "CARBORUNIV", false],
+    ["Elecon bags gearbox order from steel plant", "Elecon Engineering", "ELECON", true],
+    ["Godavari Biorefineries IPO opens", "Godawari Power & Ispat", "GPIL", false],
+    // Graphite India and HEG's anode spin-off: each only on its own name (HEG Ltd, ticker HEGRAPHITE, is not covered yet).
+    ["Graphite electrode prices rise as steel output picks up", GR, "GRAPHITE", false],
+    ["India's graphite reserves draw interest from battery makers", GR, "GRAPHITE", false],
+    ["HEG shares surge on electrode price hike", GR, "GRAPHITE", false],
+    ["HEG Advanced Materials' TACC commissions anode line", HEGAM, "HEGAM", true],
+    ["HEG Ltd shares debut after demerger", HEGAM, "HEGAM", false],
+    ["Building materials demand rises in Q3", HEGAM, "HEGAM", false],
+    ["Naveen Jindal saw strong steel demand ahead", "Jindal Saw", "JINDALSAW", false],
+    ["Jindal Saw bags water pipeline order", "Jindal Saw", "JINDALSAW", true],
+    ["Jindal Saw bags water pipeline order", JSL, "JSL", false],
+    ["KSB shares rise after nuclear pump order", "KSB", "KSB", true],
+    ["KSB SE raises full-year outlook", "KSB", "KSB", false],
+    ["RHI Magnesita N.V. cuts EBITA guidance", "RHI Magnesita India", "RHIM", false],
+    ["RHI Magnesita India Q2 profit falls", "RHI Magnesita India", "RHIM", true],
+    ["Tega Cay council approves new budget", "Tega Industries", "TEGA", false],
+    ["Lockheed Martin wins missile contract", UM, "USHAMART", false],
+    ["Usha Martin University holds convocation", UM, "USHAMART", false],
+    ["Welspun Corp bags pipe order in US", "Welspun Living", "WELSPUNLIV", false],
+    ["Welspun Living Q2 profit rises", "Welspun Corp", "WELCORP", false],
+    ["Stainless steel imports surge from Indonesia", JSL, "JSL", false],
+    ["Jindal Steel Q2 profit rises", JSL, "JSL", false],
+    ["Lloyds Banking Group profit beats estimates", LM, "LLOYDSME", false],
+    ["Lloyds Engineering Works bags order", LM, "LLOYDSME", false],
+    ["NMDC Steel posts Q2 loss at Nagarnar plant", "NMDC Steel", "NSLNISP", true],
+    ["NMDC raises iron ore prices", "NMDC Steel", "NSLNISP", false],
+    ["Adani Total Gas raises CNG prices", "Adani Enterprises", "ADANIENT", false],
+    ["Adani Green Energy commissions solar park", "Adani Total Gas", "ATGL", false],
+    ["Coking coal prices jump on Australian supply curbs", "Bharat Coking Coal", "BHARATCOAL", false],
+    ["BCCL shares list at a premium", "Bharat Coking Coal", "BHARATCOAL", true],
+    // City gas: IGL vs Indraprastha Medical and the university; MGL vs Mahanagar Telephone (MTNL).
+    ["IGL cuts CNG price in Delhi", IGL, "IGL", true],
+    ["Indraprastha Medical Corp Q2 profit rises", IGL, "IGL", false],
+    ["Indraprastha Apollo Hospitals adds beds", IGL, "IGL", false],
+    ["MGL raises CNG price in Mumbai", MGL, "MGL", true],
+    ["Mahanagar Telephone Nigam misses bond payment", MGL, "MGL", false],
+    ["MTNL bond default worries lenders", MGL, "MGL", false],
+    ["Mahanagar Gas Q2 profit falls", "Mahanagar Telephone Nigam (MTNL)", "MTNL", false],
+    ["Swan Energy shares rally on LNG terminal deal", SW, "SWANCORP", true],
+    ["Black swan event rattles global markets", SW, "SWANCORP", false],
+    // IRB vs its InvITs and the police India Reserve Battalion.
+    ["IRB InvIT Fund declares distribution", IRB, "IRB", false],
+    ["IRB Infrastructure Trust raises funds", IRB, "IRB", false],
+    ["IRB jawans deployed for election duty", IRB, "IRB", false],
+    ["IRB toll collection rises 18% in November", IRB, "IRB", true],
+    ["IRB approves raising Rs 2,000 crore via NCDs", IRB, "IRB", true],
+    ["Institutional review board clears trial", IRB, "IRB", false],
+    ["Infra Remains Govt's Prime Focus In Budget", PF, "PFOCUS", false],
+    ["Exports a prime focus for the commerce ministry", PF, "PFOCUS", false],
+    ["Why is Prime Focus stock rising today", PF, "PFOCUS", true],
+    ["DNEG wins visual effects Oscar", PF, "PFOCUS", true],
+    ["Namit Malhotra's Prime Focus to raise Rs 500 crore", PF, "PFOCUS", true],
+    ["The Prime Focus board approves DNEG merger", PF, "PFOCUS", true],
+    ["MMTC-PAMP launches new gold coins", MMTC, "MMTC", false],
+    ["MMTC shares surge on asset sale", MMTC, "MMTC", true],
+    ["Tata AIA Life launches new plan", "AIA Engineering", "AIAENG", false],
+    ["Hindustan Construction Co bags metro order", "Hindustan Construction Company", "HCC", true],
+    ["Construction activity picks up after monsoon", "Hindustan Construction Company", "HCC", false],
+  ]);
+});

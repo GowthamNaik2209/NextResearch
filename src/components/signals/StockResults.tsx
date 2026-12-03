@@ -137,7 +137,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
     <div className={"flex min-w-0 flex-col gap-3 " + (busy ? "opacity-60" : "")} aria-busy={busy}>
       <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
       <div className="grid grid-cols-2 overflow-hidden rounded-md border border-line bg-panel sm:grid-cols-4">
-        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty ${signedPct(r.nifty.cagr, 1)}`} />
+        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty 50 ${signedPct(r.nifty.cagr, 1)}`} />
         <Tile label="Largest fall" value={`${num(r.rules.maxDd)}%`} sub={`held ${num(r.hold.maxDd)}%`} />
         <Tile label="Trades" value={String(r.stats.closed)} sub={r.stats.avgDays != null ? `avg ${Math.round(r.stats.avgDays)} days held` : undefined} />
         <Tile label="Win rate" value={r.stats.winRate != null ? `${Math.round(r.stats.winRate)}%` : NA} sub={r.stats.payoff != null ? `payoff ${r.stats.payoff.toFixed(1)}×` : undefined} />

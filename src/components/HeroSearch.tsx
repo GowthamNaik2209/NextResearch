@@ -154,7 +154,7 @@ export function HeroSearch({ index }: { index: SearchEntry[] }) {
                   <span className="block truncate text-xs text-ink-soft">{r.sub}</span>
                 </span>
                 <span className="flex-none rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                  {KIND_LABEL[r.kind]}
+                  {r.kind === "sector" && r.sub === "Index" ? "Index" : KIND_LABEL[r.kind]}
                 </span>
               </Link>
             </li>

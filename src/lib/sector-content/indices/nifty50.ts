@@ -6,6 +6,8 @@
 // Same untyped authored shape as a PRODUCTS.* entry in ../products.ts (see SectorDef in ../index.ts).
 // `h` hands over products.ts's shared helpers: co() (a company's figures by ticker, from the database), ASOF, SRC.
 
+import { DOMAINS } from "./broad/industries";
+
 export function defineNifty50(h) {
   const { co, ASOF } = h;
 
@@ -43,14 +45,7 @@ export function defineNifty50(h) {
     shellMaxOpacity: 1, exoBaseOpacity: 1,
     defaultView: "overview",
     views: [{ id: "overview", label: "Overview", pos: [0, 0, 10], target: [0, 0, 0] }],
-    domains: [
-      {id:"financials", title:"Financials", shortTitle:"Financials", description:"Banks, NBFCs, insurers, an exchange and two financial holding companies - the largest block of the index, driven by credit growth, deposit costs and asset quality.", color:"#1F5FAD", relatedDomains:["consumption","infra"]},
-      {id:"tech", title:"Technology & Telecom", shortTitle:"Tech", description:"IT services exporters and India's leading telecom operator - dollar earners and a domestic data business.", color:"#7A4FC7", relatedDomains:["financials"]},
-      {id:"consumption", title:"Consumption", shortTitle:"Consumption", leadZoneId:"fmcg", description:"Staples, durables, retail, food delivery and vehicles - what Indian households spend on, from soap to SUVs.", color:"#D9822B", relatedDomains:["financials","healthcare"]},
-      {id:"energy", title:"Energy & Materials", shortTitle:"Energy", description:"Oil, gas, coal, power, metals and cement - the commodity and utility end of the index, tied to global prices and government capex.", color:"#B23A3A", relatedDomains:["infra"]},
-      {id:"infra", title:"Infrastructure & Industrials", shortTitle:"Infra", description:"Construction, defence electronics, ports and the largest airline - the capex and logistics side of the economy.", color:"#2E8B57", relatedDomains:["energy","financials"]},
-      {id:"healthcare", title:"Healthcare", shortTitle:"Healthcare", description:"Drugmakers selling in India and the US, and hospital chains growing beds in Indian cities.", color:"#0E9AA7", relatedDomains:["consumption"]},
-    ],
+    domains: DOMAINS,
     zones: [
       {id:"fin", color:"#1F5FAD", label:"Financial Services", layer:0, pos:[0,0,0], side:"left",
        desc:"Private and public banks, consumer and vehicle lenders, life insurers, an exchange and two holding companies.",

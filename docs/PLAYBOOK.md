@@ -165,6 +165,40 @@ holds the lease). The site shows it within about half an hour, no deploy:
    we cover opens the stock pop-up from the deck. Only a peer with no NSE listing carries figures.
 5. `npx tsx scripts/check-ipo.ts <slug>`, `npm test`, then open the deck on phone and desktop.
 
+## 1c. Refresh an index's constituents
+
+NSE rebalances the broad indices (Nifty 500, Midcap 150, Smallcap 250) in March and September.
+Run this once the new lists are out, on a branch off `staging`.
+
+1. Download the three files the same day over `data/nifty500.csv`, `data/niftymidcap150.csv` and
+   `data/niftysmallcap250.csv`: `https://niftyindices.com/IndexConstituent/ind_nifty500list.csv`,
+   `ind_niftymidcap150list.csv`, `ind_niftysmallcap250list.csv`.
+2. `npx tsx scripts/build-index-constituents.ts --as-of=YYYY-MM-DD` (the download day). It rewrites
+   the `*.generated.ts` and `*.members.generated.ts` files and prints, per index, the stock count,
+   who joined and who left. Without `--as-of` it stops if anything changed.
+3. A joiner already in an industry or policy module reuses that record. A joiner no module covers
+   makes the build fail naming the symbol: add it to `NEW_COMPANIES` in
+   `src/lib/sector-content/indices/broad/new-companies.ts` (name, role, two strengths, two risks,
+   plain words, no figures), then run the build again. A symbol that cannot be written up yet goes
+   in `NOT_YET_COVERED` with the reason.
+4. Data steps for each joiner without a company record, as in SOP-NEW-MODULE Gate 4. The database is
+   shared and live: ask the owner before each write.
+   - `npx tsx scripts/refresh-financials.ts --add=<tickers>` (dry run), read it, then `--apply`.
+   - `npx tsx scripts/refresh-prices.ts --only=<tickers> --apply`.
+   - `npx tsx scripts/backfill-shareholding.ts --only=<tickers>` (dry run), then `--apply`.
+   - `npx tsx prisma/extract-source-data.ts`, then `npm run db:seed`.
+5. Joiners of the Nifty 500 are full-history ("deep") stocks. Once the code that lists them is live
+   on `main`, fetch their history with `npx tsx scripts/refresh-prices.ts --only=<tickers> --refetch --apply`
+   (ask the owner first).
+6. Leavers stay covered companies and keep their price history. Their home is re-homed
+   automatically. Nothing is untracked automatically; `Company.tracked=false` is a separate decision
+   for the owner, only after `main` ships.
+7. `npx tsx scripts/check-index-coverage.ts --index=<slug>` for each index, then
+   `npm test` (`--test-concurrency=1` if the pooler drops). `constituents.test.ts` fails on a joiner
+   with no covered company, no entry in `NEW_COMPANIES`, or stale generated files.
+8. Release like every module: push to `staging`, check the preview, and merge to `main` only on the
+   owner's word, via a PR.
+
 ## 2. Build or change a 3D model
 
 - Procedural only (no external assets), using `models/kit.ts`. Quality bar: `ev4w.ts`,

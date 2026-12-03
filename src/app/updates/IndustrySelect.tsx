@@ -36,7 +36,7 @@ export function IndustrySelect({ options, active, view, period }: { options: Opt
           (pending ? "opacity-70" : "")
         }
       >
-        <option value="">All themes</option>
+        <option value="">All themes and indices</option>
         {groups.map(([g, os]) => (
           <optgroup key={g} label={g}>
             {os.map((o) => (

@@ -162,7 +162,10 @@ const GENERIC = new Set(
     "footwears textiles hygiene foodworks foodworld resources specialities shoppers product " +
     // Recent listings (Nov 2026): "elevate", "college campuses", "protect", "power transmissions", "thermal imaging",
     // "digital identity", "investment alternatives", "nuclear fusion", "a glass wall collapses".
-    "elevate campuses protect transmissions imaging identity alternative alternatives fusion wall").split(" ")
+    "elevate campuses protect transmissions imaging identity alternative alternatives fusion wall " +
+    // Broad indices (Dec 2026): "graphite electrode prices", "action on", "construction activity", "stainless steel
+    // imports", "coking coal prices", "building materials", and Infotech in many names.
+    "graphite action construction infotech stainless coking materials").split(" ")
 );
 // "&" and "and" are dropped so "Transformers and Rectifiers" matches "Transformers & Rectifiers".
 const normalize = (s: string) =>
@@ -195,7 +198,10 @@ const GROUP = new Set(
     // Wave 3 (Nov 2026): Welspun (Living, Corp, Enterprises), Arvind (Ltd, Fashions, SmartSpaces), Raymond (Lifestyle,
     // Ltd), United (Spirits, Breweries, Nations), Vishal (a first name), Kalyan (the city), Sheela, Khaitan, Heritage
     // ("heritage site"), Avanti, Balrampur (the district).
-    "welspun arvind raymond united vishal kalyan sheela khaitan heritage avanti balrampur godfrey phillips").split(" ")
+    "welspun arvind raymond united vishal kalyan sheela khaitan heritage avanti balrampur godfrey phillips " +
+    // Broad indices (Dec 2026): Lockheed Martin and people named Martin; Lloyds Banking, Lloyd's of London and the
+    // other Lloyds companies (Engineering, Enterprises); Indraprastha Medical, Indraprastha Apollo and the university.
+    "martin lloyds indraprastha").split(" ")
 );
 // Short names headlines use, including a group name that alone conventionally means one company
 // here ("Mahindra" = M&M).
@@ -474,6 +480,18 @@ const ALIASES: Record<string, string[]> = {
   ABDL: ["officer s choice", "allied blenders"],
   TI: ["imperial blue", "mansion house brandy", "mansion house whisky"],
   PVRINOX: ["pvr", "inox leisure"],
+  // Broad indices (Dec 2026). "Construction" is generic now, so HCC keeps its short name here. Never bare "Swan",
+  // "Lloyds", "Martin", "Graphite", "Ace" or "Prime".
+  HCC: ["hindustan construction"],
+  ACE: ["action construction"],
+  CPPLUS: ["cp plus"],
+  CARBORUNIV: ["cumi"],
+  LLOYDSME: ["lmel"],
+  NSLNISP: ["nagarnar steel"],
+  ATGL: ["adani gas"],
+  BHARATCOAL: ["bccl"],
+  SWANCORP: ["swan energy"],
+  PFOCUS: ["dneg"],
 };
 // A broker's research desk or a rating agency quoted on someone else ("Motilal Oswal sees 25% upside
 // in Dixon", "ICRA expects steel demand to grow", "... GDP seen at 6.5%: CRISIL"): the name opens the
@@ -642,6 +660,22 @@ const NOT_ABOUT: Record<string, RegExp> = {
   // K.P.R. Mill and P N Gadgil: "K P Sharma Oli", "P N Rao" open the same way.
   KPRMILL: only("\\bk\\.? ?p\\.? ?r\\b|\\bkpr\\b"),
   PNGJL: only("gadgil|\\bpngjl\\b|png jewellers"),
+  // Broad indices (Dec 2026).
+  // Police India Reserve Battalions and US research review boards, not IRB Infrastructure.
+  IRB: /\birb (?:jawans?|personnel|battalions?|constables?|commandos?|men)\b|\bindia reserve battalion|\binstitutional review board/i,
+  // KSB SE & Co. KGaA, the German parent.
+  KSB: /\bksb (?:se|ag|kgaa|gmbh)\b|\bfrankenthal\b/i,
+  // RHI Magnesita N.V., the global parent.
+  RHIM: abroad("rhi magnesita", "india|indian|crore|rs|nse|bse|q[1-4]|fy\\d*"),
+  // The town in South Carolina.
+  TEGA: /\btega cay\b/i,
+  // Usha Martin University (Ranchi) and the group's foundation and schools.
+  USHAMART: /\busha martin (?:university|school|schools|foundation|academy)\b/i,
+  // A Jindal who "saw" something ("Naveen Jindal saw ...").
+  JINDALSAW: /\b(?:naveen|sajjan|savitri|parth|prithviraj|ratan|nirmal|shallu|sangita|tarun|abhyuday|o ?p) jindal saw\b/i,
+  // "Infra remains the government's prime focus": the phrase, not the company. Never when the headline names DNEG,
+  // the ticker or the promoter, or a business word follows ("The Prime Focus board approves ...").
+  PFOCUS: /^(?!.*\b(?:dneg|pfocus|namit malhotra)\b)(?:.*\bprime focus (?:of|area|areas)\b|.*\b(?:govt|government|centre|center|ministry|budget|rbi|sebi|india|state|party|policy|pm|modi)['’]s prime focus\b|.*\b(?:the|our|a|its|their|his|her|my|key|main|top)\s+prime focus\b(?!\s+(?:ltd|limited|technologies|shares?|stock|group|board|q[1-4]|results?|profit|net|to|says|plans?|raises?|posts?|reports?|bags|wins)\b))/i,
   NFL: /\b(?:playoffs?|super bowl|touchdowns?|quarterbacks?|chiefs|bills|patriots|eagles|cowboys|49ers|packers|steelers|ravens|nfl (?:season|games?|teams?|week|stars?|players?|draft))\b/i,
 };
 // Companies that go by an acronym that is also a short word ("Forest Rec parkrun", "Highlights: Rec"):
@@ -650,6 +684,10 @@ const ACRONYM_NAMES: Record<string, { caps: RegExp; full: RegExp }> = {
   RECLTD: { caps: /\bREC\b/, full: /\brec (?:ltd|limited)\b|\brural electrification\b/i },
   // "in fact", "fact check".
   FACT: { caps: /\bFACT\b/, full: /\bfertili[sz]ers (?:and|&) chemicals,? travancore\b/i },
+  // "Ace investor", "an ace up the sleeve": only the capitalised ticker or the full name.
+  ACE: { caps: /\bACE\b/, full: /\baction construction\b/i },
+  // "Prime focus" as a phrase: the name must be capitalised (or the studio named).
+  PFOCUS: { caps: /\bPrime Focus\b|\bPRIME FOCUS\b|\bPFOCUS\b|\bDNEG\b/, full: /\bprime focus (?:ltd|limited|technologies)\b/i },
 };
 
 // Tickers that are ordinary words ("US Embassy ..."), so they don't identify the company on their own.
@@ -667,7 +705,9 @@ const WORD_TICKERS = new Set(["EMBASSY", "ACI", "OIL", "ROUTE", "MEIL", "ARE&M",
   "CUPID", "FLAIR", "AGI", "EPL", "CCL", "DOMS", "TI", "SYMPHONY", "ETHOSLTD", "REDTAPE", "TRENT", "CAMPUS", "TRIDENT",
   "SAPPHIRE", "WESTLIFE", "MANORAMA", "RBA", "SFL", "UBL", "ARVIND", "HAWKINCOOK",
   // Recent listings (Nov 2026): "elevate", SMT lines (surface-mount technology) in electronics plants.
-  "ELEVATE", "SMT"]);
+  "ELEVATE", "SMT",
+  // Broad indices (Dec 2026): "an ace", "graphite" the mineral.
+  "ACE", "GRAPHITE"]);
 // Separately listed companies, outside our coverage, whose names contain one of ours. A match
 // that sits inside one of these (or inside another covered company's name) doesn't count.
 const OTHER_COMPANIES = [
@@ -675,7 +715,7 @@ const OTHER_COMPANIES = [
   "Orient Paper", "Orient Bell", "Orient Technologies", "Bonfiglioli Riduttori", "Varmora Plastech",
   "Manipal Technologies", "Sahajanand Laser",
   "Mahindra Lifespace", "Mahindra Logistics", "Mahindra Susten", "Mahindra EPC", "Siemens Energy", "Borosil Ltd", "Kirloskar Ferrous",
-  "Kirloskar Industries", "Motherson Sumi Systems", "Indian Railway Catering", "Mahanagar Gas",
+  "Kirloskar Industries", "Motherson Sumi Systems", "Indian Railway Catering",
   "Sun Pharma Advanced Research", "Torrent Power", "Zydus Wellness", "Piramal Enterprises",
   "Abbott Laboratories", "Embassy Developments",
   "SBI General", "HDFC Securities", "HDFC Ergo",
@@ -688,7 +728,7 @@ const OTHER_COMPANIES = [
   "Brookfield Asset Management", "Waaree RTL", "Juniper Networks", "Jio Hotstar",
   "Midwest Energy", "Midwest Advanced Materials", "Bajaj Auto Credit", "Hinduja Leyland Finance", "ACI Worldwide",
   "Jyoti Structures", "Kalyani Steels", "Ola Cabs", "ASM International", "Bharat FIH", "Indian Rare Earths",
-  "NMDC Steel", "TVS Supply Chain", "TVS Holdings",
+  "TVS Supply Chain", "TVS Holdings",
   // Nov 2026 sectors. (SBI Funds, HDFC AMC, ICICI Prudential AMC and ICICI Lombard are covered now, so
   // their names and aliases come in through rivals().)
   "L&T Realty",
@@ -726,12 +766,16 @@ const OTHER_COMPANIES = [
   // Hindusthan, Zydus Wellness, Jubilant FoodWorks and Godrej Consumer above are covered now: their own names are fine.)
   "Patanjali Ayurved", "Patanjali Ayurveda", "Patanjali Wellness", "Emami Paper", "Emami Realty", "Emami Infrastructure",
   "Emami Agrotech", "Emami Frank Ross", "Dhampur Bio Organics", "Dhampur Specialty", "Gokul Refoils", "Triveni Turbine",
-  "Welspun Corp", "Welspun Enterprises", "Welspun One", "Welspun Specialty", "Welspun Global Brands", "Welspun Steel",
+  "Welspun Enterprises", "Welspun One", "Welspun Specialty", "Welspun Global Brands", "Welspun Steel",
   "Arvind SmartSpaces", "Arvind Envisol", "Arvind Youth Brands", "Arvind Mills", "Raymond Ltd", "Raymond Realty",
   "Raymond Consumer Care", "Trident Hotel", "Trident Nariman", "Trident Group Hotels", "Trident Techlabs", "Vardhman Special Steels",
   "Vardhman Acrylics", "Vardhman Holdings", "KPR Sugar", "INOX Wind", "INOX Green", "INOX Clean", "INOX Solar", "Jubilant Ingrevia",
   "Philip Morris", "Colgate-Palmolive Co", "Colgate-Palmolive Company", "Colgate-Palmolive Pakistan",
   "Nestle Pakistan", "Unilever plc", "Unilever PLC", "Aditya Birla Capital", "Aditya Birla Group",
+  // Broad indices (Dec 2026): look-alikes of the newly covered names. (Mahanagar Gas, NMDC Steel and Welspun Corp are
+  // covered now: their names come in through rivals().)
+  "MMTC-PAMP", "IRB InvIT", "IRB Infrastructure Trust", "Indraprastha Medical", "Indraprastha Apollo", "Swan Defence",
+  "Lloyds Engineering", "Lloyds Enterprises", "Usha International",
 ].map(normalize);
 
 const nameWords = (name: string) => normalize(name.replace(/\(.*?\)/g, "")).split(" ").filter(Boolean);
@@ -859,6 +903,8 @@ const WORD_NAMES: Record<string, string> = {
   MANORAMA: "manorama",
   HAWKINCOOK: "hawkins",
   TTKPRESTIG: "prestige",
+  // Broad indices: "an ace", "ace investor" (with ACRONYM_NAMES: only "ACE" in capitals counts).
+  ACE: "ace",
 };
 // Words that put a headline in a company's business; and contexts that take it out (sport, courts).
 const BUSINESS_CONTEXT =

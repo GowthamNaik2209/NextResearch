@@ -25,7 +25,13 @@ import { AUTOS_SCENARIOS } from "./sectors/autos.extras";
 import { CHEMICALS_SCENARIOS } from "./sectors/chemicals.extras";
 import { FMCG_SCENARIOS } from "./sectors/fmcg.extras";
 import { CONSUMERBRANDS_SCENARIOS } from "./sectors/consumerbrands.extras";
-import { NIFTY50_SCENARIOS, NIFTY50_SCENARIO_SECTIONS } from "./indices/nifty50.extras";
+import { NIFTY50_KEYS, NIFTY50_TWEAKS, NIFTY50_ZONE_IDS } from "./indices/nifty50.extras";
+import { resolveScenarios, sectionsFor, type IndexSlug, type IndexTweaks } from "./indices/broad/scenarios";
+import { NIFTY500_TWEAKS, NIFTYMIDCAP150_TWEAKS, NIFTYSMALLCAP250_TWEAKS } from "./indices/broad/tweaks";
+// Keys and zones only (never the full *.generated.ts records): this file runs in the browser.
+import { MEMBERS as NIFTY500_MEMBERS } from "./indices/broad/nifty500.members.generated";
+import { MEMBERS as NIFTYMIDCAP150_MEMBERS } from "./indices/broad/niftymidcap150.members.generated";
+import { MEMBERS as NIFTYSMALLCAP250_MEMBERS } from "./indices/broad/niftysmallcap250.members.generated";
 
 export type Severity = 1 | 2 | 3; // 3 = directly hit / directly helped
 export type ScenarioEffect = "headwind" | "tailwind";
@@ -63,6 +69,15 @@ export type Scenario = {
 };
 
 const S = (zone: string, severity: Severity, why: string, effect?: ScenarioEffect): ScenarioImpact => ({ zone, severity, why, effect });
+
+// The index pages share one scenario library (indices/broad/scenarios.ts); each keeps the impacts
+// on its own industries, the company notes on its own stocks, and its tweaks.
+const fromMembers = (slug: IndexSlug, members: { key: string; zone: string }[], tweaks: IndexTweaks) =>
+  resolveScenarios(slug, new Set(members.map((m) => m.zone)), new Set(members.map((m) => m.key)), tweaks);
+const NIFTY50_SCENARIOS = resolveScenarios("nifty50", new Set(NIFTY50_ZONE_IDS), new Set(NIFTY50_KEYS), NIFTY50_TWEAKS);
+const NIFTY500_SCENARIOS = fromMembers("nifty500", NIFTY500_MEMBERS, NIFTY500_TWEAKS);
+const NIFTYMIDCAP150_SCENARIOS = fromMembers("niftymidcap150", NIFTYMIDCAP150_MEMBERS, NIFTYMIDCAP150_TWEAKS);
+const NIFTYSMALLCAP250_SCENARIOS = fromMembers("niftysmallcap250", NIFTYSMALLCAP250_MEMBERS, NIFTYSMALLCAP250_TWEAKS);
 
 export const SCENARIOS: Record<string, Scenario[]> = {
   ev4w: [
@@ -641,6 +656,9 @@ export const SCENARIOS: Record<string, Scenario[]> = {
   pliacc: PLIACC_SCENARIOS,
   greenh2: GREENH2_SCENARIOS,
   nifty50: NIFTY50_SCENARIOS,
+  nifty500: NIFTY500_SCENARIOS,
+  niftymidcap150: NIFTYMIDCAP150_SCENARIOS,
+  niftysmallcap250: NIFTYSMALLCAP250_SCENARIOS,
 };
 
 export function listScenarios(slug: string): Scenario[] {
@@ -649,7 +667,10 @@ export function listScenarios(slug: string): Scenario[] {
 
 /** The headings a sector groups its scenarios under, in order; none for a flat list. */
 const SCENARIO_SECTIONS: Record<string, ScenarioSection[]> = {
-  nifty50: NIFTY50_SCENARIO_SECTIONS,
+  nifty50: sectionsFor(NIFTY50_SCENARIOS),
+  nifty500: sectionsFor(NIFTY500_SCENARIOS),
+  niftymidcap150: sectionsFor(NIFTYMIDCAP150_SCENARIOS),
+  niftysmallcap250: sectionsFor(NIFTYSMALLCAP250_SCENARIOS),
 };
 
 export function listScenarioSections(slug: string): ScenarioSection[] {

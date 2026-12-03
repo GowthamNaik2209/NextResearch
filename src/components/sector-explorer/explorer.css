@@ -639,6 +639,8 @@
  .heat-tile.headwind{ box-shadow:inset 0 0 0 2px #E8705E }
  .heat-tile.tailwind{ box-shadow:inset 0 0 0 2px #3FBF8A }
  .heat-tile .nm{ flex:none; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:11px; font-weight:600; line-height:1.2; word-break:break-word }
+ /* The big indices' small tiles: a word too long for the tile is hyphenated ("Carbo-rundum"), not cut mid-word. */
+ .heat-groups.big .heat-tile .nm{ word-break:normal; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto }
  .heat-tile .v{ margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:-.2px }
  .heat-grid li.s3 .heat-tile .nm{ font-size:13px }
  .heat-grid li.s3 .heat-tile .v{ font-size:16px }

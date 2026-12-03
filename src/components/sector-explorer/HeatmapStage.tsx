@@ -5,10 +5,11 @@ import { companyLinkKey, parseCrore, type SectorWithSlug } from "@/lib/sector-co
 import type { ChartRange } from "@/lib/live/yahoo";
 import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/baskets/series";
 import { HeatLegend, heatFmt, heatScale, heatStyle } from "@/components/charts/Heatmap";
+import { collapsesOnPhones, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
 import { pts, rankByHistory, type Combined, type Episodes } from "./macro";
 
 // The explorer's stage for a sector drawn as a heatmap instead of a 3D model (stage: "heatmap", the
-// Nifty 50): every stock as a tile, grouped by the sector's zones (NSE's industries), coloured by
+// an index page): every stock as a tile, grouped by the sector's zones (NSE's industries), coloured by
 // its price change over the period picked. It reads the industry basket's own backtest (the same
 // request and cache as the basket page and the overview's heatmap), so the figures agree. Picking
 // an industry lifts its group to the top, fades the rest and re-scales the colours to its own
@@ -41,6 +42,7 @@ type Group = { id: string; label: string; color: string; stocks: Stock[] };
 
 export function HeatmapStage({
   sector,
+  indexName,
   zoneId,
   hoverZoneId,
   combined,
@@ -50,6 +52,8 @@ export function HeatmapStage({
   onPickStock,
 }: {
   sector: SectorWithSlug;
+  /** The index the history view measures against (the Nifty 50, or the page's own index). */
+  indexName: string;
   zoneId: string | null;
   hoverZoneId: string | null;
   /** The picked scenarios' net readings; null with none picked. */
@@ -63,11 +67,25 @@ export function HeatmapStage({
   // Impact is what a pick is about, so it is the view while scenarios are picked (until changed).
   const [chosenView, setView] = useState<View>("impact");
   const view: View = combined ? chosenView : "returns";
+  // Phones, big indices: the groups someone has opened with "Show all N". It belongs to the view it
+  // was opened in, so changing the view collapses them again.
+  const [opened, setOpened] = useState<{ view: View; ids: string[] }>({ view: "returns", ids: [] });
+  // Any change of view collapses them all again (adjusted while rendering, so there is no stale frame).
+  if (opened.view !== view) setOpened({ view, ids: [] });
+  const openIds = opened.view === view ? opened.ids : [];
   // A newly picked industry moves to the top: bring the top into view.
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (zoneId) scrollRef.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [zoneId]);
+  // "Show fewer" on a phone: the group just collapsed, its header brought back into view (it was far
+  // above after reading the whole group), once the shorter group is drawn.
+  const [collapsed, setCollapsed] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    if (!collapsed) return;
+    const head = scrollRef.current?.querySelector(`[data-group="${CSS.escape(collapsed.id)}"] .heat-group-head`);
+    head?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [collapsed]);
   const [got, setGot] = useState<{ range: Range; ret: Map<string, number>; pending: Set<string>; dayOf?: string } | "error" | null>(null);
   // A cold backtest answers before every stock's prices are in (`pending`): those tiles keep their
   // placeholder, and it is asked again a few times until they arrive.
@@ -127,6 +145,8 @@ export function HeatmapStage({
   const caps = groups.flatMap((g) => g.stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : []))).sort((a, b) => a - b);
   const median = caps.length ? caps[Math.floor(caps.length / 2)] : 0;
   const sizeOf = (c: number | null) => (!c || !median ? 1 : c >= median * 4 ? 3 : c >= median * 1.6 ? 2 : 1);
+  // Grid cells a tile of each size takes (explorer.css: s2 spans two columns, s3 two by two).
+  const CELLS = { 1: 1, 2: 2, 3: 4 } as const;
 
   const history = new Map(episodes.status === "ok" ? rankByHistory(sector, episodes.list).map((r) => [r.key, r.vsIndex]) : []);
   const netOf = (s: Stock) => combined?.stocks.get(s.key) ?? null;
@@ -142,6 +162,8 @@ export function HeatmapStage({
   };
   const all = groups.flatMap((g) => g.stocks);
   const known = all.filter((s) => valueOf(s) != null);
+  const collapses = collapsesOnPhones(all.map((s) => s.key));
+  const byKey = new Map(all.map((s) => [s.key, s]));
   const up = known.filter((s) => valueOf(s)! > 0).length;
 
   return (
@@ -161,7 +183,7 @@ export function HeatmapStage({
           ) : view === "history" ? (
             episodes.status === "ok" ? (
               <>
-                Each stock against the Nifty 50 in {episodes.list.length === 1 ? episodes.list[0].label : `${episodes.list.length} past episodes, averaged`}.
+                Each stock against the {indexName} in {episodes.list.length === 1 ? episodes.list[0].label : `${episodes.list.length} past episodes, averaged`}.
               </>
             ) : episodes.status === "loading" ? (
               "Replaying the past episodes…"
@@ -185,7 +207,8 @@ export function HeatmapStage({
                 {up} of {known.length}
               </b>{" "}
               {sector.name} stocks are up {period}.{pendingSet.size > 0 && ` ${pendingSet.size} still loading.`}
-              {all.length - known.length - pendingSet.size > 0 && ` ${all.length - known.length - pendingSet.size} without prices ${period} (shown —).`}
+              {/* The period is said once, in the sentence before. */}
+              {all.length - known.length - pendingSet.size > 0 && ` ${all.length - known.length - pendingSet.size} without prices (shown —).`}
             </>
           )}
         </p>
@@ -211,15 +234,23 @@ export function HeatmapStage({
         </div>
       </div>
 
-      <div className="heat-groups">
+      {/* "big": an index that collapses on phones (the Nifty 50 doesn't), whose long names hyphenate. */}
+      <div className={"heat-groups" + (collapses ? " big" : "")}>
         {ordered.map((g) => {
           const zoneNet = combined?.zones.get(g.id);
           const touched = zoneNet != null || g.stocks.some((s) => netOf(s));
           const dim = (zoneId && g.id !== zoneId) || (combined && view !== "history" && !touched && !zoneId);
           const a = view === "impact" ? null : avg(g);
+          // Phones only (max-sm:hidden), and only for the big indices: the tiles outside the few shown.
+          const phoneKeep = collapses && g.stocks.length > PHONE_GROUP_SIZE && !openIds.includes(g.id)
+            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false, g.id === zoneId ? supplierKey : null, (k) => CELLS[sizeOf(byKey.get(k)!.mcapCr)])
+            : null;
+          const canCollapse = collapses && g.stocks.length > PHONE_GROUP_SIZE;
+          const isOpen = openIds.includes(g.id);
           return (
             <section
               key={g.id}
+              data-group={g.id}
               className={"heat-group" + (dim ? " dim" : "") + (g.id === zoneId ? " picked" : "") + (hoverZoneId === g.id ? " hover" : "")}
               style={{ ["--zc" as string]: g.color } as React.CSSProperties}
             >
@@ -248,7 +279,7 @@ export function HeatmapStage({
                       ? `${s.name}: ${v ? `${netWord(v).toLowerCase()} (${netStrength(v).toLowerCase()})` : "not directly touched"} under the picked scenarios`
                       : view === "history"
                         ? v != null
-                          ? `${s.name}: ${pts(v)} against the Nifty 50 in the past episodes`
+                          ? `${s.name}: ${pts(v)} against the ${indexName} in the past episodes`
                           : waiting
                             ? s.name
                             : `${s.name}: not trading in the past episodes`
@@ -258,7 +289,7 @@ export function HeatmapStage({
                             ? `${s.name}: prices loading`
                             : `${s.name}: no prices ${period}`;
                   return (
-                    <li key={s.key} className={"s" + size}>
+                    <li key={s.key} className={"s" + size + (phoneKeep && !phoneKeep.has(s.key) ? " max-sm:hidden" : "")}>
                       <button
                         type="button"
                         title={title}
@@ -284,6 +315,19 @@ export function HeatmapStage({
                   );
                 })}
               </ul>
+              {canCollapse && (
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => {
+                    setOpened({ view, ids: isOpen ? openIds.filter((id) => id !== g.id) : [...openIds, g.id] });
+                    if (isOpen) setCollapsed({ id: g.id });
+                  }}
+                  className="mt-2 hidden min-h-9 w-full items-center justify-center rounded-full border border-accent bg-transparent px-3 text-xs font-semibold text-ink-soft hover:text-ink max-sm:flex"
+                >
+                  {isOpen ? "Show fewer" : `Show all ${g.stocks.length}`}
+                </button>
+              )}
             </section>
           );
         })}
@@ -292,7 +336,7 @@ export function HeatmapStage({
         {view === "impact" ? (
           <p className="heat-note">Green tailwind, red headwind, deeper = stronger (summed over the picked scenarios) · tap a tile for the stock</p>
         ) : view === "history" ? (
-          <HeatLegend scale={scale} format={pts} note="Against the Nifty 50 · tap a tile for the stock" />
+          <HeatLegend scale={scale} format={pts} note={`Against the ${indexName} · tap a tile for the stock`} />
         ) : (
           <HeatLegend scale={scale} note={picked ? `Colours span ${picked.label} only · tap a tile for the stock` : "Bigger tile = bigger company · tap a tile for the stock"} />
         )}

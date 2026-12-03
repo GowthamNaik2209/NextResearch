@@ -26,6 +26,7 @@ function NetTag({ net }: { net: number }) {
  */
 export function MacroPanel({
   sector,
+  indexName,
   picked,
   sections,
   combined,
@@ -35,6 +36,8 @@ export function MacroPanel({
   onPickStock,
 }: {
   sector: SectorWithSlug;
+  /** The index the episodes are measured against. */
+  indexName: string;
   picked: Scenario[];
   sections: ScenarioSection[];
   combined: Combined;
@@ -182,15 +185,15 @@ export function MacroPanel({
               {epList.map((e) => (
                 <li key={`${e.from}:${e.to}`}>
                   <b>{e.label}</b> · {fmtDay(e.from)} – {fmtDay(e.to)}
-                  {e.data.index != null ? ` · Nifty 50 ${e.data.index > 0 ? "+" : "−"}${Math.abs(e.data.index).toFixed(1)}%` : " · before the index’s history (raw moves)"}
+                  {e.data.index != null ? ` · ${indexName} ${e.data.index > 0 ? "+" : "−"}${Math.abs(e.data.index).toFixed(1)}%` : " · before the index’s history (raw moves)"}
                   <small>{e.note}</small>
                 </li>
               ))}
             </ul>
             <p className="fine" style={{ marginTop: 6 }}>
               {epList.length === 1
-                ? "Each stock’s actual move against the Nifty 50 over that window."
-                : "Each stock’s actual move against the Nifty 50 over those windows, averaged over the ones it was trading through."}{" "}
+                ? `Each stock’s actual move against the ${indexName} over that window.`
+                : `Each stock’s actual move against the ${indexName} over those windows, averaged over the ones it was trading through.`}{" "}
               Tap one for its details.
               {noEpisode.length > 0 && ` Not replayed: ${noEpisode.map((x) => x.title).join(", ")} (no fair past episode).`}
             </p>

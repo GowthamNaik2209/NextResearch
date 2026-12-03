@@ -7,7 +7,7 @@ import type { BasketStock } from "@/lib/baskets/industry";
 import { HORIZONS, SCENARIOS, type Scenario } from "@/lib/baskets/projection";
 import type { ProjectionSettings } from "@/lib/baskets/projection-basket";
 import { heldStrategy } from "@/lib/baskets/strategy";
-import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
+import { BENCHMARKS, MARKET_BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { listingRange, startsInside } from "@/lib/prices/bars";
 import { fmtDay } from "@/lib/format";
 import { InfoTip } from "@/components/InfoTip";
@@ -24,7 +24,7 @@ import { retryFailedSeries, useSeries } from "@/components/baskets/use-series";
 import { HORIZON_LONG, PROJECTION_DISCLAIMER, SCENARIO_LABEL } from "@/components/baskets/projection-view";
 
 // The stock pop-up's full-screen Backtest view: one stock run through the basket pages' own
-// backtest and projection panels (single mode), against the Nifty 50 only. The stock is bought on
+// backtest and projection panels (single mode), against the Nifty 50 by default, with the Sensex and the broad Nifty indices (500, Midcap 150, Smallcap 250) as optional lines. The stock is bought on
 // the first day and held, so the basket-only parts (weighting, rebalancing, picks, contributors)
 // don't apply. Its prices are read from the price store first ("S:TICKER"), as basket backtests'
 // are; a failed load shows one Retry for the whole view, not one per panel.
@@ -39,7 +39,7 @@ const RANGES: { id: ChartRange; long: string }[] = [
 ];
 // Read from the price store first ("S:" / "B:" keys, series.ts): past returns need no live tick.
 const NIFTY = { key: "B:nifty50", label: "Nifty 50" };
-const MARKET = [BENCHMARKS.nifty50];
+const MARKET = MARKET_BENCHMARKS.map((id) => BENCHMARKS[id]);
 const NO_STOCKS: BasketStock[] = [];
 const DEFAULT_PROJECTION: ProjectionSettings = { h: 1, scenario: "base" };
 const noop = () => {};

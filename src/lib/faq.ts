@@ -21,6 +21,16 @@ export function listJoin(xs: string[], max = Infinity): string {
   const sep = shown.some((x) => x.includes(",")) ? "; " : ", ";
   return `${shown.slice(0, -1).join(sep)}${sep === "; " ? "; and " : " and "}${shown[shown.length - 1]}`;
 }
+/**
+ * The company page's "Mapped in" line: the themes (industries and policies) it is mapped in, then
+ * the indices it belongs to, named as indices ("Mapped in 2 themes: Banks and Insurance; in the
+ * Nifty 50 and Nifty 500 indices.", "In the Nifty 500 index.").
+ */
+export function mappedIn(themes: string[], indices: string[]): string {
+  const t = themes.length ? `Mapped in ${themes.length} theme${themes.length > 1 ? "s" : ""}: ${listJoin(themes)}` : "";
+  const i = indices.length ? `${t ? "; in" : "In"} the ${listJoin(indices)} ${indices.length > 1 ? "indices" : "index"}` : "";
+  return `${t}${i}.`;
+}
 export const sentence = (t: string) => (/[.!?]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
 // "20 Microns'" and "Reliance Industries'", not "...s's".
 const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`);

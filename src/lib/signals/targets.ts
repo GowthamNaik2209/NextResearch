@@ -4,7 +4,7 @@
 // with its saved weighting: an own basket's as stored, an industry basket's equal (its page's).
 import { prisma } from "@/lib/prisma";
 import { EQUAL, type SignalWeighting } from "./weighting";
-import { basketStock, getIndustryBasket, listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
+import { basketStock, getIndustryBasket, isBroadIndex, listBasketUniverse, listIndustryBaskets, type IndustryBasket } from "@/lib/baskets/industry";
 
 export type Scope = "stock" | "basket";
 export type Target = { scope: Scope; target: string; name: string; tickers: string[]; weighting: SignalWeighting };
@@ -17,6 +17,15 @@ export type TargetChoices = {
 
 export const isScope = (v: unknown): v is Scope => v === "stock" || v === "basket";
 
+/**
+ * An industry basket signals can run on: two stocks or more, and not a broad index. The Nifty 500,
+ * Midcap 150 and Smallcap 250 (150 to 500 stocks) are left out: a cold backtest of that many can't
+ * finish inside the route's time, and the alerts cron shares one deadline. Every industry (the
+ * largest, banks, has about 100) and the Nifty 50 stay. (A size cap at a saved basket's 75 would
+ * have dropped banks, real estate, autos and consumer brands.)
+ */
+export const signalIndustry = (b: Pick<IndustryBasket, "slug" | "stocks">): boolean => b.stocks.length > 1 && !isBroadIndex(b.slug);
+
 /** The stock or basket a request names, or null when it doesn't exist or isn't the user's. */
 export async function resolveTarget(scope: Scope, target: string, userId: string): Promise<Target | null> {
   if (scope === "stock") {
@@ -25,7 +34,7 @@ export async function resolveTarget(scope: Scope, target: string, userId: string
   }
   if (target.startsWith("industry:")) {
     const b = getIndustryBasket(target.slice("industry:".length));
-    return b && b.stocks.length ? { scope, target, name: b.name, tickers: b.stocks.map((s) => s.ticker), weighting: EQUAL } : null;
+    return b && b.stocks.length && !isBroadIndex(b.slug) ? { scope, target, name: b.name, tickers: b.stocks.map((s) => s.ticker), weighting: EQUAL } : null;
   }
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(target)) return null;
   const row = await prisma.basket.findFirst({ where: { id: target, userId }, select: { name: true, weighting: true, customWeighting: true, items: { select: { ticker: true, weight: true } } } });
@@ -50,7 +59,7 @@ export async function listTargets(userId: string): Promise<TargetChoices> {
       .map((s) => ({ ticker: s.ticker, name: s.name }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     industries: listIndustryBaskets()
-      .filter((b) => b.stocks.length > 1)
+      .filter(signalIndustry)
       .map((b) => ({ target: `industry:${b.slug}`, name: b.name, size: b.stocks.length }))
       .sort((a, b) => a.name.localeCompare(b.name)),
     baskets: own.map((b) => ({ target: b.id, name: b.name, size: b.items.length })).filter((b) => b.size > 0),

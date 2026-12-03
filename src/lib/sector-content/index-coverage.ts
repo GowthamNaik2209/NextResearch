@@ -26,3 +26,39 @@ export function indexCoverage(rows: readonly IndexRow[], covered: ReadonlySet<st
   const cov = industries.reduce((n, i) => n + i.covered, 0);
   return { industries, covered: cov, total, percent: total ? Math.round((cov / total) * 100) : 0 };
 }
+
+/** One CSV line, honouring double-quoted fields that contain commas. */
+export function parseCsvLine(line: string): string[] {
+  const out: string[] = [];
+  let cur = "";
+  let q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { out.push(cur); cur = ""; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out.map((s) => s.trim());
+}
+
+/** The rows of an NSE index constituent file (Company Name,Industry,Symbol,...): header checked, DUMMY placeholders dropped, a symbol listed twice kept once (first row wins). */
+export function readConstituents(csv: string): IndexRow[] {
+  const lines = csv.split(/\r?\n/).filter((l) => l.trim());
+  const head = parseCsvLine(lines[0] ?? "");
+  const [iName, iInd, iSym] = [head.indexOf("Company Name"), head.indexOf("Industry"), head.indexOf("Symbol")];
+  if (iName < 0 || iInd < 0 || iSym < 0) throw new Error("index constituent file: unexpected header " + (lines[0] ?? ""));
+  const seen = new Set<string>();
+  const rows: IndexRow[] = [];
+  for (const f of lines.slice(1).map(parseCsvLine)) {
+    const r = { name: f[iName], industry: f[iInd], symbol: f[iSym] };
+    if (isPlaceholder(r) || seen.has(r.symbol)) continue;
+    seen.add(r.symbol);
+    rows.push(r);
+  }
+  return rows;
+}

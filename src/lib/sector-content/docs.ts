@@ -100,6 +100,24 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   pliacc: PLIACC_DOCS,
   greenh2: GREENH2_DOCS,
   nifty50: NIFTY50_DOCS,
+  nifty500: [
+    { title: "Nifty 500 index: constituents, returns and data", source: "NSE Indices", url: "https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-500" },
+    { title: "Nifty 500 factsheet (industry weights, top constituents)", source: "NSE Indices", url: "https://www.niftyindices.com/Factsheet/ind_nifty_500.pdf" },
+    { title: "Nifty 500 white paper (how the index represents the market)", source: "NSE Indices", url: "https://www.niftyindices.com/docs/default-source/indices/nifty-500/nifty-500-whitepaper_2025.pdf" },
+    { title: "Methodology for NIFTY equity indices", source: "NSE Indices", url: "https://www.niftyindices.com/Methodology/Method_NIFTY_Equity_Indices.pdf" },
+  ],
+  niftymidcap150: [
+    { title: "Nifty Midcap 150 index: constituents, returns and data", source: "NSE Indices", url: "https://www.niftyindices.com/indices/equity/broad-based-indices/nifty-midcap-150" },
+    { title: "Nifty Midcap 150 factsheet (industry weights, top constituents)", source: "NSE Indices", url: "https://www.niftyindices.com/Factsheet/ind_Nifty_Midcap_150.pdf" },
+    { title: "Categorisation of large, mid and small cap stocks (half-yearly list)", source: "Association of Mutual Funds in India (AMFI)", url: "https://www.amfiindia.com/otherdata/categorisation-of-stocks" },
+    { title: "Categorization and rationalization of mutual fund schemes (defines large, mid and small caps), Oct 2017", source: "Securities and Exchange Board of India (SEBI)", url: "https://www.sebi.gov.in/legal/circulars/oct-2017/categorization-and-rationalization-of-mutual-fund-schemes_36199.html" },
+  ],
+  niftysmallcap250: [
+    { title: "Nifty Smallcap 250 index: constituents, returns and data", source: "NSE Indices", url: "https://www.niftyindices.com/indices/equity/broad-based-indices/niftysmallcap250" },
+    { title: "Nifty Smallcap 250 factsheet (industry weights, top constituents)", source: "NSE Indices", url: "https://www.niftyindices.com/Factsheet/ind_Nifty_Smallcap_250.pdf" },
+    { title: "Categorisation of large, mid and small cap stocks (half-yearly list)", source: "Association of Mutual Funds in India (AMFI)", url: "https://www.amfiindia.com/otherdata/categorisation-of-stocks" },
+    { title: "Categorization and rationalization of mutual fund schemes (defines large, mid and small caps), Oct 2017", source: "Securities and Exchange Board of India (SEBI)", url: "https://www.sebi.gov.in/legal/circulars/oct-2017/categorization-and-rationalization-of-mutual-fund-schemes_36199.html" },
+  ],
 };
 
 export function getResearchForSector(slug: string): ResearchLink[] {

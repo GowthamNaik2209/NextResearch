@@ -11,6 +11,7 @@ import { StockLink } from "@/components/stock/StockLink";
 import { ZOOM_OPTIONS, ZoomControls, useChartZoom } from "@/components/charts/ChartZoom";
 import { onSharedGrid, sharedInterval } from "@/lib/live/ohlc-format";
 import { DASHARRAY, SLOTS, STYLE, type Dash } from "@/components/charts/palette";
+import { marketDash, marketWidth } from "@/components/charts/market-dash";
 import { MenuButton, Switch } from "@/components/charts/controls";
 import { tickLabel } from "@/components/charts/ticks";
 import { cssVar, useSiteTheme, type SiteTheme } from "@/lib/theme";
@@ -55,7 +56,7 @@ const LEGEND_MAX = 224;
 const LEGEND_STOCK_ROW = 52;
 const COMPARE_DASH: Dash[] = ["long", "dash", "dot"];
 
-type Line = { key: string; name: string; note?: string; color: string; token?: string; width: 2 | 3; dash: Dash; stock?: string };
+type Line = { key: string; name: string; note?: string; color: string; token?: string; width: 1 | 2 | 3; dash: Dash; stock?: string };
 
 /** The first view: the Nifty 50 and the industry index, plus the default comparison basket if there is one. */
 export function defaultSelection(indices: Benchmark[], industries: CompareBasket[], defaultCompare: string | null): ChartSelection {
@@ -132,7 +133,7 @@ export function BasketChart({
   /** Set when Projections is on: the chart runs from today instead of over the past range. */
   projection?: ChartProjection | null;
   /** One stock's own backtest (the stock pop-up's Backtest view): its line in the basket's place,
-   * against the benchmarks it is given, with no Compare / Stocks menus. */
+   * against the benchmarks it is given; Compare with offers only those market lines, and there is no Stocks menu. */
   single?: boolean;
 }) {
   const { benches, compare, picks } = selection;
@@ -199,7 +200,7 @@ export function BasketChart({
       if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, note: b.via ? "via ETF" : undefined, color: "var(--ink)", token: "--ink", width: 2, dash: i === 0 ? "solid" : "long" });
     });
     market.forEach((b) => {
-      if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, color: "var(--ink-soft)", token: "--ink-soft", width: 2, dash: b.id === "sensex" ? "dot" : "dash" });
+      if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, color: "var(--ink-soft)", token: "--ink-soft", width: marketWidth(b.id), dash: marketDash(b.id) });
     });
     for (const st of stocks) {
       const slot = picks[st.ticker];
@@ -458,9 +459,10 @@ export function BasketChart({
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div ref={menusRef} className={single ? "hidden" : "relative flex flex-wrap items-center gap-2"}>
+      {/* A single stock: Compare with only, for the market lines (no industry baskets, no Stocks menu). */}
+      <div ref={menusRef} className="relative flex flex-wrap items-center gap-2">
         <MenuButton label="Compare with" count={compareCount} open={menu === "compare"} onClick={(el) => toggleMenu("compare", el)} />
-        <MenuButton label="Stocks" count={picked} open={menu === "stocks"} onClick={(el) => toggleMenu("stocks", el)} />
+        {!single && <MenuButton label="Stocks" count={picked} open={menu === "stocks"} onClick={(el) => toggleMenu("stocks", el)} />}
         {menu && (
           <div
             ref={popRef}
@@ -478,9 +480,11 @@ export function BasketChart({
                       <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={(b.via ? "Industry index · via ETF" : "Industry index") + (projection ? " · not projected" : "")} swatch={{ color: "var(--ink)", width: 2, dash: i === 0 ? "solid" : "long" }} />
                     ))}
                     {market.map((b) => (
-                      <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={projection ? "Market · not projected" : "Market"} swatch={{ color: "var(--ink-soft)", width: 2, dash: b.id === "sensex" ? "dot" : "dash" }} />
+                      <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={projection ? "Market · not projected" : "Market"} swatch={{ color: "var(--ink-soft)", width: marketWidth(b.id), dash: marketDash(b.id) }} />
                     ))}
                   </div>
+                  {!single && (
+                  <>
                   <div className="mt-3 flex items-baseline justify-between gap-2">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Industry baskets</span>
                     <span className="font-mono text-[11px] text-ink-soft">
@@ -507,6 +511,8 @@ export function BasketChart({
                       );
                     })}
                   </div>
+                  </>
+                  )}
                 </>
               ) : (
                 <>

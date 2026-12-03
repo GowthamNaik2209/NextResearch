@@ -44,6 +44,17 @@ function initials(name: string): string | null {
   return ini.replace(/&/g, "").length >= 2 ? ini.toLowerCase() : null;
 }
 
+/**
+ * A company's place in its search row: its layer and theme when it is in one place; else its themes
+ * (industries and policies), then the indices it is in, named apart from them ("2 themes: Banks,
+ * Insurance · Nifty 50, Nifty 500"; an index-only company: "Capital Goods · Nifty 500, Nifty Midcap 150").
+ */
+export function searchWhere(zone: string, themes: string[], indices: string[]): string {
+  if (themes.length + indices.length === 1) return `${zone} · ${themes[0] ?? indices[0]}`;
+  const head = themes.length > 1 ? `${themes.length} themes: ${themes.join(", ")}` : themes.length === 1 ? themes[0] : zone;
+  return indices.length ? `${head} · ${indices.join(", ")}` : head;
+}
+
 // One flat index shipped to the hero search box: every live sector, then every company ONCE
 // (a company mapped in several sectors lists them all in its sub-line). Listed companies open
 // their company page (which links to each sector's map); unlisted ones deep-link into the map. IPOs come last, with their status as of today.
@@ -89,8 +100,9 @@ const contentIndex = memoByFinancials((): SearchEntry[] => {
               : `/sector/${s.slug}/explore?zone=${encodeURIComponent(z.id)}&company=${encodeURIComponent(key)}`,
         });
       }
+  const indexNames = new Set(sectors.filter((s) => s.category === "index").map((s) => s.name));
   for (const c of companies.values()) {
-    const where = c.sectors.length === 1 ? `${c.zone} · ${c.sectors[0]}` : `${c.sectors.length} themes: ${c.sectors.join(", ")}`;
+    const where = searchWhere(c.zone, c.sectors.filter((n) => !indexNames.has(n)), c.sectors.filter((n) => indexNames.has(n)));
     // Lower case, as search compares them with the typed term ("LTIMindtree" finds LTM).
     const aliases = [initials(c.name), c.listed ? c.ticker.toLowerCase() : null, ...c.aka.map((a) => a.toLowerCase())].filter((a): a is string => !!a);
     out.push({

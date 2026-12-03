@@ -1,6 +1,6 @@
 "use client";
 
-// The heatmap explorer's what-if maths (the Nifty 50): several scenarios picked across sections
+// The heatmap explorer's what-if maths (an index page: Nifty 50, 500, Midcap 150, Smallcap 250): several scenarios picked across sections
 // combine into one net reading per stock and industry, and their past episodes - real windows read
 // from the stored history (/api/episodes) - rank the stocks by how they actually did against the
 // index. Readings are editorial (severity x direction); the ranking is history, not a forecast.
@@ -9,16 +9,20 @@ import { companyLinkKey, type SectorWithSlug } from "@/lib/sector-content/core";
 import { scenarioStockReadings, type Scenario, type ScenarioEpisode } from "@/lib/sector-content/scenarios";
 
 /** Net reading per stock (supplier key) and per zone: + tailwind, - headwind, severity summed over the picked scenarios. */
-export type Combined = { stocks: Map<string, number>; zones: Map<string, number> };
+export type Combined = { stocks: Map<string, number>; zones: Map<string, number>; /** Stocks a picked scenario names itself (a note of their own), not just through their industry. */ own: Set<string> };
 
 export function combineScenarios(sector: SectorWithSlug, picked: Scenario[]): Combined {
   const stocks = new Map<string, number>();
   const zones = new Map<string, number>();
+  const own = new Set<string>();
   for (const sc of picked) {
-    for (const [key, r] of scenarioStockReadings(sector, sc)) stocks.set(key, (stocks.get(key) ?? 0) + (r.effect === "tailwind" ? 1 : -1) * r.severity);
+    for (const [key, r] of scenarioStockReadings(sector, sc)) {
+      stocks.set(key, (stocks.get(key) ?? 0) + (r.effect === "tailwind" ? 1 : -1) * r.severity);
+      if (r.own) own.add(key);
+    }
     for (const imp of sc.impacts) zones.set(imp.zone, (zones.get(imp.zone) ?? 0) + ((imp.effect ?? sc.effect) === "tailwind" ? 1 : -1) * imp.severity);
   }
-  return { stocks, zones };
+  return { stocks, zones, own };
 }
 
 export type EpisodeData = { from: string; to: string; index: number | null; stocks: Record<string, number> };
@@ -70,7 +74,7 @@ export type HistoryRow = {
   ticker: string;
   name: string;
   zoneId: string;
-  /** Average of (stock move - Nifty 50 move) over the episodes it traded through, percentage points. */
+  /** Average of (stock move - index move) over the episodes it traded through, percentage points. */
   vsIndex: number;
   /** Each episode's move against the index, in the order of the episodes; null where it wasn't trading. */
   each: (number | null)[];

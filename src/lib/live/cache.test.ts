@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cached, INFLIGHT_MAX_MS } from "./cache";
+import { cached, INFLIGHT_MAX_MS, shareInflight } from "./cache";
 
 test("cached() serves repeat calls from memory", async () => {
   let calls = 0;
@@ -34,4 +34,23 @@ test("cached() does not let a hung load block later callers forever", async (t) 
   void hung;
   t.mock.timers.tick(INFLIGHT_MAX_MS + 1);
   assert.equal(await cached("t:hung", 60_000, async () => "fresh"), "fresh");
+});
+
+test("shareInflight: overlapping callers share one load; nothing is kept after it settles", async () => {
+  let loads = 0;
+  let release!: (v: string) => void;
+  const load = () => (loads++, new Promise<string>((r) => (release = r)));
+  const a = shareInflight("chunk:x", load);
+  const b = shareInflight("chunk:x", load);
+  assert.equal(loads, 1);
+  release("rows");
+  assert.deepEqual(await Promise.all([a, b]), ["rows", "rows"]);
+  // Settled: the next caller loads again (the rows aren't held here).
+  const c = shareInflight("chunk:x", async () => (loads++, "again"));
+  assert.equal(await c, "again");
+  assert.equal(loads, 2);
+  // A failed load is shared too, then forgotten.
+  const boom = () => Promise.reject(new Error("timed out"));
+  await assert.rejects(Promise.all([shareInflight("chunk:y", boom), shareInflight("chunk:y", boom)]));
+  assert.equal(await shareInflight("chunk:y", async () => "ok"), "ok");
 });

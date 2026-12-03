@@ -11,7 +11,7 @@ export const SLOTS = {
   dark: ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9"],
 };
 
-export type Dash = "solid" | "long" | "dash" | "dot";
+export type Dash = "solid" | "long" | "dash" | "dot" | "dotted";
 
 /** A dash on the canvas chart. */
 export const STYLE: Record<Dash, LineStyle> = {
@@ -19,6 +19,7 @@ export const STYLE: Record<Dash, LineStyle> = {
   long: LineStyle.LargeDashed,
   dash: LineStyle.Dashed,
   dot: LineStyle.SparseDotted,
+  dotted: LineStyle.Dotted,
 };
 
 /** The same dash as an SVG stroke-dasharray, for legend and table swatches. */
@@ -27,4 +28,5 @@ export const DASHARRAY: Record<Dash, string | undefined> = {
   long: "7 4",
   dash: "4 3",
   dot: "1 4",
+  dotted: "2 2",
 };

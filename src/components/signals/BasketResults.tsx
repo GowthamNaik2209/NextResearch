@@ -69,7 +69,7 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
         </p>
       )}
       <div className="grid grid-cols-2 overflow-hidden rounded-md border border-line bg-panel sm:grid-cols-4">
-        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty ${signedPct(r.nifty.cagr, 1)}`} />
+        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty 50 ${signedPct(r.nifty.cagr, 1)}`} />
         <Tile label="Largest fall" value={`${num(r.rules.maxDd)}%`} sub={`held ${num(r.hold.maxDd)}%`} />
         <Tile label="Trades" value={String(r.stats.closed)} sub={`across ${r.stats.size} stocks`} />
         <Tile label="Win rate" value={r.stats.winRate != null ? `${Math.round(r.stats.winRate)}%` : NA} sub={r.stats.payoff != null ? `payoff ${r.stats.payoff.toFixed(1)}×` : undefined} />

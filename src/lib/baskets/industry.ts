@@ -149,11 +149,35 @@ export function listBasketUniverse(): BasketStock[] {
     .filter((s): s is BasketStock => s !== null);
 }
 
-/** The industry most of a basket's stocks belong to (what a custom basket is compared with). */
+// A broad market index (Nifty 500, Midcap 150, Smallcap 250) holds hundreds of companies across every
+// industry: being in one says nothing about what a company does, so it is left out wherever a stock's
+// industries are counted. The Nifty 50 still counts, as it always has: the pools' conglomerate rule and
+// the dominant industry were set with it in, and existing baskets must read the same.
+let broadIndices: Set<string> | null = null;
+export function isBroadIndex(slug: string): boolean {
+  broadIndices ??= new Set(listSectors().filter((s) => s.category === "index" && s.slug !== "nifty50").map((s) => s.slug));
+  return broadIndices.has(slug);
+}
+
+/** The industries a stock is counted in (its `industries` less the broad indices), primary first. */
+export function countedIndustries(stock: Pick<BasketStock, "industries">): BasketStock["industries"] {
+  return stock.industries.filter((i) => !isBroadIndex(i.slug));
+}
+
+/**
+ * The industry most of a basket's stocks belong to (what a custom basket is compared with). A broad
+ * index is counted only when no stock is in anything else (a basket of index-only companies).
+ */
 export function dominantIndustry(tickers: string[]): string | null {
-  const n = new Map<string, number>();
-  for (const t of tickers) for (const i of basketStock(t)?.industries ?? []) n.set(i.slug, (n.get(i.slug) ?? 0) + 1);
-  let best: string | null = null;
-  for (const [slug, c] of n) if (!best || c > n.get(best)!) best = slug;
-  return best;
+  const tally = (pick: (s: BasketStock) => BasketStock["industries"]) => {
+    const n = new Map<string, number>();
+    for (const t of tickers) {
+      const st = basketStock(t);
+      if (st) for (const i of pick(st)) n.set(i.slug, (n.get(i.slug) ?? 0) + 1);
+    }
+    let best: string | null = null;
+    for (const [slug, c] of n) if (!best || c > n.get(best)!) best = slug;
+    return best;
+  };
+  return tally(countedIndustries) ?? tally((s) => s.industries);
 }

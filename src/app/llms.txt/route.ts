@@ -3,7 +3,7 @@ import { listCompanyPages, primaryAppearance, sectorCompanyCounts } from "@/lib/
 import { buildDeck } from "@/lib/sector-content/reports";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
-import { companyWhere, sentence } from "@/lib/faq";
+import { companyWhere, listJoin, sentence } from "@/lib/faq";
 import { ideaCatalog } from "@/lib/baskets/ideas";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 
@@ -30,7 +30,7 @@ export async function GET() {
     // The description opens with the tagline's own words; joined, they would say it twice.
     `> ${SITE_TAGLINE}: ${SITE_DESCRIPTION.replace(/^Thematic research on India in one place: /, "")}`,
     "",
-    `Coverage: ${themes} industries and policies${indices.length ? `, plus the ${indices.map((s) => s.name).join(" and ")}` : ""}; ${companies.length} NSE-listed companies, each placed in the supply-chain layer(s) it serves. Company figures (market cap, price, P/E, ROCE, ROE, five years of revenue and profit) are one snapshot as of ${dataAsOf()}, refreshed after each trading day. For information only, not investment advice.`,
+    `Coverage: ${themes} industries and policies${indices.length ? `, plus the ${listJoin(indices.map((s) => s.name))}` : ""}; ${companies.length} NSE-listed companies, each placed in the supply-chain layer(s) it serves. Company figures (market cap, price, P/E, ROCE, ROE, five years of revenue and profit) are one snapshot as of ${dataAsOf()}, refreshed after each trading day. For information only, not investment advice.`,
   ];
   for (const g of GROUPS) {
     const list = sectors.filter((s) => (s.category ?? "sector") === g.category);

@@ -14,6 +14,7 @@ import {
 } from "@/lib/sector-content/core";
 import { loadSector } from "@/lib/sector-content/sectors/load";
 import { installFinancials } from "@/lib/financials/store";
+import { indexSeriesFor } from "@/lib/sector-content/benchmarks";
 import { listScenarioSections, listScenarios, scenarioCompanies, scenarioZoneImpacts } from "@/lib/sector-content/scenarios";
 import { mountExplorer, type ExplorerController, type ExplorerDom, type ImpactMap } from "./engine";
 import { GUIDED_TOUR_ENABLED } from "@/lib/feature-flags";
@@ -69,7 +70,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // explorer…" fallback. The page's own getSector(slug) check (src/app/sector/[slug]/explore/
   // page.tsx) guarantees it exists.
   const sector = use(loadSector(slug))!;
-  // A heatmap sector (the Nifty 50) keeps every panel, list and pop-up of the 3D maps; only the
+  // A heatmap sector (an index page) keeps every panel, list and pop-up of the 3D maps; only the
   // stage differs (HeatmapStage instead of the three.js model, no layers or camera views).
   const isHeatmap = sector.stage === "heatmap";
   const [hoverZoneId, setHoverZoneId] = useState<string | null>(null);
@@ -164,7 +165,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     };
   }, [isControlsOpen]);
   const scenarios = listScenarios(slug);
-  // Grouped scenarios (the Nifty 50's macro drivers) can be picked several at a time and combine;
+  // Grouped scenarios (an index page's macro drivers) can be picked several at a time and combine;
   // a 3D map's scenarios are one at a time.
   const scenarioSections = listScenarioSections(slug);
   const multiScenario = isHeatmap && scenarioSections.length > 0;
@@ -898,6 +899,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
             )}
             <HeatmapStage
               sector={sector}
+              indexName={indexSeriesFor(sector.slug).name}
               zoneId={currentZoneId}
               hoverZoneId={hoverZoneId}
               supplierKey={effectiveSupplier}
@@ -1082,6 +1084,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
             {!zone && scenario && multiScenario ? (
               <MacroPanel
                 sector={sector}
+                indexName={indexSeriesFor(sector.slug).name}
                 picked={picked}
                 sections={scenarioSections}
                 combined={combined}
