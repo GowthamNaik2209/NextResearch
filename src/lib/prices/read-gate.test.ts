@@ -104,3 +104,19 @@ test("a failing read hands its turn on and passes the error through without paus
   assert.equal(gate.running, 0);
   assert.equal(await gate.run(async () => 1), 1);
 });
+
+test("a read told not to pause misses its own deadline without pausing the store; its turn is held until it ends", async () => {
+  const gate = createReadGate({ atOnce: 1, timeoutMs: 1000, pauseMs: 1000, holdMaxMs: 5000 });
+  const slow = deferred<number>();
+  await assert.rejects(gate.run(() => slow.promise, { timeoutMs: 20, pause: false }), ReadTimedOut);
+  assert.equal(gate.paused(), false);
+  // The query is still running: the next read waits for its turn, then runs (no StorePaused).
+  const next = gate.run(async () => 7);
+  await tick();
+  assert.equal(gate.waiting, 1);
+  slow.resolve(1);
+  assert.equal(await next, 7);
+  // The gate's own deadline still pauses as before.
+  await assert.rejects(gate.run(() => new Promise<number>(() => {}), { timeoutMs: 20 }), ReadTimedOut);
+  assert.equal(gate.paused(), true);
+});

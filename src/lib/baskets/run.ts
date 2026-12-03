@@ -4,7 +4,8 @@
 import { after } from "next/server";
 import { cached } from "@/lib/live/cache";
 import type { ChartData, ChartRange } from "@/lib/live/yahoo";
-import { basketChart, basketSymbolChart, storedChartsBatch } from "@/lib/prices/store";
+import { basketChart, basketSymbolChart, startStoredChartsBatch } from "@/lib/prices/store";
+import type { BatchHandle } from "@/lib/prices/batch";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { basketWeights, runBacktest, slackDaysFor, splitHeld, type BacktestExcluded, type BacktestHolding, type JoinOptions, type PricePoint } from "./backtest";
 import { basketStock } from "./industry";
@@ -82,6 +83,33 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 }
 
 /**
+ * Each stock's closes by the deadline, in `tickers` order, and the stocks still loading then.
+ * Every stock's stored closes come from `batch` first (a few queries; one read per stock took
+ * minutes for a 500-stock index on a cold instance). A stock the batch is done with but has no
+ * chart for is fetched on its own (`single`: Yahoo or Screener), as before. At the deadline the
+ * charts the batch has landed are used and the rest count as still loading: the batch carries on
+ * after the response and holds what it reads, so the page's next ask (10 s later) has them, and no
+ * single-stock reads are started behind it.
+ */
+export async function gatherCharts(
+  tickers: string[],
+  deadline: number,
+  batch: BatchHandle,
+  single: (ticker: string) => Promise<ChartData | null>,
+): Promise<{ charts: (ChartData | null)[]; pending: string[] }> {
+  const pending: string[] = [];
+  let late = false;
+  await byDeadline(batch.done.then(() => true), deadline, () => (late = true));
+  const charts = await mapLimit(tickers, CONCURRENCY, (t) => {
+    const hit = batch.charts.get(t);
+    if (hit) return Promise.resolve(hit);
+    if (late && !batch.settled.has(t)) return (pending.push(t), Promise.resolve(null));
+    return byDeadline(single(t).catch(() => null), deadline, () => pending.push(t));
+  });
+  return { charts, pending };
+}
+
+/**
  * Each stock's move on one shared day, against its close before: the latest day at least 80% of
  * them have. Stored closes end on the last close and a stock fetched live from Yahoo also has
  * today's, so going by each stock's own last day mixed two days, and going by the most common last
@@ -139,24 +167,11 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
   const ttl = range === "3Y" || range === "5Y" || range === "MAX" ? 60 * 60 * 1000 : 5 * 60 * 1000;
   return cached(key, ttl, async () => {
     const deadline = Date.now() + PRICES_BUDGET_MS;
-    const pending: string[] = [];
     // The range's trading days: the stored Nifty 50's, the line every basket is compared with.
     const niftyP = basketSymbolChart(BENCHMARKS.nifty50.symbol, range).catch(() => null);
-    // Every stock's stored closes in a few queries (one read per stock took minutes for a 500-stock
-    // index on a cold instance); a stock the store can't serve is then fetched on its own as before.
-    // A batch still reading at the deadline carries on after the response and holds what it reads,
-    // so the page's next ask has it; meanwhile its stocks count as still loading (no single-stock
-    // reads started behind it).
-    let batchLate = false;
-    const batch = storedChartsBatch(stocks.map((s) => s.ticker), range).catch(() => null);
-    const stored = (await byDeadline(batch, deadline, () => (batchLate = true))) ?? new Map<string, ChartData>();
-    const [raw, nifty] = await Promise.all([
-      mapLimit(stocks, CONCURRENCY, (s) => {
-        const hit = stored.get(s.ticker);
-        if (hit) return Promise.resolve(hit);
-        if (batchLate) return (pending.push(s.ticker), Promise.resolve(null));
-        return byDeadline(basketChart(s.ticker, range).catch(() => null), deadline, () => pending.push(s.ticker));
-      }),
+    const symbols = stocks.map((s) => s.ticker);
+    const [{ charts: raw, pending }, nifty] = await Promise.all([
+      gatherCharts(symbols, deadline, startStoredChartsBatch(symbols, range), (t) => basketChart(t, range)),
       niftyP,
     ]);
     const days = nifty?.points.map((p) => p.t) ?? [];

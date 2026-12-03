@@ -6,7 +6,7 @@
 // Which callers read the store first: the baskets (backtests, industry figures, the rule-based
 // lists and the projections' price statistics). The stock pop-up's charts still fetch Yahoo first,
 // for the day's live moves, and fall back to the store. A basket's backtest reads all its stocks
-// together first (storedChartsBatch). Cutting a range from the bars is ./shape.ts.
+// together first (startStoredChartsBatch). Cutting a range from the bars is ./shape.ts.
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { cached, peekCached } from "@/lib/live/cache";
@@ -14,7 +14,8 @@ import { MAX_QUOTE_AGE_DAYS } from "@/lib/live/freshness";
 import { getChartWithFallback, getOhlcChart, getSymbolChart, type ChartData, type ChartRange, type OhlcData } from "@/lib/live/yahoo";
 import { STORE_DAYS, storedRange, toCandles, toPoints, type StoredBar } from "./bars";
 import { createReadGate, ReadTimedOut, StorePaused } from "./read-gate";
-import { batchWindowDays, chartOf, shapeStored, storedChartFrom, windowCovers, withLastDay, type Loaded, type Shaped } from "./shape";
+import { chartOf, shapeStored, withLastDay, type Loaded, type Shaped } from "./shape";
+import { asLoaded, gatedChunks, startBatch, type BatchDeps, type BatchHandle, type ChunkRows, type HeldWindow } from "./batch";
 
 const DAY = 86_400_000;
 // The store moves once a day: an instance's in-memory copy may be this old (it asks the shared cache
@@ -113,86 +114,69 @@ export async function storedChart(key: string, range: ChartRange): Promise<Chart
   return s ? chartOf(range, s) : null;
 }
 
-// Reading many series at once (storedChartsBatch): the bar rows one query returns stay near
-// BATCH_ROWS (a 1M read asks for ~180 series a query, 1Y for ~18, 5Y for 3). The time goes on
-// sending the rows, not on the database (25,000 rows take ~10 ms there, and 5-25 s over a slow
-// link), and a query past READ_TIMEOUT_MS would pause the store on this instance.
-const BATCH_ROWS = 5_000;
+// Reading many series at once (startStoredChartsBatch, ./batch.ts). One query a chunk of about
+// BATCH_ROWS bar rows (a 1M read: BATCH_KEYS series a chunk; 1Y ~45; 5Y ~9), chunks one after
+// another (a single turn at the gate). The time goes on sending the rows, not on the database
+// (25,000 rows take ~10 ms there, 5-25 s over a slow link). A chunk slower than
+// BATCH_CHUNK_TIMEOUT_MS leaves only its own stocks to be read one by one; it doesn't pause the store.
+const BATCH_ROWS = 12_000;
 const BATCH_KEYS = 200;
+const BATCH_CHUNK_TIMEOUT_MS = 15_000;
+
+type ChunkRow = { key: string; source: string; exchange: string; lastDay: string | null; days: string[] | null; closes: number[] | null };
+
+/** Some series and their closes from `fromDay` on, one row a series (days as YYYY-MM-DD text). */
+async function queryChunk(keys: string[], fromDay: string): Promise<ChunkRows> {
+  const rows = await prisma.$queryRaw<ChunkRow[]>`
+    SELECT s.key, s.source, s.exchange, s."lastDay"::text AS "lastDay", b.days, b.closes
+    FROM "PriceSeries" s
+    LEFT JOIN LATERAL (
+      SELECT array_agg(p.day::text ORDER BY p.day) AS days, array_agg(p.close ORDER BY p.day) AS closes
+      FROM "PriceBar" p
+      WHERE p.key = s.key AND p.day >= ${fromDay}::date
+    ) b ON true
+    WHERE s.key = ANY(${keys})`;
+  return Object.fromEntries(rows.map((r) => [r.key, { source: r.source, exchange: r.exchange, lastDay: r.lastDay, days: r.days ?? [], closes: r.closes ?? [] }]));
+}
+const gatedChunk = gatedChunks(gate, queryChunk, BATCH_CHUNK_TIMEOUT_MS);
+// Shared by every instance like a single series (the daily top-up expires PRICES_TAG), keyed on the
+// chunk's keys and day, which the same basket asks for in the same chunks all day.
+const sharedChunk = unstable_cache(gatedChunk, ["price-store-window-v1"], { revalidate: SHARED_REVALIDATE_SECONDS, tags: [PRICES_TAG] });
+
+const batchDeps: BatchDeps = {
+  held: (key, days) => {
+    const whole = peekCached<Loaded | null>(`store2:${key}:c`, TTL_MS);
+    if (whole) return whole;
+    const w = peekCached<HeldWindow | null>(`store2w:${key}:${days}`, TTL_MS);
+    return w ? asLoaded(w) : null;
+  },
+  hold: (key, days, w) => void cached(`store2w:${key}:${days}`, TTL_MS, async () => w),
+  readChunk: (keys, fromDay) => sharedChunk(keys, fromDay).catch((e: unknown) => (noNextCache(e) ? gatedChunk(keys, fromDay) : Promise.reject(e))),
+  failed: (keys, e) => {
+    if (e instanceof ReadTimedOut) console.warn(`price store: reading ${keys.length} series together took over ${BATCH_CHUNK_TIMEOUT_MS / 1000}s; reading them one by one`);
+    else readFailed(`${keys.length} series`, e);
+  },
+  rows: BATCH_ROWS,
+  maxKeys: BATCH_KEYS,
+};
 
 /**
- * Many series' closes for a range from the store in a few queries (through the gate), for a basket
- * of hundreds of stocks: two reads per stock took minutes on a cold instance. Each chart is the one storedChart(key, range) answers; a key it would answer
- * null for (no series, stale, too short, a range the store doesn't keep) is absent, and so is one
- * whose read failed, so the caller fetches it the single-stock way. Series already held in memory
- * answer from there; the ones read here are held a while too (the range's window only).
+ * Starts reading many series' closes for a range from the store (./batch.ts startBatch), for a
+ * basket of hundreds of stocks: two reads per stock took minutes on a cold instance. Each chart is
+ * the one storedChart(key, range) answers. The handle's map fills as each chunk lands; a key
+ * settled without a chart (no stored chart, or a chunk that failed) is for the caller to fetch the
+ * single-stock way.
  */
+export function startStoredChartsBatch(keys: string[], range: ChartRange): BatchHandle {
+  if (Date.now() < absentUntil) return { charts: new Map(), settled: new Set(keys), done: Promise.resolve() };
+  return startBatch(keys, range, batchDeps);
+}
+
+/** All of a batch's charts, once it is done. */
 export async function storedChartsBatch(keys: string[], range: ChartRange): Promise<Map<string, ChartData>> {
-  const out = new Map<string, ChartData>();
-  const days = batchWindowDays(range);
-  if (days == null || Date.now() < absentUntil) return out;
-  const put = (key: string, got: Loaded) => {
-    const c = storedChartFrom(key, range, got);
-    if (c) out.set(key, c);
-  };
-  const toRead: string[] = [];
-  for (const key of new Set(keys)) {
-    // A whole series storedChart read (the same answer), else one an earlier batch read for this window.
-    const got = peekCached<Loaded | null>(`store2:${key}:c`, TTL_MS) ?? peekCached<Loaded | null>(`store2w:${key}:${days}`, TTL_MS);
-    if (got) put(key, got);
-    else toRead.push(key);
-  }
-  if (!toRead.length) return out;
-  const now = Date.now();
-  const windowFrom = now - days * DAY;
-  // Which series are fresh (as load() judges them), BATCH_KEYS a query; then their bars, about
-  // BATCH_ROWS a query.
-  type Series = { key: string; source: string; exchange: string; lastDay: Date | null };
-  const readSeriesRows = (chunk: string[]) =>
-    oneRead(() => prisma.priceSeries.findMany({ where: { key: { in: chunk } }, select: { key: true, source: true, exchange: true, lastDay: true } })).catch(
-      (e: unknown): Series[] => readFailed(`${chunk.length} series`, e) ?? [],
-    );
-  const fresh = (await Promise.all(chunked(toRead, BATCH_KEYS).map(readSeriesRows))).flat().filter((s) => s.lastDay && now - s.lastDay.getTime() <= MAX_QUOTE_AGE_DAYS * DAY);
-  const perQuery = Math.max(1, Math.min(BATCH_KEYS, Math.floor(BATCH_ROWS / Math.ceil((days * 5) / 7))));
-  await Promise.all(
-    chunked(fresh, perQuery).map(async (chunk) => {
-      const bars = await readBars(chunk.map((s) => s.key), windowFrom).catch((e: unknown) => readFailed(`${chunk.length} series' bars`, e));
-      for (const s of chunk) {
-        const list = bars?.get(s.key);
-        const lastT = list?.[list.length - 1]?.t;
-        // A series whose bars stop well before its last day (the window may have cut its range) is read on its own.
-        if (!list || !lastT || !windowCovers(range, days, windowFrom, lastT)) continue;
-        const got: Loaded = { source: s.source, exchange: s.exchange === "BSE" ? "BSE" : "NSE", bars: list };
-        void cached(`store2w:${s.key}:${days}`, TTL_MS, async () => got);
-        put(s.key, got);
-      }
-    }),
-  );
-  return out;
-}
-
-function chunked<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
-
-/** Some series' daily closes from `windowFrom` (ms) on, in one query. */
-async function readBars(keys: string[], windowFrom: number): Promise<Map<string, StoredBar[]>> {
-  const rows = await oneRead(() =>
-    prisma.priceBar.findMany({
-      where: { key: { in: keys }, day: { gte: new Date(windowFrom) } },
-      orderBy: [{ key: "asc" }, { day: "asc" }],
-      select: { key: true, day: true, close: true },
-    }),
-  );
-  const bars = new Map<string, StoredBar[]>();
-  for (const r of rows) {
-    let list = bars.get(r.key);
-    if (!list) bars.set(r.key, (list = []));
-    list.push({ t: r.day.toISOString().slice(0, 10), o: null, h: null, l: null, c: r.close, v: null });
-  }
-  return bars;
+  const h = startStoredChartsBatch(keys, range);
+  await h.done;
+  return h.charts;
 }
 
 /** A stock's candles for a range from the store, or null (also for a closes-only series). */

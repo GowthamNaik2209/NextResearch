@@ -53,7 +53,13 @@ export function createReadGate(o: ReadGateOptions) {
     for (const w of waiting.splice(0)) w(false);
   }
 
-  async function run<T>(read: () => Promise<T>): Promise<T> {
+  /**
+   * `opts.timeoutMs`: this read's own deadline (default the gate's). `opts.pause: false`: missing it
+   * doesn't pause the store (a big batched read, slow because of its size rather than the database:
+   * only its own series go elsewhere). Its turn is still held until the query really ends.
+   */
+  async function run<T>(read: () => Promise<T>, opts: { timeoutMs?: number; pause?: boolean } = {}): Promise<T> {
+    const timeoutMs = opts.timeoutMs ?? o.timeoutMs;
     if (paused()) throw new StorePaused();
     if (running < o.atOnce) running++;
     else if (!(await new Promise<boolean>((r) => waiting.push(r)))) throw new StorePaused();
@@ -82,11 +88,11 @@ export function createReadGate(o: ReadGateOptions) {
     p.then(done, done);
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new ReadTimedOut(o.timeoutMs)), o.timeoutMs)));
+    const late = new Promise<never>((_, reject) => (timer = setTimeout(() => reject(new ReadTimedOut(timeoutMs)), timeoutMs)));
     try {
       return await Promise.race([p, late]);
     } catch (e) {
-      if (e instanceof ReadTimedOut) pause();
+      if (e instanceof ReadTimedOut && opts.pause !== false) pause();
       throw e;
     } finally {
       clearTimeout(timer);
