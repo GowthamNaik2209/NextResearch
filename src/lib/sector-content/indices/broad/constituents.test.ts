@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { INDUSTRY_ZONE, keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
-import { NEW_COMPANIES, NOT_YET_COVERED } from "./new-companies";
+import { NEW_COMPANIES, NOT_YET_COVERED, PENDING_RECORDS } from "./new-companies";
 import { readConstituents } from "../../index-coverage";
 import { getSector } from "../../index";
 import { listCompanyPages } from "../../companies";
@@ -52,7 +52,7 @@ test("generated files are current", () => {
   for (const [slug, f] of Object.entries(FILES)) {
     const rebuilt = buildConstituentRecords(readConstituents(csv(slug)), homeLookup);
     assert.deepStrictEqual(f.records, rebuilt, `${slug}: run npx tsx scripts/build-index-constituents.ts`);
-    assert.deepStrictEqual(f.members.map((m) => m.key), f.records.map((r) => r.key), `${slug} members: run npx tsx scripts/build-index-constituents.ts`);
+    assert.deepStrictEqual(f.members.map((m) => m.key), f.records.filter((r) => !(r.symbol in NOT_YET_COVERED)).map((r) => r.key), `${slug} members: run npx tsx scripts/build-index-constituents.ts`);
     assert.match(f.asOf, /^\d{4}-\d{2}-\d{2}$/);
   }
 });
@@ -76,8 +76,11 @@ test("the builder names a symbol with no text", () => {
   assert.throws(() => buildConstituentRecords([{ symbol: "ZZZZ", industry: "Power", name: "Zed" }], () => null), /ZZZZ/);
 });
 
-test("every new company has a role, two strengths and two risks, and no constituent is left uncovered", () => {
-  assert.deepEqual(Object.keys(NOT_YET_COVERED), []);
+test("every new company has a role, two strengths and two risks, and the only gap is HEGRAPHITE", () => {
+  assert.deepEqual(Object.keys(NOT_YET_COVERED), ["HEGRAPHITE"]);
+  assert.match(NOT_YET_COVERED.HEGRAPHITE, /FY27/);
+  assert.equal(PENDING_RECORDS.HEGRAPHITE.name, "HEG Ltd");
+  for (const symbol of Object.keys(NOT_YET_COVERED)) assert.ok(!(symbol in NEW_COMPANIES), `${symbol} is in both NEW_COMPANIES and NOT_YET_COVERED`);
   for (const [symbol, t] of Object.entries(NEW_COMPANIES)) {
     assert.ok(t.name && t.role.length > 20, symbol);
     assert.equal(t.strengths?.length, 2, `${symbol} strengths`);

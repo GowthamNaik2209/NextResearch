@@ -50,12 +50,6 @@ export const NEW_COMPANIES: Record<string, Text> = {
     strengths: ["One of the larger graphite-electrode makers outside China", "Steel's move to cleaner electric-arc furnaces supports long-run electrode demand"],
     risks: ["Electrode prices swing widely with the steel cycle and Chinese supply", "Needle coke, its main raw material, is costly and volatile"],
   },
-  HEGRAPHITE: {
-    name: "HEG Graphite",
-    role: "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; it took over HEG's electrode business in the Sep 2026 demerger, while the old listed company, renamed HEG Advanced Materials, kept the TACC anode project",
-    strengths: ["Runs one of the world's largest single-site graphite-electrode plants", "Sells to steelmakers in India and many export markets"],
-    risks: ["Electrode prices swing with the steel cycle and Chinese supply, while needle coke and power costs squeeze margins", "No share in the graphite-anode business, which stayed with HEG Advanced Materials"],
-  },
   JINDALSAW: {
     name: "Jindal Saw",
     role: "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
@@ -175,4 +169,16 @@ export const NEW_COMPANIES: Record<string, Text> = {
 };
 
 /** Constituents with no module and no entry above, with the reason (empty when the files are fully covered). */
-export const NOT_YET_COVERED: Record<string, string> = {};
+export const NOT_YET_COVERED: Record<string, string> = {
+  HEGRAPHITE: "Listed Sep 2026 after the HEG demerger; no annual results yet, so no company figures until its FY27 results",
+};
+
+/** Drafted records for NOT_YET_COVERED symbols, kept for when their figures arrive: move one into NEW_COMPANIES then. Nothing renders this map. */
+export const PENDING_RECORDS: Record<string, Text> = {
+  HEGRAPHITE: {
+    name: "HEG Ltd",
+    role: "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; it took over HEG's electrode business in the Sep 2026 demerger, while the old listed company, renamed HEG Advanced Materials, kept the TACC anode project",
+    strengths: ["Runs one of the world's largest single-site graphite-electrode plants", "Sells to steelmakers in India and many export markets"],
+    risks: ["Electrode prices swing with the steel cycle and Chinese supply, while needle coke and power costs squeeze margins", "No share in the graphite-anode business, which stayed with HEG Advanced Materials"],
+  },
+};

@@ -5,6 +5,7 @@
 import type { SectorDef } from "../../core";
 import { BROAD_DOMAINS, INDUSTRIES } from "./industries";
 import type { BroadIndexSlug, ConstituentRecord } from "./keys";
+import { NOT_YET_COVERED } from "./new-companies";
 
 /** The index slug list, once. */
 export const BROAD_INDICES: BroadIndexSlug[] = ["nifty500", "niftymidcap150", "niftysmallcap250"];
@@ -27,9 +28,12 @@ export function defineBroadIndex(h: { co: (symbol: string) => unknown; ASOF: str
   const { co, ASOF } = h;
   const op = (key: string) => ({ key, exposureType: "operator", exposureStrength: "high" });
 
+  // A constituent still in NOT_YET_COVERED has no company figures yet, so it gets no tile (no supplier, no co() call, no zone link).
+  const shown = spec.constituents.filter((c) => !(c.symbol in NOT_YET_COVERED));
+
   // Group the constituents by industry; larger industries first, then by name.
   const byIndustry = new Map<string, ConstituentRecord[]>();
-  for (const c of spec.constituents) {
+  for (const c of shown) {
     if (!INDUSTRIES[c.industry]) throw new Error(`${spec.slug}: unknown industry "${c.industry}" (${c.symbol})`);
     byIndustry.set(c.industry, [...(byIndustry.get(c.industry) ?? []), c]);
   }
@@ -69,7 +73,7 @@ export function defineBroadIndex(h: { co: (symbol: string) => unknown; ASOF: str
     stage: "heatmap",
     muted: true, // Task 10 removes it
     headerTitle: spec.headerTitle,
-    headerSub: spec.headerSub({ stocks: spec.constituents.length, industries: industries.length }),
+    headerSub: spec.headerSub({ stocks: shown.length, industries: industries.length }),
     whyNow: spec.whyNow,
     thesisSummary: spec.thesisSummary,
     dataStatus: "demo",

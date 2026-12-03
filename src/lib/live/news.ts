@@ -486,7 +486,6 @@ const ALIASES: Record<string, string[]> = {
   ACE: ["action construction"],
   CPPLUS: ["cp plus"],
   CARBORUNIV: ["cumi"],
-  HEGRAPHITE: ["heg"],
   LLOYDSME: ["lmel"],
   NSLNISP: ["nagarnar steel"],
   ATGL: ["adani gas"],

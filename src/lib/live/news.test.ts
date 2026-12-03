@@ -1660,18 +1660,18 @@ test("isAbout: recent listings (Nov 2026) match their own headlines, not look-al
   for (const [h, c, want] of cases) assert.equal(isAbout(h, c), want, `${c.ticker}: ${h}`);
 });
 
-// Broad indices (Dec 2026): the 26 constituents no module covered. Same-name siblings (MMTC-PAMP, IRB InvIT,
+// Broad indices (Dec 2026): the 25 constituents no module covered. Same-name siblings (MMTC-PAMP, IRB InvIT,
 // Indraprastha Medical, Mahanagar Telephone, NMDC vs NMDC Steel), the two graphite-electrode makers, foreign parents
 // (KSB SE, RHI Magnesita N.V.) and names that are everyday words ("ace", "graphite", "prime focus", "Martin", "Lloyds").
 test("isAbout tells the broad-index newcomers apart from siblings, parents, each other and everyday words", () => {
-  const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India", HEG = "HEG Graphite";
+  const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India";
   const HEGAM = "HEG Advanced Materials (TACC anode)", IGL = "Indraprastha Gas", MGL = "Mahanagar Gas", IRB = "IRB Infrastructure Developers";
   const PF = "Prime Focus", MMTC = "MMTC Ltd", SW = "Swan Corp", UM = "Usha Martin", LM = "Lloyds Metals & Energy", JSL = "Jindal Stainless";
   check([
     // Each name in the shape the coverage check uses, and in the short forms headlines use.
     ...([
       ["AIA Engineering", "AIAENG"], [ACE, "ACE"], [CP, "CPPLUS"], [CU, "CARBORUNIV"], ["Elecon Engineering", "ELECON"],
-      ["Godawari Power & Ispat", "GPIL"], [GR, "GRAPHITE"], [HEG, "HEGRAPHITE"], ["Jindal Saw", "JINDALSAW"], ["KSB Ltd", "KSB"],
+      ["Godawari Power & Ispat", "GPIL"], [GR, "GRAPHITE"], ["Jindal Saw", "JINDALSAW"], ["KSB Ltd", "KSB"],
       ["RHI Magnesita India", "RHIM"], ["Tega Industries", "TEGA"], [UM, "USHAMART"], ["Welspun Corp", "WELCORP"], [JSL, "JSL"],
       [LM, "LLOYDSME"], ["NMDC Steel", "NSLNISP"], ["Sarda Energy & Minerals", "SARDAEN"], ["Adani Total Gas", "ATGL"],
       ["Bharat Coking Coal", "BHARATCOAL"], [IGL, "IGL"], [MGL, "MGL"], [SW, "SWANCORP"], [IRB, "IRB"], [PF, "PFOCUS"], [MMTC, "MMTC"],
@@ -1687,18 +1687,12 @@ test("isAbout tells the broad-index newcomers apart from siblings, parents, each
     ["Murugappa group's Tube Investments Q2 profit up", CU, "CARBORUNIV", false],
     ["Elecon bags gearbox order from steel plant", "Elecon Engineering", "ELECON", true],
     ["Godavari Biorefineries IPO opens", "Godawari Power & Ispat", "GPIL", false],
-    // Two graphite-electrode makers and HEG's anode spin-off: each only on its own name.
+    // Graphite India and HEG's anode spin-off: each only on its own name (HEG Ltd, ticker HEGRAPHITE, is not covered yet).
     ["Graphite electrode prices rise as steel output picks up", GR, "GRAPHITE", false],
-    ["Graphite electrode prices rise as steel output picks up", HEG, "HEGRAPHITE", false],
     ["India's graphite reserves draw interest from battery makers", GR, "GRAPHITE", false],
-    ["Graphite India Q2 profit jumps", HEG, "HEGRAPHITE", false],
-    ["HEG shares surge on electrode price hike", HEG, "HEGRAPHITE", true],
     ["HEG shares surge on electrode price hike", GR, "GRAPHITE", false],
-    ["HEG Advanced Materials' TACC commissions anode line", HEG, "HEGRAPHITE", false],
     ["HEG Advanced Materials' TACC commissions anode line", HEGAM, "HEGAM", true],
-    ["HEG Graphite shares debut after demerger", HEG, "HEGRAPHITE", true],
-    ["HEG Graphite shares debut after demerger", HEGAM, "HEGAM", false],
-    ["HEG Graphite shares debut after demerger", GR, "GRAPHITE", false],
+    ["HEG Ltd shares debut after demerger", HEGAM, "HEGAM", false],
     ["Building materials demand rises in Q3", HEGAM, "HEGAM", false],
     ["Naveen Jindal saw strong steel demand ahead", "Jindal Saw", "JINDALSAW", false],
     ["Jindal Saw bags water pipeline order", "Jindal Saw", "JINDALSAW", true],

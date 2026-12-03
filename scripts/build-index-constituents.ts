@@ -1,6 +1,6 @@
 // Turns the NSE constituent files of the broad indices (data/<slug>.csv) into generated data modules:
 //   src/lib/sector-content/indices/broad/<slug>.generated.ts          full text records (server side)
-//   src/lib/sector-content/indices/broad/<slug>.members.generated.ts  keys and zones only (browser safe)
+//   src/lib/sector-content/indices/broad/<slug>.members.generated.ts  keys and zones only (browser safe), without NOT_YET_COVERED symbols
 // Read-only on the database (none is used). Prints who joined and who left against the previous file.
 //
 //   npx tsx scripts/build-index-constituents.ts --as-of=YYYY-MM-DD   (the day the CSVs were downloaded)
@@ -66,7 +66,8 @@ function main() {
     const csvPath = resolve(__dirname, `../data/${slug}.csv`);
     const rows = readConstituents(readFileSync(csvPath, "utf8"));
     const records = buildConstituentRecords(rows, homeLookup);
-    const members = records.map((r) => {
+    // A NOT_YET_COVERED symbol keeps its record (the index still holds it) but gets no tile, so it is no member and gets no scenario notes.
+    const members = records.filter((r) => !(r.symbol in NOT_YET_COVERED)).map((r) => {
       const zone = INDUSTRY_ZONE[r.industry];
       if (!zone) throw new Error(`${slug}: ${r.symbol} has industry "${r.industry}" with no zone in INDUSTRY_ZONE`);
       return { key: r.key, zone };

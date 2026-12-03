@@ -4,13 +4,13 @@ import { getSector, listSectors } from "../../index";
 import { SECTOR_LOADERS } from "../../sectors/load";
 import { INDUSTRY_ZONE, type BroadIndexSlug } from "./keys";
 import { BROAD_DOMAINS, DOMAINS, INDUSTRIES } from "./industries";
-import { NEW_COMPANIES } from "./new-companies";
+import { NEW_COMPANIES, NOT_YET_COVERED } from "./new-companies";
 import { BROAD_INDICES } from "./define";
 import { CONSTITUENTS as C500 } from "./nifty500.generated";
 import { CONSTITUENTS as CMID } from "./niftymidcap150.generated";
 import { CONSTITUENTS as CSMALL } from "./niftysmallcap250.generated";
 
-const RECORDS: Record<BroadIndexSlug, { industry: string }[]> = {
+const RECORDS: Record<BroadIndexSlug, { symbol: string; industry: string }[]> = {
   nifty500: C500, niftymidcap150: CMID, niftysmallcap250: CSMALL,
 };
 
@@ -28,7 +28,7 @@ for (const slug of ["nifty500", "niftymidcap150", "niftysmallcap250"] as BroadIn
   test(`${slug}: one zone per industry, one supplier per constituent, header count`, () => {
     const s = getSector(slug)!;
     assert.ok(s, "registered");
-    const recs = RECORDS[slug];
+    const recs = RECORDS[slug].filter((r) => !(r.symbol in NOT_YET_COVERED));
     const industries = [...new Set(recs.map((r) => r.industry))];
     assert.equal(s.zones.length, industries.length);
     assert.deepEqual(s.zones.map((z) => z.id).sort(), industries.map((i) => INDUSTRY_ZONE[i]).sort());
@@ -43,6 +43,19 @@ for (const slug of ["nifty500", "niftymidcap150", "niftysmallcap250"] as BroadIn
     for (const z of s.zones) for (const sup of z.suppliers) { const k = typeof sup === "string" ? sup : sup.key; assert.ok(s.suppliers[k], k); }
   });
 }
+
+test("a NOT_YET_COVERED symbol (HEGRAPHITE) gets no tile; listed suppliers = constituents minus NOT_YET_COVERED", () => {
+  assert.ok("HEGRAPHITE" in NOT_YET_COVERED);
+  for (const slug of BROAD_INDICES) {
+    const s = getSector(slug)!;
+    const all = RECORDS[slug];
+    const gaps = all.filter((r) => r.symbol in NOT_YET_COVERED).length;
+    assert.ok(!("hegraphite" in s.suppliers), slug);
+    assert.ok(!JSON.stringify(s.zones).includes("hegraphite"), slug);
+    assert.equal(Object.values(s.suppliers).filter((x) => x.listed).length, all.length - gaps, slug);
+  }
+  assert.ok(RECORDS.nifty500.some((r) => r.symbol === "HEGRAPHITE"), "HEGRAPHITE is still a Nifty 500 constituent");
+});
 
 test("listSectors includes all three and the loaders exist", () => {
   const slugs = listSectors().map((x) => x.id);

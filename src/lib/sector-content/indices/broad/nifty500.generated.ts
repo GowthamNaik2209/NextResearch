@@ -3270,7 +3270,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "hegam",
     "industry": "Capital Goods",
     "name": "HEG Advanced Materials (TACC anode)",
-    "role": "The listed HEG company, renamed HEG Advanced Materials on 2 Sep 2026 after its demerger: it keeps TACC, which is building a 20,000 t a year synthetic graphite anode plant in Madhya Pradesh, while the graphite-electrode business moved to HEG Graphite Ltd",
+    "role": "The listed HEG company, renamed HEG Advanced Materials on 2 Sep 2026 after its demerger: it keeps TACC, which is building a 20,000 t a year synthetic graphite anode plant in Madhya Pradesh, while the graphite-electrode business moved to HEG Ltd (NSE: HEGRAPHITE)",
     "strengths": [
       "Graphitisation know-how carried over from the group's electrode business",
       "~₹2,250 Cr anode project with an SBI credit line; commissioning targeted for Q1 FY28",
@@ -3279,23 +3279,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Anode start-up slipped from 2025 to FY28",
       "Chinese anode pricing",
-      "After the demerger the electrode cash flows sit in HEG Graphite, not in this stock"
+      "After the demerger the electrode cash flows sit in HEG Ltd, not in this stock"
     ]
   },
   {
     "symbol": "HEGRAPHITE",
     "key": "hegraphite",
     "industry": "Capital Goods",
-    "name": "HEG Graphite",
-    "role": "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; it took over HEG's electrode business in the Sep 2026 demerger, while the old listed company, renamed HEG Advanced Materials, kept the TACC anode project",
-    "strengths": [
-      "Runs one of the world's largest single-site graphite-electrode plants",
-      "Sells to steelmakers in India and many export markets"
-    ],
-    "risks": [
-      "Electrode prices swing with the steel cycle and Chinese supply, while needle coke and power costs squeeze margins",
-      "No share in the graphite-anode business, which stayed with HEG Advanced Materials"
-    ]
+    "name": "HEG Ltd.",
+    "role": ""
   },
   {
     "symbol": "HFCL",
