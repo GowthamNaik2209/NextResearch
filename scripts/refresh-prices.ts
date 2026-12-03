@@ -6,7 +6,8 @@
 //   npx tsx scripts/refresh-prices.ts --apply          fetch and store everything due, chunk after chunk
 //   npx tsx scripts/refresh-prices.ts --only=LT,BEL --apply   just these keys (tickers, or ^NSEI etc.)
 //   npx tsx scripts/refresh-prices.ts --only=deep --refetch --apply   every deep series (Nifty 500 stocks, broad indices),
-//       fetched again even if done today (a first fill of their whole history)
+//       fetched again even if done today: the one-time full-history backfill (a deep series still holding
+//       five years is fetched whole, back to 2000)
 //
 // Writes go to DATABASE_URL (.env); the run prints which database first. It takes the day's
 // PriceRun lease like the cron, so the two never work at once (it waits while the cron holds it).

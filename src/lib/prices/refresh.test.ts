@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deleteWhere, KEEP_BEFORE, storeKeys } from "./refresh";
+import { deleteWhere, KEEP_BEFORE, needsWholeHistory, storeKeys } from "./refresh";
 
 const FIRST = new Date("2026-11-20T00:00:00Z");
 const CUTOFF = new Date("2000-01-01T00:00:00Z");
@@ -26,6 +26,17 @@ test("Nifty 500 stocks and the broad indices are deep", () => {
   for (const k of ["^CRSLDX", MID, "NIFTYSMLCAP250.NS"]) assert.equal(by.get(k)?.deep, true, k);
   const stocks = keys.filter((k) => !k.benchmark);
   const deep = stocks.filter((k) => k.deep).length;
+  assert.equal(by.get("CGPOWER")?.deep, true, "a Nifty 500 stock outside the Nifty 50");
+  assert.equal(by.get("20MICRONS")?.deep, false, "a covered non-member stays shallow");
   assert.ok(deep > 50, `deep stocks ${deep}`);
   assert.ok(deep < stocks.length, "not every stock is deep");
+});
+
+test("needsWholeHistory: refetch forces whole history for a series at the five-year cut", () => {
+  const recent = new Date("2026-12-01T00:00:00Z");
+  assert.equal(needsWholeHistory({ atCut: true, fullAt: recent, stale: false, refetch: true }), true);
+  assert.equal(needsWholeHistory({ atCut: true, fullAt: recent, stale: false, refetch: false }), false);
+  assert.equal(needsWholeHistory({ atCut: true, fullAt: new Date("2026-10-01T00:00:00Z"), stale: false, refetch: false }), true);
+  assert.equal(needsWholeHistory({ atCut: true, fullAt: recent, stale: true, refetch: false }), true);
+  assert.equal(needsWholeHistory({ atCut: false, fullAt: recent, stale: true, refetch: true }), false);
 });

@@ -12,7 +12,7 @@
 // couple of weeks are fetched; when those disagree with what is stored on a day both have (a split
 // or bonus Yahoo adjusted after we stored the old prices) the whole series is fetched again and replaced.
 //
-// The Nifty 50's stocks and the Nifty 50 index keep their whole daily history (from 2000, or their
+// The Nifty 500's stocks (the Nifty 50 included) and the broad indices keep their whole daily history (from 2000, or their
 // listing), for the explorer's what-if episodes (2008, 2013, 2020...). Their weekly re-read covers the
 // last five years only and keeps the older bars; changed history still brings the whole series again.
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
@@ -35,7 +35,7 @@ const FAILS_IN_A_ROW = 8;
 // Every series is re-fetched whole at least this often, so any change to its history (a split Yahoo
 // adjusted late, a corrected print) reaches the store within a week even if the top-up missed it.
 const WHOLE_EVERY_DAYS = 7;
-// How far back a deep series (the Nifty 50's) reaches, and the day this began: a deep series last
+// How far back a deep series (the Nifty 500's) reaches, and the day this began: a deep series last
 // fetched whole before it holds five years only and is fetched in full on its next top-up.
 const DEEP_FROM = Date.parse("2000-01-01T00:00:00Z");
 const DEEP_HISTORY_SINCE = Date.parse("2026-10-30T00:00:00Z");
@@ -48,11 +48,19 @@ const NIFTY500_SYMBOLS = new Set(NIFTY500.map((c) => c.symbol));
 export const KEEP_BEFORE: Record<string, string> = { "NIFTYMIDCAP150.NS": "2019-01-14" };
 
 export type RefreshMode = "replaceAll" | "recent" | "topUp";
+/**
+ * A deep series still at the five-year cut needs its whole history: its last whole fetch was before
+ * deep history began, it is due its weekly re-read, or it was named with --refetch (the one-time backfill).
+ */
+export function needsWholeHistory(o: { atCut: boolean; fullAt: Date | null | undefined; stale: boolean; refetch: boolean }): boolean {
+  return o.atCut && (o.refetch || !o.fullAt || o.fullAt.getTime() < DEEP_HISTORY_SINCE || o.stale);
+}
+
 /** Which bars a write replaces: the whole series, its recent bars, or the overlap plus bars past what it keeps. */
 export function deleteWhere(key: string, mode: RefreshMode, first: Date, cutoff: Date): Prisma.PriceBarWhereInput {
   const base: Prisma.PriceBarWhereInput =
     mode === "replaceAll" ? { key } : mode === "recent" ? { key, day: { gte: first } } : { key, OR: [{ day: { gte: first } }, { day: { lt: cutoff } }] };
-  const keep = KEEP_BEFORE[key];
+  const keep = Object.hasOwn(KEEP_BEFORE, key) ? KEEP_BEFORE[key] : undefined;
   return keep ? { ...base, AND: [{ day: { gte: new Date(`${keep}T00:00:00Z`) } }] } : base;
 }
 /** Days of bars a series keeps: five years, or back to 2000 for a deep one. */
@@ -65,7 +73,7 @@ const dateOf = (t: string) => new Date(`${t}T00:00:00Z`);
 /**
  * What the store keeps: every company with a page (by its ticker) and every benchmark (by its Yahoo
  * symbol), except listings with no traded price (../financials/no-quote.ts). `deep`: the whole
- * history, not five years (the Nifty 50's stocks and the index itself).
+ * history, not five years (the Nifty 500's stocks and the broad indices).
  */
 export function storeKeys(): { key: string; benchmark: boolean; deep: boolean }[] {
   const out = new Map<string, { benchmark: boolean; deep: boolean }>();
@@ -126,16 +134,16 @@ async function fetchSince(s: Series, from: Date): Promise<Fetched | null> {
 const rows = (key: string, bars: StoredBar[]) => bars.map((b) => ({ key, day: dateOf(b.t), open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v }));
 
 /** Brings one series up to date; "none" when its source has no prices for it. */
-async function topUp(prisma: PrismaClient, key: string, benchmark: boolean, s: Series | undefined, target: Date, deep = false): Promise<"whole" | "top-up" | "none"> {
+async function topUp(prisma: PrismaClient, key: string, benchmark: boolean, s: Series | undefined, target: Date, deep = false, refetch = false): Promise<"whole" | "top-up" | "none"> {
   const keep = keepDays(deep);
   const cutoff = new Date(Date.now() - keep * DAY);
   const stale = !s?.fullAt || Date.now() - s.fullAt.getTime() > WHOLE_EVERY_DAYS * DAY;
   // A deep series still holding five years only: its first bar sits at the five-year cut of its last
   // whole fetch. Fetched in full straight away if that fetch was before deep history began, else at its
-  // weekly re-read (a stock that joined the Nifty 50 later; or one listed under five years ago, which
+  // weekly re-read (a stock that joined the Nifty 500 later; or one listed under five years ago, which
   // simply gets its whole short history weekly, as every series used to).
   const atCut = !!s?.firstDay && !!s.fullAt && s.firstDay.getTime() >= s.fullAt.getTime() - (STORE_DAYS + 10) * DAY;
-  const short = deep && !!s?.lastDay && atCut && (s.fullAt!.getTime() < DEEP_HISTORY_SINCE || stale);
+  const short = deep && !!s?.lastDay && needsWholeHistory({ atCut, fullAt: s.fullAt, stale, refetch });
   // Whole: a new series; one on Screener's closes (Yahoo may have it again: it is asked first);
   // or not fetched whole for a week.
   let whole = !s?.lastDay || s.source === "screener" || stale || short;
@@ -169,13 +177,13 @@ async function topUp(prisma: PrismaClient, key: string, benchmark: boolean, s: S
   if (!got?.bars.length) return "none";
   // Up to the day being topped up: a run during market hours must not store today's live price as a close.
   // An index with imported older bars: only the days from where NSE's file ends.
-  const keepFrom = KEEP_BEFORE[key] ?? "";
+  const keepFrom = Object.hasOwn(KEEP_BEFORE, key) ? KEEP_BEFORE[key] : "";
   const bars = got.bars.filter((b) => b.t >= iso(cutoff) && b.t >= keepFrom && b.t <= iso(target));
   if (!bars.length) return "none";
   const first = dateOf(bars[0].t);
   const last = dateOf(bars[bars.length - 1].t);
   // (An index with imported older bars never replaces all: its oldest stored bar stays its first.)
-  const replaceAll = whole && !recent && !(key in KEEP_BEFORE);
+  const replaceAll = whole && !recent && !Object.hasOwn(KEEP_BEFORE, key);
   // A whole deep series is ~6,000 rows: past the 5 s a transaction gets by default, so it has longer.
   await prisma.$transaction(
     async (tx) => {
@@ -288,7 +296,7 @@ export async function runPriceChunk(prisma: PrismaClient, opts: PriceChunkOption
           const k = todo[next++];
           let how: Awaited<ReturnType<typeof topUp>> | null = null;
           try {
-            how = await topUp(prisma, k.key, k.benchmark, series.get(k.key), target, k.deep);
+            how = await topUp(prisma, k.key, k.benchmark, series.get(k.key), target, k.deep, !!opts.only && !!opts.refetch);
           } catch (e) {
             log(`${k.key}: ${String(e).replace(/\s+/g, " ").slice(-300)}`);
           }

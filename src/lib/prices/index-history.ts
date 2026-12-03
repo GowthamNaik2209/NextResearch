@@ -1,7 +1,8 @@
 // Pure helpers for scripts/import-index-history.ts: reading NSE's Historical Data CSV export of an
 // index (columns Date, Open, High, Low, Close; dates like 14-Jan-2019) and choosing the rows to store.
 // No I/O, so they are unit-tested.
-export type IndexBar = { t: string; o: number; h: number; l: number; c: number };
+// Older NSE exports are close-only: open, high and low are then null.
+export type IndexBar = { t: string; o: number | null; h: number | null; l: number | null; c: number };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
@@ -29,7 +30,7 @@ function splitCsvLine(line: string): string[] {
   return out.map((x) => x.trim());
 }
 
-/** The bars of an NSE history CSV, in file order; rows with a bad date or a dash for a figure are skipped. */
+/** The bars of an NSE history CSV, in file order; rows with a bad date or no valid close are skipped, a dash for open/high/low gives null. */
 export function parseNseHistory(text: string): IndexBar[] {
   const lines = text.replace(/^﻿/, "").split(/\r?\n/).filter((l) => l.trim());
   const head = splitCsvLine(lines[0] ?? "").map((h) => h.toLowerCase());
@@ -40,8 +41,11 @@ export function parseNseHistory(text: string): IndexBar[] {
   for (const line of lines.slice(1)) {
     const f = splitCsvLine(line);
     const t = parseNseDate(f[iD] ?? "");
-    const [o, h, l, c] = [iO, iH, iL, iC].map((i) => Number((f[i] ?? "").replace(/,/g, "")));
-    if (!t || ![o, h, l, c].every((n) => Number.isFinite(n) && n > 0)) continue;
+    const [o, h, l, c] = [iO, iH, iL, iC].map((i) => {
+      const n = Number((f[i] ?? "").replace(/,/g, ""));
+      return Number.isFinite(n) && n > 0 ? n : null;
+    });
+    if (!t || c === null) continue;
     out.push({ t, o, h, l, c });
   }
   return out;

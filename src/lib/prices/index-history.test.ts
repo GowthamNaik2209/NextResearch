@@ -27,3 +27,8 @@ test("only days before KEEP_BEFORE and after 2000 are imported", () => {
   const picked = rowsToImport(parseNseHistory(CSV), "2019-01-14");
   assert.deepEqual(picked.map((r) => r.t), ["2019-01-11"]);
 });
+
+test("close-only rows are kept with null open, high and low", () => {
+  const rows = parseNseHistory('Date,Open,High,Low,Close\n"10-Jan-2010","-","-","-","5,000.50"\n"11-Jan-2010","-","-","-","-"\n');
+  assert.deepEqual(rows, [{ t: "2010-01-10", o: null, h: null, l: null, c: 5000.5 }]);
+});

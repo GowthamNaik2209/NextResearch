@@ -21,7 +21,8 @@ async function main() {
   if (!keepBefore) throw new Error(`${key} has no KEEP_BEFORE date (src/lib/prices/refresh.ts)`);
   console.log(`database: ${databaseLabel()}`);
   const bars = rowsToImport(parseNseHistory(readFileSync(file, "utf8")), keepBefore);
-  console.log(`${bars.length} bars to insert for ${key}, ${bars[0]?.t ?? "-"} to ${bars[bars.length - 1]?.t ?? "-"} (before ${keepBefore})`);
+  const days = bars.map((b) => b.t).sort();
+  console.log(`${bars.length} bars to insert for ${key}, ${days[0] ?? "-"} to ${days[days.length - 1] ?? "-"} (before ${keepBefore})`);
   if (!args.includes("--apply")) {
     console.log("Count only. Add --apply to write.");
     return;
@@ -29,11 +30,17 @@ async function main() {
   if (!bars.length) return;
   const prisma = scriptPrisma();
   try {
+    if (!(await prisma.priceSeries.findUnique({ where: { key }, select: { key: true } }))) {
+      throw new Error(`${key} has no price series yet: run the daily refresh once so the series exists, then import`);
+    }
     const data = bars.map((b) => ({ key, day: new Date(`${b.t}T00:00:00Z`), open: b.o, high: b.h, low: b.l, close: b.c, volume: null }));
-    const { count } = await prisma.priceBar.createMany({ data, skipDuplicates: true });
-    const oldest = await prisma.priceBar.findFirst({ where: { key }, orderBy: { day: "asc" }, select: { day: true } });
-    if (oldest) await prisma.priceSeries.update({ where: { key }, data: { firstDay: oldest.day } });
-    console.log(`inserted ${count} bars; firstDay ${oldest?.day.toISOString().slice(0, 10)}`);
+    const { count, first } = await prisma.$transaction(async (tx) => {
+      const { count } = await tx.priceBar.createMany({ data, skipDuplicates: true });
+      const oldest = await tx.priceBar.findFirst({ where: { key }, orderBy: { day: "asc" }, select: { day: true } });
+      if (oldest) await tx.priceSeries.update({ where: { key }, data: { firstDay: oldest.day } });
+      return { count, first: oldest?.day };
+    }, { timeout: 60_000, maxWait: 30_000 });
+    console.log(`inserted ${count} bars; firstDay ${first?.toISOString().slice(0, 10)}`);
   } finally {
     await prisma.$disconnect();
   }
