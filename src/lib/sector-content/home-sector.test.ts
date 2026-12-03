@@ -77,7 +77,7 @@ test("the Nifty 50 is a company's home iff it holds the company and no industry 
 // doesn't hold; the smallest index wins (Midcap 150 / Smallcap 250 over the Nifty 500). The rule must
 // hold while the broad indices are muted and after they are unmuted.
 const PRODUCTS = PRODUCTS_RAW as unknown as Record<string, SectorDef>;
-const NEW_TICKERS = [...Object.keys(NEW_COMPANIES), "HEGRAPHITE"];
+const NEW_TICKERS = Object.keys(NEW_COMPANIES);
 const unmutedBroad = () => {
   const copy: Record<string, SectorDef> = { ...PRODUCTS };
   for (const slug of ["nifty500", "niftymidcap150", "niftysmallcap250"]) copy[slug] = { ...PRODUCTS[slug], muted: false };

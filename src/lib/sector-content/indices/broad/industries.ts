@@ -19,12 +19,12 @@ export const DOMAINS: SectorDomain[] = [
  * colours as DOMAINS, with descriptions that hold for any size of company. DOMAINS keeps the Nifty 50's own wording.
  */
 const BROAD_DOMAIN_TEXT: Record<string, string> = {
-  financials: "Banks, NBFCs, housing and microfinance lenders, insurers, fund houses, brokers and exchanges - one of the largest blocks of any broad index, driven by credit growth, deposit costs and asset quality.",
-  tech: "IT services and software exporters, engineering-services firms, telecom operators, tower companies and network-equipment makers - dollar earners and India's data build-out.",
-  consumption: "Staples, durables, vehicles and their parts, retail, restaurants, travel, apparel and media - what Indian households spend on, from soap to SUVs.",
-  energy: "Oil, gas, coal, power, metals, cement and chemicals - the commodity and utility end of the market, tied to global prices and government capex.",
-  infra: "Capital goods, construction, ports, logistics, airlines, real estate and conglomerates - the capex and logistics side of the economy.",
-  healthcare: "Drugmakers selling in India and abroad, ingredient and contract manufacturers, hospital chains and diagnostics labs.",
+  financials: "Banks, NBFCs and other lenders, plus businesses such as insurers, fund houses and brokers - one of the largest blocks of any broad index, driven by credit growth, deposit costs and asset quality.",
+  tech: "IT services and software firms, and telecom businesses such as operators, tower companies and network-equipment makers - dollar earners and India's data build-out.",
+  consumption: "What Indian households spend on, from soap to SUVs: staples, durables, vehicles and their parts, and consumer services such as retail and travel.",
+  energy: "The commodity and utility end of the market, such as oil and gas, power, metals, cement and chemicals - tied to global prices and government capex.",
+  infra: "Capital goods makers, builders, real estate developers and transport and logistics firms - the capex and logistics side of the economy.",
+  healthcare: "Drugmakers selling in India and abroad, plus other health businesses such as contract manufacturers, hospitals and labs.",
 };
 export const BROAD_DOMAINS: SectorDomain[] = DOMAINS.map((d) => {
   const description = BROAD_DOMAIN_TEXT[d.id];

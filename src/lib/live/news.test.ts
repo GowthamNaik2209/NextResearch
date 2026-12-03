@@ -1664,7 +1664,7 @@ test("isAbout: recent listings (Nov 2026) match their own headlines, not look-al
 // Indraprastha Medical, Mahanagar Telephone, NMDC vs NMDC Steel), the two graphite-electrode makers, foreign parents
 // (KSB SE, RHI Magnesita N.V.) and names that are everyday words ("ace", "graphite", "prime focus", "Martin", "Lloyds").
 test("isAbout tells the broad-index newcomers apart from siblings, parents, each other and everyday words", () => {
-  const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India", HEG = "HEG Ltd";
+  const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India", HEG = "HEG Graphite";
   const HEGAM = "HEG Advanced Materials (TACC anode)", IGL = "Indraprastha Gas", MGL = "Mahanagar Gas", IRB = "IRB Infrastructure Developers";
   const PF = "Prime Focus", MMTC = "MMTC Ltd", SW = "Swan Corp", UM = "Usha Martin", LM = "Lloyds Metals & Energy", JSL = "Jindal Stainless";
   check([
@@ -1696,6 +1696,9 @@ test("isAbout tells the broad-index newcomers apart from siblings, parents, each
     ["HEG shares surge on electrode price hike", GR, "GRAPHITE", false],
     ["HEG Advanced Materials' TACC commissions anode line", HEG, "HEGRAPHITE", false],
     ["HEG Advanced Materials' TACC commissions anode line", HEGAM, "HEGAM", true],
+    ["HEG Graphite shares debut after demerger", HEG, "HEGRAPHITE", true],
+    ["HEG Graphite shares debut after demerger", HEGAM, "HEGAM", false],
+    ["HEG Graphite shares debut after demerger", GR, "GRAPHITE", false],
     ["Building materials demand rises in Q3", HEGAM, "HEGAM", false],
     ["Naveen Jindal saw strong steel demand ahead", "Jindal Saw", "JINDALSAW", false],
     ["Jindal Saw bags water pipeline order", "Jindal Saw", "JINDALSAW", true],
@@ -1734,10 +1737,14 @@ test("isAbout tells the broad-index newcomers apart from siblings, parents, each
     ["IRB Infrastructure Trust raises funds", IRB, "IRB", false],
     ["IRB jawans deployed for election duty", IRB, "IRB", false],
     ["IRB toll collection rises 18% in November", IRB, "IRB", true],
+    ["IRB approves raising Rs 2,000 crore via NCDs", IRB, "IRB", true],
+    ["Institutional review board clears trial", IRB, "IRB", false],
     ["Infra Remains Govt's Prime Focus In Budget", PF, "PFOCUS", false],
     ["Exports a prime focus for the commerce ministry", PF, "PFOCUS", false],
     ["Why is Prime Focus stock rising today", PF, "PFOCUS", true],
     ["DNEG wins visual effects Oscar", PF, "PFOCUS", true],
+    ["Namit Malhotra's Prime Focus to raise Rs 500 crore", PF, "PFOCUS", true],
+    ["The Prime Focus board approves DNEG merger", PF, "PFOCUS", true],
     ["MMTC-PAMP launches new gold coins", MMTC, "MMTC", false],
     ["MMTC shares surge on asset sale", MMTC, "MMTC", true],
     ["Tata AIA Life launches new plan", "AIA Engineering", "AIAENG", false],

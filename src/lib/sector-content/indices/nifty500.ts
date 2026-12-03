@@ -13,12 +13,12 @@ export function defineNifty500(h: { co: (symbol: string) => unknown; ASOF: strin
     whyNow: [
       "It covers most of the listed market's value: the fairest single read on Indian shares.",
       "Flexi-cap and other diversified equity funds often measure themselves against it.",
-      "Its mid and small caps add industries the Nifty 50 lacks: chemicals, realty, textiles, media.",
+      "Its mid and small caps add industries the Nifty 50 lacks, such as chemicals and realty.",
     ],
     thesisSummary: [
       "A bet on the whole listed economy - credit, capex and consumption - not just its leaders.",
       "Large caps set the direction; mid and small caps add faster growth and bigger swings.",
-      "Weights follow free-float value, so lenders and the largest firms drive most of the return.",
+      "Weights follow the value of shares available to trade, so the biggest firms lead returns.",
     ],
     featuredSignals: [
       "RBI policy rate, liquidity and bank credit growth",

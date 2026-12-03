@@ -663,7 +663,7 @@ const NOT_ABOUT: Record<string, RegExp> = {
   PNGJL: only("gadgil|\\bpngjl\\b|png jewellers"),
   // Broad indices (Dec 2026).
   // Police India Reserve Battalions and US research review boards, not IRB Infrastructure.
-  IRB: /\birb (?:jawans?|personnel|battalions?|constables?|commandos?|men|approv\w*|review)\b|\bindia reserve battalion|\binstitutional review board/i,
+  IRB: /\birb (?:jawans?|personnel|battalions?|constables?|commandos?|men)\b|\bindia reserve battalion|\binstitutional review board/i,
   // KSB SE & Co. KGaA, the German parent.
   KSB: /\bksb (?:se|ag|kgaa|gmbh)\b|\bfrankenthal\b/i,
   // RHI Magnesita N.V., the global parent.
@@ -674,8 +674,9 @@ const NOT_ABOUT: Record<string, RegExp> = {
   USHAMART: /\busha martin (?:university|school|schools|foundation|academy)\b/i,
   // A Jindal who "saw" something ("Naveen Jindal saw ...").
   JINDALSAW: /\b(?:naveen|sajjan|savitri|parth|prithviraj|ratan|nirmal|shallu|sangita|tarun|abhyuday|o ?p) jindal saw\b/i,
-  // "Infra remains the government's prime focus": the phrase, not the company.
-  PFOCUS: /\bprime focus (?:of|area|areas)\b|(?:\b(?:the|our|a|its|their|his|her|my|key|main|top)\s+|['’]s\s+)prime focus\b(?!\s+(?:ltd|limited|technologies|shares?|stock|group))/i,
+  // "Infra remains the government's prime focus": the phrase, not the company. Never when the headline names DNEG,
+  // the ticker or the promoter, or a business word follows ("The Prime Focus board approves ...").
+  PFOCUS: /^(?!.*\b(?:dneg|pfocus|namit malhotra)\b)(?:.*\bprime focus (?:of|area|areas)\b|.*\b(?:govt|government|centre|center|ministry|budget|rbi|sebi|india|state|party|policy|pm|modi)['’]s prime focus\b|.*\b(?:the|our|a|its|their|his|her|my|key|main|top)\s+prime focus\b(?!\s+(?:ltd|limited|technologies|shares?|stock|group|board|q[1-4]|results?|profit|net|to|says|plans?|raises?|posts?|reports?|bags|wins)\b))/i,
   NFL: /\b(?:playoffs?|super bowl|touchdowns?|quarterbacks?|chiefs|bills|patriots|eagles|cowboys|49ers|packers|steelers|ravens|nfl (?:season|games?|teams?|week|stars?|players?|draft))\b/i,
 };
 // Companies that go by an acronym that is also a short word ("Forest Rec parkrun", "Highlights: Rec"):

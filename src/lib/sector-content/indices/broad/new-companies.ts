@@ -51,10 +51,10 @@ export const NEW_COMPANIES: Record<string, Text> = {
     risks: ["Electrode prices swing widely with the steel cycle and Chinese supply", "Needle coke, its main raw material, is costly and volatile"],
   },
   HEGRAPHITE: {
-    name: "HEG Ltd",
-    role: "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; holds the electrode business after the 2026 demerger that left HEG Advanced Materials separate",
+    name: "HEG Graphite",
+    role: "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; it took over HEG's electrode business in the Sep 2026 demerger, while the old listed company, renamed HEG Advanced Materials, kept the TACC anode project",
     strengths: ["Runs one of the world's largest single-site graphite-electrode plants", "Sells to steelmakers in India and many export markets"],
-    risks: ["Electrode prices swing widely with the steel cycle and Chinese supply", "Needle coke and power costs squeeze margins"],
+    risks: ["Electrode prices swing with the steel cycle and Chinese supply, while needle coke and power costs squeeze margins", "No share in the graphite-anode business, which stayed with HEG Advanced Materials"],
   },
   JINDALSAW: {
     name: "Jindal Saw",
@@ -109,7 +109,7 @@ export const NEW_COMPANIES: Record<string, Text> = {
     name: "NMDC Steel",
     role: "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
     strengths: ["A new, large integrated steel plant", "Iron ore from NMDC's nearby mines"],
-    risks: ["The plant is still ramping up and has made losses", "Government plans to sell a stake add uncertainty"],
+    risks: ["Earnings rest on a single plant running at steady, high output", "A possible government stake sale could change its ownership and strategy"],
   },
   SARDAEN: {
     name: "Sarda Energy & Minerals",
@@ -120,8 +120,8 @@ export const NEW_COMPANIES: Record<string, Text> = {
   // Oil Gas & Consumable Fuels.
   ATGL: {
     name: "Adani Total Gas",
-    role: "City gas distributor selling CNG and piped natural gas across many licence areas in India, jointly owned by the Adani group and France's TotalEnergies",
-    strengths: ["Licences for a wide spread of city gas areas", "France's TotalEnergies as co-owner and partner"],
+    role: "City gas distributor selling CNG and piped natural gas across many licence areas in India, part-owned by the Adani group",
+    strengths: ["Licences for a wide spread of city gas areas", "Room to add customers as piped gas reaches new areas"],
     risks: ["Cuts in cheap domestic gas allocation raise costs", "News about the wider Adani group has moved the shares sharply"],
   },
   BHARATCOAL: {

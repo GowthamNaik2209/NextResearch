@@ -92,10 +92,10 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "atgl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Adani Total Gas",
-    "role": "City gas distributor selling CNG and piped natural gas across many licence areas in India, jointly owned by the Adani group and France's TotalEnergies",
+    "role": "City gas distributor selling CNG and piped natural gas across many licence areas in India, part-owned by the Adani group",
     "strengths": [
       "Licences for a wide spread of city gas areas",
-      "France's TotalEnergies as co-owner and partner"
+      "Room to add customers as piped gas reaches new areas"
     ],
     "risks": [
       "Cuts in cheap domestic gas allocation raise costs",
