@@ -63,3 +63,21 @@ test("a pinned (selected) stock stays visible beyond the usual few", () => {
   assert.equal(got.size, PHONE_GROUP_SIZE + 1);
   assert.equal(phoneVisible(mk(10), "returns", () => 0, none, "nope").size, PHONE_GROUP_SIZE);
 });
+
+test("with tile sizes, a collapsed group fills whole rows of four cells", () => {
+  const size: Record<string, number> = { s0: 4, s1: 2, s2: 1, s3: 1, s4: 1, s5: 1, s6: 2, s7: 1, s8: 1, s9: 1 };
+  const cells = (k: string) => size[k];
+  const sum = (ks: Set<string>) => [...ks].reduce((n, k) => n + size[k], 0);
+  // Top six: 4+2+1+1+1+1 = 10 cells; s6 (2) fits the 2 missing, so it's added.
+  const got = phoneVisible(mk(10), "returns", () => 0, none, null, cells);
+  assert.equal(sum(got) % 4, 0);
+  assert.deepEqual([...got].sort(), ["s0", "s1", "s2", "s3", "s4", "s5", "s6"]);
+  // Already whole rows: nothing added.
+  assert.equal(phoneVisible(mk(10), "returns", () => 0, none, null, (k) => (k === "s0" || k === "s1" ? 2 : 1)).size, 6);
+  // A big tile that doesn't fit the gap is skipped for a smaller one further down.
+  const s2: Record<string, number> = { s0: 2, s1: 1, s2: 1, s3: 1, s4: 1, s5: 1, s6: 4, s7: 1, s8: 1, s9: 1 };
+  const got2 = phoneVisible(mk(10), "returns", () => 0, none, null, (k) => s2[k]);
+  assert.deepEqual([...got2].sort(), ["s0", "s1", "s2", "s3", "s4", "s5", "s7"]);
+  // Not enough small tiles left: as many as there are, never more than the group.
+  assert.ok(phoneVisible(mk(7), "returns", () => 0, none, null, (k) => (k === "s6" ? 4 : 1)).size <= 7);
+});

@@ -78,6 +78,14 @@ export function HeatmapStage({
   useEffect(() => {
     if (zoneId) scrollRef.current?.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [zoneId]);
+  // "Show fewer" on a phone: the group just collapsed, its header brought back into view (it was far
+  // above after reading the whole group), once the shorter group is drawn.
+  const [collapsed, setCollapsed] = useState<{ id: string } | null>(null);
+  useEffect(() => {
+    if (!collapsed) return;
+    const head = scrollRef.current?.querySelector(`[data-group="${CSS.escape(collapsed.id)}"] .heat-group-head`);
+    head?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [collapsed]);
   const [got, setGot] = useState<{ range: Range; ret: Map<string, number>; pending: Set<string>; dayOf?: string } | "error" | null>(null);
   // A cold backtest answers before every stock's prices are in (`pending`): those tiles keep their
   // placeholder, and it is asked again a few times until they arrive.
@@ -137,6 +145,8 @@ export function HeatmapStage({
   const caps = groups.flatMap((g) => g.stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : []))).sort((a, b) => a - b);
   const median = caps.length ? caps[Math.floor(caps.length / 2)] : 0;
   const sizeOf = (c: number | null) => (!c || !median ? 1 : c >= median * 4 ? 3 : c >= median * 1.6 ? 2 : 1);
+  // Grid cells a tile of each size takes (explorer.css: s2 spans two columns, s3 two by two).
+  const CELLS = { 1: 1, 2: 2, 3: 4 } as const;
 
   const history = new Map(episodes.status === "ok" ? rankByHistory(sector, episodes.list).map((r) => [r.key, r.vsIndex]) : []);
   const netOf = (s: Stock) => combined?.stocks.get(s.key) ?? null;
@@ -224,7 +234,8 @@ export function HeatmapStage({
         </div>
       </div>
 
-      <div className="heat-groups">
+      {/* "big": an index that collapses on phones (the Nifty 50 doesn't), whose long names hyphenate. */}
+      <div className={"heat-groups" + (collapses ? " big" : "")}>
         {ordered.map((g) => {
           const zoneNet = combined?.zones.get(g.id);
           const touched = zoneNet != null || g.stocks.some((s) => netOf(s));
@@ -232,13 +243,14 @@ export function HeatmapStage({
           const a = view === "impact" ? null : avg(g);
           // Phones only (max-sm:hidden), and only for the big indices: the tiles outside the few shown.
           const phoneKeep = collapses && g.stocks.length > PHONE_GROUP_SIZE && !openIds.includes(g.id)
-            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false, g.id === zoneId ? supplierKey : null)
+            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false, g.id === zoneId ? supplierKey : null, (k) => CELLS[sizeOf(byKey.get(k)!.mcapCr)])
             : null;
           const canCollapse = collapses && g.stocks.length > PHONE_GROUP_SIZE;
           const isOpen = openIds.includes(g.id);
           return (
             <section
               key={g.id}
+              data-group={g.id}
               className={"heat-group" + (dim ? " dim" : "") + (g.id === zoneId ? " picked" : "") + (hoverZoneId === g.id ? " hover" : "")}
               style={{ ["--zc" as string]: g.color } as React.CSSProperties}
             >
@@ -307,7 +319,10 @@ export function HeatmapStage({
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  onClick={() => setOpened({ view, ids: isOpen ? openIds.filter((id) => id !== g.id) : [...openIds, g.id] })}
+                  onClick={() => {
+                    setOpened({ view, ids: isOpen ? openIds.filter((id) => id !== g.id) : [...openIds, g.id] });
+                    if (isOpen) setCollapsed({ id: g.id });
+                  }}
                   className="mt-2 hidden min-h-9 w-full items-center justify-center rounded-full border border-accent bg-transparent px-3 text-xs font-semibold text-ink-soft hover:text-ink max-sm:flex"
                 >
                   {isOpen ? "Show fewer" : `Show all ${g.stocks.length}`}
