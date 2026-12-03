@@ -5,7 +5,7 @@
 //   npx tsx scripts/refresh-prices.ts                  status only: what is stored, what is due (no writes)
 //   npx tsx scripts/refresh-prices.ts --apply          fetch and store everything due, chunk after chunk
 //   npx tsx scripts/refresh-prices.ts --only=LT,BEL --apply   just these keys (tickers, or ^NSEI etc.)
-//   npx tsx scripts/refresh-prices.ts --only=nifty50 --refetch --apply   the Nifty 50's stocks and index,
+//   npx tsx scripts/refresh-prices.ts --only=deep --refetch --apply   every deep series (Nifty 500 stocks, broad indices),
 //       fetched again even if done today (a first fill of their whole history)
 //
 // Writes go to DATABASE_URL (.env); the run prints which database first. It takes the day's
@@ -19,9 +19,9 @@ import { databaseLabel, scriptPrisma } from "./db";
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
 const REFETCH = args.includes("--refetch");
-// "--only=nifty50": every deep series (the Nifty 50's stocks and the index).
+// "--only=deep" (or the older "nifty50"): every deep series (the Nifty 500's stocks and the broad indices).
 const ONLY_ARG = args.find((a) => a.startsWith("--only="))?.split("=")[1]?.split(",");
-const onlyKeys = () => (ONLY_ARG?.includes("nifty50") ? storeKeys().filter((k) => k.deep).map((k) => k.key) : ONLY_ARG);
+const onlyKeys = () => (ONLY_ARG?.some((a) => a === "deep" || a === "nifty50") ? storeKeys().filter((k) => k.deep).map((k) => k.key) : ONLY_ARG);
 const prisma = scriptPrisma();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
