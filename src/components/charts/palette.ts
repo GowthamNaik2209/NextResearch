@@ -11,7 +11,7 @@ export const SLOTS = {
   dark: ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9"],
 };
 
-export type Dash = "solid" | "long" | "dash" | "dot" | "dotted";
+export type Dash = "solid" | "long" | "dash" | "dot" | "dotted" | "dashdot";
 
 /** A dash on the canvas chart. */
 export const STYLE: Record<Dash, LineStyle> = {
@@ -20,6 +20,8 @@ export const STYLE: Record<Dash, LineStyle> = {
   dash: LineStyle.Dashed,
   dot: LineStyle.SparseDotted,
   dotted: LineStyle.Dotted,
+  // The canvas library has no dash-dot; it draws the long dash. The legend swatch shows the true pattern.
+  dashdot: LineStyle.LargeDashed,
 };
 
 /** The same dash as an SVG stroke-dasharray, for legend and table swatches. */
@@ -29,4 +31,5 @@ export const DASHARRAY: Record<Dash, string | undefined> = {
   dash: "4 3",
   dot: "1 4",
   dotted: "2 2",
+  dashdot: "8 3 1 3",
 };

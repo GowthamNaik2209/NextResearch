@@ -6,6 +6,6 @@ export const MARKET_DASH: Record<string, Dash> = {
   sensex: "dot",
   nifty500: "long",
   niftymidcap150: "dotted",
-  niftysmallcap250: "solid",
+  niftysmallcap250: "dashdot",
 };
 export const marketDash = (id: string): Dash => MARKET_DASH[id] ?? "dash";
