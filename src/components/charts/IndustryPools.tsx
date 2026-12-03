@@ -8,6 +8,7 @@ import { StockLink } from "@/components/stock/StockLink";
 import { NA, croreShort, pct } from "@/lib/format";
 import { notMeaningfulNote } from "@/lib/financials/kinds";
 import { poolFmt, poolTick } from "./pool-format";
+import { firstDesc, nextSort, sortRows, type PoolSort, type PoolSortKey } from "./pool-table";
 import {
   LOWER_IS_BETTER,
   POOL_METRICS,
@@ -613,25 +614,45 @@ function metricLabel(m: { id: PoolMetricId; label: string }, year: string): stri
 // The company column stays put while the figures scroll sideways (a phone shows two or three).
 const STICKY = "sticky left-0 z-[1] min-w-[8.5rem] max-w-[11rem] bg-panel sm:static sm:max-w-none";
 
-/** The picked layer's companies with every figure; the chosen metric's column is marked. */
+/**
+ * The picked layer's companies with every figure; the chosen metric's column is marked. Every column
+ * heading sorts the table (best first on the first tap, reversed on the next); it starts sorted by the
+ * chosen metric and goes back to it when another metric is picked.
+ */
 function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric: PoolMetricId; year: string; offered: PoolMetric[] }) {
-  const cols: { id: PoolMetricId; label: string; cell: (c: PoolCompany) => string }[] = [
-    { id: "rev", label: "Revenue", cell: (c) => croreShort(c.rev[1]) },
-    { id: "np", label: "Net profit", cell: (c) => croreShort(c.np[1]) },
-    { id: "margin", label: "Margin", cell: (c) => (nmNote(c, "margin") ? NM : c.np[1] != null && c.rev[1] ? pct((c.np[1] / c.rev[1]) * 100) : NA) },
-    { id: "growth", label: "Rev growth", cell: (c) => fmt("growth", companyValue(c, "growth")) },
-    { id: "mcap", label: "Mkt cap", cell: (c) => croreShort(c.mcapCr) },
-    { id: "pe", label: `P/E (${year})`, cell: (c) => (c.np[1] != null && c.np[1] > 0 && c.mcapCr != null ? `${(c.mcapCr / c.np[1]).toFixed(1)}×` : c.np[1] != null && c.np[1] <= 0 ? "loss" : NA) },
-    { id: "roce", label: "ROCE", cell: (c) => (nmNote(c, "roce") ? NM : fmt("roce", companyValue(c, "roce"))) },
+  // Each column's number is the one its cell shows, so the order matches what is read.
+  const margin = (c: PoolCompany) => (nmNote(c, "margin") || c.np[1] == null || !c.rev[1] ? null : c.np[1] / c.rev[1]);
+  const pe = (c: PoolCompany) => (c.np[1] != null && c.np[1] > 0 && c.mcapCr != null ? c.mcapCr / c.np[1] : null);
+  const cols: { id: PoolMetricId; label: string; value: (c: PoolCompany) => number | null; cell: (c: PoolCompany) => string }[] = [
+    { id: "rev", label: "Revenue", value: (c) => c.rev[1] ?? null, cell: (c) => croreShort(c.rev[1]) },
+    { id: "np", label: "Net profit", value: (c) => c.np[1] ?? null, cell: (c) => croreShort(c.np[1]) },
+    { id: "margin", label: "Margin", value: margin, cell: (c) => (nmNote(c, "margin") ? NM : margin(c) != null ? pct(margin(c)! * 100) : NA) },
+    { id: "growth", label: "Rev growth", value: (c) => companyValue(c, "growth"), cell: (c) => fmt("growth", companyValue(c, "growth")) },
+    { id: "mcap", label: "Mkt cap", value: (c) => c.mcapCr ?? null, cell: (c) => croreShort(c.mcapCr) },
+    { id: "pe", label: `P/E (${year})`, value: pe, cell: (c) => (pe(c) != null ? `${pe(c)!.toFixed(1)}×` : c.np[1] != null && c.np[1] <= 0 ? "loss" : NA) },
+    { id: "roce", label: "ROCE", value: (c) => (nmNote(c, "roce") ? null : companyValue(c, "roce")), cell: (c) => (nmNote(c, "roce") ? NM : fmt("roce", companyValue(c, "roce"))) },
     // The lender and insurer figures when the industry offers them (P/B and ROE for every company;
     // a lender's figure reads "n.a." for everyone else, an insurer's likewise).
-    ...offered.filter((m) => !POOL_METRICS.some((p) => p.id === m.id)).map((m) => ({ id: m.id, label: m.label, cell: (c: PoolCompany) => (metricApplies(c, m.id) ? fmt(m.id, companyValue(c, m.id)) : NAP) })),
+    ...offered
+      .filter((m) => !POOL_METRICS.some((p) => p.id === m.id))
+      .map((m) => ({
+        id: m.id,
+        label: m.label,
+        value: (c: PoolCompany) => (metricApplies(c, m.id) ? companyValue(c, m.id) : null),
+        cell: (c: PoolCompany) => (metricApplies(c, m.id) ? fmt(m.id, companyValue(c, m.id)) : NAP),
+      })),
   ];
-  // Best first, as the ranking (lowest first for bad loans and the combined ratio); no figure last.
-  const low = LOWER_IS_BETTER.has(metric);
-  const key = (c: PoolCompany) => companyValue(c, metric) ?? (low ? Infinity : -Infinity);
+  // The tapped column, remembered with the metric it was tapped under: picking another metric sorts by it again.
+  const [tapped, setTapped] = useState<(PoolSort & { metric: PoolMetricId }) | null>(null);
+  const sort: PoolSort = tapped && tapped.metric === metric ? tapped : { key: metric, desc: firstDesc(metric) };
+  const onSort = (k: PoolSortKey) => setTapped({ ...nextSort(sort, k), metric });
+  const valueOf = (c: PoolCompany): number | string | null => {
+    if (sort.key === "name") return c.name;
+    const col = cols.find((x) => x.id === sort.key);
+    return col ? col.value(c) : companyValue(c, sort.key);
+  };
   // Only the companies that count: the rest are in the low-exposure list, to add from there.
-  const rows = [...layer.counted].sort((a, b) => (low ? key(a) - key(b) : key(b) - key(a)));
+  const rows = sortRows(layer.counted, sort, valueOf);
   // The short marks used in the cells, explained once under the table.
   const hasNm = rows.some((c) => nmNote(c, "margin"));
   const hasNa = rows.some((c) => offered.some((m) => !metricApplies(c, m.id)));
@@ -652,11 +673,9 @@ function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric
         <table className="w-full min-w-[640px] border-collapse text-xs tabular-nums sm:text-[13px]">
           <thead>
             <tr className="border-b border-line text-[11px] text-ink-soft">
-              <th className={STICKY + " py-1.5 pr-2 text-left font-semibold"}>Company</th>
+              <SortHead label="Company" k="name" sort={sort} onSort={onSort} className={STICKY + " pr-2 text-left"} />
               {cols.map((c) => (
-                <th key={c.id} className={"px-2 py-1.5 text-right font-semibold whitespace-nowrap " + (c.id === metric ? "bg-panel-2 text-ink" : "")}>
-                  {c.label}
-                </th>
+                <SortHead key={c.id} label={c.label} k={c.id} sort={sort} onSort={onSort} right className={"px-2 " + (c.id === metric ? "bg-panel-2 text-ink" : "")} />
               ))}
             </tr>
           </thead>
@@ -692,6 +711,28 @@ function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric
         )}
       </div>
     </div>
+  );
+}
+
+/** A column heading that sorts the layer table: tap for best first, tap again to reverse. */
+function SortHead({ label, k, sort, onSort, right = false, className = "" }: { label: string; k: PoolSortKey; sort: PoolSort; onSort: (k: PoolSortKey) => void; right?: boolean; className?: string }) {
+  const on = sort.key === k;
+  const way = (desc: boolean) => (k === "name" ? (desc ? "Z to A" : "A to Z") : desc ? "high to low" : "low to high");
+  return (
+    <th scope="col" aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"} className={"py-1 font-semibold whitespace-nowrap " + (right ? "text-right " : "") + className}>
+      <button
+        type="button"
+        onClick={() => onSort(k)}
+        aria-label={on ? `${label}, ${way(sort.desc)}. Tap for ${way(!sort.desc)}` : `Sort by ${label}, ${way(firstDesc(k))}`}
+        title={on ? `Sorted ${way(sort.desc)} · tap for ${way(!sort.desc)}` : `Sort ${way(firstDesc(k))}`}
+        className={"tap-y inline-flex min-h-7 items-center gap-1 whitespace-nowrap hover:text-ink pointer-coarse:min-h-9 " + (right ? "justify-end " : "") + (on ? "text-ink" : "")}
+      >
+        {label}
+        <span aria-hidden className={on ? "" : "opacity-30"}>
+          {on && !sort.desc ? "▲" : "▼"}
+        </span>
+      </button>
+    </th>
   );
 }
 
