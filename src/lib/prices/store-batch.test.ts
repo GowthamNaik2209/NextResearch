@@ -1,11 +1,18 @@
 // The batched store read against the single-stock one, on real series (DATABASE_URL, .env;
-// read-only): every chart storedChartsBatch answers is the one storedChart answers.
+// read-only): every chart startStoredChartsBatch lands is the one storedChart answers.
 import "dotenv/config";
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { prisma } from "@/lib/prisma";
 import type { ChartData, ChartRange } from "@/lib/live/yahoo";
-import { priceStorePaused, storedChart, storedChartsBatch } from "./store";
+import { priceStorePaused, startStoredChartsBatch, storedChart } from "./store";
+
+/** All of a batch's charts, once it is done (as backtestBasket reads them when in time). */
+async function storedChartsBatch(keys: string[], range: ChartRange): Promise<Map<string, ChartData>> {
+  const h = startStoredChartsBatch(keys, range);
+  await h.done;
+  return h.charts;
+}
 
 // Large caps, a Screener closes-only series (TECHERA), the Nifty 50 benchmark, a history cut by
 // HISTORY_FROM (TMPV), an unadjusted demerger (STLTECH), a smallcap, a 2025 listing (GROWW; and
@@ -16,7 +23,7 @@ after(() => prisma.$disconnect());
 
 const RANGES: ChartRange[] = ["1M", "1Y", "5Y"];
 
-test("storedChartsBatch answers what storedChart does, key by key (1M, 1Y, 5Y)", async () => {
+test("a batch read answers what storedChart does, key by key (1M, 1Y, 5Y)", async () => {
   if (!process.env.DATABASE_URL) throw new Error("This test reads the price store: set DATABASE_URL (see .env.example)");
   // Every range's batch first, while nothing is held in memory (each reads its range's window from
   // the database), then each key on its own (its whole series), then the batches again (now

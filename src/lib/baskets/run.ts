@@ -8,7 +8,7 @@ import { basketChart, basketSymbolChart, startStoredChartsBatch } from "@/lib/pr
 import type { BatchHandle } from "@/lib/prices/batch";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { basketWeights, runBacktest, slackDaysFor, splitHeld, type BacktestExcluded, type BacktestHolding, type JoinOptions, type PricePoint } from "./backtest";
-import { basketStock } from "./industry";
+import { MAX_BASKET_STOCKS, basketStock } from "./industry";
 import { runRebalanced, targetWeights, type Rebalance } from "./rebalance";
 import { isPlainHold, strategyQuery, type Strategy } from "./strategy";
 
@@ -83,21 +83,33 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 }
 
 /**
+ * A basket bigger than this reads its stocks' stored closes in a batch (a broad index: 150 to 500
+ * stocks). Up to it (every saved basket, the Nifty 50, most industries) each stock is read on its own
+ * as always: whole series the daily cron warms in the shared cache, which a batch's windows don't use.
+ */
+export const BATCH_MIN_STOCKS = MAX_BASKET_STOCKS;
+export const readsInBatch = (stocks: number) => stocks > BATCH_MIN_STOCKS;
+
+/**
  * Each stock's closes by the deadline, in `tickers` order, and the stocks still loading then.
- * Every stock's stored closes come from `batch` first (a few queries; one read per stock took
- * minutes for a 500-stock index on a cold instance). A stock the batch is done with but has no
- * chart for is fetched on its own (`single`: Yahoo or Screener), as before. At the deadline the
- * charts the batch has landed are used and the rest count as still loading: the batch carries on
- * after the response and holds what it reads, so the page's next ask (10 s later) has them, and no
- * single-stock reads are started behind it.
+ * With no `batch` (readsInBatch), each is fetched on its own (`single`: the store, else Yahoo or
+ * Screener). With one, every stock's stored closes come from it first (a few queries; one read per
+ * stock took minutes for a 500-stock index on a cold instance), and a stock the batch is done with
+ * but has no chart for is fetched on its own. At the deadline the charts the batch has landed are
+ * used and the rest count as still loading: the batch carries on after the response and holds what
+ * it reads, so the page's next ask (10 s later) has them, and no single-stock reads are started behind it.
  */
 export async function gatherCharts(
   tickers: string[],
   deadline: number,
-  batch: BatchHandle,
+  batch: BatchHandle | null,
   single: (ticker: string) => Promise<ChartData | null>,
 ): Promise<{ charts: (ChartData | null)[]; pending: string[] }> {
   const pending: string[] = [];
+  if (!batch) {
+    const charts = await mapLimit(tickers, CONCURRENCY, (t) => byDeadline(single(t).catch(() => null), deadline, () => pending.push(t)));
+    return { charts, pending };
+  }
   let late = false;
   await byDeadline(batch.done.then(() => true), deadline, () => (late = true));
   const charts = await mapLimit(tickers, CONCURRENCY, (t) => {
@@ -171,7 +183,7 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
     const niftyP = basketSymbolChart(BENCHMARKS.nifty50.symbol, range).catch(() => null);
     const symbols = stocks.map((s) => s.ticker);
     const [{ charts: raw, pending }, nifty] = await Promise.all([
-      gatherCharts(symbols, deadline, startStoredChartsBatch(symbols, range), (t) => basketChart(t, range)),
+      gatherCharts(symbols, deadline, readsInBatch(symbols.length) ? startStoredChartsBatch(symbols, range) : null, (t) => basketChart(t, range)),
       niftyP,
     ]);
     const days = nifty?.points.map((p) => p.t) ?? [];

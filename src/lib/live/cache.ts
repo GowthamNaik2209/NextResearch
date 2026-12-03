@@ -35,3 +35,20 @@ export function peekCached<T>(key: string, ttlMs: number): T | undefined {
   const hit = store.get(key);
   return hit && Date.now() - hit.at < ttlMs ? (hit.value as T) : undefined;
 }
+
+// Loads running now, shared and then forgotten (shareInflight).
+const sharing = new Map<string, Promise<unknown>>();
+
+/**
+ * One load at a time per key: a caller arriving while it runs shares its promise. Nothing is kept
+ * once it settles (for a big answer something else already holds, as a price-store chunk's rows are).
+ */
+export function shareInflight<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const running = sharing.get(key);
+  if (running) return running as Promise<T>;
+  const p = load().finally(() => {
+    if (sharing.get(key) === p) sharing.delete(key);
+  });
+  sharing.set(key, p);
+  return p;
+}

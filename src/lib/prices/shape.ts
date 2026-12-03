@@ -1,6 +1,7 @@
 // Pure half of reading the price store (./store.ts does the I/O): a range's chart cut from a
-// series' stored daily bars. One stock read on its own and many read together (./store.ts
-// storedChartsBatch) go through the same steps here, so they answer the same. No I/O, so it is
+// series' stored daily bars. One stock read on its own (./store.ts storedChart) and many read
+// together (./batch.ts startBatch, via store.ts startStoredChartsBatch) go through the same steps
+// here, so they answer the same. No I/O, so it is
 // unit-tested.
 import { MAX_QUOTE_AGE_DAYS } from "@/lib/live/freshness";
 import { HISTORY_FROM, type ChartData, type ChartRange, type Exchange } from "@/lib/live/yahoo";
@@ -78,6 +79,8 @@ export function batchWindowDays(range: ChartRange): number | null {
 export function windowCovers(range: ChartRange, windowDays: number, windowFrom: number, lastT: string): boolean {
   if (windowDays >= STORE_DAYS) return true;
   const r = storedRange(range);
-  // A day to spare: a date column against a timestamp compares in the database's time zone.
+  // The cut keeps bars from the last close's day less the range's days (bars.ts sinceDays); the
+  // window must start on or before that day. The query compares whole dates (day >= fromDay), so the
+  // extra day is only a margin.
   return !!r && Date.parse(`${lastT}T00:00:00Z`) - r.days * DAY - DAY >= windowFrom;
 }
