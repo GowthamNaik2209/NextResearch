@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { COLLAPSE_ABOVE, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
+import { COLLAPSE_ABOVE, collapsesOnPhones, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
 
 const mk = (n: number) => Array.from({ length: n }, (_, i) => ({ key: `s${i}`, mcapCr: (n - i) * 100 }));
 const none = () => false;
@@ -49,4 +49,17 @@ test("null values rank below any value", () => {
   const stocks = mk(8);
   const got = phoneVisible(stocks, "history", (k) => (k === "s7" ? 0.1 : null), none);
   assert.equal(got.has("s7"), true);
+});
+
+test("collapsing counts distinct stocks: 50 stocks, one in two zones, does not collapse", () => {
+  const keys = Array.from({ length: 50 }, (_, i) => `k${i}`);
+  assert.equal(collapsesOnPhones([...keys, "k0"]), false);
+  assert.equal(collapsesOnPhones([...keys, "extra"]), true);
+});
+
+test("a pinned (selected) stock stays visible beyond the usual few", () => {
+  const got = phoneVisible(mk(10), "returns", () => 0, none, "s9");
+  assert.equal(got.has("s9"), true);
+  assert.equal(got.size, PHONE_GROUP_SIZE + 1);
+  assert.equal(phoneVisible(mk(10), "returns", () => 0, none, "nope").size, PHONE_GROUP_SIZE);
 });

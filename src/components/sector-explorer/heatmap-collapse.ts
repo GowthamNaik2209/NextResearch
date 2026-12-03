@@ -6,6 +6,9 @@ export const COLLAPSE_ABOVE = 50;
 /** Tiles a collapsed group keeps showing on phones. */
 export const PHONE_GROUP_SIZE = 6;
 
+/** Whether an index collapses on phones: counted by distinct stocks, so one listed in two industries is not counted twice. */
+export const collapsesOnPhones = (keys: string[]) => new Set(keys).size > COLLAPSE_ABOVE;
+
 type View = "returns" | "impact" | "history";
 
 /**
@@ -18,6 +21,8 @@ export function phoneVisible(
   view: View,
   valueOf: (key: string) => number | null,
   hasNote: (key: string) => boolean,
+  /** A stock that must stay visible (the one selected in the panel), shown in addition to the usual few. */
+  pinned: string | null = null,
 ): Set<string> {
   const cap = (s: { mcapCr: number | null }) => s.mcapCr ?? -1;
   const mag = (key: string) => {
@@ -35,5 +40,7 @@ export function phoneVisible(
     }
     return cap(b) - cap(a);
   });
-  return new Set(sorted.slice(0, PHONE_GROUP_SIZE).map((s) => s.key));
+  const out = new Set(sorted.slice(0, PHONE_GROUP_SIZE).map((s) => s.key));
+  if (pinned && stocks.some((s) => s.key === pinned)) out.add(pinned);
+  return out;
 }

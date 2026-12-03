@@ -5,7 +5,7 @@ import { companyLinkKey, parseCrore, type SectorWithSlug } from "@/lib/sector-co
 import type { ChartRange } from "@/lib/live/yahoo";
 import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/baskets/series";
 import { HeatLegend, heatFmt, heatScale, heatStyle } from "@/components/charts/Heatmap";
-import { COLLAPSE_ABOVE, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
+import { collapsesOnPhones, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
 import { pts, rankByHistory, type Combined, type Episodes } from "./macro";
 
 // The explorer's stage for a sector drawn as a heatmap instead of a 3D model (stage: "heatmap", the
@@ -70,6 +70,8 @@ export function HeatmapStage({
   // Phones, big indices: the groups someone has opened with "Show all N". It belongs to the view it
   // was opened in, so changing the view collapses them again.
   const [opened, setOpened] = useState<{ view: View; ids: string[] }>({ view: "returns", ids: [] });
+  // Any change of view collapses them all again (adjusted while rendering, so there is no stale frame).
+  if (opened.view !== view) setOpened({ view, ids: [] });
   const openIds = opened.view === view ? opened.ids : [];
   // A newly picked industry moves to the top: bring the top into view.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -150,7 +152,7 @@ export function HeatmapStage({
   };
   const all = groups.flatMap((g) => g.stocks);
   const known = all.filter((s) => valueOf(s) != null);
-  const collapses = all.length > COLLAPSE_ABOVE;
+  const collapses = collapsesOnPhones(all.map((s) => s.key));
   const byKey = new Map(all.map((s) => [s.key, s]));
   const up = known.filter((s) => valueOf(s)! > 0).length;
 
@@ -229,7 +231,7 @@ export function HeatmapStage({
           const a = view === "impact" ? null : avg(g);
           // Phones only (max-sm:hidden), and only for the big indices: the tiles outside the few shown.
           const phoneKeep = collapses && g.stocks.length > PHONE_GROUP_SIZE && !openIds.includes(g.id)
-            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false)
+            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false, g.id === zoneId ? supplierKey : null)
             : null;
           const canCollapse = collapses && g.stocks.length > PHONE_GROUP_SIZE;
           const isOpen = openIds.includes(g.id);
