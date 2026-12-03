@@ -11,6 +11,7 @@ import { StockLink } from "@/components/stock/StockLink";
 import { ZOOM_OPTIONS, ZoomControls, useChartZoom } from "@/components/charts/ChartZoom";
 import { onSharedGrid, sharedInterval } from "@/lib/live/ohlc-format";
 import { DASHARRAY, SLOTS, STYLE, type Dash } from "@/components/charts/palette";
+import { marketDash } from "@/components/charts/market-dash";
 import { MenuButton, Switch } from "@/components/charts/controls";
 import { tickLabel } from "@/components/charts/ticks";
 import { cssVar, useSiteTheme, type SiteTheme } from "@/lib/theme";
@@ -199,7 +200,7 @@ export function BasketChart({
       if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, note: b.via ? "via ETF" : undefined, color: "var(--ink)", token: "--ink", width: 2, dash: i === 0 ? "solid" : "long" });
     });
     market.forEach((b) => {
-      if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, color: "var(--ink-soft)", token: "--ink-soft", width: 2, dash: b.id === "sensex" ? "dot" : "dash" });
+      if (benches.includes(b.id)) out.push({ key: `B:${b.id}`, name: b.name, color: "var(--ink-soft)", token: "--ink-soft", width: 2, dash: marketDash(b.id) });
     });
     for (const st of stocks) {
       const slot = picks[st.ticker];
@@ -478,7 +479,7 @@ export function BasketChart({
                       <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={(b.via ? "Industry index · via ETF" : "Industry index") + (projection ? " · not projected" : "")} swatch={{ color: "var(--ink)", width: 2, dash: i === 0 ? "solid" : "long" }} />
                     ))}
                     {market.map((b) => (
-                      <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={projection ? "Market · not projected" : "Market"} swatch={{ color: "var(--ink-soft)", width: 2, dash: b.id === "sensex" ? "dot" : "dash" }} />
+                      <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={projection ? "Market · not projected" : "Market"} swatch={{ color: "var(--ink-soft)", width: 2, dash: marketDash(b.id) }} />
                     ))}
                   </div>
                   <div className="mt-3 flex items-baseline justify-between gap-2">
