@@ -35,6 +35,7 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("karurvysya", 1, "Loan yields rise ahead of deposit costs", "tailwind"),
     T("swiggy", 3, "Loss-making growth names were derated hardest"),
     T("nykaa", 2, "Premium valuation sensitive to yields"),
+    T("iob", 2, "Floating loans reprice up before deposits; 2022 margins widened", "tailwind"),
   ],
   "nbfc-funding-freeze": [
     T("bajfinance", 3, "Funding costs jump as investors avoid NBFC paper"),
@@ -118,8 +119,8 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("mgl", 2, "Gas costs rise faster than CNG prices can follow", "headwind"),
     T("atgl", 2, "Gas costs rise faster than CNG prices can follow", "headwind"),
     T("castrolind", 2, "Base oil costs rise", "headwind"),
-    T("bergepaint", 3, "Crude derivatives are a big share of costs"),
     T("geship", 1, "Tanker rates tend to rise when oil trade is disrupted", "tailwind"),
+    T("sci", 1, "Tanker rates tend to rise when oil trade is disrupted", "tailwind"),
   ],
   "crude-slump": [
     T("ongc", 3, "Lower realisation per barrel", "headwind"),
@@ -133,7 +134,7 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("igl", 2, "Cheaper gas widens margins", "tailwind"),
     T("mgl", 2, "Cheaper gas widens margins", "tailwind"),
     T("castrolind", 2, "Base oil costs fall", "tailwind"),
-    T("bergepaint", 3, "Crude derivatives are a big share of costs"),
+    T("atgl", 2, "Cheaper gas widens margins", "tailwind"),
   ],
   "metals-upcycle": [
     T("jswsteel", 3, "Steel prices and spreads rise"),
@@ -197,7 +198,6 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("thangamayl", 3, "Jewellery sales lean on cash"),
     T("heromotoco", 2, "Rural two-wheeler buyers pay in cash"),
     T("creditacc", 3, "Micro-loan repayments are collected in cash"),
-    T("bandhanbnk", 2, "Micro-loan collections disrupted"),
     T("paytm", 2, "Digital payments surge as cash dries up", "tailwind"),
   ],
   "capex-budget": [
@@ -254,10 +254,6 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("hindunilvr", 2, "Defensive; welfare spending helps", "tailwind"),
     T("atgl", 3, "Group seen as tied to policy continuity"),
     T("acc", 3, "Group seen as tied to policy continuity"),
-    T("recltd", 3, "State-owned power lender"),
-    T("rvnl", 3, "State-owned rail contractor"),
-    T("bankindia", 3, "State-owned bank"),
-    T("indianb", 3, "State-owned bank"),
   ],
   "global-crisis": [
     T("tatasteel", 3, "Debt-funded Corus deal and steel prices collapse"),
@@ -278,8 +274,6 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("icicibank", 1, "Domestic lender; largely insulated"),
     T("sunpharma", 1, "US specialty sales exposed"),
     T("netweb", 1, "Sells servers in India; not tied to US IT budgets"),
-    T("embassy", 2, "Office tenants are mostly global firms' India centres"),
-    T("bagmane", 2, "Bengaluru tech parks leased to global firms"),
   ],
   "global-tariff-war": [
     T("tmpv", 3, "JLR faces US tariffs on UK-built cars"),
@@ -328,18 +322,8 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("bel", 1, "Defence demand", "tailwind"),
     T("hindpetro", 2, "Crude costs rise; fuel retail margins shrink"),
     T("petronet", 2, "Its main long-term LNG supply comes from Qatar, through the Strait of Hormuz"),
-    T("bergepaint", 2, "Crude-linked inputs"),
     T("geship", 1, "Tanker rates rise when Gulf shipping is disrupted", "tailwind"),
-  ],
-  "sip-slowdown": [
-    T("hdfcamc", 2, "Fund house; fees follow equity assets and flows"),
-    T("namindia", 2, "Fund house strong with retail SIP investors"),
-    T("iciciamc", 2, "Fund house; fees follow equity assets and flows"),
-    T("abslamc", 2, "Fund house; fees follow assets and flows"),
-    T("utiamc", 1, "Pension and index mandates cushion it"),
-    T("cams", 2, "Registrar paid on fund assets and transactions"),
-    T("kfintech", 2, "Registrar paid on fund assets and transactions"),
-    T("anandrathi", 2, "Earns trail fees on the funds it distributes"),
+    T("sci", 1, "Tanker rates rise when Gulf shipping is disrupted", "tailwind"),
   ],
   "smallcap-froth": [
     T("namindia", 2, "Runs one of the largest small-cap funds; curbs slow its inflows"),

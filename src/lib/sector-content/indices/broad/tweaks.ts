@@ -18,9 +18,16 @@ export const NIFTYMIDCAP150_TWEAKS: IndexTweaks = {
     "nbfc-funding-freeze": { fin: { severity: 3, why: "Many non-bank and housing lenders that borrow from the market" } },
     "fpi-exodus": { fin: { severity: 2, why: "Foreign-owned lenders and insurers sold" } },
     "fpi-return": { fin: { severity: 2, why: "Foreign-owned lenders and insurers bought back" } },
-    // Services: an airport operator, rail freight and ports, no airline.
-    "crude-spike": { services: { severity: 1, why: "Fuel and freight costs; dearer fares can cut air traffic" } },
-    "crude-slump": { services: { severity: 1, why: "Cheaper fuel for freight; cheaper fares help air traffic" } },
+    // Services: an airport operator, rail freight and ports, no airline. Oil & Gas: one producer
+    // beside a state fuel retailer, a city gas distributor and an LNG importer, which lose on a spike.
+    "crude-spike": {
+      services: { severity: 1, why: "Fuel and freight costs; dearer fares can cut air traffic" },
+      oilgas: { severity: 1, effect: "headwind", why: "Mixed: the producer earns more; the fuel retailer and gas sellers pay more" },
+    },
+    "crude-slump": {
+      services: { severity: 1, why: "Cheaper fuel for freight; cheaper fares help air traffic" },
+      oilgas: { severity: 1, effect: "tailwind", why: "Mixed: the fuel retailer and gas sellers gain; the producer earns less" },
+    },
     "rupee-slide": { services: { severity: 1, why: "Dollar loans and imported equipment cost more" } },
     "rupee-rebound": { services: { severity: 1, why: "Dollar loans and imported equipment cost less" } },
   },
@@ -36,9 +43,16 @@ export const NIFTYSMALLCAP250_TWEAKS: IndexTweaks = {
     "cash-crunch": { fin: { severity: 2, why: "Microfinance and small-business lenders collect in cash" } },
     "fpi-exodus": { fin: { severity: 2, why: "Smaller lenders and brokers sold with the market" } },
     "fpi-return": { fin: { severity: 2, why: "Smaller lenders gain as risk appetite returns" } },
-    // Services: logistics, shipping, outsourcing and trading firms; no airline or airport.
-    "crude-spike": { services: { severity: 1, why: "Fuel and freight costs for logistics firms" } },
-    "crude-slump": { services: { severity: 1, why: "Cheaper fuel for logistics firms" } },
+    // Services: logistics, shipping, outsourcing and trading firms; no airline or airport. Oil &
+    // Gas: producers and refiners beside city gas and lubricant makers, so only the why changes.
+    "crude-spike": {
+      services: { severity: 1, why: "Fuel and freight costs for logistics firms" },
+      oilgas: { why: "Mixed: producers and refiners can earn more; city gas and lubricant makers pay more" },
+    },
+    "crude-slump": {
+      services: { severity: 1, why: "Cheaper fuel for logistics firms" },
+      oilgas: { why: "Mixed: producers earn less; city gas and lubricant makers gain" },
+    },
     "rupee-slide": { services: { severity: 1, why: "Shipping lines and outsourcing firms earn in dollars", effect: "tailwind" } },
     "rupee-rebound": { services: { severity: 1, why: "Shipping and outsourcing firms' dollar earnings worth less", effect: "headwind" } },
     "middle-east-war": { services: { severity: 1, why: "Freight costs rise, though tanker owners can earn higher rates" } },

@@ -352,7 +352,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 1, "Better rural repayments"),
       S("durables", 1, "Spillover into discretionary spend"),
       S("constmat", 1, "Rural housing demand"),
-      S("chem", 2, "Fertiliser and crop-protection demand rises with sowing"),
+      S("chem", 1, "Farm-input makers: fertiliser and crop-protection demand rises with sowing"),
     ],
     episode: {
       label: "Normal monsoon after two droughts, 2016",
@@ -375,7 +375,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 1, "Food inflation delays cuts; rural stress"),
       S("durables", 1, "Discretionary spend slows"),
       S("constmat", 1, "Rural housing slows"),
-      S("chem", 2, "Fertiliser and crop-protection sales fall"),
+      S("chem", 1, "Farm-input makers: fertiliser and crop-protection sales fall"),
     ],
   },
   {
@@ -496,7 +496,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 2, "PSU banks and broader selling"),
       S("constmat", 1, "Capex pace in doubt"),
       S("fmcg", 1, "Welfare and rural spending gain weight", "tailwind"),
-      S("realty", 2, "High-beta names sold"),
+      S("realty", 2, "Stocks that swing the most are sold first"),
     ],
     episode: {
       label: "Election results, 4 Jun 2024",
@@ -609,7 +609,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("constmat", 1, "Selling"),
       S("metals", 1, "Selling"),
       S("it", 1, "Weaker rupee helps", "tailwind"),
-      S("realty", 2, "High-beta names sold"),
+      S("realty", 2, "Stocks that swing the most are sold first"),
       S("chem", 1, "Richly valued names sold"),
     ],
     episode: {
@@ -674,14 +674,14 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     title: "Regulator flags small-cap froth",
     blurb: "Warnings and fund curbs cool a small and midcap rally",
     story:
-      "When small and midcap stocks run far ahead of their earnings, the market regulator can warn of froth and ask mutual funds to protect their investors: slow the money coming into small and midcap funds, and publish stress tests showing how long it would take to sell their holdings in a rush. Funds cap or pause lump-sum investments and buyers turn cautious. The most crowded, richly valued pockets fall hardest, and thinly traded stocks fall furthest because there are few buyers. Companies with steady earnings hold up better.",
+      "When small and midcap stocks run far ahead of their earnings, the market regulator can warn of froth and ask mutual funds to protect their investors: slow the money coming into small and midcap funds, and publish stress tests showing how long it would take to sell their holdings in a rush. Funds cap or pause lump-sum investments and buyers turn cautious. The richly valued stocks that many funds piled into fall hardest, and thinly traded stocks fall furthest because there are few buyers. Companies with steady earnings hold up better.",
     effect: "headwind",
-    only: ["niftymidcap150", "niftysmallcap250"],
+    only: ["nifty500", "niftymidcap150", "niftysmallcap250"],
     impacts: [
-      S("capgoods", 3, "Crowded defence, rail and power-equipment names"),
+      S("capgoods", 3, "Defence, rail and power-equipment names many funds piled into"),
       S("power", 2, "Richly valued power names sold"),
       S("construction", 2, "Rail and project names that ran up most"),
-      S("realty", 2, "High-beta names sold"),
+      S("realty", 2, "Stocks that swing the most are sold first"),
       S("fin", 1, "Small-cap fund inflows slow; trading cools"),
       S("chem", 1, "Richly valued specialty names sold"),
       S("consvc", 1, "Richly valued growth names sold"),
@@ -720,12 +720,12 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     story:
       "After a long run, small and midcap stocks can trade far above what their earnings justify. A trigger - a new tax on gains, a rule change for funds, a fraud or a global selloff - turns buyers into sellers. Thinly traded stocks fall furthest because there are few buyers at any price, and the slide can last months. Companies with heavy debt, weak governance or thin earnings fall most; profitable leaders with steady cash flow tend to recover first.",
     effect: "headwind",
-    only: ["niftymidcap150", "niftysmallcap250"],
+    only: ["nifty500", "niftymidcap150", "niftysmallcap250"],
     impacts: [
-      S("realty", 2, "High-beta, debt-funded developers"),
+      S("realty", 2, "Debt-funded developers whose stocks swing the most"),
       S("capgoods", 2, "Order books priced for strong growth"),
       S("construction", 2, "Contractors with stretched balance sheets"),
-      S("metals", 2, "Cyclical, high-beta names"),
+      S("metals", 2, "Cyclical stocks that swing the most"),
       S("fin", 2, "Smaller lenders and brokers sold"),
       S("chem", 1, "Richly valued specialty names"),
       S("fmcg", 1, "Steadier earnings; falls less"),

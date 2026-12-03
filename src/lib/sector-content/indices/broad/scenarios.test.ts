@@ -133,7 +133,8 @@ test("a note for a stock not in the index is dropped; no notes leaves no stocks 
 test("new-industry impacts are dropped where the index has no such zone, keeping order", () => {
   const extra: SharedScenario = { ...SHARED_SCENARIOS[0], impacts: [...SHARED_SCENARIOS[0].impacts, { zone: "realty", severity: 2, why: "Cheaper home loans" }] };
   const [n50] = resolveScenarios("nifty50", N50.zones, N50.keys, {}, [extra]);
-  assert.deepStrictEqual(n50.impacts, SHARED_SCENARIOS[0].impacts.filter((x) => N50.zones.has(x.zone)));
+  assert.equal(fixture[0].id, SHARED_SCENARIOS[0].id);
+  assert.deepStrictEqual(json(n50.impacts), fixture[0].impacts);
   const [n500] = resolveScenarios("nifty500", BROAD.nifty500.zones, BROAD.nifty500.keys, {}, [extra]);
   assert.equal(n500.impacts.at(-1)!.zone, "realty");
 });
