@@ -14,6 +14,9 @@
 // NEWS here is unused by the app (curated headlines are read from
 // prisma/seed-source/extracted.json by ./insights.ts) and kept for the extract script.
 import nifty50 from "./sectors/nifty50";
+import nifty500 from "./sectors/nifty500";
+import niftymidcap150 from "./sectors/niftymidcap150";
+import niftysmallcap250 from "./sectors/niftysmallcap250";
 import ev4w from "./sectors/ev4w";
 import semiconductors from "./sectors/semiconductors";
 import datacenter from "./sectors/datacenter";
@@ -177,7 +180,7 @@ import { ASOF, SRC } from "./sectors/shared";
  // and works for any product that follows this contract. A new sector also needs
  // its loader line in ./sectors/load.ts (validate:content checks the two match).
  // ======================================================================
- var PRODUCTS = { nifty50, ev4w, semiconductors, datacenter, railways, naval, aerospace, telecom5g, solarmodules, energy, realestate, pharma, hospitals, capmarkets, transmission, consumerinternet, banks, insurance, hotels, itservices, autos, chemicals, fmcg, consumerbrands, semicon2, rareearth, defenceproc, ecms, pliacc, greenh2 };
+ var PRODUCTS = { nifty50, nifty500, niftymidcap150, niftysmallcap250, ev4w, semiconductors, datacenter, railways, naval, aerospace, telecom5g, solarmodules, energy, realestate, pharma, hospitals, capmarkets, transmission, consumerinternet, banks, insurance, hotels, itservices, autos, chemicals, fmcg, consumerbrands, semicon2, rareearth, defenceproc, ecms, pliacc, greenh2 };
 
 
 export { PRODUCTS, NEWS, ASOF, SRC, NEWS_ASOF };

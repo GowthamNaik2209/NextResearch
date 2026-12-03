@@ -100,6 +100,9 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   pliacc: PLIACC_DOCS,
   greenh2: GREENH2_DOCS,
   nifty50: NIFTY50_DOCS,
+  nifty500: [],
+  niftymidcap150: [],
+  niftysmallcap250: [],
 };
 
 export function getResearchForSector(slug: string): ResearchLink[] {

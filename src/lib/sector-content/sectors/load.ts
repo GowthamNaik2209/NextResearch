@@ -10,6 +10,9 @@ type SectorModule = { default: unknown };
 // Static import() calls (not a template path), so the bundler emits exactly one chunk per sector.
 export const SECTOR_LOADERS: Record<string, () => Promise<SectorModule>> = {
   nifty50: () => import("./nifty50"),
+  nifty500: () => import("./nifty500"),
+  niftymidcap150: () => import("./niftymidcap150"),
+  niftysmallcap250: () => import("./niftysmallcap250"),
   ev4w: () => import("./ev4w"),
   semiconductors: () => import("./semiconductors"),
   datacenter: () => import("./datacenter"),
