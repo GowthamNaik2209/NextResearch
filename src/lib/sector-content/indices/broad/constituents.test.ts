@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
+import { INDUSTRY_ZONE, keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
 import { NEW_COMPANIES, NOT_YET_COVERED } from "./new-companies";
 import { readConstituents } from "../../index-coverage";
 import { getSector } from "../../index";
@@ -55,6 +55,11 @@ test("generated files are current", () => {
     assert.deepStrictEqual(f.members.map((m) => m.key), f.records.map((r) => r.key), `${slug} members: run npx tsx scripts/build-index-constituents.ts`);
     assert.match(f.asOf, /^\d{4}-\d{2}-\d{2}$/);
   }
+});
+
+test("every members zone is a value of INDUSTRY_ZONE", () => {
+  const zones = new Set(Object.values(INDUSTRY_ZONE));
+  for (const [slug, f] of Object.entries(FILES)) for (const m of f.members) assert.ok(zones.has(m.zone), `${slug}: ${m.key} has unknown zone ${m.zone}`);
 });
 
 test("records carry text only, no figures", () => {
