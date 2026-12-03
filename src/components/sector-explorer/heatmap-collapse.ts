@@ -1,0 +1,39 @@
+// Phone layout for the big indices (Nifty 500, Midcap 150, Smallcap 250): each industry group shows
+// only its few most relevant tiles until "Show all N" is tapped. The Nifty 50 never collapses.
+
+/** An index with more stocks than this collapses its groups on phones. */
+export const COLLAPSE_ABOVE = 50;
+/** Tiles a collapsed group keeps showing on phones. */
+export const PHONE_GROUP_SIZE = 6;
+
+type View = "returns" | "impact" | "history";
+
+/**
+ * The keys a collapsed group shows on phones. Returns: largest market cap first. Impact: stocks with
+ * a note first, then by the size of the reading, then market cap. History: by the size of the move,
+ * then market cap. A stock with no value ranks after every stock that has one.
+ */
+export function phoneVisible(
+  stocks: { key: string; mcapCr: number | null }[],
+  view: View,
+  valueOf: (key: string) => number | null,
+  hasNote: (key: string) => boolean,
+): Set<string> {
+  const cap = (s: { mcapCr: number | null }) => s.mcapCr ?? -1;
+  const mag = (key: string) => {
+    const v = valueOf(key);
+    return v == null ? -1 : Math.abs(v);
+  };
+  const sorted = [...stocks].sort((a, b) => {
+    if (view === "impact") {
+      const n = Number(hasNote(b.key)) - Number(hasNote(a.key));
+      if (n) return n;
+    }
+    if (view !== "returns") {
+      const d = mag(b.key) - mag(a.key);
+      if (d) return d;
+    }
+    return cap(b) - cap(a);
+  });
+  return new Set(sorted.slice(0, PHONE_GROUP_SIZE).map((s) => s.key));
+}

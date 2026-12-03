@@ -9,16 +9,20 @@ import { companyLinkKey, type SectorWithSlug } from "@/lib/sector-content/core";
 import { scenarioStockReadings, type Scenario, type ScenarioEpisode } from "@/lib/sector-content/scenarios";
 
 /** Net reading per stock (supplier key) and per zone: + tailwind, - headwind, severity summed over the picked scenarios. */
-export type Combined = { stocks: Map<string, number>; zones: Map<string, number> };
+export type Combined = { stocks: Map<string, number>; zones: Map<string, number>; /** Stocks a picked scenario names itself (a note of their own), not just through their industry. */ own: Set<string> };
 
 export function combineScenarios(sector: SectorWithSlug, picked: Scenario[]): Combined {
   const stocks = new Map<string, number>();
   const zones = new Map<string, number>();
+  const own = new Set<string>();
   for (const sc of picked) {
-    for (const [key, r] of scenarioStockReadings(sector, sc)) stocks.set(key, (stocks.get(key) ?? 0) + (r.effect === "tailwind" ? 1 : -1) * r.severity);
+    for (const [key, r] of scenarioStockReadings(sector, sc)) {
+      stocks.set(key, (stocks.get(key) ?? 0) + (r.effect === "tailwind" ? 1 : -1) * r.severity);
+      if (r.own) own.add(key);
+    }
     for (const imp of sc.impacts) zones.set(imp.zone, (zones.get(imp.zone) ?? 0) + ((imp.effect ?? sc.effect) === "tailwind" ? 1 : -1) * imp.severity);
   }
-  return { stocks, zones };
+  return { stocks, zones, own };
 }
 
 export type EpisodeData = { from: string; to: string; index: number | null; stocks: Record<string, number> };

@@ -5,6 +5,7 @@ import { companyLinkKey, parseCrore, type SectorWithSlug } from "@/lib/sector-co
 import type { ChartRange } from "@/lib/live/yahoo";
 import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/baskets/series";
 import { HeatLegend, heatFmt, heatScale, heatStyle } from "@/components/charts/Heatmap";
+import { COLLAPSE_ABOVE, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
 import { pts, rankByHistory, type Combined, type Episodes } from "./macro";
 
 // The explorer's stage for a sector drawn as a heatmap instead of a 3D model (stage: "heatmap", the
@@ -66,6 +67,10 @@ export function HeatmapStage({
   // Impact is what a pick is about, so it is the view while scenarios are picked (until changed).
   const [chosenView, setView] = useState<View>("impact");
   const view: View = combined ? chosenView : "returns";
+  // Phones, big indices: the groups someone has opened with "Show all N". It belongs to the view it
+  // was opened in, so changing the view collapses them again.
+  const [opened, setOpened] = useState<{ view: View; ids: string[] }>({ view: "returns", ids: [] });
+  const openIds = opened.view === view ? opened.ids : [];
   // A newly picked industry moves to the top: bring the top into view.
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -145,6 +150,8 @@ export function HeatmapStage({
   };
   const all = groups.flatMap((g) => g.stocks);
   const known = all.filter((s) => valueOf(s) != null);
+  const collapses = all.length > COLLAPSE_ABOVE;
+  const byKey = new Map(all.map((s) => [s.key, s]));
   const up = known.filter((s) => valueOf(s)! > 0).length;
 
   return (
@@ -220,6 +227,12 @@ export function HeatmapStage({
           const touched = zoneNet != null || g.stocks.some((s) => netOf(s));
           const dim = (zoneId && g.id !== zoneId) || (combined && view !== "history" && !touched && !zoneId);
           const a = view === "impact" ? null : avg(g);
+          // Phones only (max-sm:hidden), and only for the big indices: the tiles outside the few shown.
+          const phoneKeep = collapses && g.stocks.length > PHONE_GROUP_SIZE && !openIds.includes(g.id)
+            ? phoneVisible(g.stocks, view, (k) => valueOf(byKey.get(k)!), (k) => combined?.own.has(k) ?? false)
+            : null;
+          const canCollapse = collapses && g.stocks.length > PHONE_GROUP_SIZE;
+          const isOpen = openIds.includes(g.id);
           return (
             <section
               key={g.id}
@@ -261,7 +274,7 @@ export function HeatmapStage({
                             ? `${s.name}: prices loading`
                             : `${s.name}: no prices ${period}`;
                   return (
-                    <li key={s.key} className={"s" + size}>
+                    <li key={s.key} className={"s" + size + (phoneKeep && !phoneKeep.has(s.key) ? " max-sm:hidden" : "")}>
                       <button
                         type="button"
                         title={title}
@@ -287,6 +300,16 @@ export function HeatmapStage({
                   );
                 })}
               </ul>
+              {canCollapse && (
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpened({ view, ids: isOpen ? openIds.filter((id) => id !== g.id) : [...openIds, g.id] })}
+                  className="mt-2 hidden min-h-9 w-full items-center justify-center rounded-full border border-accent bg-transparent px-3 text-xs font-semibold text-ink-soft hover:text-ink max-sm:flex"
+                >
+                  {isOpen ? "Show fewer" : `Show all ${g.stocks.length}`}
+                </button>
+              )}
             </section>
           );
         })}
