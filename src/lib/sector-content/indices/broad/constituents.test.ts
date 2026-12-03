@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { keyOf, type BroadIndexSlug, type ConstituentRecord } from "./keys";
+import { NEW_COMPANIES, NOT_YET_COVERED } from "./new-companies";
+import { readConstituents } from "../../index-coverage";
+import { getSector } from "../../index";
+import { listCompanyPages } from "../../companies";
+import { buildConstituentRecords, diffConstituents, homeLookup } from "../../../../../scripts/build-index-constituents";
+import { CONSTITUENTS as C500, AS_OF as D500 } from "./nifty500.generated";
+import { CONSTITUENTS as CMID, AS_OF as DMID } from "./niftymidcap150.generated";
+import { CONSTITUENTS as CSMALL, AS_OF as DSMALL } from "./niftysmallcap250.generated";
+import { MEMBERS as M500 } from "./nifty500.members.generated";
+import { MEMBERS as MMID } from "./niftymidcap150.members.generated";
+import { MEMBERS as MSMALL } from "./niftysmallcap250.members.generated";
+
+const FILES: Record<BroadIndexSlug, { records: ConstituentRecord[]; asOf: string; members: { key: string; zone: string }[] }> = {
+  nifty500: { records: C500, asOf: D500, members: M500 },
+  niftymidcap150: { records: CMID, asOf: DMID, members: MMID },
+  niftysmallcap250: { records: CSMALL, asOf: DSMALL, members: MSMALL },
+};
+const csv = (slug: string) => readFileSync(resolve(__dirname, `../../../../../data/${slug}.csv`), "utf8");
+
+test("keyOf lower-cases and strips non-alphanumerics", () => {
+  assert.equal(keyOf("M&M"), "mm");
+  assert.equal(keyOf("BAJAJ-AUTO"), "bajajauto");
+  assert.equal(keyOf("HDFCBANK"), "hdfcbank");
+});
+
+test("every Nifty 50 supplier key is keyOf(its ticker)", () => {
+  const sector = getSector("nifty50")!;
+  let n = 0;
+  for (const [key, sup] of Object.entries(sector.suppliers)) {
+    if (!sup.listed || !sup.f?.ticker) continue;
+    assert.equal(key, keyOf(sup.f.ticker), sup.f.ticker);
+    n++;
+  }
+  assert.ok(n >= 50);
+});
+
+test("every constituent symbol is a covered company or a named gap", () => {
+  const covered = new Set(listCompanyPages().map((p) => p.ticker));
+  for (const [slug, f] of Object.entries(FILES)) {
+    assert.ok(f.records.length > 0, slug);
+    for (const r of f.records)
+      assert.ok(covered.has(r.symbol) || r.symbol in NEW_COMPANIES || r.symbol in NOT_YET_COVERED, `${slug}: ${r.symbol} is neither covered nor named`);
+  }
+});
+
+test("generated files are current", () => {
+  for (const [slug, f] of Object.entries(FILES)) {
+    const rebuilt = buildConstituentRecords(readConstituents(csv(slug)), homeLookup);
+    assert.deepStrictEqual(f.records, rebuilt, `${slug}: run npx tsx scripts/build-index-constituents.ts`);
+    assert.deepStrictEqual(f.members.map((m) => m.key), f.records.map((r) => r.key), `${slug} members: run npx tsx scripts/build-index-constituents.ts`);
+    assert.match(f.asOf, /^\d{4}-\d{2}-\d{2}$/);
+  }
+});
+
+test("records carry text only, no figures", () => {
+  for (const f of Object.values(FILES))
+    for (const r of f.records) assert.deepStrictEqual(Object.keys(r).filter((k) => !["symbol", "key", "industry", "name", "role", "strengths", "risks", "aka"].includes(k)), [], r.symbol);
+});
+
+test("diffConstituents names joiners and leavers", () => {
+  assert.deepStrictEqual(diffConstituents(["A", "B", "C"], ["B", "C", "D", "E"]), { joined: ["D", "E"], left: ["A"] });
+  assert.deepStrictEqual(diffConstituents(["A"], ["A"]), { joined: [], left: [] });
+});
+
+test("the builder names a symbol with no text", () => {
+  assert.throws(() => buildConstituentRecords([{ symbol: "ZZZZ", industry: "Power", name: "Zed" }], () => null), /ZZZZ/);
+});
