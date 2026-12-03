@@ -11,19 +11,22 @@ import { PERIODS, PERIOD_WORDS, type Period } from "@/lib/baskets/periods";
 import { MOVERS_SHOWN, type Mover, type PeriodMovers } from "@/lib/baskets/movers";
 import { signedPct } from "@/lib/format";
 import { pulseHeading, pulseItems } from "@/lib/landing/pulse";
-import type { MarketFigures, MarketStocks, MarketTile } from "@/lib/landing/market-data";
+import type { IndexTile, MarketFigures, MarketStocks, MarketTile } from "@/lib/landing/market-data";
 
 // The landing page's market block, under the hero: the pulse line, your watchlist (signed in only),
 // the industry & policy heatmap, the top movers and the % of stocks up in each industry, all on one
 // period control. The tiles render at once; the figures stream in (the server passes promises) and
 // whatever isn't ready reads "updating", never a stale or made-up number.
 
-type Filter = "all" | "sector" | "policy";
+// "Indices" shows the covered indices by their own return; the movers under it rank every covered stock (as All).
+type Filter = "all" | "sector" | "policy" | "index";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "sector", label: "Industries" },
   { id: "policy", label: "Policies" },
+  { id: "index", label: "Indices" },
 ];
+type MoverTab = Exclude<Filter, "index">;
 // Under this share of tiles with a figure, a period reads as updating rather than a half-empty map.
 const MIN_TILE_COVERAGE = 0.5;
 
@@ -35,7 +38,8 @@ const toneText = (v: number | null | undefined) => {
 export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; figures: Promise<MarketFigures>; stocks: Promise<MarketStocks | null> }) {
   const [period, setPeriod] = useState<Period>("1D");
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = filter === "all" ? tiles : tiles.filter((t) => t.category === filter);
+  const shown = filter === "all" || filter === "index" ? tiles : tiles.filter((t) => t.category === filter);
+  const moverFilter: MoverTab = filter === "index" ? "all" : filter;
   return (
     <section aria-labelledby="market-h" className="mx-auto flex max-w-page flex-col gap-4 px-4 pt-6 pb-4 sm:px-5 sm:pt-8">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -65,12 +69,18 @@ export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; f
 
       <WatchlistStrip stocks={stocks} period={period} />
 
-      <Suspense fallback={<MarketHeat tiles={shown} figures={null} period={period} />}>
-        <HeatFrom tiles={shown} figures={figures} period={period} />
-      </Suspense>
+      {filter === "index" ? (
+        <Suspense fallback={<IndexHeat tiles={null} period={period} />}>
+          <IndexHeatFrom figures={figures} period={period} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<MarketHeat tiles={shown} figures={null} period={period} />}>
+          <HeatFrom tiles={shown} figures={figures} period={period} />
+        </Suspense>
+      )}
 
-      <Suspense fallback={<MoversAndUp tiles={shown} data={undefined} period={period} filter={filter} />}>
-        <MoversFrom tiles={shown} stocks={stocks} period={period} filter={filter} />
+      <Suspense fallback={<MoversAndUp tiles={shown} data={undefined} period={period} filter={moverFilter} />}>
+        <MoversFrom tiles={shown} stocks={stocks} period={period} filter={moverFilter} />
       </Suspense>
     </section>
   );
@@ -117,6 +127,9 @@ function PeriodSelect({ value, onChange, className = "" }: { value: Period; onCh
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as Period)}
+        // The site's select style draws a grey arrow as a background image; this one draws its own
+        // dark arrow (it reads on the gold), so the background image is turned off: one arrow, not two.
+        style={{ backgroundImage: "none" }}
         className="min-h-9 appearance-none rounded-full border border-btn bg-accent py-0 pr-7 pl-3 font-mono text-xs font-semibold text-bg pointer-coarse:min-h-10"
       >
         {PERIODS.map((p) => (
@@ -296,17 +309,58 @@ function MarketHeat({ tiles, figures, period }: { tiles: MarketTile[]; figures: 
   );
 }
 
+function IndexHeatFrom({ figures, period }: { figures: Promise<MarketFigures>; period: Period }) {
+  return <IndexHeat tiles={use(figures).indexTiles} period={period} />;
+}
+
+/** The Indices tab: each covered index coloured by its own return over the period (not an equal-weight basket), best first. */
+function IndexHeat({ tiles, period }: { tiles: IndexTile[] | null; period: Period }) {
+  const cells = useMemo(
+    () =>
+      (tiles ?? []).map((t): HeatCell => {
+        const v = t.ret[period] ?? null;
+        return {
+          key: t.slug,
+          label: t.name,
+          value: v,
+          pending: false,
+          href: `/sector/${t.slug}`,
+          title: `${t.name}${v != null ? `: ${signedPct(v)} over ${PERIOD_WORDS[period]}` : `: ${period} figure updating`} · open its heatmap`,
+        };
+      }).sort((a, b) => (a.value == null ? (b.value == null ? 0 : 1) : b.value == null ? -1 : b.value - a.value)),
+    [tiles, period],
+  );
+  const scale = heatScale(cells.map((c) => c.value));
+  return (
+    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-2 sm:p-3">
+      <h3 className="text-[11px] text-ink-soft sm:text-xs">
+        Covered indices · return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
+      </h3>
+      {tiles ? (
+        <HeatGrid cells={cells} scale={scale} label={`Covered indices by ${period} return`} className="grid grid-cols-2 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4" />
+      ) : (
+        <div aria-label="Loading" className="grid grid-cols-2 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="animate-pulse rounded bg-line/60" />
+          ))}
+        </div>
+      )}
+      <HeatLegend scale={scale} note="Each tile: the index's own published return · tap to open its heatmap" />
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------- movers and % up
 
-function MoversFrom({ tiles, stocks, period, filter }: { tiles: MarketTile[]; stocks: Promise<MarketStocks | null>; period: Period; filter: Filter }) {
+function MoversFrom({ tiles, stocks, period, filter }: { tiles: MarketTile[]; stocks: Promise<MarketStocks | null>; period: Period; filter: MoverTab }) {
   return <MoversAndUp tiles={tiles} data={use(stocks)} period={period} filter={filter} />;
 }
 
 // Which companies the movers rank under each filter (the info tip and the empty lines say it).
-const MOVER_POOL: Record<Filter, string> = { all: "covered companies", sector: "covered companies in an industry", policy: "covered companies in a policy" };
+const MOVER_POOL: Record<MoverTab, string> = { all: "covered companies", sector: "covered companies in an industry", policy: "covered companies in a policy" };
 
 /** `data`: undefined while it streams in, null while the day's figures are still being worked out. */
-function MoversAndUp({ tiles, data, period, filter }: { tiles: MarketTile[]; data: MarketStocks | null | undefined; period: Period; filter: Filter }) {
+function MoversAndUp({ tiles, data, period, filter }: { tiles: MarketTile[]; data: MarketStocks | null | undefined; period: Period; filter: MoverTab }) {
   const m = data?.movers[filter]?.[period];
   const state = data === undefined ? "loading" : !m ? "updating" : "ready";
   // One control for both lists: the top 5 each, or every row the server ranked (20).

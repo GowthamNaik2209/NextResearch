@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { cached } from "@/lib/live/cache";
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
 import { listSectors, findSupplierByTicker } from "@/lib/sector-content";
-import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
+import { BENCHMARKS, indexSeriesFor } from "@/lib/sector-content/benchmarks";
 import { basketChart, basketSymbolChart } from "@/lib/prices/store";
 import { readBasketReturns } from "@/lib/baskets/basket-returns";
 import { listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
@@ -44,18 +44,37 @@ export function marketTiles(): MarketTile[] {
 
 // ---------------------------------------------------------------- period figures
 
+/** A covered index on the Indices tab: its own published return per period (not an equal-weight basket). */
+export type IndexTile = { slug: string; name: string; ret: Partial<Record<Period, number>> };
+
+/** The covered indices (the Nifty 50 first, then the rest A to Z), with the series each one's return is read from. */
+export function coveredIndices(): { slug: string; name: string; symbol: string }[] {
+  return listSectors()
+    .filter((s) => s.category === "index" && !s.muted)
+    .map((s) => ({ slug: s.slug, name: s.name, symbol: indexSeriesFor(s.slug).symbol }))
+    .sort((a, b) => (a.slug === "nifty50" ? -1 : b.slug === "nifty50" ? 1 : a.name.localeCompare(b.name)));
+}
+
 export type MarketFigures = {
   /** The latest close the figures run to (the Nifty 50's last daily bar), "YYYY-MM-DD". */
   asOf: string | null;
   /** Each module's equal-weight basket return, %, by period then slug (only periods stored and fresh). */
   byPeriod: Partial<Record<Period, Record<string, number>>>;
   indices: PulseIndex[];
+  /** Every covered index's own return per period, for the Indices tab. */
+  indexTiles: IndexTile[];
   flows: PulseFlows | null;
 };
 
-const indexReturns = async (symbol: string): Promise<Partial<Record<Period, number>>> => {
+/**
+ * An index's return per period. `upTo` ("YYYY-MM-DD", the block's day) cuts its closes there, so
+ * every index on the Indices tab is measured over the same days as the Nifty 50 and the tiles, even
+ * when one series has already stored a later close.
+ */
+const indexReturns = async (symbol: string, upTo?: string | null): Promise<Partial<Record<Period, number>>> => {
   const charts = new Map<ChartRange, PricePoint[] | null>();
-  await Promise.all(RANGES.map(async (r) => charts.set(r, (await basketSymbolChart(symbol, r).catch(() => null))?.points ?? null)));
+  const cut = (pts: PricePoint[] | null | undefined) => (pts && upTo ? pts.filter((p) => p.t.slice(0, 10) <= upTo) : (pts ?? null));
+  await Promise.all(RANGES.map(async (r) => charts.set(r, cut((await basketSymbolChart(symbol, r).catch(() => null))?.points))));
   const out: Partial<Record<Period, number>> = {};
   for (const p of PERIODS) {
     const v = benchPeriodRet(charts.get(PERIOD_SRC[p].range) ?? null, p);
@@ -77,10 +96,12 @@ async function storedReturns(): Promise<Partial<Record<Period, Record<string, nu
 /** The heatmap's and pulse line's figures. Never rejects: what can't be read is left out. */
 export async function getMarketFigures(): Promise<MarketFigures> {
   const asOf = (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null;
-  const [byPeriod, nifty, sensex, cash] = await Promise.all([
+  const returnsOf = (symbol: string) => cached(`landing:index2:${symbol}:${asOf}`, 30 * 60_000, () => indexReturns(symbol, asOf)).catch(() => ({}));
+  const covered = coveredIndices();
+  const [byPeriod, nifty, sensex, cash, indexRets] = await Promise.all([
     storedReturns().catch(() => ({})),
-    cached(`landing:index:${BENCHMARKS.nifty50.symbol}:${asOf}`, 30 * 60_000, () => indexReturns(BENCHMARKS.nifty50.symbol)).catch(() => ({})),
-    cached(`landing:index:${BENCHMARKS.sensex.symbol}:${asOf}`, 30 * 60_000, () => indexReturns(BENCHMARKS.sensex.symbol)).catch(() => ({})),
+    returnsOf(BENCHMARKS.nifty50.symbol),
+    returnsOf(BENCHMARKS.sensex.symbol),
     // The sums per period, from the /updates view's days (its cache, which the flows cron expires): not
     // cached again here, so the line always reads the same days as the Market cash flows card.
     storedCashDays()
@@ -88,6 +109,8 @@ export async function getMarketFigures(): Promise<MarketFigures> {
         days ? pulseFlowSums(days.map((d) => ({ day: d.day.toISOString().slice(0, 10), fiiNetCr: d.fiiNetCr, diiNetCr: d.diiNetCr, diiSource: d.diiSource }))) : null,
       )
       .catch(() => null),
+    // The Nifty 50's own read is shared with the pulse line above (same cache key).
+    Promise.all(covered.map((ix) => returnsOf(ix.symbol))),
   ]);
   return {
     asOf,
@@ -96,6 +119,7 @@ export async function getMarketFigures(): Promise<MarketFigures> {
       { name: BENCHMARKS.nifty50.name, ret: nifty },
       { name: BENCHMARKS.sensex.name, ret: sensex },
     ],
+    indexTiles: covered.map((ix, i) => ({ slug: ix.slug, name: ix.name, ret: indexRets[i] })),
     flows: cash,
   };
 }
