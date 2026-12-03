@@ -5,7 +5,8 @@
 // after the existing ones and the Nifty 50, which has none of them, keeps its order. Company notes
 // live with the stock in ./stock-notes.ts, and each index's tweaks (./tweaks.ts, and the Nifty 50's
 // in ../nifty50.extras.ts) can replace a story or adjust an impact. Shared stories name no company.
-// Editorial readings, not forecasts.
+// A scenario with `only` (the size scenarios on mid and small-cap flows) shows on those indices
+// alone, never on the Nifty 50. Editorial readings, not forecasts.
 //
 // The browser's scenario code imports this file: keep it free of sector definitions and of the
 // generated constituent records.
@@ -58,6 +59,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("construction", 1, "Cheaper project finance"),
       S("consvc", 1, "Growth stocks rerate when yields fall"),
       S("power", 1, "Lower borrowing costs on large capex"),
+      S("realty", 2, "Cheaper home loans lift housing sales; developers borrow for less"),
     ],
     episode: {
       label: "RBI easing cycle, Feb-Jun 2025",
@@ -81,6 +83,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("consvc", 2, "Growth stocks derate as yields rise"),
       S("constmat", 1, "Housing demand cools"),
       S("construction", 1, "Costlier project finance"),
+      S("realty", 2, "Dearer home loans slow housing sales"),
     ],
     episode: {
       label: "RBI hiking cycle, 2022-23",
@@ -102,6 +105,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("auto", 2, "Vehicle finance dries up"),
       S("durables", 1, "Point-of-sale finance slows"),
       S("constmat", 1, "Developers lose funding"),
+      S("realty", 3, "Developers rely on non-bank lenders for land and construction loans"),
     ],
     episode: {
       label: "IL&FS default, Sep-Oct 2018",
@@ -147,6 +151,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("durables", 1, "Discretionary spend picks up"),
       S("consvc", 1, "Urban spend improves"),
       S("constmat", 1, "Housing demand"),
+      S("realty", 1, "Room for rate cuts helps housing"),
     ],
     episode: {
       label: "Record-low CPI, May-Aug 2017",
@@ -172,6 +177,9 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("services", 2, "Dollar costs at airlines"),
       S("durables", 1, "Imported inputs and gold dearer"),
       S("consvc", 1, "Rate fears hit growth stocks"),
+      S("chem", 1, "Exporters earn more in rupees, though imported feedstock costs more", "tailwind"),
+      S("textiles", 1, "Export earnings worth more in rupees", "tailwind"),
+      S("realty", 2, "Tighter liquidity and rate fears hit developers"),
     ],
     episode: {
       label: "Taper tantrum, 2013",
@@ -195,6 +203,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("durables", 1, "Imported inputs cheaper"),
       S("it", 2, "Rupee value of dollar revenue falls", "headwind"),
       S("health", 1, "US sales worth less in rupees", "headwind"),
+      S("realty", 1, "Liquidity eases; rate fears fade"),
+      S("textiles", 1, "Export earnings worth less in rupees", "headwind"),
     ],
     episode: {
       label: "Rajan's rupee rescue, Sep-Oct 2013",
@@ -217,6 +227,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("metals", 1, "Steel and aluminium already face US duties"),
       S("services", 1, "Export cargo slows"),
       S("auto", 1, "Component and vehicle exports exposed"),
+      S("textiles", 3, "Garments and home textiles face the full US duty"),
+      S("chem", 1, "Some chemical exports to the US face duties"),
     ],
     episode: {
       label: "US tariffs on India, Aug 2025",
@@ -245,6 +257,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("consvc", 1, "Delivery costs and squeezed spend"),
       S("it", 1, "Weaker rupee lifts margins", "tailwind"),
       S("health", 1, "Weaker rupee helps US earnings", "tailwind"),
+      S("chem", 2, "Crude-linked feedstock costs rise"),
+      S("textiles", 1, "Synthetic fibre and freight costs rise"),
     ],
     episode: {
       label: "Russia-Ukraine crude spike, Feb-Mar 2022",
@@ -270,6 +284,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 2, "Lower inflation and room for rate cuts"),
       S("constmat", 1, "Fuel costs fall"),
       S("consvc", 1, "Delivery costs ease"),
+      S("chem", 2, "Cheaper crude-linked feedstock"),
+      S("textiles", 1, "Cheaper synthetic fibre and freight"),
     ],
     episode: {
       label: "Oil crash, Sep 2014-Jan 2015",
@@ -312,6 +328,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("construction", 1, "Cheaper steel inputs", "tailwind"),
       S("auto", 1, "Cheaper steel and aluminium", "tailwind"),
       S("fin", 1, "Global risk-off"),
+      S("chem", 1, "A Chinese slowdown also brings cheap chemical exports"),
     ],
     episode: {
       label: "Yuan devaluation, Aug 2015",
@@ -335,6 +352,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 1, "Better rural repayments"),
       S("durables", 1, "Spillover into discretionary spend"),
       S("constmat", 1, "Rural housing demand"),
+      S("chem", 2, "Fertiliser and crop-protection demand rises with sowing"),
     ],
     episode: {
       label: "Normal monsoon after two droughts, 2016",
@@ -357,6 +375,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 1, "Food inflation delays cuts; rural stress"),
       S("durables", 1, "Discretionary spend slows"),
       S("constmat", 1, "Rural housing slows"),
+      S("chem", 2, "Fertiliser and crop-protection sales fall"),
     ],
   },
   {
@@ -373,6 +392,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("durables", 2, "Cash purchases freeze"),
       S("constmat", 2, "Property and cash construction stall"),
       S("fin", 1, "NBFC and microfinance collections disrupted"),
+      S("realty", 3, "Property deals that lean on cash freeze"),
+      S("textiles", 1, "The wholesale cloth trade runs on cash"),
     ],
     episode: {
       label: "Demonetisation, Nov-Dec 2016",
@@ -420,6 +441,9 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("constmat", 2, "Cement moved from 28% to 18% GST"),
       S("consvc", 1, "More spending money"),
       S("fin", 1, "Consumer credit demand"),
+      S("textiles", 1, "Lower GST on man-made fibre, yarn and lower-priced clothing"),
+      S("realty", 1, "Cheaper cement and more money for homes"),
+      S("media", 1, "More spending money for leisure"),
     ],
     episode: {
       label: "GST rate cuts, Aug-Sep 2025",
@@ -443,6 +467,9 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("durables", 2, "High-tax domestic earners"),
       S("constmat", 1, "Domestic earners"),
       S("consvc", 1, "Domestic earners"),
+      S("chem", 2, "Domestic makers paying near the full rate"),
+      S("textiles", 1, "Domestic earners"),
+      S("media", 1, "Domestic earners"),
     ],
     episode: {
       label: "Corporate tax cut, Sep 2019",
@@ -469,6 +496,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 2, "PSU banks and broader selling"),
       S("constmat", 1, "Capex pace in doubt"),
       S("fmcg", 1, "Welfare and rural spending gain weight", "tailwind"),
+      S("realty", 2, "High-beta names sold"),
     ],
     episode: {
       label: "Election results, 4 Jun 2024",
@@ -500,6 +528,11 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("telecom", 1, "Defensive but sold"),
       S("fmcg", 1, "Defensive; falls least"),
       S("health", 1, "Defensive; falls least"),
+      S("realty", 3, "Funding dries up and buyers wait"),
+      S("chem", 2, "Global demand and chemical prices fall"),
+      S("textiles", 2, "Export orders cancelled"),
+      S("diversified", 2, "Holdings sold with the market"),
+      S("media", 1, "Advertising budgets cut"),
     ],
     episode: {
       label: "Lehman collapse, Sep-Oct 2008",
@@ -521,6 +554,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("health", 1, "US tariff or pricing risk on drug exports"),
       S("auto", 1, "Export volumes and overseas units exposed to US demand"),
       S("fin", 1, "FPI flows may slow"),
+      S("realty", 1, "Office leasing by tech firms slows"),
     ],
     episode: {
       label: "H-1B fee shock, Sep 2025",
@@ -545,6 +579,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("oilgas", 2, "Crude falls on recession fears"),
       S("fin", 2, "FPI selling"),
       S("services", 1, "Trade volumes"),
+      S("chem", 2, "Exports exposed and cheap Chinese supply diverted elsewhere"),
+      S("textiles", 1, "US duties, though rival exporters in Asia faced higher ones"),
     ],
     episode: {
       label: "US 'Liberation Day' tariffs, Apr 2025",
@@ -573,6 +609,8 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("constmat", 1, "Selling"),
       S("metals", 1, "Selling"),
       S("it", 1, "Weaker rupee helps", "tailwind"),
+      S("realty", 2, "High-beta names sold"),
+      S("chem", 1, "Richly valued names sold"),
     ],
     episode: {
       label: "FPI selloff, Sep 2024-Feb 2025",
@@ -599,12 +637,105 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("it", 1, "Hopes that US clients spend again"),
       S("constmat", 1, "Rate-sensitive"),
       S("metals", 1, "Weaker dollar lifts metals"),
+      S("realty", 2, "Rate-sensitive"),
     ],
     episode: {
       label: "Fed pivot rally, Oct-Dec 2023",
       from: "2023-10-26",
       to: "2023-12-29",
       note: "US yields peaked in October 2023 and the Fed signalled cuts in December; heavy FPI buying took the Nifty up about 15% from 26 Oct. State election wins in early December added to it.",
+    },
+  },
+  // Size scenarios: how mid and small caps trade, so the Nifty 50 never shows them.
+  {
+    id: "sip-slowdown",
+    section: "flows",
+    title: "SIP inflows slow",
+    blurb: "Monthly mutual fund buying cools after weak returns",
+    story:
+      "Monthly SIPs into equity mutual funds have become a steady source of buying, and mid and small-cap funds take a large share of it. When returns turn weak, new investors pause or stop their SIPs and some redeem, so that steady bid fades. Mid and small caps feel it most because domestic funds own more of them and fewer of their shares trade each day. Fund houses, registrars and distributors, which earn on assets and flows, see their growth slow.",
+    effect: "headwind",
+    only: ["nifty500", "niftymidcap150", "niftysmallcap250"],
+    impacts: [
+      S("fin", 1, "Fund houses, registrars and distributors earn on assets and flows"),
+      S("capgoods", 1, "Popular fund holdings lose a steady buyer"),
+      S("consvc", 1, "Richly valued growth names lose a steady buyer"),
+    ],
+    episode: {
+      label: "Fund inflows cool, Jan-Feb 2025",
+      from: "2024-12-31",
+      to: "2025-02-28",
+      note: "Monthly SIP inflows slipped from their December 2024 record, and net inflows into equity funds fell by about a quarter in February 2025 from January. Small caps fell through both months, but heavy FPI selling and weak earnings hit at the same time, so flows are only part of the story.",
+    },
+  },
+  {
+    id: "smallcap-froth",
+    section: "flows",
+    title: "Regulator flags small-cap froth",
+    blurb: "Warnings and fund curbs cool a small and midcap rally",
+    story:
+      "When small and midcap stocks run far ahead of their earnings, the market regulator can warn of froth and ask mutual funds to protect their investors: slow the money coming into small and midcap funds, and publish stress tests showing how long it would take to sell their holdings in a rush. Funds cap or pause lump-sum investments and buyers turn cautious. The most crowded, richly valued pockets fall hardest, and thinly traded stocks fall furthest because there are few buyers. Companies with steady earnings hold up better.",
+    effect: "headwind",
+    only: ["niftymidcap150", "niftysmallcap250"],
+    impacts: [
+      S("capgoods", 3, "Crowded defence, rail and power-equipment names"),
+      S("power", 2, "Richly valued power names sold"),
+      S("construction", 2, "Rail and project names that ran up most"),
+      S("realty", 2, "High-beta names sold"),
+      S("fin", 1, "Small-cap fund inflows slow; trading cools"),
+      S("chem", 1, "Richly valued specialty names sold"),
+      S("consvc", 1, "Richly valued growth names sold"),
+      S("fmcg", 1, "Steadier earnings; falls less"),
+      S("health", 1, "Steadier earnings; falls less"),
+    ],
+    episode: {
+      label: "Small-cap froth warnings, Feb-Mar 2024",
+      from: "2024-02-26",
+      to: "2024-03-13",
+      note: "On 27 Feb 2024 AMFI, at SEBI's direction, asked fund houses to protect investors in their small and midcap funds, for example by moderating inflows. SEBI's chair spoke of froth in the segment on 11 Mar and small caps fell sharply on 13 Mar; fund houses published their first stress tests on 15 Mar.",
+    },
+  },
+  {
+    id: "fno-curbs",
+    section: "flows",
+    title: "Curbs on retail F&O trading",
+    blurb: "Bigger contracts, fewer expiries and a higher trading tax",
+    story:
+      "Retail trading in futures and options grew very fast, and the regulator found that about nine in ten individual traders lose money. Curbs such as bigger contract sizes, fewer weekly expiries, upfront margins and a higher transaction tax cut the number of trades. Brokers that earn most of their income from options orders feel it first, along with the exchanges and the firms that serve traders. Most other companies feel it only through weaker market sentiment.",
+    effect: "headwind",
+    only: ["niftymidcap150", "niftysmallcap250"],
+    impacts: [S("fin", 1, "Brokers and market firms lose trading income")],
+    episode: {
+      label: "F&O curbs, Oct-Nov 2024",
+      from: "2024-10-01",
+      to: "2024-11-19",
+      note: "The July 2024 budget raised the transaction tax on futures and options from 1 Oct 2024, and SEBI set out curbs on index derivatives on 1 Oct: bigger contracts and one weekly expiry per exchange from 20 Nov, with upfront premium collection from Feb 2025. Heavy FPI selling hit the whole market in the same weeks, so not every fall is about the curbs.",
+    },
+  },
+  {
+    id: "smallcap-correction",
+    section: "flows",
+    title: "Small caps correct after a long run",
+    blurb: "A tax change or a shock ends a small and midcap boom",
+    story:
+      "After a long run, small and midcap stocks can trade far above what their earnings justify. A trigger - a new tax on gains, a rule change for funds, a fraud or a global selloff - turns buyers into sellers. Thinly traded stocks fall furthest because there are few buyers at any price, and the slide can last months. Companies with heavy debt, weak governance or thin earnings fall most; profitable leaders with steady cash flow tend to recover first.",
+    effect: "headwind",
+    only: ["niftymidcap150", "niftysmallcap250"],
+    impacts: [
+      S("realty", 2, "High-beta, debt-funded developers"),
+      S("capgoods", 2, "Order books priced for strong growth"),
+      S("construction", 2, "Contractors with stretched balance sheets"),
+      S("metals", 2, "Cyclical, high-beta names"),
+      S("fin", 2, "Smaller lenders and brokers sold"),
+      S("chem", 1, "Richly valued specialty names"),
+      S("fmcg", 1, "Steadier earnings; falls less"),
+      S("health", 1, "Steadier earnings; falls less"),
+    ],
+    episode: {
+      label: "Small-cap slide, Feb-Mar 2018",
+      from: "2018-01-31",
+      to: "2018-03-23",
+      note: "Small caps had run up most in 2017. The 1 Feb 2018 budget brought back a 10% tax on long-term equity gains above ₹1 lakh from April, a global selloff followed within days, and the PNB fraud surfaced on 14 Feb. The small-cap slide went on through 2018.",
     },
   },
   // ---------------------------------------------------------------- Geopolitics
@@ -644,6 +775,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("fin", 1, "Risk-off; inflation delays cuts"),
       S("auto", 1, "Fuel costs"),
       S("capgoods", 1, "Defence demand", "tailwind"),
+      S("chem", 1, "Crude-linked feedstock costs rise"),
     ],
     episode: {
       label: "Israel-Iran war, Jun 2025",

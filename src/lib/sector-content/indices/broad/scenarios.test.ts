@@ -37,9 +37,20 @@ test("the Nifty 50 resolves to its frozen scenarios", () => {
 
 test("the library holds the Nifty 50's 9 sections and 26 scenarios, in order", () => {
   assert.equal(SHARED_SECTIONS.length, 9);
-  assert.equal(SHARED_SCENARIOS.length, 26);
-  assert.deepEqual(SHARED_SCENARIOS.map((s) => s.id), fixture.map((s: { id: string }) => s.id));
+  const everyIndex = SHARED_SCENARIOS.filter((s) => !s.only);
+  assert.equal(everyIndex.length, 26);
+  assert.deepEqual(everyIndex.map((s) => s.id), fixture.map((s: { id: string }) => s.id));
   for (const s of SHARED_SCENARIOS) assert.equal("stocks" in s, false, s.id);
+});
+
+test("size scenarios skip the Nifty 50 and each carry a dated episode", () => {
+  const sized = SHARED_SCENARIOS.filter((s) => s.only);
+  assert.ok(sized.length >= 3 && sized.length <= 5, `${sized.length} size scenarios`);
+  for (const s of sized) {
+    assert.ok(s.only!.length > 0 && !s.only!.includes("nifty50"), s.id);
+    assert.ok(s.episode && s.episode.from < s.episode.to, s.id);
+    assert.ok(SHARED_SECTIONS.some((x) => x.id === s.section), s.id);
+  }
 });
 
 test("the broad indices take their scenarios and sections from the resolver", () => {
@@ -107,8 +118,9 @@ test("a scenario with `only` shows on those indices and nowhere else", () => {
 });
 
 test("a note for a stock not in the index is dropped; no notes leaves no stocks property", () => {
-  const notes = STOCK_NOTES["rbi-cuts"].map((t) => t.key);
+  const notes = STOCK_NOTES["rbi-cuts"].map((t) => t.key).filter((k) => N50.keys.has(k));
   assert.ok(notes.includes("bajfinance"));
+  assert.ok(STOCK_NOTES["rbi-cuts"].some((t) => !N50.keys.has(t.key)), "rbi-cuts also has notes on stocks outside the Nifty 50");
   const without = new Set([...N50.keys].filter((k) => k !== "bajfinance"));
   const sc = resolveScenarios("nifty50", N50.zones, without, NIFTY50_TWEAKS).find((s) => s.id === "rbi-cuts")!;
   assert.deepEqual(sc.stocks!.map((t) => t.key), notes.filter((k) => k !== "bajfinance"));
@@ -121,7 +133,7 @@ test("a note for a stock not in the index is dropped; no notes leaves no stocks 
 test("new-industry impacts are dropped where the index has no such zone, keeping order", () => {
   const extra: SharedScenario = { ...SHARED_SCENARIOS[0], impacts: [...SHARED_SCENARIOS[0].impacts, { zone: "realty", severity: 2, why: "Cheaper home loans" }] };
   const [n50] = resolveScenarios("nifty50", N50.zones, N50.keys, {}, [extra]);
-  assert.deepStrictEqual(n50.impacts, SHARED_SCENARIOS[0].impacts);
+  assert.deepStrictEqual(n50.impacts, SHARED_SCENARIOS[0].impacts.filter((x) => N50.zones.has(x.zone)));
   const [n500] = resolveScenarios("nifty500", BROAD.nifty500.zones, BROAD.nifty500.keys, {}, [extra]);
   assert.equal(n500.impacts.at(-1)!.zone, "realty");
 });
