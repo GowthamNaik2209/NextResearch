@@ -25,6 +25,11 @@ export function finRef(ticker: string, sectorNote?: string | null): SupplierFina
   return ref.f;
 }
 
+/** The sector's own note a supplier's `f` was made with (co(ticker, note)), without the company note or any figures. */
+export function sectorNoteOf(f: SupplierFinancials | undefined): string | null {
+  return (f && refs.find((r) => r.f === f)?.sectorNote) || null;
+}
+
 function fill(ref: Ref, row: SupplierFinancials) {
   for (const k of Object.keys(ref.f)) if (k !== "ticker") delete (ref.f as Record<string, unknown>)[k];
   Object.assign(ref.f, row, { note: [row.note, ref.sectorNote].filter(Boolean).join("; ") || null });

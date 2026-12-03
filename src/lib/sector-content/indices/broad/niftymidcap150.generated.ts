@@ -115,7 +115,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Holding-company discount on non-lending arms",
       "Execution across many businesses"
-    ]
+    ],
+    "note": "Consolidated figures include insurance and AMC subsidiaries"
   },
   {
     "symbol": "AJANTPHARM",
@@ -218,7 +219,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Integration of four brands and two management teams",
       "Blackstone and the founding family share control - board and governance transitions",
       "New-bed ramp-up and acquisition goodwill"
-    ]
+    ],
+    "note": "Figures before Jul 2026 are Aster DM Healthcare alone; the Quality Care merger took effect on 1 Jul 2026"
   },
   {
     "symbol": "ASTRAL",
@@ -265,7 +267,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Profits lean on investment gains more than lending",
       "Concentrated promoter control"
-    ]
+    ],
+    "note": "Profit is mostly investment gains, not lending"
   },
   {
     "symbol": "BAJAJHFL",
@@ -467,7 +470,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Domestic ratings dip when bond issuance falls (Apr-Jun 2026)",
       "Global research depends on investment banks' outsourcing budgets"
-    ]
+    ],
+    "note": "Calendar-year (Jan-Dec) reporting"
   },
   {
     "symbol": "COCHINSHIP",
@@ -499,7 +503,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Encora was paid mostly in new shares plus a $550 mn loan",
       "Integration of two large acquisitions",
       "Reported growth now mixes acquired and organic revenue"
-    ]
+    ],
+    "note": "Encora consolidated from 1 May 2026"
   },
   {
     "symbol": "COLPAL",
@@ -592,7 +597,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "CLSA cut it to Underperform (Aug 2026): much of its sales may miss the hurdle unless exports grow",
       "Kotak estimates MPMS adds only 0.14-0.22 percentage points to EBITDA margin",
       "Thin margins and high customer concentration"
-    ]
+    ],
+    "note": "Phones are the bulk of revenue; MPMS Track 1 claims run through its brand customers"
   },
   {
     "symbol": "EMBASSY",
@@ -650,7 +656,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "escorts",
       "farmtrac",
       "powertrac"
-    ]
+    ],
+    "note": "FY26 profit includes a one-off gain on the railway equipment business sale (about ₹1,600 Cr, Jun 2025), so its growth and margin are not meaningful"
   },
   {
     "symbol": "EXIDEIND",
@@ -735,7 +742,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Legacy litigation from the former promoters and IHH's pending open offer",
       "Agilus diagnostics faces the same price competition as other lab chains",
       "Older hospitals need refurbishment capex"
-    ]
+    ],
+    "note": "Group figures include Agilus Diagnostics"
   },
   {
     "symbol": "GVT&D",
@@ -869,7 +877,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Group figures are dominated by property, consumer and financial holdings",
       "Palm oil price swings"
-    ]
+    ],
+    "note": "Holding company; chemicals are one segment"
   },
   {
     "symbol": "GODREJPROP",
@@ -987,7 +996,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
       "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
-    ]
+    ],
+    "note": "Only integrated Indian copper miner; KABIL partner"
   },
   {
     "symbol": "HINDPETRO",
@@ -1001,7 +1011,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Fuel under-recoveries",
       "Project delays and costs"
-    ]
+    ],
+    "note": "Petrochemicals are a small part of revenue"
   },
   {
     "symbol": "HUDCO",
@@ -1051,7 +1062,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Motor third-party claims inflation before any premium revision",
       "Flood losses lifted the Q2 FY27 combined ratio (company)"
-    ]
+    ],
+    "note": "Combined ratio reported on the IGAAP n basis"
   },
   {
     "symbol": "ICICIAMC",
@@ -1648,7 +1660,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "aka": [
       "axis max life",
       "max life insurance"
-    ]
+    ],
+    "note": "Holding company; figures are mostly Axis Max Life's"
   },
   {
     "symbol": "MEESHO",
@@ -1761,7 +1774,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
       "No overseas lithium acquisition had been signed by Nov 2026"
-    ]
+    ],
+    "note": "Rare earths at MoU stage; lithium abroad still being scouted"
   },
   {
     "symbol": "NTPCGREEN",
@@ -1808,7 +1822,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Grid is a small share of sales; alumina prices drive earnings",
       "State ownership limits capital allocation choices"
-    ]
+    ],
+    "note": "Indirect: wire rod for conductors"
   },
   {
     "symbol": "NAM-INDIA",
@@ -1855,7 +1870,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Minerals are immaterial next to oil and gas",
       "The block is at exploration stage"
-    ]
+    ],
+    "note": "Graphite-vanadium block winner (Arunachal Pradesh)"
   },
   {
     "symbol": "PAYTM",
@@ -2139,7 +2155,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Refrigerant prices could fall if Chinese supply returns",
       "Packaging films are cyclical"
-    ]
+    ],
+    "note": "Chemicals are the largest segment; also films and textiles"
   },
   {
     "symbol": "SCHAEFFLER",
@@ -2205,7 +2222,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Slower growth than more aggressive peers",
       "Concentrated in south India",
       "Vehicle-cycle exposure"
-    ]
+    ],
+    "note": "Consolidated figures include home finance and asset management"
   },
   {
     "symbol": "SUPREMEIND",
@@ -2365,7 +2383,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Crop-protection revenue fell 8% in the Sep 2026 quarter on weather and markets",
       "High debt and long receivables in Brazil",
       "Chinese generic price pressure"
-    ]
+    ],
+    "note": "Group includes Advanta seeds and specialty chemicals"
   },
   {
     "symbol": "UBL",

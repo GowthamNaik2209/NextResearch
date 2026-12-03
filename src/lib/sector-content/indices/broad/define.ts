@@ -6,7 +6,6 @@ import type { SectorDef } from "../../core";
 import { BROAD_DOMAINS, INDUSTRIES } from "./industries";
 import type { BroadIndexSlug, ConstituentRecord } from "./keys";
 import { NOT_YET_COVERED } from "./new-companies";
-import { ONE_OFF_NOTES } from "./one-off-notes";
 
 /** The index slug list, once. */
 export const BROAD_INDICES: BroadIndexSlug[] = ["nifty500", "niftymidcap150", "niftysmallcap250"];
@@ -52,7 +51,7 @@ export function defineBroadIndex(h: { co: (symbol: string, note?: string | null)
         role: c.role || `Listed company in the ${name} industry.`,
         strengths: c.strengths, risks: c.risks,
         ...(c.aka ? { aka: c.aka } : {}),
-        dataStatus: "demo", sourceDate: ASOF, f: co(c.symbol, ONE_OFF_NOTES[c.symbol]),
+        dataStatus: "demo", sourceDate: ASOF, f: co(c.symbol, c.note),
       };
     }
     return {

@@ -16,6 +16,8 @@ export type ConstituentRecord = {
   strengths?: string[];
   risks?: string[];
   aka?: string[];
+  /** The home page's sector note (co(ticker, note)), e.g. a one-off year; the index tile carries the same note. */
+  note?: string;
 };
 
 /** NSE industry name -> zone id on the broad index pages. */

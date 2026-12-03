@@ -312,7 +312,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Earnings still dominated by seasonal room-AC business; FY26 profit fell to ₹226 Cr",
       "₹4,200 Cr of PCB capex before meaningful PCB revenue",
       "Commissioning delays flagged by brokers"
-    ]
+    ],
+    "note": "ECMS: multi-layer PCB (Ascent), HDI/flex PCB (Ascent-K JV)"
   },
   {
     "symbol": "ANANDRATHI",
@@ -1020,7 +1021,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Holding-company discount",
       "Value moves with Chola Investment"
-    ]
+    ],
+    "note": "Consolidated figures include Cholamandalam Investment and Finance"
   },
   {
     "symbol": "CUB",
@@ -1323,7 +1325,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Consolidated figures are mostly Coromandel's fertilisers",
       "Consumer products segment lost money in Q2 FY27",
       "South Indian cane depends on reservoirs"
-    ]
+    ],
+    "note": "Consolidated figures are mostly Coromandel International (fertilisers)"
   },
   {
     "symbol": "EIHOTEL",
@@ -1658,7 +1661,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
       "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
-    ]
+    ],
+    "note": "Lithium-ion recycling at pilot stage (Mundra, Jan 2026)"
   },
   {
     "symbol": "GESHIP",
@@ -1686,7 +1690,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Rare earths are pre-revenue; earnings come from lignite and other minerals",
       "Stock rallied on the theme and then fell back over the past year - sentiment-driven"
-    ]
+    ],
+    "note": "Rare-earth project at pilot/MoU stage"
   },
   {
     "symbol": "HBLENGINE",
@@ -1700,7 +1705,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Business spans Kavach/signalling, train lighting, batteries and defence electronics - no single segment is separately broken out",
       "Recently repositioned/renamed, reflecting a strategic pivot still underway"
-    ]
+    ],
+    "note": "Renamed from HBL Power Systems, reflecting pivot toward Kavach/defence electronics"
   },
   {
     "symbol": "HEGAM",
@@ -1717,7 +1723,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Anode start-up slipped from 2025 to FY28",
       "Chinese anode pricing",
       "After the demerger the electrode cash flows sit in HEG Ltd, not in this stock"
-    ]
+    ],
+    "note": "Graphite anode via TACC (20,000 t plant)"
   },
   {
     "symbol": "HEGRAPHITE",
@@ -1862,7 +1869,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Most hydrogen exports will move as ammonia, which needs different tanks",
       "Hydrogen orders are occasional, not a steady stream"
-    ]
+    ],
+    "note": "Hydrogen equipment is a small share of revenue"
   },
   {
     "symbol": "IRB",
@@ -2090,7 +2098,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "A younger and smaller brand than the market leaders",
       "Expansion spending ahead of demand in its regions"
-    ]
+    ],
+    "note": "FY26 loss comes from a one-off non-cash fair-value charge on preference shares converted before its IPO, so its growth and margin are not meaningful"
   },
   {
     "symbol": "JAINREC",
@@ -2198,7 +2207,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Must match Japanese/Taiwanese machines on precision and uptime for electronics",
       "Lumpy orders and working capital typical of machine tools",
       "Rich valuation"
-    ]
+    ],
+    "note": "ECMS: capital equipment (machine tools)"
   },
   {
     "symbol": "KPITTECH",
@@ -2291,7 +2301,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Q4 FY26 profit fell ~21% and Q1 FY27 profit ~24% YoY despite 40% revenue growth",
       "Kotak flagged accounting and disclosure issues in Dec 2025 (company disputed them); stock fell sharply",
       "Heavy, simultaneous capex in PCBs, laminate and an OSAT plant"
-    ]
+    ],
+    "note": "ECMS: HDI + multi-layer PCB, laminate, camera modules"
   },
   {
     "symbol": "KEC",
@@ -2437,7 +2448,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Also supplies space (LOX/LH2) and energy (Bloom Energy) customers - aero-engine-specific revenue isn't separately broken out",
       "Customer concentration among a small number of global names"
-    ]
+    ],
+    "note": "Supplier to Rafael, GE, Bloom Energy"
   },
   {
     "symbol": "MGL",
@@ -2469,7 +2481,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Asirvad's microfinance losses in FY25",
       "Shared control between founders and Bain",
       "Gold-price swings"
-    ]
+    ],
+    "note": "Consolidated figures include Asirvad Micro Finance"
   },
   {
     "symbol": "MRPL",
@@ -2686,7 +2699,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "Missed the Dec 2024 PLI milestone; on 12 Aug 2026 MHI revised its timelines (incentives of up to ₹7,240 Cr, paid quarterly, through CY2031) and Ola reversed its ₹57 Cr penalty provision - payouts still depend on hitting the new targets",
       "New targets of 12 GWh by Jul 2027 and 20 GWh by end-FY28 are far above today's running capacity",
       "Loss-making scooter business funds the cell plant; market share has fallen"
-    ]
+    ],
+    "note": "PLI-ACC awardee (20 GWh); only running PLI cell line"
   },
   {
     "symbol": "OLECTRA",
@@ -2745,7 +2759,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "A few brand customers account for most orders",
       "Summer weather swings AC orders",
       "FY26 profit fell to ₹197 Cr despite higher revenue"
-    ]
+    ],
+    "note": "Exposure here is contract-making of ACs and washing machines"
   },
   {
     "symbol": "PNBHOUSING",
@@ -3103,7 +3118,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "shriram pistons",
       "shriram pistons & rings",
       "spr auto"
-    ]
+    ],
+    "note": "Renamed from Shriram Pistons & Rings on 2 Apr 2026; ticker unchanged"
   },
   {
     "symbol": "SAGILITY",
@@ -3286,7 +3302,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Claims inflation from hospital price rises",
       "Share loss to multi-line insurers and Niva Bupa"
-    ]
+    ],
+    "note": "Combined ratio reported as CISR (Ind AS)"
   },
   {
     "symbol": "STLTECH",
@@ -3300,7 +3317,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "OFC pricing has been cyclical, with recent years' losses tied to an industry-wide downcycle",
       "Stock re-rating may partly reflect AI-datacenter fibre demand speculation rather than telecom fundamentals"
-    ]
+    ],
+    "note": "Demerged its Global Services Business into STL Networks (effective 31-Mar-2025); 52W range and P/E reflect a large re-rating, likely AI-datacenter fibre demand speculation"
   },
   {
     "symbol": "SUMICHEM",
@@ -3377,7 +3395,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
       "PCB plant commissioning guided for late 2026/FY27 - not yet producing",
       "JV structure with a Korean partner for know-how",
       "Stretched valuation (see the figures)"
-    ]
+    ],
+    "note": "ECMS: multi-layer PCB, camera modules, coils"
   },
   {
     "symbol": "TBOTEK",
@@ -3582,7 +3601,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Southern cement prices are among the most volatile in India",
       "Debt from its capacity build-out, which it is cutting by selling surplus land"
-    ]
+    ],
+    "note": "FY26 profit includes a one-off gain on the sale of surplus land, so its growth and margin are not meaningful"
   },
   {
     "symbol": "TIMKEN",
@@ -3786,7 +3806,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "A short record as a separate listed company",
       "Tariff and payment disputes with state discoms"
-    ]
+    ],
+    "note": "FY26 loss includes a one-off write-off of Punjab receivables after a Supreme Court order, so its growth and margin are not meaningful"
   },
   {
     "symbol": "VIJAYA",
@@ -3955,7 +3976,8 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "risks": [
       "Glucon-D and Nycil depend on summer heat",
       "Debt taken for the Comfort Click deal"
-    ]
+    ],
+    "note": "FY26 includes the Comfort Click acquisition, a one-off step in revenue and profit, so its growth is not meaningful"
   },
   {
     "symbol": "ECLERX",

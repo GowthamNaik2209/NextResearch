@@ -12,6 +12,8 @@
 // indices themselves; else NEW_COMPANIES; else the build fails naming the symbol.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { sectorNoteOf } from "../src/lib/financials/store";
+import type { SupplierFinancials } from "../src/lib/sector-content";
 import { getSector, primaryLink } from "../src/lib/sector-content/index";
 import { readConstituents, type IndexRow } from "../src/lib/sector-content/index-coverage";
 import { INDUSTRY_ZONE, keyOf, type BroadIndexSlug, type ConstituentRecord } from "../src/lib/sector-content/indices/broad/keys";
@@ -29,13 +31,15 @@ export function homeLookup(symbol: string): Text | null {
   const link = primaryLink(symbol);
   if (!link || (BROAD_SLUGS as string[]).includes(link.slug)) return null;
   const sup = getSector(link.slug)?.suppliers[link.key] as
-    | { name: string; role: string; strengths?: string[]; risks?: string[]; aka?: string[] }
+    | { name: string; role: string; strengths?: string[]; risks?: string[]; aka?: string[]; f?: SupplierFinancials }
     | undefined;
   if (!sup) return null;
   const t: Text = { name: sup.name, role: sup.role };
   if (sup.strengths) t.strengths = [...sup.strengths];
   if (sup.risks) t.risks = [...sup.risks];
   if (sup.aka) t.aka = [...sup.aka];
+  const note = sectorNoteOf(sup.f);
+  if (note) t.note = note;
   return t;
 }
 
@@ -48,6 +52,7 @@ export function buildConstituentRecords(rows: IndexRow[], lookup: (symbol: strin
     if (text.strengths) rec.strengths = text.strengths;
     if (text.risks) rec.risks = text.risks;
     if (text.aka) rec.aka = text.aka;
+    if (text.note) rec.note = text.note;
     return rec;
   });
 }

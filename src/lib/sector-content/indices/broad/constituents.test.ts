@@ -64,7 +64,7 @@ test("every members zone is a value of INDUSTRY_ZONE", () => {
 
 test("records carry text only, no figures", () => {
   for (const f of Object.values(FILES))
-    for (const r of f.records) assert.deepStrictEqual(Object.keys(r).filter((k) => !["symbol", "key", "industry", "name", "role", "strengths", "risks", "aka"].includes(k)), [], r.symbol);
+    for (const r of f.records) assert.deepStrictEqual(Object.keys(r).filter((k) => !["symbol", "key", "industry", "name", "role", "strengths", "risks", "aka", "note"].includes(k)), [], r.symbol);
 });
 
 test("diffConstituents names joiners and leavers", () => {
