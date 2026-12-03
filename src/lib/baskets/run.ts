@@ -3,8 +3,8 @@
 // strategy. Cached per basket composition and strategy.
 import { after } from "next/server";
 import { cached } from "@/lib/live/cache";
-import type { ChartRange } from "@/lib/live/yahoo";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
+import type { ChartData, ChartRange } from "@/lib/live/yahoo";
+import { basketChart, basketSymbolChart, storedChartsBatch } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { basketWeights, runBacktest, slackDaysFor, splitHeld, type BacktestExcluded, type BacktestHolding, type JoinOptions, type PricePoint } from "./backtest";
 import { basketStock } from "./industry";
@@ -142,8 +142,21 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
     const pending: string[] = [];
     // The range's trading days: the stored Nifty 50's, the line every basket is compared with.
     const niftyP = basketSymbolChart(BENCHMARKS.nifty50.symbol, range).catch(() => null);
+    // Every stock's stored closes in a few queries (one read per stock took minutes for a 500-stock
+    // index on a cold instance); a stock the store can't serve is then fetched on its own as before.
+    // A batch still reading at the deadline carries on after the response and holds what it reads,
+    // so the page's next ask has it; meanwhile its stocks count as still loading (no single-stock
+    // reads started behind it).
+    let batchLate = false;
+    const batch = storedChartsBatch(stocks.map((s) => s.ticker), range).catch(() => null);
+    const stored = (await byDeadline(batch, deadline, () => (batchLate = true))) ?? new Map<string, ChartData>();
     const [raw, nifty] = await Promise.all([
-      mapLimit(stocks, CONCURRENCY, (s) => byDeadline(basketChart(s.ticker, range).catch(() => null), deadline, () => pending.push(s.ticker))),
+      mapLimit(stocks, CONCURRENCY, (s) => {
+        const hit = stored.get(s.ticker);
+        if (hit) return Promise.resolve(hit);
+        if (batchLate) return (pending.push(s.ticker), Promise.resolve(null));
+        return byDeadline(basketChart(s.ticker, range).catch(() => null), deadline, () => pending.push(s.ticker));
+      }),
       niftyP,
     ]);
     const days = nifty?.points.map((p) => p.t) ?? [];

@@ -29,3 +29,9 @@ export async function cached<T>(key: string, ttlMs: number, load: () => Promise<
   inflight.set(key, entry);
   return p;
 }
+
+/** What `cached` holds for `key` while it is fresh by `ttlMs` (as `cached` would answer it), without loading. */
+export function peekCached<T>(key: string, ttlMs: number): T | undefined {
+  const hit = store.get(key);
+  return hit && Date.now() - hit.at < ttlMs ? (hit.value as T) : undefined;
+}
