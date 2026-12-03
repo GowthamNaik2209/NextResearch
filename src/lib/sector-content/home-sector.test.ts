@@ -1,6 +1,6 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { findSupplierByTicker, getSector, homesFor, isSideLink, linkWeight, listSectors, primaryLink, primarySector, type SectorDef } from "./index";
+import { INDEX_HOME_RANK, findSupplierByTicker, getSector, homesFor, isSideLink, linkWeight, listSectors, primaryLink, primarySector, type SectorDef } from "./index";
 import { PRODUCTS as PRODUCTS_RAW } from "./products";
 import { NEW_COMPANIES } from "./indices/broad/new-companies";
 import { CONSTITUENTS as C_MID } from "./indices/broad/niftymidcap150.generated";
@@ -157,4 +157,10 @@ test("P/E peers: lenders against covered lenders, insurers against covered insur
   assert.ok(life.peers.length > 5 && life.peers.every((s) => companyKind(s.ticker) === "insurer"), "insurers only");
   assert.ok(life.peers.some((s) => s.ticker === "LICI") && life.peers.some((s) => s.ticker === "GODIGIT"));
   assert.equal(industryPe("SBIN")?.group, "lender");
+});
+
+test("every index has a home rank (no silent 0, which would rank it with the Nifty 50)", () => {
+  const indices = listSectors().filter((x) => x.category === "index").map((x) => x.slug);
+  assert.ok(indices.length >= 4);
+  for (const slug of indices) assert.ok(Object.hasOwn(INDEX_HOME_RANK, slug), `${slug} has no INDEX_HOME_RANK`);
 });

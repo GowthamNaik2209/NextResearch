@@ -7,7 +7,7 @@ import { NEW_COMPANIES, NOT_YET_COVERED, PENDING_RECORDS } from "./new-companies
 import { readConstituents } from "../../index-coverage";
 import { getSector } from "../../index";
 import { listCompanyPages } from "../../companies";
-import { buildConstituentRecords, diffConstituents, homeLookup } from "../../../../../scripts/build-index-constituents";
+import { buildConstituentRecords, diffConstituents, homeLookup, leftEveryIndex } from "../../../../../scripts/build-index-constituents";
 import { CONSTITUENTS as C500, AS_OF as D500 } from "./nifty500.generated";
 import { CONSTITUENTS as CMID, AS_OF as DMID } from "./niftymidcap150.generated";
 import { CONSTITUENTS as CSMALL, AS_OF as DSMALL } from "./niftysmallcap250.generated";
@@ -98,4 +98,12 @@ test("an index tile carries only company-wide notes; one-off years still reach t
     assert.equal(isCompanyWideNote(n), false, n);
   for (const n of ["Consolidated figures include REC", "Calendar-year (Jan-Dec) reporting", "Name changed from LTIMindtree on 17 Apr 2026", "Listed Jun 2026 after the Vedanta demerger", "Combined ratio reported as CISR (Ind AS)", "Earnings are its share of Bajaj Finserv and Bajaj Auto"])
     assert.equal(isCompanyWideNote(n), true, n);
+});
+
+test("every newly covered company has a company page, and a rebalance can't drop one silently", () => {
+  const pages = new Set(listCompanyPages().map((p) => p.ticker));
+  for (const symbol of Object.keys(NEW_COMPANIES)) assert.ok(pages.has(symbol), `${symbol} has no company page`);
+  // Today every one is in an index; the builder stops on one that left them all.
+  assert.deepEqual(leftEveryIndex(Object.values(FILES).flatMap((f) => f.records.map((r) => r.symbol))), []);
+  assert.deepEqual(leftEveryIndex(["AIAENG"], { AIAENG: {}, ACE: {} }), ["ACE"]);
 });

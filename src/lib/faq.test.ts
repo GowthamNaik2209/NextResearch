@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mappedIn } from "./faq";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { listJoin, mappedIn } from "./faq";
 import { buildSearchIndex, searchWhere } from "@/lib/sector-content/stats";
 
 test("mappedIn: themes, then indices named as indices", () => {
@@ -26,4 +28,11 @@ test("search: index-only companies (IGL, AIA Engineering) read as index members,
     assert.doesNotMatch(r.sub, /themes?:/, r.sub);
     assert.match(r.sub, /Nifty 500/, r.sub);
   }
+});
+
+test("llms.txt names the indices as a list: commas, then a final and", () => {
+  assert.equal(listJoin(["Nifty 50", "Nifty 500", "Nifty Midcap 150", "Nifty Smallcap 250"]), "Nifty 50, Nifty 500, Nifty Midcap 150 and Nifty Smallcap 250");
+  // The route can't be called here (its figures come through Next's cache), so check it joins with listJoin.
+  const route = readFileSync(join(__dirname, "../app/llms.txt/route.ts"), "utf8");
+  assert.match(route, /plus the \$\{listJoin\(indices\.map\(\(s\) => s\.name\)\)\}/);
 });
