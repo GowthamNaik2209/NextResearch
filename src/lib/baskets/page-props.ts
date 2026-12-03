@@ -11,12 +11,14 @@ const industryCases = memoByFinancials(() => new Map(listIndustryBaskets().map((
 
 export function compareProps(industrySlug: string | null) {
   const ind = industrySlug ? getIndustryBasket(industrySlug) : null;
+  const indices = ind ? sectorBenchmarks(ind.slug) : [];
   return {
     industries: listIndustryBaskets().map(({ slug, name, icon }) => ({ slug, name, icon, proj: industryCases().get(slug) })),
     compareSlug: ind?.slug ?? null,
     compareName: ind?.name ?? null,
-    indices: ind ? sectorBenchmarks(ind.slug) : [],
-    market: MARKET_BENCHMARKS.map((id) => BENCHMARKS[id]),
+    indices,
+    // A broad index's own page lists its index once, as its industry index (not again as a market line).
+    market: MARKET_BENCHMARKS.filter((id) => !indices.some((b) => b.id === id)).map((id) => BENCHMARKS[id]),
   };
 }
 

@@ -68,12 +68,12 @@ export function ratioTiles(f: SupplierFinancials | undefined, reit: boolean): Ra
             }),
         }),
     {
-      label: "1Y vs Nifty",
+      label: "1Y vs Nifty 50",
       // Whole points: the stock's 1Y return is Screener's whole-number figure.
       value: k.vsNifty != null ? signedPct(Math.round(k.vsNifty), 0).replace(/%$/, " pts") : NA,
       tone: k.vsNifty != null ? Math.round(k.vsNifty) : null,
       // Run to an earlier stored close (today's not stored yet): the day is named. No figure: why.
-      sub: k.vsNifty != null && k.nifty1y != null ? `Nifty ${signedPct(k.nifty1y, 1)}${k.vsNiftyDay ? ` · to ${k.vsNiftyDay}` : ""}` : (k.vsNiftyNote ?? undefined),
+      sub: k.vsNifty != null && k.nifty1y != null ? `Nifty 50 ${signedPct(k.nifty1y, 1)}${k.vsNiftyDay ? ` · to ${k.vsNiftyDay}` : ""}` : (k.vsNiftyNote ?? undefined),
       title: k.vsNiftyDay ? `Both 1-year returns run to ${k.vsNiftyDay}, the latest Nifty 50 close stored; the snapshot day's close is stored in the evening.` : undefined,
     },
   ];

@@ -45,7 +45,7 @@ test("a note warning about the latest year leaves growth and margin out; a Jan-D
 
 test("missing figures give nulls, not zeros", () => {
   const k = keyRatios({ ticker: "A", price: "Rs 300", kpi: [30, -4, 1, 15, 12, 1], cagr: [25, null, null] });
-  assert.deepEqual(k, { pb: null, fy: null, caution: null, revGrowth: null, profitGrowth: null, profitNote: null, netMargin: null, nifty1y: null, vsNifty: null, vsNiftyDay: null, vsNiftyNote: "Nifty close not stored yet", notMeaningful: [], notOut: null, notOutWhy: "not on Screener yet", noPrior: null, noFigures: "No annual figures yet", pbNote: null, marginNote: null });
+  assert.deepEqual(k, { pb: null, fy: null, caution: null, revGrowth: null, profitGrowth: null, profitNote: null, netMargin: null, nifty1y: null, vsNifty: null, vsNiftyDay: null, vsNiftyNote: "Nifty 50 close not stored yet", notMeaningful: [], notOut: null, notOutWhy: "not on Screener yet", noPrior: null, noFigures: "No annual figures yet", pbNote: null, marginNote: null });
 });
 
 test("a latest year not on Screener yet, or no year before it, is named rather than left a bare dash", () => {
@@ -96,9 +96,9 @@ test("each row gets the Nifty figure for its own snapshot day, copied", () => {
 test("tiles: always five, REIT profit figures n/m, 1Y vs Nifty in whole points", () => {
   const f: SupplierFinancials = { ticker: "A", price: "Rs 300", kpi: [30, 100, 1, 15, 12, 1], rev: [80, 100], np: [8, 10], cagr: [-4, null, null], nifty1y: -4.1 };
   const t = ratioTiles(f, false);
-  assert.deepEqual(t.map((x) => x.label), ["P/B", "Revenue growth", "Profit growth", "Net margin", "1Y vs Nifty"]);
+  assert.deepEqual(t.map((x) => x.label), ["P/B", "Revenue growth", "Profit growth", "Net margin", "1Y vs Nifty 50"]);
   assert.equal(t[4].value, "0 pts");
-  assert.equal(t[4].sub, "Nifty −4.1%");
+  assert.equal(t[4].sub, "Nifty 50 −4.1%");
   assert.deepEqual(ratioTiles(f, true).map((x) => x.value), ["3.0x", "+25.0%", "n/m", "n/m", "0 pts"]);
   assert.deepEqual(ratioTiles({ ticker: "B" }, false).map((x) => x.value), ["—", "—", "—", "—", "—"]);
 });
@@ -169,8 +169,8 @@ test("a snapshot taken before the day's Nifty close is stored compares both 1Y r
   const k = keyRatios(out.A);
   close(k.vsNifty!, 25);
   assert.equal(k.vsNiftyDay, "18 Nov");
-  const tile = ratioTiles(out.A, false).find((t) => t.label === "1Y vs Nifty")!;
-  assert.deepEqual([tile.value, tile.sub], ["+25 pts", "Nifty +5.0% · to 18 Nov"]);
+  const tile = ratioTiles(out.A, false).find((t) => t.label === "1Y vs Nifty 50")!;
+  assert.deepEqual([tile.value, tile.sub], ["+25 pts", "Nifty 50 +5.0% · to 18 Nov"]);
   // C's last stored close is 17 Nov (fetched before the 18th's close): both run to 17 Nov.
   const nifty3 = [{ t: "2025-11-17", c: 100 }, { t: "2025-11-18", c: 100 }, { t: "2026-11-17", c: 104 }, { t: "2026-11-18", c: 105 }];
   const c3 = withNifty({ C: { ticker: "C", cagr: [9, null, null] } }, new Map([["C", "2026-11-19"]]), nifty3, new Map([["C", [{ t: "2025-11-17", c: 50 }, { t: "2026-11-17", c: 60 }]]]));
@@ -180,7 +180,7 @@ test("a snapshot taken before the day's Nifty close is stored compares both 1Y r
   // No stored closes for B on that day: no figure, with its reason.
   const kb = keyRatios(out.B);
   assert.equal(kb.vsNifty, null);
-  assert.equal(ratioTiles(out.B, false).find((t) => t.label === "1Y vs Nifty")!.sub, "No stored close for that day");
+  assert.equal(ratioTiles(out.B, false).find((t) => t.label === "1Y vs Nifty 50")!.sub, "No stored close for that day");
   // The snapshot day's close stored: Screener's 1Y return as before, no day named.
   const same = withNifty({ C: { ticker: "C", cagr: [12, null, null] } }, new Map([["C", "2026-11-18"]]), nifty);
   assert.equal(same.C.nifty1yDay, undefined);

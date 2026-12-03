@@ -200,7 +200,7 @@ export function keyRatios(f: SupplierFinancials | undefined): KeyRatios {
             ? "No traded price"
             : "Listed under a year"
           : !fin(nifty)
-            ? "Nifty close not stored yet"
+            ? "Nifty 50 close not stored yet"
             : "No stored close for that day",
     notMeaningful,
     // The latest column is due for both: a March year by mid-year, a Jan-Dec reporter's (CY25) by March.
