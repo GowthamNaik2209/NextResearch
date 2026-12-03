@@ -130,6 +130,7 @@ function PeriodSelect({ value, onChange, className = "" }: { value: Period; onCh
         // The site's select style draws a grey arrow as a background image; this one draws its own
         // dark arrow (it reads on the gold), so the background image is turned off: one arrow, not two.
         style={{ backgroundImage: "none" }}
+        aria-label="Period"
         className="min-h-9 appearance-none rounded-full border border-btn bg-accent py-0 pr-7 pl-3 font-mono text-xs font-semibold text-bg pointer-coarse:min-h-10"
       >
         {PERIODS.map((p) => (

@@ -654,8 +654,14 @@ function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric
   // Only the companies that count: the rest are in the low-exposure list, to add from there.
   const rows = sortRows(layer.counted, sort, valueOf);
   // The short marks used in the cells, explained once under the table.
-  const hasNm = rows.some((c) => nmNote(c, "margin"));
-  const hasNa = rows.some((c) => offered.some((m) => !metricApplies(c, m.id)));
+  // A column that reads n.a. or n.m. for every company in the layer is left out (ROA and NPAs for
+  // insurers, margin and ROCE for banks), except the chosen metric's, which the panel is about.
+  const blank = new Set([NA, NM, NAP]);
+  const shown = cols.filter((col) => col.id === metric || col.id === sort.key || rows.some((c) => !blank.has(col.cell(c))));
+  // The shaded column is the one the table is sorted by (the chosen metric until a heading is tapped).
+  const marked = sort.key === "name" ? metric : sort.key;
+  const hasNm = shown.some((col) => rows.some((c) => col.cell(c) === NM));
+  const hasNa = shown.some((col) => rows.some((c) => col.cell(c) === NAP));
   return (
     <div id="pools-companies" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-2 border-t border-line pt-4 outline-none">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -674,8 +680,8 @@ function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric
           <thead>
             <tr className="border-b border-line text-[11px] text-ink-soft">
               <SortHead label="Company" k="name" sort={sort} onSort={onSort} className={STICKY + " pr-2 text-left"} />
-              {cols.map((c) => (
-                <SortHead key={c.id} label={c.label} k={c.id} sort={sort} onSort={onSort} right className={"px-2 " + (c.id === metric ? "bg-panel-2 text-ink" : "")} />
+              {shown.map((c) => (
+                <SortHead key={c.id} label={c.label} k={c.id} sort={sort} onSort={onSort} right className={"px-2 " + (c.id === marked ? "bg-panel-2 text-ink" : "")} />
               ))}
             </tr>
           </thead>
@@ -691,8 +697,8 @@ function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric
                     {c.oneOff && <Tag title={`${c.oneOff}: its profit, margin and P/E are left out of the pool totals`}>One-off year · profit not in totals</Tag>}
                     {c.insurerFresh === "stale" && <Tag title="Its VNB margin, combined and solvency ratios are from a quarter more than 200 days back">Older figure</Tag>}
                   </td>
-                  {cols.map((col) => (
-                    <td key={col.id} className={"px-2 py-1.5 text-right whitespace-nowrap " + (col.id === metric ? "bg-panel-2 font-semibold" : "") + (col.id === "np" && (c.np[1] ?? 0) < 0 ? " text-danger" : "")}>
+                  {shown.map((col) => (
+                    <td key={col.id} className={"px-2 py-1.5 text-right whitespace-nowrap " + (col.id === marked ? "bg-panel-2 font-semibold" : "") + (col.id === "np" && (c.np[1] ?? 0) < 0 ? " text-danger" : "")}>
                       {col.cell(c)}
                     </td>
                   ))}
@@ -725,7 +731,7 @@ function SortHead({ label, k, sort, onSort, right = false, className = "" }: { l
         onClick={() => onSort(k)}
         aria-label={on ? `${label}, ${way(sort.desc)}. Tap for ${way(!sort.desc)}` : `Sort by ${label}, ${way(firstDesc(k))}`}
         title={on ? `Sorted ${way(sort.desc)} · tap for ${way(!sort.desc)}` : `Sort ${way(firstDesc(k))}`}
-        className={"tap-y inline-flex min-h-7 items-center gap-1 whitespace-nowrap hover:text-ink pointer-coarse:min-h-9 " + (right ? "justify-end " : "") + (on ? "text-ink" : "")}
+        className={"tap-y inline-flex min-h-7 items-center gap-1 whitespace-nowrap hover:text-ink pointer-coarse:min-h-10 pointer-coarse:min-w-11 " + (right ? "justify-end " : "") + (on ? "text-ink" : "")}
       >
         {label}
         <span aria-hidden className={on ? "" : "opacity-30"}>
