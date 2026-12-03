@@ -1,0 +1,2291 @@
+[
+  {
+    "id": "rbi-cuts",
+    "section": "rates",
+    "title": "RBI turns back to rate cuts",
+    "blurb": "Lower policy rates and easier bank liquidity",
+    "story": "When inflation is low the RBI can cut its policy rate and add liquidity to the banking system. Loans get cheaper and rate-sensitive buying (cars, homes, durables) picks up. NBFCs, which borrow in the bond market, gain most because their funding costs fall quickly; banks lend more, but their margins dip at first because loans reprice faster than deposits. Lower yields also lift richly valued growth stocks.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Lenders: more credit demand and cheaper funding"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Cheaper vehicle loans"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Home upgrades and discretionary spend"
+      },
+      {
+        "zone": "constmat",
+        "severity": 2,
+        "why": "Housing demand for cement"
+      },
+      {
+        "zone": "construction",
+        "severity": 1,
+        "why": "Cheaper project finance"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Growth stocks rerate when yields fall"
+      },
+      {
+        "zone": "power",
+        "severity": 1,
+        "why": "Lower borrowing costs on large capex"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "bajfinance",
+        "severity": 3,
+        "why": "Borrows in the bond market, so funding costs fall fast"
+      },
+      {
+        "key": "shriramfin",
+        "severity": 3,
+        "why": "High-cost borrower; cheaper money widens its spread"
+      },
+      {
+        "key": "hdfcbank",
+        "severity": 1,
+        "why": "Loan yields reset before deposit costs, so margins dip first",
+        "effect": "headwind"
+      },
+      {
+        "key": "kotakbank",
+        "severity": 1,
+        "why": "Margins squeezed first as loans reprice",
+        "effect": "headwind"
+      },
+      {
+        "key": "sbilife",
+        "severity": 1,
+        "why": "Bond gains help; lower yields squeeze guaranteed-return products"
+      },
+      {
+        "key": "hdfclife",
+        "severity": 1,
+        "why": "Bond gains help; lower yields squeeze guaranteed-return products"
+      },
+      {
+        "key": "bse",
+        "severity": 2,
+        "why": "Cheap money brings more trading activity"
+      },
+      {
+        "key": "eternal",
+        "severity": 2,
+        "why": "Long-duration growth stock; rerates as yields fall"
+      }
+    ],
+    "episode": {
+      "label": "RBI easing cycle, Feb-Jun 2025",
+      "from": "2025-02-06",
+      "to": "2025-06-06",
+      "note": "The RBI cut three times from 7 Feb 2025, ending with a 50 bp cut and a CRR cut on 6 Jun. The window also holds April's US tariff shock and rebound, so it is a fair but noisy analogue."
+    }
+  },
+  {
+    "id": "rbi-hikes",
+    "section": "rates",
+    "title": "RBI hikes to fight inflation",
+    "blurb": "Policy rate up and liquidity drained",
+    "story": "If inflation runs hot the RBI raises rates and pulls liquidity out of the banks. EMIs rise and rate-sensitive buying slows. Banks with lots of floating-rate loans often earn more at first because loans reprice before deposits, but NBFCs pay more to borrow straight away. Expensive growth stocks derate as bond yields climb.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Slower credit and dearer funding for non-bank lenders"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Costlier vehicle loans"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "Discretionary spend slows"
+      },
+      {
+        "zone": "consvc",
+        "severity": 2,
+        "why": "Growth stocks derate as yields rise"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Housing demand cools"
+      },
+      {
+        "zone": "construction",
+        "severity": 1,
+        "why": "Costlier project finance"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "sbin",
+        "severity": 2,
+        "why": "Floating loans reprice up before deposits; 2022 margins widened",
+        "effect": "tailwind"
+      },
+      {
+        "key": "icicibank",
+        "severity": 1,
+        "why": "Loan yields rise ahead of deposit costs",
+        "effect": "tailwind"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 3,
+        "why": "Market borrowing costs rise straight away"
+      },
+      {
+        "key": "shriramfin",
+        "severity": 2,
+        "why": "Funding costs climb; borrowers squeezed"
+      },
+      {
+        "key": "eternal",
+        "severity": 3,
+        "why": "Loss-making growth names were derated hardest"
+      },
+      {
+        "key": "trent",
+        "severity": 2,
+        "why": "Premium valuation sensitive to yields"
+      }
+    ],
+    "episode": {
+      "label": "RBI hiking cycle, 2022-23",
+      "from": "2022-05-02",
+      "to": "2023-02-08",
+      "note": "From the off-cycle hike on 4 May 2022 to the last hike on 8 Feb 2023. A long window that also holds the Fed's hikes and the crude spike's fade."
+    }
+  },
+  {
+    "id": "nbfc-funding-freeze",
+    "section": "rates",
+    "title": "NBFC funding freezes up",
+    "blurb": "A big default makes lenders shun non-bank lenders",
+    "story": "NBFCs fund themselves with short-term paper and bank lines. When a large borrower defaults, mutual funds and banks pull back from the whole group, and NBFCs must slow lending to protect liquidity. Vehicle, consumer and small-business credit dries up, while deposit-rich banks pick up share.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Credit tightens across the system"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Vehicle finance dries up"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Point-of-sale finance slows"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Developers lose funding"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "bajfinance",
+        "severity": 3,
+        "why": "Funding costs jump as investors avoid NBFC paper"
+      },
+      {
+        "key": "shriramfin",
+        "severity": 3,
+        "why": "Truck-loan lender reliant on market funding"
+      },
+      {
+        "key": "jiofin",
+        "severity": 1,
+        "why": "Non-bank lender, though it borrows little so far"
+      },
+      {
+        "key": "bajajfinsv",
+        "severity": 2,
+        "why": "Value tied to Bajaj Finance"
+      },
+      {
+        "key": "hdfcbank",
+        "severity": 1,
+        "why": "Deposit-rich bank gains share",
+        "effect": "tailwind"
+      },
+      {
+        "key": "icicibank",
+        "severity": 1,
+        "why": "Deposit-rich bank gains share",
+        "effect": "tailwind"
+      },
+      {
+        "key": "sbilife",
+        "severity": 1,
+        "why": "Little direct exposure; market-linked sales slow"
+      },
+      {
+        "key": "hdfclife",
+        "severity": 1,
+        "why": "Little direct exposure; market-linked sales slow"
+      },
+      {
+        "key": "bse",
+        "severity": 1,
+        "why": "Trading volumes dip in a selloff"
+      }
+    ],
+    "episode": {
+      "label": "IL&FS default, Sep-Oct 2018",
+      "from": "2018-08-31",
+      "to": "2018-10-26",
+      "note": "IL&FS defaults in September 2018 froze NBFC funding and DHFL crashed. Crude was high and the rupee weak at the same time, so not every fall is about funding."
+    }
+  },
+  {
+    "id": "food-inflation",
+    "section": "inflation",
+    "title": "Food prices flare up",
+    "blurb": "Vegetables, pulses and milk push inflation up",
+    "story": "Food is a large share of India's consumer price basket. A spike in vegetables, pulses or milk pushes headline inflation up, squeezes household budgets and delays RBI rate cuts. Food companies face higher input costs they can pass on only with a lag, and rural and entry-level buying softens.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "Input costs up; volumes soften"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Rate cuts pushed back"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Entry-level buyers squeezed"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Discretionary spend squeezed"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "nestleind",
+        "severity": 2,
+        "why": "Milk, coffee and wheat costs rise"
+      },
+      {
+        "key": "tataconsum",
+        "severity": 2,
+        "why": "Tea, pulses and salt costs swing"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 2,
+        "why": "Volumes slow as households trade down"
+      },
+      {
+        "key": "itc",
+        "severity": 1,
+        "why": "Agri trading gains; foods squeezed"
+      },
+      {
+        "key": "eternal",
+        "severity": 1,
+        "why": "Restaurant food costs rise"
+      },
+      {
+        "key": "maruti",
+        "severity": 1,
+        "why": "Entry-car buyers most squeezed"
+      }
+    ],
+    "episode": {
+      "label": "Tomato-led inflation spike, Jul-Aug 2023",
+      "from": "2023-07-12",
+      "to": "2023-08-31",
+      "note": "Vegetable prices pushed CPI to about 7.4% in July 2023 and the RBI drained liquidity with an incremental CRR. The market was steady overall, so a loose analogue."
+    }
+  },
+  {
+    "id": "inflation-cools",
+    "section": "inflation",
+    "title": "Inflation falls to multi-year lows",
+    "blurb": "Cheap food and fuel give the RBI room",
+    "story": "When food and fuel prices are soft, inflation drops well below the RBI's target. Real incomes rise, input costs ease for consumer companies, and the RBI gains room to cut. Lenders and rate-sensitive consumption gain most.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Room for rate cuts lifts credit"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "Input costs ease; real incomes rise"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Affordability improves"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Discretionary spend picks up"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Urban spend improves"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Housing demand"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "bajfinance",
+        "severity": 2,
+        "why": "Funding costs fall as rate cuts come"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 2,
+        "why": "Margin relief and steadier volumes"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 2,
+        "why": "Raw material costs ease"
+      },
+      {
+        "key": "sbilife",
+        "severity": 1,
+        "why": "Bond gains as yields fall"
+      },
+      {
+        "key": "hdfclife",
+        "severity": 1,
+        "why": "Bond gains as yields fall"
+      }
+    ],
+    "episode": {
+      "label": "Record-low CPI, May-Aug 2017",
+      "from": "2017-05-12",
+      "to": "2017-08-02",
+      "note": "CPI fell to what was then a record low, about 1.5%, in June 2017 and the RBI cut on 2 Aug 2017. A fair analogue for disinflation lifting the market."
+    }
+  },
+  {
+    "id": "rupee-slide",
+    "section": "currency",
+    "title": "Rupee slides sharply",
+    "blurb": "Capital flight drives the rupee to new lows",
+    "story": "A sharp fall in the rupee raises the cost of imported oil, gold, electronics and dollar loans, and forces the RBI to defend it by tightening liquidity. Exporters earning in dollars gain: IT services, drugmakers and JLR. Importers and dollar borrowers, above all the airline, lose.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "it",
+        "severity": 3,
+        "why": "Dollar revenue, rupee costs",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "health",
+        "severity": 2,
+        "why": "US sales worth more in rupees",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "RBI tightens liquidity; FPIs sell"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Imported parts cost more"
+      },
+      {
+        "zone": "services",
+        "severity": 2,
+        "why": "Dollar costs at the airline"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Imported inputs and gold dearer"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Rate fears hit growth stocks"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "indigo",
+        "severity": 3,
+        "why": "Fuel, aircraft leases and maintenance are priced in dollars"
+      },
+      {
+        "key": "adaniports",
+        "severity": 1,
+        "why": "Part of its tariffs are in dollars",
+        "effect": "tailwind"
+      },
+      {
+        "key": "tmpv",
+        "severity": 2,
+        "why": "JLR earns in pounds and dollars",
+        "effect": "tailwind"
+      },
+      {
+        "key": "bajajauto",
+        "severity": 1,
+        "why": "Large exports cushion the hit",
+        "effect": "tailwind"
+      },
+      {
+        "key": "ongc",
+        "severity": 2,
+        "why": "Crude realisations are dollar-linked",
+        "effect": "tailwind"
+      },
+      {
+        "key": "reliance",
+        "severity": 1,
+        "why": "Refined-product exports earn dollars",
+        "effect": "tailwind"
+      },
+      {
+        "key": "hindalco",
+        "severity": 1,
+        "why": "Novelis and metal prices are in dollars",
+        "effect": "tailwind"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 2,
+        "why": "Crude-linked imported inputs"
+      },
+      {
+        "key": "maxhealth",
+        "severity": 1,
+        "why": "Domestic hospital; mild headwind",
+        "effect": "headwind"
+      },
+      {
+        "key": "apollohosp",
+        "severity": 1,
+        "why": "Domestic hospital; mild headwind",
+        "effect": "headwind"
+      }
+    ],
+    "episode": {
+      "label": "Taper tantrum, 2013",
+      "from": "2013-05-22",
+      "to": "2013-08-28",
+      "note": "Bernanke's taper hint on 22 May 2013 sent the rupee to a record low on 28 Aug. A close analogue: IT and pharma rose while banks and importers fell."
+    }
+  },
+  {
+    "id": "rupee-rebound",
+    "section": "currency",
+    "title": "Rupee strengthens",
+    "blurb": "Inflows and a credible RBI lift the rupee",
+    "story": "When foreign money flows back and the RBI rebuilds confidence, the rupee recovers. Imported inflation eases and rate fears fade, helping banks and importers. Dollar earners give back some of their currency gains.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Liquidity eases; FPIs return"
+      },
+      {
+        "zone": "services",
+        "severity": 2,
+        "why": "Dollar costs fall at the airline"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Imported parts cheaper"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Imported inputs cheaper"
+      },
+      {
+        "zone": "it",
+        "severity": 2,
+        "why": "Rupee value of dollar revenue falls",
+        "effect": "headwind"
+      },
+      {
+        "zone": "health",
+        "severity": 1,
+        "why": "US sales worth less in rupees",
+        "effect": "headwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "indigo",
+        "severity": 3,
+        "why": "Dollar costs fall"
+      },
+      {
+        "key": "adaniports",
+        "severity": 1,
+        "why": "Dollar tariffs worth less",
+        "effect": "headwind"
+      },
+      {
+        "key": "tmpv",
+        "severity": 1,
+        "why": "JLR's foreign earnings worth less",
+        "effect": "headwind"
+      },
+      {
+        "key": "ongc",
+        "severity": 1,
+        "why": "Rupee crude realisations dip",
+        "effect": "headwind"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 2,
+        "why": "Cheaper imported inputs"
+      },
+      {
+        "key": "maxhealth",
+        "severity": 1,
+        "why": "Domestic business; small lift"
+      },
+      {
+        "key": "apollohosp",
+        "severity": 1,
+        "why": "Domestic business; small lift"
+      }
+    ],
+    "episode": {
+      "label": "Rajan's rupee rescue, Sep-Oct 2013",
+      "from": "2013-08-28",
+      "to": "2013-10-31",
+      "note": "From the record low, the rupee recovered after Raghuram Rajan took over on 4 Sep 2013 with an FCNR deposit swap window, helped by the Fed delaying its taper. A close analogue."
+    }
+  },
+  {
+    "id": "us-tariffs-india",
+    "section": "currency",
+    "title": "US raises tariffs on India",
+    "blurb": "Steep US duties on Indian goods",
+    "story": "High US tariffs on Indian goods hit labour-heavy exports first (textiles, gems, shrimp), most of which sit outside the Nifty. For the index the hit comes through a weaker rupee, foreign selling and doubts about export-led manufacturing. Services exports are not tariffed, but sentiment towards US-facing businesses sours.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "FPI selling and weaker sentiment"
+      },
+      {
+        "zone": "health",
+        "severity": 1,
+        "why": "Tariff threat on drug exports"
+      },
+      {
+        "zone": "metals",
+        "severity": 1,
+        "why": "Steel and aluminium already face US duties"
+      },
+      {
+        "zone": "services",
+        "severity": 1,
+        "why": "Export cargo slows"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Component and vehicle exports exposed"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "reliance",
+        "severity": 2,
+        "why": "The extra duty was tied to India's Russian oil purchases"
+      },
+      {
+        "key": "adaniports",
+        "severity": 2,
+        "why": "Export cargo volumes at risk"
+      },
+      {
+        "key": "sunpharma",
+        "severity": 1,
+        "why": "US specialty sales face tariff threats"
+      },
+      {
+        "key": "indigo",
+        "severity": 1,
+        "why": "Weaker rupee raises dollar costs"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 1,
+        "why": "Domestic demand; largely insulated",
+        "effect": "tailwind"
+      },
+      {
+        "key": "itc",
+        "severity": 1,
+        "why": "Domestic demand; largely insulated",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "US tariffs on India, Aug 2025",
+      "from": "2025-07-30",
+      "to": "2025-08-29",
+      "note": "The US announced a 25% tariff on India on 30 Jul 2025 and doubled it to 50% from 27 Aug over Russian oil; the rupee hit new lows. The Nifty dipped modestly, since most hit exporters are outside it."
+    }
+  },
+  {
+    "id": "crude-spike",
+    "section": "commodities",
+    "title": "Crude oil spikes",
+    "blurb": "Brent jumps on a supply shock",
+    "story": "India imports most of its oil, so a sharp rise in crude widens the trade deficit, weakens the rupee and lifts inflation, which delays rate cuts. Airlines, paint makers and carmakers face higher costs. ONGC earns more per barrel unless the government taxes the windfall, and IT and pharma exporters gain from a weaker rupee.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "Producers earn more per barrel",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "services",
+        "severity": 3,
+        "why": "Jet fuel and freight costs"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "Paint inputs are crude-linked"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Fuel costs and inflation hurt demand"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 1,
+        "why": "Packaging and freight costs rise"
+      },
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Inflation delays rate cuts; FPI outflows"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Fuel and freight costs"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Delivery costs and squeezed spend"
+      },
+      {
+        "zone": "it",
+        "severity": 1,
+        "why": "Weaker rupee lifts margins",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "health",
+        "severity": 1,
+        "why": "Weaker rupee helps US earnings",
+        "effect": "tailwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "ongc",
+        "severity": 3,
+        "why": "Higher realisation per barrel, unless taxed",
+        "effect": "tailwind"
+      },
+      {
+        "key": "reliance",
+        "severity": 1,
+        "why": "Refining margins can widen; fuel retail and chemicals squeezed",
+        "effect": "tailwind"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "Coal gains when other fuels get dearer",
+        "effect": "tailwind"
+      },
+      {
+        "key": "indigo",
+        "severity": 3,
+        "why": "Jet fuel is its biggest cost"
+      },
+      {
+        "key": "adaniports",
+        "severity": 1,
+        "why": "A port, not an airline: only slower trade hurts"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 3,
+        "why": "Crude derivatives are a big share of costs"
+      },
+      {
+        "key": "titan",
+        "severity": 1,
+        "why": "Inflation squeezes discretionary jewellery buying"
+      },
+      {
+        "key": "maruti",
+        "severity": 2,
+        "why": "Petrol prices and inflation hit car demand"
+      }
+    ],
+    "episode": {
+      "label": "Russia-Ukraine crude spike, Feb-Mar 2022",
+      "from": "2022-02-23",
+      "to": "2022-03-08",
+      "note": "Russia invaded Ukraine on 24 Feb 2022 and Brent closed near $128 on 8 Mar. A clean but short window; war fears hit everything at once."
+    }
+  },
+  {
+    "id": "crude-slump",
+    "section": "commodities",
+    "title": "Crude oil collapses",
+    "blurb": "Global oversupply halves oil prices",
+    "story": "A collapse in crude is one of the best things that can happen to India's economy: the import bill shrinks, inflation falls, the rupee steadies and the government can raise fuel taxes. Airlines and paint makers widen margins, while ONGC's realisations drop.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "Lower realisations for producers",
+        "effect": "headwind"
+      },
+      {
+        "zone": "services",
+        "severity": 3,
+        "why": "Jet fuel costs fall"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "Cheaper paint inputs"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Lower running costs and inflation"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 1,
+        "why": "Packaging and freight cheaper"
+      },
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "Lower inflation and room for rate cuts"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Fuel costs fall"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Delivery costs ease"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "ongc",
+        "severity": 3,
+        "why": "Lower realisation per barrel",
+        "effect": "headwind"
+      },
+      {
+        "key": "reliance",
+        "severity": 1,
+        "why": "Cheaper feedstock; inventory losses short-term",
+        "effect": "tailwind"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "Energy sentiment sours, though its own coal prices barely move",
+        "effect": "headwind"
+      },
+      {
+        "key": "indigo",
+        "severity": 3,
+        "why": "Jet fuel is its biggest cost"
+      },
+      {
+        "key": "adaniports",
+        "severity": 1,
+        "why": "A port, not an airline: small gain from trade"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 3,
+        "why": "Crude derivatives are a big share of costs"
+      },
+      {
+        "key": "titan",
+        "severity": 1,
+        "why": "Lower inflation leaves a little more for jewellery; gold prices matter more"
+      }
+    ],
+    "episode": {
+      "label": "Oil crash, Sep 2014-Jan 2015",
+      "from": "2014-09-01",
+      "to": "2015-01-14",
+      "note": "Brent fell from about $100 to under $50 by mid-January 2015 as OPEC refused to cut. The Nifty was also riding the 2014 election rally, so not all gains are oil."
+    }
+  },
+  {
+    "id": "metals-upcycle",
+    "section": "commodities",
+    "title": "China stimulus lifts metals",
+    "blurb": "Beijing's stimulus drives steel and aluminium up",
+    "story": "China consumes about half the world's steel and aluminium. A big stimulus lifts global metal prices and cuts the flood of cheap Chinese exports, so Indian steel and aluminium makers earn more per tonne. Users of steel pay more, and foreign money can rotate out of India into cheaper Chinese stocks.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "metals",
+        "severity": 3,
+        "why": "Higher metal prices per tonne"
+      },
+      {
+        "zone": "construction",
+        "severity": 1,
+        "why": "Steel costs on fixed-price projects",
+        "effect": "headwind"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Steel and aluminium input costs",
+        "effect": "headwind"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "FPIs rotate to China",
+        "effect": "headwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "jswsteel",
+        "severity": 3,
+        "why": "Steel prices and spreads rise"
+      },
+      {
+        "key": "tatasteel",
+        "severity": 3,
+        "why": "Steel prices rise in India and Europe"
+      },
+      {
+        "key": "hindalco",
+        "severity": 3,
+        "why": "Aluminium and copper prices rise"
+      },
+      {
+        "key": "adanient",
+        "severity": 1,
+        "why": "Coal trading gains; airports and new energy don't move with metals"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "Industrial demand for coal"
+      },
+      {
+        "key": "lt",
+        "severity": 1,
+        "why": "Steel costs on fixed-price projects",
+        "effect": "headwind"
+      },
+      {
+        "key": "maruti",
+        "severity": 1,
+        "why": "Steel input costs",
+        "effect": "headwind"
+      }
+    ],
+    "episode": {
+      "label": "China stimulus, Sep-Oct 2024",
+      "from": "2024-09-23",
+      "to": "2024-10-03",
+      "note": "China's rate cuts and property support from 24 Sep 2024 lifted metals; the Nifty hit its record on 26-27 Sep and then fell as foreign money moved to China. A close analogue."
+    }
+  },
+  {
+    "id": "china-metal-glut",
+    "section": "commodities",
+    "title": "China dumps cheap metal",
+    "blurb": "A Chinese slowdown floods markets with steel",
+    "story": "When China's own demand falls, its mills export the surplus at low prices. Steel and aluminium prices drop worldwide and imports undercut Indian producers until safeguard duties step in. Steel users pay less, but a Chinese slowdown also hurts global risk appetite.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "metals",
+        "severity": 3,
+        "why": "Lower prices and cheap imports"
+      },
+      {
+        "zone": "construction",
+        "severity": 1,
+        "why": "Cheaper steel inputs",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Cheaper steel and aluminium",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Global risk-off"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "jswsteel",
+        "severity": 3,
+        "why": "Prices and spreads fall; debt-funded expansion"
+      },
+      {
+        "key": "tatasteel",
+        "severity": 3,
+        "why": "Europe and India both hit"
+      },
+      {
+        "key": "hindalco",
+        "severity": 2,
+        "why": "Aluminium prices fall; Novelis is a converter"
+      },
+      {
+        "key": "adanient",
+        "severity": 1,
+        "why": "Coal trading slows; little steel exposure"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "Weaker industrial power demand"
+      },
+      {
+        "key": "lt",
+        "severity": 1,
+        "why": "Cheaper steel helps project margins",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Yuan devaluation, Aug 2015",
+      "from": "2015-08-10",
+      "to": "2015-08-24",
+      "note": "China devalued the yuan on 11 Aug 2015 and markets crashed on 24 Aug as fears of a Chinese slowdown spread. Short and broad-based: everything fell, metals most."
+    }
+  },
+  {
+    "id": "rural-boom",
+    "section": "growth",
+    "title": "Strong monsoon lifts rural demand",
+    "blurb": "A good monsoon and higher farm incomes",
+    "story": "A strong monsoon raises farm output and incomes. Rural households buy more tractors, two-wheelers, entry cars and everyday goods, and lenders to small businesses and vehicle owners see better repayments. Food inflation eases, giving the RBI room to cut. Strong hydro output and cooler months can soften power and coal demand.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fmcg",
+        "severity": 3,
+        "why": "Rural volume growth for staples"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Tractors, two-wheelers and entry cars"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Better rural repayments"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Spillover into discretionary spend"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Rural housing demand"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "mm",
+        "severity": 3,
+        "why": "Tractor leader: a direct play on farm incomes"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 3,
+        "why": "Rural volumes for staples"
+      },
+      {
+        "key": "maruti",
+        "severity": 2,
+        "why": "Entry cars and rural sales"
+      },
+      {
+        "key": "bajajauto",
+        "severity": 1,
+        "why": "Exports are a large share"
+      },
+      {
+        "key": "eichermot",
+        "severity": 1,
+        "why": "Royal Enfield buyers are mostly urban"
+      },
+      {
+        "key": "tmpv",
+        "severity": 1,
+        "why": "JLR and urban cars dominate"
+      },
+      {
+        "key": "shriramfin",
+        "severity": 3,
+        "why": "Rural and vehicle borrowers repay better"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "Hydro and cooler months cut coal offtake",
+        "effect": "headwind"
+      },
+      {
+        "key": "ntpc",
+        "severity": 1,
+        "why": "Softer power demand",
+        "effect": "headwind"
+      }
+    ],
+    "episode": {
+      "label": "Normal monsoon after two droughts, 2016",
+      "from": "2016-06-01",
+      "to": "2016-09-30",
+      "note": "The 2016 monsoon came in near normal after deficient 2014 and 2015 seasons, and rural plays rallied. The Nifty was also rising on global liquidity, so a loose analogue."
+    }
+  },
+  {
+    "id": "monsoon-fails",
+    "section": "growth",
+    "title": "Monsoon fails",
+    "blurb": "A deficient monsoon hits farm incomes",
+    "story": "A weak monsoon cuts crop output, raises food prices and leaves farm households with less to spend. Tractors, two-wheelers and rural staples slow first; rural lenders see repayments slip. Higher food inflation delays rate cuts. Power demand rises as farms pump more groundwater in the heat.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fmcg",
+        "severity": 3,
+        "why": "Rural volumes slow"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Tractors and two-wheelers slow"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Food inflation delays cuts; rural stress"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Discretionary spend slows"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Rural housing slows"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "mm",
+        "severity": 3,
+        "why": "Tractor demand falls with farm incomes"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 3,
+        "why": "Rural staples slow"
+      },
+      {
+        "key": "shriramfin",
+        "severity": 3,
+        "why": "Rural and vehicle borrowers struggle"
+      },
+      {
+        "key": "bajajauto",
+        "severity": 1,
+        "why": "Exports cushion the domestic hit"
+      },
+      {
+        "key": "eichermot",
+        "severity": 1,
+        "why": "Mostly urban buyers"
+      },
+      {
+        "key": "tmpv",
+        "severity": 1,
+        "why": "JLR and urban cars dominate"
+      },
+      {
+        "key": "ntpc",
+        "severity": 1,
+        "why": "Power demand rises in the heat",
+        "effect": "tailwind"
+      },
+      {
+        "key": "coalindia",
+        "severity": 1,
+        "why": "More coal burned for power",
+        "effect": "tailwind"
+      }
+    ]
+  },
+  {
+    "id": "cash-crunch",
+    "section": "growth",
+    "title": "Sudden cash crunch",
+    "blurb": "A currency shock freezes the cash economy",
+    "story": "Much of India's retail trade, jewellery, real estate and rural spending runs on cash. A sudden withdrawal of notes freezes that spending for weeks: two-wheelers, jewellery and property slow sharply. Banks are flooded with deposits, and digital payments gain share.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Two-wheeler and rural buying stalls"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "Wholesale channel disrupted"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "Cash purchases freeze"
+      },
+      {
+        "zone": "constmat",
+        "severity": 2,
+        "why": "Property and cash construction stall"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "NBFC and microfinance collections disrupted"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "titan",
+        "severity": 3,
+        "why": "Jewellery sales lean on cash"
+      },
+      {
+        "key": "bajajauto",
+        "severity": 2,
+        "why": "Rural two-wheeler buyers pay in cash"
+      },
+      {
+        "key": "ultracemco",
+        "severity": 2,
+        "why": "Cash-funded construction stalls"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 2,
+        "why": "Collections disrupted"
+      },
+      {
+        "key": "hdfcbank",
+        "severity": 1,
+        "why": "Deposits flood in as old notes are banked",
+        "effect": "tailwind"
+      },
+      {
+        "key": "sbin",
+        "severity": 1,
+        "why": "Deposits flood in as old notes are banked",
+        "effect": "tailwind"
+      },
+      {
+        "key": "tcs",
+        "severity": 1,
+        "why": "Earns in dollars: a relative haven when domestic demand stalls",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Demonetisation, Nov-Dec 2016",
+      "from": "2016-11-08",
+      "to": "2016-12-26",
+      "note": "On 8 Nov 2016 the government withdrew ₹500 and ₹1,000 notes; the market fell to a late-December low. Trump's election and a US rate hike in the same weeks add noise."
+    }
+  },
+  {
+    "id": "capex-budget",
+    "section": "fiscal",
+    "title": "Budget doubles down on capex",
+    "blurb": "A big jump in government infrastructure spending",
+    "story": "A budget that raises public capital spending sharply sends orders to roads, rail, defence and power. Contractors, cement and steel see demand first; banks lend to projects. Heavy borrowing to pay for it can push bond yields up, which tempers the gain for rate-sensitive stocks.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "construction",
+        "severity": 3,
+        "why": "Project awards and billing"
+      },
+      {
+        "zone": "constmat",
+        "severity": 3,
+        "why": "Cement demand"
+      },
+      {
+        "zone": "capgoods",
+        "severity": 2,
+        "why": "Defence capital outlay"
+      },
+      {
+        "zone": "metals",
+        "severity": 2,
+        "why": "Steel demand"
+      },
+      {
+        "zone": "power",
+        "severity": 2,
+        "why": "Grid and generation spending"
+      },
+      {
+        "zone": "services",
+        "severity": 1,
+        "why": "Freight and logistics"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Project lending"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "lt",
+        "severity": 3,
+        "why": "Largest beneficiary of infrastructure orders"
+      },
+      {
+        "key": "ultracemco",
+        "severity": 3,
+        "why": "Cement demand from roads and housing"
+      },
+      {
+        "key": "bel",
+        "severity": 2,
+        "why": "Defence capital budget"
+      },
+      {
+        "key": "powergrid",
+        "severity": 2,
+        "why": "Transmission build-out"
+      },
+      {
+        "key": "sbin",
+        "severity": 2,
+        "why": "Corporate and project lending"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 1,
+        "why": "More government borrowing can lift yields",
+        "effect": "headwind"
+      },
+      {
+        "key": "indigo",
+        "severity": 1,
+        "why": "Airports and travel demand"
+      }
+    ],
+    "episode": {
+      "label": "Capex budget, Feb 2021",
+      "from": "2021-01-29",
+      "to": "2021-02-05",
+      "note": "The 1 Feb 2021 budget raised capital spending sharply and opened asset sales and bank privatisation; the Nifty jumped about 10% in the week. A close analogue."
+    }
+  },
+  {
+    "id": "consumption-tax-relief",
+    "section": "fiscal",
+    "title": "Tax cuts for consumers",
+    "blurb": "Lower GST and income tax put money in pockets",
+    "story": "Cutting taxes on everyday goods and on middle-class incomes leaves households more to spend. Cars, two-wheelers, cement and staples gain most because their prices fall directly; retailers and consumer lenders follow. In 2025 the budget cut income tax in February and the GST Council cut rates on many goods from 22 Sep, with a new 40% slab for luxury items such as big cars and bikes.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "auto",
+        "severity": 3,
+        "why": "Small cars and bikes moved from 28% to 18% GST"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "Lower GST on many daily goods"
+      },
+      {
+        "zone": "constmat",
+        "severity": 2,
+        "why": "Cement moved from 28% to 18% GST"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "More spending money"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Consumer credit demand"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "maruti",
+        "severity": 3,
+        "why": "Small cars gained most from the cut"
+      },
+      {
+        "key": "eichermot",
+        "severity": 2,
+        "why": "Royal Enfield's 350cc bikes moved to 18%; only its bigger bikes went to 40%",
+        "effect": "tailwind"
+      },
+      {
+        "key": "ultracemco",
+        "severity": 2,
+        "why": "Cement price per bag falls"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 3,
+        "why": "Consumer loans for the purchases"
+      },
+      {
+        "key": "itc",
+        "severity": 1,
+        "why": "Foods gain; cigarettes left out of the cuts"
+      },
+      {
+        "key": "sbilife",
+        "severity": 1,
+        "why": "Premiums now GST-free; lost input credit trims part of the gain"
+      },
+      {
+        "key": "hdfclife",
+        "severity": 1,
+        "why": "Premiums now GST-free; lost input credit trims part of the gain"
+      },
+      {
+        "key": "trent",
+        "severity": 2,
+        "why": "Value fashion gains from more spending"
+      }
+    ],
+    "episode": {
+      "label": "GST rate cuts, Aug-Sep 2025",
+      "from": "2025-08-14",
+      "to": "2025-09-22",
+      "note": "The PM announced GST reform on 15 Aug 2025; the Council cut rates on 3 Sep, effective 22 Sep. Autos led; US tariffs weighed on the wider market in the same weeks."
+    }
+  },
+  {
+    "id": "corporate-tax-cut",
+    "section": "fiscal",
+    "title": "Corporate tax cut",
+    "blurb": "A sharp cut in the base corporate tax rate",
+    "story": "A cut in corporate tax raises after-tax profit straight away for companies that pay the full rate - mostly domestic banks, consumer and auto companies. Exporters in tax-holiday zones and loss-makers gain little. It also improves the case for new factories over time.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 3,
+        "why": "Full-rate taxpayers; profits rise directly"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "High-tax domestic earners"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Domestic earners"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "High-tax domestic earners"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Domestic earners"
+      },
+      {
+        "zone": "consvc",
+        "severity": 1,
+        "why": "Domestic earners"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "hindunilvr",
+        "severity": 3,
+        "why": "Pays near the full rate"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 3,
+        "why": "Pays near the full rate"
+      },
+      {
+        "key": "kotakbank",
+        "severity": 3,
+        "why": "Full-rate taxpayer"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 3,
+        "why": "Full-rate taxpayer"
+      },
+      {
+        "key": "maruti",
+        "severity": 2,
+        "why": "Domestic manufacturer"
+      },
+      {
+        "key": "eternal",
+        "severity": 1,
+        "why": "Loss-making then; little gain"
+      },
+      {
+        "key": "tcs",
+        "severity": 1,
+        "why": "Tax-holiday exporter; little gain",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Corporate tax cut, Sep 2019",
+      "from": "2019-09-19",
+      "to": "2019-09-23",
+      "note": "On 20 Sep 2019 the government cut the base rate from 30% to 22%; the Nifty had its biggest one-day gain in a decade. A close analogue."
+    }
+  },
+  {
+    "id": "weak-mandate",
+    "section": "fiscal",
+    "title": "Election delivers a weak mandate",
+    "blurb": "A coalition government replaces a majority",
+    "story": "A weaker mandate raises doubts that capex, privatisation and reform will continue at the same pace, and points to more welfare spending. State-owned companies and capex plays fall hardest; consumer staples hold up as rural spending gets more weight.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "power",
+        "severity": 3,
+        "why": "State-owned utilities tied to capex policy"
+      },
+      {
+        "zone": "capgoods",
+        "severity": 3,
+        "why": "Defence PSU and policy-driven orders"
+      },
+      {
+        "zone": "construction",
+        "severity": 2,
+        "why": "Capex pace in doubt"
+      },
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "State-owned producers"
+      },
+      {
+        "zone": "metals",
+        "severity": 2,
+        "why": "Policy-sensitive names"
+      },
+      {
+        "zone": "services",
+        "severity": 2,
+        "why": "Infrastructure-linked names"
+      },
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "PSU banks and broader selling"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Capex pace in doubt"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 1,
+        "why": "Welfare and rural spending gain weight",
+        "effect": "tailwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "sbin",
+        "severity": 3,
+        "why": "State-owned bank"
+      },
+      {
+        "key": "ongc",
+        "severity": 3,
+        "why": "State-owned producer"
+      },
+      {
+        "key": "coalindia",
+        "severity": 3,
+        "why": "State-owned miner"
+      },
+      {
+        "key": "adanient",
+        "severity": 3,
+        "why": "Group seen as tied to policy continuity"
+      },
+      {
+        "key": "adaniports",
+        "severity": 3,
+        "why": "Group seen as tied to policy continuity"
+      },
+      {
+        "key": "reliance",
+        "severity": 1,
+        "why": "Private, diversified; fell less"
+      },
+      {
+        "key": "indigo",
+        "severity": 1,
+        "why": "No policy link, but travel stocks sell off with confidence"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 2,
+        "why": "Defensive; welfare spending helps",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Election results, 4 Jun 2024",
+      "from": "2024-06-03",
+      "to": "2024-06-04",
+      "note": "The BJP fell short of a majority; the Nifty fell about 6% in a day, led by PSUs and Adani stocks, and recovered within days. A sharp, one-day analogue."
+    }
+  },
+  {
+    "id": "global-crisis",
+    "section": "global",
+    "title": "Global financial crisis",
+    "blurb": "A Western banking crash freezes credit worldwide",
+    "story": "A global banking crisis freezes credit, crushes commodity prices and drives foreign investors out of emerging markets. Indian banks, metals, real estate and capex plays fall hardest as funding dries up and orders are cancelled. Consumer staples and drugmakers fall least.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 3,
+        "why": "Funding freezes; FPIs sell"
+      },
+      {
+        "zone": "metals",
+        "severity": 3,
+        "why": "Commodity prices collapse"
+      },
+      {
+        "zone": "construction",
+        "severity": 3,
+        "why": "Orders and funding dry up"
+      },
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "Crude and refining margins fall"
+      },
+      {
+        "zone": "constmat",
+        "severity": 2,
+        "why": "Building slows"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Credit and demand freeze"
+      },
+      {
+        "zone": "it",
+        "severity": 2,
+        "why": "Western clients cut spend"
+      },
+      {
+        "zone": "power",
+        "severity": 2,
+        "why": "Capex plays sold"
+      },
+      {
+        "zone": "services",
+        "severity": 2,
+        "why": "Trade and travel slow"
+      },
+      {
+        "zone": "durables",
+        "severity": 1,
+        "why": "Discretionary spend slows"
+      },
+      {
+        "zone": "telecom",
+        "severity": 1,
+        "why": "Defensive but sold"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 1,
+        "why": "Defensive; falls least"
+      },
+      {
+        "zone": "health",
+        "severity": 1,
+        "why": "Defensive; falls least"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "tatasteel",
+        "severity": 3,
+        "why": "Debt-funded Corus deal and steel prices collapse"
+      },
+      {
+        "key": "hindalco",
+        "severity": 3,
+        "why": "Novelis debt and aluminium prices"
+      },
+      {
+        "key": "lt",
+        "severity": 3,
+        "why": "Order cancellations and working capital"
+      },
+      {
+        "key": "icicibank",
+        "severity": 3,
+        "why": "Overseas exposure and funding fears"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 1,
+        "why": "Defensive staples fall less than the market",
+        "effect": "tailwind"
+      },
+      {
+        "key": "itc",
+        "severity": 1,
+        "why": "Defensive cash generator; falls less than the market",
+        "effect": "tailwind"
+      },
+      {
+        "key": "ongc",
+        "severity": 1,
+        "why": "Crude collapses with world demand, cutting what it earns per barrel"
+      }
+    ],
+    "episode": {
+      "label": "Lehman collapse, Sep-Oct 2008",
+      "from": "2008-09-12",
+      "to": "2008-10-27",
+      "note": "Lehman Brothers failed on 15 Sep 2008 and the Nifty hit its crisis closing low on 27 Oct. The full bear market ran from Jan 2008 to Mar 2009."
+    }
+  },
+  {
+    "id": "us-tech-slowdown",
+    "section": "global",
+    "title": "US tech spending slows",
+    "blurb": "A US slowdown, tariffs or visa curbs hit outsourcing budgets",
+    "story": "If US companies cut IT budgets - because of a slowdown, new tariffs on services, or higher H-1B and onshore staffing costs - Indian IT firms see fewer new deals and slower growth. AI-led price cuts on existing work add to the pressure. The rupee may weaken, partly cushioning margins. Pharma faces its own tariff risk in the same environment.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "it",
+        "severity": 3,
+        "why": "Fewer deals, slower growth and higher onshore costs"
+      },
+      {
+        "zone": "health",
+        "severity": 1,
+        "why": "US tariff or pricing risk on drug exports"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "JLR and export volumes exposed to US demand"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "FPI flows may slow"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "techm",
+        "severity": 3,
+        "why": "Telecom clients cut spend first"
+      },
+      {
+        "key": "infy",
+        "severity": 3,
+        "why": "Heavy US financial-services and retail exposure"
+      },
+      {
+        "key": "tcs",
+        "severity": 3,
+        "why": "Slowest growth in years"
+      },
+      {
+        "key": "hcltech",
+        "severity": 2,
+        "why": "Software products cushion services"
+      },
+      {
+        "key": "tmpv",
+        "severity": 1,
+        "why": "JLR sells into the US"
+      },
+      {
+        "key": "hdfcbank",
+        "severity": 1,
+        "why": "Domestic lender; largely insulated"
+      },
+      {
+        "key": "icicibank",
+        "severity": 1,
+        "why": "Domestic lender; largely insulated"
+      },
+      {
+        "key": "sunpharma",
+        "severity": 1,
+        "why": "US specialty sales exposed"
+      }
+    ],
+    "episode": {
+      "label": "H-1B fee shock, Sep 2025",
+      "from": "2025-09-19",
+      "to": "2025-09-26",
+      "note": "A US proclamation on 19 Sep 2025 set a $100,000 fee for new H-1B visas and IT stocks fell. It raised costs rather than cutting demand, so an imperfect analogue."
+    }
+  },
+  {
+    "id": "global-tariff-war",
+    "section": "global",
+    "title": "Global tariff war",
+    "blurb": "Sweeping US tariffs spark a global selloff",
+    "story": "Sweeping tariffs raise recession fears worldwide. Metals and crude fall on weaker demand, exporters to the US face direct duties, and foreign investors cut risk. India is less export-dependent than most, so domestic consumption plays hold up better, and cheaper oil is a cushion.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "metals",
+        "severity": 3,
+        "why": "Global demand fears"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Exports and JLR exposed"
+      },
+      {
+        "zone": "it",
+        "severity": 2,
+        "why": "US client budgets in doubt"
+      },
+      {
+        "zone": "health",
+        "severity": 2,
+        "why": "Drug tariff threats"
+      },
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "Crude falls on recession fears"
+      },
+      {
+        "zone": "fin",
+        "severity": 2,
+        "why": "FPI selling"
+      },
+      {
+        "zone": "services",
+        "severity": 1,
+        "why": "Trade volumes"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "tmpv",
+        "severity": 3,
+        "why": "JLR faces US tariffs on UK-built cars"
+      },
+      {
+        "key": "hindalco",
+        "severity": 3,
+        "why": "Aluminium prices and Novelis's US business"
+      },
+      {
+        "key": "sunpharma",
+        "severity": 2,
+        "why": "US specialty drugs exposed"
+      },
+      {
+        "key": "ongc",
+        "severity": 2,
+        "why": "Crude prices fall"
+      },
+      {
+        "key": "indigo",
+        "severity": 1,
+        "why": "Cheaper fuel cushions it",
+        "effect": "tailwind"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 1,
+        "why": "Cheaper crude inputs",
+        "effect": "tailwind"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 1,
+        "why": "Domestic staples; insulated",
+        "effect": "tailwind"
+      },
+      {
+        "key": "adaniports",
+        "severity": 2,
+        "why": "Trade volumes at risk"
+      }
+    ],
+    "episode": {
+      "label": "US 'Liberation Day' tariffs, Apr 2025",
+      "from": "2025-04-02",
+      "to": "2025-04-07",
+      "note": "Sweeping US tariffs announced on 2 Apr 2025 drove a global crash into 7 Apr; a 90-day pause on 9 Apr reversed most of it. A close but short analogue."
+    }
+  },
+  {
+    "id": "fpi-exodus",
+    "section": "flows",
+    "title": "Foreign investors pull out",
+    "blurb": "Record FPI selling on rich valuations and a strong dollar",
+    "story": "Foreign investors own a large share of India's biggest companies. When they sell heavily - on rich valuations, a strong dollar, higher US yields or better value elsewhere - the most liquid large caps fall most, the rupee weakens and domestic funds can only partly absorb the supply.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 3,
+        "why": "Most foreign-owned large caps"
+      },
+      {
+        "zone": "oilgas",
+        "severity": 2,
+        "why": "Heavy foreign ownership"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Selling and slowing demand"
+      },
+      {
+        "zone": "fmcg",
+        "severity": 2,
+        "why": "Selling and weak urban demand"
+      },
+      {
+        "zone": "consvc",
+        "severity": 2,
+        "why": "Expensive growth names sold"
+      },
+      {
+        "zone": "power",
+        "severity": 2,
+        "why": "Momentum names sold"
+      },
+      {
+        "zone": "capgoods",
+        "severity": 2,
+        "why": "Momentum names sold"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Selling"
+      },
+      {
+        "zone": "metals",
+        "severity": 1,
+        "why": "Selling"
+      },
+      {
+        "zone": "it",
+        "severity": 1,
+        "why": "Weaker rupee helps",
+        "effect": "tailwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "hdfcbank",
+        "severity": 1,
+        "why": "Largest foreign holding, though domestic funds tend to absorb the selling"
+      },
+      {
+        "key": "reliance",
+        "severity": 2,
+        "why": "Large foreign holding"
+      },
+      {
+        "key": "trent",
+        "severity": 3,
+        "why": "Expensive growth name derated"
+      },
+      {
+        "key": "eternal",
+        "severity": 2,
+        "why": "Expensive growth name derated"
+      },
+      {
+        "key": "bhartiartl",
+        "severity": 1,
+        "why": "Tariff hikes kept earnings rising",
+        "effect": "tailwind"
+      },
+      {
+        "key": "indigo",
+        "severity": 1,
+        "why": "Weaker rupee raises dollar costs"
+      }
+    ],
+    "episode": {
+      "label": "FPI selloff, Sep 2024-Feb 2025",
+      "from": "2024-09-26",
+      "to": "2025-02-28",
+      "note": "From the Nifty's record close on 26 Sep 2024, record FPI selling, weak earnings and a strong dollar took it down about 15% by end-February. A close analogue."
+    }
+  },
+  {
+    "id": "fpi-return",
+    "section": "flows",
+    "title": "Fed pivots and foreign money returns",
+    "blurb": "US yields fall and FPIs buy India again",
+    "story": "When US inflation cools and the Fed signals cuts, US bond yields fall and the dollar softens. Emerging markets get inflows, and India's large liquid stocks gain first. The rupee firms and rate-sensitive sectors rally; IT gains on hopes that US clients will spend again.",
+    "effect": "tailwind",
+    "impacts": [
+      {
+        "zone": "fin",
+        "severity": 3,
+        "why": "Largest foreign-owned stocks gain first"
+      },
+      {
+        "zone": "auto",
+        "severity": 2,
+        "why": "Rate-sensitive"
+      },
+      {
+        "zone": "power",
+        "severity": 2,
+        "why": "Capex plays bought"
+      },
+      {
+        "zone": "capgoods",
+        "severity": 2,
+        "why": "Capex plays bought"
+      },
+      {
+        "zone": "construction",
+        "severity": 2,
+        "why": "Capex plays bought"
+      },
+      {
+        "zone": "consvc",
+        "severity": 2,
+        "why": "Growth names rerate"
+      },
+      {
+        "zone": "it",
+        "severity": 1,
+        "why": "Hopes that US clients spend again"
+      },
+      {
+        "zone": "constmat",
+        "severity": 1,
+        "why": "Rate-sensitive"
+      },
+      {
+        "zone": "metals",
+        "severity": 1,
+        "why": "Weaker dollar lifts metals"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "hdfcbank",
+        "severity": 2,
+        "why": "Largest foreign holding in India"
+      },
+      {
+        "key": "icicibank",
+        "severity": 2,
+        "why": "Large foreign holding"
+      },
+      {
+        "key": "bajfinance",
+        "severity": 2,
+        "why": "Rate-sensitive lender"
+      },
+      {
+        "key": "ntpc",
+        "severity": 2,
+        "why": "Capex and power demand theme"
+      },
+      {
+        "key": "indigo",
+        "severity": 2,
+        "why": "Firmer rupee lowers dollar costs"
+      },
+      {
+        "key": "hindunilvr",
+        "severity": 1,
+        "why": "Defensive; lags in a risk-on rally"
+      }
+    ],
+    "episode": {
+      "label": "Fed pivot rally, Oct-Dec 2023",
+      "from": "2023-10-26",
+      "to": "2023-12-29",
+      "note": "US yields peaked in October 2023 and the Fed signalled cuts in December; heavy FPI buying took the Nifty up about 15% from 26 Oct. State election wins in early December added to it."
+    }
+  },
+  {
+    "id": "border-conflict",
+    "section": "geopolitics",
+    "title": "Military conflict with Pakistan",
+    "blurb": "Cross-border strikes and a short conflict",
+    "story": "A short military conflict raises demand for defence electronics and air defence, while airspace closures and travel cancellations hit the airline. Markets have usually treated such clashes as short-lived; the bigger risks are a long war or oil and rupee spillovers.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "capgoods",
+        "severity": 3,
+        "why": "Air-defence and radar demand",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "services",
+        "severity": 2,
+        "why": "Airspace closures and travel cancellations"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Risk-off selling"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "bel",
+        "severity": 3,
+        "why": "Air-defence, radar and EW orders",
+        "effect": "tailwind"
+      },
+      {
+        "key": "indigo",
+        "severity": 2,
+        "why": "Northern airports shut and routes diverted"
+      },
+      {
+        "key": "adaniports",
+        "severity": 1,
+        "why": "Not an airline, but group stocks sell off on risk"
+      },
+      {
+        "key": "adanient",
+        "severity": 1,
+        "why": "Airports in affected regions close"
+      },
+      {
+        "key": "lt",
+        "severity": 1,
+        "why": "Defence business gains",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Pahalgam to Operation Sindoor, Apr-May 2025",
+      "from": "2025-04-22",
+      "to": "2025-05-09",
+      "note": "From the Pahalgam attack on 22 Apr 2025 through the strikes from 7 May; the Nifty barely moved while defence stocks rallied, and the 10 May ceasefire lifted it sharply."
+    }
+  },
+  {
+    "id": "middle-east-war",
+    "section": "geopolitics",
+    "title": "War in the Middle East",
+    "blurb": "Conflict threatens Gulf oil and shipping",
+    "story": "A Gulf war threatens oil supply through the Strait of Hormuz, shipping routes and the remittances and projects India depends on. Crude spikes, the rupee weakens and airlines reroute around closed airspace. L&T's Gulf projects and Adani Ports' Haifa port are directly exposed; oil producers and defence makers gain.",
+    "effect": "headwind",
+    "impacts": [
+      {
+        "zone": "services",
+        "severity": 3,
+        "why": "Fuel costs, closed airspace and shipping risk"
+      },
+      {
+        "zone": "oilgas",
+        "severity": 1,
+        "why": "Higher crude prices",
+        "effect": "tailwind"
+      },
+      {
+        "zone": "construction",
+        "severity": 2,
+        "why": "Gulf project execution"
+      },
+      {
+        "zone": "durables",
+        "severity": 2,
+        "why": "Crude-linked paint inputs"
+      },
+      {
+        "zone": "fin",
+        "severity": 1,
+        "why": "Risk-off; inflation delays cuts"
+      },
+      {
+        "zone": "auto",
+        "severity": 1,
+        "why": "Fuel costs"
+      },
+      {
+        "zone": "capgoods",
+        "severity": 1,
+        "why": "Defence demand",
+        "effect": "tailwind"
+      }
+    ],
+    "stocks": [
+      {
+        "key": "indigo",
+        "severity": 3,
+        "why": "Jet fuel and Gulf routes"
+      },
+      {
+        "key": "adaniports",
+        "severity": 2,
+        "why": "Owns Haifa port in Israel; shipping risk"
+      },
+      {
+        "key": "lt",
+        "severity": 2,
+        "why": "Large Middle East order book"
+      },
+      {
+        "key": "ongc",
+        "severity": 2,
+        "why": "Higher realisations",
+        "effect": "tailwind"
+      },
+      {
+        "key": "reliance",
+        "severity": 1,
+        "why": "Crude sourcing risk; refining margins can widen"
+      },
+      {
+        "key": "asianpaint",
+        "severity": 2,
+        "why": "Crude-linked inputs"
+      },
+      {
+        "key": "bel",
+        "severity": 1,
+        "why": "Defence demand",
+        "effect": "tailwind"
+      }
+    ],
+    "episode": {
+      "label": "Israel-Iran war, Jun 2025",
+      "from": "2025-06-12",
+      "to": "2025-06-23",
+      "note": "Israel struck Iran on 13 Jun 2025 and the US hit Iranian nuclear sites on 22 Jun; crude spiked then fell after the 24 Jun ceasefire. A short, mild analogue."
+    }
+  }
+]
