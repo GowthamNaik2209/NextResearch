@@ -197,7 +197,8 @@ export function HeatmapStage({
                 {up} of {known.length}
               </b>{" "}
               {sector.name} stocks are up {period}.{pendingSet.size > 0 && ` ${pendingSet.size} still loading.`}
-              {all.length - known.length - pendingSet.size > 0 && ` ${all.length - known.length - pendingSet.size} without prices ${period} (shown —).`}
+              {/* The period is said once, in the sentence before. */}
+              {all.length - known.length - pendingSet.size > 0 && ` ${all.length - known.length - pendingSet.size} without prices (shown —).`}
             </>
           )}
         </p>

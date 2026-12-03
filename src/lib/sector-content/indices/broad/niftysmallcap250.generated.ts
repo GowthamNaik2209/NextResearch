@@ -2223,7 +2223,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "KSB",
     "key": "ksb",
     "industry": "Capital Goods",
-    "name": "KSB Ltd",
+    "name": "KSB",
     "role": "Indian arm of Germany's KSB group, making pumps and valves for farms, water supply, industry, power plants and nuclear plants",
     "strengths": [
       "Parent's pump technology and brand",
@@ -2418,7 +2418,7 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "MMTC",
     "key": "mmtc",
     "industry": "Services",
-    "name": "MMTC Ltd",
+    "name": "MMTC",
     "role": "Government-owned trading company that once handled much of India's state-run trade in minerals, metals and gold",
     "strengths": [
       "Government ownership",

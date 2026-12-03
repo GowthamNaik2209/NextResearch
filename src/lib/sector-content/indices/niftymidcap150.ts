@@ -16,7 +16,7 @@ export function defineNiftyMidcap150(h: { co: (symbol: string) => unknown; ASOF:
       "They often trade at a premium to large caps, which leaves less room for earnings misses.",
     ],
     thesisSummary: [
-      "A bet on India's next tier of companies growing faster than the largest ones.",
+      "A bet on India's next tier of companies: past the small-cap stage, below the largest ones.",
       "Earnings swing more than large caps' do, and so do share prices - in both directions.",
       "Trading is thinner than in large caps, so fund inflows and outflows move prices faster.",
     ],

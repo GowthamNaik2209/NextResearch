@@ -239,3 +239,32 @@ test("scenarios.ts pulls in no generated records, registry or sector definition"
   assert.ok(seen.has(resolve(root, "indices/broad/scenarios.ts")));
   assert.deepEqual(bad, []);
 });
+
+test("a mixed industry reads severity 1, and its text says the way its badge leans", () => {
+  const bad: string[] = [];
+  for (const slug of Object.keys(BROAD) as BroadIndexSlug[])
+    for (const sc of broad(slug))
+      for (const imp of sc.impacts) {
+        if (!/^Mixed\b/.test(imp.why)) continue;
+        const effect = imp.effect ?? sc.effect;
+        const lean = effect === "tailwind" ? "leaning up" : "leaning down";
+        if (imp.severity !== 1 || !imp.why.startsWith(`Mixed, ${lean}:`)) bad.push(`${slug} ${sc.id} ${imp.zone}: ${effect} ${imp.severity} "${imp.why}"`);
+      }
+  assert.deepEqual(bad, []);
+});
+
+test("Nifty 500: crude and rupee what-ifs don't paint its mixed Services or Oil & Gas whole", () => {
+  const scs = new Map(broad("nifty500").map((s) => [s.id, s]));
+  for (const id of ["crude-spike", "crude-slump", "rupee-slide", "rupee-rebound", "middle-east-war"]) {
+    for (const imp of scs.get(id)!.impacts.filter((i) => i.zone === "services" || i.zone === "oilgas")) {
+      assert.ok(imp.severity < 3, `${id} ${imp.zone} at severity 3`);
+      assert.doesNotMatch(imp.why, /^(Jet fuel and freight costs|Producers earn more per barrel|Dollar costs at airlines)/, `${id} ${imp.zone} keeps the Nifty 50's reading`);
+    }
+  }
+});
+
+test("a stock note that argues for relief reads as relief (Netweb under a US tech slowdown)", () => {
+  const n = STOCK_NOTES["us-tech-slowdown"].find((t) => t.key === "netweb")!;
+  assert.equal(n.effect, "tailwind");
+  assert.equal(n.severity, 1);
+});

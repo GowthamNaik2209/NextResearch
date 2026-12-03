@@ -35,7 +35,7 @@ export default async function CompaniesPage() {
         <div>
           <h1 className="font-display text-3xl font-bold text-ink">Companies</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            {companies.length} covered companies, each in the supply-chain layers it serves.
+            {companies.length} covered companies, each in the industries and indices it belongs to.
           </p>
         </div>
         <CompanyIndex companies={index} />

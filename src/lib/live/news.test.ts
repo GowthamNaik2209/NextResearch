@@ -1666,12 +1666,12 @@ test("isAbout: recent listings (Nov 2026) match their own headlines, not look-al
 test("isAbout tells the broad-index newcomers apart from siblings, parents, each other and everyday words", () => {
   const ACE = "Action Construction Equipment", CP = "Aditya Infotech", CU = "Carborundum Universal", GR = "Graphite India";
   const HEGAM = "HEG Advanced Materials (TACC anode)", IGL = "Indraprastha Gas", MGL = "Mahanagar Gas", IRB = "IRB Infrastructure Developers";
-  const PF = "Prime Focus", MMTC = "MMTC Ltd", SW = "Swan Corp", UM = "Usha Martin", LM = "Lloyds Metals & Energy", JSL = "Jindal Stainless";
+  const PF = "Prime Focus", MMTC = "MMTC", SW = "Swan Corp", UM = "Usha Martin", LM = "Lloyds Metals & Energy", JSL = "Jindal Stainless";
   check([
     // Each name in the shape the coverage check uses, and in the short forms headlines use.
     ...([
       ["AIA Engineering", "AIAENG"], [ACE, "ACE"], [CP, "CPPLUS"], [CU, "CARBORUNIV"], ["Elecon Engineering", "ELECON"],
-      ["Godawari Power & Ispat", "GPIL"], [GR, "GRAPHITE"], ["Jindal Saw", "JINDALSAW"], ["KSB Ltd", "KSB"],
+      ["Godawari Power & Ispat", "GPIL"], [GR, "GRAPHITE"], ["Jindal Saw", "JINDALSAW"], ["KSB", "KSB"],
       ["RHI Magnesita India", "RHIM"], ["Tega Industries", "TEGA"], [UM, "USHAMART"], ["Welspun Corp", "WELCORP"], [JSL, "JSL"],
       [LM, "LLOYDSME"], ["NMDC Steel", "NSLNISP"], ["Sarda Energy & Minerals", "SARDAEN"], ["Adani Total Gas", "ATGL"],
       ["Bharat Coking Coal", "BHARATCOAL"], [IGL, "IGL"], [MGL, "MGL"], [SW, "SWANCORP"], [IRB, "IRB"], [PF, "PFOCUS"], [MMTC, "MMTC"],
@@ -1697,8 +1697,8 @@ test("isAbout tells the broad-index newcomers apart from siblings, parents, each
     ["Naveen Jindal saw strong steel demand ahead", "Jindal Saw", "JINDALSAW", false],
     ["Jindal Saw bags water pipeline order", "Jindal Saw", "JINDALSAW", true],
     ["Jindal Saw bags water pipeline order", JSL, "JSL", false],
-    ["KSB shares rise after nuclear pump order", "KSB Ltd", "KSB", true],
-    ["KSB SE raises full-year outlook", "KSB Ltd", "KSB", false],
+    ["KSB shares rise after nuclear pump order", "KSB", "KSB", true],
+    ["KSB SE raises full-year outlook", "KSB", "KSB", false],
     ["RHI Magnesita N.V. cuts EBITA guidance", "RHI Magnesita India", "RHIM", false],
     ["RHI Magnesita India Q2 profit falls", "RHI Magnesita India", "RHIM", true],
     ["Tega Cay council approves new budget", "Tega Industries", "TEGA", false],

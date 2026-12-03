@@ -273,7 +273,7 @@ export const STOCK_NOTES: Record<string, StockImpact[]> = {
     T("hdfcbank", 1, "Domestic lender; largely insulated"),
     T("icicibank", 1, "Domestic lender; largely insulated"),
     T("sunpharma", 1, "US specialty sales exposed"),
-    T("netweb", 1, "Sells servers in India; not tied to US IT budgets"),
+    T("netweb", 1, "Sells servers in India, not to US IT budgets, so it falls less than IT services", "tailwind"),
   ],
   "global-tariff-war": [
     T("tmpv", 3, "JLR faces US tariffs on UK-built cars"),

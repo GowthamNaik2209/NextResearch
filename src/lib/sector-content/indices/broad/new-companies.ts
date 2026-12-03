@@ -57,7 +57,7 @@ export const NEW_COMPANIES: Record<string, Text> = {
     risks: ["Orders depend on government water schemes and pipeline projects", "Iron ore, coking coal and steel cost swings"],
   },
   KSB: {
-    name: "KSB Ltd",
+    name: "KSB",
     role: "Indian arm of Germany's KSB group, making pumps and valves for farms, water supply, industry, power plants and nuclear plants",
     strengths: ["Parent's pump technology and brand", "Qualified supplier of pumps for nuclear power plants"],
     risks: ["Large project orders are lumpy", "Farm pump demand swings with the monsoon and government solar-pump schemes"],
@@ -161,7 +161,7 @@ export const NEW_COMPANIES: Record<string, Text> = {
   },
   // Services.
   MMTC: {
-    name: "MMTC Ltd",
+    name: "MMTC",
     role: "Government-owned trading company that once handled much of India's state-run trade in minerals, metals and gold",
     strengths: ["Government ownership", "Decades of experience in metals, minerals and bullion trade"],
     risks: ["Its trading business has shrunk sharply as the government ended its role in state-run trade", "Results swing on one-off items such as asset sales"],

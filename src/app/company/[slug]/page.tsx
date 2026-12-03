@@ -10,7 +10,7 @@ import { getCompanyPage, listCompanyPages, primaryAppearance, type CompanyPage }
 import { getSector } from "@/lib/sector-content";
 import { NOT_FOUND_METADATA, SITE_URL, jsonLd, shareMeta } from "@/lib/site";
 import { FaqSection } from "@/components/FaqSection";
-import { companyFaq, companyWhere, faqJsonLd } from "@/lib/faq";
+import { companyFaq, companyWhere, faqJsonLd, mappedIn } from "@/lib/faq";
 import { isoDay } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
@@ -89,7 +89,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
   const s0 = mergeStats(f, null);
   const pe = await peContext(c.ticker);
   const sectorNames = [...new Set(appearances.map((a) => a.sectorName))];
-  const allThemes = [...new Set(c.appearances.map((a) => a.sectorName))];
+  const indexNames = [...new Set(indexAppearances.map((a) => a.sectorName))];
   const multiSector = sectorNames.length > 1;
   // The supplier record (role, strengths, risks) is the one from the company's strongest link
   // (companies.ts), and multi-sector companies get a line naming every sector they appear in.
@@ -165,7 +165,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 {multiSector ? `${primary.sectorName}: ${primary.role}` : primary.role}
               </p>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-ink-soft">
-                Mapped in {allThemes.length} theme{allThemes.length > 1 ? "s" : ""}: {listJoin(allThemes)}.
+                {mappedIn(sectorNames, indexNames)}
               </p>
             </div>
             {supplier.dataStatus && (

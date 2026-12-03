@@ -11,7 +11,7 @@ export function defineNifty500(h: { co: (symbol: string) => unknown; ASOF: strin
     headerSub: ({ stocks, industries }) =>
       `NSE's broad market index: ${stocks} large, mid and small companies across ${industries} industries - large caps carry most of the weight, mid and small caps fill in the rest of the economy`,
     whyNow: [
-      "It covers most of the listed market's value: the fairest single read on Indian shares.",
+      "It holds most of the listed market's value, from the largest companies down to small ones.",
       "Flexi-cap and other diversified equity funds often measure themselves against it.",
       "Its mid and small caps add industries the Nifty 50 lacks, such as chemicals and realty.",
     ],
