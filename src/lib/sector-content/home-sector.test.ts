@@ -1,6 +1,10 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { findSupplierByTicker, getSector, isSideLink, linkWeight, listSectors, primaryLink, primarySector } from "./index";
+import { findSupplierByTicker, getSector, homesFor, isSideLink, linkWeight, listSectors, primaryLink, primarySector, type SectorDef } from "./index";
+import { PRODUCTS as PRODUCTS_RAW } from "./products";
+import { NEW_COMPANIES } from "./indices/broad/new-companies";
+import { CONSTITUENTS as C_MID } from "./indices/broad/niftymidcap150.generated";
+import { CONSTITUENTS as C_SMALL } from "./indices/broad/niftysmallcap250.generated";
 import { listCompanyPages, primaryAppearance, primaryIndustry } from "./companies";
 import { listCompanyMetrics } from "./insights";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
@@ -51,7 +55,7 @@ test("a company's home is its strongest link in a live sector", () => {
       }
 });
 
-test("the Nifty 50 is a company's home only where no industry or policy maps it in the chain itself", () => {
+test("the Nifty 50 is a company's home iff it holds the company and no industry or policy maps it in the chain itself", () => {
   const nifty = getSector("nifty50")!;
   const direct = new Set<string>();
   for (const x of listSectors().filter((x) => !x.muted && x.category !== "index"))
@@ -63,6 +67,40 @@ test("the Nifty 50 is a company's home only where no industry or policy maps it 
   for (const sup of Object.values(nifty.suppliers)) {
     const t = sup.f!.ticker;
     assert.equal(primarySector(t) === "nifty50", !direct.has(t), `${t}: home ${primarySector(t)}`);
+  }
+  // Nothing outside the Nifty 50 ever has it as a home.
+  const held = new Set(Object.values(nifty.suppliers).map((s) => s.f!.ticker));
+  for (const p of listCompanyPages()) if (!held.has(p.ticker)) assert.notEqual(primarySector(p.ticker), "nifty50", p.ticker);
+});
+
+// A broad index is a home only for a company no live industry or policy lists at all and the Nifty 50
+// doesn't hold; the smallest index wins (Midcap 150 / Smallcap 250 over the Nifty 500). The rule must
+// hold while the broad indices are muted and after they are unmuted.
+const PRODUCTS = PRODUCTS_RAW as unknown as Record<string, SectorDef>;
+const NEW_TICKERS = [...Object.keys(NEW_COMPANIES), "HEGRAPHITE"];
+const unmutedBroad = () => {
+  const copy: Record<string, SectorDef> = { ...PRODUCTS };
+  for (const slug of ["nifty500", "niftymidcap150", "niftysmallcap250"]) copy[slug] = { ...PRODUCTS[slug], muted: false };
+  return copy;
+};
+const smallestIndexOf = (t: string) => {
+  if (C_MID.some((c) => c.symbol === t)) return "niftymidcap150";
+  if (C_SMALL.some((c) => c.symbol === t)) return "niftysmallcap250";
+  return "nifty500";
+};
+for (const [label, homeOf] of [
+  ["muted (as registered)", (t: string) => primarySector(t)],
+  ["unmuted", (t: string) => homesFor(unmutedBroad()).get(t)?.slug],
+] as const)
+  test(`broad indices (${label}): a company nothing else lists is homed in the smallest index holding it`, () => {
+    for (const t of NEW_TICKERS) assert.equal(homeOf(t), smallestIndexOf(t), t);
+  });
+
+test("broad indices unmuted: no covered company changes home", () => {
+  const unmuted = homesFor(unmutedBroad());
+  for (const p of listCompanyPages()) {
+    if (NEW_TICKERS.includes(p.ticker)) continue;
+    assert.equal(unmuted.get(p.ticker)?.slug, primarySector(p.ticker), p.ticker);
   }
 });
 

@@ -37,45 +37,54 @@ export function getSector(slug: string): SectorWithSlug | null {
   return sector ? { slug, ...sector } : null;
 }
 
-type Home = { slug: string; key: string; weight: number };
+export type Home = { slug: string; key: string; weight: number };
 let homeByTicker: Map<string, Home> | null = null;
 
 // Strongest link wins; ties keep the earlier sector (industries come before the policies that reuse
-// their companies) and the earlier zone. An index (the Nifty 50) is a company's home only where no
-// industry or policy maps it in the chain itself - it beats a side link (HDFC Bank as a home-loan
-// lender to real estate), never a direct one - and muted sectors only count for a company found
+// their companies) and the earlier zone. The Nifty 50 is a company's home only where no industry or
+// policy maps it in the chain itself - it beats a side link (HDFC Bank as a home-loan lender to real
+// estate), never a direct one. The broad indices (Nifty 500, Midcap 150, Smallcap 250) never take a
+// home from any live sector, side links included: they home only a company no live sector lists and
+// the Nifty 50 doesn't hold, the smallest index first. Muted sectors only count for a company found
 // nowhere else; a listed supplier linked from no zone resolves to its first record.
-const homePenalty = (s: SectorDef) => (s.muted ? 100 : s.category === "index" ? 50 : 0);
-function homes(): Map<string, Home> {
-  if (homeByTicker) return homeByTicker;
+export const INDEX_HOME_RANK: Record<string, number> = { nifty50: 0, niftymidcap150: 1, niftysmallcap250: 1, nifty500: 2 };
+const homePenalty = (slug: string, s: SectorDef) => {
+  const rank = s.category === "index" ? (INDEX_HOME_RANK[slug] ?? 0) : 0;
+  return s.muted ? 100 + rank : s.category === "index" ? 50 + rank : 0;
+};
+
+/** Every listed ticker's home, computed from a registry (the real one below; tests pass variants). */
+export function homesFor(products: Record<string, SectorDef>): Map<string, Home> {
   const best = new Map<string, Home>();
   // Companies an industry or policy maps in the chain itself (not only as a lender or enabler beside it).
   const direct = new Set<string>();
-  const ordered = [...SECTOR_KEYS].sort((a, b) => homePenalty(PRODUCTS[a]) - homePenalty(PRODUCTS[b]));
+  const ordered = Object.keys(products).sort((a, b) => homePenalty(a, products[a]) - homePenalty(b, products[b]));
   for (const slug of ordered) {
-    const sector = PRODUCTS[slug];
+    const sector = products[slug];
+    const penalty = homePenalty(slug, sector);
     for (const z of sector.zones)
       for (const link of z.suppliers) {
         const key = companyLinkKey(link);
         const sup = sector.suppliers[key];
         const t = sup?.f?.ticker;
         if (!sup?.listed || !t) continue;
-        const weight = linkWeight(link) - homePenalty(sector);
+        const weight = linkWeight(link) - penalty;
         const prev = best.get(t);
         const live = !sector.muted && sector.category !== "index";
         if (live && !isSideLink(link)) direct.add(t);
-        // Ordered live sectors first, so by the index's turn `direct` is complete.
-        const overSide = sector.category === "index" && !sector.muted && !!prev && prev.weight > -homePenalty(sector) && !direct.has(t);
+        // Ordered live sectors first, so by the Nifty 50's turn `direct` is complete.
+        const overSide = slug === "nifty50" && !sector.muted && !!prev && prev.weight > -penalty && !direct.has(t);
         if (!prev || weight > prev.weight || overSide) best.set(t, { slug, key, weight: overSide ? Infinity : weight });
       }
   }
   for (const slug of ordered)
-    for (const [key, sup] of Object.entries(PRODUCTS[slug].suppliers)) {
+    for (const [key, sup] of Object.entries(products[slug].suppliers)) {
       const t = sup.f?.ticker;
       if (sup.listed && t && !best.has(t)) best.set(t, { slug, key, weight: -Infinity });
     }
-  return (homeByTicker = best);
+  return best;
 }
+const homes = () => (homeByTicker ??= homesFor(PRODUCTS));
 
 /** The sector (slug) and supplier key that describe a listed company everywhere it is shown once. */
 export function primaryLink(ticker: string): { slug: string; key: string } | null {
