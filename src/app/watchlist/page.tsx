@@ -9,7 +9,7 @@ import { FilingsFeed } from "@/components/FilingsFeed";
 import { FeedToggle } from "./FeedToggle";
 import { findSupplierByTicker, primarySector } from "@/lib/sector-content";
 import { getQuote, type Quote } from "@/lib/live/yahoo";
-import { basketStock } from "@/lib/baskets/industry";
+import { basketStock, countedIndustries } from "@/lib/baskets/industry";
 import { IndustryChips } from "@/components/baskets/IndustryChips";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats } from "@/lib/baskets/projection-risk-data";
@@ -176,7 +176,9 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                   </div>
                   {/* Same three lines on every card (chips; figures; when added), so cards line up
                       whatever the chip widths. */}
-                  {stock ? <IndustryChips industries={stock.industries} /> : null}
+                  {/* Its industries, less the broad indices ("In N industries" counts businesses, not
+                      index memberships); a company only in an index shows that index. */}
+                  {stock ? <IndustryChips industries={countedIndustries(stock).length ? countedIndustries(stock) : stock.industries.slice(0, 1)} /> : null}
                   <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-ink-soft">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       {cap != null && <span>M.cap {croreShort(cap)}</span>}

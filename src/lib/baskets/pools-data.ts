@@ -7,7 +7,7 @@ import { getFinancials } from "@/lib/financials/store";
 import { FISCAL_YEARS } from "@/lib/financials/rows";
 import { companyKind } from "@/lib/financials/kinds";
 import { keyRatios } from "@/lib/financials/key-ratios";
-import { getIndustryBasket } from "./industry";
+import { countedIndustries, getIndustryBasket } from "./industry";
 import type { IndustryPools, PoolCompany } from "./pools";
 
 /**
@@ -77,7 +77,8 @@ export function industryPools(slug: string): IndustryPools | null {
       ...own,
       ...(s.oneOff ? { oneOff: s.oneOff } : {}),
       strength: here.length ? strengthOf(weight) : "high",
-      industries: s.industries.length,
+      // Its industries less the broad indices (membership of the Nifty 500 is not another business).
+      industries: countedIndustries(s).length,
     });
   }
   if (!companies.length) return null;
