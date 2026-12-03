@@ -38,7 +38,7 @@ for (const slug of ["nifty500", "niftymidcap150", "niftysmallcap250"] as BroadIn
     assert.ok(s.headerSub.includes(String(recs.length)), s.headerSub);
     assert.equal(s.category, "index");
     assert.equal(s.stage, "heatmap");
-    assert.equal(s.muted, true);
+    assert.ok(!s.muted);
     assert.ok((s.whyNow?.length ?? 0) <= 3 && (s.thesisSummary?.length ?? 0) <= 3);
     for (const z of s.zones) for (const sup of z.suppliers) { const k = typeof sup === "string" ? sup : sup.key; assert.ok(s.suppliers[k], k); }
   });
