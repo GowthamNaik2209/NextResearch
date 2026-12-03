@@ -1,0 +1,196 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { getSector } from "../../index";
+import { listScenarioSections, listScenarios, type StockImpact } from "../../scenarios";
+import { NIFTY50_KEYS, NIFTY50_TWEAKS, NIFTY50_ZONE_IDS } from "../nifty50.extras";
+import { SHARED_SCENARIOS, SHARED_SECTIONS, resolveScenarios, sectionsFor, type IndexTweaks, type SharedScenario } from "./scenarios";
+import { STOCK_NOTES } from "./stock-notes";
+import { NIFTY500_TWEAKS, NIFTYMIDCAP150_TWEAKS, NIFTYSMALLCAP250_TWEAKS } from "./tweaks";
+import { keyOf, type BroadIndexSlug } from "./keys";
+import { MEMBERS as N500 } from "./nifty500.members.generated";
+import { MEMBERS as M150 } from "./niftymidcap150.members.generated";
+import { MEMBERS as S250 } from "./niftysmallcap250.members.generated";
+import { CONSTITUENTS as N500_FULL } from "./nifty500.generated";
+import { CONSTITUENTS as M150_FULL } from "./niftymidcap150.generated";
+import { CONSTITUENTS as S250_FULL } from "./niftysmallcap250.generated";
+
+const fixture = JSON.parse(readFileSync(resolve(__dirname, "../../__fixtures__/nifty50-scenarios.json"), "utf8"));
+const json = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+
+const N50 = { zones: new Set(NIFTY50_ZONE_IDS), keys: new Set(NIFTY50_KEYS) };
+const sets = (m: { key: string; zone: string }[]) => ({ zones: new Set(m.map((x) => x.zone)), keys: new Set(m.map((x) => x.key)) });
+const BROAD: Record<BroadIndexSlug, { zones: Set<string>; keys: Set<string>; tweaks: IndexTweaks }> = {
+  nifty500: { ...sets(N500), tweaks: NIFTY500_TWEAKS },
+  niftymidcap150: { ...sets(M150), tweaks: NIFTYMIDCAP150_TWEAKS },
+  niftysmallcap250: { ...sets(S250), tweaks: NIFTYSMALLCAP250_TWEAKS },
+};
+const nifty50 = (tweaks: IndexTweaks = NIFTY50_TWEAKS) => resolveScenarios("nifty50", N50.zones, N50.keys, tweaks);
+const broad = (slug: BroadIndexSlug, tweaks?: IndexTweaks) => resolveScenarios(slug, BROAD[slug].zones, BROAD[slug].keys, tweaks ?? BROAD[slug].tweaks);
+
+test("the Nifty 50 resolves to its frozen scenarios", () => {
+  assert.deepStrictEqual(json(nifty50()), fixture);
+  assert.deepStrictEqual(json(listScenarios("nifty50")), fixture);
+  assert.deepStrictEqual(listScenarioSections("nifty50"), SHARED_SECTIONS);
+});
+
+test("the library holds the Nifty 50's 9 sections and 26 scenarios, in order", () => {
+  assert.equal(SHARED_SECTIONS.length, 9);
+  assert.equal(SHARED_SCENARIOS.length, 26);
+  assert.deepEqual(SHARED_SCENARIOS.map((s) => s.id), fixture.map((s: { id: string }) => s.id));
+  for (const s of SHARED_SCENARIOS) assert.equal("stocks" in s, false, s.id);
+});
+
+test("the broad indices take their scenarios and sections from the resolver", () => {
+  for (const slug of Object.keys(BROAD) as BroadIndexSlug[]) {
+    const own = broad(slug);
+    assert.deepStrictEqual(listScenarios(slug), own, slug);
+    assert.deepStrictEqual(listScenarioSections(slug), sectionsFor(own), slug);
+    for (const sc of own) for (const imp of sc.impacts) assert.ok(BROAD[slug].zones.has(imp.zone), `${slug} ${sc.id} ${imp.zone}`);
+  }
+});
+
+test("a stock reads the same on every index", () => {
+  const big = new Map(broad("nifty500").map((s) => [s.id, s]));
+  let compared = 0;
+  for (const sc of nifty50()) {
+    const other = big.get(sc.id);
+    assert.ok(other, sc.id);
+    for (const a of sc.stocks ?? []) {
+      const b: StockImpact[] = (other.stocks ?? []).filter((x) => x.key === a.key);
+      assert.equal(b.length, 1, `${sc.id} ${a.key}`);
+      assert.deepStrictEqual(b[0], a, `${sc.id} ${a.key}`);
+      compared++;
+    }
+  }
+  assert.ok(compared > 100, `compared ${compared}`);
+});
+
+test("an impact override changes only the field it sets", () => {
+  const base = nifty50({});
+  const tweaked = nifty50({ impacts: { "rbi-cuts": { fin: { severity: 3 } } } });
+  const i = base.findIndex((s) => s.id === "rbi-cuts");
+  const fin = base[i].impacts.findIndex((x) => x.zone === "fin");
+  assert.equal(base[i].impacts[fin].severity, 2);
+  assert.deepStrictEqual(tweaked[i].impacts[fin], { ...base[i].impacts[fin], severity: 3 });
+  // Everything else is untouched.
+  const strip = (all: typeof base) => all.map((s) => ({ ...s, impacts: s.impacts.filter((x, j) => !(s.id === "rbi-cuts" && j === fin)) }));
+  assert.deepStrictEqual(strip(tweaked), strip(base));
+});
+
+test("a story override replaces only that index's story", () => {
+  const story = { "crude-spike": "A different telling." };
+  const mid = broad("niftymidcap150", { story });
+  const midBase = broad("niftymidcap150", {});
+  const spike = mid.find((s) => s.id === "crude-spike")!;
+  assert.equal(spike.story, "A different telling.");
+  assert.deepStrictEqual({ ...spike, story: "" }, { ...midBase.find((s) => s.id === "crude-spike")!, story: "" });
+  assert.deepStrictEqual(mid.filter((s) => s.id !== "crude-spike"), midBase.filter((s) => s.id !== "crude-spike"));
+  // Other indices keep the shared story.
+  const shared = SHARED_SCENARIOS.find((s) => s.id === "crude-spike")!.story;
+  assert.equal(broad("nifty500").find((s) => s.id === "crude-spike")!.story, shared);
+  assert.equal(broad("niftysmallcap250").find((s) => s.id === "crude-spike")!.story, shared);
+});
+
+test("a scenario with `only` shows on those indices and nowhere else", () => {
+  const lib: SharedScenario[] = [
+    { ...SHARED_SCENARIOS[0] },
+    { id: "small-only", section: "rates", title: "T", blurb: "B", story: "S", effect: "headwind", impacts: [{ zone: "fin", severity: 1, why: "w" }], only: ["niftysmallcap250"] },
+  ];
+  const ids = (slug: "nifty50" | BroadIndexSlug) =>
+    resolveScenarios(slug, slug === "nifty50" ? N50.zones : BROAD[slug].zones, slug === "nifty50" ? N50.keys : BROAD[slug].keys, {}, lib).map((s) => s.id);
+  assert.deepEqual(ids("niftysmallcap250"), [SHARED_SCENARIOS[0].id, "small-only"]);
+  for (const slug of ["nifty50", "nifty500", "niftymidcap150"] as const) assert.deepEqual(ids(slug), [SHARED_SCENARIOS[0].id], slug);
+  // `only` never leaks into the resolved scenario.
+  for (const sc of resolveScenarios("niftysmallcap250", BROAD.niftysmallcap250.zones, BROAD.niftysmallcap250.keys, {}, lib)) assert.equal("only" in sc, false);
+});
+
+test("a note for a stock not in the index is dropped; no notes leaves no stocks property", () => {
+  const notes = STOCK_NOTES["rbi-cuts"].map((t) => t.key);
+  assert.ok(notes.includes("bajfinance"));
+  const without = new Set([...N50.keys].filter((k) => k !== "bajfinance"));
+  const sc = resolveScenarios("nifty50", N50.zones, without, NIFTY50_TWEAKS).find((s) => s.id === "rbi-cuts")!;
+  assert.deepEqual(sc.stocks!.map((t) => t.key), notes.filter((k) => k !== "bajfinance"));
+  // Bajaj Finance is not a smallcap: its note never shows there.
+  for (const s of broad("niftysmallcap250")) assert.ok(!(s.stocks ?? []).some((t) => t.key === "bajfinance"), s.id);
+  const none = resolveScenarios("nifty50", N50.zones, new Set(), NIFTY50_TWEAKS);
+  for (const s of none) assert.equal("stocks" in s, false, s.id);
+});
+
+test("new-industry impacts are dropped where the index has no such zone, keeping order", () => {
+  const extra: SharedScenario = { ...SHARED_SCENARIOS[0], impacts: [...SHARED_SCENARIOS[0].impacts, { zone: "realty", severity: 2, why: "Cheaper home loans" }] };
+  const [n50] = resolveScenarios("nifty50", N50.zones, N50.keys, {}, [extra]);
+  assert.deepStrictEqual(n50.impacts, SHARED_SCENARIOS[0].impacts);
+  const [n500] = resolveScenarios("nifty500", BROAD.nifty500.zones, BROAD.nifty500.keys, {}, [extra]);
+  assert.equal(n500.impacts.at(-1)!.zone, "realty");
+});
+
+test("sectionsFor keeps the sections that have a scenario, in library order", () => {
+  assert.deepStrictEqual(sectionsFor(nifty50()), SHARED_SECTIONS);
+  const some = nifty50().filter((s) => s.section === "global" || s.section === "rates");
+  assert.deepStrictEqual(sectionsFor(some).map((s) => s.id), ["rates", "global"]);
+  assert.deepStrictEqual(sectionsFor([]), []);
+});
+
+test("stock notes: keyed by an index member's key, for scenarios in the library", () => {
+  const ids = new Set(SHARED_SCENARIOS.map((s) => s.id));
+  const members = new Set([...N500_FULL, ...M150_FULL, ...S250_FULL].map((c) => keyOf(c.symbol)));
+  for (const [id, notes] of Object.entries(STOCK_NOTES)) {
+    assert.ok(ids.has(id), id);
+    for (const t of notes) assert.ok(members.has(t.key), `${id} ${t.key}`);
+  }
+});
+
+// Shared stories show on every index, so they name no company; an index that wants a named
+// company says so in its own tweaks. Matched whole-word: the record's name without its legal
+// suffix (case-sensitive), its aka names (any case), its NSE symbol, and the short forms below
+// that the records spell out in full.
+const SHORT_FORMS = ["L&T", "Adani Ports"];
+test("shared stories name no constituent company", () => {
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const word = (s: string, flags = "") => new RegExp(`(?<![A-Za-z0-9])${esc(s)}(?![A-Za-z0-9])`, flags);
+  const all = [...N500_FULL, ...M150_FULL, ...S250_FULL];
+  const checks = [
+    ...all.map((c) => ({ re: word(c.name.replace(/\s+(Ltd\.?|Limited)$/, "")), what: c.name })),
+    ...all.flatMap((c) => (c.aka ?? []).map((a) => ({ re: word(a, "i"), what: `${a} (${c.symbol})` }))),
+    ...all.map((c) => ({ re: word(c.symbol), what: c.symbol })),
+    ...SHORT_FORMS.map((s) => ({ re: word(s), what: s })),
+  ];
+  const hits: string[] = [];
+  for (const sc of SHARED_SCENARIOS) for (const c of checks) if (c.re.test(sc.story)) hits.push(`${sc.id}: ${c.what}`);
+  assert.deepEqual(hits, []);
+});
+
+test("Nifty 50 zone ids and keys match the Nifty 50 sector", () => {
+  const sector = getSector("nifty50")!;
+  assert.deepEqual([...NIFTY50_ZONE_IDS], sector.zones.map((z) => z.id));
+  assert.equal(NIFTY50_ZONE_IDS.length, 15);
+  const listed = Object.entries(sector.suppliers).filter(([, s]) => s.listed).map(([k]) => k);
+  assert.deepEqual([...NIFTY50_KEYS], listed);
+  assert.equal(NIFTY50_KEYS.length, 50);
+});
+
+// The browser's scenario code must stay light: walk scenarios.ts's runtime imports (type-only
+// imports are erased) and refuse full constituent records, the registry and sector definitions.
+test("scenarios.ts pulls in no generated records, registry or sector definition", () => {
+  const root = resolve(__dirname, "../..");
+  const seen = new Set<string>();
+  const bad: string[] = [];
+  const walk = (file: string) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    const rel = file.slice(root.length + 1);
+    if (/\.generated\.ts$/.test(rel) && !/\.members\.generated\.ts$/.test(rel)) bad.push(rel);
+    if (rel === "index.ts" || rel === "products.ts" || /^indices\/[^/]+\.ts$/.test(rel) && !/\.extras\.ts$/.test(rel)) bad.push(rel);
+    const src = readFileSync(file, "utf8");
+    for (const m of src.matchAll(/^import\s+(?!type\s)[^;]*?from\s+"(\.[^"]+)"/gm)) {
+      const base = resolve(dirname(file), m[1].replace(/\.js$/, ""));
+      const next = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`].find((p) => existsSync(p));
+      if (next) walk(next);
+    }
+  };
+  walk(resolve(root, "scenarios.ts"));
+  assert.ok(seen.has(resolve(root, "indices/broad/scenarios.ts")));
+  assert.deepEqual(bad, []);
+});
