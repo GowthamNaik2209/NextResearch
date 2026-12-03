@@ -1,5 +1,5 @@
 // Past windows read from the price store: each stock's close-to-close move between two days, and
-// the Nifty 50's over the same days, for the explorer's "last time this happened" episodes. Only the
+// the page's index over the same days, for the explorer's "last time this happened" episodes. Only the
 // Nifty 50's stocks and the index keep history that old (refresh.ts `deep`); others answer for the
 // last five years. Past prices don't change, so an answer is kept for a day.
 import { prisma } from "@/lib/prisma";
@@ -13,7 +13,7 @@ const LISTED_SLACK_DAYS = 7;
 
 export type EpisodeWindow = { from: string; to: string };
 export type EpisodeResult = EpisodeWindow & {
-  /** The Nifty 50's move over the window, %, or null where the index has no history then (before Sep 2007). */
+  /** The page's index move over the window, %, or null where the index has no history then (Nifty 50: before Sep 2007). */
   index: number | null;
   /** Each stock's move, %; absent for a stock not trading through the whole window. */
   stocks: Record<string, number>;
@@ -48,13 +48,13 @@ async function readWindow(keys: string[], w: EpisodeWindow): Promise<Map<string,
   return windowMoves(firsts, lasts, w);
 }
 
-/** Every given stock's move, and the Nifty 50's, over each window. */
-export async function episodeMoves(tickers: string[], windows: EpisodeWindow[]): Promise<EpisodeResult[]> {
-  const index = BENCHMARKS.nifty50.symbol;
+/** Every given stock's move, and the index's (default the Nifty 50), over each window. */
+export async function episodeMoves(tickers: string[], windows: EpisodeWindow[], indexSymbol: string = BENCHMARKS.nifty50.symbol): Promise<EpisodeResult[]> {
+  const index = indexSymbol;
   const keys = [...new Set([...tickers, index])].sort();
   return Promise.all(
     windows.map((w) =>
-      cached(`episode1:${w.from}:${w.to}:${keys.join(",")}`, DAY, async () => {
+      cached(`episode2:${index}:${w.from}:${w.to}:${keys.join(",")}`, DAY, async () => {
         const moves = await readWindow(keys, w);
         const stocks: Record<string, number> = {};
         for (const t of tickers) {

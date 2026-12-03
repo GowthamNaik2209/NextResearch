@@ -1,6 +1,6 @@
 "use client";
 
-// The heatmap explorer's what-if maths (the Nifty 50): several scenarios picked across sections
+// The heatmap explorer's what-if maths (an index page: Nifty 50, 500, Midcap 150, Smallcap 250): several scenarios picked across sections
 // combine into one net reading per stock and industry, and their past episodes - real windows read
 // from the stored history (/api/episodes) - rank the stocks by how they actually did against the
 // index. Readings are editorial (severity x direction); the ranking is history, not a forecast.
@@ -70,7 +70,7 @@ export type HistoryRow = {
   ticker: string;
   name: string;
   zoneId: string;
-  /** Average of (stock move - Nifty 50 move) over the episodes it traded through, percentage points. */
+  /** Average of (stock move - index move) over the episodes it traded through, percentage points. */
   vsIndex: number;
   /** Each episode's move against the index, in the order of the episodes; null where it wasn't trading. */
   each: (number | null)[];

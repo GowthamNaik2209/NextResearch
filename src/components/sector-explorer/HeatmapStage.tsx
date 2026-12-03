@@ -8,7 +8,7 @@ import { HeatLegend, heatFmt, heatScale, heatStyle } from "@/components/charts/H
 import { pts, rankByHistory, type Combined, type Episodes } from "./macro";
 
 // The explorer's stage for a sector drawn as a heatmap instead of a 3D model (stage: "heatmap", the
-// Nifty 50): every stock as a tile, grouped by the sector's zones (NSE's industries), coloured by
+// an index page): every stock as a tile, grouped by the sector's zones (NSE's industries), coloured by
 // its price change over the period picked. It reads the industry basket's own backtest (the same
 // request and cache as the basket page and the overview's heatmap), so the figures agree. Picking
 // an industry lifts its group to the top, fades the rest and re-scales the colours to its own
@@ -41,6 +41,7 @@ type Group = { id: string; label: string; color: string; stocks: Stock[] };
 
 export function HeatmapStage({
   sector,
+  indexName,
   zoneId,
   hoverZoneId,
   combined,
@@ -50,6 +51,8 @@ export function HeatmapStage({
   onPickStock,
 }: {
   sector: SectorWithSlug;
+  /** The index the history view measures against (the Nifty 50, or the page's own index). */
+  indexName: string;
   zoneId: string | null;
   hoverZoneId: string | null;
   /** The picked scenarios' net readings; null with none picked. */
@@ -161,7 +164,7 @@ export function HeatmapStage({
           ) : view === "history" ? (
             episodes.status === "ok" ? (
               <>
-                Each stock against the Nifty 50 in {episodes.list.length === 1 ? episodes.list[0].label : `${episodes.list.length} past episodes, averaged`}.
+                Each stock against the {indexName} in {episodes.list.length === 1 ? episodes.list[0].label : `${episodes.list.length} past episodes, averaged`}.
               </>
             ) : episodes.status === "loading" ? (
               "Replaying the past episodes…"
@@ -248,7 +251,7 @@ export function HeatmapStage({
                       ? `${s.name}: ${v ? `${netWord(v).toLowerCase()} (${netStrength(v).toLowerCase()})` : "not directly touched"} under the picked scenarios`
                       : view === "history"
                         ? v != null
-                          ? `${s.name}: ${pts(v)} against the Nifty 50 in the past episodes`
+                          ? `${s.name}: ${pts(v)} against the ${indexName} in the past episodes`
                           : waiting
                             ? s.name
                             : `${s.name}: not trading in the past episodes`
@@ -292,7 +295,7 @@ export function HeatmapStage({
         {view === "impact" ? (
           <p className="heat-note">Green tailwind, red headwind, deeper = stronger (summed over the picked scenarios) · tap a tile for the stock</p>
         ) : view === "history" ? (
-          <HeatLegend scale={scale} format={pts} note="Against the Nifty 50 · tap a tile for the stock" />
+          <HeatLegend scale={scale} format={pts} note={`Against the ${indexName} · tap a tile for the stock`} />
         ) : (
           <HeatLegend scale={scale} note={picked ? `Colours span ${picked.label} only · tap a tile for the stock` : "Bigger tile = bigger company · tap a tile for the stock"} />
         )}

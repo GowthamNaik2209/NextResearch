@@ -15,3 +15,10 @@ test("an episode's move is close to close inside the window, only for stocks tra
   assert.ok(!m.has("LATE"), "listed after the window opened");
   assert.ok(!m.has("TMPV"), "before its history cut (the Oct 2025 demerger)");
 });
+
+test("a stock whose first close is 30 days after the window opens is left out as not listed then", () => {
+  const w = { from: "2020-02-20", to: "2020-03-23" };
+  const m = windowMoves([at("NEW", "2020-03-21", 50), at("OK", "2020-02-21", 50)], [at("NEW", "2020-03-23", 60), at("OK", "2020-03-23", 60)], w);
+  assert.ok(!m.has("NEW"));
+  assert.ok(m.has("OK"));
+});

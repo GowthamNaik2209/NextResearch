@@ -166,7 +166,12 @@ const NO_BENCHMARK: Record<string, string> = {
 };
 
 // Live sectors with no research deck: only a market index.
-const NO_DECK: Record<string, string> = { nifty50: "a market index: its page is the heatmap, not a ten-slide deck" };
+const NO_DECK: Record<string, string> = {
+  nifty50: "a market index: its page is the heatmap, not a ten-slide deck",
+  nifty500: "a market index: its page is the heatmap, not a ten-slide deck",
+  niftymidcap150: "a market index: its page is the heatmap, not a ten-slide deck",
+  niftysmallcap250: "a market index: its page is the heatmap, not a ten-slide deck",
+};
 
 // ---- Helpers ----
 

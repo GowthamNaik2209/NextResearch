@@ -13,6 +13,9 @@ export type Benchmark = { id: string; name: string; symbol: string; via?: string
 export const BENCHMARKS = {
   nifty50: { id: "nifty50", name: "Nifty 50", symbol: "^NSEI" },
   sensex: { id: "sensex", name: "Sensex", symbol: "^BSESN" },
+  nifty500: { id: "nifty500", name: "Nifty 500", symbol: "^CRSLDX" },
+  niftymidcap150: { id: "niftymidcap150", name: "Nifty Midcap 150", symbol: "NIFTYMIDCAP150.NS" },
+  niftysmallcap250: { id: "niftysmallcap250", name: "Nifty Smallcap 250", symbol: "NIFTYSMLCAP250.NS" },
   niftyauto: { id: "niftyauto", name: "Nifty Auto", symbol: "AUTOBEES.NS", via: "Nippon India Nifty Auto ETF" },
   niftyev: { id: "niftyev", name: "Nifty EV & New Age Auto", symbol: "EVINDIA.NS", via: "Mirae Asset Nifty EV and New Age Automotive ETF" },
   niftypharma: { id: "niftypharma", name: "Nifty Pharma", symbol: "^CNXPHARMA" },
@@ -34,7 +37,7 @@ export const BENCHMARKS = {
 export type BenchmarkId = keyof typeof BENCHMARKS;
 
 /** Broad-market lines offered on every industry's chart. */
-export const MARKET_BENCHMARKS: BenchmarkId[] = ["nifty50", "sensex"];
+export const MARKET_BENCHMARKS: BenchmarkId[] = ["nifty50", "sensex", "nifty500", "niftymidcap150", "niftysmallcap250"];
 
 // Sector slug -> its industry index(es). A sector missing here has no matching index.
 const SECTOR_INDEX: Partial<Record<string, BenchmarkId[]>> = {
@@ -58,7 +61,22 @@ const SECTOR_INDEX: Partial<Record<string, BenchmarkId[]>> = {
   autos: ["niftyauto"],
   fmcg: ["niftyfmcg"],
   consumerbrands: ["niftyconsumption"],
+  nifty500: ["nifty500"],
+  niftymidcap150: ["niftymidcap150"],
+  niftysmallcap250: ["niftysmallcap250"],
 };
+
+/** The index series an index page's what-if episodes are measured against; every other page uses the Nifty 50. */
+export const INDEX_SERIES: Record<string, BenchmarkId> = {
+  nifty50: "nifty50",
+  nifty500: "nifty500",
+  niftymidcap150: "niftymidcap150",
+  niftysmallcap250: "niftysmallcap250",
+};
+
+export function indexSeriesFor(slug: string): Benchmark {
+  return BENCHMARKS[Object.hasOwn(INDEX_SERIES, slug) ? INDEX_SERIES[slug] : "nifty50"];
+}
 
 export function sectorBenchmarks(slug: string): Benchmark[] {
   return (SECTOR_INDEX[slug] ?? []).map((id) => BENCHMARKS[id]);
