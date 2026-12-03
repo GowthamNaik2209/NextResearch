@@ -18,15 +18,13 @@ import type { IndexTile, MarketFigures, MarketStocks, MarketTile } from "@/lib/l
 // period control. The tiles render at once; the figures stream in (the server passes promises) and
 // whatever isn't ready reads "updating", never a stale or made-up number.
 
-// "Indices" shows the covered indices by their own return; the movers under it rank every covered stock (as All).
-type Filter = "all" | "sector" | "policy" | "index";
+type Filter = "all" | "sector" | "policy";
 const FILTERS: { id: Filter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "sector", label: "Industries" },
   { id: "policy", label: "Policies" },
-  { id: "index", label: "Indices" },
 ];
-type MoverTab = Exclude<Filter, "index">;
+type MoverTab = Filter;
 // Under this share of tiles with a figure, a period reads as updating rather than a half-empty map.
 const MIN_TILE_COVERAGE = 0.5;
 
@@ -38,8 +36,8 @@ const toneText = (v: number | null | undefined) => {
 export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; figures: Promise<MarketFigures>; stocks: Promise<MarketStocks | null> }) {
   const [period, setPeriod] = useState<Period>("1D");
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = filter === "all" || filter === "index" ? tiles : tiles.filter((t) => t.category === filter);
-  const moverFilter: MoverTab = filter === "index" ? "all" : filter;
+  const shown = filter === "all" ? tiles : tiles.filter((t) => t.category === filter);
+  const moverFilter: MoverTab = filter;
   return (
     <section aria-labelledby="market-h" className="mx-auto flex max-w-page flex-col gap-4 px-4 pt-6 pb-4 sm:px-5 sm:pt-8">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
@@ -69,15 +67,14 @@ export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; f
 
       <WatchlistStrip stocks={stocks} period={period} />
 
-      {filter === "index" ? (
-        <Suspense fallback={<IndexHeat tiles={null} period={period} />}>
-          <IndexHeatFrom figures={figures} period={period} />
-        </Suspense>
-      ) : (
-        <Suspense fallback={<MarketHeat tiles={shown} figures={null} period={period} />}>
-          <HeatFrom tiles={shown} figures={figures} period={period} />
-        </Suspense>
-      )}
+      {/* The covered indices first, always: the market's own read before its industries. */}
+      <Suspense fallback={<IndexHeat tiles={null} period={period} />}>
+        <IndexHeatFrom figures={figures} period={period} />
+      </Suspense>
+
+      <Suspense fallback={<MarketHeat tiles={shown} figures={null} period={period} />}>
+        <HeatFrom tiles={shown} figures={figures} period={period} />
+      </Suspense>
 
       <Suspense fallback={<MoversAndUp tiles={shown} data={undefined} period={period} filter={moverFilter} />}>
         <MoversFrom tiles={shown} stocks={stocks} period={period} filter={moverFilter} />
@@ -314,7 +311,7 @@ function IndexHeatFrom({ figures, period }: { figures: Promise<MarketFigures>; p
   return <IndexHeat tiles={use(figures).indexTiles} period={period} />;
 }
 
-/** The Indices tab: each covered index coloured by its own return over the period (not an equal-weight basket), best first. */
+/** The covered indices, above the industries: each coloured by its own return over the period (not an equal-weight basket), best first. */
 function IndexHeat({ tiles, period }: { tiles: IndexTile[] | null; period: Period }) {
   const cells = useMemo(
     () =>
