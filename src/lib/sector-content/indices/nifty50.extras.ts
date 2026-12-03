@@ -21,17 +21,30 @@ export const NIFTY50_KEYS: string[] = [
   "asianpaint", "eternal", "trent", "ultracemco", "grasim", "bel", "adaniports", "indigo",
 ];
 
-/** Where the Nifty 50's own story names its companies (the shared story names none). */
+/**
+ * Where the Nifty 50's own wording names its companies (JLR, ONGC, L&T, Adani Ports, its one
+ * airline) or the index itself: the shared library says the same without them.
+ */
 export const NIFTY50_TWEAKS: IndexTweaks = {
   story: {
     "rupee-slide":
       "A sharp fall in the rupee raises the cost of imported oil, gold, electronics and dollar loans, and forces the RBI to defend it by tightening liquidity. Exporters earning in dollars gain: IT services, drugmakers and JLR. Importers and dollar borrowers, above all the airline, lose.",
+    "us-tariffs-india":
+      "High US tariffs on Indian goods hit labour-heavy exports first (textiles, gems, shrimp), most of which sit outside the Nifty. For the index the hit comes through a weaker rupee, foreign selling and doubts about export-led manufacturing. Services exports are not tariffed, but sentiment towards US-facing businesses sours.",
     "crude-spike":
       "India imports most of its oil, so a sharp rise in crude widens the trade deficit, weakens the rupee and lifts inflation, which delays rate cuts. Airlines, paint makers and carmakers face higher costs. ONGC earns more per barrel unless the government taxes the windfall, and IT and pharma exporters gain from a weaker rupee.",
     "crude-slump":
       "A collapse in crude is one of the best things that can happen to India's economy: the import bill shrinks, inflation falls, the rupee steadies and the government can raise fuel taxes. Airlines and paint makers widen margins, while ONGC's realisations drop.",
+    "border-conflict":
+      "A short military conflict raises demand for defence electronics and air defence, while airspace closures and travel cancellations hit the airline. Markets have usually treated such clashes as short-lived; the bigger risks are a long war or oil and rupee spillovers.",
     "middle-east-war":
       "A Gulf war threatens oil supply through the Strait of Hormuz, shipping routes and the remittances and projects India depends on. Crude spikes, the rupee weakens and airlines reroute around closed airspace. L&T's Gulf projects and Adani Ports' Haifa port are directly exposed; oil producers and defence makers gain.",
+  },
+  impacts: {
+    "rupee-slide": { services: { why: "Dollar costs at the airline" } },
+    "rupee-rebound": { services: { why: "Dollar costs fall at the airline" } },
+    "us-tech-slowdown": { auto: { why: "JLR and export volumes exposed to US demand" } },
+    "global-tariff-war": { auto: { why: "Exports and JLR exposed" } },
   },
 };
 

@@ -142,14 +142,22 @@ test("stock notes: keyed by an index member's key, for scenarios in the library"
   }
 });
 
-// Shared stories show on every index, so they name no company; an index that wants a named
-// company says so in its own tweaks. Matched whole-word: the record's name without its legal
-// suffix (case-sensitive), its aka names (any case), its NSE symbol, and the short forms below
-// that the records spell out in full.
-const SHORT_FORMS = ["L&T", "Adani Ports"];
-test("shared stories name no constituent company", () => {
-  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const word = (s: string, flags = "") => new RegExp(`(?<![A-Za-z0-9])${esc(s)}(?![A-Za-z0-9])`, flags);
+// Shared text shows on every index, so it names no company; an index that wants a named company
+// says so in its own tweaks. Scans each shared story and impact `why`, matched whole-word: the
+// record's name without its legal suffix (case-sensitive), its aka names (any case), its NSE
+// symbol, the short forms below that the records spell out in full, and "the airline" (the Nifty
+// 50's one airline, which most indices don't hold).
+const SHORT_FORMS = ["L&T", "Adani Ports", "the airline"];
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const word = (s: string, flags = "") => new RegExp(`(?<![A-Za-z0-9])${esc(s)}(?![A-Za-z0-9])`, flags);
+/** Every shared story and impact `why`, labelled. */
+const sharedText = () =>
+  SHARED_SCENARIOS.flatMap((sc) => [
+    { where: `${sc.id} story`, text: sc.story },
+    ...sc.impacts.map((imp) => ({ where: `${sc.id} ${imp.zone} why`, text: imp.why })),
+  ]);
+
+test("shared stories and impact whys name no constituent company", () => {
   const all = [...N500_FULL, ...M150_FULL, ...S250_FULL];
   const checks = [
     ...all.map((c) => ({ re: word(c.name.replace(/\s+(Ltd\.?|Limited)$/, "")), what: c.name })),
@@ -158,8 +166,32 @@ test("shared stories name no constituent company", () => {
     ...SHORT_FORMS.map((s) => ({ re: word(s), what: s })),
   ];
   const hits: string[] = [];
-  for (const sc of SHARED_SCENARIOS) for (const c of checks) if (c.re.test(sc.story)) hits.push(`${sc.id}: ${c.what}`);
+  for (const t of sharedText()) for (const c of checks) if (c.re.test(t.text)) hits.push(`${t.where}: ${c.what}`);
   assert.deepEqual(hits, []);
+});
+
+// Wording that only fits one index (the Nifty 50's own size, membership or weights). Episode notes
+// are not scanned: they report what the Nifty itself did in that window, which holds on every page.
+const ONE_INDEX_PHRASES = ["the Nifty", "Nifty 50", "Nifty's", "the index's", "outside the index"];
+test("shared stories and impact whys use no phrasing that fits only one index", () => {
+  const hits: string[] = [];
+  for (const t of sharedText()) for (const p of ONE_INDEX_PHRASES) if (word(p, "i").test(t.text)) hits.push(`${t.where}: ${p}`);
+  assert.deepEqual(hits, []);
+});
+
+test("every index tweak names a real scenario, and an impact tweak a zone that scenario touches", () => {
+  const byId = new Map(SHARED_SCENARIOS.map((s) => [s.id, s]));
+  const all: Record<string, IndexTweaks> = { nifty50: NIFTY50_TWEAKS, nifty500: NIFTY500_TWEAKS, niftymidcap150: NIFTYMIDCAP150_TWEAKS, niftysmallcap250: NIFTYSMALLCAP250_TWEAKS };
+  const bad: string[] = [];
+  for (const [slug, t] of Object.entries(all)) {
+    for (const id of Object.keys(t.story ?? {})) if (!byId.has(id)) bad.push(`${slug} story ${id}`);
+    for (const [id, zones] of Object.entries(t.impacts ?? {})) {
+      const sc = byId.get(id);
+      if (!sc) { bad.push(`${slug} impacts ${id}`); continue; }
+      for (const zone of Object.keys(zones ?? {})) if (!sc.impacts.some((i) => i.zone === zone)) bad.push(`${slug} impacts ${id} ${zone}`);
+    }
+  }
+  assert.deepEqual(bad, []);
 });
 
 test("Nifty 50 zone ids and keys match the Nifty 50 sector", () => {

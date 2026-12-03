@@ -169,7 +169,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
       S("health", 2, "US sales worth more in rupees", "tailwind"),
       S("fin", 2, "RBI tightens liquidity; FPIs sell"),
       S("auto", 1, "Imported parts cost more"),
-      S("services", 2, "Dollar costs at the airline"),
+      S("services", 2, "Dollar costs at airlines"),
       S("durables", 1, "Imported inputs and gold dearer"),
       S("consvc", 1, "Rate fears hit growth stocks"),
     ],
@@ -190,7 +190,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     effect: "tailwind",
     impacts: [
       S("fin", 2, "Liquidity eases; FPIs return"),
-      S("services", 2, "Dollar costs fall at the airline"),
+      S("services", 2, "Dollar costs fall at airlines"),
       S("auto", 1, "Imported parts cheaper"),
       S("durables", 1, "Imported inputs cheaper"),
       S("it", 2, "Rupee value of dollar revenue falls", "headwind"),
@@ -209,7 +209,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     title: "US raises tariffs on India",
     blurb: "Steep US duties on Indian goods",
     story:
-      "High US tariffs on Indian goods hit labour-heavy exports first (textiles, gems, shrimp), most of which sit outside the Nifty. For the index the hit comes through a weaker rupee, foreign selling and doubts about export-led manufacturing. Services exports are not tariffed, but sentiment towards US-facing businesses sours.",
+      "High US tariffs on Indian goods hit labour-heavy exports first (textiles, gems, shrimp). The wider market feels it through a weaker rupee, foreign selling and doubts about export-led manufacturing. Services exports are not tariffed, but sentiment towards US-facing businesses sours.",
     effect: "headwind",
     impacts: [
       S("fin", 1, "FPI selling and weaker sentiment"),
@@ -519,7 +519,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     impacts: [
       S("it", 3, "Fewer deals, slower growth and higher onshore costs"),
       S("health", 1, "US tariff or pricing risk on drug exports"),
-      S("auto", 1, "JLR and export volumes exposed to US demand"),
+      S("auto", 1, "Export volumes and overseas units exposed to US demand"),
       S("fin", 1, "FPI flows may slow"),
     ],
     episode: {
@@ -539,7 +539,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     effect: "headwind",
     impacts: [
       S("metals", 3, "Global demand fears"),
-      S("auto", 2, "Exports and JLR exposed"),
+      S("auto", 2, "Exports and overseas units exposed"),
       S("it", 2, "US client budgets in doubt"),
       S("health", 2, "Drug tariff threats"),
       S("oilgas", 2, "Crude falls on recession fears"),
@@ -614,7 +614,7 @@ export const SHARED_SCENARIOS: SharedScenario[] = [
     title: "Military conflict with Pakistan",
     blurb: "Cross-border strikes and a short conflict",
     story:
-      "A short military conflict raises demand for defence electronics and air defence, while airspace closures and travel cancellations hit the airline. Markets have usually treated such clashes as short-lived; the bigger risks are a long war or oil and rupee spillovers.",
+      "A short military conflict raises demand for defence electronics and air defence, while airspace closures and travel cancellations hit airlines. Markets have usually treated such clashes as short-lived; the bigger risks are a long war or oil and rupee spillovers.",
     effect: "headwind",
     impacts: [
       S("capgoods", 3, "Air-defence and radar demand", "tailwind"),
