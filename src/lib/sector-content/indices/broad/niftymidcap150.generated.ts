@@ -27,7 +27,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aiaeng",
     "industry": "Capital Goods",
     "name": "AIA Engineering",
-    "role": "Maker of high-chrome wear parts for cement, mining and power plants, sold mostly to export customers"
+    "role": "Maker of high-chrome wear parts - mill liners and grinding media - for cement, mining and power plants, sold mostly to customers abroad",
+    "strengths": [
+      "One of the world's leading makers of high-chrome grinding media and mill internals",
+      "Wear parts are consumed and reordered, so most sales repeat"
+    ],
+    "risks": [
+      "Mining customers switch from older parts to its products slowly, so growth there is lumpy",
+      "Exports expose it to currency swings and to global mining and cement cycles"
+    ]
   },
   {
     "symbol": "APLAPOLLO",
@@ -84,7 +92,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "atgl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Adani Total Gas",
-    "role": "City gas distributor selling piped cooking gas and CNG in several Indian cities"
+    "role": "City gas distributor selling CNG and piped natural gas across many licence areas in India, jointly owned by the Adani group and France's TotalEnergies",
+    "strengths": [
+      "Licences for a wide spread of city gas areas",
+      "France's TotalEnergies as co-owner and partner"
+    ],
+    "risks": [
+      "Cuts in cheap domestic gas allocation raise costs",
+      "News about the wider Adani group has moved the shares sharply"
+    ]
   },
   {
     "symbol": "ABCAPITAL",
@@ -1282,7 +1298,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jsl",
     "industry": "Metals & Mining",
     "name": "Jindal Stainless",
-    "role": "Maker of stainless steel flat and long products sold across India and exports"
+    "role": "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
+    "strengths": [
+      "Largest stainless steel maker in India, with a wide product range",
+      "Growing use of stainless steel in railways, metros and process plants"
+    ],
+    "risks": [
+      "Nickel and ferro-chrome price swings",
+      "Cheap stainless imports from China and Indonesia"
+    ]
   },
   {
     "symbol": "JUBLFOOD",
@@ -1495,7 +1519,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "lloydsme",
     "industry": "Metals & Mining",
     "name": "Lloyds Metals & Energy",
-    "role": "Iron ore miner and maker of sponge iron and pellets in Maharashtra"
+    "role": "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
+    "strengths": [
+      "Owns a large, high-grade iron ore mine",
+      "Moving into pellets and steel to earn more per tonne mined"
+    ],
+    "risks": [
+      "The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output",
+      "Large expansion spending raises execution and funding risk"
+    ]
   },
   {
     "symbol": "LODHA",

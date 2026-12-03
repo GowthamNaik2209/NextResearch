@@ -75,3 +75,12 @@ test("diffConstituents names joiners and leavers", () => {
 test("the builder names a symbol with no text", () => {
   assert.throws(() => buildConstituentRecords([{ symbol: "ZZZZ", industry: "Power", name: "Zed" }], () => null), /ZZZZ/);
 });
+
+test("every new company has a role, two strengths and two risks, and no constituent is left uncovered", () => {
+  assert.deepEqual(Object.keys(NOT_YET_COVERED), []);
+  for (const [symbol, t] of Object.entries(NEW_COMPANIES)) {
+    assert.ok(t.name && t.role.length > 20, symbol);
+    assert.equal(t.strengths?.length, 2, `${symbol} strengths`);
+    assert.equal(t.risks?.length, 2, `${symbol} risks`);
+  }
+});

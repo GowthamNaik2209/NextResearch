@@ -3,7 +3,7 @@
 // industry present in the index, one supplier per constituent, drawn as a heatmap (no 3D model).
 // `h` hands over products.ts's shared helpers: co() (a company's figures by ticker) and ASOF.
 import type { SectorDef } from "../../core";
-import { DOMAINS, INDUSTRIES } from "./industries";
+import { BROAD_DOMAINS, INDUSTRIES } from "./industries";
 import type { BroadIndexSlug, ConstituentRecord } from "./keys";
 
 /** The index slug list, once. */
@@ -35,6 +35,8 @@ export function defineBroadIndex(h: { co: (symbol: string) => unknown; ASOF: str
   }
   const industries = [...byIndustry.keys()].sort((a, b) => byIndustry.get(b)!.length - byIndustry.get(a)!.length || a.localeCompare(b));
 
+  // Related industries link only to zones this page has (an index may hold no media or no conglomerate).
+  const present = new Set(industries.map((name) => INDUSTRIES[name].id));
   const suppliers: Record<string, unknown> = {};
   const zones = industries.map((name, i) => {
     const copy = { ...INDUSTRIES[name], ...(spec.zoneOverrides?.[INDUSTRIES[name].id] ?? {}) };
@@ -54,7 +56,7 @@ export function defineBroadIndex(h: { co: (symbol: string) => unknown; ASOF: str
       roleInSystem: copy.roleInSystem, whyItMatters: copy.whyItMatters,
       valuePoolDescription: copy.valuePoolDescription, bottlenecks: copy.bottlenecks,
       keyDrivers: copy.keyDrivers, keyRisks: copy.keyRisks, investorMetrics: copy.investorMetrics,
-      relatedComponents: copy.relatedComponents,
+      relatedComponents: copy.relatedComponents.filter((id) => present.has(id)),
       suppliers: members.map((c) => op(c.key)),
     };
   });
@@ -76,7 +78,7 @@ export function defineBroadIndex(h: { co: (symbol: string) => unknown; ASOF: str
     shellMaxOpacity: 1, exoBaseOpacity: 1,
     defaultView: "overview",
     views: [{ id: "overview", label: "Overview", pos: [0, 0, 10], target: [0, 0, 0] }],
-    domains: DOMAINS,
+    domains: BROAD_DOMAINS,
     zones,
     suppliers,
     build: function () { return {}; },

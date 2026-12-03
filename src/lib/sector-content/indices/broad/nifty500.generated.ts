@@ -70,7 +70,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aiaeng",
     "industry": "Capital Goods",
     "name": "AIA Engineering",
-    "role": "Maker of high-chrome wear parts for cement, mining and power plants, sold mostly to export customers"
+    "role": "Maker of high-chrome wear parts - mill liners and grinding media - for cement, mining and power plants, sold mostly to customers abroad",
+    "strengths": [
+      "One of the world's leading makers of high-chrome grinding media and mill internals",
+      "Wear parts are consumed and reordered, so most sales repeat"
+    ],
+    "risks": [
+      "Mining customers switch from older parts to its products slowly, so growth there is lumpy",
+      "Exports expose it to currency swings and to global mining and cement cycles"
+    ]
   },
   {
     "symbol": "APLAPOLLO",
@@ -194,7 +202,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "ace",
     "industry": "Capital Goods",
     "name": "Action Construction Equipment",
-    "role": "Maker of mobile cranes, tower cranes and other construction and farm equipment in India"
+    "role": "Maker of mobile and tower cranes, construction equipment and tractors, best known for pick-and-carry cranes used on Indian building sites",
+    "strengths": [
+      "Leader in India's pick-and-carry crane market",
+      "Sells to road, rail, port and factory projects, with some defence and export orders"
+    ],
+    "risks": [
+      "Demand rises and falls with the construction and infrastructure cycle",
+      "Steel prices and stricter emission rules for construction equipment raise costs"
+    ]
   },
   {
     "symbol": "ACUTAAS",
@@ -291,7 +307,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "atgl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Adani Total Gas",
-    "role": "City gas distributor selling piped cooking gas and CNG in several Indian cities"
+    "role": "City gas distributor selling CNG and piped natural gas across many licence areas in India, jointly owned by the Adani group and France's TotalEnergies",
+    "strengths": [
+      "Licences for a wide spread of city gas areas",
+      "France's TotalEnergies as co-owner and partner"
+    ],
+    "risks": [
+      "Cuts in cheap domestic gas allocation raise costs",
+      "News about the wider Adani group has moved the shares sharply"
+    ]
   },
   {
     "symbol": "ABCAPITAL",
@@ -343,7 +367,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "cpplus",
     "industry": "Capital Goods",
     "name": "Aditya Infotech",
-    "role": "Maker of CP Plus-brand security cameras, recorders and video surveillance systems listed on NSE"
+    "role": "Company behind the CP Plus brand of CCTV cameras, recorders and video surveillance systems for homes, businesses and government projects",
+    "strengths": [
+      "CP Plus is one of India's best-known security camera brands, sold through a wide dealer network",
+      "Stricter government testing rules for CCTV gear favour trusted, locally made products"
+    ],
+    "risks": [
+      "Relies on imported chips and components",
+      "Price competition and dealer credit tie up working capital"
+    ],
+    "aka": [
+      "CP Plus"
+    ]
   },
   {
     "symbol": "AEGISLOG",
@@ -1194,7 +1229,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "bharatcoal",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Bharat Coking Coal",
-    "role": "Government-owned miner of coking coal, a subsidiary of Coal India, listed on NSE"
+    "role": "Coal India subsidiary mining coking coal and other coal in the Jharia and Raniganj coalfields of Jharkhand and West Bengal",
+    "strengths": [
+      "India's main domestic source of coking coal, which steelmakers otherwise import",
+      "Backing of its parent, Coal India"
+    ],
+    "risks": [
+      "Old mines with underground fires in Jharia raise costs and resettlement issues",
+      "Coal prices and sales terms are shaped by government policy"
+    ],
+    "aka": [
+      "BCCL"
+    ]
   },
   {
     "symbol": "BDL",
@@ -1627,7 +1673,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "carboruniv",
     "industry": "Capital Goods",
     "name": "Carborundum Universal",
-    "role": "Maker of abrasives, ceramics and electrominerals for industrial use, part of the Murugappa Group"
+    "role": "Murugappa Group maker of abrasives, industrial ceramics and electrominerals such as silicon carbide, sold to many industries in India and abroad",
+    "strengths": [
+      "Long-standing position in Indian abrasives and industrial ceramics",
+      "Sells to many end-industries, so no single customer cycle dominates"
+    ],
+    "risks": [
+      "Its Russian subsidiary is exposed to sanctions and the rouble",
+      "Power and raw-material costs swing the electrominerals business"
+    ],
+    "aka": [
+      "CUMI"
+    ]
   },
   {
     "symbol": "CARTRADE",
@@ -2415,7 +2472,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "elecon",
     "industry": "Capital Goods",
     "name": "Elecon Engineering",
-    "role": "Maker of industrial gearboxes and material-handling equipment for steel, cement and power plants"
+    "role": "Maker of industrial gearboxes and material-handling equipment for steel, cement, power, sugar and other plants",
+    "strengths": [
+      "One of India's leading industrial gear makers, with overseas units (Benzlers, Radicon) selling abroad",
+      "A large installed base brings replacement and service demand"
+    ],
+    "risks": [
+      "Orders follow the industrial capex cycle",
+      "Material-handling projects are lumpier and earn lower margins than gears"
+    ]
   },
   {
     "symbol": "ELGIEQUIP",
@@ -2927,7 +2992,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "gpil",
     "industry": "Capital Goods",
     "name": "Godawari Power & Ispat",
-    "role": "Integrated maker of iron ore pellets, sponge iron and steel products in Chhattisgarh"
+    "role": "Chhattisgarh-based maker of iron ore pellets, sponge iron, steel billets and wire, with its own iron ore mines and power plants",
+    "strengths": [
+      "Own iron ore mines keep raw-material costs low",
+      "Captive power plants cut energy costs"
+    ],
+    "risks": [
+      "Earnings swing with pellet and steel prices",
+      "Changes to mining leases, royalties or iron ore export duties"
+    ]
   },
   {
     "symbol": "GODFRYPHLP",
@@ -3012,7 +3085,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "graphite",
     "industry": "Capital Goods",
     "name": "Graphite India",
-    "role": "Maker of graphite electrodes used by electric-arc-furnace steelmakers"
+    "role": "Maker of graphite electrodes, which electric-arc-furnace steelmakers use to melt scrap, with plants in India and Germany",
+    "strengths": [
+      "One of the larger graphite-electrode makers outside China",
+      "Steel's move to cleaner electric-arc furnaces supports long-run electrode demand"
+    ],
+    "risks": [
+      "Electrode prices swing widely with the steel cycle and Chinese supply",
+      "Needle coke, its main raw material, is costly and volatile"
+    ]
   },
   {
     "symbol": "GRASIM",
@@ -3205,8 +3286,16 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "HEGRAPHITE",
     "key": "hegraphite",
     "industry": "Capital Goods",
-    "name": "HEG Ltd.",
-    "role": ""
+    "name": "HEG Ltd",
+    "role": "Maker of graphite electrodes for electric-arc-furnace steelmakers at its plant in Madhya Pradesh; holds the electrode business after the 2026 demerger that left HEG Advanced Materials separate",
+    "strengths": [
+      "Runs one of the world's largest single-site graphite-electrode plants",
+      "Sells to steelmakers in India and many export markets"
+    ],
+    "risks": [
+      "Electrode prices swing widely with the steel cycle and Chinese supply",
+      "Needle coke and power costs squeeze margins"
+    ]
   },
   {
     "symbol": "HFCL",
@@ -3632,7 +3721,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "irb",
     "industry": "Construction",
     "name": "IRB Infrastructure Developers",
-    "role": "Builder and operator of toll roads and highways in India"
+    "role": "Builder and operator of toll roads and highways under long concessions, with many of its road assets held through infrastructure investment trusts (InvITs)",
+    "strengths": [
+      "Large portfolio of toll-road concessions",
+      "Earns both from building roads and from running them"
+    ],
+    "risks": [
+      "Traffic and toll-rate changes drive income",
+      "High debt across its road projects"
+    ]
   },
   {
     "symbol": "IRCON",
@@ -3858,7 +3955,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "igl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Indraprastha Gas",
-    "role": "City gas distributor selling CNG and piped cooking gas in Delhi and nearby cities"
+    "role": "City gas distributor selling CNG and piped natural gas in Delhi and nearby cities",
+    "strengths": [
+      "Long-established gas network and customer base in the Delhi region",
+      "Little or no debt and steady dividends"
+    ],
+    "risks": [
+      "Electric buses, taxis and autos eating into CNG demand",
+      "Cuts in cheap domestic gas allocation raise costs"
+    ]
   },
   {
     "symbol": "INDUSTOWER",
@@ -4191,14 +4296,30 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jindalsaw",
     "industry": "Capital Goods",
     "name": "Jindal Saw",
-    "role": "Maker of ductile iron and steel pipes for water, oil and gas supply"
+    "role": "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
+    "strengths": [
+      "A leading Indian maker of ductile iron pipes for drinking-water schemes",
+      "Wide range of pipe types serves water, energy and industrial buyers"
+    ],
+    "risks": [
+      "Orders depend on government water schemes and pipeline projects",
+      "Iron ore, coking coal and steel cost swings"
+    ]
   },
   {
     "symbol": "JSL",
     "key": "jsl",
     "industry": "Metals & Mining",
     "name": "Jindal Stainless",
-    "role": "Maker of stainless steel flat and long products sold across India and exports"
+    "role": "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
+    "strengths": [
+      "Largest stainless steel maker in India, with a wide product range",
+      "Growing use of stainless steel in railways, metros and process plants"
+    ],
+    "risks": [
+      "Nickel and ferro-chrome price swings",
+      "Cheap stainless imports from China and Indonesia"
+    ]
   },
   {
     "symbol": "JINDALSTEL",
@@ -4356,7 +4477,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "ksb",
     "industry": "Capital Goods",
     "name": "KSB Ltd",
-    "role": "Maker of pumps and valves for water, power and industrial use, part of Germany's KSB group"
+    "role": "Indian arm of Germany's KSB group, making pumps and valves for farms, water supply, industry, power plants and nuclear plants",
+    "strengths": [
+      "Parent's pump technology and brand",
+      "Qualified supplier of pumps for nuclear power plants"
+    ],
+    "risks": [
+      "Large project orders are lumpy",
+      "Farm pump demand swings with the monsoon and government solar-pump schemes"
+    ]
   },
   {
     "symbol": "KAJARIACER",
@@ -4747,7 +4876,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "lloydsme",
     "industry": "Metals & Mining",
     "name": "Lloyds Metals & Energy",
-    "role": "Iron ore miner and maker of sponge iron and pellets in Maharashtra"
+    "role": "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
+    "strengths": [
+      "Owns a large, high-grade iron ore mine",
+      "Moving into pellets and steel to earn more per tonne mined"
+    ],
+    "risks": [
+      "The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output",
+      "Large expansion spending raises execution and funding risk"
+    ]
   },
   {
     "symbol": "LODHA",
@@ -4788,7 +4925,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "mmtc",
     "industry": "Services",
     "name": "MMTC Ltd",
-    "role": "Government-owned trading company dealing in metals, minerals and precious metals, listed on NSE"
+    "role": "Government-owned trading company that once handled much of India's state-run trade in minerals, metals and gold",
+    "strengths": [
+      "Government ownership",
+      "Decades of experience in metals, minerals and bullion trade"
+    ],
+    "risks": [
+      "Its trading business has shrunk sharply as the government ended its role in state-run trade",
+      "Results swing on one-off items such as asset sales"
+    ]
   },
   {
     "symbol": "MRF",
@@ -4827,7 +4972,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "mgl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Mahanagar Gas",
-    "role": "City gas distributor selling CNG and piped cooking gas in Mumbai and nearby areas"
+    "role": "City gas distributor selling CNG and piped natural gas in Mumbai and nearby areas of Maharashtra",
+    "strengths": [
+      "Long-established gas network and customer base in the Mumbai region",
+      "Little or no debt and new licence areas elsewhere in Maharashtra"
+    ],
+    "risks": [
+      "Electric vehicles reducing CNG demand",
+      "Cuts in cheap domestic gas allocation raise costs"
+    ]
   },
   {
     "symbol": "M&MFIN",
@@ -5219,7 +5372,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "nslnisp",
     "industry": "Metals & Mining",
     "name": "NMDC Steel",
-    "role": "Government-owned steelmaker running an integrated steel plant at Nagarnar, Chhattisgarh"
+    "role": "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
+    "strengths": [
+      "A new, large integrated steel plant",
+      "Iron ore from NMDC's nearby mines"
+    ],
+    "risks": [
+      "The plant is still ramping up and has made losses",
+      "Government plans to sell a stake add uncertainty"
+    ]
   },
   {
     "symbol": "NTPCGREEN",
@@ -5940,7 +6101,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "pfocus",
     "industry": "Media Entertainment & Publication",
     "name": "Prime Focus",
-    "role": "Visual effects and post-production services company for film and television, listed on NSE"
+    "role": "Media services group whose DNEG studios do visual effects and animation for Hollywood films and series, with much of the work done in India",
+    "strengths": [
+      "DNEG is a well-known global visual-effects studio with Oscar-winning work",
+      "Lower-cost Indian studios behind global projects"
+    ],
+    "risks": [
+      "Depends on Hollywood studio budgets and is hit by strikes and cutbacks",
+      "High debt and a history of losses"
+    ],
+    "aka": [
+      "DNEG"
+    ]
   },
   {
     "symbol": "PRIVISCL",
@@ -6021,7 +6193,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "rhim",
     "industry": "Capital Goods",
     "name": "RHI Magnesita India",
-    "role": "Maker of refractory bricks and linings that line steel and cement furnaces"
+    "role": "Indian arm of global refractory maker RHI Magnesita, making the heat-resistant bricks and linings inside steel, cement and glass furnaces",
+    "strengths": [
+      "Parent's global technology and raw-material sourcing",
+      "One of India's leading refractory makers, enlarged by acquisitions"
+    ],
+    "risks": [
+      "Demand is tied to steel output",
+      "Imported raw materials and Chinese price competition"
+    ]
   },
   {
     "symbol": "RITES",
@@ -6342,7 +6522,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "sardaen",
     "industry": "Metals & Mining",
     "name": "Sarda Energy & Minerals",
-    "role": "Maker of sponge iron, ferro alloys and steel products, with its own power generation and mining"
+    "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rods, with its own coal and iron ore mines and hydro and thermal power",
+    "strengths": [
+      "Captive mines and power plants lower costs",
+      "Hydro power plants add steadier income"
+    ],
+    "risks": [
+      "Ferro alloy and steel prices are cyclical",
+      "Mining and power projects carry approval and execution risk"
+    ]
   },
   {
     "symbol": "SCHAEFFLER",
@@ -6688,7 +6876,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "swancorp",
     "industry": "Chemicals",
     "name": "Swan Corp",
-    "role": "Indian company, formerly Swan Energy, listed on NSE"
+    "role": "Indian group, formerly Swan Energy, whose businesses include an LNG import terminal in Gujarat, a stake in a shipyard, textiles and real estate",
+    "strengths": [
+      "Holds large infrastructure assets: an LNG terminal and a shipyard",
+      "Several businesses, so no single market decides its results"
+    ],
+    "risks": [
+      "Big projects with long and uncertain payback",
+      "A complex structure and changing business mix make results hard to read"
+    ]
   },
   {
     "symbol": "SWIGGY",
@@ -7047,7 +7243,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "tega",
     "industry": "Capital Goods",
     "name": "Tega Industries",
-    "role": "Maker of mill liners, screens and other wear-resistant products for mining and mineral processing"
+    "role": "Maker of mill liners, screens and other wear parts, plus some equipment, for mining and mineral processing, sold mostly abroad",
+    "strengths": [
+      "Most revenue from customers abroad, with plants in several countries",
+      "Wear parts are replaced regularly, giving recurring sales"
+    ],
+    "risks": [
+      "Demand tied to global mining activity and metal prices",
+      "The equipment business is lumpier and earns lower margins than wear parts"
+    ]
   },
   {
     "symbol": "TEJASNET",
@@ -7478,7 +7682,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "ushamart",
     "industry": "Capital Goods",
     "name": "Usha Martin",
-    "role": "Maker of steel wire ropes and specialty wires for mining, oil and gas and construction"
+    "role": "Maker of steel wire ropes and specialty wires for oil and gas, mining, cranes, elevators and fishing, sold in India and abroad",
+    "strengths": [
+      "One of the larger wire-rope makers globally, with plants and distribution abroad",
+      "Higher-value ropes for offshore oil, cranes and elevators"
+    ],
+    "risks": [
+      "Demand tied to oil and gas and mining activity",
+      "Steel wire-rod cost swings"
+    ]
   },
   {
     "symbol": "VTL",
@@ -7672,7 +7884,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "welcorp",
     "industry": "Capital Goods",
     "name": "Welspun Corp",
-    "role": "Maker of large-diameter steel pipes for oil, gas and water pipelines"
+    "role": "Maker of large-diameter steel pipes for oil, gas and water pipelines from plants in India, the US and Saudi Arabia, plus ductile iron pipes and other products",
+    "strengths": [
+      "Plants in India, the US and Saudi Arabia serve markets that favour local supply",
+      "Large order book from oil, gas and water pipeline projects"
+    ],
+    "risks": [
+      "Orders depend on pipeline projects and energy prices",
+      "Changes in US trade and energy policy affect its US business"
+    ]
   },
   {
     "symbol": "WELSPUNLIV",

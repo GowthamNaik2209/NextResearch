@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { getSector, listSectors } from "../../index";
 import { SECTOR_LOADERS } from "../../sectors/load";
 import { INDUSTRY_ZONE, type BroadIndexSlug } from "./keys";
-import { INDUSTRIES } from "./industries";
+import { BROAD_DOMAINS, DOMAINS, INDUSTRIES } from "./industries";
+import { NEW_COMPANIES } from "./new-companies";
 import { BROAD_INDICES } from "./define";
 import { CONSTITUENTS as C500 } from "./nifty500.generated";
 import { CONSTITUENTS as CMID } from "./niftymidcap150.generated";
@@ -48,5 +49,54 @@ test("listSectors includes all three and the loaders exist", () => {
   for (const slug of BROAD_INDICES) {
     assert.ok(slugs.includes(slug), slug);
     assert.equal(typeof SECTOR_LOADERS[slug], "function", slug);
+  }
+});
+
+test("BROAD_DOMAINS keeps DOMAINS' ids, titles and colours with its own size-neutral descriptions", () => {
+  const frame = (d: (typeof DOMAINS)[number]) => JSON.stringify({ ...d, description: undefined });
+  assert.deepEqual(BROAD_DOMAINS.map(frame), DOMAINS.map(frame));
+  for (const [i, d] of BROAD_DOMAINS.entries()) assert.notEqual(d.description, DOMAINS[i].description, d.id);
+  for (const slug of BROAD_INDICES) assert.deepEqual(getSector(slug)!.domains, BROAD_DOMAINS, slug);
+});
+
+test("no broad-index text is a placeholder", () => {
+  const texts = [
+    ...BROAD_INDICES.map((slug) => ({ where: slug, text: JSON.stringify(getSector(slug)) })),
+    { where: "INDUSTRIES", text: JSON.stringify(INDUSTRIES) },
+    { where: "BROAD_DOMAINS", text: JSON.stringify(BROAD_DOMAINS) },
+    { where: "NEW_COMPANIES", text: JSON.stringify(NEW_COMPANIES) },
+  ];
+  for (const t of texts) assert.doesNotMatch(t.text, /placeholder/i, t.where);
+});
+
+// Shared copy must read right on every broad index: no company names, no wording tied to one index.
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const word = (s: string, flags = "") => new RegExp(`(?<![A-Za-z0-9])${esc(s)}(?![A-Za-z0-9])`, flags);
+const sharedCopy = () => [
+  ...Object.entries(INDUSTRIES).flatMap(([name, c]) =>
+    [c.desc, c.roleInSystem, c.whyItMatters, c.valuePoolDescription, ...c.bottlenecks, ...c.keyDrivers, ...c.keyRisks, ...c.investorMetrics].map((text) => ({ where: name, text }))),
+  ...BROAD_DOMAINS.map((d) => ({ where: `domain ${d.id}`, text: d.description })),
+];
+
+test("industry and domain copy names no constituent company and fits every broad index", () => {
+  const all = [...C500, ...CMID, ...CSMALL] as unknown as { symbol: string; name: string; aka?: string[] }[];
+  const checks = [
+    ...all.map((c) => ({ re: word(c.name.replace(/\s+(Ltd\.?|Limited)$/, "")), what: c.name })),
+    ...all.flatMap((c) => (c.aka ?? []).map((a) => ({ re: word(a, "i"), what: `${a} (${c.symbol})` }))),
+    ...all.map((c) => ({ re: word(c.symbol), what: c.symbol })),
+    ...["Nifty 50", "Nifty 500", "Midcap", "Smallcap", "the index's", "our companies"].map((p) => ({ re: word(p, "i"), what: p })),
+  ];
+  const hits: string[] = [];
+  for (const t of sharedCopy()) for (const c of checks) if (c.re.test(t.text)) hits.push(`${t.where}: ${c.what}`);
+  assert.deepEqual(hits, []);
+});
+
+test("related industries are real zone ids, never the zone itself, and pages keep only the zones they have", () => {
+  const ids = new Set(Object.values(INDUSTRY_ZONE));
+  for (const c of Object.values(INDUSTRIES)) for (const r of c.relatedComponents) { assert.ok(ids.has(r), `${c.id} -> ${r}`); assert.notEqual(r, c.id); }
+  for (const slug of BROAD_INDICES) {
+    const s = getSector(slug)!;
+    const zones = new Set(s.zones.map((z) => z.id));
+    for (const z of s.zones) for (const r of z.relatedComponents ?? []) assert.ok(zones.has(r), `${slug} ${z.id} -> ${r}`);
   }
 });
