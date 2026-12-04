@@ -107,15 +107,22 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "ACE",
     "key": "ace",
     "industry": "Capital Goods",
-    "name": "Action Construction Equipment",
-    "role": "Maker of mobile and tower cranes, construction equipment and tractors, best known for pick-and-carry cranes used on Indian building sites",
+    "name": "Action Construction Equipment (ACE)",
+    "role": "India's largest maker of pick-and-carry cranes, plus tower and crawler cranes, backhoe loaders, forklifts and tractors; moved its heavy-cranes business into ACE KATO, a joint venture with Japan's Kato Works, in 2026",
     "strengths": [
-      "Leader in India's pick-and-carry crane market",
-      "Sells to road, rail, port and factory projects, with some defence and export orders"
+      "Dominant share in pick-and-carry cranes used on Indian building and infra sites",
+      "Q2 FY27 revenue grew about 19-20% and it guides 18-20% growth for FY27; the KATO JV brings Japanese crane technology",
+      "Defence orders for cranes and material-handling vehicles add a second customer base"
     ],
     "risks": [
-      "Demand rises and falls with the construction and infrastructure cycle",
-      "Steel prices and stricter emission rules for construction equipment raise costs"
+      "Q2 FY27 profit included a ₹50 Cr one-off gain from moving heavy cranes into the KATO JV",
+      "Cranes and construction-equipment plants ran at about 55% utilisation in Q2 FY27",
+      "Farm equipment sales fell about 17% in Q2 FY27"
+    ],
+    "aka": [
+      "action construction equipment",
+      "ace cranes",
+      "ace kato"
     ]
   },
   {
@@ -502,16 +509,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "beml",
     "industry": "Capital Goods",
     "name": "BEML",
-    "role": "State-controlled maker of Army trucks, recovery vehicles and the Sarvatra mobile bridge; also mining and rail",
+    "role": "Government-controlled maker of mining dumpers, dozers and excavators for Coal India and other miners, plus metro and rail coaches and defence vehicles; developing India-made tunnel-boring machines",
     "strengths": [
-      "Prime manufacturer of the Sarvatra bridge, re-approved by the DAC on 7 Sep 2026",
-      "High-mobility vehicles and mine layers in the same AoN fit its range",
-      "Diversified across defence, mining and metro rail"
+      "Largest Indian maker of large mining equipment, with a captive customer base at Coal India and state miners",
+      "Building 3.5-6.5 m tunnel-boring machines, a category the new CIE incentive scheme targets",
+      "Rail and defence orders diversify the order book"
     ],
     "risks": [
-      "FY26 profit roughly halved and ROE is low",
-      "Defence orders are tender-based and lumpy",
-      "Rail and mining cycles add volatility"
+      "Mining equipment wins depend on state tenders and pricing against global brands",
+      "Execution and margin swings across mining, rail and defence",
+      "Government stake sale is a recurring overhang"
+    ],
+    "aka": [
+      "bharat earth movers"
     ]
   },
   {
@@ -832,18 +842,22 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "CARBORUNIV",
     "key": "carboruniv",
     "industry": "Capital Goods",
-    "name": "Carborundum Universal",
-    "role": "Murugappa Group maker of abrasives, industrial ceramics and electrominerals such as silicon carbide, sold to many industries in India and abroad",
+    "name": "Carborundum Universal (CUMI)",
+    "role": "Murugappa-group maker of abrasives, industrial and wear-resistant ceramics, refractories and electrominerals (silicon carbide, alumina), with subsidiaries in Russia (VAW), South Africa and Australia",
     "strengths": [
-      "Long-standing position in Indian abrasives and industrial ceramics",
-      "Sells to many end-industries, so no single customer cycle dominates"
+      "Record standalone Q2 FY27 sales of ₹911 Cr (+28%), with all three segments growing",
+      "Integrated from minerals to finished abrasives and ceramics",
+      "Wear-resistant ceramics and refractories sell into mining, cement and steel plants"
     ],
     "risks": [
-      "Its Russian subsidiary is exposed to sanctions and the rouble",
-      "Power and raw-material costs swing the electrominerals business"
+      "Took an ₹80 Cr exceptional charge in Q2 FY27 to close its German abrasives unit (CUMI Awuko)",
+      "Russian subsidiary exposed to sanctions and the rouble",
+      "Chinese abrasives competition"
     ],
     "aka": [
-      "CUMI"
+      "cumi",
+      "carborundum universal",
+      "murugappa"
     ]
   },
   {
@@ -1354,14 +1368,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "elecon",
     "industry": "Capital Goods",
     "name": "Elecon Engineering",
-    "role": "Maker of industrial gearboxes and material-handling equipment for steel, cement, power, sugar and other plants",
+    "role": "India's largest industrial gearbox maker, plus material-handling equipment (conveyors, stackers, crushers); gear order book about ₹1,056 Cr on 30 Sep 2026",
     "strengths": [
-      "One of India's leading industrial gear makers, with overseas units (Benzlers, Radicon) selling abroad",
-      "A large installed base brings replacement and service demand"
+      "Gear open order book up about 37% a year earlier; growing overseas business (Radicon brand)",
+      "Q2 FY27 revenue rose about 10% and material-handling orders about 32%",
+      "Supplies steel, cement, power, sugar and defence"
     ],
     "risks": [
-      "Orders follow the industrial capex cycle",
-      "Material-handling projects are lumpier and earn lower margins than gears"
+      "Gear order intake was roughly flat in Q2 FY27",
+      "Material-handling projects are lumpy and lower-margin",
+      "Depends on heavy-industry capex"
+    ],
+    "aka": [
+      "elecon",
+      "radicon"
     ]
   },
   {
@@ -1369,12 +1389,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "elgiequip",
     "industry": "Capital Goods",
     "name": "Elgi Equipments",
-    "role": "Industrial air-compressor maker that also supplies railway-approved (RDSO) compressors feeding the brake and air systems of locomotives and electric trains - it makes the air supply, not the brakes, and rail is a small share of its sales",
+    "role": "Coimbatore-based air-compressor maker selling in 100+ countries, with large subsidiaries in the US, Europe and Australia",
     "strengths": [
-      "Established global air-compressor manufacturer with export scale, giving its railway braking/pneumatic product line engineering and manufacturing depth beyond what a rail-only vendor could sustain"
+      "One of the few Indian challengers to the global compressor oligopoly",
+      "Oil-free and high-efficiency compressors with strong export growth",
+      "Also makes RDSO-approved compressors for locomotives"
     ],
     "risks": [
-      "Railway braking/pneumatic systems are a narrow niche within a much larger industrial air-compressor business"
+      "US tariffs and weak European industrial demand",
+      "Overseas subsidiaries still scaling to profitability",
+      "Global majors' pricing power"
+    ],
+    "aka": [
+      "elgi"
     ]
   },
   {
@@ -1637,14 +1664,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "graphite",
     "industry": "Capital Goods",
     "name": "Graphite India",
-    "role": "Maker of graphite electrodes, which electric-arc-furnace steelmakers use to melt scrap, with plants in India and Germany",
+    "role": "Graphite electrode maker for electric-arc-furnace steel, with 80,000 t a year capacity at Durgapur and Nashik, plus graphite equipment and carbon products",
     "strengths": [
-      "One of the larger graphite-electrode makers outside China",
-      "Steel's move to cleaner electric-arc furnaces supports long-run electrode demand"
+      "Ran at 96% utilisation in Q2 FY27; revenue rose about 13% on better volumes and prices",
+      "Large net cash (about ₹3,827 Cr at end-Sep 2026)",
+      "Board-approved ₹600 Cr plan to add 25,000 t in two phases"
     ],
     "risks": [
-      "Electrode prices swing widely with the steel cycle and Chinese supply",
-      "Needle coke, its main raw material, is costly and volatile"
+      "Electrode prices are set by Chinese supply and global steel cycles",
+      "Closed its German operations (₹22 Cr charge in Q2 FY27)",
+      "Needle-coke and power costs limit margin gains"
+    ],
+    "aka": [
+      "graphite india",
+      "gil"
     ]
   },
   {
@@ -1795,14 +1828,17 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "honaut",
     "industry": "Capital Goods",
     "name": "Honeywell Automation India",
-    "role": "Supplies building management, fire alarm and security systems for offices, airports and hospitals, beside its larger industrial automation business",
+    "role": "Process control systems, field instruments and building automation for oil and gas, chemicals, pharma and infrastructure; subsidiary of US-based Honeywell",
     "strengths": [
-      "Honeywell's global technology and brand",
-      "Debt-free with large cash reserves"
+      "Large installed base of control systems in refineries and chemical plants",
+      "Debt-free with large cash"
     ],
     "risks": [
-      "Buildings are one segment beside industrial automation",
-      "The parent's break-up into separate companies may reshape its product lines"
+      "Parent's break-up into separate companies may change the Indian company's scope",
+      "Export services to the parent are a large, parent-set share"
+    ],
+    "aka": [
+      "honeywell automation"
     ]
   },
   {
@@ -1855,16 +1891,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "INOXINDIA",
     "key": "inoxindia",
     "industry": "Capital Goods",
-    "name": "Inox India (INOXCVA)",
-    "role": "Cryogenic tank and equipment maker (LNG, industrial gases, liquid hydrogen) at Kandla and other plants",
+    "name": "INOX India",
+    "role": "Maker of cryogenic tanks, LNG fuel and storage systems, and cryogenic equipment for industrial gases, healthcare, energy and science projects",
     "strengths": [
-      "Built India's largest liquid hydrogen tank (238 m³) for Air Liquide's Korean project, shipped from Kandla in Aug 2022",
-      "Kandla plant sits beside the Deendayal green hydrogen hub",
-      "Existing LNG and industrial-gas customers overlap with hydrogen users"
+      "Leading Indian maker of cryogenic storage and transport tanks",
+      "Exports and large science-project orders (ITER)"
     ],
     "risks": [
-      "Most hydrogen exports will move as ammonia, which needs different tanks",
-      "Hydrogen orders are occasional, not a steady stream"
+      "LNG and industrial-gas capex cycles",
+      "Not related to Inox Wind or INOX Green despite the shared name"
+    ],
+    "aka": [
+      "inox cva",
+      "inox india"
     ]
   },
   {
@@ -2192,16 +2231,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jyoticnc",
     "industry": "Capital Goods",
     "name": "Jyoti CNC Automation",
-    "role": "Rajkot machine-tool maker (CNC turning and machining centres) - the largest ECMS capital-equipment approval",
+    "role": "Rajkot-based CNC machine-tool maker (turning, milling, multi-axis) with France's Huron for high-end machines; order book about ₹5,082 Cr on 30 Sep 2026",
     "strengths": [
-      "₹1,021 Cr ECMS approval for capital goods (Aug 2026)",
-      "Enclosure plants need thousands of machining centres - a large local demand pool",
-      "High ROCE and profit up ~2x since FY24"
+      "India's largest listed CNC machine builder, replacing imports for defence, aerospace and auto parts",
+      "Record Q2 FY27 dispatches of about 1,900 machines; order intake of ₹809 Cr against ₹575 Cr executed",
+      "Guides 25-30% FY27 revenue growth with margins around 25%"
     ],
     "risks": [
-      "Must match Japanese/Taiwanese machines on precision and uptime for electronics",
-      "Lumpy orders and working capital typical of machine tools",
-      "Rich valuation"
+      "Aerospace and defence (about 36% of the book) can delay payments",
+      "High receivables and working capital",
+      "Imported CNC controls and spindles"
+    ],
+    "aka": [
+      "jyoti cnc"
     ]
   },
   {
@@ -2223,15 +2265,21 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "KSB",
     "key": "ksb",
     "industry": "Capital Goods",
-    "name": "KSB",
-    "role": "Indian arm of Germany's KSB group, making pumps and valves for farms, water supply, industry, power plants and nuclear plants",
+    "name": "KSB Ltd",
+    "role": "Indian arm of Germany's KSB group making pumps and valves for farms, water supply, industry, power plants, oil and gas and nuclear plants; follows a January-December year",
     "strengths": [
-      "Parent's pump technology and brand",
-      "Qualified supplier of pumps for nuclear power plants"
+      "One of few Indian makers qualified for nuclear-plant pumps; won orders for Kaiga units 5 and 6",
+      "Q3 2026 sales rose about 19% to ₹773 Cr on large project and export orders (Dangote, ONGC)",
+      "Parent's technology across pumps and valves"
     ],
     "risks": [
-      "Large project orders are lumpy",
-      "Farm pump demand swings with the monsoon and government solar-pump schemes"
+      "Q3 2026 profit before tax fell despite higher sales as margins narrowed",
+      "Valves revenue slipped in Q3 2026",
+      "Calendar-year reporting makes comparisons with FY peers awkward"
+    ],
+    "aka": [
+      "ksb pumps",
+      "ksb india"
     ]
   },
   {
@@ -2336,12 +2384,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "kirlosbros",
     "industry": "Capital Goods",
     "name": "Kirloskar Brothers",
-    "role": "India's largest pump maker - Marine & Defence vertical, supplied centrifugal pump systems for INS Taragiri",
+    "role": "India's largest pump maker - farm, building, water-supply and engineered pumps, valves and pumping-station projects - with plants in India, the UK, the Netherlands and South Africa",
     "strengths": [
-      "India's largest pump manufacturer with confirmed direct supply into commissioned naval vessels (INS Taragiri), a qualified-incumbent status smaller pump makers lack access to"
+      "Widest pump range and dealer network in India, from farm pumps to large irrigation and naval pumps",
+      "Order intake rose sharply in Q2 FY27 on water and industrial projects",
+      "Overseas subsidiaries (SPP Pumps) add fire-safety and engineered pumps"
     ],
     "risks": [
-      "Naval pump systems are one product line within a much larger multi-segment pump business, revenue not separately disclosed"
+      "Large water projects depend on state payments",
+      "Overseas subsidiaries' profits swing",
+      "Not the same company as Kirloskar Oil Engines or Kirloskar Pneumatic, though headlines say 'Kirloskar'"
+    ],
+    "aka": [
+      "kbl",
+      "kirloskar brothers"
     ]
   },
   {
@@ -2349,12 +2405,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "kirloseng",
     "industry": "Capital Goods",
     "name": "Kirloskar Oil Engines",
-    "role": "Diesel and gas generator sets for data-centre backup power",
+    "role": "Maker of diesel engines and gensets for power backup, farm machines, construction equipment and tractors, plus pumps (La Gajjar) and an NBFC (Arka Fincap)",
     "strengths": [
-      "Long-established domestic genset brand with a wide power-rating range and an established industrial dealer/service network to draw on as DC backup orders grow"
+      "Second-largest Indian genset and industrial engine maker",
+      "Engines for construction equipment and tractors tie it to off-highway demand",
+      "Growing high-horsepower and export range"
     ],
     "risks": [
-      "Gensets serve industrial, telecom and commercial backup too - DC is a minority, undisclosed slice of revenue"
+      "NBFC subsidiary adds lending risk to an engine business",
+      "Price competition in small gensets",
+      "Shares the Kirloskar name with other listed group companies"
+    ],
+    "aka": [
+      "koel",
+      "kirloskar oil engines"
     ]
   },
   {
@@ -2965,14 +3029,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "rhim",
     "industry": "Capital Goods",
     "name": "RHI Magnesita India",
-    "role": "Indian arm of global refractory maker RHI Magnesita, making the heat-resistant bricks and linings inside steel, cement and glass furnaces",
+    "role": "Indian arm of global refractory leader RHI Magnesita, formerly Orient Refractories; it bought Dalmia's refractory business to become the largest refractory maker in India",
     "strengths": [
-      "Parent's global technology and raw-material sourcing",
-      "One of India's leading refractory makers, enlarged by acquisitions"
+      "Q2 FY27 EBITDA rose about 30% and profit about 62% despite lower volumes, on more flow-control products",
+      "Widest product range across steel, cement and glass",
+      "Own quartzite mine started in Q2 FY27 to lower costs"
     ],
     "risks": [
-      "Demand is tied to steel output",
-      "Imported raw materials and Chinese price competition"
+      "Shipments fell about 16% in Q2 FY27",
+      "Bauxite, magnesia, freight and energy cost inflation",
+      "Chinese refractory imports"
+    ],
+    "aka": [
+      "rhi magnesita",
+      "orient refractories"
     ]
   },
   {
@@ -3502,14 +3572,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "tega",
     "industry": "Capital Goods",
     "name": "Tega Industries",
-    "role": "Maker of mill liners, screens and other wear parts, plus some equipment, for mining and mineral processing, sold mostly abroad",
+    "role": "Maker of rubber and composite mill liners, screens and wear parts for global mining; owns Molycop, the largest grinding-media maker, since 1 Jun 2026",
     "strengths": [
-      "Most revenue from customers abroad, with plants in several countries",
-      "Wear parts are replaced regularly, giving recurring sales"
+      "Molycop deal (about US$1.5 billion enterprise value, with Apollo) makes it a global mining-consumables leader",
+      "Can now sell mill liners and grinding balls together to the same mines",
+      "Recurring revenue tied to ore throughput"
     ],
     "risks": [
-      "Demand tied to global mining activity and metal prices",
-      "The equipment business is lumpier and earns lower margins than wear parts"
+      "Consolidated Q2 FY27 loss after one-time acquisition costs and higher interest",
+      "Grinding media earns lower margins than liners (consolidated margin about 14% in Q2 FY27)",
+      "Debt and integration risk from a deal many times its own size"
+    ],
+    "aka": [
+      "tega",
+      "molycop"
     ]
   },
   {
@@ -3598,12 +3674,16 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "timken",
     "industry": "Capital Goods",
     "name": "Timken India",
-    "role": "Tapered roller bearings for trucks, tractors and railways, owned by US-based Timken",
+    "role": "Tapered and cylindrical roller bearings for industrial machines, rail, wind, construction equipment and trucks, plus exports to the US parent",
     "strengths": [
-      "Strong in truck and rail bearings; exports to the parent"
+      "Leader in heavy-duty tapered roller bearings, including rail axle-box bearings",
+      "Export hub for the parent's global network",
+      "New capacity for large-size bearings"
     ],
     "risks": [
-      "Truck and rail order cycles"
+      "Rail and wind orders are lumpy",
+      "Truck cycles still matter",
+      "Parent decides export volumes"
     ],
     "aka": [
       "timken"
@@ -3663,14 +3743,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "triturbine",
     "industry": "Capital Goods",
     "name": "Triveni Turbine",
-    "role": "Makes steam turbines for captive, waste-heat and biomass power plants, sold in India and abroad",
+    "role": "Maker of steam turbines up to about 100 MW for captive and waste-heat power in sugar, steel, cement, paper and chemical plants, with a large export and aftermarket business",
     "strengths": [
-      "A global leader in small steam turbines",
-      "Debt-free with a large aftermarket business"
+      "Global leader in small industrial steam turbines",
+      "Export and aftermarket business with high margins",
+      "Debt-free with strong cash generation"
     ],
     "risks": [
-      "Industrial capex cycles",
-      "Export competition from Chinese makers"
+      "Domestic order flow tied to sugar, steel and cement capex",
+      "Competition from Siemens Energy and Chinese makers in larger turbines"
+    ],
+    "aka": [
+      "triveni turbines"
     ]
   },
   {
@@ -3724,14 +3808,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "ushamart",
     "industry": "Capital Goods",
     "name": "Usha Martin",
-    "role": "Maker of steel wire ropes and specialty wires for oil and gas, mining, cranes, elevators and fishing, sold in India and abroad",
+    "role": "Steel wire rope maker for cranes, mines, lifts, oil rigs and fishing, with plants in India, the UK, Thailand and the UAE; wire ropes are about three-quarters of sales",
     "strengths": [
-      "One of the larger wire-rope makers globally, with plants and distribution abroad",
-      "Higher-value ropes for offshore oil, cranes and elevators"
+      "Q2 FY27 wire-rope revenue rose about 13% to ₹765 Cr, with domestic rope volumes up 14% and realisations up 12%",
+      "Specialised ropes (offshore, mining, elevator) earn more than commodity wire",
+      "Expanding elevator-rope capacity, fully available by Q1 FY28"
     ],
     "risks": [
-      "Demand tied to oil and gas and mining activity",
-      "Steel wire-rod cost swings"
+      "Middle East rope volumes fell about 30% in Q2 FY27 on freight and conflict",
+      "Wire-rod (steel) cost swings",
+      "Low-priced Chinese ropes in export markets"
+    ],
+    "aka": [
+      "usha martin"
     ]
   },
   {

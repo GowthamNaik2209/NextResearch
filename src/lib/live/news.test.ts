@@ -1746,3 +1746,112 @@ test("isAbout tells the broad-index newcomers apart from siblings, parents, each
     ["Construction activity picks up after monsoon", "Hindustan Construction Company", "HCC", false],
   ]);
 });
+
+// Industrial machinery (Dec 2026): names that are everyday words or people (Happy, Shakti, Shanthi, Norton, Ajax, Wendt,
+// Vesuvius), Indian listings vs their parents abroad (Ingersoll Rand, ESAB, Vesuvius plc), the two SKF India companies,
+// and the four covered Kirloskar companies.
+test("isAbout tells the machinery companies apart from parents, siblings, each other and everyday words", () => {
+  const GN = "Grindwell Norton", IR = "Ingersoll-Rand (India)", LMW = "LMW (Lakshmi Machine Works)", SG = "Shanthi Gears";
+  const ESAB = "ESAB India", HF = "Happy Forgings", WE = "Wendt (India)", GMM = "GMM Pfaudler", IS = "ISGEC Heavy Engineering";
+  const SKI = "SKF India (Industrial)", SKA = "SKF India", SP = "Shakti Pumps", VE = "Vesuvius India", IF = "IFGL Refractories";
+  const AJ = "Ajax Engineering", KBL = "Kirloskar Brothers", KOEL = "Kirloskar Oil Engines", KPCL = "Kirloskar Pneumatic";
+  const KFIL = "Kirloskar Ferrous Industries";
+  check([
+    // Each name in the shape the coverage check uses (SKF India (Industrial) is tested on its own name below).
+    ...([
+      [GN, "GRINDWELL"], [IR, "INGERRAND"], [LMW, "LMW"], [SG, "SHANTIGEAR"], [ESAB, "ESABINDIA"], [HF, "HAPPYFORGE"],
+      [WE, "WENDT"], [GMM, "GMMPFAUDLR"], [IS, "ISGEC"], [SP, "SHAKTIPUMP"], [KFIL, "KIRLFER"], [VE, "VESUVIUS"],
+      [IF, "IFGLEXPOR"], [AJ, "AJAXENGG"], [KBL, "KIRLOSBROS"], [KOEL, "KIRLOSENG"], [KPCL, "KIRLPNU"],
+    ] as [string, string][]).map(([name, ticker]): [string, string, string, boolean] => [`${name.replace(/\s*\(.*?\)/g, "")} shares jump after Q2 results`, name, ticker, true]),
+    // Grindwell Norton vs Norton antivirus and Norton motorcycles; Saint-Gobain the parent.
+    ["Grindwell Norton Q2 profit rises 8% on abrasives demand", GN, "GRINDWELL", true],
+    ["Grindwell shares slip after ceramics margins narrow", GN, "GRINDWELL", true],
+    ["Norton antivirus adds AI scam detection", GN, "GRINDWELL", false],
+    ["Norton Motorcycles unveils new V4 at EICMA", GN, "GRINDWELL", false],
+    ["Saint-Gobain to buy US building materials maker", GN, "GRINDWELL", false],
+    // Ingersoll-Rand (India) vs Ingersoll Rand Inc (NYSE: IR) and Trane (the former Ingersoll-Rand plc).
+    ["Ingersoll-Rand India Q2 profit rises 12%", IR, "INGERRAND", true],
+    ["Ingersoll Rand India declares Rs 50 interim dividend", IR, "INGERRAND", true],
+    ["Ingersoll Rand raises full-year adjusted EBITDA guidance", IR, "INGERRAND", false],
+    ["Ingersoll Rand Inc to acquire compressor maker for $1.2 billion", IR, "INGERRAND", false],
+    ["Ingersoll Rand (NYSE: IR) Q3 earnings beat estimates", IR, "INGERRAND", false],
+    ["Trane Technologies, formerly Ingersoll-Rand plc, lifts outlook", IR, "INGERRAND", false],
+    // LMW by its old name; Lakshmi the goddess and other Lakshmis.
+    ["Lakshmi Machine Works bags textile machinery order", LMW, "LMW", true],
+    ["LMW Q2 profit falls as spinning demand slows", LMW, "LMW", true],
+    ["Lakshmi Puja muhurat timings for Diwali", LMW, "LMW", false],
+    // Shanthi Gears vs people named Shanthi.
+    ["Shanthi Gears Q2 net profit up 15%", SG, "SHANTIGEAR", true],
+    ["Actress Shanthi Priya returns to films after 20 years", SG, "SHANTIGEAR", false],
+    ["Murugappa group's Tube Investments Q2 profit up", SG, "SHANTIGEAR", false],
+    // ESAB India vs ESAB Corporation (NYSE: ESAB).
+    ["ESAB India Q2 profit rises on welding demand", ESAB, "ESABINDIA", true],
+    ["ESAB Corporation raises 2026 guidance", ESAB, "ESABINDIA", false],
+    ["ESAB Corp (NYSE: ESAB) Q3 sales beat estimates", ESAB, "ESABINDIA", false],
+    // Happy Forgings vs the word.
+    ["Happy Forgings bags Rs 250 crore order from European OEM", HF, "HAPPYFORGE", true],
+    ["Investors happy as forgings exports rise", HF, "HAPPYFORGE", false],
+    ["Happy Diwali: Bharat Forge greets shareholders", HF, "HAPPYFORGE", false],
+    // Wendt (India) vs the surname.
+    ["Wendt India Q2 profit rises 20%", WE, "WENDT", true],
+    ["WENDT shares hit 52-week high", WE, "WENDT", true],
+    ["George Wendt, Cheers actor, dies at 76", WE, "WENDT", false],
+    // GMM Pfaudler and ISGEC by their short names.
+    ["Pfaudler Group wins glass-lined reactor order in Germany", GMM, "GMMPFAUDLR", true],
+    ["Isgec bags Rs 400 crore boiler order", IS, "ISGEC", true],
+    // SKF: plain "SKF India" is the automotive company; the industrial one only on its own name; SKF AB is neither.
+    ["SKF India (Industrial) Q2 profit rises 10%", SKI, "SKFINDUS", true],
+    ["SKF India Industrial shares list at a premium after demerger", SKI, "SKFINDUS", true],
+    ["SKF Industrial bags railway bearings order", SKI, "SKFINDUS", true],
+    ["SKF India Q2 profit rises on two-wheeler demand", SKI, "SKFINDUS", false],
+    ["SKF India Q2 profit rises on two-wheeler demand", SKA, "SKFINDIA", true],
+    ["SKF India (Industrial) Q2 profit rises 10%", SKA, "SKFINDIA", false],
+    ["SKF India Industrial shares list at a premium after demerger", SKA, "SKFINDIA", false],
+    ["SKF Q3 operating profit beats estimates in Gothenburg", SKA, "SKFINDIA", false],
+    ["SKF Q3 operating profit beats estimates in Gothenburg", SKI, "SKFINDUS", false],
+    // Shakti Pumps vs Nari Shakti, Mission Shakti, Shakti Bhog and the actor.
+    ["Shakti Pumps bags Rs 900 crore solar pump order", SP, "SHAKTIPUMP", true],
+    ["Nari Shakti Vandan Adhiniyam to take effect after census", SP, "SHAKTIPUMP", false],
+    ["Mission Shakti: DRDO's anti-satellite test anniversary", SP, "SHAKTIPUMP", false],
+    ["Shakti Kapoor shares memories of his first film", SP, "SHAKTIPUMP", false],
+    // Vesuvius India vs the volcano and Vesuvius plc (London).
+    ["Vesuvius India Q2 profit rises 18%", VE, "VESUVIUS", true],
+    ["Vesuvius shares jump 8% on strong Q2 profit", VE, "VESUVIUS", true],
+    ["Mount Vesuvius: new finds at Pompeii", VE, "VESUVIUS", false],
+    ["Vesuvius plc cuts profit guidance as steel output falls", VE, "VESUVIUS", false],
+    ["Hikers visit Vesuvius crater", VE, "VESUVIUS", false],
+    // IFGL Refractories vs the industry word.
+    ["IFGL shares rise after Q2 profit doubles", IF, "IFGLEXPOR", true],
+    ["Refractories demand rises as steel output grows", IF, "IFGLEXPOR", false],
+    ["Refractories demand rises as steel output grows", VE, "VESUVIUS", false],
+    ["RHI Magnesita India Q2 profit falls", IF, "IFGLEXPOR", false],
+    // Ajax Engineering vs Ajax the football club.
+    ["Ajax Engineering shares list at a premium", AJ, "AJAXENGG", true],
+    ["Ajax Fiori Engineering files DRHP for IPO", AJ, "AJAXENGG", true],
+    ["Ajax beat PSV 2-1 in Eredivisie", AJ, "AJAXENGG", false],
+    // The four covered Kirloskar companies: each only on its own name; the group, Kirloskar Industries, Kirloskar
+    // Electric and Toyota Kirloskar on none.
+    ["Kirloskar Brothers bags Rs 300 crore pump order", KBL, "KIRLOSBROS", true],
+    ["Kirloskar Brothers bags Rs 300 crore pump order", KOEL, "KIRLOSENG", false],
+    ["Kirloskar Brothers bags Rs 300 crore pump order", KPCL, "KIRLPNU", false],
+    ["Kirloskar Brothers bags Rs 300 crore pump order", KFIL, "KIRLFER", false],
+    ["Kirloskar Ferrous Q2 profit rises on pig iron prices", KFIL, "KIRLFER", true],
+    ["KFIL shares rally after capacity expansion", KFIL, "KIRLFER", true],
+    ["Kirloskar Ferrous Q2 profit rises on pig iron prices", KBL, "KIRLOSBROS", false],
+    ["Kirloskar Ferrous Q2 profit rises on pig iron prices", KOEL, "KIRLOSENG", false],
+    ["Kirloskar Pneumatic bags compression order from ONGC", KPCL, "KIRLPNU", true],
+    ["Kirloskar Pneumatic bags compression order from ONGC", KFIL, "KIRLFER", false],
+    ["Kirloskar Oil Engines Q2 net profit up 18%", KOEL, "KIRLOSENG", true],
+    ["KOEL bags genset order for data centres", KOEL, "KIRLOSENG", true],
+    ["Kirloskar Oil Engines Q2 net profit up 18%", KPCL, "KIRLPNU", false],
+    ["Koel Mallick's new film opens to good reviews", KOEL, "KIRLOSENG", false],
+    ["Kirloskar Industries Q2 profit rises", KFIL, "KIRLFER", false],
+    ["Kirloskar Industries Q2 profit rises", KBL, "KIRLOSBROS", false],
+    ["Kirloskar group family dispute reaches Supreme Court", KOEL, "KIRLOSENG", false],
+    ["Toyota Kirloskar Motor sales rise 20% in November", KOEL, "KIRLOSENG", false],
+    ["Kirloskar Electric shares hit upper circuit", KPCL, "KIRLPNU", false],
+    // Industry words that are not a company: ferrous scrap, pneumatic tools.
+    ["Ferrous scrap prices rise on steel demand", KFIL, "KIRLFER", false],
+    ["Pneumatic tools market to grow 6% a year", KPCL, "KIRLPNU", false],
+  ]);
+});

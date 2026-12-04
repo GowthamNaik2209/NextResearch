@@ -32,6 +32,7 @@ export const BENCHMARKS = {
   niftybank: { id: "niftybank", name: "Nifty Bank", symbol: "BANKBEES.NS", via: "Nippon India ETF Nifty Bank BeES" },
   niftypsubank: { id: "niftypsubank", name: "Nifty PSU Bank", symbol: "PSUBNKBEES.NS", via: "Nippon India ETF Nifty PSU Bank BeES" },
   niftytourism: { id: "niftytourism", name: "Nifty India Tourism", symbol: "MOTOUR.NS", via: "Motilal Oswal Nifty India Tourism ETF" },
+  niftymanufacturing: { id: "niftymanufacturing", name: "Nifty India Manufacturing", symbol: "MAKEINDIA.NS", via: "Mirae Asset Nifty India Manufacturing ETF" },
 } satisfies Record<string, Benchmark>;
 
 export type BenchmarkId = keyof typeof BENCHMARKS;
@@ -61,6 +62,7 @@ const SECTOR_INDEX: Partial<Record<string, BenchmarkId[]>> = {
   autos: ["niftyauto"],
   fmcg: ["niftyfmcg"],
   consumerbrands: ["niftyconsumption"],
+  machinery: ["niftymanufacturing"],
   nifty500: ["nifty500"],
   niftymidcap150: ["niftymidcap150"],
   niftysmallcap250: ["niftysmallcap250"],

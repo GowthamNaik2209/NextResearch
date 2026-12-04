@@ -36,6 +36,7 @@ export const SECTOR_LOADERS: Record<string, () => Promise<SectorModule>> = {
   chemicals: () => import("./chemicals"),
   fmcg: () => import("./fmcg"),
   consumerbrands: () => import("./consumerbrands"),
+  machinery: () => import("./machinery"),
   semicon2: () => import("./semicon2"),
   rareearth: () => import("./rareearth"),
   defenceproc: () => import("./defenceproc"),

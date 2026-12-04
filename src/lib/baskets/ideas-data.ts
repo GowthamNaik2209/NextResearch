@@ -105,6 +105,7 @@ export const DEMERGED_LISTINGS: ReadonlySet<string> = new Set([
   "ABLBL", // Aditya Birla Lifestyle Brands, from ABFRL, Jun 2025
   "ENRIN", // Siemens Energy India, from Siemens, Jun 2025
   "TMCV", // Tata Motors' commercial vehicles, Nov 2025
+  "SKFINDUS", // SKF India (Industrial), from SKF India, Dec 2025
   "KWIL", // Kwality Wall's, from Hindustan Unilever
   "VAML", "VOGL", "VISL", "VEDPOWER", // the Vedanta demerger, 2026
 ]);

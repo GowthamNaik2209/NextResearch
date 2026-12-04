@@ -165,7 +165,9 @@ const GENERIC = new Set(
     "elevate campuses protect transmissions imaging identity alternative alternatives fusion wall " +
     // Broad indices (Dec 2026): "graphite electrode prices", "action on", "construction activity", "stainless steel
     // imports", "coking coal prices", "building materials", and Infotech in many names.
-    "graphite action construction infotech stainless coking materials").split(" ")
+    "graphite action construction infotech stainless coking materials " +
+    // Industrial machinery (Dec 2026): "ferrous scrap prices", "pneumatic tools", "refractories demand".
+    "ferrous pneumatic refractories refractory").split(" ")
 );
 // "&" and "and" are dropped so "Transformers and Rectifiers" matches "Transformers & Rectifiers".
 const normalize = (s: string) =>
@@ -201,7 +203,10 @@ const GROUP = new Set(
     "welspun arvind raymond united vishal kalyan sheela khaitan heritage avanti balrampur godfrey phillips " +
     // Broad indices (Dec 2026): Lockheed Martin and people named Martin; Lloyds Banking, Lloyd's of London and the
     // other Lloyds companies (Engineering, Enterprises); Indraprastha Medical, Indraprastha Apollo and the university.
-    "martin lloyds indraprastha").split(" ")
+    "martin lloyds indraprastha " +
+    // Industrial machinery (Dec 2026): Norton antivirus and Norton motorcycles (Grindwell Norton goes by "Grindwell");
+    // "Nari Shakti", "Mission Shakti", Shakti Bhog and the actor (Shakti Pumps); people named Shanthi (Shanthi Gears).
+    "norton shakti shanthi").split(" ")
 );
 // Short names headlines use, including a group name that alone conventionally means one company
 // here ("Mahindra" = M&M).
@@ -492,6 +497,16 @@ const ALIASES: Record<string, string[]> = {
   BHARATCOAL: ["bccl"],
   SWANCORP: ["swan energy"],
   PFOCUS: ["dneg"],
+  // Industrial machinery (Dec 2026). Never bare "Kirloskar", "Norton", "Shakti", "Ajax", "Happy" or "SKF"; no "KBL"
+  // (Karnataka Bank) or "KPCL" (Karnataka Power Corporation). KOEL is guarded in ACRONYM_NAMES (the bird, Koel Mallick).
+  KIRLOSENG: ["koel"],
+  KIRLFER: ["kfil"],
+  LMW: ["lakshmi machine works", "lakshmi machine"],
+  SKFINDUS: ["skf india industrial", "skf industrial"],
+  INGERRAND: ["ingersoll rand india"],
+  WENDT: ["wendt india"],
+  IFGLEXPOR: ["ifgl"],
+  AJAXENGG: ["ajax fiori"],
 };
 // A broker's research desk or a rating agency quoted on someone else ("Motilal Oswal sees 25% upside
 // in Dixon", "ICRA expects steel demand to grow", "... GDP seen at 6.5%: CRISIL"): the name opens the
@@ -676,6 +691,22 @@ const NOT_ABOUT: Record<string, RegExp> = {
   // "Infra remains the government's prime focus": the phrase, not the company. Never when the headline names DNEG,
   // the ticker or the promoter, or a business word follows ("The Prime Focus board approves ...").
   PFOCUS: /^(?!.*\b(?:dneg|pfocus|namit malhotra)\b)(?:.*\bprime focus (?:of|area|areas)\b|.*\b(?:govt|government|centre|center|ministry|budget|rbi|sebi|india|state|party|policy|pm|modi)['’]s prime focus\b|.*\b(?:the|our|a|its|their|his|her|my|key|main|top)\s+prime focus\b(?!\s+(?:ltd|limited|technologies|shares?|stock|group|board|q[1-4]|results?|profit|net|to|says|plans?|raises?|posts?|reports?|bags|wins)\b))/i,
+  // Industrial machinery (Dec 2026).
+  // SKF India's industrial business, demerged and listed as SKF India (Industrial): its news, not the automotive SKF India's.
+  SKFINDIA: /\bskf india \(?industrial\b|\bskf industrial\b|\bskfindus\b/i,
+  // Plain "SKF India" is the automotive company: the industrial one only on its own name.
+  SKFINDUS: only("skf india \\(?industrial|\\bskf industrial\\b|\\bskfindus\\b"),
+  // Ingersoll Rand Inc (NYSE: IR) and Trane (the former Ingersoll-Rand plc), not the Indian listing.
+  INGERRAND: new RegExp(
+    `${abroad("ingersoll", "india|indian|crore|rs|lakh|nse|bse|fy\\d*|shares?|stocks?").source}|\\bingersoll[- ]rand (?:inc|plc|corp)\\b|\\bnyse\\b|\\btrane\\b`,
+    "i"
+  ),
+  // ESAB Corporation (NYSE: ESAB), the US parent.
+  ESABINDIA: /\besab (?:corp|corporation)\b|\bnyse\b/i,
+  // The volcano and Pompeii; Vesuvius plc, the London-listed parent.
+  VESUVIUS: /\bmount vesuvius\b|\bpompeii\b|\bvolcan|\berupt|\bvesuvius (?:plc|group)\b|\bftse\b/i,
+  // George Wendt, the actor.
+  WENDT: /\bgeorge wendt\b/i,
   NFL: /\b(?:playoffs?|super bowl|touchdowns?|quarterbacks?|chiefs|bills|patriots|eagles|cowboys|49ers|packers|steelers|ravens|nfl (?:season|games?|teams?|week|stars?|players?|draft))\b/i,
 };
 // Companies that go by an acronym that is also a short word ("Forest Rec parkrun", "Highlights: Rec"):
@@ -688,6 +719,8 @@ const ACRONYM_NAMES: Record<string, { caps: RegExp; full: RegExp }> = {
   ACE: { caps: /\bACE\b/, full: /\baction construction\b/i },
   // "Prime focus" as a phrase: the name must be capitalised (or the studio named).
   PFOCUS: { caps: /\bPrime Focus\b|\bPRIME FOCUS\b|\bPFOCUS\b|\bDNEG\b/, full: /\bprime focus (?:ltd|limited|technologies)\b/i },
+  // Kirloskar Oil Engines' short name is also the bird and a first name ("Koel Mallick"): "KOEL" in capitals only.
+  KIRLOSENG: { caps: /\bKOEL\b|\bKIRLOSENG\b/, full: /\bkirloskar oil\b/i },
 };
 
 // Tickers that are ordinary words ("US Embassy ..."), so they don't identify the company on their own.
@@ -707,14 +740,16 @@ const WORD_TICKERS = new Set(["EMBASSY", "ACI", "OIL", "ROUTE", "MEIL", "ARE&M",
   // Recent listings (Nov 2026): "elevate", SMT lines (surface-mount technology) in electronics plants.
   "ELEVATE", "SMT",
   // Broad indices (Dec 2026): "an ace", "graphite" the mineral.
-  "ACE", "GRAPHITE"]);
+  "ACE", "GRAPHITE",
+  // Industrial machinery (Dec 2026): the volcano, a surname.
+  "VESUVIUS", "WENDT"]);
 // Separately listed companies, outside our coverage, whose names contain one of ours. A match
 // that sits inside one of these (or inside another covered company's name) doesn't count.
 const OTHER_COMPANIES = [
   // Recent listings (Nov 2026): look-alikes outside our coverage.
   "Orient Paper", "Orient Bell", "Orient Technologies", "Bonfiglioli Riduttori", "Varmora Plastech",
   "Manipal Technologies", "Sahajanand Laser",
-  "Mahindra Lifespace", "Mahindra Logistics", "Mahindra Susten", "Mahindra EPC", "Siemens Energy", "Borosil Ltd", "Kirloskar Ferrous",
+  "Mahindra Lifespace", "Mahindra Logistics", "Mahindra Susten", "Mahindra EPC", "Siemens Energy", "Borosil Ltd",
   "Kirloskar Industries", "Motherson Sumi Systems", "Indian Railway Catering",
   "Sun Pharma Advanced Research", "Torrent Power", "Zydus Wellness", "Piramal Enterprises",
   "Abbott Laboratories", "Embassy Developments",
@@ -758,7 +793,7 @@ const OTHER_COMPANIES = [
   // Apollo Tyres, Bosch, Shriram Pistons, TVS Srichakra, Mahindra CIE and Aarti Industries are covered now.)
   "Wipro Consumer Care", "Wipro Consumer", "Wipro Enterprises", "NIIT University", "NIIT Foundation",
   "Bosch Global Software", "Robert Bosch", "Rane Holdings", "Fortis Escorts", "Escorts Heart Institute",
-  "SKF India Industrial", "Hero Cycles", "Hero FinCorp", "Hero Electric", "Hero Future Energies", "Bajaj Auto Finance",
+  "Hero Cycles", "Hero FinCorp", "Hero Electric", "Hero Future Energies", "Bajaj Auto Finance",
   "Ola Krutrim", "ANI Technologies", "Sonata Finance", "Jubilant FoodWorks", "Jubilant Pharmova",
   "Godrej Consumer Products", "Aarti Surfactants", "Great Eastern Life", "Great Eastern Holdings",
   "DCM Shriram Industries", "DCM Shriram Fine Chemicals", "GHCL Textiles",
@@ -776,6 +811,8 @@ const OTHER_COMPANIES = [
   // covered now: their names come in through rivals().)
   "MMTC-PAMP", "IRB InvIT", "IRB Infrastructure Trust", "Indraprastha Medical", "Indraprastha Apollo", "Swan Defence",
   "Lloyds Engineering", "Lloyds Enterprises", "Usha International",
+  // Industrial machinery (Dec 2026): Kirloskar Industries (above) stays uncovered; Kirloskar Ferrous and SKF India
+  // Industrial are covered now, so their names come in through rivals().
 ].map(normalize);
 
 const nameWords = (name: string) => normalize(name.replace(/\(.*?\)/g, "")).split(" ").filter(Boolean);
@@ -905,6 +942,9 @@ const WORD_NAMES: Record<string, string> = {
   TTKPRESTIG: "prestige",
   // Broad indices: "an ace", "ace investor" (with ACRONYM_NAMES: only "ACE" in capitals counts).
   ACE: "ace",
+  // Industrial machinery: the volcano; the surname ("Wendt India" and "Vesuvius India" still match as before).
+  VESUVIUS: "vesuvius",
+  WENDT: "wendt",
 };
 // Words that put a headline in a company's business; and contexts that take it out (sport, courts).
 const BUSINESS_CONTEXT =

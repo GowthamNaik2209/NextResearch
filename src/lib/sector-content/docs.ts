@@ -16,6 +16,7 @@ import { AUTOS_DOCS } from "./sectors/autos.extras";
 import { CHEMICALS_DOCS } from "./sectors/chemicals.extras";
 import { FMCG_DOCS } from "./sectors/fmcg.extras";
 import { CONSUMERBRANDS_DOCS } from "./sectors/consumerbrands.extras";
+import { MACHINERY_DOCS } from "./sectors/machinery.extras";
 import { NIFTY50_DOCS } from "./indices/nifty50.extras";
 
 // Curated external reading list per sector — first-class industry/research
@@ -93,6 +94,7 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   chemicals: CHEMICALS_DOCS,
   fmcg: FMCG_DOCS,
   consumerbrands: CONSUMERBRANDS_DOCS,
+  machinery: MACHINERY_DOCS,
   semicon2: SEMICON2_DOCS,
   rareearth: RAREEARTH_DOCS,
   defenceproc: DEFENCEPROC_DOCS,

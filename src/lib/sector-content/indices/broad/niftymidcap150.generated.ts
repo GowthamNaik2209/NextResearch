@@ -27,14 +27,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aiaeng",
     "industry": "Capital Goods",
     "name": "AIA Engineering",
-    "role": "Maker of high-chrome wear parts - mill liners and grinding media - for cement, mining and power plants, sold mostly to customers abroad",
+    "role": "World's second-largest maker of high-chrome mill liners and grinding media for mining, cement and thermal power, selling mostly to miners abroad",
     "strengths": [
-      "One of the world's leading makers of high-chrome grinding media and mill internals",
-      "Wear parts are consumed and reordered, so most sales repeat"
+      "Recurring, consumable demand tied to tonnes ground at large copper, gold and iron-ore mines",
+      "Mining volumes rose to about 39,700 t in Q2 FY27 from 38,387 t",
+      "Net cash balance sheet and long conversion pipeline"
     ],
     "risks": [
-      "Mining customers switch from older parts to its products slowly, so growth there is lumpy",
-      "Exports expose it to currency swings and to global mining and cement cycles"
+      "Guides flat FY27 volumes; Mexico duty and a Chile mine halt hit volumes",
+      "Freight rose to about 10% of sales in Q2 FY27",
+      "Conversions at new mines take years"
+    ],
+    "aka": [
+      "aia engineering",
+      "vega industries"
     ]
   },
   {
@@ -2297,12 +2303,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "thermax",
     "industry": "Capital Goods",
     "name": "Thermax",
-    "role": "Boilers, heaters and power-plant equipment for industrial and utility customers",
+    "role": "Maker of industrial boilers, heaters, waste-heat and captive power plants, air-pollution control, water treatment and specialty chemicals, plus green-energy projects",
     "strengths": [
-      "Established mid-sized power and industrial-equipment maker with a diversified customer base across captive, utility and industrial boiler segments"
+      "Market leader in industrial boilers and heaters with a broad process-industry customer base",
+      "Green solutions (biomass, waste-heat, green hydrogen) add new orders",
+      "Chemicals and service businesses smooth the project cycle"
     ],
     "risks": [
-      "Thermal/power equipment demand is cyclical and order-book driven, with execution timelines that can slip"
+      "Large fixed-price projects have hurt margins in past years",
+      "Order inflow swings with chemical, steel and refinery capex",
+      "Bioenergy and green-energy ventures still scaling"
+    ],
+    "aka": [
+      "thermax"
     ]
   },
   {
