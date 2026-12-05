@@ -7,14 +7,14 @@ export const crystalCropProtection: IpoReport = {
   icon: "CCP",
   sectorLabel: "Crop protection & seeds",
   sectorSlug: "chemicals",
-  tagline: "A Delhi-based maker of farm chemicals and hybrid seeds that grew by buying brands from global companies, priced at up to ~₹4,438 Cr",
-  asOf: "Nov 2026",
+  tagline: "A Delhi-based maker of farm chemicals and hybrid seeds that grew by buying brands from global companies, valued at ~₹4,438 Cr at its ₹272 issue price",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Closed · lists 26 Nov",
+    label: "Listed 26 Nov",
     detail:
-      "Bidding closed on 20 Nov 2026 with the ₹455.49 Cr issue subscribed 17.68x (QIB 15.81x, NII 39.16x, retail 9.71x) after a ₹135.96 Cr anchor book at ₹272; allotment was finalised on 23 Nov and the shares are due to list on NSE (CRYSTALCP) and BSE on 26 Nov 2026.",
+      "The IPO is complete: priced at ₹272 (top of the ₹259-272 band) after a ₹135.96 Cr anchor book, the ₹455.49 Cr issue was subscribed 17.68x (QIB 15.81x, NII 39.16x, retail 9.71x), and the shares listed on 26 Nov 2026 at ₹278 on NSE (CRYSTALCP), 2.2% above the issue price, and ₹280 on BSE (+2.9%), a smaller gain than grey-market talk had suggested.",
   },
   timeline: [
     { date: "Dec 2025", event: "DRHP filed: ₹600 Cr fresh issue plus an offer for sale by the promoter and IFC", done: true },
@@ -24,7 +24,7 @@ export const crystalCropProtection: IpoReport = {
     { date: "18 Nov 2026", event: "Issue opens", done: true },
     { date: "20 Nov 2026", event: "Issue closes: 17.68x overall (QIB 15.81x, NII 39.16x, retail 9.71x)", done: true },
     { date: "23 Nov 2026", event: "Allotment finalised", done: true },
-    { date: "26 Nov 2026", event: "Listing on NSE and BSE", done: false },
+    { date: "26 Nov 2026", event: "Listed on NSE at ₹278 (+2.2%) and BSE at ₹280", done: true },
   ],
 
   issue: {
@@ -33,7 +33,8 @@ export const crystalCropProtection: IpoReport = {
     freshCr: 354.77,
     ofsCr: 100.71,
     ofsShares: "37.03 lakh shares",
-    priceBand: "₹259 - 272",
+    priceBand: "₹259 - 272 (priced at ₹272)",
+    issuePrice: 272,
     lotSize: "55 shares (₹14,960)",
     faceValue: "₹10",
     valuation: "~₹4,438 Cr post-issue market cap at the ₹272 upper band (16,31,68,280 shares)",
@@ -206,7 +207,7 @@ export const crystalCropProtection: IpoReport = {
     { title: "Crystal Crop Protection Limited - DRHP", source: "SEBI", url: "https://www.sebi.gov.in/filings/public-issues/dec-2025/crystal-crop-protection-limited-drhp_98530.html", year: "2025" },
     { title: "Crystal Crop Protection IPO dates, price, subscription and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/crystal-crop-protection-ipo/2813/", year: "2026" },
     { title: "Crystal Crop Protection raises ₹136 Cr from anchor investors ahead of IPO", source: "HDFC Sky (PTI)", url: "https://hdfcsky.com/news/crystal-crop-protection-raises-rs-136-cr-from-anchor-investors-ahead-of-ipo", year: "2026" },
-    { title: "Crystal Crop Protection IPO subscription status", source: "m.Stock", url: "https://www.mstock.com/ipo/crystal-crop-protection-ltd/ipo1376", year: "2026" },
+    { title: "Crystal Crop Protection shares list at 2.2% premium on NSE", source: "Groww", url: "https://groww.in/blog/crystal-crop-protection-shares-list-at-2-2-premium-on-nse", year: "2026" },
     { title: "FMC to sell India crop protection business to Crystal Crop for ₹2,375 Cr", source: "Indian Chemical News", url: "https://www.indianchemicalnews.com/chemical/fmc-to-sell-india-crop-protection-business-to-crystal-crop-for-rs-2375-cr-30332", year: "2026" },
     { title: "Crystal Crop Protection IPO priced above peer P/E average", source: "Multibagg", url: "https://www.multibagg.ai/market-pulse/articles/crystal-ipo-valuation-peer-premium-cmwkgpr5v000r2drxvsyzlxz2", year: "2026" },
     { title: "Crystal Crop Protection IPO details", source: "Anand Rathi", url: "https://anandrathi.com/blog/crystal-crop-protection-ipo-details", year: "2026" },

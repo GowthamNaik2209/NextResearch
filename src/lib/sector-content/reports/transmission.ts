@@ -4,17 +4,17 @@ export const transmission: SectorReport = {
   slug: "transmission",
   title: "India Power Transmission & Grid",
   subtitle: "Towers, transformers, HVDC and smart meters behind a ₹9L Cr grid build-out",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive: capex upcycle",
     tone: "pos",
-    line: "Grid spend has to roughly double to meet the 2032 plan; equipment makers hold the scarce capacity, while EPC margins and utility returns stay thin and rate-sensitive.",
+    line: "Grid spend has to roughly double to meet the 2032 plan and line additions more than doubled in H1 FY27; equipment makers hold the scarce capacity, while EPC margins and utility returns stay thin and sensitive to rates, which the RBI raised to 6.00% in Dec 2026.",
   },
   keyStats: [
     { label: "NEP transmission outlay to 2032", value: "₹9.15L Cr", sub: "central + state (PIB, Oct 2024)" },
     { label: "Lines added, H1 FY27", value: "6,108 ckm", sub: "vs 2,411 ckm in H1 FY26 (CEA)" },
-    { label: "Capex needed a year, FY26-FY31", value: "~₹81,000 Cr", sub: "vs ~₹45-48k Cr recently (CareEdge)" },
+    { label: "Capex needed a year, FY26-FY31", value: "~₹81,000 Cr", sub: "vs ~₹45-48k Cr recently (CareEdge, Apr 2026)" },
     { label: "RDSS smart meters installed", value: "5.73 crore", sub: "of 20.33 crore sanctioned, Jun 2026 (MoP)" },
   ],
   thesis: [
@@ -34,9 +34,16 @@ export const transmission: SectorReport = {
 
   developments: [
     {
+      date: "4 Dec 2026",
+      title: "RBI lifts the repo rate to 6.00%",
+      body: "The RBI raised the policy repo rate by 50 bps to 6.00%, after a 25 bps rise to 5.50% on 7 Oct. Transmission owners and InvITs earn fixed 35-year tariffs, so higher rates lower what those cash flows are worth and raise the cost of funding new bids.",
+      impact: "neg",
+      tag: "Rates",
+    },
+    {
       date: "Oct 2026",
       title: "Line additions more than double",
-      body: "CEA data showed 1,807 ckm of 220 kV+ lines added in September 2026 and 6,108 ckm in H1 FY27, against 2,411 ckm a year earlier. The FY27 target is 16,554 ckm, 36% above FY26's 12,139 ckm.",
+      body: "CEA data showed 1,807 ckm of 220 kV+ lines added in September 2026 and 6,108 ckm in H1 FY27, against 2,411 ckm a year earlier; POWERGRID had already built 89% of its 5,299 ckm FY27 target, while private developers were at ~27%. The FY27 target is 16,554 ckm, 36% above FY26's 12,139 ckm (T&D India).",
       impact: "pos",
       tag: "Capex",
     },
@@ -64,16 +71,9 @@ export const transmission: SectorReport = {
     {
       date: "Jun 2026",
       title: "Anti-dumping probe on CRGO steel",
-      body: "DGTR opened an investigation (22 Jun) into CRGO and amorphous-steel imports from China, Japan, Korea and Russia on JSW JFE's complaint. GTRI warned duties would raise transformer costs, since India imports most of its CRGO.",
+      body: "DGTR opened an investigation (22 Jun) into CRGO and amorphous-steel imports from China, Japan, Korea and Russia on JSW JFE's complaint. GTRI warned duties would raise transformer costs, since India imports most of its CRGO. No final findings had been reported by early Dec 2026.",
       impact: "neg",
       tag: "Materials",
-    },
-    {
-      date: "Apr 2026",
-      title: "Capex has to nearly double",
-      body: "In a note published in early Apr 2026 (data as of Jan 2026), CareEdge estimated ~₹2.22L Cr of TBCB projects under implementation (82 schemes, fewer than half on schedule) and said meeting the plan needs ~₹81,000 Cr of transmission capex a year over FY26-FY31.",
-      impact: "pos",
-      tag: "Pipeline",
     },
   ],
 
@@ -141,7 +141,7 @@ export const transmission: SectorReport = {
     ],
     economic: [
       { point: "Capex has to roughly double to ~₹81,000 Cr a year, filling equipment and EPC order books (CareEdge).", impact: "pos" },
-      { point: "Utilities and InvITs are rate-sensitive; higher yields cut what bid-fixed tariffs are worth.", impact: "neutral" },
+      { point: "Utilities and InvITs are rate-sensitive; the repo rate rose to 6.00% on 4 Dec 2026 (from 5.25% before October), cutting what bid-fixed tariffs are worth.", impact: "neg" },
     ],
     social: [
       { point: "Right-of-way compensation disputes with farmers and forest communities delay many lines.", impact: "neg" },
@@ -192,12 +192,13 @@ export const transmission: SectorReport = {
   outlook: {
     bull: "ISTS awards keep pace with the NEP, exports stay strong as the US shortage lasts, and equipment margins hold while capacity ramps.",
     base: "Awards and line additions recover toward the FY27 target, equipment makers grow fast but margins plateau by FY28, and utilities compound their asset base at modest returns.",
-    bear: "Right-of-way and equipment delays push commissioning out, transformer capacity overshoots as exports cool, and higher rates and market coupling weigh on utilities and IEX.",
+    bear: "Right-of-way and equipment delays push commissioning out, transformer capacity overshoots as exports cool, and further rate rises and market coupling weigh on utilities and IEX.",
   },
   reading: [
     { title: "National Electricity Plan (Transmission) launched", source: "Press Information Bureau (Ministry of Power)", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2064751", year: "2024" },
     { title: "Approved inter-state transmission (ISTS) schemes", source: "Central Transmission Utility of India (CTUIL)", url: "https://www.ctuil.in/ists-schemes" },
     { title: "ISTS waiver sunset casts shadow on 26 GW of renewable projects", source: "Crisil Ratings", url: "https://www.crisilratings.com/en/home/newsroom/press-releases/2025/07/ists-waiver-sunset-casts-shadow-on-26-gw-of-renewable-projects.html", year: "2025" },
     { title: "Revamped Distribution Sector Scheme (RDSS)", source: "Ministry of Power", url: "https://rdss.powermin.gov.in/" },
+    { title: "Transmission line addition spikes in September 2026; H1 FY27 more than doubles year on year", source: "T&D India", url: "https://www.tndindia.com/transmission-line-addition-spikes-in-september-2026-achievement-in-h1fy27-more-than-doubles-year-on-year/amp/", year: "2026" },
   ],
 };

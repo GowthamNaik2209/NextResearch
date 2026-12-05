@@ -4,8 +4,9 @@ import type { IpoReport } from "./types";
 // field names another source: restated consolidated FY23-FY25 and Q1 FY26 (Apr-Jun 2025). No FY26 audited
 // figures are public yet; they will come with the RHP. The Oct 2026 revision of the issue (₹600 Cr fresh,
 // OFS of 1.08 crore shares by Evercure only) is as reported by Chittorgarh and IndMoney (cross-checked).
-// Dates and price band: some IPO sites report 27 Nov - 1 Dec 2026, but as of 25 Nov 2026 no RHP, exchange
-// notice or price-band announcement confirms them, so the stage stays "approved".
+// Issue terms (band ₹450-473, 4-8 Dec 2026, anchor book, reservation) from the price-band announcement as
+// reported by Angel One, Ventura and Chittorgarh. The RHP's FY26 figures are not yet added here; the financial
+// slides still show the DRHP's FY23-Q1 FY26 numbers.
 export const integrisMedtech: IpoReport = {
   slug: "integris-medtech",
   name: "Integris Medtech",
@@ -14,34 +15,37 @@ export const integrisMedtech: IpoReport = {
   sectorLabel: "Medical devices & lab solutions",
   sectorSlug: "hospitals",
   tagline: "India's #2 coronary stent maker plus a Southeast Asian lab-supplies business, backed by Everstone",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
-    stage: "approved",
-    label: "SEBI approved",
+    stage: "open",
+    label: "Open · closes 8 Dec",
     detail:
-      "SEBI cleared the draft prospectus in Feb 2026 (13 Feb per IPO trackers), and in Oct 2026 the company cut the fresh issue to ₹600 Cr from ₹925 Cr and halved the offer for sale. Some IPO sites report bidding on 27 Nov-1 Dec 2026, but as of 25 Nov no RHP, price band or exchange notice confirms the dates, so treat them as unconfirmed.",
+      "The ₹1,112.6 Cr issue (₹600 Cr fresh + ₹512.6 Cr offer for sale by Everstone's Evercure) is open for bids from 4 to 8 Dec 2026 at ₹450-473 a share, in lots of 31 shares, after a ₹500.67 Cr anchor book on 3 Dec. Allotment is due on 9 Dec and listing on NSE and BSE on 11 Dec (tentative). On the first day the book was 0.08x covered (retail 0.32x).",
   },
   timeline: [
     { date: "9 Oct 2025", event: "DRHP filed: ₹925 Cr fresh issue + OFS of 2.17 crore shares by Everstone's Evercure and the two co-founders", done: true },
     { date: "Feb 2026", event: "SEBI observations received (13 Feb per IPO trackers)", done: true },
     { date: "Oct 2026", event: "Issue revised: fresh issue cut to ₹600 Cr, OFS halved to 1.08 crore shares, co-founders no longer selling", done: true },
-    { date: "27 Nov-1 Dec 2026", event: "Bidding window reported by some IPO sites; not yet confirmed by an RHP or exchange notice", done: false },
-    { date: "Feb 2027", event: "SEBI approval lapses if the issue has not opened within 12 months", done: false },
+    { date: "3 Dec 2026", event: "Anchor book: ₹500.67 Cr at ₹473", done: true },
+    { date: "4 Dec 2026", event: "Issue opens; price band ₹450-473", done: true },
+    { date: "8 Dec 2026", event: "Issue closes", done: false },
+    { date: "9 Dec 2026", event: "Basis of allotment (tentative)", done: false },
+    { date: "11 Dec 2026", event: "Listing on NSE and BSE (tentative)", done: false },
   ],
 
   issue: {
-    size: "₹600 Cr fresh + OFS of 1.08 crore shares (price band not yet set)",
-    totalCr: null,
+    size: "₹1,112.6 Cr at the ₹473 upper band",
+    totalCr: 1112.6,
     freshCr: 600,
-    ofsCr: null,
+    ofsCr: 512.6,
     ofsShares: "1.08 crore shares (1,08,37,266)",
-    priceBand: null,
-    lotSize: null,
+    priceBand: "₹450 - 473",
+    lotSize: "31 shares (₹14,663 at the upper band)",
     faceValue: "₹1",
     valuation:
-      "Not set until the price band. The only reference point: Everstone's Medicore got shares in a Jun 2025 share swap at ₹1,930.63 each, about ₹644 after the 2:1 bonus, which would value the 10.83 crore pre-issue shares at ~₹7,000 Cr (a related-party price, not the IPO price)",
-    valuationCr: null,
+      "~₹5,724 Cr post-issue market cap at the ₹473 upper band (~₹5,475 Cr at ₹450); below the ~₹7,000 Cr implied by Everstone's Jun 2025 share swap at about ₹644 a share after the bonus",
+    valuationCr: 5724,
     reservation: "QIB at least 75% · NII up to 15% · Retail up to 10% (the company has not met SEBI's profit-track-record test, so at least 75% must go to institutions)",
     exchanges: "NSE, BSE",
     leadManagers: ["ICICI Securities", "Axis Capital", "Citigroup Global Markets India", "IIFL Capital Services"],
@@ -51,13 +55,13 @@ export const integrisMedtech: IpoReport = {
   stance: {
     label: "Big platform, thin underlying profit",
     tone: "neutral",
-    line: "Revenue grew 22.5% in FY25 and EBITDA margins widened to 16.3%, but most sales are third-party products, reported profit swings on one-off items, and the price band that decides the valuation is not out yet.",
+    line: "Revenue grew 22.5% in FY25 and EBITDA margins widened to 16.3%, and the ₹473 top of the band values the company at ~3x FY25 revenue; but most sales are third-party products, reported profit swings on one-off items, and on FY25 earnings the price is ~83x.",
   },
   keyStats: [
-    { label: "Fresh issue", value: "₹600 Cr", sub: "+ OFS of 1.08 crore shares by Everstone's Evercure; band not yet set" },
+    { label: "Issue size", value: "₹1,112.6 Cr", sub: "₹600 Cr fresh + ₹512.6 Cr offer for sale; band ₹450-473" },
     { label: "Revenue, FY25", value: "₹1,902 Cr", sub: "+22.5% YoY; ₹2,333 Cr pro forma with 2025 acquisitions" },
     { label: "EBITDA margin, FY25", value: "16.3%", sub: "12.3% in FY24; adjusted PAT ₹103 Cr" },
-    { label: "India DES market share, FY25", value: "22%", sub: "#2 coronary stent maker by volume (Frost & Sullivan)" },
+    { label: "Valuation at upper band", value: "~₹5,724 Cr", sub: "~3.0x FY25 revenue; ~83x FY25 diluted EPS" },
   ],
   thesis: [
     {
@@ -152,7 +156,7 @@ export const integrisMedtech: IpoReport = {
     { label: "Net working capital, FY25", value: "124 days (152 in Q1 FY26)", tone: "neg" },
     { label: "Goodwill, Jun 2025", value: "₹1,105 Cr of ₹4,020 Cr total assets", tone: "neutral" },
     { label: "Revenue from outside India, FY25", value: "64.9% (53.1% from Asia excl. India)", tone: "neutral" },
-    { label: "Diluted EPS, FY25", value: "₹5.73 (₹27.61 in Q1 FY26 incl. a one-off gain)", tone: "neutral" },
+    { label: "Diluted EPS, FY25", value: "₹5.73 (~83x at ₹473; ₹27.61 in Q1 FY26 incl. a one-off gain)", tone: "neutral" },
   ],
 
   useOfProceeds: [
@@ -180,7 +184,7 @@ export const integrisMedtech: IpoReport = {
     { name: "Entero Healthcare Solutions", ticker: "ENTERO", note: "Healthcare products distributor; a reference for the traded-goods model behind most of the lab business." },
   ],
   valuationNote:
-    "With no price band there is no IPO multiple yet. The DRHP itself says it has no listed peer of similar size and model: Poly Medicure and Laxmi Dental make their own products and earn higher margins than Integris, while most Integris revenue is resold partner brands, closer to a distributor such as Entero. For the stent business, the nearest listed match is Sahajanand Medical Technologies, which listed in Oct 2026. The Jun 2025 share-swap reference (~₹7,000 Cr) would be about 100x FY25 reported earnings but under 4x FY25 revenue; see the peer table for the listed companies' current figures.",
+    "At ₹473 (~₹5,724 Cr after the issue) Integris is priced at ~3.0x FY25 revenue and ~83x FY25 diluted EPS, an earnings multiple inflated by thin reported profit. The DRHP itself says it has no listed peer of similar size and model: Poly Medicure and Laxmi Dental make their own products and earn higher margins than Integris, while most Integris revenue is resold partner brands, closer to a distributor such as Entero. For the stent business, the nearest listed match is Sahajanand Medical Technologies, which listed in Oct 2026. The IPO price is below the ~₹7,000 Cr implied by the Jun 2025 share swap; see the peer table for the listed companies' current figures.",
 
   strengths: [
     { title: "A leading Indian stent maker with evidence", body: "India's #2 coronary stent maker by volume with a 22% share of drug-eluting stents, the only Indian company with a US FDA-approved stent, and two stent platforms backed by 10-year clinical data." },
@@ -197,16 +201,17 @@ export const integrisMedtech: IpoReport = {
   ],
 
   outlook: {
-    bull: "Lab solutions keep growing in India and Southeast Asia, own-brand stents and balloons gain share abroad, debt repayment lifts profits sharply, and the issue is priced below what the earnings recovery implies.",
-    base: "Revenue grows in the high teens, EBITDA margins hold around 16-18%, and lower interest costs turn the margin gains into steadier reported profits, with the price band deciding how much of that is already paid for.",
+    bull: "Lab solutions keep growing in India and Southeast Asia, own-brand stents and balloons gain share abroad, debt repayment lifts profits sharply, and the ₹450-473 band proves cheap against what the earnings recovery implies.",
+    base: "Revenue grows in the high teens, EBITDA margins hold around 16-18%, and lower interest costs turn the margin gains into steadier reported profits, with the ~83x FY25 earnings multiple at the top of the band already paying for much of that.",
     bear: "A key distribution partner leaves or a large acquisition disappoints, stent price caps tighten, and with thin underlying profit the stock trades on a high earnings multiple that leaves little room for error.",
   },
   sources: [
     { title: "Integris Medtech Limited - DRHP (9 Oct 2025)", source: "SEBI", url: "https://www.sebi.gov.in/filings/public-issues/oct-2025/integris-medtech-limited_97342.html", year: "2025" },
-    { title: "Integris Medtech IPO: dates, issue details, financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/integris-medtech-ipo/2774/", year: "2026" },
+    { title: "Integris Medtech IPO: dates, anchor book, subscription and issue details", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/integris-medtech-ipo/2774/", year: "2026" },
     { title: "Integris Medtech IPO size cut: fresh issue and debt repayment", source: "IndMoney", url: "https://www.indmoney.com/blog/ipo/integris-medtech-ipo-fresh-issue-cut-debt-repayment", year: "2026" },
     { title: "Integris Medtech IPO: fresh issue cut to ₹600 crore", source: "IPO Market", url: "https://www.ipomarket.in/news/integris-medtech-ipo-2026-fresh-issue-cut-600-crore-date-price-review", year: "2026" },
     { title: "Integris Medtech gets SEBI nod for ₹925 Cr IPO", source: "Digital Health News", url: "https://www.digitalhealthnews.com/integris-medtech-secures-sebi-approval-for-ipo-plans-inr-925-cr-fundraise-to-fuel-global-expansion", year: "2026" },
+    { title: "Integris Medtech sets price band at ₹450-473, opens on 4 Dec 2026", source: "Angel One", url: "https://www.angelone.in/news/ipos/integris-medtech-sets-price-band-at-450-473-opens-on-december-4-2026", year: "2026" },
     { title: "Everstone-backed Integris Medtech files DRHP with SEBI", source: "BioSpectrum India", url: "https://www.biospectrumindia.com/news/86/26795/everstone-capital-backed-integris-medtech-files-drhp-with-sebi-for-ipo.html", year: "2025" },
   ],
 };

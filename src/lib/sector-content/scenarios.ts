@@ -511,7 +511,7 @@ export const SCENARIOS: Record<string, Scenario[]> = {
       title: "Rates keep rising",
       blurb: "RBI hikes again; home-loan rates up ~50 bp",
       story:
-        "The RBI raised the repo rate to 5.50% in October 2026 and shifted to 'calibrated tightening'. Further hikes pass through to repo-linked home loans within a quarter, raising EMIs and cutting what buyers can borrow. Mid-income and affordable housing feel it first; luxury buyers less so. Lenders reprice loans faster than deposits at first, but growth and asset quality soften. Landlords see cap rates and REIT yields drift up.",
+        "The RBI raised the repo rate to 5.50% in October 2026 and to 6.00% in December. Further hikes pass through to repo-linked home loans within a quarter, raising EMIs and cutting what buyers can borrow. Mid-income and affordable housing feel it first; luxury buyers less so. Lenders reprice loans faster than deposits at first, but growth and asset quality soften. Landlords see cap rates and REIT yields drift up.",
       effect: "headwind",
       impacts: [
         S("residential", 3, "Higher EMIs slow bookings, especially in the sub-₹1 Cr segment"),

@@ -13,7 +13,7 @@ export const oyo: IpoReport = {
   icon: "OYO",
   sectorLabel: "Travel tech & hospitality platforms",
   tagline: "Asset-light hotel and homes platform, now profitable, raising ₹3,350 Cr to cut debt",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "approved",

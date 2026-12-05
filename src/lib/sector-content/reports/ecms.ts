@@ -4,17 +4,17 @@ export const ecms: SectorReport = {
   slug: "ecms",
   title: "India Electronic Components (ECMS)",
   subtitle: "From assembling phones to making what goes inside them",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive, execution-heavy",
     tone: "pos",
-    line: "Approvals have beaten the investment and production targets (jobs still lag); the next 18 months decide whether the PCB, module and laminate plants run full and profitably.",
+    line: "Approvals now run 30% above the investment target and reach into copper foil, cathode material and ceramics; jobs still lag, and 2027 decides whether the first PCB, module and laminate plants run full and profitably.",
   },
   keyStats: [
     { label: "ECMS outlay", value: "₹40,000 Cr", sub: "up from ₹22,919 Cr (Budget 2026-27)" },
-    { label: "Approved investment", value: "₹69,548 Cr", sub: "106 projects to 17 Aug 2026; 12 more (>₹7,500 Cr) on 6 Nov (MeitY)" },
-    { label: "Expected production", value: "₹5.34L Cr", sub: "vs ₹4.57L Cr target (MeitY)" },
+    { label: "Approved investment", value: "₹77,051 Cr", sub: "118 projects, 16 states, to 6 Nov 2026 (MeitY)" },
+    { label: "Expected production", value: "₹5.73L Cr", sub: "vs ₹4.57L Cr target (MeitY, Nov 2026)" },
     { label: "Component imports, FY26", value: "~US$40bn", sub: "of which ICs ~US$30bn (CRISIL)" },
   ],
   thesis: [
@@ -28,17 +28,24 @@ export const ecms: SectorReport = {
     },
     {
       title: "Materials and equipment are the second wave",
-      body: "Capacitor film (SRF), electrolyte additives (Acutaas), acetylene black (PCBL), laminate (Wipro, Kaynes) and machine tools (Jyoti CNC) are now approved - smaller today, but they sell to every plant that follows.",
+      body: "Capacitor film (SRF), electrolyte additives (Acutaas), acetylene black (PCBL), laminate (Wipro, Kaynes), machine tools (Jyoti CNC) and, since Nov 2026, copper foil, cathode material and specialty ceramics are approved - smaller today, but they sell to every plant that follows.",
     },
   ],
 
   developments: [
     {
       date: "6 Nov 2026",
-      title: "Sixth batch: 12 more applications, over ₹7,500 Cr",
-      body: "The government cleared a new tranche of 12 ECMS applications involving over ₹7,500 Cr of investment (IBEF, 9 Nov 2026). Company names and updated cumulative totals were not given: cumulative totals have been published only to 17 Aug 2026, and the 6 Nov list was not itemised.",
+      title: "Sixth tranche: 12 projects, ₹7,503 Cr",
+      body: "First approvals for copper foil, cathode active material and specialty ceramics, led by Indo Asia Copper's ₹3,546 Cr copper-foil plant in Amreli, Gujarat and TACC's ₹2,438 Cr project in Madhya Pradesh; Wipro Pari Robotics and Rockwell Automation won capital-goods approvals. The 12 add ₹39,045 Cr of expected output and 7,127 jobs, taking ECMS to 118 projects and ₹77,051 Cr (MeitY, via Swarajya / Onmanorama).",
       impact: "pos",
       tag: "Approvals",
+    },
+    {
+      date: "Oct-Nov 2026",
+      title: "First listed PCB fab starts trials",
+      body: "Kaynes said trial production at its Kaynes Circuits bare-board plant would start from 1 Oct 2026, with machines in final installation and quality certification under way (Sep-quarter update, CRN Asia). Commercial output and yields are the next test.",
+      impact: "pos",
+      tag: "Capacity",
     },
     {
       date: "Oct 2026",
@@ -50,14 +57,14 @@ export const ecms: SectorReport = {
     {
       date: "17 Aug 2026",
       title: "Fifth tranche: 31 projects, ₹7,877 Cr",
-      body: "Included India's first acetylene black (PCBL) and electrolyte additives (Acutaas), Jyoti CNC's ₹1,021 Cr capital-goods plan and a ₹1,033 Cr Wipro laminate expansion. Totals reached 106 projects and ₹69,548 Cr; 38 projects are producing.",
+      body: "Included India's first acetylene black (PCBL) and electrolyte additives (Acutaas), Jyoti CNC's ₹1,021 Cr capital-goods plan and a ₹1,033 Cr Wipro laminate expansion. At that point 38 approved projects were producing.",
       impact: "pos",
       tag: "Approvals",
     },
     {
       date: "Mar 2026",
       title: "Fourth tranche brings first SMD passives",
-      body: "29 projects worth ₹7,104 Cr, including tantalum polymer capacitors, Lohum's ₹700 Cr rare-earth magnet project (approved, not yet built; MeitY called it India's first magnet plant starting from rare-earth oxides) and Dixon's ₹1,100 Cr display-module plant. Dixon's HKC display JV cleared Press Note 3 on 9 Mar.",
+      body: "29 projects worth ₹7,104 Cr, including tantalum polymer capacitors, Lohum's ₹700 Cr rare-earth magnet project and Dixon's ₹1,100 Cr display-module plant. Dixon's HKC display JV cleared Press Note 3 on 9 Mar.",
       impact: "pos",
       tag: "Approvals",
     },
@@ -68,37 +75,31 @@ export const ecms: SectorReport = {
       impact: "pos",
       tag: "Budget",
     },
-    {
-      date: "2 Jan 2026",
-      title: "Third tranche: ₹41,863 Cr in one go",
-      body: "22 projects including Samsung Display, Foxconn (Yuzhan), Tata Electronics and Motherson enclosures, Hindalco extrusions, AT&S and Ascent-K PCBs, ATL cells and Wipro laminate.",
-      impact: "pos",
-      tag: "Approvals",
-    },
   ],
 
   overview: {
     narrative: [
       "The Electronics Component Manufacturing Scheme was approved by the Cabinet on 28 Mar 2025 and notified on 8 Apr 2025. It runs FY26-FY32 (six years plus an optional gestation year) and pays three ways: a turnover-linked incentive on extra sales, a 25% capex subsidy, or a hybrid of both for priority parts like HDI boards and SMD passives.",
       "Windows for modules, boards and passives closed on 30 Sep 2025; the supply-chain and capital-equipment window stays open until 30 Apr 2027. One percentage point of the turnover rate (five of the 25% capex) is withheld unless employment targets are met.",
-      "Approvals now exceed the scheme's investment (₹59,350 Cr) and production targets, but employment (74,628 vs 91,600) lags, and most big plants are still starting up.",
+      "Approvals - 118 projects covering 34 products in 16 states - now exceed the scheme's investment (₹77,051 Cr vs ₹59,350 Cr) and production (₹5.73L Cr vs ₹4.57L Cr) targets, but employment (81,755 vs 91,600) lags. Nearly half the approved units are MSMEs, and most big plants are still starting up (MeitY, Nov 2026).",
     ],
     chart: {
-      title: "ECMS approved investment, cumulative (to 17 Aug 2026)",
+      title: "ECMS approved investment, cumulative",
       unit: "₹ '000 Cr",
-      source: "MeitY / PIB tranche announcements (Oct 2025 - Aug 2026); the 6 Nov 2026 tranche (12 applications, >₹7,500 Cr) is left out as no official cumulative total was published",
+      source: "MeitY / PIB tranche announcements, Oct 2025 - 6 Nov 2026 (₹77,051 Cr across 118 projects after the sixth tranche)",
       points: [
         { label: "Oct 25", value: 5.5 },
         { label: "Nov 25", value: 12.7 },
         { label: "Jan 26", value: 54.6 },
         { label: "Mar 26", value: 61.7 },
         { label: "Aug 26", value: 69.5 },
+        { label: "Nov 26", value: 77.1 },
       ],
     },
     snapshot: [
-      { label: "Projects approved (to 17 Aug 2026)", value: "106 in 15 states", tone: "pos" },
-      { label: "Projects in production", value: "38 (16 under construction)", tone: "neutral" },
-      { label: "Direct jobs approved vs target", value: "74,628 vs 91,600", tone: "neg" },
+      { label: "Projects approved (to 6 Nov 2026)", value: "118 in 16 states, 34 products", tone: "pos" },
+      { label: "Projects in production (Aug 2026)", value: "38 of 106 then approved", tone: "neutral" },
+      { label: "Direct jobs approved vs target", value: "81,755 vs 91,600", tone: "neg" },
       { label: "Phone production, FY26", value: "~₹6.27L Cr", tone: "pos" },
       { label: "Domestic value addition (GTRI)", value: "~18-20%", tone: "neg" },
       { label: "Capital-equipment window closes", value: "30 Apr 2027", tone: "neutral" },
@@ -106,28 +107,28 @@ export const ecms: SectorReport = {
   },
 
   valueChain: [
-    { stage: "Materials & passives", zoneIds: ["laminate", "passives", "cellmat"], margin: "Specialty chemicals earn well (Acutaas ~27% net, FY26); commodity carbon thin (PCBL ~2%)", moat: "high", note: "Global oligopolies in laminate and MLCCs; Indian entry via materials and film. Paid as a 25% capex subsidy." },
+    { stage: "Materials & passives", zoneIds: ["laminate", "passives", "cellmat"], margin: "Specialty chemicals earn well; commodity materials (carbon, copper foil) run thin", moat: "high", note: "Global oligopolies in laminate, copper foil and MLCCs; Indian entry via materials, film and, since Nov 2026, foil and ceramics. Paid as a 25% capex subsidy." },
     { stage: "Bare boards (PCB, HDI)", zoneIds: ["mlb", "hdi"], margin: "Not yet reported - plants ramping", moat: "high", note: "Capital- and know-how-heavy; HDI gets 25% capex plus 4-8% of extra sales. Risk of many fabs starting at once." },
     { stage: "Modules (camera, display)", zoneIds: ["camera", "display"], margin: "Thin; set by phone brands", moat: "medium", note: "High volume, Chinese/Korean technology partners, 1-5% turnover incentive." },
-    { stage: "Enclosures & equipment", zoneIds: ["enclosures", "capgoods"], margin: "Machine-tool ~16% net (Jyoti CNC, FY26)", moat: "medium", note: "Precision machining for phones and laptops; Indian machine tools chase the capex wave." },
-    { stage: "EMS assembly", zoneIds: ["ems"], margin: "~3-10% net (Dixon 3.4%, Kaynes 10%, FY26)", moat: "low", note: "Scale and customers; backward integration is how assemblers lift margins." },
+    { stage: "Enclosures & equipment", zoneIds: ["enclosures", "capgoods"], margin: "Machine tools and automation earn mid-teens EBITDA or better; enclosures thinner", moat: "medium", note: "Precision machining for phones and laptops; Indian machine tools and factory-automation makers (approved Nov 2026) chase the capex wave." },
+    { stage: "EMS assembly", zoneIds: ["ems"], margin: "Low single-digit net for phone assembly; higher for industrial and auto EMS", moat: "low", note: "Scale and customers; backward integration is how assemblers lift margins." },
   ],
 
   drivers: [
     { title: "Phone and laptop assembly", metric: "₹6.27L Cr phones, FY26", body: "Every phone assembled here is a customer for local enclosures, HDI boards, camera and display modules and cells." },
     { title: "Component demand", metric: "US$240bn by 2030 (CII)", body: "CII sees India's demand for components and sub-assemblies rising from ~US$45.5bn to US$240bn by 2030 if electronics output reaches US$500bn." },
-    { title: "Incentive design", metric: "1-10% of extra sales / 25% capex", body: "Paid only on delivered incremental sales or capex, with an employment-linked slice - money follows real production." },
+    { title: "Incentive design", metric: "1-10% of extra sales / 25% capex", body: "Paid only on delivered incremental sales or capex, with an employment-linked slice - money follows real production. States such as UP add matching support up to 100% of eligible capex." },
     { title: "China+1 sourcing", metric: "~US$40bn imports, FY26", body: "Brands want non-China supply for US and European markets; import substitution is a large, visible pool." },
   ],
   mix: {
-    title: "ECMS approved investment by tranche (to 17 Aug 2026)",
-    source: "MeitY / PIB (₹69,548 Cr total, to 17 Aug 2026)",
+    title: "ECMS approved investment by tranche (₹77,051 Cr, to 6 Nov 2026)",
+    source: "MeitY / PIB tranche announcements; shares of the cumulative total",
     slices: [
-      { label: "Oct 2025 (7 projects)", value: 8 },
-      { label: "Nov 2025 (17 projects)", value: 11 },
-      { label: "Jan 2026 (22 projects)", value: 60 },
-      { label: "Mar 2026 (29 projects)", value: 10 },
-      { label: "Aug 2026 (31 projects)", value: 11 },
+      { label: "Oct-Nov 2025 (24 projects)", value: 16.5 },
+      { label: "Jan 2026 (22 projects)", value: 54.4 },
+      { label: "Mar 2026 (29 projects)", value: 9.2 },
+      { label: "Aug 2026 (31 projects)", value: 10.2 },
+      { label: "Nov 2026 (12 projects)", value: 9.7 },
     ],
   },
 
@@ -141,11 +142,11 @@ export const ecms: SectorReport = {
       { point: "Many fabs and module plants start at once; low early utilisation and Chinese pricing can squeeze margins.", impact: "neg" },
     ],
     social: [
-      { point: "~74,600 direct jobs approved so far, concentrated in Tamil Nadu, Karnataka, UP and Andhra Pradesh.", impact: "pos" },
+      { point: "~81,800 direct jobs approved so far, concentrated in Tamil Nadu, Karnataka, UP and Andhra Pradesh; nearly half the approved units are MSMEs.", impact: "pos" },
       { point: "Shortage of experienced PCB, clean-room and process engineers.", impact: "neg" },
     ],
     technological: [
-      { point: "First Indian HDI, laminate, SMD passives and battery-material plants - real capability building.", impact: "pos" },
+      { point: "First Indian HDI, laminate, SMD passives, copper foil, cathode-material and battery-material plants - real capability building.", impact: "pos" },
       { point: "Most know-how is licensed from Korean, Chinese, Japanese or European partners.", impact: "neutral" },
     ],
     legal: [
@@ -172,7 +173,7 @@ export const ecms: SectorReport = {
   ],
 
   companyNews: [
-    { key: "kaynes", date: "Aug 2026", development: "In Aug 2026 Kaynes said its Chennai PCB plant would go live within about a month; start-up not yet confirmed as of late Nov 2026.", impact: "The first large ECMS board fab to start - a test of yields and customer uptake.", tone: "pos" },
+    { key: "kaynes", date: "Nov 2026", development: "Sep-quarter update: Kaynes Circuits' bare-board plant set to begin trial production from 1 Oct 2026, with machine installation in its final stage and phase 1 of quality certification complete (CRN Asia). Commercial start not yet confirmed.", impact: "The first large listed ECMS board fab to start - a test of yields and customer uptake.", tone: "pos" },
     { key: "acutaas", date: "Aug 2026", development: "ECMS approval for its Jhagadia electrolyte-additives plant: ₹119 Cr eligible investment, up to 25% incentive through FY31.", impact: "Chemicals companies join the electronics supply chain via battery materials.", tone: "pos" },
     { key: "amber", date: "Jun 2026", development: "Broke ground on the Ascent-K HDI/flex PCB plant near Jewar and signed a cooperation pact with Germany's Schweizer Electronic.", impact: "Shows HDI capacity moving from approval to construction with European know-how.", tone: "pos" },
     { key: "srf", date: "May 2026", development: "Commissioned phase 1 of its capacitor-grade BOPP film line at Indore (~₹277 Cr).", impact: "First local supply of the dielectric film inside film capacitors.", tone: "pos" },
@@ -188,7 +189,7 @@ export const ecms: SectorReport = {
   ],
   outlook: {
     bull: "PCB, HDI, laminate and module plants ramp on schedule, phone exports keep surging, and EMS margins rise as in-house components replace imports.",
-    base: "Most approved plants start between now and FY28 with a year of start-up losses; incentives flow from FY27-FY28 and a handful of listed leaders capture most of the value.",
+    base: "Most of the 118 approved plants start between now and FY28 with a year of start-up losses; incentives flow from FY27-FY28 and a handful of listed leaders capture most of the value.",
     bear: "Fabs start together into weak demand, Chinese pricing undercuts them, and JV approvals stall - leaving under-used capacity and delayed incentive claims.",
   },
   reading: [
@@ -196,7 +197,7 @@ export const ecms: SectorReport = {
     { title: "Guidelines and portal launch for ECMS", source: "Press Information Bureau", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2124620" },
     { title: "First batch of seven ECMS projects approved", source: "Press Information Bureau", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2182986" },
     { title: "ECMS 2025: incentives and eligibility", source: "India Briefing", url: "https://www.india-briefing.com/news/ecms-2025-application-incentives-eligibility-37134.html/" },
-    { title: "Government clears 12 electronics component manufacturing proposals under ECMS", source: "IBEF, 9 Nov 2026", url: "https://www.ibef.org/news/government-clears-12-electronics-component-manufacturing-proposals-worth-over-us-791-89-million-under-ecms" },
+    { title: "Centre approves 12 new ECMS projects worth Rs 7,503 crore", source: "Swarajya, 7 Nov 2026", url: "https://swarajyamag.com/tech/indias-electronics-component-manufacturing-push-gains-momentum-as-centre-approves-12-new-projects-worth-rs-7503-crore", year: "2026" },
     { title: "Industry reports", source: "India Cellular & Electronics Association (ICEA)", url: "https://www.icea.org.in/" },
   ],
 };

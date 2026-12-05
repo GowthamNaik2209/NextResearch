@@ -4,17 +4,17 @@ export const capmarkets: SectorReport = {
   slug: "capmarkets",
   title: "India Capital Markets",
   subtitle: "Exchanges, depositories, registrars, fund houses, brokers and wealth managers - the toll roads on India's savings",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive on plumbing, cautious on F&O",
     tone: "neutral",
-    line: "SIP flows and new investors keep growing the steady layers (registrars, depositories, AMCs); options-linked earnings at exchanges and brokers stay hostage to SEBI and tax changes.",
+    line: "SIP flows above ₹32,000 Cr a month and new investors keep growing the steady layers (registrars, depositories, AMCs); options-linked earnings at exchanges and brokers stay hostage to SEBI and tax changes, and RBI's rate hikes make debt-fund flows choppier.",
   },
   keyStats: [
     { label: "Mutual-fund AUM, Oct 2026", value: "₹83.4L Cr", sub: "+0.9% MoM; ₹73.7L Cr at Mar 2026 (AMFI)" },
     { label: "Monthly SIP inflow, Oct 2026", value: "₹32,160 Cr", sub: "Sep's ₹32,490 Cr is the record; ~10 crore SIP accounts (AMFI)" },
-    { label: "Demat accounts, Jul 2026", value: "~23.4 crore", sub: "11.4 crore in Mar 2023 (CDSL, NSDL)" },
+    { label: "Mutual-fund folios, Oct 2026", value: "28.78 crore", sub: "15.8 lakh added in the month; ~10 crore SIP accounts paid in (AMFI)" },
     { label: "Options trading volumes, FY26", value: "down ~50%", sub: "after SEBI's F&O curbs (SEBI annual report)" },
   ],
   thesis: [
@@ -34,9 +34,16 @@ export const capmarkets: SectorReport = {
 
   developments: [
     {
-      date: "Oct-Nov 2026",
-      title: "SIPs hold near their record; AUM recovers",
-      body: "AMFI's September data showed record SIP inflows of ₹32,490 Cr while industry AUM fell 5.1% to ₹82.6L Cr on quarter-end debt outflows. In October SIPs eased to ₹32,160 Cr, equity funds took in ₹32,994 Cr (a 68th straight month of inflows) and AUM rose 0.9% to ₹83.4L Cr as debt money returned.",
+      date: "4 Dec 2026",
+      title: "RBI raises the repo rate to 6.00%",
+      body: "RBI's second hike since October (50 bps, after 25 bps on 7 Oct) raises yields on new money in debt funds but cuts the value of bonds they already hold. Quarter-end debt outflows had already cut industry AUM 5.1% in September before money returned in October (AMFI).",
+      impact: "neutral",
+      tag: "Rates",
+    },
+    {
+      date: "Nov 2026",
+      title: "SIPs hold above ₹32,000 Cr; AUM recovers",
+      body: "AMFI's October data (11 Nov) showed SIP inflows of ₹32,160 Cr, a third month above ₹32,000 Cr after September's record ₹32,490 Cr. Equity funds took in ₹32,994 Cr (a 68th straight month of inflows), industry net inflows were ₹1.74L Cr as debt money returned, and AUM rose 0.9% to ₹83.4L Cr. Specialised investment funds held ₹42,670 Cr.",
       impact: "pos",
       tag: "Flows",
     },
@@ -57,23 +64,9 @@ export const capmarkets: SectorReport = {
     {
       date: "Apr 2026",
       title: "Higher STT and new SEBI fund rules take effect",
-      body: "STT on futures rose to 0.05% (from 0.02%) and on options premium to 0.15% (from 0.1%). SEBI's new mutual-fund regulations split expense ratios into a base fee, brokerage and levies, and halved the brokerage schemes may pay (cash 6 bps, derivatives 2 bps).",
+      body: "STT on futures rose to 0.05% (from 0.02%) and on options premium to 0.15% (from 0.1%), as announced in the Feb 2026 Budget. SEBI's new mutual-fund regulations split expense ratios into a base fee, brokerage and levies, and halved the brokerage schemes may pay (cash 6 bps, derivatives 2 bps).",
       impact: "neg",
       tag: "Policy",
-    },
-    {
-      date: "Feb 2026",
-      title: "Budget surprises with an F&O tax hike",
-      body: "Union Budget 2026-27 raised STT on derivatives from 1 Apr 2026. SEBI's chair later said no further F&O curbs were being considered for now and weekly expiry days would stay unchanged.",
-      impact: "neg",
-      tag: "Tax",
-    },
-    {
-      date: "Jul 2025",
-      title: "SEBI's Jane Street order",
-      body: "SEBI barred Jane Street and impounded ~₹4,844 Cr over alleged Bank Nifty manipulation. The firm deposited the amount and is contesting the order at SAT (hearings continuing in Oct 2026); the case showed how much options volume a few large traders supplied.",
-      impact: "neg",
-      tag: "Enforcement",
     },
   ],
 
@@ -82,7 +75,7 @@ export const capmarkets: SectorReport = {
     narrative: [
       "India's capital-markets chain earns small fees on very large flows: a management fee on ₹83L Cr of fund assets, a charge on every trade, a fee for every demat account and fund transaction. Most of these businesses need little capital and pay out much of their profit.",
       "Returns differ by layer. Exchanges, depositories and registrars are regulated duopolies with very high margins. AMCs and wealth managers compound with assets but face SEBI fee cuts. Brokers and investment banks are the most cyclical.",
-      "The swing factor is regulation of derivatives. SEBI's 2024-26 rules and higher STT cut options volumes sharply, shifting growth toward cash equities, SIPs, commodities (MCX) and fee-based wealth.",
+      "The swing factors are derivatives rules and interest rates. SEBI's 2024-26 rules and higher STT cut options volumes sharply, shifting growth toward cash equities, SIPs, commodities (MCX) and fee-based wealth; RBI's 75 bps of hikes since October 2026 make debt-fund flows more volatile.",
     ],
     chart: {
       title: "Mutual-fund industry AUM (March-end; latest Oct 2026)",
@@ -102,7 +95,7 @@ export const capmarkets: SectorReport = {
       { label: "SIP assets share of MF AUM, Oct 2026 (AMFI)", value: "21.2%", tone: "pos" },
       { label: "NSE options premium share, Q1 FY27 (NSE RHP)", value: "~68%, from ~97% in FY24", tone: "neg" },
       { label: "CAMS share of MF AUM serviced, Q2 FY27", value: "~67% (KFin the rest)", tone: "neutral" },
-      { label: "Demat accounts by depository, Jul 2026", value: "CDSL ~18.8 Cr, NSDL ~4.6 Cr", tone: "neutral" },
+      { label: "Equity fund net inflows, Oct 2026 (AMFI)", value: "₹32,994 Cr, 68th month in a row", tone: "pos" },
       { label: "STT on options premium from Apr 2026", value: "0.15% (was 0.1%)", tone: "neg" },
       { label: "Individual F&O traders who lost money, FY26 (SEBI study, Aug 2026)", value: "87.7%", tone: "neg" },
     ],
@@ -117,7 +110,7 @@ export const capmarkets: SectorReport = {
   ],
 
   drivers: [
-    { title: "SIP habit", metric: "₹32,160 Cr a month", body: "SIP inflows of ₹32,160 Cr in Oct 2026, just below Sep's record ₹32,490 Cr (AMFI), keep equity AUM growing through market dips, feeding AMCs, registrars and distributors." },
+    { title: "SIP habit", metric: "₹32,160 Cr a month", body: "SIP inflows have stayed above ₹32,000 Cr for three months (AMFI, Aug-Oct 2026), from ~10 crore accounts, keeping equity AUM growing through market dips and feeding AMCs, registrars and distributors." },
     { title: "New investors", metric: "~23.4 crore demat accounts", body: "Accounts doubled from Mar 2023 to Jul 2026; each one pays depositories and brokers, and smaller towns are the fastest-growing source." },
     { title: "Primary markets", metric: "NSE, SBI Funds, ICICI Pru AMC listed", body: "A deep IPO pipeline feeds bankers, listing fees, registrar allotments and new wealth for private-wealth firms." },
     { title: "Commodity options", metric: "MCX options turnover tripled", body: "Bullion options lifted MCX's Q1 FY27 options turnover more than threefold year on year - growth outside SEBI's equity F&O curbs." },
@@ -138,7 +131,7 @@ export const capmarkets: SectorReport = {
     ],
     economic: [
       { point: "Rising incomes and the shift from gold, property and deposits grow AUM and accounts.", impact: "pos" },
-      { point: "Fees are a share of market value, so earnings fall with markets (debt outflows cut AUM 5% in Sep 2026).", impact: "neg" },
+      { point: "Fees are a share of market value, so earnings fall with markets; rising rates (repo 6.00% from Dec 2026) make debt flows swing (outflows cut AUM 5% in Sep 2026).", impact: "neg" },
     ],
     social: [
       { point: "SIP investing has become a mass habit, including in smaller towns.", impact: "pos" },
@@ -172,11 +165,11 @@ export const capmarkets: SectorReport = {
   ],
 
   companyNews: [
-    { key: "angelOne", date: "Oct 2026", development: "Q2 FY27 profit rose ~58% YoY to ₹335 Cr; client base ~4 crore, but orders fell ~10% QoQ and its retail equity turnover share slipped ~0.5 pt to ~19.7%.", impact: "Broker profits recovered from the curbs, but order growth has stalled.", tone: "neutral" },
-    { key: "cams", date: "Oct 2026", development: "Q2 FY27 revenue rose ~10% and profit ~14% as serviced AUM reached ~₹58L Cr; share of industry AUM slipped to ~67%.", impact: "Registrar growth tracks AUM, slowed by telescopic pricing.", tone: "neutral" },
-    { key: "hdfcAmc", date: "Oct 2026", development: "Q2 FY27 profit grew ~4% YoY to ~₹750 Cr on ~14% revenue growth; quarterly AUM share steady at ~11%.", impact: "Shows how fee-yield pressure and costs slow AMC profit even as AUM grows.", tone: "neutral" },
+    { key: "angelOne", date: "Oct 2026", development: "Q2 FY27: client base ~4 crore, but orders fell ~10% from the previous quarter and its share of retail equity turnover slipped ~0.5 pt to ~19.7% (company).", impact: "Broker earnings recovered from the curbs, but order growth has stalled.", tone: "neutral" },
+    { key: "cams", date: "Oct 2026", development: "Q2 FY27: AUM serviced reached ~₹58L Cr, while its share of industry AUM slipped to ~67% (company).", impact: "Registrar growth tracks AUM, slowed by telescopic pricing.", tone: "neutral" },
+    { key: "hdfcAmc", date: "Oct 2026", development: "Q2 FY27: quarterly average AUM share steady at ~11%, with profit growth well behind AUM growth as fee yields fell (company).", impact: "Shows how fee-yield pressure and costs slow AMC earnings even as AUM grows.", tone: "neutral" },
     { key: "nse", date: "Sep 2026", development: "Listed on BSE on 24 Sep 2026 after a ₹22,561.57 Cr pure offer for sale, priced at the top of the band.", impact: "Completes the listing of India's core market infrastructure; NSE receives no new money.", tone: "neutral" },
-    { key: "mcx", date: "Aug 2026", development: "Q1 FY27 profit roughly doubled YoY to ~₹413 Cr; options notional turnover more than tripled on bullion contracts.", impact: "Commodity options are the fastest-growing exchange revenue in India.", tone: "pos" },
+    { key: "mcx", date: "Aug 2026", development: "Q1 FY27: options notional turnover more than tripled from a year earlier on bullion contracts (company).", impact: "Commodity options are the fastest-growing exchange business in India.", tone: "pos" },
     { key: "sbiFunds", date: "Jul 2026", development: "Listed on 21 Jul 2026 at a ~7% premium after a ~42-times-subscribed OFS by SBI and Amundi; slipped below the issue price within weeks.", impact: "Gives investors the industry's largest AMC, at a valuation the market questioned.", tone: "neutral" },
   ],
 
@@ -196,5 +189,6 @@ export const capmarkets: SectorReport = {
     { title: "Market Pulse: monthly review of investors, volumes and market structure", source: "National Stock Exchange of India", url: "https://www.nseindia.com/research/publications-reports-nse-market-pulse", year: "2026" },
     { title: "SEBI reports and studies (F&O trader profitability)", source: "SEBI", url: "https://www.sebi.gov.in/reports-and-statistics/reports.html", year: "2026" },
     { title: "Net losses of individual F&O traders widened in FY25", source: "Business Standard", url: "https://www.business-standard.com/markets/news/net-losses-of-traders-in-fo-widens-in-fy25-sebi-study-125070701221_1.html", year: "2025" },
+    { title: "Highlights of AMFI mutual fund industry monthly data, October 2026", source: "Equitybulls (AMFI data)", url: "https://www.equitybulls.com/news/379006/highlights-amfi-mutual-fund-industry-monthly-data-october-2026", year: "2026" },
   ],
 };
