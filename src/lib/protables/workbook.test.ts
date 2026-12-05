@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { PRO_METRIC_BY_ID, type ProMetric } from "./catalogue";
+import type { ProRow } from "./state";
+import { proTableFileName, proTableSheets } from "./workbook";
+
+const M = (id: string): ProMetric => {
+  const m = PRO_METRIC_BY_ID.get(id);
+  if (!m) throw new Error(`no metric ${id}`);
+  return m;
+};
+const row = (ticker: string, name: string, values: ProRow["values"], why: ProRow["why"] = {}): ProRow => ({ ticker, name, layer: "Towers", values, why });
+const asOf = { figures: "2026-12-04", prices: "2026-12-04", holdings: "2026-09-30" };
+
+test("header lines: industry, as-of dates, the filters by name, then the column header", () => {
+  const [sh] = proTableSheets({
+    name: "Power Transmission & Grid",
+    asOf,
+    columns: [M("mcap"), M("aboveSma200"), M("rsiBelow30")],
+    rows: [row("KEC", "KEC International", { mcap: 24_000, aboveSma200: 3.1, rsiBelow30: 22 })],
+    filters: [M("aboveSma200"), M("rsiBelow30")],
+  });
+  assert.equal(sh.rows[0][0], "Power Transmission & Grid");
+  assert.match(String(sh.rows[1][0]), /^Figures as of 4 Dec 2026/);
+  assert.match(String(sh.rows[1][0]), /30 Sep 2026/);
+  assert.equal(sh.rows[2][0], "Filters: Above SMA 200 + RSI below 30");
+  assert.deepEqual(sh.rows[3].slice(0, 3), ["Company", "Ticker", "Layer"]);
+  assert.equal(sh.freezeTop, true);
+  assert.ok(sh.bold?.includes(3));
+});
+
+test("no filters says so; zero rows still gives every header line", () => {
+  const [sh] = proTableSheets({ name: "Railways", asOf: { figures: "2026-12-04", prices: null, holdings: null }, columns: [M("pe")], rows: [], filters: [] });
+  assert.equal(sh.rows.length, 4);
+  assert.equal(sh.rows[2][0], "No filters");
+  assert.equal(sh.rows[3][0], "Company");
+});
+
+test("columns follow the chip order; numbers stay numbers; a blank is empty, not a dash", () => {
+  const [sh] = proTableSheets({
+    name: "Railways",
+    asOf,
+    columns: [M("pe"), M("mcap"), M("supertrendUp"), M("layer")],
+    rows: [row("RVNL", "Rail Vikas Nigam", { pe: null, mcap: 72_000.4, supertrendUp: true, layer: "EPC" }, { pe: "Loss-making" })],
+    filters: [],
+  });
+  const head = sh.rows[3].map(String);
+  assert.ok(head[3].startsWith("P/E"));
+  assert.ok(head[4].startsWith("Market cap"));
+  assert.ok(head[5].startsWith("Supertrend up"));
+  assert.equal(head[6], "Layer");
+  const r = sh.rows[4];
+  assert.deepEqual(r.slice(0, 3), ["Rail Vikas Nigam", "RVNL", "Towers"]);
+  assert.equal(r[3], null);
+  assert.notEqual(r[3], "—");
+  assert.equal(typeof r[4], "number");
+  assert.equal(r[5], "Yes");
+  assert.equal(r[6], "EPC");
+});
+
+test("file name: pro-table-<slug>-<YYYY-MM-DD>.xlsx", () => {
+  assert.equal(proTableFileName("transmission", new Date(2026, 11, 5, 9, 30)), "pro-table-transmission-2026-12-05.xlsx");
+  assert.equal(proTableFileName("nifty-500", new Date(2026, 0, 9)), "pro-table-nifty-500-2026-01-09.xlsx");
+});
