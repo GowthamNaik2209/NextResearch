@@ -176,7 +176,10 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
     : null;
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5">
+    // Fills the full view's body (min-h-0 down the chain, so nothing grows with the table): the table
+    // box takes the height left over, at least 260 px, and scrolls both ways itself, which keeps the
+    // header row and the company column fixed.
+    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <ProMetricPicker pref={pref} onChange={setPref} none={none} className={BTN_PRIMARY} />
         <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN_QUIET}>
@@ -212,7 +215,7 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
       )}
 
       {/* Keyed by industry, so switching starts the box at the top left. */}
-      <div key={slug} className="min-h-[260px] flex-1 overflow-auto rounded-xl border border-line bg-panel">
+      <div key={slug} className="min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain rounded-xl border border-line bg-panel">
         {!data ? (
           <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center text-sm text-ink-soft">
             {fail === "missing" ? (

@@ -236,8 +236,11 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
         </div>
         <CloseButton closeRef={closeRef} onClose={close} />
       </header>
-      <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8">
+      {/* Pro tables: the table box scrolls both ways inside the screen (header row and company column
+          fixed), so the body fills the height instead of growing with the table. Below 480 px of room
+          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. */}
+      <div ref={body} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain" + (view === "pro" ? " flex flex-col" : "")}>
+        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1" : "")}>
           {data === undefined ? (
             <p className="text-sm text-ink-soft">Loading {name}&hellip;</p>
           ) : data === null ? (
