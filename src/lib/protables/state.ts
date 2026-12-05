@@ -108,3 +108,21 @@ export function mergePrefs(local: ProPref | null, account: ProPref | null): { pr
   if (local) return { pref: local, upload: true };
   return { pref: DEFAULT_PREF, upload: false };
 }
+
+/** Most chips a saved set may carry (the catalogue is far smaller; this only bounds a hostile body). */
+export const MAX_PREF_CHIPS = 120;
+
+/** The PUT body check: `{ pref }` with at most 120 `{ id: string; on: boolean }` chips, then cleaned by parsePref. Anything else is null. */
+export function readPrefBody(raw: unknown): ProPref | null {
+  if (!raw || typeof raw !== "object") return null;
+  const pref = (raw as { pref?: unknown }).pref;
+  if (!pref || typeof pref !== "object") return null;
+  const chips = (pref as { chips?: unknown }).chips;
+  if (!Array.isArray(chips) || chips.length > MAX_PREF_CHIPS) return null;
+  for (const c of chips) {
+    if (!c || typeof c !== "object") return null;
+    const { id, on } = c as { id?: unknown; on?: unknown };
+    if (typeof id !== "string" || typeof on !== "boolean") return null;
+  }
+  return parsePref(pref);
+}
