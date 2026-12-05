@@ -4,20 +4,23 @@
 // basket heatmap reads them: a stock whose prices aren't read by then shows "Prices loading" and is
 // listed in `pending`, the answer is not kept, and the view asks again (what was read meanwhile is
 // held in the price store's caches, so each ask fills in more). A stock with no price series at all
-// says so and is not pending, so the table can still be kept.
+// says so and is not pending. The table is kept only when complete: nothing pending, the price
+// statistics installed and the covered-stock comparison (RS vs industry) built; until then it is
+// `partial` and the view asks again.
 import { unstable_cache } from "next/cache";
 import { getSector } from "@/lib/sector-content";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
 import { isoDay } from "@/lib/financials/rows";
 import { latestDueTradingDay } from "@/lib/financials/trading-day";
-import { ensureRiskStats } from "@/lib/baskets/projection-risk-data";
+import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { byDeadline } from "@/lib/baskets/run";
 import { PERIODS, type Period } from "@/lib/baskets/periods";
 import { seriesStats } from "@/lib/baskets/stats";
+import { sinceDays } from "@/lib/prices/bars";
 import { getMarketStocks } from "@/lib/landing/market-data";
-import { PRICES_TAG, priceStorePaused, storedDailyChart } from "@/lib/prices/store";
-import { loadBasket } from "@/lib/signals/data";
+import { PRICES_TAG, priceStorePaused } from "@/lib/prices/store";
+import { loadBasket, PanelPending, type BasketData } from "@/lib/signals/data";
 import { readingsNow, type Reading } from "@/lib/signals/readings";
 import type { Metrics } from "@/lib/signals/compute";
 import { isReit } from "@/components/stock/merge";
@@ -32,15 +35,16 @@ export type ProTableData = {
   /** figures: the company-table snapshot; prices: the last bar day read; holdings: the latest quarter end used (all YYYY-MM-DD). */
   asOf: { figures: string; prices: string | null; holdings: string | null };
   rows: ProRow[];
-  /** Stocks whose prices (or the day's returns, or shareholding) were still loading: ask again shortly. */
+  /** Stocks whose price series were still loading: ask again shortly. */
   pending: string[];
+  /** Not complete yet (stocks pending, price statistics or the industry comparison still loading): not kept, ask again. */
+  partial: boolean;
 };
 
 export type ProDeps = {
   loadBasket: typeof loadBasket;
   marketStocks: typeof getMarketStocks;
   holdings: typeof latestHoldings;
-  chart1y: (t: string) => Promise<{ t: string; c: number }[] | null>;
   /** How long the prices are waited for (default PRICES_BUDGET_MS). */
   budgetMs?: number;
   /** The price store is skipping reads on this instance: a stock it found nothing for is still loading, not without history. */
@@ -59,7 +63,8 @@ const TOO_NEW = "Not enough price history yet";
 const PANEL_LOADING = "Industry comparison still loading";
 const TRUST = "REITs and InvITs file unitholding, which the shareholding table doesn't carry";
 const NO_HOLDINGS = "No shareholding stored";
-const HOLDINGS_LOADING = "Shareholding loading";
+const NO_RETURNS = "Returns not available right now";
+const HOLDINGS_DOWN = "Shareholding not available right now";
 const NOT_REPORTED = "Not reported";
 const NO_PREVIOUS = "No earlier quarter stored";
 
@@ -105,6 +110,8 @@ const ABOVE: [string, string, string][] = [
 /** Every column the stock's own prices fill (near52High stays the company table's, ruling R1). */
 const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y"];
 const RET_IDS: Partial<Record<Period, string>> = { "1D": "ret1d", "1W": "ret1w", "1M": "ret1m", "3M": "ret3m", "6M": "ret6m", "1Y": "ret1y" };
+// "Largest fall 1Y": the last year of the closes already loaded (the store's 1Y range, prices/shape.ts).
+const YEAR_DAYS = 366;
 const OWN_IDS = ["promoters", "fii", "dii", "public", "shareholders", "dPromoters", "dFii", "dDii"] as const;
 const CHANGE_OF: Partial<Record<(typeof OWN_IDS)[number], keyof Holding>> = { dPromoters: "promoters", dFii: "fii", dDii: "dii" };
 
@@ -174,21 +181,51 @@ function fillOwnership(values: Record<string, ProValue>, why: Record<string, str
 
 // ---------------------------------------------------------------- reading the prices under a budget
 
-type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; points: boolean };
+type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null };
+type Run = { panelPending: boolean };
 const FAILED = "failed" as const;
 
-async function loadOne(t: string, deps: ProDeps): Promise<Loaded> {
-  const [basket, pts] = await Promise.all([deps.loadBasket([t], false), deps.chart1y(t)]);
+/** The deepest fall over the last year of a stock's loaded closes, % (0 or negative), or null under two closes. */
+export function yearFall(mx: Metrics): number | null {
+  const { t, c } = mx.ctx.bars;
+  const pts: { t: string; c: number }[] = [];
+  t.forEach((day, i) => {
+    const v = c[i];
+    if (fin(v) && v > 0) pts.push({ t: day, c: v });
+  });
+  if (!pts.length) return null;
+  const year = sinceDays(pts, YEAR_DAYS, Date.parse(`${pts[pts.length - 1].t}T00:00:00Z`));
+  return year.length >= 2 ? (seriesStats(year)?.maxDd ?? null) : null;
+}
+
+/**
+ * A stock's bars, with the covered-stock panel when it is built (RS vs industry). The panel isn't
+ * waited for: asking starts its build (one at a time per instance), and until it is in, the stocks
+ * are read without it; later asks fill RS vs industry.
+ */
+async function basketOf(t: string, deps: ProDeps, run: Run): Promise<BasketData | null> {
+  if (!run.panelPending) {
+    try {
+      return await deps.loadBasket([t], true, 0);
+    } catch (e) {
+      if (!(e instanceof PanelPending)) throw e;
+      run.panelPending = true;
+    }
+  }
+  return deps.loadBasket([t], false);
+}
+
+async function loadOne(t: string, deps: ProDeps, run: Run): Promise<Loaded> {
+  const basket = await basketOf(t, deps, run);
   // No Nifty 50 in the store (it is down or pausing): a read to try again, not a stock without prices.
   if (!basket) throw new Error("no benchmark");
   const mx = basket.stocks.find((s) => s.ticker === t)?.mx ?? null;
   const days = mx?.ctx.bars.t;
-  const st = pts && pts.length >= 2 ? seriesStats(pts) : null;
-  return { mx, lastDay: days?.length ? days[days.length - 1] : null, fall: st ? st.maxDd : null, points: !!pts?.length };
+  return { mx, lastDay: days?.length ? days[days.length - 1] : null, fall: mx ? yearFall(mx) : null };
 }
 
 /** Each ticker's prices, read a few at a time until the deadline; null for one still loading then (none is started after it). */
-async function readAll(tickers: string[], deps: ProDeps): Promise<Map<string, Loaded | null>> {
+async function readAll(tickers: string[], deps: ProDeps, run: Run): Promise<Map<string, Loaded | null>> {
   const deadline = Date.now() + (deps.budgetMs ?? PRICES_BUDGET_MS);
   const out = new Map<string, Loaded | null>();
   let next = 0;
@@ -200,7 +237,7 @@ async function readAll(tickers: string[], deps: ProDeps): Promise<Map<string, Lo
           out.set(t, null);
           continue;
         }
-        const got = await byDeadline(loadOne(t, deps).catch(() => FAILED), deadline);
+        const got = await byDeadline(loadOne(t, deps, run).catch(() => FAILED), deadline);
         out.set(t, got === FAILED ? null : got);
       }
     }),
@@ -211,12 +248,17 @@ async function readAll(tickers: string[], deps: ProDeps): Promise<Map<string, Lo
 /**
  * Adds the returns 1D to 1Y (the landing's per-stock returns), the deepest fall over a year, the
  * technical filters and readings, and the shareholding to rows from proTableCompanies. Returns new
- * rows (the ones passed in are left as they are), the stocks still loading, and the as-of days.
+ * rows (the ones passed in are left as they are), the stocks whose prices are still loading, the
+ * as-of days, and whether the industry comparison was still being built.
  */
-export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<{ rows: ProRow[]; pending: string[]; asOf: { prices: string | null; holdings: string | null } }> {
+export async function fillMarket(
+  rows: ProRow[],
+  deps: ProDeps,
+): Promise<{ rows: ProRow[]; pending: string[]; asOf: { prices: string | null; holdings: string | null }; panelLoading: boolean }> {
   const tickers = rows.map((r) => r.ticker);
+  const run: Run = { panelPending: false };
   const [prices, market, holdings] = await Promise.all([
-    readAll(tickers, deps),
+    readAll(tickers, deps, run),
     deps.marketStocks().catch(() => null),
     deps.holdings(tickers).catch(() => null),
   ]);
@@ -243,9 +285,8 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<{ rows:
       if (!id) return;
       const v = rets?.[i];
       if (fin(v)) values[id] = r4(v);
-      else blank([id], !market ? LOADING : rets ? TOO_NEW : NO_PRICES);
+      else blank([id], rets ? TOO_NEW : NO_RETURNS);
     });
-    if (!market) waiting = true;
 
     // Prices: the technical filters and readings, and the deepest fall
     const got = prices.get(r.ticker) ?? null;
@@ -253,20 +294,19 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<{ rows:
       blank(PRICE_IDS, LOADING);
       waiting = true;
     } else {
-      if (got.mx) fillPrices(values, why, got.mx);
-      else blank(PRICE_IDS, got.points ? TOO_NEW : NO_PRICES);
-      if (fin(got.fall)) {
-        values.maxFall1y = r4(got.fall);
-        delete why.maxFall1y;
-      } else blank(["maxFall1y"], got.points ? TOO_NEW : NO_PRICES);
+      if (got.mx) {
+        fillPrices(values, why, got.mx);
+        if (fin(got.fall)) {
+          values.maxFall1y = r4(got.fall);
+          delete why.maxFall1y;
+        } else blank(["maxFall1y"], TOO_NEW);
+      } else blank(PRICE_IDS, NO_PRICES);
       if (got.mx && got.lastDay && (!pricesAsOf || got.lastDay > pricesAsOf)) pricesAsOf = got.lastDay;
     }
 
     // Ownership
-    if (!holdings) {
-      blank(OWN_IDS, HOLDINGS_LOADING);
-      waiting = true;
-    } else {
+    if (!holdings) blank(OWN_IDS, HOLDINGS_DOWN);
+    else {
       const h = holdings.get(r.ticker);
       fillOwnership(values, why, r.ticker, h);
       if (h && (!holdingsAsOf || h.quarter > holdingsAsOf)) holdingsAsOf = h.quarter;
@@ -275,7 +315,7 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<{ rows:
     if (waiting) pending.push(r.ticker);
     return { ...r, values, why };
   });
-  return { rows: out, pending, asOf: { prices: pricesAsOf, holdings: holdingsAsOf } };
+  return { rows: out, pending, asOf: { prices: pricesAsOf, holdings: holdingsAsOf }, panelLoading: run.panelPending };
 }
 
 // ---------------------------------------------------------------- the cached table
@@ -285,7 +325,6 @@ export const PRO_DEPS: ProDeps = {
   loadBasket,
   marketStocks: getMarketStocks,
   holdings: latestHoldings,
-  chart1y: (t) => storedDailyChart(t, "1Y"),
   storePaused: priceStorePaused,
 };
 
@@ -295,9 +334,10 @@ async function assemble(slug: string): Promise<ProTableData | null> {
   const sector = getSector(slug);
   const base = proTableCompanies(slug);
   if (!sector || !base) return null;
-  const { rows, pending, asOf } = await fillMarket(base, PRO_DEPS);
+  const { rows, pending, asOf, panelLoading } = await fillMarket(base, PRO_DEPS);
   const figures = dataAsOf();
-  return { slug, name: sector.name, asOf: { figures: isoDay(figures) ?? figures, ...asOf }, rows, pending };
+  const partial = pending.length > 0 || riskStatsLoading() || panelLoading;
+  return { slug, name: sector.name, asOf: { figures: isoDay(figures) ?? figures, ...asOf }, rows, pending, partial };
 }
 
 // Outside a Next server (a script) unstable_cache has no cache and throws: build without it.
@@ -305,8 +345,8 @@ const noNextCache = (e: unknown) => e instanceof Error && e.message.includes("in
 
 /**
  * An industry's (or index's) Pro table, null for an unknown or muted one. Kept in the shared data cache
- * per trading day (the daily price top-up expires PRICES_TAG) only when nothing is pending: a partial
- * answer goes out as it is and the next ask builds again.
+ * per trading day (the daily price top-up expires PRICES_TAG) only when complete (not `partial`): a
+ * partial answer goes out as it is and the next ask builds again.
  */
 export async function buildProTable(slug: string): Promise<ProTableData | null> {
   const day = latestDueTradingDay(new Date()).toISOString().slice(0, 10);
@@ -314,10 +354,10 @@ export async function buildProTable(slug: string): Promise<ProTableData | null> 
   const kept = unstable_cache(
     async () => {
       const data = await assemble(slug);
-      if (data?.pending.length) {
+      if (data?.partial) {
         partial.data = data;
         // Thrown so it is not kept; buildProTable answers with it below.
-        throw new Error(`pro tables: ${slug} has ${data.pending.length} stocks still loading`);
+        throw new Error(`pro tables: ${slug} not complete yet (${data.pending.length} stocks still loading)`);
       }
       return data;
     },

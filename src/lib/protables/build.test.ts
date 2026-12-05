@@ -1,24 +1,37 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Metrics } from "@/lib/signals/compute";
-import type { BasketData } from "@/lib/signals/data";
+import { PanelPending, type BasketData } from "@/lib/signals/data";
 import type { MarketStocks } from "@/lib/landing/market-data";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import type { ProRow } from "./state";
-import { fillMarket, type ProDeps } from "./build";
+import { fillMarket, yearFall, type ProDeps } from "./build";
 import { pickLatestQuarters, type Holding } from "./holdings";
 
 const DAY = "2026-12-04";
 
-/** A stand-in for the signals engine: each id reads `values[id]` on the one (last) bar. */
-function fakeMx(values: Record<string, number | null>, opts: { unavailable?: Record<string, string>; notLoaded?: string[]; day?: string } = {}): Metrics {
+/** A stand-in for the signals engine: each id reads `values[id]` on the last bar; `closes` are the bars before it. */
+function fakeMx(
+  values: Record<string, number | null>,
+  opts: { unavailable?: Record<string, string>; notLoaded?: string[]; day?: string; closes?: { t: string; c: number }[] } = {},
+): Metrics {
+  const before = opts.closes ?? [];
+  const t = [...before.map((p) => p.t), opts.day ?? DAY];
+  const c = [...before.map((p) => p.c), values.close ?? null];
+  const atLast = (v: number | null) => [...before.map(() => null), v];
   return {
-    ctx: { bars: { t: [opts.day ?? DAY], c: [values.close ?? null] } },
+    ctx: { bars: { t, c } },
     unavailable: (id: string) => opts.unavailable?.[id] ?? null,
     notLoaded: (id: string) => !!opts.notLoaded?.includes(id),
-    get: (id: string) => [values[id] ?? null],
+    get: (id: string) => atLast(values[id] ?? null),
   } as unknown as Metrics;
 }
+const YEAR = [
+  { t: "2025-06-01", c: 200 }, // over a year before the last close: left out
+  { t: "2026-01-01", c: 100 },
+  { t: "2026-03-01", c: 120 },
+  { t: "2026-06-01", c: 90 },
+];
 
 const FULL = {
   close: 110, sma20: 100, sma50: 120, sma200: 100, ema21: 110, ema50: 88, supertrend: 105, macd: 2, macdSignal: 1,
@@ -52,12 +65,6 @@ function deps(stocks: Record<string, Stock>, over: Partial<ProDeps> = {}): ProDe
     marketStocks: async () =>
       ({ asOf: DAY, movers: {}, up: {}, stocks: Object.fromEntries(Object.keys(stocks).map((t) => [t, { n: t, r: [1, 2, 3, 4, 5, 6, 7] }])) }) as unknown as MarketStocks,
     holdings: async () => new Map<string, Holding>(),
-    chart1y: async () => [
-      { t: "2026-01-01", c: 100 },
-      { t: "2026-03-01", c: 120 },
-      { t: "2026-06-01", c: 90 },
-      { t: "2026-12-04", c: 110 },
-    ],
     budgetMs: 200,
     storePaused: () => false,
     ...over,
@@ -153,7 +160,7 @@ test("a read that fails is retried later (pending), not taken as no history", as
 });
 
 test("a stock with no price series at all: 'No price history', not pending (so the table can be kept)", async () => {
-  const { rows, pending } = await fillMarket([row("NEW")], deps({ NEW: "missing" }, { chart1y: async () => null }));
+  const { rows, pending } = await fillMarket([row("NEW")], deps({ NEW: "missing" }));
   assert.deepEqual(pending, []);
   assert.equal(rows[0].values.rsi14, null);
   assert.equal(rows[0].why.rsi14, "No price history");
@@ -174,11 +181,14 @@ test("ret1d…ret1y come from the market returns in PERIODS order; 3Y stays the 
   assert.equal(v.ret3y, 12);
 });
 
-test("returns not worked out yet: 'Prices loading' and every stock pending", async () => {
-  const { rows, pending } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks: async () => null }));
-  assert.equal(rows[0].values.ret1d, null);
-  assert.equal(rows[0].why.ret1y, "Prices loading");
-  assert.deepEqual(pending, ["AAA"]);
+test("market returns down (null or failing): 'Returns not available right now', nobody pending", async () => {
+  for (const marketStocks of [async () => null, async () => Promise.reject(new Error("landing build"))]) {
+    const { rows, pending } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks }));
+    assert.equal(rows[0].values.ret1d, null);
+    assert.equal(rows[0].why.ret1y, "Returns not available right now");
+    assert.deepEqual(pending, []);
+    assert.equal(rows[0].values.rsi14, 72);
+  }
 });
 
 test("a stock the market returns don't carry, or a period it has no return for", async () => {
@@ -187,12 +197,43 @@ test("a stock the market returns don't carry, or a period it has no return for",
   assert.equal(rows[0].values.ret1w, null);
   assert.equal(rows[0].why.ret1w, "Not enough price history yet");
   assert.equal(rows[1].values.ret1d, null);
-  assert.equal(rows[1].why.ret1d, "No price history");
+  assert.equal(rows[1].why.ret1d, "Returns not available right now");
 });
 
-test("largest fall 1Y is the 1-year closes' deepest drop", async () => {
-  const { rows } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
-  assert.equal(rows[0].values.maxFall1y, -25);
+test("largest fall 1Y is the deepest drop over the last year of the bars already loaded (one read per stock)", async () => {
+  const { rows } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL, { closes: YEAR }) }));
+  assert.equal(rows[0].values.maxFall1y, -25, "120 to 90; the 200 over a year back is left out");
+  const one = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
+  assert.equal(one.rows[0].values.maxFall1y, null);
+  assert.equal(one.rows[0].why.maxFall1y, "Not enough price history yet");
+  assert.equal(yearFall(fakeMx({ close: 50 }, { closes: [{ t: "2026-11-01", c: 100 }] })), -50);
+});
+
+test("the industry comparison is asked for without waiting; while it builds, stocks load without it and aren't pending", async () => {
+  const calls: string[] = [];
+  let first = true;
+  const base = deps({ AAA: fakeMx(FULL, { notLoaded: ["rsInd63"] }), BBB: fakeMx(FULL, { notLoaded: ["rsInd63"] }) });
+  const loadBasket: ProDeps["loadBasket"] = async (tickers, needPanel, wait) => {
+    calls.push(`${tickers.join(",")}:${needPanel}:${wait ?? ""}`);
+    if (needPanel && first) {
+      first = false;
+      throw new PanelPending();
+    }
+    return base.loadBasket(tickers, needPanel, wait);
+  };
+  const out = await fillMarket([row("AAA"), row("BBB")], { ...base, loadBasket });
+  assert.equal(calls[0], "AAA:true:0", "asks for the panel with no wait");
+  assert.ok(calls.includes("AAA:false:"), "then reads the stock without it");
+  assert.equal(out.panelLoading, true);
+  assert.deepEqual(out.pending, []);
+  for (const r of out.rows) {
+    assert.equal(r.values.rsInd63, null);
+    assert.equal(r.why.rsInd63, "Industry comparison still loading");
+    assert.equal(r.values.rsi14, 72);
+  }
+  const built = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
+  assert.equal(built.panelLoading, false);
+  assert.equal(built.rows[0].values.rsInd63, 4);
 });
 
 test("shareholding: values and quarter changes; a trust gets the unitholding reason; others say none stored", async () => {
@@ -221,10 +262,11 @@ test("a quarter change with no quarter before it says so", async () => {
   assert.equal(rows[0].why.shareholders, "Not reported");
 });
 
-test("shareholding that can't be read: the stocks are asked again (pending), nothing breaks", async () => {
+test("shareholding that can't be read: blank with a reason, not pending (pending is only for prices still loading)", async () => {
   const { rows, pending } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { holdings: async () => Promise.reject(new Error("pooler")) }));
-  assert.deepEqual(pending, ["AAA"]);
-  assert.equal(rows[0].why.promoters, "Shareholding loading");
+  assert.deepEqual(pending, []);
+  assert.equal(rows[0].values.promoters, null);
+  assert.equal(rows[0].why.promoters, "Shareholding not available right now");
   assert.equal(rows[0].values.rsi14, 72);
 });
 
