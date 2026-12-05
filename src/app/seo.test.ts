@@ -92,3 +92,7 @@ test("each /updates view has its own canonical, sitemap entry and llms.txt line"
     assert.ok(listed(llms, view), `${view}: llms.txt`);
   }
 });
+
+test("llms.txt says every industry page has Pro tables", () => {
+  assert.ok(llms.includes("Industry pools and Pro tables"), "llms.txt: Pro tables line");
+});
