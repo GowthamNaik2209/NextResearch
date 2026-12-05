@@ -109,3 +109,14 @@ test("parseShareholdingHistory keeps every quarter, plus earlier years' March fi
   assert.equal(q.at(-1)!.others, null);
   assert.deepEqual(parseShareholdingHistory("<html></html>"), []);
 });
+
+test("the annual P&L starts at the first year with sales (a demerged shell's or an idle plant's zero years dropped)", () => {
+  const html = `<section id="profit-loss"><table><thead><tr><th></th><th>Mar 2024 (S) 6m</th><th>Mar 2025 (S)</th><th>Mar 2026</th></tr></thead><tbody>
+<tr><td>Sales +</td><td>0</td><td>0</td><td>13,587</td></tr>
+<tr><td>Net Profit +</td><td>-0</td><td>-0</td><td>-2,935</td></tr>
+<tr><td>EPS in Rs</td><td>-2.00</td><td>-3.00</td><td>-288,200.00</td></tr></tbody></table></section>`;
+  const p = parseCompanyPage(html);
+  assert.deepEqual(p.annual?.years, ["Mar 2026"]);
+  assert.deepEqual(p.annual?.series.find((s) => s.label === "Sales")?.values, [13587]);
+  assert.deepEqual(p.annual?.series.find((s) => s.label === "Net Profit")?.values, [-2935]);
+});

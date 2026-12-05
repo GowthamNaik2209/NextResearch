@@ -25,13 +25,13 @@ test("dominantIndustry: fixed ticker sets give their pre-index answers", () => {
 });
 
 test("dominantIndustry: a basket of index-only companies still compares with its index", () => {
-  // Welspun Corp and Jindal Saw are mapped only in the broad indices.
-  const got = dominantIndustry(["WELCORP", "JINDALSAW"]);
+  // Indraprastha Gas and Mahanagar Gas are mapped only in the broad indices.
+  const got = dominantIndustry(["IGL", "MGL"]);
   assert.ok(got && isBroadIndex(got), String(got));
 });
 
 test("counted industries: index membership adds nothing (pre-index counts)", () => {
-  const want: Record<string, number> = { ETERNAL: 4, TMPV: 4, KOTAKBANK: 4, "M&M": 4, SBIN: 4, SAIL: 3, JWL: 1, TTML: 1, LT: 14, DIXON: 5 };
+  const want: Record<string, number> = { ETERNAL: 4, TMPV: 4, KOTAKBANK: 4, "M&M": 4, SBIN: 4, SAIL: 4, JWL: 1, TTML: 1, LT: 14, DIXON: 5 };
   for (const [t, n] of Object.entries(want)) {
     const st = basketStock(t);
     assert.ok(st, t);

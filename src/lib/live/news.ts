@@ -167,7 +167,10 @@ const GENERIC = new Set(
     // imports", "coking coal prices", "building materials", and Infotech in many names.
     "graphite action construction infotech stainless coking materials " +
     // Industrial machinery (Dec 2026): "ferrous scrap prices", "pneumatic tools", "refractories demand".
-    "ferrous pneumatic refractories refractory").split(" ")
+    "ferrous pneumatic refractories refractory " +
+    // Steel and metals (Dec 2026): "seamless pipes", "aluminium castings", "manganese ore", "ferro alloys", "special
+    // steels", "nitrogen oxides" - words from the new names that alone say nothing about one company.
+    "seamless castings manganese alloys alloy steels oxides").split(" ")
 );
 // "&" and "and" are dropped so "Transformers and Rectifiers" matches "Transformers & Rectifiers".
 const normalize = (s: string) =>
@@ -206,7 +209,10 @@ const GROUP = new Set(
     "martin lloyds indraprastha " +
     // Industrial machinery (Dec 2026): Norton antivirus and Norton motorcycles (Grindwell Norton goes by "Grindwell");
     // "Nari Shakti", "Mission Shakti", Shakti Bhog and the actor (Shakti Pumps); people named Shanthi (Shanthi Gears).
-    "norton shakti shanthi").split(" ")
+    "norton shakti shanthi " +
+    // Steel and metals (Dec 2026): the Kalyani group (Kalyani Steels, Bharat Forge, "Baba Kalyani"); Maithan the dam,
+    // the town and Maithan Power (Tata Power-DVC).
+    "kalyani maithan").split(" ")
 );
 // Short names headlines use, including a group name that alone conventionally means one company
 // here ("Mahindra" = M&M).
@@ -507,6 +513,20 @@ const ALIASES: Record<string, string[]> = {
   WENDT: ["wendt india"],
   IFGLEXPOR: ["ifgl"],
   AJAXENGG: ["ajax fiori"],
+  // Steel and metals (Dec 2026). Never bare "Jindal", "Kalyani", "Shyam", "Lloyds", "Welspun", "Hindustan", "LME" (the
+  // London Metal Exchange), "HCL" (HCL Tech) or "CIL". BALCO is VAML's; ESL Steel (formerly Electrosteel Steels) and
+  // Sesa Goa's ore are VISL's; Novelis is Hindalco's.
+  JINDALSTEL: ["jspl"],
+  SAIL: ["steel authority"],
+  TATASTEEL: ["tiscon"],
+  JSWSTEEL: ["neosteel"],
+  VAML: ["balco", "bharat aluminium"],
+  VISL: ["esl steel", "electrosteel steels", "sesa goa"],
+  HINDALCO: ["novelis", "birla copper"],
+  MOIL: ["manganese ore india"],
+  KIOCL: ["kudremukh iron ore"],
+  SANDUMA: ["smiore"],
+  HITECH: ["hitech pipes"],
 };
 // A broker's research desk or a rating agency quoted on someone else ("Motilal Oswal sees 25% upside
 // in Dixon", "ICRA expects steel demand to grow", "... GDP seen at 6.5%: CRISIL"): the name opens the
@@ -707,6 +727,13 @@ const NOT_ABOUT: Record<string, RegExp> = {
   VESUVIUS: /\bmount vesuvius\b|\bpompeii\b|\bvolcan|\berupt|\bvesuvius (?:plc|group)\b|\bftse\b/i,
   // George Wendt, the actor.
   WENDT: /\bgeorge wendt\b/i,
+  // Steel and metals (Dec 2026).
+  // "Hi-tech" the word, Hyderabad's Hitech City and Hi-Tech Gears: only the pipe maker's own name counts.
+  HITECH: only("hi[- ]?tech pipes|\\bnse:\\s*hitech\\b"),
+  // Ecolab's Nalco Water and Nalco Champion, not National Aluminium.
+  NATIONALUM: /\bnalco (?:water|champion)\b|\becolab\b/i,
+  // Bennett, Coleman & Co (BCCL, the Times Group), not Bharat Coking Coal.
+  BHARATCOAL: /\bbennett,? coleman\b|\btimes (?:group|network|internet)\b/i,
   NFL: /\b(?:playoffs?|super bowl|touchdowns?|quarterbacks?|chiefs|bills|patriots|eagles|cowboys|49ers|packers|steelers|ravens|nfl (?:season|games?|teams?|week|stars?|players?|draft))\b/i,
 };
 // Companies that go by an acronym that is also a short word ("Forest Rec parkrun", "Highlights: Rec"):
@@ -721,6 +748,9 @@ const ACRONYM_NAMES: Record<string, { caps: RegExp; full: RegExp }> = {
   PFOCUS: { caps: /\bPrime Focus\b|\bPRIME FOCUS\b|\bPFOCUS\b|\bDNEG\b/, full: /\bprime focus (?:ltd|limited|technologies)\b/i },
   // Kirloskar Oil Engines' short name is also the bird and a first name ("Koel Mallick"): "KOEL" in capitals only.
   KIRLOSENG: { caps: /\bKOEL\b|\bKIRLOSENG\b/, full: /\bkirloskar oil\b/i },
+  // "Set sail", "markets sail higher"; "toil and moil".
+  SAIL: { caps: /\bSAIL\b/, full: /\bsteel authority\b/i },
+  MOIL: { caps: /\bMOIL\b/, full: /\bmanganese ore \(?india\b/i },
 };
 
 // Tickers that are ordinary words ("US Embassy ..."), so they don't identify the company on their own.
@@ -742,7 +772,9 @@ const WORD_TICKERS = new Set(["EMBASSY", "ACI", "OIL", "ROUTE", "MEIL", "ARE&M",
   // Broad indices (Dec 2026): "an ace", "graphite" the mineral.
   "ACE", "GRAPHITE",
   // Industrial machinery (Dec 2026): the volcano, a surname.
-  "VESUVIUS", "WENDT"]);
+  "VESUVIUS", "WENDT",
+  // Steel and metals (Dec 2026): "hi-tech", the Kerala Super League and KSL.com.
+  "HITECH", "KSL"]);
 // Separately listed companies, outside our coverage, whose names contain one of ours. A match
 // that sits inside one of these (or inside another covered company's name) doesn't count.
 const OTHER_COMPANIES = [
@@ -762,7 +794,7 @@ const OTHER_COMPANIES = [
   "Shriram Properties", "Power Grid InvIT", "PowerGrid InvIT", "Tata Investment", "Nestle SA",
   "Brookfield Asset Management", "Waaree RTL", "Juniper Networks", "Jio Hotstar",
   "Midwest Energy", "Midwest Advanced Materials", "Bajaj Auto Credit", "Hinduja Leyland Finance", "ACI Worldwide",
-  "Jyoti Structures", "Kalyani Steels", "Ola Cabs", "ASM International", "Bharat FIH", "Indian Rare Earths",
+  "Jyoti Structures", "Ola Cabs", "ASM International", "Bharat FIH", "Indian Rare Earths",
   "TVS Supply Chain", "TVS Holdings",
   // Nov 2026 sectors. (SBI Funds, HDFC AMC, ICICI Prudential AMC and ICICI Lombard are covered now, so
   // their names and aliases come in through rivals().)
@@ -813,6 +845,9 @@ const OTHER_COMPANIES = [
   "Lloyds Engineering", "Lloyds Enterprises", "Usha International",
   // Industrial machinery (Dec 2026): Kirloskar Industries (above) stays uncovered; Kirloskar Ferrous and SKF India
   // Industrial are covered now, so their names come in through rivals().
+  // Steel and metals (Dec 2026): look-alikes of the new names. (Kalyani Steels and the index-only metal names are
+  // covered now: their names come in through rivals().)
+  "Shyam Century", "Mukand Sumi", "Mukand Engineers", "Maithan Power",
 ].map(normalize);
 
 const nameWords = (name: string) => normalize(name.replace(/\(.*?\)/g, "")).split(" ").filter(Boolean);
@@ -945,6 +980,9 @@ const WORD_NAMES: Record<string, string> = {
   // Industrial machinery: the volcano; the surname ("Wendt India" and "Vesuvius India" still match as before).
   VESUVIUS: "vesuvius",
   WENDT: "wendt",
+  // Steel and metals: people named Mukand; the Sandur assembly seat and town ("Sandur Manganese" still matches as before).
+  MUKANDLTD: "mukand",
+  SANDUMA: "sandur",
 };
 // Words that put a headline in a company's business; and contexts that take it out (sport, courts).
 const BUSINESS_CONTEXT =

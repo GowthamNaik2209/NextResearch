@@ -24,6 +24,7 @@ import { isUsablePage, parseCompanyPage, parseShareholdingHistory } from "@/lib/
 import { shareholdingWriter } from "@/lib/flows/shareholding";
 import type { ShareholdingQuarter } from "@/lib/flows/types";
 import type { SupplierFinancials } from "@/lib/sector-content";
+import { parseCrore } from "@/lib/sector-content/core";
 import { listIpos } from "@/lib/ipo-content";
 import { FISCAL_YEARS, formatAsOf, formatPrice } from "./rows";
 import { readCompanyTable } from "./query";
@@ -154,6 +155,19 @@ export function hasYearGap(years: string[]): boolean {
 // Screener addresses a few listings by a code its search doesn't return for the ticker.
 const SCREENER_ID: Record<string, string> = { ALTIUSINVIT: "543225" };
 
+// Companies whose Screener ROE is plainly wrong against Screener's own book value and latest-year
+// profit (Maithan Alloys, Dec 2026: ROE shown 0.54% on ₹441 Cr profit and ₹1,570 book value a share,
+// about 9.6%). Their ROE is worked out from those instead: profit over book value times shares
+// (market cap over price). Add a ticker only after checking the page by hand.
+export const ROE_FROM_BOOK = new Set(["MAITHANALL"]);
+
+/** Return on equity, %, from the latest year's profit (₹ Cr), book value a share, price and market cap (₹ Cr); null when any is missing. */
+export function roeFromBook(np: number | null | undefined, bookValue: number | null | undefined, price: number | null | undefined, mcapCr: number | null | undefined): number | null {
+  if (np == null || !bookValue || !price || !mcapCr) return null;
+  const equityCr = bookValue * (mcapCr / price);
+  return equityCr > 0 ? Math.round((np / equityCr) * 1000) / 10 : null;
+}
+
 export const isStandalone = (f: SupplierFinancials) => /standalone figures/i.test(f.note ?? "");
 
 /** One company's current figures from Screener, or null when its page could not be read. Throws ScreenerBlocked. */
@@ -219,7 +233,7 @@ export async function fetchSnapshot(ticker: string, standalone: boolean, tlSlug:
     price: k.price,
     range: k.low52w != null && k.high52w != null ? [k.low52w, k.high52w] : null,
     cagr,
-    kpi: [k.pe, k.bookValue, k.divYield, k.roce, k.roe, k.faceValue],
+    kpi: [k.pe, k.bookValue, k.divYield, k.roce, ROE_FROM_BOOK.has(ticker) ? (roeFromBook(history?.np.at(-1), k.bookValue, k.price, parseCrore(k.marketCap)) ?? k.roe) : k.roe, k.faceValue],
     basis,
     latestRev,
     history,

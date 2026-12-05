@@ -13,62 +13,12 @@ export const NEW_COMPANIES: Record<string, Text> = {
     risks: ["Relies on imported chips and components", "Price competition and dealer credit tie up working capital"],
     aka: ["CP Plus"],
   },
-  GPIL: {
-    name: "Godawari Power & Ispat",
-    role: "Chhattisgarh-based maker of iron ore pellets, sponge iron, steel billets and wire, with its own iron ore mines and power plants",
-    strengths: ["Own iron ore mines keep raw-material costs low", "Captive power plants cut energy costs"],
-    risks: ["Earnings swing with pellet and steel prices", "Changes to mining leases, royalties or iron ore export duties"],
-  },
-  JINDALSAW: {
-    name: "Jindal Saw",
-    role: "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
-    strengths: ["A leading Indian maker of ductile iron pipes for drinking-water schemes", "Wide range of pipe types serves water, energy and industrial buyers"],
-    risks: ["Orders depend on government water schemes and pipeline projects", "Iron ore, coking coal and steel cost swings"],
-  },
-  WELCORP: {
-    name: "Welspun Corp",
-    role: "Maker of large-diameter steel pipes for oil, gas and water pipelines from plants in India, the US and Saudi Arabia, plus ductile iron pipes and other products",
-    strengths: ["Plants in India, the US and Saudi Arabia serve markets that favour local supply", "Large order book from oil, gas and water pipeline projects"],
-    risks: ["Orders depend on pipeline projects and energy prices", "Changes in US trade and energy policy affect its US business"],
-  },
-  // Metals & Mining.
-  JSL: {
-    name: "Jindal Stainless",
-    role: "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
-    strengths: ["Largest stainless steel maker in India, with a wide product range", "Growing use of stainless steel in railways, metros and process plants"],
-    risks: ["Nickel and ferro-chrome price swings", "Cheap stainless imports from China and Indonesia"],
-  },
-  LLOYDSME: {
-    name: "Lloyds Metals & Energy",
-    role: "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
-    strengths: ["Owns a large, high-grade iron ore mine", "Moving into pellets and steel to earn more per tonne mined"],
-    risks: ["The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output", "Large expansion spending raises execution and funding risk"],
-  },
-  NSLNISP: {
-    name: "NMDC Steel",
-    role: "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
-    strengths: ["A new, large integrated steel plant", "Iron ore from NMDC's nearby mines"],
-    risks: ["Earnings rest on a single plant running at steady, high output", "A possible government stake sale could change its ownership and strategy"],
-  },
-  SARDAEN: {
-    name: "Sarda Energy & Minerals",
-    role: "Raipur-based maker of sponge iron, ferro alloys, billets and wire rods, with its own coal and iron ore mines and hydro and thermal power",
-    strengths: ["Captive mines and power plants lower costs", "Hydro power plants add steadier income"],
-    risks: ["Ferro alloy and steel prices are cyclical", "Mining and power projects carry approval and execution risk"],
-  },
   // Oil Gas & Consumable Fuels.
   ATGL: {
     name: "Adani Total Gas",
     role: "City gas distributor selling CNG and piped natural gas across many licence areas in India, part-owned by the Adani group",
     strengths: ["Licences for a wide spread of city gas areas", "Room to add customers as piped gas reaches new areas"],
     risks: ["Cuts in cheap domestic gas allocation raise costs", "News about the wider Adani group has moved the shares sharply"],
-  },
-  BHARATCOAL: {
-    name: "Bharat Coking Coal",
-    role: "Coal India subsidiary mining coking coal and other coal in the Jharia and Raniganj coalfields of Jharkhand and West Bengal",
-    strengths: ["India's main domestic source of coking coal, which steelmakers otherwise import", "Backing of its parent, Coal India"],
-    risks: ["Old mines with underground fires in Jharia raise costs and resettlement issues", "Coal prices and sales terms are shaped by government policy"],
-    aka: ["BCCL"],
   },
   IGL: {
     name: "Indraprastha Gas",

@@ -33,6 +33,7 @@ import { chemicals } from "./chemicals";
 import { fmcg } from "./fmcg";
 import { consumerbrands } from "./consumerbrands";
 import { machinery } from "./machinery";
+import { metals } from "./metals";
 import { pliacc } from "./pliacc";
 import { greenh2 } from "./greenh2";
 import type { SectorCategory } from "@/lib/sector-content/core";
@@ -65,6 +66,7 @@ const REPORTS: Record<string, SectorReport> = {
   fmcg,
   consumerbrands,
   machinery,
+  metals,
   semicon2,
   rareearth,
   defenceproc,

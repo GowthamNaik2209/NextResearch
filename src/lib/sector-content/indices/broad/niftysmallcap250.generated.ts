@@ -631,18 +631,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "BHARATCOAL",
     "key": "bharatcoal",
     "industry": "Oil Gas & Consumable Fuels",
-    "name": "Bharat Coking Coal",
-    "role": "Coal India subsidiary mining coking coal and other coal in the Jharia and Raniganj coalfields of Jharkhand and West Bengal",
+    "name": "Bharat Coking Coal (BCCL)",
+    "role": "Coal India subsidiary mining coking and other coal in the Jharia and Raniganj fields, with washeries that supply steel plants; listed on 19 Jan 2026",
     "strengths": [
-      "India's main domestic source of coking coal, which steelmakers otherwise import",
-      "Backing of its parent, Coal India"
+      "India's main domestic source of coking coal, which steel makers otherwise import",
+      "Washery additions can turn high-ash coal into usable steel-plant coal"
     ],
     "risks": [
-      "Old mines with underground fires in Jharia raise costs and resettlement issues",
-      "Coal prices and sales terms are shaped by government policy"
+      "Old mines with underground fires and resettlement issues in Jharia",
+      "Much of its output is non-coking coal sold to power plants",
+      "Coal India still owns most of the shares"
     ],
     "aka": [
-      "BCCL"
+      "bccl",
+      "bharat coking coal"
     ]
   },
   {
@@ -1571,14 +1573,17 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "gallantt",
     "industry": "Capital Goods",
     "name": "Gallantt Ispat",
-    "role": "Steel maker in Uttar Pradesh and Gujarat selling Gallantt TMT bars, backed by its own sponge iron and power plants",
+    "role": "Steel maker in Uttar Pradesh and Gujarat, from sponge iron and billets to Gallantt-brand TMT bars, with captive power",
     "strengths": [
-      "Integrated from sponge iron to TMT with captive power",
+      "Integrated from sponge iron to branded TMT with captive power",
       "Strong regional rebar brand in Uttar Pradesh"
     ],
     "risks": [
-      "A small regional player beside the integrated majors",
-      "Steel price cycles"
+      "Small beside integrated majors",
+      "Long-steel price cycles and bought iron ore"
+    ],
+    "aka": [
+      "gallantt"
     ]
   },
   {
@@ -1632,14 +1637,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "gpil",
     "industry": "Capital Goods",
     "name": "Godawari Power & Ispat",
-    "role": "Chhattisgarh-based maker of iron ore pellets, sponge iron, steel billets and wire, with its own iron ore mines and power plants",
+    "role": "Raipur-based maker of iron ore pellets, sponge iron, billets and wire, with its own iron ore mines in Chhattisgarh and captive power",
     "strengths": [
-      "Own iron ore mines keep raw-material costs low",
-      "Captive power plants cut energy costs"
+      "Captive iron ore mines feed its pellet plant, one of the most profitable products in the chain",
+      "Captive power and low debt"
     ],
     "risks": [
-      "Earnings swing with pellet and steel prices",
-      "Changes to mining leases, royalties or iron ore export duties"
+      "Earnings swing with pellet and iron ore prices",
+      "Mining lease, royalty and export-duty changes",
+      "Large new steel capacity plans carry execution risk"
+    ],
+    "aka": [
+      "godawari power",
+      "gpil",
+      "hira group"
     ]
   },
   {
@@ -1685,14 +1696,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "gravita",
     "industry": "Metals & Mining",
     "name": "Gravita India",
-    "role": "Listed recycler of lead, aluminium and plastics that started a 6,000-tonne-a-year lithium-ion battery recycling plant at Mundra (Jan 2026)",
+    "role": "Jaipur-based recycler of lead from used batteries, plus aluminium, plastics and rubber, with plants in India, Africa and elsewhere",
     "strengths": [
-      "Existing scrap-collection network in India and abroad - the hardest part of battery recycling",
-      "The pilot makes black mass; extracting lithium, nickel, cobalt and manganese - what the recycling scheme pays for - is planned for about FY29, and a copper recycling plant at Mandvi is also planned"
+      "Global scrap-collection network across many countries",
+      "Battery waste rules push volumes to formal recyclers",
+      "Adding aluminium, copper and lithium-ion recycling"
     ],
     "risks": [
-      "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
-      "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
+      "Lead price swings and thin margins",
+      "Overseas plants in less stable countries",
+      "Scrap export curbs abroad"
+    ],
+    "aka": [
+      "gravita"
     ]
   },
   {
@@ -2140,14 +2156,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jainrec",
     "industry": "Metals & Mining",
     "name": "Jain Resource Recycling",
-    "role": "Recycles lead from used batteries and copper and aluminium scrap into metal for battery and cable makers",
+    "role": "Chennai-based recycler of lead from batteries and of copper and aluminium scrap into metal for battery and cable makers; listed Oct 2025",
     "strengths": [
-      "Large scale in lead recycling with export reach",
-      "Battery recycling rules push volumes to formal recyclers"
+      "Large scale in lead and copper recycling",
+      "Supplies battery and cable makers in India and abroad"
     ],
     "risks": [
-      "Lithium-ion recycling is still a plan, not a business",
-      "Metal price swings"
+      "Metal price swings",
+      "Short record as a listed company"
+    ],
+    "aka": [
+      "jain resource recycling",
+      "jain metal group"
     ]
   },
   {
@@ -2184,14 +2204,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jindalsaw",
     "industry": "Capital Goods",
     "name": "Jindal Saw",
-    "role": "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
+    "role": "Maker of ductile-iron pipes for drinking-water schemes, submerged-arc welded line pipe and seamless tubes, with plants in India, the UAE and the US",
     "strengths": [
-      "A leading Indian maker of ductile iron pipes for drinking-water schemes",
-      "Wide range of pipe types serves water, energy and industrial buyers"
+      "One of the largest ductile-iron pipe makers, backed by its own pig-iron and pellet plants",
+      "Pushing ductile-iron exports to reduce dependence on state water schemes"
     ],
     "risks": [
-      "Orders depend on government water schemes and pipeline projects",
-      "Iron ore, coking coal and steel cost swings"
+      "Q2 FY27 consolidated profit fell about 69% as water-scheme demand and payments slowed",
+      "Jal Jeevan Mission funding delays",
+      "One of several separate Jindal companies - news on 'Jindal' often means another"
+    ],
+    "aka": [
+      "jindal saw"
     ]
   },
   {
@@ -2640,14 +2664,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "nslnisp",
     "industry": "Metals & Mining",
     "name": "NMDC Steel",
-    "role": "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
+    "role": "Government-owned 3 Mtpa blast-furnace steel plant at Nagarnar, Chhattisgarh, demerged from NMDC and selling hot-rolled coil",
     "strengths": [
-      "A new, large integrated steel plant",
-      "Iron ore from NMDC's nearby mines"
+      "New plant beside NMDC's Bailadila mines, so iron ore is close and secure",
+      "Room to improve as the plant runs nearer full output"
     ],
     "risks": [
-      "Earnings rest on a single plant running at steady, high output",
-      "A possible government stake sale could change its ownership and strategy"
+      "Single-plant company still stabilising output and costs",
+      "Buys all its coking coal",
+      "A government stake sale has been planned but not completed"
+    ],
+    "aka": [
+      "nmdc steel",
+      "nagarnar steel"
     ]
   },
   {
@@ -3250,14 +3279,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "sardaen",
     "industry": "Metals & Mining",
     "name": "Sarda Energy & Minerals",
-    "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rods, with its own coal and iron ore mines and hydro and thermal power",
+    "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rod, with its own coal and iron ore mines and hydro and thermal power",
     "strengths": [
-      "Captive mines and power plants lower costs",
-      "Hydro power plants add steadier income"
+      "Captive coal mine and power plants lower conversion costs",
+      "Hydro power adds steadier income beside steel"
     ],
     "risks": [
-      "Ferro alloy and steel prices are cyclical",
-      "Mining and power projects carry approval and execution risk"
+      "Ferro alloy and long-steel price cycles",
+      "Power and mining projects carry approval risk"
+    ],
+    "aka": [
+      "sarda energy",
+      "sarda"
     ]
   },
   {
@@ -3293,14 +3326,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "shyammetl",
     "industry": "Capital Goods",
     "name": "Shyam Metalics",
-    "role": "Eastern India maker of pellets, sponge iron, ferro alloys and TMT and structural steel, also adding aluminium foil and battery materials",
+    "role": "Eastern India maker of pellets, sponge iron, billets, TMT and structurals, and one of India's largest ferro alloy producers, with captive power; also making aluminium foil and stainless steel",
     "strengths": [
-      "Integrated low-cost plants with captive power",
-      "Spread across steel, alloys and new materials"
+      "Integrated from pellets to finished steel with captive power, so it earns through weak steel prices",
+      "Ferro alloys give a second earnings stream",
+      "Net cash and steady capacity additions"
     ],
     "risks": [
-      "Construction steel is only part of its sales",
-      "Steel and ferro-alloy price cycles"
+      "Long-steel and ferro alloy price cycles",
+      "New businesses (aluminium foil, stainless) still small",
+      "Not related to Shyam Steel (a separate TMT brand)"
+    ],
+    "aka": [
+      "shyam metalics",
+      "shyam steel"
     ]
   },
   {
@@ -3846,15 +3885,22 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "visl",
     "industry": "Metals & Mining",
     "name": "Vedanta Iron and Steel",
-    "role": "Iron and steel business demerged from Vedanta in 2026: ESL Steel at Bokaro makes TMT bars, wire rods and pig iron, beside iron-ore mines",
+    "role": "Vedanta's iron and steel business, listed separately from 15 Jun 2026: the ESL steel plant at Bokaro, Sesa Goa iron ore mines in Goa and Karnataka, pig iron, and iron ore assets in Liberia",
     "strengths": [
-      "Iron ore from group mines feeds the steel plant",
-      "Bokaro plant sells long products into eastern India"
+      "Own iron ore feeds the Bokaro plant and pig-iron units",
+      "Large iron ore resource base for future growth"
     ],
     "risks": [
-      "A short record as a separate listed company",
-      "Steel price cycles and iron-ore costs"
-    ]
+      "Short record as a separate company",
+      "Goa mining has been halted by courts before",
+      "Vedanta group debt and governance overhang"
+    ],
+    "aka": [
+      "vedanta iron and steel",
+      "esl steel",
+      "sesa goa"
+    ],
+    "note": "Bokaro steel and Goa/Karnataka iron ore (demerged Jun 2026)"
   },
   {
     "symbol": "VOGL",
@@ -3908,14 +3954,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "welcorp",
     "industry": "Capital Goods",
     "name": "Welspun Corp",
-    "role": "Maker of large-diameter steel pipes for oil, gas and water pipelines from plants in India, the US and Saudi Arabia, plus ductile iron pipes and other products",
+    "role": "Large-diameter welded line pipe maker for oil, gas and water pipelines from plants in India, the US (Little Rock, Arkansas) and Saudi Arabia, plus ductile-iron pipes, TMT bars and stainless pipes",
     "strengths": [
-      "Plants in India, the US and Saudi Arabia serve markets that favour local supply",
-      "Large order book from oil, gas and water pipeline projects"
+      "Order book of about ₹50,000 Cr at end-Sep 2026, roughly double March 2026, including a US order of about US$412 million for Little Rock",
+      "Plants in the US and Saudi Arabia win orders where local supply is preferred",
+      "Q2 FY27 EBITDA rose 25% to ₹782 Cr"
     ],
     "risks": [
-      "Orders depend on pipeline projects and energy prices",
-      "Changes in US trade and energy policy affect its US business"
+      "US trade and energy policy shapes its largest market",
+      "Large fixed-price orders carry execution risk",
+      "Not the same company as Welspun Living (home textiles), though headlines say 'Welspun'"
+    ],
+    "aka": [
+      "welspun corp",
+      "welspun pipes"
     ]
   },
   {

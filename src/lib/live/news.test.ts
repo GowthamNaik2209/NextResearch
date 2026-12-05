@@ -1855,3 +1855,151 @@ test("isAbout tells the machinery companies apart from parents, siblings, each o
     ["Pneumatic tools market to grow 6% a year", KPCL, "KIRLPNU", false],
   ]);
 });
+
+// Steel and metals (Dec 2026): the Jindal, Kalyani, Vedanta, Welspun, Lloyds, Shyam and Hindustan names, NMDC vs NMDC
+// Steel, Electrosteel vs Electrosteel Steels, names that are everyday words (SAIL, MOIL, Man, Hi-Tech, Mukand, Sandur,
+// Maithan) and the metal words themselves.
+test("isAbout tells the steel and metal makers apart from siblings, groups, each other and everyday words", () => {
+  const JSPL = "Jindal Steel", JSL = "Jindal Stainless", JSAW = "Jindal Saw", JSW = "JSW Steel", MS = "Maharashtra Seamless";
+  const KSL = "Kalyani Steels", BF = "Bharat Forge", VEDL = "Vedanta", VAML = "Vedanta Aluminium Metal", VISL = "Vedanta Iron and Steel";
+  const NMDC = "NMDC", NSL = "NMDC Steel", HT = "Hi-Tech Pipes", MAN = "Man Industries", SUN = "Sunflag Iron & Steel", MUK = "Mukand";
+  const SAIL = "Steel Authority of India (SAIL)", LM = "Lloyds Metals & Energy", SAN = "Sandur Manganese & Iron Ores", SHY = "Shyam Metalics";
+  const EC = "Electrosteel Castings", WC = "Welspun Corp", WL = "Welspun Living", HZ = "Hindustan Zinc", HC = "Hindustan Copper";
+  const MOIL = "MOIL", MA = "Maithan Alloys", IMFA = "Indian Metals & Ferro Alloys (IMFA)", POCL = "Pondy Oxides & Chemicals (POCL)";
+  const NALCO = "National Aluminium Company (NALCO)", BCCL = "Bharat Coking Coal (BCCL)", RM = "Ratnamani Metals & Tubes";
+  // Every new name, plus the index-only names now in the industry.
+  const ALL: [string, string][] = [
+    [RM, "RATNAMANI"], [MS, "MAHSEAMLES"], [MAN, "MANINDS"], [EC, "ELECTCAST"], [HT, "HITECH"], [SUN, "SUNFLAG"], [MUK, "MUKANDLTD"],
+    [KSL, "KSL"], [MOIL, "MOIL"], [MA, "MAITHANALL"], [IMFA, "IMFA"], [SAN, "SANDUMA"], ["KIOCL", "KIOCL"], [POCL, "POCL"],
+    [JSL, "JSL"], [LM, "LLOYDSME"], [NSL, "NSLNISP"], ["Sarda Energy & Minerals", "SARDAEN"], ["Godawari Power & Ispat", "GPIL"],
+    [WC, "WELCORP"], [JSAW, "JINDALSAW"], [BCCL, "BHARATCOAL"], [JSPL, "JINDALSTEL"], [SAIL, "SAIL"], [VISL, "VISL"], [VAML, "VAML"],
+  ];
+  check([
+    ...ALL.map(([name, ticker]): [string, string, string, boolean] => [`${name.replace(/\s*\(.*?\)/g, "")} shares jump after Q2 results`, name, ticker, true]),
+    // Metal words alone name no company.
+    ...[
+      "Seamless pipes demand surges", "Ferro alloys prices fall", "Manganese ore prices rise", "Aluminium castings demand rises",
+      "Special steels PLI scheme gets more bids", "Nitrogen oxides emission norms tightened for smelters", "Iron ore prices rise",
+      "Stainless steel imports surge", "Zinc prices rise", "Copper hits record high on LME", "Sponge iron prices rise",
+    ].flatMap((h) => ALL.map(([name, ticker]): [string, string, string, boolean] => [h, name, ticker, false])),
+    // The Jindal companies: each on its own name only; JSPL is Jindal Steel; JSW is Sajjan Jindal's; uncovered Jindals on none.
+    ["JSPL commissions new blast furnace at Angul", JSPL, "JINDALSTEL", true],
+    ["Jindal Steel & Power raises Rs 3,000 crore", JSPL, "JINDALSTEL", true],
+    ["Jindal Steel Q2 profit rises", JSL, "JSL", false],
+    ["Jindal Steel Q2 profit rises", JSAW, "JINDALSAW", false],
+    ["Jindal Stainless raises EBITDA guidance", JSL, "JSL", true],
+    ["Jindal Stainless raises EBITDA guidance", JSPL, "JINDALSTEL", false],
+    ["JSL shares rise on nickel venture in Indonesia", JSL, "JSL", true],
+    ["Jindal Saw bags water pipeline order", JSPL, "JINDALSTEL", false],
+    ["JSW Steel Q2 output rises 9%", JSPL, "JINDALSTEL", false],
+    ["JSW Steel Q2 output rises 9%", JSW, "JSWSTEEL", true],
+    ["Sajjan Jindal's JSW Energy commissions plant", JSW, "JSWSTEEL", false],
+    ["Sajjan Jindal's JSW Energy commissions plant", JSPL, "JINDALSTEL", false],
+    ["Maharashtra Seamless bags ONGC casing pipe order", MS, "MAHSEAMLES", true],
+    ...[JSPL, JSL, JSAW, MS].flatMap((name, i): [string, string, string, boolean][] => {
+      const ticker = ["JINDALSTEL", "JSL", "JINDALSAW", "MAHSEAMLES"][i];
+      return [
+        ["Jindal Poly Film Q2 profit rises", name, ticker, false],
+        ["Jindal Worldwide shares surge on denim exports", name, ticker, false],
+        ["Jindal Drilling bags rig contract", name, ticker, false],
+        ["Naveen Jindal joins Rajya Sabha", name, ticker, false],
+      ];
+    }),
+    // Kalyani: Kalyani Steels vs Bharat Forge; the group and Baba Kalyani alone are neither.
+    ["Kalyani Steels Q2 profit rises 12%", KSL, "KSL", true],
+    ["Kalyani Steels Q2 profit rises 12%", BF, "BHARATFORG", false],
+    ["Bharat Forge bags defence order", KSL, "KSL", false],
+    ["Kalyani Strategic Systems bags artillery order", KSL, "KSL", false],
+    ["Kalyani group firm to invest Rs 1,000 crore in defence", KSL, "KSL", false],
+    ["Kalyani group firm to invest Rs 1,000 crore in defence", BF, "BHARATFORG", false],
+    ["Baba Kalyani says forging exports will grow", KSL, "KSL", false],
+    ["Kerala Super League: KSL final in Kochi", KSL, "KSL", false],
+    // Vedanta's pieces: VEDL, VAML (BALCO), VISL (ESL Steel); Vedanta Oil and Gas, Vedanta Power and the UK parent are not VEDL's.
+    ["BALCO starts second zone of Korba smelter expansion", VAML, "VAML", true],
+    ["BALCO starts second zone of Korba smelter expansion", VEDL, "VEDL", false],
+    ["Vedanta Aluminium Metal Q2 profit doubles", VEDL, "VEDL", false],
+    ["Vedanta Iron and Steel shares list after demerger", VISL, "VISL", true],
+    ["Vedanta Iron and Steel shares list after demerger", VEDL, "VEDL", false],
+    ["Vedanta Iron and Steel shares list after demerger", VAML, "VAML", false],
+    ["ESL Steel expands Bokaro plant", VISL, "VISL", true],
+    ["Sesa Goa iron ore output rises", VISL, "VISL", true],
+    ["Vedanta Oil and Gas finds new well in Barmer", VEDL, "VEDL", false],
+    ["Vedanta Power IPO plan", VEDL, "VEDL", false],
+    ["Vedanta Resources bonds rally", VEDL, "VEDL", false],
+    ["Vedanta Resources bonds rally", VAML, "VAML", false],
+    ["Vedanta Q2 profit rises on zinc and silver", VEDL, "VEDL", true],
+    // NMDC vs NMDC Steel (Nagarnar).
+    ["NMDC raises lump ore prices", NMDC, "NMDC", true],
+    ["NMDC raises lump ore prices", NSL, "NSLNISP", false],
+    ["NMDC Steel posts Q2 loss at Nagarnar plant", NMDC, "NMDC", false],
+    ["Nagarnar steel plant ramps up output", NSL, "NSLNISP", true],
+    // Everyday words: Hi-Tech, Man, Sunflag, Mukand, Sandur, Maithan, MOIL.
+    ["Hi-Tech Pipes bags Rs 200 crore order", HT, "HITECH", true],
+    ["Hitech Pipes shares hit upper circuit", HT, "HITECH", true],
+    ["Hi-tech farming gets a boost in Punjab", HT, "HITECH", false],
+    ["Hitech City office leasing hits record", HT, "HITECH", false],
+    ["Hi-Tech Gears shares jump on export orders", HT, "HITECH", false],
+    ["Man Industries bags Rs 900 crore line pipe export order", MAN, "MANINDS", true],
+    ["Man arrested for stealing steel from pipe yard", MAN, "MANINDS", false],
+    ["MAN Energy Solutions wins engine order", MAN, "MANINDS", false],
+    ["Sunflag Iron Q2 profit rises", SUN, "SUNFLAG", true],
+    ["Rising Sun flag row at the Olympics", SUN, "SUNFLAG", false],
+    ["Mukand Q2 profit rises on alloy steel demand", MUK, "MUKANDLTD", true],
+    ["Mukand Ltd sells Thane land parcel", MUK, "MUKANDLTD", true],
+    ["Mukand Lal, freedom fighter, remembered on birth anniversary", MUK, "MUKANDLTD", false],
+    ["Mukand Sumi Special Steel expands capacity", MUK, "MUKANDLTD", false],
+    ["Sandur shares jump 8% on iron ore output", SAN, "SANDUMA", true],
+    ["Sandur Manganese Q2 profit doubles", SAN, "SANDUMA", true],
+    ["Sandur bypoll: Congress retains seat", SAN, "SANDUMA", false],
+    ["Maithan Alloys Q2 profit rises", MA, "MAITHANALL", true],
+    ["Maithan dam gates opened after heavy rain", MA, "MAITHANALL", false],
+    ["Maithan Power plant capacity expanded", MA, "MAITHANALL", false],
+    ["MOIL raises manganese ore prices for December", MOIL, "MOIL", true],
+    ["Manganese Ore India Q2 output rises", MOIL, "MOIL", true],
+    ["The toil and moil of small traders", MOIL, "MOIL", false],
+    ["IMFA Q2 profit rises on ferro chrome prices", IMFA, "IMFA", true],
+    ["Pondy Oxides shares rally on lead recycling", POCL, "POCL", true],
+    ["KIOCL resumes pellet exports", "KIOCL", "KIOCL", true],
+    // SAIL the word.
+    ["SAIL Q2 profit rises", SAIL, "SAIL", true],
+    ["Steel Authority raises HRC prices", SAIL, "SAIL", true],
+    ["Markets Sail Higher After Fed Cut", SAIL, "SAIL", false],
+    ["Sail away: cruise bookings rise", SAIL, "SAIL", false],
+    // Lloyds: only Lloyds Metals.
+    ["Lloyds Metals ramps up Surjagarh iron ore output", LM, "LLOYDSME", true],
+    ["Lloyds Bank profit beats estimates", LM, "LLOYDSME", false],
+    ["Lloyds Enterprises shares jump", LM, "LLOYDSME", false],
+    ["LME copper hits record high", LM, "LLOYDSME", false],
+    // Shyam: Shyam Metalics, not Shyam Steel (unlisted) or Shyam Century Ferrous.
+    ["Shyam Metalics Q2 profit rises 30%", SHY, "SHYAMMETL", true],
+    ["Shyam Steel launches new TMT campaign", SHY, "SHYAMMETL", false],
+    ["Shyam Century Ferrous shares jump", SHY, "SHYAMMETL", false],
+    ["Shyam Century Ferrous shares jump", "Century Plyboards (India)", "CENTURYPLY", false],
+    // Electrosteel Castings vs Electrosteel Steels (now ESL Steel, VISL's).
+    ["Electrosteel Castings bags DI pipe order", EC, "ELECTCAST", true],
+    ["Electrosteel shares rise on export orders", EC, "ELECTCAST", true],
+    ["Electrosteel Steels insolvency case closed", EC, "ELECTCAST", false],
+    ["Electrosteel Steels insolvency case closed", VISL, "VISL", true],
+    // Welspun: Welspun Corp, not Welspun Living (home textiles) or Welspun Enterprises.
+    ["Welspun Corp bags line pipe order in US", WC, "WELCORP", true],
+    ["Welspun Corp bags line pipe order in US", WL, "WELSPUNLIV", false],
+    ["Welspun Enterprises bags road order", WC, "WELCORP", false],
+    ["Welspun group to invest Rs 5,000 crore", WC, "WELCORP", false],
+    // Hindustan: Zinc, Copper, Aeronautics and Unilever are four companies.
+    ["Hindustan Zinc Q2 profit rises on silver", HZ, "HINDZINC", true],
+    ["Hindustan Zinc Q2 profit rises on silver", HC, "HINDCOPPER", false],
+    ["Hindustan Copper shares surge on copper record", HC, "HINDCOPPER", true],
+    ["Hindustan Copper shares surge on copper record", HZ, "HINDZINC", false],
+    ["Hindustan Aeronautics bags Tejas order", HZ, "HINDZINC", false],
+    ["Hindustan Aeronautics bags Tejas order", HC, "HINDCOPPER", false],
+    ["Hindustan Unilever Q2 profit rises", HC, "HINDCOPPER", false],
+    ["HCL Tech wins $500 million deal", HC, "HINDCOPPER", false],
+    // Look-alike acronyms: Ecolab's Nalco Water, Bennett Coleman's BCCL.
+    ["NALCO raises aluminium output", NALCO, "NATIONALUM", true],
+    ["Nalco Water launches new treatment chemical", NALCO, "NATIONALUM", false],
+    ["BCCL shares list at a premium", BCCL, "BHARATCOAL", true],
+    ["Bennett Coleman's BCCL posts higher ad revenue", BCCL, "BHARATCOAL", false],
+    ["Coal India arm BCCL raises coking coal output", BCCL, "BHARATCOAL", true],
+    ["Ratnamani bags Rs 300 crore stainless tube order", RM, "RATNAMANI", true],
+  ]);
+});

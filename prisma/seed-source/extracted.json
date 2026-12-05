@@ -3245,14 +3245,17 @@
         "gallantt": {
           "name": "Gallantt Ispat",
           "listed": true,
-          "role": "Steel maker in Uttar Pradesh and Gujarat selling Gallantt TMT bars, backed by its own sponge iron and power plants",
+          "role": "Steel maker in Uttar Pradesh and Gujarat, from sponge iron and billets to Gallantt-brand TMT bars, with captive power",
           "strengths": [
-            "Integrated from sponge iron to TMT with captive power",
+            "Integrated from sponge iron to branded TMT with captive power",
             "Strong regional rebar brand in Uttar Pradesh"
           ],
           "risks": [
-            "A small regional player beside the integrated majors",
-            "Steel price cycles"
+            "Small beside integrated majors",
+            "Long-steel price cycles and bought iron ore"
+          ],
+          "aka": [
+            "gallantt"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -3280,14 +3283,20 @@
         "gpil": {
           "name": "Godawari Power & Ispat",
           "listed": true,
-          "role": "Chhattisgarh-based maker of iron ore pellets, sponge iron, steel billets and wire, with its own iron ore mines and power plants",
+          "role": "Raipur-based maker of iron ore pellets, sponge iron, billets and wire, with its own iron ore mines in Chhattisgarh and captive power",
           "strengths": [
-            "Own iron ore mines keep raw-material costs low",
-            "Captive power plants cut energy costs"
+            "Captive iron ore mines feed its pellet plant, one of the most profitable products in the chain",
+            "Captive power and low debt"
           ],
           "risks": [
-            "Earnings swing with pellet and steel prices",
-            "Changes to mining leases, royalties or iron ore export duties"
+            "Earnings swing with pellet and iron ore prices",
+            "Mining lease, royalty and export-duty changes",
+            "Large new steel capacity plans carry execution risk"
+          ],
+          "aka": [
+            "godawari power",
+            "gpil",
+            "hira group"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -3458,14 +3467,18 @@
         "jindalsaw": {
           "name": "Jindal Saw",
           "listed": true,
-          "role": "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
+          "role": "Maker of ductile-iron pipes for drinking-water schemes, submerged-arc welded line pipe and seamless tubes, with plants in India, the UAE and the US",
           "strengths": [
-            "A leading Indian maker of ductile iron pipes for drinking-water schemes",
-            "Wide range of pipe types serves water, energy and industrial buyers"
+            "One of the largest ductile-iron pipe makers, backed by its own pig-iron and pellet plants",
+            "Pushing ductile-iron exports to reduce dependence on state water schemes"
           ],
           "risks": [
-            "Orders depend on government water schemes and pipeline projects",
-            "Iron ore, coking coal and steel cost swings"
+            "Q2 FY27 consolidated profit fell about 69% as water-scheme demand and payments slowed",
+            "Jal Jeevan Mission funding delays",
+            "One of several separate Jindal companies - news on 'Jindal' often means another"
+          ],
+          "aka": [
+            "jindal saw"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -3774,14 +3787,20 @@
         "shyammetl": {
           "name": "Shyam Metalics",
           "listed": true,
-          "role": "Eastern India maker of pellets, sponge iron, ferro alloys and TMT and structural steel, also adding aluminium foil and battery materials",
+          "role": "Eastern India maker of pellets, sponge iron, billets, TMT and structurals, and one of India's largest ferro alloy producers, with captive power; also making aluminium foil and stainless steel",
           "strengths": [
-            "Integrated low-cost plants with captive power",
-            "Spread across steel, alloys and new materials"
+            "Integrated from pellets to finished steel with captive power, so it earns through weak steel prices",
+            "Ferro alloys give a second earnings stream",
+            "Net cash and steady capacity additions"
           ],
           "risks": [
-            "Construction steel is only part of its sales",
-            "Steel and ferro-alloy price cycles"
+            "Long-steel and ferro alloy price cycles",
+            "New businesses (aluminium foil, stainless) still small",
+            "Not related to Shyam Steel (a separate TMT brand)"
+          ],
+          "aka": [
+            "shyam metalics",
+            "shyam steel"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -4102,14 +4121,20 @@
         "welcorp": {
           "name": "Welspun Corp",
           "listed": true,
-          "role": "Maker of large-diameter steel pipes for oil, gas and water pipelines from plants in India, the US and Saudi Arabia, plus ductile iron pipes and other products",
+          "role": "Large-diameter welded line pipe maker for oil, gas and water pipelines from plants in India, the US (Little Rock, Arkansas) and Saudi Arabia, plus ductile-iron pipes, TMT bars and stainless pipes",
           "strengths": [
-            "Plants in India, the US and Saudi Arabia serve markets that favour local supply",
-            "Large order book from oil, gas and water pipeline projects"
+            "Order book of about ₹50,000 Cr at end-Sep 2026, roughly double March 2026, including a US order of about US$412 million for Little Rock",
+            "Plants in the US and Saudi Arabia win orders where local supply is preferred",
+            "Q2 FY27 EBITDA rose 25% to ₹782 Cr"
           ],
           "risks": [
-            "Orders depend on pipeline projects and energy prices",
-            "Changes in US trade and energy policy affect its US business"
+            "US trade and energy policy shapes its largest market",
+            "Large fixed-price orders carry execution risk",
+            "Not the same company as Welspun Living (home textiles), though headlines say 'Welspun'"
+          ],
+          "aka": [
+            "welspun corp",
+            "welspun pipes"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7885,14 +7910,19 @@
         "gravita": {
           "name": "Gravita India",
           "listed": true,
-          "role": "Listed recycler of lead, aluminium and plastics that started a 6,000-tonne-a-year lithium-ion battery recycling plant at Mundra (Jan 2026)",
+          "role": "Jaipur-based recycler of lead from used batteries, plus aluminium, plastics and rubber, with plants in India, Africa and elsewhere",
           "strengths": [
-            "Existing scrap-collection network in India and abroad - the hardest part of battery recycling",
-            "The pilot makes black mass; extracting lithium, nickel, cobalt and manganese - what the recycling scheme pays for - is planned for about FY29, and a copper recycling plant at Mandvi is also planned"
+            "Global scrap-collection network across many countries",
+            "Battery waste rules push volumes to formal recyclers",
+            "Adding aluminium, copper and lithium-ion recycling"
           ],
           "risks": [
-            "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
-            "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
+            "Lead price swings and thin margins",
+            "Overseas plants in less stable countries",
+            "Scrap export curbs abroad"
+          ],
+          "aka": [
+            "gravita"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7921,15 +7951,21 @@
         "hindalco": {
           "name": "Hindalco Industries",
           "listed": true,
-          "role": "Aditya Birla aluminium and copper major; runs India's largest custom copper smelter at Dahej (Gujarat) and is building e-waste and copper recycling",
+          "role": "Aditya Birla aluminium and copper major: integrated Indian aluminium (bauxite, alumina, smelters, captive power), the Birla Copper smelter at Dahej, aluminium and copper recycling, and Novelis, the global rolled-products leader",
           "strengths": [
-            "Adding 300,000 tonnes a year of copper smelting at Dahej, on track for FY29 - which the company says will make it the largest copper smelting site outside China",
-            "E-waste and copper recycling plants planned at Dahej and under construction at Pakhajan",
-            "Commissioned a battery-foil plant in Odisha in Jan 2026 (see the PLI-ACC battery policy)"
+            "Record Q2 FY27 profit of ₹7,533 Cr (+59%); India aluminium upstream EBITDA of US$2,125 a tonne at a 52% margin",
+            "Copper had a record Q2 FY27 EBITDA of ₹1,673 Cr; copper and e-waste recycling start in FY27",
+            "Aditya smelter phase 2 on track for metal in FY28"
           ],
           "risks": [
-            "Custom smelters earn processing fees, which a global concentrate shortage has squeezed close to zero",
-            "Copper and recycling are smaller earnings drivers than aluminium and Novelis"
+            "Novelis carries high debt while its Bay Minette (US) plant is still commissioning",
+            "Custom copper smelting depends on concentrate fees near record lows",
+            "LME aluminium price falls"
+          ],
+          "aka": [
+            "hindalco",
+            "birla copper",
+            "novelis"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7940,14 +7976,20 @@
         "hindcopper": {
           "name": "Hindustan Copper",
           "listed": true,
-          "role": "State-owned and India's only vertically integrated copper miner; 30% partner in KABIL",
+          "role": "Government-owned and India's only vertically integrated copper miner, at Malanjkhand (MP), Khetri (Rajasthan) and in Jharkhand",
           "strengths": [
-            "Plans to lift ore capacity from about 4.2 to 12.2 million tonnes a year by FY30, with about ₹7,189 Cr of capex (company, 2026)",
-            "The closest listed pure play on copper prices, which hit a record in Sep 2026"
+            "The only listed Indian copper miner, so it gains directly from record copper prices",
+            "Q2 FY27 profit rose about 180% to about ₹518 Cr",
+            "Plans to lift ore output to 12.2 Mtpa by about 2030"
           ],
           "risks": [
-            "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
-            "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
+            "Indian mine expansions often slip",
+            "Earnings swing with the copper price",
+            "Small output beside India's imported concentrate"
+          ],
+          "aka": [
+            "hindustan copper",
+            "hcl"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7958,14 +8000,20 @@
         "hindzinc": {
           "name": "Hindustan Zinc",
           "listed": true,
-          "role": "Vedanta's zinc, lead and silver miner, diversifying into critical minerals through block auctions",
+          "role": "Vedanta-controlled zinc, lead and silver miner and smelter in Rajasthan - one of the world's largest zinc producers and a leading silver producer",
           "strengths": [
-            "Won tungsten blocks in Andhra Pradesh and Tamil Nadu (Nov 2024), a rare-earth block in Uttar Pradesh and potash-halite blocks in Rajasthan in later rounds; got a letter of intent for the Gundlupet rare-earth and yttrium block in Karnataka (Sep 2026)",
-            "Underground mining know-how and strong cash flows to fund exploration"
+            "Record Q2 FY27 profit of ₹6,412 Cr on revenue of ₹15,093 Cr",
+            "Zinc cost of production of about US$703 a tonne before royalty in Q2 FY27 - among the world's lowest",
+            "Silver output of 173 t in Q2 FY27 (+20%); about 680 t guided for FY27"
           ],
           "risks": [
-            "The new blocks are at exploration stage - years from revenue",
-            "Zinc and silver prices, not critical minerals, drive earnings"
+            "Silver drives a large share of profit, so a silver price fall hits hard",
+            "Parent Vedanta relies on its dividends",
+            "Government stake sale overhang"
+          ],
+          "aka": [
+            "hindustan zinc",
+            "hzl"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7976,15 +8024,21 @@
         "jswsteel": {
           "name": "JSW Steel",
           "listed": true,
-          "role": "India's largest private steel maker; TMT rebar (Neosteel) and coated sheets for building",
+          "role": "India's largest private steel maker, with plants at Vijayanagar, Dolvi and Salem, a new plant being built in Odisha, a US plant in Ohio, and coated-steel (Colouron) and TMT (Neosteel) brands",
           "strengths": [
-            "Scale and integrated cost base",
-            "Safeguard duty on imports supports domestic prices"
+            "Record Q2 FY27 crude steel output of 7.27 Mt (+10% on the quarter); Indian plants ran at 88% utilisation",
+            "Largest coated and value-added flat steel range in India",
+            "Building more capacity at Dolvi and in Odisha"
           ],
           "risks": [
-            "Steel price cycles; construction is one of several end-uses",
-            "FY26 profit inflated by a one-off gain",
-            "High capex and debt"
+            "Buys most of its iron ore and coking coal, so the spread swings more than at peers with captive mines",
+            "FY27 capex of ₹22,000-24,000 Cr keeps debt high",
+            "One of several separate JSW group companies"
+          ],
+          "aka": [
+            "jsw steel",
+            "neosteel",
+            "jsw colouron"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -7995,14 +8049,18 @@
         "jainrec": {
           "name": "Jain Resource Recycling",
           "listed": true,
-          "role": "Recycles lead from used batteries and copper and aluminium scrap into metal for battery and cable makers",
+          "role": "Chennai-based recycler of lead from batteries and of copper and aluminium scrap into metal for battery and cable makers; listed Oct 2025",
           "strengths": [
-            "Large scale in lead recycling with export reach",
-            "Battery recycling rules push volumes to formal recyclers"
+            "Large scale in lead and copper recycling",
+            "Supplies battery and cable makers in India and abroad"
           ],
           "risks": [
-            "Lithium-ion recycling is still a plan, not a business",
-            "Metal price swings"
+            "Metal price swings",
+            "Short record as a listed company"
+          ],
+          "aka": [
+            "jain resource recycling",
+            "jain metal group"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8013,14 +8071,20 @@
         "jsl": {
           "name": "Jindal Stainless",
           "listed": true,
-          "role": "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
+          "role": "India's largest stainless steel maker, at Jajpur (Odisha) and Hisar (Haryana), selling flat and long stainless to kitchenware, railways, autos, process plants and export, with a nickel venture in Indonesia",
           "strengths": [
-            "Largest stainless steel maker in India, with a wide product range",
-            "Growing use of stainless steel in railways, metros and process plants"
+            "Q2 FY27 revenue rose 18.2% to ₹12,874 Cr and profit 11% to ₹898 Cr",
+            "Raised FY27 EBITDA guidance to ₹20,000-22,000 a tonne",
+            "Widest stainless range in India, with exports at about 11% of Q2 FY27 sales"
           ],
           "risks": [
-            "Nickel and ferro-chrome price swings",
-            "Cheap stainless imports from China and Indonesia"
+            "Cut FY27 volume growth guidance to 4-6% after fuel shortages hit Q1",
+            "Cheap stainless from China and Indonesia (stainless is outside the safeguard duty)",
+            "Nickel and ferro-chrome price swings"
+          ],
+          "aka": [
+            "jindal stainless",
+            "jsl"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8031,14 +8095,21 @@
         "jindalstel": {
           "name": "Jindal Steel",
           "listed": true,
-          "role": "Integrated steelmaker (formerly Jindal Steel & Power) selling TMT rebar, structural sections and plates from Angul and Raigarh to construction",
+          "role": "Integrated steel maker (formerly Jindal Steel & Power) at Angul and Raigarh, making plates, coils, rails, structurals and TMT, with gas-based DRI and coal mines",
           "strengths": [
-            "One of India's largest makers of rebar and heavy structurals",
-            "The Angul expansion adds flat steel and lowers costs"
+            "A 4.6 Mtpa blast furnace at Angul (Sep 2025) lifted steelmaking capacity to 12.6 Mtpa and is ramping to full output by Dec 2026",
+            "Guides FY27 production of 11.0-11.5 Mt",
+            "Captive coal mines and a Barbil-Angul iron ore slurry pipeline lower costs"
           ],
           "risks": [
-            "Steel price cycles and cheap imports",
-            "Coking-coal costs and a heavy expansion bill"
+            "Large expansion bill keeps capex high",
+            "Buys much of its coking coal from abroad",
+            "Several separate Jindal companies share the name"
+          ],
+          "aka": [
+            "jspl",
+            "jindal steel and power",
+            "jindal steel"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8049,14 +8120,21 @@
         "lloydsme": {
           "name": "Lloyds Metals & Energy",
           "listed": true,
-          "role": "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
+          "role": "Iron ore miner at Surjagarh (Gadchiroli, Maharashtra) adding pellets, sponge iron and a steel and wire-rod plant to earn more on each tonne mined",
           "strengths": [
-            "Owns a large, high-grade iron ore mine",
-            "Moving into pellets and steel to earn more per tonne mined"
+            "Environmental clearance for 55 Mtpa at Surjagarh; guides about 26 Mt of ore in FY27",
+            "Two 4 Mtpa pellet plants since May 2026; Q2 FY27 standalone EBITDA rose 83% to ₹1,538 Cr",
+            "Value-added products made about half of H1 FY27 EBIT"
           ],
           "risks": [
-            "The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output",
-            "Large expansion spending raises execution and funding risk"
+            "One mine in a remote, security-sensitive district",
+            "Heavy capex on a steel plant and a slurry pipeline",
+            "Not the same company as Lloyds Steel or Lloyds Engineering"
+          ],
+          "aka": [
+            "lloyds metals",
+            "lme",
+            "surjagarh"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8067,15 +8145,19 @@
         "nmdc": {
           "name": "NMDC",
           "listed": true,
-          "role": "India's largest iron-ore miner, partnering GMDC on rare earths and looking for lithium abroad",
+          "role": "Government-owned and India's largest iron ore miner, at Bailadila (Chhattisgarh) and Donimalai (Karnataka); sets monthly list prices that much of the market follows",
           "strengths": [
-            "Mining scale and cash flows to fund exploration",
-            "MoU with GMDC (Mar 2026) on Ambadungar",
-            "Said in 2025 it was evaluating critical-mineral acquisitions in Australia, Africa and South America; its Australian unit Legacy Iron Ore has a lithium exploration pact with Hancock Prospecting (2023)"
+            "Produced 32.32 Mt in Apr-Oct 2026 (+22%)",
+            "Price-setter for merchant ore with high-grade deposits",
+            "Slurry pipeline and expansion plans to raise output"
           ],
           "risks": [
-            "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
-            "No overseas lithium acquisition had been signed by Nov 2026"
+            "Earnings follow iron ore prices and government royalties",
+            "Rail evacuation limits from Bailadila",
+            "Not the same company as NMDC Steel since the 2022 demerger"
+          ],
+          "aka": [
+            "nmdc"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8086,14 +8168,19 @@
         "nslnisp": {
           "name": "NMDC Steel",
           "listed": true,
-          "role": "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
+          "role": "Government-owned 3 Mtpa blast-furnace steel plant at Nagarnar, Chhattisgarh, demerged from NMDC and selling hot-rolled coil",
           "strengths": [
-            "A new, large integrated steel plant",
-            "Iron ore from NMDC's nearby mines"
+            "New plant beside NMDC's Bailadila mines, so iron ore is close and secure",
+            "Room to improve as the plant runs nearer full output"
           ],
           "risks": [
-            "Earnings rest on a single plant running at steady, high output",
-            "A possible government stake sale could change its ownership and strategy"
+            "Single-plant company still stabilising output and costs",
+            "Buys all its coking coal",
+            "A government stake sale has been planned but not completed"
+          ],
+          "aka": [
+            "nmdc steel",
+            "nagarnar steel"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8104,14 +8191,20 @@
         "nationalum": {
           "name": "National Aluminium Company (NALCO)",
           "listed": true,
-          "role": "State aluminium and alumina producer selling wire rods and EC-grade metal to conductor makers (also in the critical-minerals sector)",
+          "role": "Government-owned bauxite miner, alumina refiner (Damanjodi) and aluminium smelter (Angul) with captive power - one of the lowest-cost alumina producers in the world",
           "strengths": [
-            "Low-cost integrated bauxite-alumina-aluminium chain",
-            "Wire rod sales tie it to conductor demand"
+            "Q2 FY27 profit rose 28% to ₹1,835 Cr; H1 FY27 was its best half-year",
+            "Commissioning a 1 Mtpa fifth refinery stream at Damanjodi",
+            "Planning a 0.5 Mtpa Angul smelter with a 1,080 MW captive power plant, targeted by about 2030"
           ],
           "risks": [
-            "Grid is a small share of sales; alumina prices drive earnings",
-            "State ownership limits capital allocation choices"
+            "Alumina exports fell 16.4% in Q2 FY27",
+            "Costs rose quarter on quarter",
+            "Heavy capex for the smelter and power plant"
+          ],
+          "aka": [
+            "nalco",
+            "national aluminium"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8122,14 +8215,18 @@
         "sardaen": {
           "name": "Sarda Energy & Minerals",
           "listed": true,
-          "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rods, with its own coal and iron ore mines and hydro and thermal power",
+          "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rod, with its own coal and iron ore mines and hydro and thermal power",
           "strengths": [
-            "Captive mines and power plants lower costs",
-            "Hydro power plants add steadier income"
+            "Captive coal mine and power plants lower conversion costs",
+            "Hydro power adds steadier income beside steel"
           ],
           "risks": [
-            "Ferro alloy and steel prices are cyclical",
-            "Mining and power projects carry approval and execution risk"
+            "Ferro alloy and long-steel price cycles",
+            "Power and mining projects carry approval risk"
+          ],
+          "aka": [
+            "sarda energy",
+            "sarda"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8157,14 +8254,20 @@
         "tatasteel": {
           "name": "Tata Steel",
           "listed": true,
-          "role": "Integrated steel maker; Tiscon rebar and roofing for homes and buildings",
+          "role": "Integrated steel maker with about 26 Mt of Indian capacity at Jamshedpur, Kalinganagar (including Neelachal Ispat) and Meramandali, captive iron ore and coking-coal mines, branded TMT (Tiscon) and roofing, and plants in the Netherlands and the UK",
           "strengths": [
-            "Tiscon is one of the strongest retail rebar brands",
-            "Low-cost Indian operations"
+            "Captive iron ore and part of its coking coal give it one of the lowest-cost blast furnaces in India",
+            "Q2 FY27 India deliveries of about 5.97 Mt; consolidated EBITDA rose 14% quarter on quarter to ₹10,665 Cr",
+            "Strong retail brands in rebar and roofing"
           ],
           "risks": [
-            "European operations have made losses",
-            "Steel price cycles"
+            "European operations (Netherlands, UK electric-arc rebuild) have made losses and need capex",
+            "High net debt from expansion",
+            "Steel spread swings with coking coal and Chinese exports"
+          ],
+          "aka": [
+            "tata steel",
+            "tiscon"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8175,15 +8278,21 @@
         "vaml": {
           "name": "Vedanta Aluminium Metal",
           "listed": true,
-          "role": "India's largest aluminium producer (Jharsuguda, BALCO), demerged from Vedanta and listed on 15 Jun 2026; a major supplier of aluminium wire rod to conductor makers",
+          "role": "India's largest aluminium producer, listed separately from 15 Jun 2026: the Jharsuguda smelter, BALCO at Korba, and the Lanjigarh alumina refinery, with captive coal power",
           "strengths": [
-            "Largest wire-rod supplier in India - conductors are a core end-market",
-            "Plans to roughly double smelting capacity (company)"
+            "Record Q2 FY27 output of 649 kt aluminium and 895 kt alumina (+37%); profit about doubled to ₹6,187 Cr",
+            "Second zone of the 435 ktpa BALCO expansion started in Q2 FY27; Sijimali bauxite consent obtained",
+            "Net debt fell to about 0.7 times EBITDA"
           ],
           "risks": [
-            "Listed only since Jun 2026 - short history as a separate company",
-            "Vedanta group debt and governance overhang",
-            "Aluminium price and power cost swings"
+            "Short record as a separate listed company",
+            "Coal, power and alumina cost swings",
+            "Vedanta group debt and governance overhang"
+          ],
+          "aka": [
+            "vedanta aluminium",
+            "balco",
+            "bharat aluminium"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8194,14 +8303,20 @@
         "visl": {
           "name": "Vedanta Iron and Steel",
           "listed": true,
-          "role": "Iron and steel business demerged from Vedanta in 2026: ESL Steel at Bokaro makes TMT bars, wire rods and pig iron, beside iron-ore mines",
+          "role": "Vedanta's iron and steel business, listed separately from 15 Jun 2026: the ESL steel plant at Bokaro, Sesa Goa iron ore mines in Goa and Karnataka, pig iron, and iron ore assets in Liberia",
           "strengths": [
-            "Iron ore from group mines feeds the steel plant",
-            "Bokaro plant sells long products into eastern India"
+            "Own iron ore feeds the Bokaro plant and pig-iron units",
+            "Large iron ore resource base for future growth"
           ],
           "risks": [
-            "A short record as a separate listed company",
-            "Steel price cycles and iron-ore costs"
+            "Short record as a separate company",
+            "Goa mining has been halted by courts before",
+            "Vedanta group debt and governance overhang"
+          ],
+          "aka": [
+            "vedanta iron and steel",
+            "esl steel",
+            "sesa goa"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8212,14 +8327,19 @@
         "vedl": {
           "name": "Vedanta",
           "listed": true,
-          "role": "After its 1 May 2026 demerger the parent keeps base metals - zinc and silver through Hindustan Zinc, plus copper (Silvassa refinery) - and bids actively for critical-mineral blocks",
+          "role": "Parent after the 1 May 2026 demerger: controls Hindustan Zinc and keeps copper (Silvassa refinery), nickel (Nicomet), ferro chrome (FACOR) and critical-mineral blocks",
           "strengths": [
-            "Won the Genjana nickel, chromium and PGE block (Dec 2025) and other blocks in earlier tranches - one of the most active private winners",
-            "Controls Hindustan Zinc, the other big group winner in the auctions"
+            "Majority owner of Hindustan Zinc, the low-cost zinc and silver miner",
+            "Copper, nickel and ferro chrome add small base-metal businesses"
           ],
           "risks": [
-            "Its Thoothukudi copper smelter has stayed shut since 2018 (closure upheld by the Supreme Court in Feb 2024), so copper is a small refining business today",
-            "Group debt and the demerger's moving parts make the critical-minerals piece hard to value"
+            "Its Thoothukudi copper smelter has stayed shut since 2018, so copper is a small refining business",
+            "Parent Vedanta Resources' debt depends on dividends from the group",
+            "Five separate Vedanta companies now trade - news needs care"
+          ],
+          "aka": [
+            "vedanta",
+            "vedanta resources"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8282,19 +8402,21 @@
           }
         },
         "bharatcoal": {
-          "name": "Bharat Coking Coal",
+          "name": "Bharat Coking Coal (BCCL)",
           "listed": true,
-          "role": "Coal India subsidiary mining coking coal and other coal in the Jharia and Raniganj coalfields of Jharkhand and West Bengal",
+          "role": "Coal India subsidiary mining coking and other coal in the Jharia and Raniganj fields, with washeries that supply steel plants; listed on 19 Jan 2026",
           "strengths": [
-            "India's main domestic source of coking coal, which steelmakers otherwise import",
-            "Backing of its parent, Coal India"
+            "India's main domestic source of coking coal, which steel makers otherwise import",
+            "Washery additions can turn high-ash coal into usable steel-plant coal"
           ],
           "risks": [
-            "Old mines with underground fires in Jharia raise costs and resettlement issues",
-            "Coal prices and sales terms are shaped by government policy"
+            "Old mines with underground fires and resettlement issues in Jharia",
+            "Much of its output is non-coking coal sold to power plants",
+            "Coal India still owns most of the shares"
           ],
           "aka": [
-            "BCCL"
+            "bccl",
+            "bharat coking coal"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -8365,17 +8487,18 @@
         "coalindia": {
           "name": "Coal India",
           "listed": true,
-          "role": "The most active PSU in critical minerals: magnet-scheme bidder, winner of auction blocks at home and chasing lithium and copper in Chile",
+          "role": "Government-owned and the world's largest coal miner; owns most of Bharat Coking Coal and runs coking-coal washeries for steel plants",
           "strengths": [
-            "Cash-rich balance sheet (net profit ₹31,071 Cr in FY26) can fund a plant without strain",
-            "Won a graphite-vanadium block in Chhattisgarh in the May 2025 auction round",
-            "Applied with Wealth Minerals' Chilean unit (Kuska) for a lithium operating contract and weighed buying the unit; also planning a Singapore minerals trading office (Reuters, Aug 2026)",
-            "PSU status may help with IREL oxide access and state support"
+            "Controls most of India's domestic coking coal through BCCL and Central Coalfields",
+            "Building washeries under Mission Coking Coal"
           ],
           "risks": [
-            "No magnet, rare-earth or lithium operating experience",
-            "The Chile deal waits on a Chilean licence; overseas diversification has produced little so far",
-            "Immaterial to Coal India's earnings even if it all works - the stock trades on coal volumes and dividends"
+            "Coking coal is a small part of a thermal-coal business",
+            "Prices and sales terms shaped by policy"
+          ],
+          "aka": [
+            "coal india",
+            "cil"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -12915,14 +13038,20 @@
         "hindcopper": {
           "name": "Hindustan Copper",
           "listed": true,
-          "role": "State-owned and India's only vertically integrated copper miner; 30% partner in KABIL",
+          "role": "Government-owned and India's only vertically integrated copper miner, at Malanjkhand (MP), Khetri (Rajasthan) and in Jharkhand",
           "strengths": [
-            "Plans to lift ore capacity from about 4.2 to 12.2 million tonnes a year by FY30, with about ₹7,189 Cr of capex (company, 2026)",
-            "The closest listed pure play on copper prices, which hit a record in Sep 2026"
+            "The only listed Indian copper miner, so it gains directly from record copper prices",
+            "Q2 FY27 profit rose about 180% to about ₹518 Cr",
+            "Plans to lift ore output to 12.2 Mtpa by about 2030"
           ],
           "risks": [
-            "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
-            "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
+            "Indian mine expansions often slip",
+            "Earnings swing with the copper price",
+            "Small output beside India's imported concentrate"
+          ],
+          "aka": [
+            "hindustan copper",
+            "hcl"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -12933,14 +13062,20 @@
         "jsl": {
           "name": "Jindal Stainless",
           "listed": true,
-          "role": "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
+          "role": "India's largest stainless steel maker, at Jajpur (Odisha) and Hisar (Haryana), selling flat and long stainless to kitchenware, railways, autos, process plants and export, with a nickel venture in Indonesia",
           "strengths": [
-            "Largest stainless steel maker in India, with a wide product range",
-            "Growing use of stainless steel in railways, metros and process plants"
+            "Q2 FY27 revenue rose 18.2% to ₹12,874 Cr and profit 11% to ₹898 Cr",
+            "Raised FY27 EBITDA guidance to ₹20,000-22,000 a tonne",
+            "Widest stainless range in India, with exports at about 11% of Q2 FY27 sales"
           ],
           "risks": [
-            "Nickel and ferro-chrome price swings",
-            "Cheap stainless imports from China and Indonesia"
+            "Cut FY27 volume growth guidance to 4-6% after fuel shortages hit Q1",
+            "Cheap stainless from China and Indonesia (stainless is outside the safeguard duty)",
+            "Nickel and ferro-chrome price swings"
+          ],
+          "aka": [
+            "jindal stainless",
+            "jsl"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -12951,14 +13086,21 @@
         "lloydsme": {
           "name": "Lloyds Metals & Energy",
           "listed": true,
-          "role": "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
+          "role": "Iron ore miner at Surjagarh (Gadchiroli, Maharashtra) adding pellets, sponge iron and a steel and wire-rod plant to earn more on each tonne mined",
           "strengths": [
-            "Owns a large, high-grade iron ore mine",
-            "Moving into pellets and steel to earn more per tonne mined"
+            "Environmental clearance for 55 Mtpa at Surjagarh; guides about 26 Mt of ore in FY27",
+            "Two 4 Mtpa pellet plants since May 2026; Q2 FY27 standalone EBITDA rose 83% to ₹1,538 Cr",
+            "Value-added products made about half of H1 FY27 EBIT"
           ],
           "risks": [
-            "The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output",
-            "Large expansion spending raises execution and funding risk"
+            "One mine in a remote, security-sensitive district",
+            "Heavy capex on a steel plant and a slurry pipeline",
+            "Not the same company as Lloyds Steel or Lloyds Engineering"
+          ],
+          "aka": [
+            "lloyds metals",
+            "lme",
+            "surjagarh"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -12969,15 +13111,19 @@
         "nmdc": {
           "name": "NMDC",
           "listed": true,
-          "role": "India's largest iron-ore miner, partnering GMDC on rare earths and looking for lithium abroad",
+          "role": "Government-owned and India's largest iron ore miner, at Bailadila (Chhattisgarh) and Donimalai (Karnataka); sets monthly list prices that much of the market follows",
           "strengths": [
-            "Mining scale and cash flows to fund exploration",
-            "MoU with GMDC (Mar 2026) on Ambadungar",
-            "Said in 2025 it was evaluating critical-mineral acquisitions in Australia, Africa and South America; its Australian unit Legacy Iron Ore has a lithium exploration pact with Hancock Prospecting (2023)"
+            "Produced 32.32 Mt in Apr-Oct 2026 (+22%)",
+            "Price-setter for merchant ore with high-grade deposits",
+            "Slurry pipeline and expansion plans to raise output"
           ],
           "risks": [
-            "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
-            "No overseas lithium acquisition had been signed by Nov 2026"
+            "Earnings follow iron ore prices and government royalties",
+            "Rail evacuation limits from Bailadila",
+            "Not the same company as NMDC Steel since the 2022 demerger"
+          ],
+          "aka": [
+            "nmdc"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -12988,14 +13134,20 @@
         "nationalum": {
           "name": "National Aluminium Company (NALCO)",
           "listed": true,
-          "role": "State aluminium and alumina producer selling wire rods and EC-grade metal to conductor makers (also in the critical-minerals sector)",
+          "role": "Government-owned bauxite miner, alumina refiner (Damanjodi) and aluminium smelter (Angul) with captive power - one of the lowest-cost alumina producers in the world",
           "strengths": [
-            "Low-cost integrated bauxite-alumina-aluminium chain",
-            "Wire rod sales tie it to conductor demand"
+            "Q2 FY27 profit rose 28% to ₹1,835 Cr; H1 FY27 was its best half-year",
+            "Commissioning a 1 Mtpa fifth refinery stream at Damanjodi",
+            "Planning a 0.5 Mtpa Angul smelter with a 1,080 MW captive power plant, targeted by about 2030"
           ],
           "risks": [
-            "Grid is a small share of sales; alumina prices drive earnings",
-            "State ownership limits capital allocation choices"
+            "Alumina exports fell 16.4% in Q2 FY27",
+            "Costs rose quarter on quarter",
+            "Heavy capex for the smelter and power plant"
+          ],
+          "aka": [
+            "nalco",
+            "national aluminium"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -13759,14 +13911,17 @@
         "gallantt": {
           "name": "Gallantt Ispat",
           "listed": true,
-          "role": "Steel maker in Uttar Pradesh and Gujarat selling Gallantt TMT bars, backed by its own sponge iron and power plants",
+          "role": "Steel maker in Uttar Pradesh and Gujarat, from sponge iron and billets to Gallantt-brand TMT bars, with captive power",
           "strengths": [
-            "Integrated from sponge iron to TMT with captive power",
+            "Integrated from sponge iron to branded TMT with captive power",
             "Strong regional rebar brand in Uttar Pradesh"
           ],
           "risks": [
-            "A small regional player beside the integrated majors",
-            "Steel price cycles"
+            "Small beside integrated majors",
+            "Long-steel price cycles and bought iron ore"
+          ],
+          "aka": [
+            "gallantt"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -13794,14 +13949,20 @@
         "gpil": {
           "name": "Godawari Power & Ispat",
           "listed": true,
-          "role": "Chhattisgarh-based maker of iron ore pellets, sponge iron, steel billets and wire, with its own iron ore mines and power plants",
+          "role": "Raipur-based maker of iron ore pellets, sponge iron, billets and wire, with its own iron ore mines in Chhattisgarh and captive power",
           "strengths": [
-            "Own iron ore mines keep raw-material costs low",
-            "Captive power plants cut energy costs"
+            "Captive iron ore mines feed its pellet plant, one of the most profitable products in the chain",
+            "Captive power and low debt"
           ],
           "risks": [
-            "Earnings swing with pellet and steel prices",
-            "Changes to mining leases, royalties or iron ore export duties"
+            "Earnings swing with pellet and iron ore prices",
+            "Mining lease, royalty and export-duty changes",
+            "Large new steel capacity plans carry execution risk"
+          ],
+          "aka": [
+            "godawari power",
+            "gpil",
+            "hira group"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -13933,14 +14094,18 @@
         "jindalsaw": {
           "name": "Jindal Saw",
           "listed": true,
-          "role": "Maker of ductile iron pipes, large-diameter steel pipes and seamless tubes for water supply, oil and gas, with plants in India and abroad",
+          "role": "Maker of ductile-iron pipes for drinking-water schemes, submerged-arc welded line pipe and seamless tubes, with plants in India, the UAE and the US",
           "strengths": [
-            "A leading Indian maker of ductile iron pipes for drinking-water schemes",
-            "Wide range of pipe types serves water, energy and industrial buyers"
+            "One of the largest ductile-iron pipe makers, backed by its own pig-iron and pellet plants",
+            "Pushing ductile-iron exports to reduce dependence on state water schemes"
           ],
           "risks": [
-            "Orders depend on government water schemes and pipeline projects",
-            "Iron ore, coking coal and steel cost swings"
+            "Q2 FY27 consolidated profit fell about 69% as water-scheme demand and payments slowed",
+            "Jal Jeevan Mission funding delays",
+            "One of several separate Jindal companies - news on 'Jindal' often means another"
+          ],
+          "aka": [
+            "jindal saw"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -14178,14 +14343,20 @@
         "shyammetl": {
           "name": "Shyam Metalics",
           "listed": true,
-          "role": "Eastern India maker of pellets, sponge iron, ferro alloys and TMT and structural steel, also adding aluminium foil and battery materials",
+          "role": "Eastern India maker of pellets, sponge iron, billets, TMT and structurals, and one of India's largest ferro alloy producers, with captive power; also making aluminium foil and stainless steel",
           "strengths": [
-            "Integrated low-cost plants with captive power",
-            "Spread across steel, alloys and new materials"
+            "Integrated from pellets to finished steel with captive power, so it earns through weak steel prices",
+            "Ferro alloys give a second earnings stream",
+            "Net cash and steady capacity additions"
           ],
           "risks": [
-            "Construction steel is only part of its sales",
-            "Steel and ferro-alloy price cycles"
+            "Long-steel and ferro alloy price cycles",
+            "New businesses (aluminium foil, stainless) still small",
+            "Not related to Shyam Steel (a separate TMT brand)"
+          ],
+          "aka": [
+            "shyam metalics",
+            "shyam steel"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -14362,14 +14533,20 @@
         "welcorp": {
           "name": "Welspun Corp",
           "listed": true,
-          "role": "Maker of large-diameter steel pipes for oil, gas and water pipelines from plants in India, the US and Saudi Arabia, plus ductile iron pipes and other products",
+          "role": "Large-diameter welded line pipe maker for oil, gas and water pipelines from plants in India, the US (Little Rock, Arkansas) and Saudi Arabia, plus ductile-iron pipes, TMT bars and stainless pipes",
           "strengths": [
-            "Plants in India, the US and Saudi Arabia serve markets that favour local supply",
-            "Large order book from oil, gas and water pipeline projects"
+            "Order book of about ₹50,000 Cr at end-Sep 2026, roughly double March 2026, including a US order of about US$412 million for Little Rock",
+            "Plants in the US and Saudi Arabia win orders where local supply is preferred",
+            "Q2 FY27 EBITDA rose 25% to ₹782 Cr"
           ],
           "risks": [
-            "Orders depend on pipeline projects and energy prices",
-            "Changes in US trade and energy policy affect its US business"
+            "US trade and energy policy shapes its largest market",
+            "Large fixed-price orders carry execution risk",
+            "Not the same company as Welspun Living (home textiles), though headlines say 'Welspun'"
+          ],
+          "aka": [
+            "welspun corp",
+            "welspun pipes"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17180,19 +17357,21 @@
           }
         },
         "bharatcoal": {
-          "name": "Bharat Coking Coal",
+          "name": "Bharat Coking Coal (BCCL)",
           "listed": true,
-          "role": "Coal India subsidiary mining coking coal and other coal in the Jharia and Raniganj coalfields of Jharkhand and West Bengal",
+          "role": "Coal India subsidiary mining coking and other coal in the Jharia and Raniganj fields, with washeries that supply steel plants; listed on 19 Jan 2026",
           "strengths": [
-            "India's main domestic source of coking coal, which steelmakers otherwise import",
-            "Backing of its parent, Coal India"
+            "India's main domestic source of coking coal, which steel makers otherwise import",
+            "Washery additions can turn high-ash coal into usable steel-plant coal"
           ],
           "risks": [
-            "Old mines with underground fires in Jharia raise costs and resettlement issues",
-            "Coal prices and sales terms are shaped by government policy"
+            "Old mines with underground fires and resettlement issues in Jharia",
+            "Much of its output is non-coking coal sold to power plants",
+            "Coal India still owns most of the shares"
           ],
           "aka": [
-            "BCCL"
+            "bccl",
+            "bharat coking coal"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17901,14 +18080,19 @@
         "gravita": {
           "name": "Gravita India",
           "listed": true,
-          "role": "Listed recycler of lead, aluminium and plastics that started a 6,000-tonne-a-year lithium-ion battery recycling plant at Mundra (Jan 2026)",
+          "role": "Jaipur-based recycler of lead from used batteries, plus aluminium, plastics and rubber, with plants in India, Africa and elsewhere",
           "strengths": [
-            "Existing scrap-collection network in India and abroad - the hardest part of battery recycling",
-            "The pilot makes black mass; extracting lithium, nickel, cobalt and manganese - what the recycling scheme pays for - is planned for about FY29, and a copper recycling plant at Mandvi is also planned"
+            "Global scrap-collection network across many countries",
+            "Battery waste rules push volumes to formal recyclers",
+            "Adding aluminium, copper and lithium-ion recycling"
           ],
           "risks": [
-            "Management called the lithium unit a pilot with no significant near-term revenue (Q4 FY26 call, May 2026)",
-            "Lead recycling still drives earnings; no recycling-scheme award has been disclosed"
+            "Lead price swings and thin margins",
+            "Overseas plants in less stable countries",
+            "Scrap export curbs abroad"
+          ],
+          "aka": [
+            "gravita"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17937,14 +18121,18 @@
         "jainrec": {
           "name": "Jain Resource Recycling",
           "listed": true,
-          "role": "Recycles lead from used batteries and copper and aluminium scrap into metal for battery and cable makers",
+          "role": "Chennai-based recycler of lead from batteries and of copper and aluminium scrap into metal for battery and cable makers; listed Oct 2025",
           "strengths": [
-            "Large scale in lead recycling with export reach",
-            "Battery recycling rules push volumes to formal recyclers"
+            "Large scale in lead and copper recycling",
+            "Supplies battery and cable makers in India and abroad"
           ],
           "risks": [
-            "Lithium-ion recycling is still a plan, not a business",
-            "Metal price swings"
+            "Metal price swings",
+            "Short record as a listed company"
+          ],
+          "aka": [
+            "jain resource recycling",
+            "jain metal group"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17955,14 +18143,19 @@
         "nslnisp": {
           "name": "NMDC Steel",
           "listed": true,
-          "role": "Government-owned steelmaker running the integrated steel plant at Nagarnar, Chhattisgarh, demerged from the iron ore miner NMDC",
+          "role": "Government-owned 3 Mtpa blast-furnace steel plant at Nagarnar, Chhattisgarh, demerged from NMDC and selling hot-rolled coil",
           "strengths": [
-            "A new, large integrated steel plant",
-            "Iron ore from NMDC's nearby mines"
+            "New plant beside NMDC's Bailadila mines, so iron ore is close and secure",
+            "Room to improve as the plant runs nearer full output"
           ],
           "risks": [
-            "Earnings rest on a single plant running at steady, high output",
-            "A possible government stake sale could change its ownership and strategy"
+            "Single-plant company still stabilising output and costs",
+            "Buys all its coking coal",
+            "A government stake sale has been planned but not completed"
+          ],
+          "aka": [
+            "nmdc steel",
+            "nagarnar steel"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17973,14 +18166,18 @@
         "sardaen": {
           "name": "Sarda Energy & Minerals",
           "listed": true,
-          "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rods, with its own coal and iron ore mines and hydro and thermal power",
+          "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rod, with its own coal and iron ore mines and hydro and thermal power",
           "strengths": [
-            "Captive mines and power plants lower costs",
-            "Hydro power plants add steadier income"
+            "Captive coal mine and power plants lower conversion costs",
+            "Hydro power adds steadier income beside steel"
           ],
           "risks": [
-            "Ferro alloy and steel prices are cyclical",
-            "Mining and power projects carry approval and execution risk"
+            "Ferro alloy and long-steel price cycles",
+            "Power and mining projects carry approval risk"
+          ],
+          "aka": [
+            "sarda energy",
+            "sarda"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -17991,14 +18188,20 @@
         "visl": {
           "name": "Vedanta Iron and Steel",
           "listed": true,
-          "role": "Iron and steel business demerged from Vedanta in 2026: ESL Steel at Bokaro makes TMT bars, wire rods and pig iron, beside iron-ore mines",
+          "role": "Vedanta's iron and steel business, listed separately from 15 Jun 2026: the ESL steel plant at Bokaro, Sesa Goa iron ore mines in Goa and Karnataka, pig iron, and iron ore assets in Liberia",
           "strengths": [
-            "Iron ore from group mines feeds the steel plant",
-            "Bokaro plant sells long products into eastern India"
+            "Own iron ore feeds the Bokaro plant and pig-iron units",
+            "Large iron ore resource base for future growth"
           ],
           "risks": [
-            "A short record as a separate listed company",
-            "Steel price cycles and iron-ore costs"
+            "Short record as a separate company",
+            "Goa mining has been halted by courts before",
+            "Vedanta group debt and governance overhang"
+          ],
+          "aka": [
+            "vedanta iron and steel",
+            "esl steel",
+            "sesa goa"
           ],
           "dataStatus": "demo",
           "sourceDate": "20 Oct 2026",
@@ -20451,7 +20654,7 @@
           }
         },
         "sail": {
-          "name": "Steel Authority of India (SAIL)",
+          "name": "Steel Authority of India",
           "listed": true,
           "role": "Sole domestic producer of DMR-249A/B high-tensile warship-grade steel plate (Rourkela)",
           "dataStatus": "demo",
@@ -20468,7 +20671,7 @@
           }
         },
         "midhani": {
-          "name": "Mishra Dhatu Nigam (MIDHANI)",
+          "name": "Mishra Dhatu Nigam",
           "listed": true,
           "role": "Titanium alloys and maraging steel for submarine hulls and missile casings",
           "dataStatus": "demo",
@@ -43704,6 +43907,1019 @@
           ],
           "f": {
             "ticker": "IFGLEXPOR"
+          }
+        }
+      }
+    },
+    {
+      "key": "metals",
+      "suppliers": {
+        "welspuncorp": {
+          "name": "Welspun Corp",
+          "listed": true,
+          "role": "Large-diameter welded line pipe maker for oil, gas and water pipelines from plants in India, the US (Little Rock, Arkansas) and Saudi Arabia, plus ductile-iron pipes, TMT bars and stainless pipes",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "welspun corp",
+            "welspun pipes"
+          ],
+          "strengths": [
+            "Order book of about ₹50,000 Cr at end-Sep 2026, roughly double March 2026, including a US order of about US$412 million for Little Rock",
+            "Plants in the US and Saudi Arabia win orders where local supply is preferred",
+            "Q2 FY27 EBITDA rose 25% to ₹782 Cr"
+          ],
+          "risks": [
+            "US trade and energy policy shapes its largest market",
+            "Large fixed-price orders carry execution risk",
+            "Not the same company as Welspun Living (home textiles), though headlines say 'Welspun'"
+          ],
+          "f": {
+            "ticker": "WELCORP"
+          }
+        },
+        "jindalsaw": {
+          "name": "Jindal Saw",
+          "listed": true,
+          "role": "Maker of ductile-iron pipes for drinking-water schemes, submerged-arc welded line pipe and seamless tubes, with plants in India, the UAE and the US",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "jindal saw"
+          ],
+          "strengths": [
+            "One of the largest ductile-iron pipe makers, backed by its own pig-iron and pellet plants",
+            "Pushing ductile-iron exports to reduce dependence on state water schemes"
+          ],
+          "risks": [
+            "Q2 FY27 consolidated profit fell about 69% as water-scheme demand and payments slowed",
+            "Jal Jeevan Mission funding delays",
+            "One of several separate Jindal companies - news on 'Jindal' often means another"
+          ],
+          "f": {
+            "ticker": "JINDALSAW"
+          }
+        },
+        "ratnamani": {
+          "name": "Ratnamani Metals & Tubes",
+          "listed": true,
+          "role": "Ahmedabad-based maker of stainless steel tubes and pipes, nickel-alloy and titanium tubes, and carbon-steel welded pipes for refineries, power, nuclear, oil and gas and water",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "ratnamani"
+          ],
+          "strengths": [
+            "Approved supplier of stainless and high-alloy tubes to refineries, power and nuclear plants - a niche with long approvals",
+            "Mix of high-margin stainless tubes and large carbon-steel pipe orders"
+          ],
+          "risks": [
+            "Carbon-steel pipe orders are lumpy",
+            "Nickel price swings",
+            "Thinly traded"
+          ],
+          "f": {
+            "ticker": "RATNAMANI"
+          }
+        },
+        "mahaseamless": {
+          "name": "Maharashtra Seamless",
+          "listed": true,
+          "role": "D.P. Jindal group maker of seamless and welded pipes for oil wells (casing and tubing), line pipe and boilers, with ONGC and Oil India as large customers",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "maharashtra seamless",
+            "dp jindal"
+          ],
+          "strengths": [
+            "One of India's largest seamless pipe makers for oil and gas wells",
+            "Low debt and a large cash and investment book"
+          ],
+          "risks": [
+            "Orders tied to ONGC and Oil India drilling budgets",
+            "Cheap Chinese seamless pipe imports",
+            "Another of several 'Jindal' family companies"
+          ],
+          "f": {
+            "ticker": "MAHSEAMLES"
+          }
+        },
+        "manind": {
+          "name": "Man Industries",
+          "listed": true,
+          "role": "Mumbai-based maker of large-diameter LSAW and HSAW line pipe for oil, gas and water pipelines in India and export markets",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "man industries"
+          ],
+          "strengths": [
+            "Export orders from the Middle East and other pipeline markets",
+            "Adding capacity for higher-grade line pipe"
+          ],
+          "risks": [
+            "Order book swings with a few large pipeline projects",
+            "Smaller and less diversified than Welspun Corp",
+            "Working capital on large export orders"
+          ],
+          "f": {
+            "ticker": "MANINDS"
+          }
+        },
+        "electrosteel": {
+          "name": "Electrosteel Castings",
+          "listed": true,
+          "role": "Ductile-iron pipe and fittings maker with its own blast furnace, coke oven and sinter plants at Khardah, Haldia and Srikalahasti, selling to water boards in India and abroad",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "electrosteel"
+          ],
+          "strengths": [
+            "Backward-integrated into pig iron and coke, so it controls metal cost",
+            "Long record supplying municipal water projects in India and export markets"
+          ],
+          "risks": [
+            "Jal Jeevan Mission funding and state payment delays",
+            "Coking coal and iron ore price swings",
+            "Not the same company as Electrosteel Steels (now Vedanta's ESL Steel)"
+          ],
+          "f": {
+            "ticker": "ELECTCAST"
+          }
+        },
+        "aplapollo": {
+          "name": "APL Apollo Tubes",
+          "listed": true,
+          "role": "India's largest structural steel tube maker, turning hot-rolled coil into hollow sections, roofing and pre-galvanised tubes sold through distributors across India",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "apl apollo"
+          ],
+          "strengths": [
+            "Record Q2 FY27 volume of 963,143 t (+13%) from about 5 Mt of capacity across 11 plants",
+            "Brand and dealer reach let it earn more per tonne than the coil it buys",
+            "Plans to reach 7-8 Mt of capacity by FY28"
+          ],
+          "risks": [
+            "Steel coil price swings hit dealer stocking and margins",
+            "Export and UAE volumes fell in Q2 FY27",
+            "Rich valuation - see the figures"
+          ],
+          "f": {
+            "ticker": "APLAPOLLO"
+          }
+        },
+        "hitechpipes": {
+          "name": "Hi-Tech Pipes",
+          "listed": true,
+          "role": "Maker of structural steel tubes, galvanised pipes and coated sheet from plants in Uttar Pradesh, Gujarat, Andhra Pradesh and Maharashtra",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "hi-tech pipes",
+            "hitech pipes"
+          ],
+          "strengths": [
+            "Fast-growing number two in structural tubes after APL Apollo",
+            "Adding coated-sheet and value-added capacity"
+          ],
+          "risks": [
+            "Thin margins on tubes made from bought coil",
+            "Smaller brand and dealer network than the leader",
+            "Equity raises to fund expansion"
+          ],
+          "f": {
+            "ticker": "HITECH"
+          }
+        },
+        "tatasteel": {
+          "name": "Tata Steel",
+          "listed": true,
+          "role": "Integrated steel maker with about 26 Mt of Indian capacity at Jamshedpur, Kalinganagar (including Neelachal Ispat) and Meramandali, captive iron ore and coking-coal mines, branded TMT (Tiscon) and roofing, and plants in the Netherlands and the UK",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "tata steel",
+            "tiscon"
+          ],
+          "strengths": [
+            "Captive iron ore and part of its coking coal give it one of the lowest-cost blast furnaces in India",
+            "Q2 FY27 India deliveries of about 5.97 Mt; consolidated EBITDA rose 14% quarter on quarter to ₹10,665 Cr",
+            "Strong retail brands in rebar and roofing"
+          ],
+          "risks": [
+            "European operations (Netherlands, UK electric-arc rebuild) have made losses and need capex",
+            "High net debt from expansion",
+            "Steel spread swings with coking coal and Chinese exports"
+          ],
+          "f": {
+            "ticker": "TATASTEEL"
+          }
+        },
+        "jswsteel": {
+          "name": "JSW Steel",
+          "listed": true,
+          "role": "India's largest private steel maker, with plants at Vijayanagar, Dolvi and Salem, a new plant being built in Odisha, a US plant in Ohio, and coated-steel (Colouron) and TMT (Neosteel) brands",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "jsw steel",
+            "neosteel",
+            "jsw colouron"
+          ],
+          "strengths": [
+            "Record Q2 FY27 crude steel output of 7.27 Mt (+10% on the quarter); Indian plants ran at 88% utilisation",
+            "Largest coated and value-added flat steel range in India",
+            "Building more capacity at Dolvi and in Odisha"
+          ],
+          "risks": [
+            "Buys most of its iron ore and coking coal, so the spread swings more than at peers with captive mines",
+            "FY27 capex of ₹22,000-24,000 Cr keeps debt high",
+            "One of several separate JSW group companies"
+          ],
+          "f": {
+            "ticker": "JSWSTEEL"
+          }
+        },
+        "sail": {
+          "name": "Steel Authority of India",
+          "listed": true,
+          "role": "Government-owned steel maker with five integrated plants (Bhilai, Bokaro, Rourkela, Durgapur, Burnpur), special steel plants at Durgapur and Salem, and its own iron ore and some coking-coal mines",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "sail",
+            "steel authority"
+          ],
+          "strengths": [
+            "Captive iron ore covers almost all its needs",
+            "Q2 FY27 sales of 5.16 Mt (+5%) with profit of about ₹1,774 Cr, roughly four times a year earlier",
+            "Approved a ₹1,714 Cr expansion of the Durgapur Alloy Steels Plant"
+          ],
+          "risks": [
+            "Older plants with higher costs per tonne than private peers",
+            "Large workforce and pension costs",
+            "Ticker 'SAIL' is an ordinary word in headlines"
+          ],
+          "f": {
+            "ticker": "SAIL"
+          }
+        },
+        "jindalsteel": {
+          "name": "Jindal Steel",
+          "listed": true,
+          "role": "Integrated steel maker (formerly Jindal Steel & Power) at Angul and Raigarh, making plates, coils, rails, structurals and TMT, with gas-based DRI and coal mines",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "jspl",
+            "jindal steel and power",
+            "jindal steel"
+          ],
+          "strengths": [
+            "A 4.6 Mtpa blast furnace at Angul (Sep 2025) lifted steelmaking capacity to 12.6 Mtpa and is ramping to full output by Dec 2026",
+            "Guides FY27 production of 11.0-11.5 Mt",
+            "Captive coal mines and a Barbil-Angul iron ore slurry pipeline lower costs"
+          ],
+          "risks": [
+            "Large expansion bill keeps capex high",
+            "Buys much of its coking coal from abroad",
+            "Several separate Jindal companies share the name"
+          ],
+          "f": {
+            "ticker": "JINDALSTEL"
+          }
+        },
+        "nmdcsteel": {
+          "name": "NMDC Steel",
+          "listed": true,
+          "role": "Government-owned 3 Mtpa blast-furnace steel plant at Nagarnar, Chhattisgarh, demerged from NMDC and selling hot-rolled coil",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "nmdc steel",
+            "nagarnar steel"
+          ],
+          "strengths": [
+            "New plant beside NMDC's Bailadila mines, so iron ore is close and secure",
+            "Room to improve as the plant runs nearer full output"
+          ],
+          "risks": [
+            "Single-plant company still stabilising output and costs",
+            "Buys all its coking coal",
+            "A government stake sale has been planned but not completed"
+          ],
+          "f": {
+            "ticker": "NSLNISP"
+          }
+        },
+        "amns": {
+          "name": "ArcelorMittal Nippon Steel India (AM/NS India)",
+          "listed": false,
+          "role": "Joint venture of ArcelorMittal and Nippon Steel that bought Essar Steel; runs the Hazira (Gujarat) integrated plant and is expanding it from 9 to 15 Mtpa, with a new Andhra Pradesh plant planned",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "strengths": [
+            "Global parents' technology in automotive and high-grade flat steel",
+            "Targets 25-26 Mtpa of Indian capacity by about 2030"
+          ],
+          "risks": [
+            "Unlisted; visible only through parents' filings"
+          ],
+          "notes": [
+            "Owned by ArcelorMittal (60%) and Nippon Steel (40%)",
+            "No listed market data"
+          ]
+        },
+        "shyammetalics": {
+          "name": "Shyam Metalics",
+          "listed": true,
+          "role": "Eastern India maker of pellets, sponge iron, billets, TMT and structurals, and one of India's largest ferro alloy producers, with captive power; also making aluminium foil and stainless steel",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "shyam metalics",
+            "shyam steel"
+          ],
+          "strengths": [
+            "Integrated from pellets to finished steel with captive power, so it earns through weak steel prices",
+            "Ferro alloys give a second earnings stream",
+            "Net cash and steady capacity additions"
+          ],
+          "risks": [
+            "Long-steel and ferro alloy price cycles",
+            "New businesses (aluminium foil, stainless) still small",
+            "Not related to Shyam Steel (a separate TMT brand)"
+          ],
+          "f": {
+            "ticker": "SHYAMMETL"
+          }
+        },
+        "gpil": {
+          "name": "Godawari Power & Ispat",
+          "listed": true,
+          "role": "Raipur-based maker of iron ore pellets, sponge iron, billets and wire, with its own iron ore mines in Chhattisgarh and captive power",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "godawari power",
+            "gpil",
+            "hira group"
+          ],
+          "strengths": [
+            "Captive iron ore mines feed its pellet plant, one of the most profitable products in the chain",
+            "Captive power and low debt"
+          ],
+          "risks": [
+            "Earnings swing with pellet and iron ore prices",
+            "Mining lease, royalty and export-duty changes",
+            "Large new steel capacity plans carry execution risk"
+          ],
+          "f": {
+            "ticker": "GPIL"
+          }
+        },
+        "sardaen": {
+          "name": "Sarda Energy & Minerals",
+          "listed": true,
+          "role": "Raipur-based maker of sponge iron, ferro alloys, billets and wire rod, with its own coal and iron ore mines and hydro and thermal power",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "sarda energy",
+            "sarda"
+          ],
+          "strengths": [
+            "Captive coal mine and power plants lower conversion costs",
+            "Hydro power adds steadier income beside steel"
+          ],
+          "risks": [
+            "Ferro alloy and long-steel price cycles",
+            "Power and mining projects carry approval risk"
+          ],
+          "f": {
+            "ticker": "SARDAEN"
+          }
+        },
+        "lloydsme": {
+          "name": "Lloyds Metals & Energy",
+          "listed": true,
+          "role": "Iron ore miner at Surjagarh (Gadchiroli, Maharashtra) adding pellets, sponge iron and a steel and wire-rod plant to earn more on each tonne mined",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "lloyds metals",
+            "lme",
+            "surjagarh"
+          ],
+          "strengths": [
+            "Environmental clearance for 55 Mtpa at Surjagarh; guides about 26 Mt of ore in FY27",
+            "Two 4 Mtpa pellet plants since May 2026; Q2 FY27 standalone EBITDA rose 83% to ₹1,538 Cr",
+            "Value-added products made about half of H1 FY27 EBIT"
+          ],
+          "risks": [
+            "One mine in a remote, security-sensitive district",
+            "Heavy capex on a steel plant and a slurry pipeline",
+            "Not the same company as Lloyds Steel or Lloyds Engineering"
+          ],
+          "f": {
+            "ticker": "LLOYDSME"
+          }
+        },
+        "visl": {
+          "name": "Vedanta Iron and Steel",
+          "listed": true,
+          "role": "Vedanta's iron and steel business, listed separately from 15 Jun 2026: the ESL steel plant at Bokaro, Sesa Goa iron ore mines in Goa and Karnataka, pig iron, and iron ore assets in Liberia",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "vedanta iron and steel",
+            "esl steel",
+            "sesa goa"
+          ],
+          "strengths": [
+            "Own iron ore feeds the Bokaro plant and pig-iron units",
+            "Large iron ore resource base for future growth"
+          ],
+          "risks": [
+            "Short record as a separate company",
+            "Goa mining has been halted by courts before",
+            "Vedanta group debt and governance overhang"
+          ],
+          "f": {
+            "ticker": "VISL"
+          }
+        },
+        "gallantt": {
+          "name": "Gallantt Ispat",
+          "listed": true,
+          "role": "Steel maker in Uttar Pradesh and Gujarat, from sponge iron and billets to Gallantt-brand TMT bars, with captive power",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "gallantt"
+          ],
+          "strengths": [
+            "Integrated from sponge iron to branded TMT with captive power",
+            "Strong regional rebar brand in Uttar Pradesh"
+          ],
+          "risks": [
+            "Small beside integrated majors",
+            "Long-steel price cycles and bought iron ore"
+          ],
+          "f": {
+            "ticker": "GALLANTT"
+          }
+        },
+        "jsl": {
+          "name": "Jindal Stainless",
+          "listed": true,
+          "role": "India's largest stainless steel maker, at Jajpur (Odisha) and Hisar (Haryana), selling flat and long stainless to kitchenware, railways, autos, process plants and export, with a nickel venture in Indonesia",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "jindal stainless",
+            "jsl"
+          ],
+          "strengths": [
+            "Q2 FY27 revenue rose 18.2% to ₹12,874 Cr and profit 11% to ₹898 Cr",
+            "Raised FY27 EBITDA guidance to ₹20,000-22,000 a tonne",
+            "Widest stainless range in India, with exports at about 11% of Q2 FY27 sales"
+          ],
+          "risks": [
+            "Cut FY27 volume growth guidance to 4-6% after fuel shortages hit Q1",
+            "Cheap stainless from China and Indonesia (stainless is outside the safeguard duty)",
+            "Nickel and ferro-chrome price swings"
+          ],
+          "f": {
+            "ticker": "JSL"
+          }
+        },
+        "sunflag": {
+          "name": "Sunflag Iron & Steel",
+          "listed": true,
+          "role": "Bhandara (Maharashtra) maker of special and alloy steel bars and wire rods for auto, bearing and engineering customers, with a captive coal mine",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "sunflag"
+          ],
+          "strengths": [
+            "Long-approved supplier of alloy bars to auto and bearing makers",
+            "Captive coal mine lowers fuel cost"
+          ],
+          "risks": [
+            "Auto and tractor cycles",
+            "Small and thinly traded"
+          ],
+          "f": {
+            "ticker": "SUNFLAG"
+          }
+        },
+        "mukand": {
+          "name": "Mukand",
+          "listed": true,
+          "role": "Bajaj-group maker of stainless and alloy steel long products (bars, wire rod) at Kalwe (Thane) for auto, engineering and stainless wire customers",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "mukand"
+          ],
+          "strengths": [
+            "Specialist in stainless and alloy long products",
+            "Has sold non-core assets to cut debt"
+          ],
+          "risks": [
+            "Debt and a history of restructuring",
+            "Auto cycles and nickel prices",
+            "Thinly traded"
+          ],
+          "f": {
+            "ticker": "MUKANDLTD"
+          }
+        },
+        "kalyanisteels": {
+          "name": "Kalyani Steels",
+          "listed": true,
+          "role": "Kalyani-group maker of engineering-steel bars and blooms at Hospet (Karnataka) for forgers and auto-part makers, including Bharat Forge",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "kalyani steels"
+          ],
+          "strengths": [
+            "Steady demand from group forger Bharat Forge and other forging shops",
+            "Low debt and a long record in forging-quality steel"
+          ],
+          "risks": [
+            "Tied to truck, tractor and auto cycles",
+            "Depends on bought iron ore and coal",
+            "Shares the Kalyani name with Bharat Forge and other group companies"
+          ],
+          "f": {
+            "ticker": "KSL"
+          }
+        },
+        "midhani": {
+          "name": "Mishra Dhatu Nigam",
+          "listed": true,
+          "role": "Government-owned maker of superalloys, titanium alloys and special steels for defence, space, nuclear and aerospace",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "midhani",
+            "mishra dhatu"
+          ],
+          "strengths": [
+            "Near-sole Indian source of several defence and space alloys",
+            "Specialty steels at far higher value per tonne than carbon steel"
+          ],
+          "risks": [
+            "Small volumes; orders depend on defence and space programmes",
+            "Slow execution and high inventory"
+          ],
+          "f": {
+            "ticker": "MIDHANI"
+          }
+        },
+        "vaml": {
+          "name": "Vedanta Aluminium Metal",
+          "listed": true,
+          "role": "India's largest aluminium producer, listed separately from 15 Jun 2026: the Jharsuguda smelter, BALCO at Korba, and the Lanjigarh alumina refinery, with captive coal power",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "vedanta aluminium",
+            "balco",
+            "bharat aluminium"
+          ],
+          "strengths": [
+            "Record Q2 FY27 output of 649 kt aluminium and 895 kt alumina (+37%); profit about doubled to ₹6,187 Cr",
+            "Second zone of the 435 ktpa BALCO expansion started in Q2 FY27; Sijimali bauxite consent obtained",
+            "Net debt fell to about 0.7 times EBITDA"
+          ],
+          "risks": [
+            "Short record as a separate listed company",
+            "Coal, power and alumina cost swings",
+            "Vedanta group debt and governance overhang"
+          ],
+          "f": {
+            "ticker": "VAML"
+          }
+        },
+        "hindalco": {
+          "name": "Hindalco Industries",
+          "listed": true,
+          "role": "Aditya Birla aluminium and copper major: integrated Indian aluminium (bauxite, alumina, smelters, captive power), the Birla Copper smelter at Dahej, aluminium and copper recycling, and Novelis, the global rolled-products leader",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "hindalco",
+            "birla copper",
+            "novelis"
+          ],
+          "strengths": [
+            "Record Q2 FY27 profit of ₹7,533 Cr (+59%); India aluminium upstream EBITDA of US$2,125 a tonne at a 52% margin",
+            "Copper had a record Q2 FY27 EBITDA of ₹1,673 Cr; copper and e-waste recycling start in FY27",
+            "Aditya smelter phase 2 on track for metal in FY28"
+          ],
+          "risks": [
+            "Novelis carries high debt while its Bay Minette (US) plant is still commissioning",
+            "Custom copper smelting depends on concentrate fees near record lows",
+            "LME aluminium price falls"
+          ],
+          "f": {
+            "ticker": "HINDALCO"
+          }
+        },
+        "nalco": {
+          "name": "National Aluminium Company (NALCO)",
+          "listed": true,
+          "role": "Government-owned bauxite miner, alumina refiner (Damanjodi) and aluminium smelter (Angul) with captive power - one of the lowest-cost alumina producers in the world",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "nalco",
+            "national aluminium"
+          ],
+          "strengths": [
+            "Q2 FY27 profit rose 28% to ₹1,835 Cr; H1 FY27 was its best half-year",
+            "Commissioning a 1 Mtpa fifth refinery stream at Damanjodi",
+            "Planning a 0.5 Mtpa Angul smelter with a 1,080 MW captive power plant, targeted by about 2030"
+          ],
+          "risks": [
+            "Alumina exports fell 16.4% in Q2 FY27",
+            "Costs rose quarter on quarter",
+            "Heavy capex for the smelter and power plant"
+          ],
+          "f": {
+            "ticker": "NATIONALUM"
+          }
+        },
+        "gmdc": {
+          "name": "Gujarat Mineral Development Corporation (GMDC)",
+          "listed": true,
+          "role": "Gujarat state miner of lignite, bauxite, fluorspar and other minerals; sells bauxite to alumina refiners",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "gmdc"
+          ],
+          "strengths": [
+            "Bauxite reserves in Kutch and Devbhumi Dwarka",
+            "Diversified mineral base"
+          ],
+          "risks": [
+            "Bauxite is a small part of a lignite-led business",
+            "State ownership shapes pricing and capex"
+          ],
+          "f": {
+            "ticker": "GMDCLTD"
+          }
+        },
+        "hindzinc": {
+          "name": "Hindustan Zinc",
+          "listed": true,
+          "role": "Vedanta-controlled zinc, lead and silver miner and smelter in Rajasthan - one of the world's largest zinc producers and a leading silver producer",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "hindustan zinc",
+            "hzl"
+          ],
+          "strengths": [
+            "Record Q2 FY27 profit of ₹6,412 Cr on revenue of ₹15,093 Cr",
+            "Zinc cost of production of about US$703 a tonne before royalty in Q2 FY27 - among the world's lowest",
+            "Silver output of 173 t in Q2 FY27 (+20%); about 680 t guided for FY27"
+          ],
+          "risks": [
+            "Silver drives a large share of profit, so a silver price fall hits hard",
+            "Parent Vedanta relies on its dividends",
+            "Government stake sale overhang"
+          ],
+          "f": {
+            "ticker": "HINDZINC"
+          }
+        },
+        "vedanta": {
+          "name": "Vedanta",
+          "listed": true,
+          "role": "Parent after the 1 May 2026 demerger: controls Hindustan Zinc and keeps copper (Silvassa refinery), nickel (Nicomet), ferro chrome (FACOR) and critical-mineral blocks",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "vedanta",
+            "vedanta resources"
+          ],
+          "strengths": [
+            "Majority owner of Hindustan Zinc, the low-cost zinc and silver miner",
+            "Copper, nickel and ferro chrome add small base-metal businesses"
+          ],
+          "risks": [
+            "Its Thoothukudi copper smelter has stayed shut since 2018, so copper is a small refining business",
+            "Parent Vedanta Resources' debt depends on dividends from the group",
+            "Five separate Vedanta companies now trade - news needs care"
+          ],
+          "f": {
+            "ticker": "VEDL"
+          }
+        },
+        "pondyoxides": {
+          "name": "Pondy Oxides & Chemicals",
+          "listed": true,
+          "role": "Chennai-based recycler that turns used lead batteries and scrap into refined lead and lead alloys, plus aluminium and plastics recycling",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "pondy oxides",
+            "pocl"
+          ],
+          "strengths": [
+            "Formal recycler benefiting from battery waste rules",
+            "Adding aluminium and copper recycling to lead"
+          ],
+          "risks": [
+            "Thin, metal-price-linked margins",
+            "Scrap sourcing from an informal market",
+            "Small and thinly traded"
+          ],
+          "f": {
+            "ticker": "POCL"
+          }
+        },
+        "hindcopper": {
+          "name": "Hindustan Copper",
+          "listed": true,
+          "role": "Government-owned and India's only vertically integrated copper miner, at Malanjkhand (MP), Khetri (Rajasthan) and in Jharkhand",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "hindustan copper",
+            "hcl"
+          ],
+          "strengths": [
+            "The only listed Indian copper miner, so it gains directly from record copper prices",
+            "Q2 FY27 profit rose about 180% to about ₹518 Cr",
+            "Plans to lift ore output to 12.2 Mtpa by about 2030"
+          ],
+          "risks": [
+            "Indian mine expansions often slip",
+            "Earnings swing with the copper price",
+            "Small output beside India's imported concentrate"
+          ],
+          "f": {
+            "ticker": "HINDCOPPER"
+          }
+        },
+        "adanient": {
+          "name": "Adani Enterprises",
+          "listed": true,
+          "role": "Group incubator whose Kutch Copper unit runs a 0.5 Mtpa custom copper smelter and refinery at Mundra",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "adani enterprises",
+            "kutch copper"
+          ],
+          "strengths": [
+            "Kutch Copper's cathodes won LME registration in Jul 2026",
+            "Port-side site for imported concentrate; targets 1 Mtpa"
+          ],
+          "risks": [
+            "Has struggled to buy enough concentrate in a global shortage",
+            "Copper is a small part of a diversified group"
+          ],
+          "f": {
+            "ticker": "ADANIENT"
+          }
+        },
+        "nmdc": {
+          "name": "NMDC",
+          "listed": true,
+          "role": "Government-owned and India's largest iron ore miner, at Bailadila (Chhattisgarh) and Donimalai (Karnataka); sets monthly list prices that much of the market follows",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "nmdc"
+          ],
+          "strengths": [
+            "Produced 32.32 Mt in Apr-Oct 2026 (+22%)",
+            "Price-setter for merchant ore with high-grade deposits",
+            "Slurry pipeline and expansion plans to raise output"
+          ],
+          "risks": [
+            "Earnings follow iron ore prices and government royalties",
+            "Rail evacuation limits from Bailadila",
+            "Not the same company as NMDC Steel since the 2022 demerger"
+          ],
+          "f": {
+            "ticker": "NMDC"
+          }
+        },
+        "kiocl": {
+          "name": "KIOCL",
+          "listed": true,
+          "role": "Government-owned pellet maker at Mangaluru (Karnataka), formerly the Kudremukh iron ore miner, now buying ore and developing the Devadari mine",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "kiocl",
+            "kudremukh"
+          ],
+          "strengths": [
+            "Port-based pellet plant that can export",
+            "Devadari mine could give it captive ore again"
+          ],
+          "risks": [
+            "Without its own mine it has had long shutdowns for lack of ore",
+            "Very small free float"
+          ],
+          "f": {
+            "ticker": "KIOCL"
+          }
+        },
+        "sandur": {
+          "name": "Sandur Manganese & Iron Ores",
+          "listed": true,
+          "role": "Karnataka miner of iron and manganese ore (Bellary-Hospet) with ferro alloys, coke and power, which bought special-steel maker Arjas Steel in 2024",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "sandur",
+            "smiore",
+            "arjas steel"
+          ],
+          "strengths": [
+            "Long-life iron and manganese ore leases",
+            "Coke ovens and ferro alloys turn ore and coal into higher-value products"
+          ],
+          "risks": [
+            "Mining caps and royalty rules in Karnataka",
+            "Integrating a steel business into a mining company",
+            "Ferro alloy and ore price cycles"
+          ],
+          "f": {
+            "ticker": "SANDUMA"
+          }
+        },
+        "moil": {
+          "name": "MOIL",
+          "listed": true,
+          "role": "Government-owned and India's largest manganese ore miner, in Madhya Pradesh and Maharashtra, with a small ferro manganese plant",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "moil",
+            "manganese ore india"
+          ],
+          "strengths": [
+            "H1 FY27 sales rose 9.7% to 0.78 Mt and profit 22.5% to ₹149 Cr",
+            "Lump manganese ore price rose 5% to ₹18,483 a tonne in Oct 2026",
+            "Debt-free with mine expansions under way"
+          ],
+          "risks": [
+            "Prices follow imported manganese ore and steel demand",
+            "Underground mining limits how fast output grows"
+          ],
+          "f": {
+            "ticker": "MOIL"
+          }
+        },
+        "maithan": {
+          "name": "Maithan Alloys",
+          "listed": true,
+          "role": "Maker of ferro manganese and silico manganese at plants in West Bengal, Meghalaya and Andhra Pradesh, selling to steel mills in India and abroad",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "maithan alloys"
+          ],
+          "strengths": [
+            "One of India's largest manganese alloy makers",
+            "Large cash and investment book"
+          ],
+          "risks": [
+            "Buys ore and power, so margins swing with alloy prices",
+            "Treasury income can dominate profit in weak years",
+            "Thinly traded"
+          ],
+          "f": {
+            "ticker": "MAITHANALL"
+          }
+        },
+        "imfa": {
+          "name": "Indian Metals & Ferro Alloys",
+          "listed": true,
+          "role": "Odisha ferro chrome maker with its own chrome ore mines (Sukinda) and captive power, exporting much of its output",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "imfa",
+            "indian metals"
+          ],
+          "strengths": [
+            "Captive chrome ore and power - the two costs that decide ferro chrome margins",
+            "Export customers among global stainless makers"
+          ],
+          "risks": [
+            "Ferro chrome prices follow Chinese and South African supply",
+            "Chrome ore lease renewals"
+          ],
+          "f": {
+            "ticker": "IMFA"
+          }
+        },
+        "bccl": {
+          "name": "Bharat Coking Coal (BCCL)",
+          "listed": true,
+          "role": "Coal India subsidiary mining coking and other coal in the Jharia and Raniganj fields, with washeries that supply steel plants; listed on 19 Jan 2026",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "bccl",
+            "bharat coking coal"
+          ],
+          "strengths": [
+            "India's main domestic source of coking coal, which steel makers otherwise import",
+            "Washery additions can turn high-ash coal into usable steel-plant coal"
+          ],
+          "risks": [
+            "Old mines with underground fires and resettlement issues in Jharia",
+            "Much of its output is non-coking coal sold to power plants",
+            "Coal India still owns most of the shares"
+          ],
+          "f": {
+            "ticker": "BHARATCOAL"
+          }
+        },
+        "coalindia": {
+          "name": "Coal India",
+          "listed": true,
+          "role": "Government-owned and the world's largest coal miner; owns most of Bharat Coking Coal and runs coking-coal washeries for steel plants",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "coal india",
+            "cil"
+          ],
+          "strengths": [
+            "Controls most of India's domestic coking coal through BCCL and Central Coalfields",
+            "Building washeries under Mission Coking Coal"
+          ],
+          "risks": [
+            "Coking coal is a small part of a thermal-coal business",
+            "Prices and sales terms shaped by policy"
+          ],
+          "f": {
+            "ticker": "COALINDIA"
+          }
+        },
+        "gravita": {
+          "name": "Gravita India",
+          "listed": true,
+          "role": "Jaipur-based recycler of lead from used batteries, plus aluminium, plastics and rubber, with plants in India, Africa and elsewhere",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "gravita"
+          ],
+          "strengths": [
+            "Global scrap-collection network across many countries",
+            "Battery waste rules push volumes to formal recyclers",
+            "Adding aluminium, copper and lithium-ion recycling"
+          ],
+          "risks": [
+            "Lead price swings and thin margins",
+            "Overseas plants in less stable countries",
+            "Scrap export curbs abroad"
+          ],
+          "f": {
+            "ticker": "GRAVITA"
+          }
+        },
+        "jainrec": {
+          "name": "Jain Resource Recycling",
+          "listed": true,
+          "role": "Chennai-based recycler of lead from batteries and of copper and aluminium scrap into metal for battery and cable makers; listed Oct 2025",
+          "dataStatus": "demo",
+          "sourceDate": "20 Oct 2026",
+          "aka": [
+            "jain resource recycling",
+            "jain metal group"
+          ],
+          "strengths": [
+            "Large scale in lead and copper recycling",
+            "Supplies battery and cable makers in India and abroad"
+          ],
+          "risks": [
+            "Metal price swings",
+            "Short record as a listed company"
+          ],
+          "f": {
+            "ticker": "JAINREC"
           }
         }
       }

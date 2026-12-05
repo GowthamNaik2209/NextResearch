@@ -63,6 +63,7 @@ const SECTOR_INDEX: Partial<Record<string, BenchmarkId[]>> = {
   fmcg: ["niftyfmcg"],
   consumerbrands: ["niftyconsumption"],
   machinery: ["niftymanufacturing"],
+  metals: ["niftymetal"],
   nifty500: ["nifty500"],
   niftymidcap150: ["niftymidcap150"],
   niftysmallcap250: ["niftysmallcap250"],

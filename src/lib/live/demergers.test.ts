@@ -49,3 +49,13 @@ test("closes-only points (no candles) scale just the close", () => {
   assert.deepEqual(Object.keys(out[0]), ["t", "c"]);
   assert.ok(close(out[0].c, 86.5 * F));
 });
+
+test("Vedanta: closes before the 30 Apr 2026 ex-date scaled to Screener's adjusted series", () => {
+  const raw = [
+    { t: "2026-04-29", c: 773.6 },
+    { t: "2026-04-30", c: 271.55 },
+  ];
+  const out = adjustDemergers("VEDL", raw, "1d");
+  assert.ok(Math.abs(out[0].c - 279.87) < 0.1, String(out[0].c)); // Screener's adjusted close that day
+  assert.equal(out[1].c, 271.55);
+});

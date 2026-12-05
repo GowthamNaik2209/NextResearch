@@ -157,6 +157,15 @@ export function parseCompanyPage(html: string): Omit<Fundamentals, "source" | "b
   const pl = sectionTable(html, "profit-loss");
   if (pl) {
     const t = parseDataTable(pl);
+    // Years before the company had any sales (a demerged business's empty shell, a plant not yet
+    // running: VAML's "Mar 2025 (S)", NMDC Steel's FY21-FY23) are zeros, not history: start at the
+    // first year with sales. A table without a Sales row (lenders) is left as is.
+    const sales = t.rows.find((r) => r.label === "Sales")?.values;
+    const first = sales ? sales.findIndex((v) => v != null && v > 0) : 0;
+    if (first > 0) {
+      t.cols = t.cols.slice(first);
+      for (const r of t.rows) r.values = r.values.slice(first);
+    }
     const keep = ["Sales", "Operating Profit", "OPM %", "Net Profit", "EPS in Rs"];
     const n = 6; // most recent six columns (incl. TTM when present)
     const series = t.rows
