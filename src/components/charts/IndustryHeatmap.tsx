@@ -14,6 +14,7 @@ import { HEAT_GRID_FULL, HeatGrid, HeatLegend, heatScale, type HeatCell } from "
 import { actionClass } from "./action-class";
 import { IndustryPools, type PoolsView } from "./IndustryPools";
 import { IndustryPicker } from "./IndustryPicker";
+import { ProTablesView } from "@/components/protables/ProTablesView";
 import { track } from "@/lib/analytics";
 import type { IndustryPools as Pools, PoolMetricId } from "@/lib/baskets/pools";
 
@@ -30,8 +31,8 @@ export type HeatStock = { ticker: string; name: string; layer: string; mcapCr: n
 /** What the two views show for one industry (src/lib/baskets/industry-views.ts builds it). */
 export type IndustryViewData = { slug: string; name: string; stocks: HeatStock[]; pools: Pools | null; basketHref: string | null };
 /** One row of the picker: which of the two views the industry has. */
-export type IndustryViewOption = { slug: string; name: string; group: "industry" | "policy" | "index"; heat: boolean; pools: boolean };
-type ViewId = "heatmap" | "pools";
+export type IndustryViewOption = { slug: string; name: string; group: "industry" | "policy" | "index"; heat: boolean; pools: boolean; pro: boolean };
+type ViewId = "heatmap" | "pools" | "pro";
 
 const RANGES: { id: ChartRange; label: string; long: string }[] = [
   { id: "1M", label: "1M", long: "month" },
@@ -80,6 +81,11 @@ export function IndustryActions({ lead, children, data, options }: { lead: React
             Industry pools
           </button>
         )}
+        {options.find((o) => o.slug === data.slug)?.pro && (
+          <button type="button" aria-haspopup="dialog" onClick={() => open("pro")} className={actionClass(false) + " max-sm:hidden"}>
+            Pro tables
+          </button>
+        )}
         {children}
       </div>
       {/* Reads ?view= (useSearchParams), so it needs its own boundary on this static page. */}
@@ -109,8 +115,8 @@ function loadIndustry(slug: string) {
 function IndustryFullView({ data: own, options }: { data: IndustryViewData; options: IndustryViewOption[] }) {
   const params = useSearchParams();
   const asked = params.get("view");
-  const view: ViewId | null = asked === "heatmap" || asked === "pools" ? asked : null;
-  const has = (slug: string, v: ViewId) => slug === own.slug ? (v === "heatmap" ? own.stocks.length > 0 : !!own.pools) : !!options.find((o) => o.slug === slug && (v === "heatmap" ? o.heat : o.pools));
+  const view: ViewId | null = asked === "heatmap" || asked === "pools" || asked === "pro" ? asked : null;
+  const has = (slug: string, v: ViewId) => slug === own.slug ? (v === "heatmap" ? own.stocks.length > 0 : v === "pools" ? !!own.pools : !!options.find((o) => o.slug === slug && o.pro)) : !!options.find((o) => o.slug === slug && (v === "heatmap" ? o.heat : v === "pools" ? o.pools : o.pro));
   // An unknown or view-less sector in the link falls back to the page's own industry.
   const wanted = params.get("sector") ?? own.slug;
   const slug = view && has(wanted, view) ? wanted : own.slug;
@@ -119,10 +125,10 @@ function IndustryFullView({ data: own, options }: { data: IndustryViewData; opti
   // ?pick=1 (the landing page's links) opens the picker on arrival; the view reads it once, on opening.
   const pickOnArrival = params.get("pick") === "1";
   if (!shown || !mounted) return null;
-  return createPortal(<FullView view={shown} slug={slug} own={own} pickOnArrival={pickOnArrival} options={options.filter((o) => (shown === "heatmap" ? o.heat : o.pools))} />, document.body);
+  return createPortal(<FullView view={shown} slug={slug} own={own} pickOnArrival={pickOnArrival} options={options.filter((o) => (shown === "heatmap" ? o.heat : shown === "pools" ? o.pools : o.pro))} />, document.body);
 }
 
-const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Industry pools" };
+const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Industry pools", pro: "Pro tables" };
 
 /**
  * The view over the whole screen: a header with the view's name, the industry picker and ✕, and
@@ -221,6 +227,8 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
             <InfoTip label={`About the ${LABEL[view].toLowerCase()}`}>
               {view === "heatmap"
                 ? "Each listed stock in the industry, grouped by layer and coloured by its price change over the period. Pick another industry above."
+                : view === "pro"
+                ? "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. Tap a heading to sort. Pick another industry above."
                 : "How the industry’s revenue, profit and value split across its layers and companies, from the covered companies’ latest results. Tap a layer to see who earns it; pick another industry above."}
             </InfoTip>
           </span>
@@ -228,12 +236,17 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
         </div>
         <CloseButton closeRef={closeRef} onClose={close} />
       </header>
-      <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8">
+      {/* Pro tables: the table box scrolls both ways inside the screen (header row and company column
+          fixed), so the body fills the height instead of growing with the table. Below 480 px of room
+          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. */}
+      <div ref={body} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain" + (view === "pro" ? " flex flex-col" : "")}>
+        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1" : "")}>
           {data === undefined ? (
             <p className="text-sm text-ink-soft">Loading {name}&hellip;</p>
           ) : data === null ? (
             <p className="text-sm text-ink-soft">{name} couldn&rsquo;t load right now. Try again in a moment, or pick another industry.</p>
+          ) : view === "pro" ? (
+            <ProBody key={data.slug} slug={data.slug} name={data.name} onClose={close} />
           ) : view === "heatmap" ? (
             <IndustryHeatmap key={data.slug} slug={data.slug} name={data.name} stocks={data.stocks} basketHref={data.basketHref} range={range} onRange={setRange} />
           ) : (
@@ -244,6 +257,35 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
         </div>
       </div>
     </div>
+  );
+}
+
+// Pro tables is for tablets and computers: on a phone the view says so and the table isn't mounted
+// (no fetch). The site's phone width, as SignalsGate's.
+const PHONE_QUERY = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  const mq = window.matchMedia(PHONE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function ProBody({ slug, name, onClose }: { slug: string; name: string; onClose: () => void }) {
+  // Unknown on the server: nothing is drawn until the browser says which it is.
+  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => null);
+  if (phone === null) return null;
+  if (phone)
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-panel p-4">
+        <p className="text-sm text-ink-soft">Pro tables needs a wider screen. Open this page on a tablet or a computer to build your table.</p>
+        <button type="button" onClick={onClose} className={actionClass(false)}>
+          Back to the industry
+        </button>
+      </div>
+    );
+  return (
+    <Suspense fallback={<p className="text-sm text-ink-soft">Loading&hellip;</p>}>
+      <ProTablesView slug={slug} name={name} />
+    </Suspense>
   );
 }
 

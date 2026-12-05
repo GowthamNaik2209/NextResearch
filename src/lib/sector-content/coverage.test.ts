@@ -37,6 +37,7 @@ import { industryPe, pePeers } from "@/lib/valuation/pe-data";
 import { MIN_INDEX_PEERS, MIN_PEERS } from "@/lib/valuation/pe-context";
 import { isReit } from "@/components/stock/merge";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
+import { proTableCompanies } from "@/lib/protables/companies";
 
 before(installFinancialsFromDatabase);
 
@@ -401,6 +402,12 @@ test("/updates offers every live sector in its industry dropdown", () => {
   const groups = new Set(["Industries", "Policies", "Indices"]);
   const group = (s: SectorWithSlug) => (s.category === "policy" ? "Policies" : s.category === "index" ? "Indices" : "Industries");
   sectorGaps("an /updates dropdown entry", (s) => (groups.has(group(s)) ? null : `unknown category "${s.category}"`));
+});
+
+test("Pro tables: every listed company is a row of its industry's table", () => {
+  const rows = new Map<string, Set<string>>();
+  for (const s of live()) rows.set(s.slug, new Set((proTableCompanies(s.slug) ?? []).map((r) => r.ticker)));
+  check("the Pro tables rows (protables/companies.ts)", (p) => !!rows.get(p.sector.slug)?.has(p.ticker));
 });
 
 test("Analysis: the deck's company table and the chart picker", () => {

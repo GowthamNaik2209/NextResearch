@@ -1,0 +1,149 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nextProSort, applyTable, parsePref, mergePrefs,
+  type ProPref, type ProRow,
+} from "./state";
+
+const pref = (ids: string[], sort = { id: "mcap", desc: true }): ProPref => ({ chips: ids.map((id) => ({ id, on: true })), sort });
+const row = (name: string, values: ProRow["values"], layer = "L"): ProRow => ({ ticker: name.toUpperCase(), name, layer, values, why: {} });
+const names = (r: ProRow[]) => r.map((x) => x.name);
+
+test("addChip appends a shown chip and does not mutate", () => {
+  const p = pref(["mcap"]);
+  const q = addChip(p, "pe");
+  assert.deepEqual(q.chips, [{ id: "mcap", on: true }, { id: "pe", on: true }]);
+  assert.equal(p.chips.length, 1);
+});
+
+test("addChip on a hidden chip shows it again", () => {
+  const p: ProPref = { chips: [{ id: "pe", on: false }], sort: { id: "mcap", desc: true } };
+  assert.deepEqual(addChip(p, "pe").chips, [{ id: "pe", on: true }]);
+});
+
+test("toggleChip keeps the chip, removeChip drops it", () => {
+  const p = pref(["mcap", "pe"]);
+  assert.deepEqual(toggleChip(p, "pe").chips, [{ id: "mcap", on: true }, { id: "pe", on: false }]);
+  assert.deepEqual(removeChip(p, "pe").chips, [{ id: "mcap", on: true }]);
+});
+
+test("moveChip reorders", () => {
+  const p = pref(["a", "b", "c"]);
+  assert.deepEqual(moveChip(p, 0, 2).chips.map((c) => c.id), ["b", "c", "a"]);
+  assert.deepEqual(moveChip(p, 2, 0).chips.map((c) => c.id), ["c", "a", "b"]);
+  assert.equal(moveChip(p, 5, 0), p);
+});
+
+test("hiding or removing the sorted column resets sort to market cap", () => {
+  const p = pref(["mcap", "pe"], { id: "pe", desc: false });
+  assert.deepEqual(toggleChip(p, "pe").sort, { id: "mcap", desc: true });
+  assert.deepEqual(removeChip(p, "pe").sort, { id: "mcap", desc: true });
+  assert.deepEqual(removeChip(p, "mcap").sort, { id: "pe", desc: false });
+});
+
+test("nextProSort: first tap direction by format, second tap flips", () => {
+  assert.deepEqual(nextProSort({ id: "mcap", desc: true }, "name"), { id: "name", desc: false });
+  assert.deepEqual(nextProSort({ id: "mcap", desc: true }, "layer"), { id: "layer", desc: false });
+  assert.deepEqual(nextProSort({ id: "mcap", desc: true }, "pe"), { id: "pe", desc: false });
+  assert.deepEqual(nextProSort({ id: "mcap", desc: true }, "ret1y"), { id: "ret1y", desc: true });
+  assert.deepEqual(nextProSort({ id: "name", desc: false }, "name"), { id: "name", desc: true });
+  assert.deepEqual(nextProSort({ id: "ret1y", desc: true }, "ret1y"), { id: "ret1y", desc: false });
+});
+
+test("applyTable: a filter keeps passing rows and counts left out and no reading", () => {
+  const rows = [row("a", { aboveSma200: 5 }), row("b", { aboveSma200: -2 }), row("c", { aboveSma200: null }), row("d", { aboveSma200: 1 })];
+  const out = applyTable(rows, pref(["aboveSma200"], { id: "name", desc: false }));
+  assert.deepEqual(names(out.rows), ["a", "d"]);
+  assert.equal(out.leftOut, 2);
+  assert.equal(out.noReading, 1);
+  assert.deepEqual(out.filters.map((m) => m.id), ["aboveSma200"]);
+  assert.deepEqual(out.columns.map((m) => m.id), ["aboveSma200"]);
+});
+
+test("applyTable: two filters combine; a hidden filter does not apply", () => {
+  const rows = [row("a", { aboveSma200: 5, macdUp: true }), row("b", { aboveSma200: 5, macdUp: false })];
+  const p = pref(["aboveSma200", "macdUp"], { id: "name", desc: false });
+  assert.deepEqual(names(applyTable(rows, p).rows), ["a"]);
+  assert.deepEqual(names(applyTable(rows, toggleChip(p, "macdUp")).rows), ["a", "b"]);
+});
+
+test("applyTable: a filter nobody passes gives no rows", () => {
+  const out = applyTable([row("a", { rsiBelow30: 50 })], pref(["rsiBelow30"], { id: "name", desc: false }));
+  assert.deepEqual(out.rows, []);
+  assert.equal(out.leftOut, 1);
+});
+
+test("applyTable: columns are shown chips in chip order, unknown ids skipped", () => {
+  const p: ProPref = { chips: [{ id: "pe", on: true }, { id: "gone", on: true }, { id: "pb", on: false }, { id: "mcap", on: true }], sort: { id: "name", desc: false } };
+  assert.deepEqual(applyTable([], p).columns.map((m) => m.id), ["pe", "mcap"]);
+});
+
+test("applyTable: blanks last both ways", () => {
+  const rows = [row("a", { mcap: 5 }), row("b", { mcap: null }), row("c", { mcap: 9 }), row("d", {})];
+  const p = pref(["mcap"]);
+  assert.deepEqual(names(applyTable(rows, p).rows), ["c", "a", "b", "d"]);
+  assert.deepEqual(names(applyTable(rows, { ...p, sort: { id: "mcap", desc: false } }).rows), ["a", "c", "b", "d"]);
+});
+
+test("applyTable: Yes before No when high to low, reverse low to high, blanks last", () => {
+  const rows = [row("a", { macdUp: false }), row("b", { macdUp: true }), row("c", { macdUp: null })];
+  const hidden = (desc: boolean): ProPref => ({ chips: [{ id: "macdUp", on: false }], sort: { id: "macdUp", desc } });
+  assert.deepEqual(names(applyTable(rows, hidden(true)).rows), ["b", "a", "c"]);
+  assert.deepEqual(names(applyTable(rows, hidden(false)).rows), ["a", "b", "c"]);
+});
+
+test("applyTable: text sorts A to Z, company column uses the name", () => {
+  const rows = [row("Zed", { layer: "Mid" }, "x"), row("Amy", { layer: "Top" }), row("Bob", { layer: null })];
+  const byLayer = applyTable(rows, pref(["layer"], { id: "layer", desc: false })).rows;
+  assert.deepEqual(names(byLayer), ["Zed", "Amy", "Bob"]);
+  assert.deepEqual(names(applyTable(rows, pref(["layer"], { id: "name", desc: false })).rows), ["Amy", "Bob", "Zed"]);
+  assert.deepEqual(names(applyTable(rows, pref(["layer"], { id: "name", desc: true })).rows), ["Zed", "Bob", "Amy"]);
+});
+
+test("applyTable does not mutate the input", () => {
+  const rows = [row("b", { mcap: 1 }), row("a", { mcap: 2 })];
+  applyTable(rows, pref(["mcap"]));
+  assert.deepEqual(names(rows), ["b", "a"]);
+});
+
+test("parsePref: a good set round-trips", () => {
+  const p = pref(["mcap", "pe"], { id: "pe", desc: false });
+  assert.deepEqual(parsePref(JSON.parse(JSON.stringify(p))), p);
+});
+
+test("parsePref: unknown and duplicate ids dropped, order kept", () => {
+  const raw = { chips: [{ id: "pe", on: true }, { id: "removedMetric", on: true }, { id: "mcap", on: false }, { id: "pe", on: false }], sort: { id: "pe", desc: true } };
+  assert.deepEqual(parsePref(raw).chips, [{ id: "pe", on: true }, { id: "mcap", on: false }]);
+});
+
+test("parsePref: a sort on a dropped or hidden metric falls back to market cap", () => {
+  const dropped = { chips: [{ id: "pe", on: true }], sort: { id: "removedMetric", desc: false } };
+  assert.deepEqual(parsePref(dropped).sort, { id: "mcap", desc: true });
+  const hidden = { chips: [{ id: "pe", on: false }], sort: { id: "pe", desc: false } };
+  assert.deepEqual(parsePref(hidden).sort, { id: "mcap", desc: true });
+  const bad = { chips: [{ id: "pe", on: true }], sort: { id: "pe", desc: "up" } };
+  assert.deepEqual(parsePref(bad).sort, { id: "mcap", desc: true });
+  const name = { chips: [{ id: "pe", on: true }], sort: { id: "name", desc: false } };
+  assert.deepEqual(parsePref(name).sort, { id: "name", desc: false });
+});
+
+test("parsePref: junk gives the default set", () => {
+  for (const junk of [null, undefined, 5, "x", [], {}, { chips: "no" }, { chips: [{ id: "gone", on: true }], sort: {} }]) {
+    assert.deepEqual(parsePref(junk), DEFAULT_PREF);
+  }
+});
+
+test("mergePrefs: account wins; browser set uploads when account has none", () => {
+  const local = pref(["pe"], { id: "pe", desc: false });
+  const account = pref(["pb"], { id: "pb", desc: false });
+  assert.deepEqual(mergePrefs(local, null), { pref: local, upload: true });
+  assert.deepEqual(mergePrefs(local, account), { pref: account, upload: false });
+  assert.deepEqual(mergePrefs(null, account), { pref: account, upload: false });
+  assert.deepEqual(mergePrefs(null, null), { pref: DEFAULT_PREF, upload: false });
+});
+
+test("DEFAULT_PREF matches the spec", () => {
+  assert.deepEqual(DEFAULT_PREF.chips.filter((c) => c.on).map((c) => c.id), ["mcap", "pe", "roce", "revGrowth", "netMargin", "ret1y", "trendPct", "rsi14", "aboveSma200"]);
+  assert.deepEqual(DEFAULT_PREF.chips.filter((c) => !c.on).map((c) => c.id), ["pb", "promoters", "base1"]);
+  assert.deepEqual(DEFAULT_PREF.sort, { id: "mcap", desc: true });
+});

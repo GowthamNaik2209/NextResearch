@@ -152,6 +152,7 @@ model Profile {
   baskets   Basket[]
   emailPref EmailPref?
   signals   SignalStrategy[]
+  proTablePref ProTablePref?
 }
 
 // A user's email choices. The 8 am morning brief goes to every signed-up user until they turn it
@@ -209,6 +210,15 @@ model IndustryFollow {
   followedAt DateTime @default(now())
 
   @@id([userId, sectorSlug])
+}
+
+// Pro tables: each user's picked metrics and sort (a ProPref, src/lib/protables/state.ts). One row per
+// user, replaced on every save; re-validated with parsePref on read, so an older shape still loads.
+model ProTablePref {
+  userId    String   @id
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pref      Json
+  updatedAt DateTime @updatedAt
 }
 
 // A user's own basket of stocks: tracked and backtested, never traded. Industry baskets

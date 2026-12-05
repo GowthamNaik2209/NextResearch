@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pro tables preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+/* Site tokens (src/app/globals.css): dark is the default, light opt-in. Buttons/chips/segments use
+   --btn (full accent), cards/inputs/dividers --line. */
+:root{--bg:#0c1110;--panel:#121a17;--panel-2:#18231f;--ink:#eef2ea;--ink-soft:#93a399;--line:#25342d;--grid:#1a2721;--accent:#f0b53f;--amber:#e08a3c;--danger:#e8705e;--pos:#5fcf8e;--btn:var(--accent);color-scheme:dark}
+:root[data-theme=light]{--bg:#f8f4ea;--panel:#efe9d9;--panel-2:#e5dec9;--ink:#14201a;--ink-soft:#536157;--line:#d4cab0;--grid:#ddd5bd;--accent:#0f5c4a;--amber:#a8650a;--danger:#ac3628;--pos:#187043;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:color-mix(in srgb,var(--bg) 80%,#777 20%);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif,system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace,ui-monospace,monospace}
+.soft{color:var(--ink-soft)}
+.up{color:var(--pos)}.dn{color:var(--danger)}
+
+/* ---- mockup chrome (not part of the design) ---- */
+.mockbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px}
+.mockbar b{font:700 13px "Space Grotesk",sans-serif}
+.tag{display:inline-flex;align-items:center;border:1px dashed var(--amber);color:var(--amber);border-radius:4px;padding:1px 6px;font:600 10.5px "IBM Plex Mono",ui-monospace,monospace}
+.seg{display:inline-flex;border:1px solid var(--btn);border-radius:8px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;border-right:1px solid var(--line);background:none;color:var(--ink-soft);font:600 12px "IBM Plex Sans",system-ui,sans-serif;padding:0 10px;min-height:30px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:var(--bg)}
+.stage{padding:18px 14px 40px;display:flex;justify-content:center}
+.frame{position:relative;width:100%;max-width:1440px;min-height:900px;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:max-width .2s}
+.frame.tablet{max-width:820px}.frame.phone{max-width:390px}
+.note-m{border:1px dashed var(--amber);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink-soft);background:color-mix(in srgb,var(--amber) 6%,transparent)}
+.note-m b{color:var(--amber)}
+
+/* ---- industry page (src/app/sector/[slug]/page.tsx) ---- */
+.page{max-width:80rem;margin:0 auto;padding:24px 20px 40px;display:flex;flex-direction:column;gap:28px}
+.back{font:600 11px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;margin-top:12px}
+.icon{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);font:700 13px "IBM Plex Mono",ui-monospace,monospace;color:var(--accent)}
+h1{font:700 28px/1.15 "Space Grotesk",sans-serif;margin:0}
+.tagline{margin:4px 0 0;font-size:14px;color:var(--ink-soft)}
+.follow{border:1px solid var(--btn);border-radius:8px;background:none;color:var(--ink);padding:0 14px;min-height:36px;font-size:13px;cursor:pointer}
+.actions{border:1px solid var(--line);background:var(--panel-2);border-radius:16px;padding:20px}
+.row{display:flex;gap:8px;flex-wrap:nowrap}
+.act{display:flex;align-items:center;justify-content:center;white-space:nowrap;min-height:40px;padding:0 12px;border:1px solid var(--btn);border-radius:8px;background:none;color:var(--ink-soft);font-size:14px;cursor:pointer;flex:none;position:relative}
+.act:hover{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--ink)}
+.act.primary{background:var(--accent);color:var(--bg);font-weight:600}
+.act.new{color:var(--ink);font-weight:600}
+.act .s{display:none}
+.frame.tablet .row{flex-wrap:wrap}
+.frame.phone .page{padding:16px 16px 30px;gap:20px}
+.frame.phone h1{font-size:22px}.frame.phone .icon{width:36px;height:36px;font-size:11px}
+.frame.phone .actions{border:0;background:none;padding:0}
+.frame.phone .row{overflow-x:auto;gap:6px;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.frame.phone .act{min-height:36px;font-size:12px;padding:0 12px}
+.frame.phone .act .l{display:none}.frame.phone .act .s{display:inline}
+.frame.phone .hide-phone{display:none}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.frame.phone .cards{grid-template-columns:1fr}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:20px}
+.card h2,.h2{font:700 11px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0}
+.ghost{height:9px;border-radius:4px;background:var(--line);margin-top:10px}
+
+/* ---- Pro tables full view (like IndustryHeatmap.tsx's FullView) ---- */
+.full{position:absolute;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+.full.open{display:flex}
+.fhead{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.fhead .title{font:700 18px "Space Grotesk",sans-serif}
+.picker-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--btn);border-radius:8px;background:var(--bg);min-height:36px;padding:0 12px;font-size:14px;font-weight:600;cursor:pointer}
+.picker-btn .car{color:var(--ink-soft);font-size:11px}
+.x{margin-left:auto;width:36px;height:36px;border:1px solid var(--btn);border-radius:8px;background:none;cursor:pointer;font-size:16px;color:var(--ink-soft)}
+.fbody{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:14px 20px 16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--btn);background:var(--panel-2);color:var(--ink);border-radius:8px;font:600 13px "IBM Plex Sans",system-ui,sans-serif;padding:0 12px;min-height:34px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--bg)}
+.btn.quiet{background:none;color:var(--ink-soft);font-weight:400}
+.i{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--btn);font:600 10px "IBM Plex Mono",ui-monospace,monospace;color:var(--accent);background:none;cursor:pointer;flex:none}
+.count{font-size:12px;color:var(--ink-soft)}
+.count b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--btn);border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--ink);font:600 12px "IBM Plex Sans",system-ui,sans-serif;padding:0 2px 0 10px;min-height:28px;white-space:nowrap}
+.chip .lab{cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.chip .tk{font-size:11px;color:var(--accent)}
+.chip .cx{border:0;background:none;width:24px;height:24px;border-radius:50%;cursor:pointer;color:var(--ink-soft);font-size:13px;line-height:1}
+.chip .cx:hover{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink)}
+.chip.off{background:none;color:var(--ink-soft);border-style:dashed;font-weight:400}
+.chip.off .tk{color:var(--ink-soft)}
+.chip.flt .fn{font-size:10px;color:var(--accent)}
+.chip.off.flt .fn{color:var(--ink-soft)}
+.chip.dragover{outline:2px solid var(--accent)}
+
+/* the metric picker */
+.pop{position:absolute;z-index:30;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;flex-direction:column}
+.pop.open{display:flex}
+.mp{width:560px;max-width:calc(100% - 40px);max-height:min(540px,calc(100% - 140px))}
+.ip{width:360px;max-height:min(460px,calc(100% - 90px))}
+.pop .top{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.inp{width:100%;font:13px "IBM Plex Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:0 10px;min-height:36px}
+.inp:focus{outline:2px solid color-mix(in srgb,var(--accent) 50%,transparent);border-color:var(--accent)}
+.gtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.gtab{flex:none;border:1px solid var(--btn);border-radius:999px;background:none;color:var(--ink-soft);font:600 11.5px "IBM Plex Sans",system-ui,sans-serif;padding:0 10px;min-height:26px;cursor:pointer;white-space:nowrap}
+.gtab.on{background:var(--accent);color:var(--bg)}
+.mlist{overflow-y:auto;padding:0 0 8px}
+.gh{position:sticky;top:0;background:var(--panel-2);border-bottom:1px solid var(--line);padding:6px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;z-index:1}
+.gh .q{font-size:11px;color:var(--ink-soft);font-style:italic}
+.mrow{display:flex;align-items:flex-start;gap:10px;padding:7px 12px;border-bottom:1px solid var(--grid);cursor:pointer}
+.mrow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.mrow input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+.mrow .ml{font-size:13px;font-weight:600}
+.mrow .mn{font-size:11.5px;color:var(--ink-soft)}
+.mrow.na{cursor:not-allowed;opacity:.55}
+.mt{display:inline-block;margin-left:6px;font:600 9.5px "IBM Plex Mono",ui-monospace,monospace;padding:0 5px;border-radius:4px;border:1px solid currentColor;vertical-align:1px}
+.mt.f{color:var(--accent)}.mt.n{color:var(--amber)}.mt.o{color:var(--ink-soft)}
+.pop .foot{border-top:1px solid var(--line);padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-soft)}
+.irow{padding:8px 12px;border-bottom:1px solid var(--grid);cursor:pointer;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.irow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.irow.cur{font-weight:700;color:var(--accent)}
+.irow .k{font-size:11px;color:var(--ink-soft)}
+
+/* the table: scrolls both ways inside its own box, header and first column stay put */
+.tbox{flex:1;min-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+thead th{position:sticky;top:0;z-index:2;background:var(--panel-2);font:600 10px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);padding:0;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+thead th button{all:unset;cursor:pointer;display:block;padding:8px 10px;box-sizing:border-box;width:100%}
+thead th button:hover{color:var(--ink)}
+thead th.on{color:var(--ink)}
+thead th.l{text-align:left}
+thead th .grp{display:block;font:400 9px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:0;text-transform:none;color:var(--ink-soft);opacity:.8}
+td{padding:6px 10px;border-bottom:1px solid var(--grid);white-space:nowrap;text-align:right;font:12px "IBM Plex Mono",ui-monospace,monospace}
+td.l{text-align:left;font-family:"IBM Plex Sans",system-ui,sans-serif}
+tbody tr:hover td{background:color-mix(in srgb,var(--accent) 6%,var(--panel))}
+.sticky{position:sticky;left:0;z-index:1;background:var(--panel);border-right:1px solid var(--line);min-width:210px;max-width:230px}
+thead th.sticky{z-index:3;background:var(--panel-2)}
+.nm{display:block;font-weight:600;color:var(--accent);overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tkr{display:block;overflow:hidden;text-overflow:ellipsis;font:10px "IBM Plex Mono",ui-monospace,monospace;color:var(--ink-soft)}
+.na{color:var(--ink-soft)}
+.pill{display:inline-block;font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;padding:0 6px;border-radius:4px;border:1px solid currentColor}
+.tfoot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:11px;color:var(--ink-soft)}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font-size:12.5px;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+.toast.on{opacity:1}
+.helpbox{display:none;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);max-width:760px}
+.helpbox.on{display:block}
+.helpbox b{color:var(--ink)}
+.phonemsg{display:none;flex:1;align-items:center;justify-content:center;padding:30px;text-align:center}
+.frame.phone .phonemsg{display:flex}
+.frame.phone .fbody{display:none}
+.frame.phone .fhead .picker-btn{display:none}
+.frame.tablet .fbody{padding:12px 14px}
+.frame.tablet .fhead{padding:10px 14px}
+</style>
+</head>
+<body>
+
+<div class="mockbar">
+  <b>Pro tables · mock-up</b>
+  <span class="tag">Sample figures, not live</span>
+  <span class="soft">Screen</span>
+  <div class="seg" id="vp"><button class="on" data-v="desktop">Desktop</button><button data-v="tablet">Tablet</button><button data-v="phone">Phone</button></div>
+  <div class="seg" id="theme"><button class="on" data-v="dark">Dark</button><button data-v="light">Light</button></div>
+  <span class="soft" style="margin-left:auto">Try: Pro tables button · + Add metrics · ✕ on a chip · tap a chip back on · tap any heading · scroll the table sideways</span>
+</div>
+
+<div class="stage">
+<div class="frame" id="frame">
+
+  <!-- ================= INDUSTRY PAGE ================= -->
+  <div class="page">
+    <div>
+      <span class="back">‹ All deep dives</span>
+      <div class="head">
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div class="icon">TG</div>
+          <div><h1>Power Transmission &amp; Grid</h1><p class="tagline">Who gets paid as India builds lines, substations and smart meters</p></div>
+        </div>
+        <button class="follow">♡ Follow industry</button>
+      </div>
+    </div>
+
+    <section class="actions">
+      <div class="row" id="row">
+        <button class="act primary"><span class="l">Explore the map</span><span class="s">3D map</span></button>
+        <button class="act"><span class="l">Stock heatmap</span><span class="s">Heatmap</span></button>
+        <button class="act hide-phone">Industry pools</button>
+        <button class="act new hide-phone" id="openPro">Pro tables</button>
+        <button class="act"><span class="l">Open basket</span><span class="s">Basket</span></button>
+        <button class="act"><span class="l">Bottlenecks</span><span class="s">Bottlenecks</span></button>
+        <button class="act"><span class="l">Curated report</span><span class="s">Report</span></button>
+        <button class="act"><span class="l">Find companies</span><span class="s">Companies</span></button>
+      </div>
+    </section>
+
+    <div class="note-m" id="rowNote"></div>
+
+    <section class="cards">
+      <div class="card"><h2>What this is</h2><div class="ghost" style="width:92%"></div><div class="ghost" style="width:80%"></div><div class="ghost" style="width:86%"></div></div>
+      <div class="card"><h2>Why now</h2><div class="ghost" style="width:88%"></div><div class="ghost" style="width:94%"></div><div class="ghost" style="width:70%"></div></div>
+    </section>
+  </div>
+
+  <!-- ================= PRO TABLES FULL VIEW ================= -->
+  <div class="full" id="full" role="dialog" aria-label="Pro tables">
+    <div class="fhead">
+      <span class="title">Pro tables</span>
+      <button class="picker-btn" id="indBtn"><span id="indName">Power Transmission &amp; Grid</span><span class="car">▾</span></button>
+      <button class="x" id="closePro" aria-label="Close">✕</button>
+    </div>
+
+    <div class="fbody">
+      <div class="bar">
+        <button class="btn primary" id="addBtn">+ Add metrics</button>
+        <button class="btn quiet" id="resetBtn">Reset</button>
+        <span class="count" id="count"></span>
+        <button class="i" id="helpBtn" aria-label="How Pro tables works" style="margin-left:auto">i</button>
+      </div>
+      <div class="helpbox" id="help">
+        <b>How it works.</b> Pick figures from <b>+ Add metrics</b>; each one becomes a chip and a column. <b>✕</b> on a chip hides its column but keeps the chip, so tap the chip to bring it back. Chips with a <b>⏷ funnel</b> are filters: while on, only the covered companies that pass stay in the table. Tap any heading to sort; tap again to flip. Company figures are the latest snapshot; price and technical readings are on the last close. A dash means the figure isn't there or doesn't apply; hover it for why.
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="tbox" id="tbox"><table id="tbl"></table></div>
+      <div class="tfoot"><span id="asof"></span><span>Scroll sideways for more columns · tap a name for its pop-up</span></div>
+    </div>
+
+    <div class="phonemsg">
+      <div style="max-width:280px">
+        <div class="h2" style="margin-bottom:8px">Pro tables</div>
+        <p style="margin:0 0 14px">Pro tables needs a wider screen. Open this page on a tablet or a computer to build your table.</p>
+        <button class="btn" id="phoneClose">Back to the industry</button>
+        <p class="note-m" style="margin-top:16px;text-align:left"><b>Mock-up note:</b> phones never see the button; this is only what a shared Pro tables link shows if someone opens it on a phone.</p>
+      </div>
+    </div>
+
+    <!-- popovers -->
+    <div class="pop mp" id="mp">
+      <div class="top">
+        <input class="inp" id="mq" placeholder="Search metrics, e.g. ROCE, 200, promoter, RSI" autocomplete="off" />
+        <div class="gtabs" id="gtabs"></div>
+      </div>
+      <div class="mlist" id="mlist"></div>
+      <div class="foot"><span id="mcount"></span><button class="btn" id="mdone" style="min-height:30px">Done</button></div>
+    </div>
+    <div class="pop ip" id="ip">
+      <div class="top"><input class="inp" id="iq" placeholder="Search industries" autocomplete="off" /></div>
+      <div class="mlist" id="ilist"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ======================= sample companies ======================= */
+// Real covered names and their layers on the site's map; every figure below is made up by a seeded
+// generator for the mock-up only.
+const T = "Towers & line EPC", CA = "HV & EHV underground cables", CO = "Conductors & line hardware", TR = "Power transformers & reactors",
+  HV = "HVDC & FACTS", SW = "GIS, switchgear & protection", MA = "CRGO, copper & aluminium", UT = "Transmission utilities & InvITs",
+  MK = "Power markets & grid finance", ME = "Smart meters & distribution";
+const IND = {
+  transmission: { name: "Power Transmission & Grid", cos: [
+    ["LT","Larsen & Toubro",T,"Direct supplier","Medium",510000,.75,.2,"Nifty 50"],
+    ["KEC","KEC International",T,"Direct supplier","High",24000,.45,-.1,"Smallcap 250"],
+    ["KPIL","Kalpataru Projects International",T,"Direct supplier","High",21000,.5,.15,"Midcap 150"],
+    ["TRANSRAILL","Transrail Lighting",T,"Direct supplier","High",9000,.6,.3,"—",{young:1}],
+    ["SKIPPER","Skipper",T,"Direct supplier","High",5600,.45,-.2,"Nifty 500"],
+    ["BAJEL","Bajel Projects",T,"Direct supplier","High",2800,.35,-.35,"—"],
+    ["SALASAR","Salasar Techno Engineering",T,"Direct supplier","Medium",1900,.3,-.5,"—",{nohl:1}],
+    ["APARINDS","Apar Industries",CO,"Direct supplier","High",34000,.8,.05,"Midcap 150"],
+    ["KARAMTARA","Karamtara Engineering",CO,"Direct supplier","High",7400,.55,.4,"—",{young:1,nohl:1}],
+    ["KEI","KEI Industries",CA,"Direct supplier","High",37000,.8,.1,"Midcap 150"],
+    ["POLYCAB","Polycab India",CA,"Direct supplier","Medium",104000,.85,.35,"Midcap 150"],
+    ["UNIVCABLES","Universal Cables",CA,"Direct supplier","High",2400,.3,-.3,"—"],
+    ["POWERINDIA","Hitachi Energy India",TR,"Direct supplier","High",86000,.9,.7,"Midcap 150"],
+    ["GVT&D","GE Vernova T&D India",TR,"Direct supplier","High",78000,.95,.8,"Midcap 150"],
+    ["TARIL","Transformers & Rectifiers (India)",TR,"Direct supplier","High",15000,.7,.25,"Smallcap 250"],
+    ["VOLTAMP","Voltamp Transformers",TR,"Direct supplier","High",8600,.8,-.25,"Smallcap 250"],
+    ["SHILCTECH","Shilchar Technologies",TR,"Direct supplier","High",5200,.9,.1,"—"],
+    ["CGPOWER","CG Power and Industrial Solutions",TR,"Direct supplier","Medium",108000,.85,.05,"Nifty 500"],
+    ["QPOWER","Quality Power Electrical Equipments",HV,"Direct supplier","High",6100,.6,.5,"—",{young:1}],
+    ["BHEL","Bharat Heavy Electricals",HV,"Direct supplier","Medium",88000,.3,.15,"Midcap 150",{psu:1}],
+    ["SIEMENS","Siemens",SW,"Direct supplier","Medium",112000,.7,-.3,"Nifty 500",{mnc:1}],
+    ["ABB","ABB India",SW,"Direct supplier","Medium",118000,.85,-.25,"Nifty 500",{mnc:1}],
+    ["HINDALCO","Hindalco Industries",MA,"Indirect supplier","Medium",168000,.55,.3,"Nifty 50"],
+    ["NATIONALUM","National Aluminium Company (NALCO)",MA,"Indirect supplier","Low",44000,.6,.35,"Midcap 150",{psu:1}],
+    ["HINDCOPPER","Hindustan Copper",MA,"Indirect supplier","Low",30000,.45,.45,"Midcap 150",{psu:1}],
+    ["POWERGRID","Power Grid Corporation of India",UT,"Owner","High",276000,.55,-.15,"Nifty 50",{psu:1,util:1}],
+    ["TATAPOWER","Tata Power",UT,"Owner","Medium",128000,.45,-.05,"Nifty 500",{util:1}],
+    ["INDIGRID","IndiGrid (India Grid Trust)",UT,"Owner","High",13000,.4,.05,"—",{trust:1,util:1}],
+    ["IEX","Indian Energy Exchange",MK,"Operator","High",16000,.8,-.2,"Smallcap 250",{nopromo:1}],
+    ["PTC","PTC India",MK,"Operator","Medium",5300,.35,-.1,"Smallcap 250"],
+    ["RECLTD","REC",MK,"Enabler","Medium",104000,.6,-.3,"Nifty 500",{lender:1,psu:1}],
+    ["PFC","Power Finance Corporation",MK,"Enabler","Medium",136000,.6,-.25,"Nifty 500",{lender:1,psu:1}],
+    ["GENUSPOWER","Genus Power Infrastructures",ME,"Direct supplier","High",11000,.5,.05,"Smallcap 250"],
+    ["HPL","HPL Electric & Power",ME,"Direct supplier","High",3700,.4,.2,"—"],
+    ["TECHNOE","Techno Electric & Engineering",ME,"Operator","Medium",17000,.6,-.05,"Smallcap 250"],
+  ]},
+  railways: { name: "Railways", cos: [
+    ["LT","Larsen & Toubro","Track, civil & electrification EPC","Direct supplier","Medium",510000,.75,.2,"Nifty 50"],
+    ["RVNL","Rail Vikas Nigam","Track, civil & electrification EPC","Operator","High",72000,.45,-.3,"Midcap 150",{psu:1}],
+    ["IRCON","IRCON International","Track, civil & electrification EPC","Direct supplier","High",16000,.35,-.35,"Smallcap 250",{psu:1}],
+    ["KPIL","Kalpataru Projects International","Track, civil & electrification EPC","Direct supplier","Medium",21000,.5,.15,"Midcap 150"],
+    ["KEC","KEC International","Track, civil & electrification EPC","Direct supplier","Medium",24000,.45,-.1,"Smallcap 250"],
+    ["SALASAR","Salasar Techno Engineering","Track, civil & electrification EPC","Direct supplier","Low",1900,.3,-.5,"—",{nohl:1}],
+    ["TITAGARH","Titagarh Rail Systems","Wagons, coaches & locomotives","Direct supplier","High",11500,.45,-.35,"Smallcap 250"],
+    ["TEXRAIL","Texmaco Rail & Engineering","Wagons, coaches & locomotives","Direct supplier","High",6100,.3,-.45,"Smallcap 250"],
+    ["JWL","Jupiter Wagons","Wagons, coaches & locomotives","Direct supplier","High",14500,.45,-.4,"Smallcap 250"],
+    ["BEML","BEML","Wagons, coaches & locomotives","Direct supplier","High",16500,.4,.05,"Smallcap 250",{psu:1}],
+    ["BHEL","Bharat Heavy Electricals","Traction & electrics","Direct supplier","Medium",88000,.3,.15,"Midcap 150",{psu:1}],
+    ["SIEMENS","Siemens","Traction & electrics","Direct supplier","High",112000,.7,-.3,"Nifty 500",{mnc:1}],
+    ["ABB","ABB India","Traction & electrics","Direct supplier","Medium",118000,.85,-.25,"Nifty 500",{mnc:1}],
+    ["CGPOWER","CG Power and Industrial Solutions","Traction & electrics","Direct supplier","Medium",108000,.85,.05,"Nifty 500"],
+    ["HIRECT","Hind Rectifiers","Traction & electrics","Direct supplier","High",3000,.55,.3,"—",{nohl:1}],
+    ["HBLENGINE","HBL Engineering","Signalling & safety (Kavach)","Direct supplier","High",21000,.7,.35,"Smallcap 250"],
+    ["KERNEX","Kernex Microsystems","Signalling & safety (Kavach)","Direct supplier","High",1800,.4,-.15,"—"],
+    ["QUADFUTURE","Quadrant Future Tek","Signalling & safety (Kavach)","Direct supplier","High",1500,.3,-.4,"—",{young:1}],
+    ["RKFORGE","Ramkrishna Forgings","Wheels, axles, bearings & forgings","Direct supplier","Medium",11000,.5,-.3,"Smallcap 250"],
+    ["BHARATFORG","Bharat Forge","Wheels, axles, bearings & forgings","Direct supplier","Low",62000,.55,-.05,"Midcap 150"],
+    ["TIMKEN","Timken India","Wheels, axles, bearings & forgings","Direct supplier","Medium",23000,.7,-.1,"Nifty 500",{mnc:1}],
+    ["NRBBEARING","NRB Bearings","Wheels, axles, bearings & forgings","Direct supplier","Low",2700,.45,-.15,"—"],
+    ["SCHAEFFLER","Schaeffler India","Wheels, axles, bearings & forgings","Direct supplier","Medium",58000,.8,.1,"Nifty 500",{mnc:1}],
+  ]},
+};
+// The picker lists every industry; only two carry sample rows in this mock-up.
+const ALL_IND = [["Industries",["Aerospace","Autos","Banks","Capital Markets","Chemicals","Consumer Brands","Consumer Internet","Data Centres","EV & 4-wheelers","FMCG","Hospitals","Hotels","Industrial Machinery","Insurance","IT Services","Naval Shipbuilding","Pharma","Power Transmission & Grid","Railways","Real Estate","Semiconductors","Solar Modules","Steel & Metals","Telecom & 5G"]],["Policies",["Defence procurement","Electronics components (ECMS)","Green hydrogen","PLI: ACC batteries","Rare earth magnets","Semicon 2.0"]],["Indices",["Nifty 50","Nifty 500","Nifty Midcap 150","Nifty Smallcap 250"]]];
+const SLUG = { "Power Transmission & Grid":"transmission", "Railways":"railways" };
+
+function rng(seed){let s=2166136261;for(const c of seed)s=Math.imul(s^c.charCodeAt(0),16777619)>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v)), r1=v=>Math.round(v*10)/10, r2=v=>Math.round(v*100)/100;
+
+function build(slug){
+  const rows = IND[slug].cos.map(([t,n,layer,exp,str,mcap,q,mom,idx,f={}])=>{
+    const R=rng(slug+t), z=()=>(R()+R()+R()-1.5)*1.4; // roughly −2..2
+    const o={t,n,layer,exp,str,idx,f};
+    o.mcap=mcap; o.r1y=r1(mom*48+z()*9+8); o.r6m=r1(o.r1y*.5+z()*6); o.r3m=r1(o.r6m*.5+z()*5); o.r1m=r1(o.r3m*.4+z()*4); o.r1w=r1(z()*2.6); o.r1d=r1(z()*1.3);
+    o.r3y=f.young?null:r1(14+q*30+mom*8+z()*6); o.r5y=f.young?null:r1(16+q*32+z()*7); o.vsN=r1(o.r1y-9.4);
+    o.fromHigh=r1(-cl(26-mom*24+z()*5,.4,62)); o.fromLow=r1(cl(18+mom*40+q*20+z()*8,2,160)); o.dd=r1(-cl(14+(1-q)*18+z()*4,6,55));
+    o.vol=r1(cl(22+(1-q)*16+Math.abs(mom)*8+z()*3,14,62)); o.beta=r2(cl(.55+o.vol/45+z()*.08,.3,1.9));
+    o.d200=r1(o.r6m*.65+z()*3); o.d50=r1(o.r3m*.6+z()*2.5); o.d20=r1(o.r1m*.6+z()*2); o.e21=r1(o.d20+z()*.6); o.e50=r1(o.d50+z()*.8);
+    o.gx=r1(o.d200-o.d50); // >0: SMA 50 above SMA 200
+    o.rsi=r1(cl(50+o.r1m*1.7+z()*4,14,86)); o.macdUp=o.r1m+z()*1.5>0; o.adx=f.nohl?null:r1(cl(14+Math.abs(mom)*26+z()*4,8,52));
+    o.st=f.nohl?null:(o.d20+z()*1.2>0); o.cloud=f.nohl?null:(o.d50>0&&o.d20>-1.5);
+    o.near=o.fromHigh>=-5; o.brk=o.r1w>1.5&&o.fromHigh>-3; o.vr=f.nohl&&t==="KARAMTARA"?null:r2(cl(.55+R()*1.1+(o.brk?.7:0),.3,3.4));
+    o.pctB=r2(cl((o.rsi-50)/38+.5+z()*.08,-.2,1.25)); o.atr=r1(o.vol/12+z()*.3); o.trend=Math.round(cl(50+o.r1y*1.05+z()*4,1,99));
+    o.rsN=r1(o.r3m-3.1); o.mans=r1(o.r1y*.35+z()*2); o.mom=r1(o.r1y-o.r1m); o.stoch=Math.round(cl(50+o.r1w*9+z()*10,2,98)); o.mfi=f.nohl?null:Math.round(cl(o.rsi+z()*5,8,92));
+    // fundamentals
+    if(f.lender){o.pe=r1(6+q*4+z()*.6);o.roe=r1(17+z()*1.5);o.roce=null;o.margin=null}
+    else if(f.trust){o.pe=null;o.roe=r1(9+z());o.roce=r1(10+z());o.margin=r1(28+z()*2)}
+    else{o.pe=r1(cl(16+q*55+mom*10+z()*8,7,140));o.roe=r1(cl(8+q*18+z()*2.5,2,38));o.roce=r1(cl(o.roe*1.25+z()*2,3,48));o.margin=r1(cl((f.util?24:4)+q*11+z()*2,1,45))}
+    o.pb=o.pe==null?null:r1(o.pe*o.roe/100); o.dy=r2(cl((f.psu?2.6:.35)+(1-q)*1.1+z()*.25,0,6.5));
+    o.revG=r1(cl(9+q*22+mom*10+z()*5,-18,80)); o.npG=r1(cl(o.revG*1.35+z()*9,-45,140)); o.rev3=f.young?null:r1(o.revG*.85+z()*3); o.np3=f.young?null:r1(o.npG*.8+z()*5);
+    o.np=o.pe?Math.round(mcap/o.pe):Math.round(mcap*.045); o.rev=o.margin?Math.round(o.np/(o.margin/100)):(f.lender?Math.round(o.np*3.6):null);
+    o.peg=o.pe&&o.np3&&o.np3>0?r2(o.pe/o.np3):null;
+    // projections (CAPM + volatility range): need 3 years of prices
+    if(f.young){o.bear=o.base=o.bull=o.base2=null}else{o.base=r1(10.5+o.beta*2.5+z()*1.5);o.bear=r1(o.base-14-o.vol*.45);o.bull=r1(o.base+14+o.vol*.45);o.base2=r1(((1+o.base/100)**2-1)*100)}
+    // ownership (quarterly shareholding)
+    if(f.trust){o.pro=o.fii=o.dii=o.pub=o.dPro=o.dFii=o.dDii=o.holders=null}else{
+      o.pro=f.nopromo?0:r1(f.mnc?75:f.psu?cl(52+R()*20,51,74):cl(38+R()*30,22,74)); o.fii=r1(cl(6+q*16+z()*3,1,40)); o.dii=r1(cl(8+R()*16,1,35)); o.pub=r1(Math.max(1,100-o.pro-o.fii-o.dii));
+      o.dPro=f.nopromo||f.mnc?0:r2(z()*.25); o.dFii=r2(z()*.9); o.dDii=r2(z()*.8); o.holders=Math.round(30000+R()*R()*(mcap>80000?900000:300000))}
+    // lenders only
+    if(f.lender){o.gnpa=r2(1.4+R()*1.6);o.nnpa=r2(.35+R()*.5);o.fm=r2(3+R()*.6);o.roa=r2(2.4+R()*.6);o.bsg=r1(11+R()*6)}else{o.gnpa=o.nnpa=o.fm=o.roa=o.bsg=null}
+    o.kind=f.lender?"Lender":f.trust?"Trust (InvIT)":"Operating company";
+    return o;
+  });
+  const med=[...rows].map(r=>r.r3m).sort((a,b)=>a-b)[Math.floor(rows.length/2)];
+  rows.forEach(r=>r.rsI=r1(r.r3m-med));
+  return rows;
+}
+
+/* ======================= metric catalogue ======================= */
+// fmt: s = signed %, p = %, x = multiple, cr = ₹ crore, n = number, o = ordinal, t = text, yn = yes/no (filters)
+// avail: true = from data the site already stores; "new" = needs a new data feed (shown, not pickable)
+const GROUPS=[
+  {id:"fund",name:"Fundamentals",q:"Is the business growing, and what does the market pay for it?"},
+  {id:"ret",name:"Returns & risk",q:"How has the share done, and how bumpy was it?"},
+  {id:"tf",name:"Technical filters",q:"Keep only the stocks that pass (yes / no on the last close)"},
+  {id:"tr",name:"Technical readings",q:"Where each indicator sits on the last close"},
+  {id:"proj",name:"Projections",q:"The site's bear / base / bull range, 1 and 2 years"},
+  {id:"own",name:"Ownership",q:"Who holds the shares, and who is adding"},
+  {id:"lend",name:"Lenders & insurers",q:"Ratios that only mean something for a lender or an insurer"},
+  {id:"ind",name:"Industry",q:"Where the company sits in this industry"},
+];
+const NONE_LENDER="Not meaningful for a lender", YOUNG="Listed less than 3 years ago: not enough price history", NOHL="Needs the day's high and low, which this stock's prices don't have", TRUST="REITs and InvITs file unitholding, which the shareholding table doesn't carry";
+const M=(id,g,label,k,fmt,note,extra={})=>({id,g,label,k,fmt,note,avail:true,...extra});
+const METRICS=[
+  M("mcap","fund","Market cap","mcap","cr","Latest snapshot."),
+  M("pe","fund","P/E","pe","x","Price over the last year's earnings per share.",{asc:1,why:r=>r.f.trust?"Not shown for a trust":null}),
+  M("pb","fund","P/B","pb","x","Price over book value per share.",{asc:1}),
+  M("peg","fund","PEG (3Y)","peg","n","P/E over the 3-year profit growth rate; derived from figures already stored.",{asc:1,why:r=>r.np3==null?YOUNG:r.np3<=0?"Profit didn't grow over 3 years":null}),
+  M("dy","fund","Dividend yield","dy","p","Last year's dividends over today's price."),
+  M("roce","fund","ROCE","roce","p","Return on capital employed, latest year.",{why:r=>r.f.lender?NONE_LENDER:null}),
+  M("roe","fund","ROE","roe","p","Return on equity, latest year."),
+  M("revG","fund","Revenue growth 1Y","revG","s","Latest fiscal year over the one before."),
+  M("npG","fund","Profit growth 1Y","npG","s","Net profit, latest fiscal year over the one before."),
+  M("rev3","fund","Revenue growth 3Y","rev3","s","Yearly rate over the last 3 fiscal years.",{why:r=>r.f.young?"Fewer than 4 years of figures":null}),
+  M("np3","fund","Profit growth 3Y","np3","s","Yearly rate over the last 3 fiscal years.",{why:r=>r.f.young?"Fewer than 4 years of figures":null}),
+  M("margin","fund","Net margin","margin","p","Net profit over revenue, latest year.",{why:r=>r.f.lender?NONE_LENDER:null}),
+  M("rev","fund","Revenue (latest FY)","rev","cr","Latest fiscal year, ₹ crore."),
+  M("np","fund","Net profit (latest FY)","np","cr","Latest fiscal year, ₹ crore."),
+  M("ebitda","fund","EBITDA / operating margin",null,"p","Operating profit isn't in the company table yet.",{avail:"new"}),
+  M("de","fund","Debt to equity",null,"x","Borrowings aren't in the company table yet.",{avail:"new"}),
+  M("icov","fund","Interest cover",null,"x","Needs interest cost and operating profit.",{avail:"new"}),
+  M("cfo","fund","Cash from operations / free cash flow",null,"cr","Cash-flow statement isn't stored yet.",{avail:"new"}),
+  M("ev","fund","EV / EBITDA",null,"x","Needs debt, cash and operating profit.",{avail:"new"}),
+  M("ob","fund","Order book (EPC firms)",null,"cr","Hand-kept from results; not stored yet.",{avail:"new"}),
+
+  M("r1d","ret","Return 1D","r1d","s","Change on the last trading day."),
+  M("r1w","ret","Return 1W","r1w","s",""),
+  M("r1m","ret","Return 1M","r1m","s",""),
+  M("r3m","ret","Return 3M","r3m","s",""),
+  M("r6m","ret","Return 6M","r6m","s",""),
+  M("r1y","ret","Return 1Y","r1y","s",""),
+  M("r3y","ret","Return 3Y (yearly)","r3y","s","Yearly rate (CAGR).",{why:r=>r.f.young?YOUNG:null}),
+  M("r5y","ret","Return 5Y (yearly)","r5y","s","Yearly rate (CAGR).",{why:r=>r.f.young?YOUNG:null}),
+  M("vsN","ret","1Y vs Nifty 50","vsN","s","1-year return less the Nifty 50's, percentage points."),
+  M("fromHigh","ret","From 52W high","fromHigh","s","How far the close is below the 52-week high."),
+  M("fromLow","ret","Above 52W low","fromLow","s","How far the close is above the 52-week low."),
+  M("dd","ret","Largest fall 1Y","dd","s","Deepest peak-to-trough drop in the last year.",{asc:0}),
+  M("vol","ret","Volatility","vol","p","Yearly swing of daily returns.",{asc:1}),
+  M("beta","ret","Beta 1Y","beta","n","Sensitivity to the Nifty 50 over the last year.",{asc:1}),
+
+  M("f200","tf","Above SMA 200","d200","s","Close above its 200-day average. Column: how far above (+) or below (−).",{filter:r=>r.d200>0}),
+  M("f50","tf","Above SMA 50","d50","s","Close above its 50-day average.",{filter:r=>r.d50>0}),
+  M("f20","tf","Above SMA 20","d20","s","Close above its 20-day average.",{filter:r=>r.d20>0}),
+  M("fe21","tf","Above EMA 21","e21","s","Close above its 21-day exponential average.",{filter:r=>r.e21>0}),
+  M("fe50","tf","Above EMA 50","e50","s","Close above its 50-day exponential average.",{filter:r=>r.e50>0}),
+  M("fgx","tf","SMA 50 above SMA 200","gx","s","The 'golden cross' state. Column: the gap between the two averages.",{filter:r=>r.gx>0}),
+  M("fst","tf","Supertrend up","st","yn","Price above its Supertrend 10,3 line.",{filter:r=>r.st===true,why:r=>r.st==null?NOHL:null}),
+  M("fmacd","tf","MACD above signal","macdUp","yn","MACD line 12,26 above its 9-day signal.",{filter:r=>r.macdUp}),
+  M("fadx","tf","Trending (ADX above 25)","adx","n","ADX 14 above 25, either way.",{filter:r=>r.adx!=null&&r.adx>25,why:r=>r.adx==null?NOHL:null}),
+  M("fcloud","tf","Above Ichimoku cloud","cloud","yn","Close above the cloud plotted for today.",{filter:r=>r.cloud===true,why:r=>r.cloud==null?NOHL:null}),
+  M("fnear","tf","Within 5% of 52W high","fromHigh","s","Close within 5% of the 52-week high.",{filter:r=>r.near}),
+  M("fbrk","tf","New 20-day high","brk","yn","Closed above the 20-day high (a breakout).",{filter:r=>r.brk}),
+  M("fvr","tf","Volume 1.5× average","vr","n","The day's volume at least 1.5× its 20-day average.",{filter:r=>r.vr!=null&&r.vr>=1.5,why:r=>r.vr==null?"Needs volume, which this stock's prices don't have":null}),
+  M("frsiH","tf","RSI above 70","rsi","n","RSI 14 above 70, usually read as overbought.",{filter:r=>r.rsi>70}),
+  M("frsiL","tf","RSI below 30","rsi","n","RSI 14 below 30, usually read as oversold.",{filter:r=>r.rsi<30}),
+
+  M("rsi","tr","RSI 14","rsi","n","0 to 100; above 70 is usually read as overbought, below 30 oversold."),
+  M("adx","tr","ADX 14","adx","n","Trend strength either way; above 25 is usually read as trending.",{why:r=>r.adx==null?NOHL:null}),
+  M("pctB","tr","Bollinger %B","pctB","n","0 at the lower band, 1 at the upper."),
+  M("atr","tr","ATR 14 %","atr","p","Average daily range as % of the close.",{why:r=>r.f.nohl?NOHL:null}),
+  M("vr","tr","Volume vs 20D average","vr","n","The day's volume over its 20-day average.",{why:r=>r.vr==null?"Needs volume, which this stock's prices don't have":null}),
+  M("trend","tr","Trend percentile","trend","o","1-year return ranked among all covered companies, 1 to 99."),
+  M("rsI","tr","RS vs industry 3M","rsI","s","3-month return less this industry's median, percentage points."),
+  M("rsN","tr","RS vs Nifty 50 3M","rsN","s","3-month return less the Nifty 50's, percentage points."),
+  M("mans","tr","Mansfield RS","mans","s","Price over the Nifty 50, against its own 52-week average."),
+  M("mom","tr","Momentum 12-1","mom","s","Return from 12 months ago to 1 month ago."),
+  M("stoch","tr","Stochastic %K 14,3","stoch","n","Where the close sits in the 14-day range."),
+  M("mfi","tr","Money flow index 14","mfi","n","RSI weighted by volume.",{why:r=>r.mfi==null?NOHL:null}),
+
+  M("bear","proj","Bear 1Y","bear","s","Low end of the 1-year range.",{why:r=>r.f.young?YOUNG:null}),
+  M("base","proj","Base 1Y","base","s","Middle of the 1-year range.",{why:r=>r.f.young?YOUNG:null}),
+  M("bull","proj","Bull 1Y","bull","s","High end of the 1-year range.",{why:r=>r.f.young?YOUNG:null}),
+  M("base2","proj","Base 2Y","base2","s","Middle of the 2-year range, total.",{why:r=>r.f.young?YOUNG:null}),
+
+  M("pro","own","Promoter holding","pro","p","Latest quarter.",{why:r=>r.f.trust?TRUST:r.f.nopromo?"No promoter":null}),
+  M("dPro","own","Promoter change QoQ","dPro","s","Percentage points over the quarter before.",{why:r=>r.f.trust?TRUST:null}),
+  M("fii","own","FII holding","fii","p","Latest quarter.",{why:r=>r.f.trust?TRUST:null}),
+  M("dFii","own","FII change QoQ","dFii","s","Percentage points over the quarter before.",{why:r=>r.f.trust?TRUST:null}),
+  M("dii","own","DII holding","dii","p","Latest quarter.",{why:r=>r.f.trust?TRUST:null}),
+  M("dDii","own","DII change QoQ","dDii","s","Percentage points over the quarter before.",{why:r=>r.f.trust?TRUST:null}),
+  M("pub","own","Public holding","pub","p","Latest quarter.",{why:r=>r.f.trust?TRUST:null}),
+  M("holders","own","Shareholders","holders","n","Number of shareholders, latest quarter.",{why:r=>r.f.trust?TRUST:null}),
+  M("pledge","own","Promoter pledge",null,"p","Not in the shareholding table yet.",{avail:"new"}),
+
+  M("gnpa","lend","Gross NPA","gnpa","p","Lenders only; latest quarter.",{asc:1,why:r=>r.f.lender?null:"Lenders only"}),
+  M("nnpa","lend","Net NPA","nnpa","p","Lenders only; latest quarter.",{asc:1,why:r=>r.f.lender?null:"Lenders only"}),
+  M("fm","lend","Financing margin","fm","p","Lenders only; latest full year.",{why:r=>r.f.lender?null:"Lenders only"}),
+  M("roa","lend","Return on assets","roa","p","Lenders only; latest full year.",{why:r=>r.f.lender?null:"Lenders only"}),
+  M("bsg","lend","Balance sheet growth","bsg","s","Lenders only; total assets over the year before.",{why:r=>r.f.lender?null:"Lenders only"}),
+  M("depg","lend","Deposit growth",null,"s","Banks only (none in this industry).",{why:()=>"Banks only"}),
+  M("vnb","lend","VNB margin · P/EV",null,"p","Life insurers only (none in this industry).",{why:()=>"Insurers only"}),
+  M("cr","lend","Combined ratio · solvency",null,"p","General and health insurers only.",{why:()=>"Insurers only"}),
+  M("car","lend","Capital adequacy (CRAR)",null,"p","Not stored yet.",{avail:"new"}),
+  M("casa","lend","CASA ratio",null,"p","Not stored yet.",{avail:"new"}),
+
+  M("layer","ind","Layer","layer","t","The part of this industry's map the company plays in."),
+  M("exp","ind","Exposure","exp","t","How it relates to this industry: supplier, operator, owner, enabler."),
+  M("str","ind","Exposure strength","str","t","High, medium or low."),
+  M("kind","ind","Company kind","kind","t","Operating company, lender, insurer or trust."),
+  M("idx","ind","Index","idx","t","The broad index it belongs to, if any."),
+];
+const BY=Object.fromEntries(METRICS.map(m=>[m.id,m]));
+
+/* ======================= state ======================= */
+const DEFAULT=[["mcap",1],["pe",1],["roce",1],["revG",1],["margin",1],["r1y",1],["trend",1],["rsi",1],["f200",1],["pb",0],["pro",0],["base",0]];
+let S={slug:"transmission",chips:DEFAULT.map(([id,on])=>({id,on:!!on})),sort:{id:"mcap",asc:false},group:"all",q:""};
+let ROWS=build(S.slug);
+
+/* ======================= formatting ======================= */
+const ind=n=>Math.round(n).toLocaleString("en-IN");
+function cr(v){return v>=100000?`₹${(v/100000).toFixed(2)}L Cr`:`₹${ind(v)} Cr`}
+function ord(n){const s=["th","st","nd","rd"],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+function cell(m,r){
+  const why=m.why&&m.why(r);
+  const v=m.k?r[m.k]:null;
+  if(why||v==null) return `<td class="na" title="${why||"No figure"}">—</td>`;
+  const pass=m.filter?m.filter(r):null;
+  let s,c="";
+  switch(m.fmt){
+    case "s": s=(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(1)+"%"; c=v>0?"up":v<0?"dn":""; break;
+    case "p": s=v.toFixed(m.k==="dy"||m.g==="lend"?2:1)+"%"; break;
+    case "x": s=v.toFixed(1)+"x"; break;
+    case "cr": s=cr(v); break;
+    case "o": s=ord(v); break;
+    case "n": s=m.k==="holders"?ind(v):v.toFixed({beta:2,pctB:2,vr:2,peg:2,stoch:0,mfi:0}[m.k]??1); break;
+    case "yn": s=v?"Yes":"No"; break;
+    default: s=v; return `<td class="l">${s}</td>`;
+  }
+  if(m.filter){ // a filter's column is tinted by whether the stock passes it
+    c=pass?"up":"soft";
+  }
+  return `<td class="${c}">${s}</td>`;
+}
+function sortVal(m,r){if(m.why&&m.why(r))return null;const v=m.k?r[m.k]:null;if(v==null)return null;if(typeof v==="boolean")return v?1:0;return v}
+
+/* ======================= render ======================= */
+const $=id=>document.getElementById(id);
+function visibleCols(){return S.chips.filter(c=>c.on).map(c=>BY[c.id])}
+function activeFilters(){return S.chips.filter(c=>c.on&&BY[c.id].filter).map(c=>BY[c.id])}
+function render(){
+  // chips
+  $("chips").innerHTML=S.chips.map((c,i)=>{const m=BY[c.id],f=!!m.filter;
+    return `<span class="chip ${c.on?"":"off"} ${f?"flt":""}" draggable="true" data-i="${i}"><span class="lab" data-tog="${i}" title="${c.on?"Shown":"Hidden: tap to show again"}">${f?'<span class="fn">⏷</span>':""}<span class="tk">${c.on?"✓":"○"}</span>${m.label}</span><button class="cx" data-x="${i}" aria-label="${c.on?"Hide":"Show"} ${m.label}" title="${c.on?"Hide this column (the chip stays)":"Show it again"}">${c.on?"✕":"+"}</button></span>`}).join("");
+  // rows
+  const fl=activeFilters();
+  let rows=ROWS.filter(r=>fl.every(m=>m.filter(r)));
+  const sm=S.sort.id==="name"?null:BY[S.sort.id];
+  rows.sort((a,b)=>{
+    if(!sm){return S.sort.asc?a.n.localeCompare(b.n):b.n.localeCompare(a.n)}
+    const x=sortVal(sm,a),y=sortVal(sm,b);
+    if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; // blanks always last
+    if(typeof x==="string")return S.sort.asc?x.localeCompare(y):y.localeCompare(x);
+    return S.sort.asc?x-y:y-x;
+  });
+  const cols=visibleCols();
+  const th=(id,label,grp,left,extra="")=>{const on=S.sort.id===id;return `<th class="${left?"l ":""}${on?"on ":""}${extra}" aria-sort="${on?(S.sort.asc?"ascending":"descending"):"none"}"><button data-sort="${id}" title="${on?"Tap again to flip":"Sort"}">${label}${on?(S.sort.asc?" ▲":" ▼"):""}${grp?`<span class="grp">${grp}</span>`:""}</button></th>`};
+  let h=`<thead><tr>${th("name","Company","",1,"sticky")}${cols.map(m=>th(m.id,(m.filter?"⏷ ":"")+m.label,GROUPS.find(g=>g.id===m.g).name,m.fmt==="t")).join("")}</tr></thead><tbody>`;
+  h+=rows.map(r=>`<tr><td class="l sticky"><span class="nm" data-co="${r.n}" title="${r.n}">${r.n}</span><span class="tkr">${r.t} · ${r.layer}</span></td>${cols.map(m=>cell(m,r)).join("")}</tr>`).join("");
+  if(!rows.length)h+=`<tr><td class="l sticky soft" colspan="${cols.length+1}">No covered company passes every filter. Untick a ⏷ chip to see more.</td></tr>`;
+  $("tbl").innerHTML=h+"</tbody>";
+  const hid=ROWS.length-rows.length;
+  $("count").innerHTML=`Showing <b>${rows.length}</b> of ${ROWS.length} covered companies`+(fl.length?` · <b>${hid}</b> left out by ${fl.map(m=>"⏷ "+m.label).join(" + ")}`:"")+` · ${cols.length} columns`;
+  $("asof").textContent=`Sample figures for the mock-up · real view: company figures as of the latest snapshot, prices and readings on the last close`;
+  if($("mp").classList.contains("open"))renderPicker();
+}
+function renderPicker(){
+  const q=S.q.trim().toLowerCase();
+  $("gtabs").innerHTML=[{id:"all",name:"All"},...GROUPS].map(g=>`<button class="gtab ${S.group===g.id?"on":""}" data-g="${g.id}">${g.name}</button>`).join("");
+  const has=new Set(S.chips.map(c=>c.id));
+  let html="",n=0;
+  for(const g of GROUPS){
+    if(S.group!=="all"&&S.group!==g.id)continue;
+    const ms=METRICS.filter(m=>m.g===g.id&&(!q||(m.label+" "+m.note+" "+g.name).toLowerCase().includes(q)));
+    if(!ms.length)continue;
+    html+=`<div class="gh"><b class="h2">${g.name}</b><span class="q">${g.q}</span></div>`;
+    for(const m of ms){n++;
+      const na=m.avail!==true||(!m.k);
+      const tags=(m.filter?'<span class="mt f">⏷ filter</span>':"")+(m.avail==="new"?'<span class="mt n">needs new data</span>':!m.k?'<span class="mt o">none in this industry</span>':"");
+      html+=`<label class="mrow ${na?"na":""}"><input type="checkbox" ${has.has(m.id)?"checked":""} ${na?"disabled":""} data-m="${m.id}"><span><span class="ml">${m.label}</span>${tags}<span class="mn" style="display:block">${m.note}</span></span></label>`;
+    }
+  }
+  $("mlist").innerHTML=html||`<div style="padding:16px" class="soft">No metric matches “${S.q}”.</div>`;
+  $("mcount").textContent=`${S.chips.length} picked · ${S.chips.filter(c=>c.on).length} shown`;
+}
+function renderInd(){
+  const q=$("iq").value.trim().toLowerCase();
+  $("ilist").innerHTML=ALL_IND.map(([grp,list])=>{const ls=list.filter(x=>!q||x.toLowerCase().includes(q));if(!ls.length)return "";
+    return `<div class="gh"><b class="h2">${grp}</b></div>`+ls.map(x=>{const s=SLUG[x];return `<div class="irow ${s===S.slug?"cur":""}" data-ind="${x}"><span>${x}</span>${s?"":'<span class="k">no sample rows in mock-up</span>'}</div>`}).join("")}).join("");
+}
+
+/* ======================= events ======================= */
+const frame=$("frame"), full=$("full");
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),2400)}
+function place(pop,anchor){const fr=full.getBoundingClientRect(),a=anchor.getBoundingClientRect();pop.style.top=(a.bottom-fr.top+6)+"px";pop.style.left=Math.max(12,Math.min(a.left-fr.left,fr.width-pop.offsetWidth-12))+"px"}
+function closePops(){$("mp").classList.remove("open");$("ip").classList.remove("open")}
+$("openPro").onclick=()=>{full.classList.add("open");render()};
+$("closePro").onclick=$("phoneClose").onclick=()=>{full.classList.remove("open");closePops()};
+$("addBtn").onclick=e=>{e.stopPropagation();const p=$("mp");if(p.classList.contains("open")){p.classList.remove("open");return}$("ip").classList.remove("open");p.classList.add("open");renderPicker();place(p,$("addBtn"));$("mq").focus()};
+$("indBtn").onclick=e=>{e.stopPropagation();const p=$("ip");if(p.classList.contains("open")){p.classList.remove("open");return}$("mp").classList.remove("open");p.classList.add("open");$("iq").value="";renderInd();place(p,$("indBtn"));$("iq").focus()};
+$("mdone").onclick=closePops;
+$("mq").oninput=e=>{S.q=e.target.value;if(S.q)S.group="all";renderPicker()};
+$("iq").oninput=renderInd;
+$("resetBtn").onclick=()=>{S.chips=DEFAULT.map(([id,on])=>({id,on:!!on}));S.sort={id:"mcap",asc:false};render();toast("Back to the starting set")};
+$("helpBtn").onclick=()=>$("help").classList.toggle("on");
+document.addEventListener("click",e=>{ // outside tap closes a menu
+  if(!e.target.closest(".pop")&&!e.target.closest("#addBtn")&&!e.target.closest("#indBtn"))closePops();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("mp").classList.contains("open")||$("ip").classList.contains("open"))closePops();else full.classList.remove("open")}});
+$("gtabs").onclick=e=>{const g=e.target.closest("[data-g]");if(g){S.group=g.dataset.g;renderPicker();$("mlist").scrollTop=0}};
+$("mlist").onchange=e=>{const id=e.target.dataset.m;if(!id)return;
+  if(e.target.checked){S.chips.push({id,on:true});toast(`${BY[id].label} added as a chip and a column`)}
+  else{S.chips=S.chips.filter(c=>c.id!==id);toast(`${BY[id].label} taken off (unticked in the list)`)}
+  render()};
+$("ilist").onclick=e=>{const r=e.target.closest("[data-ind]");if(!r)return;const name=r.dataset.ind,s=SLUG[name];
+  closePops();if(!s){toast(`Real view: ${name}'s covered companies. This mock-up has sample rows for two industries only.`);return}
+  S.slug=s;ROWS=build(s);$("indName").textContent=name;$("tbox").scrollTo(0,0);render();toast(`Switched to ${name}; your chips and sort stay`)};
+$("chips").onclick=e=>{
+  const x=e.target.closest("[data-x]"),t=e.target.closest("[data-tog]");const i=+(x?x.dataset.x:t?t.dataset.tog:-1);if(i<0)return;
+  const c=S.chips[i];c.on=!c.on;
+  if(!c.on&&S.sort.id===c.id)S.sort={id:"mcap",asc:false};
+  render();
+};
+// drag a chip to reorder its column (a nice-to-have; see open questions)
+let dragI=null;
+$("chips").addEventListener("dragstart",e=>{const c=e.target.closest(".chip");if(c)dragI=+c.dataset.i});
+$("chips").addEventListener("dragover",e=>{const c=e.target.closest(".chip");if(c){e.preventDefault();document.querySelectorAll(".chip.dragover").forEach(x=>x.classList.remove("dragover"));c.classList.add("dragover")}});
+$("chips").addEventListener("drop",e=>{const c=e.target.closest(".chip");if(c==null||dragI==null)return;e.preventDefault();const to=+c.dataset.i;const [m]=S.chips.splice(dragI,1);S.chips.splice(to,0,m);dragI=null;render()});
+$("tbl").onclick=e=>{
+  const b=e.target.closest("[data-sort]");
+  if(b){const id=b.dataset.sort;const m=BY[id];
+    if(S.sort.id===id)S.sort.asc=!S.sort.asc;else S.sort={id,asc:id==="name"?true:!!(m&&m.asc)};
+    render();return}
+  const n=e.target.closest("[data-co]");if(n)toast(`Opens ${n.dataset.co}'s stock pop-up (as everywhere on the site)`);
+};
+// screen + theme switches (mock-up chrome)
+function setVp(v){frame.className="frame "+(v==="desktop"?"":v);document.querySelectorAll("#vp button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));closePops();
+  $("rowNote").innerHTML={desktop:"<b>Desktop:</b> every button on one line. To fit eight, three desktop labels get shorter: “Open industry basket” → “Open basket”, “Explore bottlenecks” → “Bottlenecks”, “Read curated report” → “Curated report”. <b>Pro tables</b> sits next to Industry pools.",
+    tablet:"<b>Tablet:</b> the row wraps onto two lines, as it does today. Pro tables opens full screen; the table scrolls sideways under the fixed company column.",
+    phone:"<b>Phone:</b> no Pro tables button (same as Industry pools today); the row keeps its short labels and scrolls sideways. <a href='#' id='phoneLink' style='color:var(--accent)'>See what a shared Pro tables link shows on a phone ›</a>"}[v];
+  const pl=$("phoneLink");if(pl)pl.onclick=e=>{e.preventDefault();full.classList.add("open")};
+}
+$("vp").onclick=e=>{const b=e.target.closest("[data-v]");if(b)setVp(b.dataset.v)};
+$("theme").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;document.documentElement.dataset.theme=b.dataset.v;document.querySelectorAll("#theme button").forEach(x=>x.classList.toggle("on",x===b))};
+setVp("desktop");render();
+</script>
+</body>
+</html>
