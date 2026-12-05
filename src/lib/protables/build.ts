@@ -19,7 +19,8 @@ import { PERIODS, type Period } from "@/lib/baskets/periods";
 import { seriesStats } from "@/lib/baskets/stats";
 import { sinceDays } from "@/lib/prices/bars";
 import { getMarketStocks } from "@/lib/landing/market-data";
-import { PRICES_TAG, priceStorePaused } from "@/lib/prices/store";
+import { PRICES_TAG } from "@/lib/prices/store";
+import { peekCached } from "@/lib/live/cache";
 import { loadBasket, PanelPending, type BasketData } from "@/lib/signals/data";
 import { readingsNow, type Reading } from "@/lib/signals/readings";
 import type { Metrics } from "@/lib/signals/compute";
@@ -45,14 +46,21 @@ export type ProDeps = {
   loadBasket: typeof loadBasket;
   marketStocks: typeof getMarketStocks;
   holdings: typeof latestHoldings;
+  /**
+   * Asked as a stock's read comes back with no bars: whether the store answered "no series" ("none"),
+   * had a series too short for the readings ("short"), or never answered (the read failed, timed
+   * out or was skipped by the store's pause: "unread", so the stock is still loading).
+   */
+  storedSeries: (t: string) => StoredSeries;
   /** How long the prices are waited for (default PRICES_BUDGET_MS). */
   budgetMs?: number;
-  /** The price store is skipping reads on this instance: a stock it found nothing for is still loading, not without history. */
-  storePaused?: () => boolean;
 };
 
-// As the basket heatmap's backtest (run.ts PRICES_BUDGET_MS): past it, the rest count as still loading.
-const PRICES_BUDGET_MS = 25_000;
+export type StoredSeries = "none" | "short" | "unread";
+
+// Per ask: rows with the company-table figures go out quickly, and each ask fills in more. Reads
+// already running at the deadline carry on and fill the price store's caches for the next ask.
+const PRICES_BUDGET_MS = 8_000;
 // Stocks read at once (the store's own gate lets two database reads through at a time).
 const CONCURRENCY = 8;
 const REVALIDATE_SECONDS = 3_600;
@@ -181,7 +189,7 @@ function fillOwnership(values: Record<string, ProValue>, why: Record<string, str
 
 // ---------------------------------------------------------------- reading the prices under a budget
 
-type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null };
+type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; series: StoredSeries | null };
 type Run = { panelPending: boolean };
 const FAILED = "failed" as const;
 
@@ -220,8 +228,23 @@ async function loadOne(t: string, deps: ProDeps, run: Run): Promise<Loaded> {
   // No Nifty 50 in the store (it is down or pausing): a read to try again, not a stock without prices.
   if (!basket) throw new Error("no benchmark");
   const mx = basket.stocks.find((s) => s.ticker === t)?.mx ?? null;
+  // The store turns every failed read into "no bars" too: asked now, as this read settles.
+  const series = mx ? null : deps.storedSeries(t);
+  if (series === "unread") throw new Error("price read failed or skipped");
   const days = mx?.ctx.bars.t;
-  return { mx, lastDay: days?.length ? days[days.length - 1] : null, fall: mx ? yearFall(mx) : null };
+  return { mx, lastDay: days?.length ? days[days.length - 1] : null, fall: mx ? yearFall(mx) : null, series };
+}
+
+// The price store's in-memory copy of a stock's bars (prices/store.ts `load`, read by storedDailyBars):
+// a series it found is held, "no series" (or one too stale to use) is held as null for a minute, and
+// a read that failed or was skipped is not held at all. Same key and lifetime as the store's.
+const STORE_BARS_KEY = (t: string) => `store2:${t}:ohlc`;
+const STORE_TTL_MS = 30 * 60 * 1000;
+
+/** What the price store last answered for a stock's bars on this instance (see StoredSeries). */
+export function storedSeriesOf(t: string): StoredSeries {
+  const held = peekCached<unknown>(STORE_BARS_KEY(t), STORE_TTL_MS);
+  return held === undefined ? "unread" : held === null ? "none" : "short";
 }
 
 /** Each ticker's prices, read a few at a time until the deadline; null for one still loading then (none is started after it). */
@@ -262,7 +285,6 @@ export async function fillMarket(
     deps.marketStocks().catch(() => null),
     deps.holdings(tickers).catch(() => null),
   ]);
-  const paused = deps.storePaused?.() ?? false;
   const pending: string[] = [];
   let pricesAsOf: string | null = null;
   let holdingsAsOf: string | null = null;
@@ -290,7 +312,7 @@ export async function fillMarket(
 
     // Prices: the technical filters and readings, and the deepest fall
     const got = prices.get(r.ticker) ?? null;
-    if (!got || (!got.mx && paused)) {
+    if (!got) {
       blank(PRICE_IDS, LOADING);
       waiting = true;
     } else {
@@ -300,7 +322,7 @@ export async function fillMarket(
           values.maxFall1y = r4(got.fall);
           delete why.maxFall1y;
         } else blank(["maxFall1y"], TOO_NEW);
-      } else blank(PRICE_IDS, NO_PRICES);
+      } else blank(PRICE_IDS, got.series === "short" ? TOO_NEW : NO_PRICES);
       if (got.mx && got.lastDay && (!pricesAsOf || got.lastDay > pricesAsOf)) pricesAsOf = got.lastDay;
     }
 
@@ -325,7 +347,7 @@ export const PRO_DEPS: ProDeps = {
   loadBasket,
   marketStocks: getMarketStocks,
   holdings: latestHoldings,
-  storePaused: priceStorePaused,
+  storedSeries: storedSeriesOf,
 };
 
 async function assemble(slug: string): Promise<ProTableData | null> {

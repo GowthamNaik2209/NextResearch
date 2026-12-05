@@ -5,7 +5,8 @@ import { PanelPending, type BasketData } from "@/lib/signals/data";
 import type { MarketStocks } from "@/lib/landing/market-data";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import type { ProRow } from "./state";
-import { fillMarket, yearFall, type ProDeps } from "./build";
+import { cached } from "@/lib/live/cache";
+import { fillMarket, storedSeriesOf, yearFall, type ProDeps } from "./build";
 import { pickLatestQuarters, type Holding } from "./holdings";
 
 const DAY = "2026-12-04";
@@ -65,8 +66,9 @@ function deps(stocks: Record<string, Stock>, over: Partial<ProDeps> = {}): ProDe
     marketStocks: async () =>
       ({ asOf: DAY, movers: {}, up: {}, stocks: Object.fromEntries(Object.keys(stocks).map((t) => [t, { n: t, r: [1, 2, 3, 4, 5, 6, 7] }])) }) as unknown as MarketStocks,
     holdings: async () => new Map<string, Holding>(),
+    // The store answered "no series" for every stock the fake lists as missing.
+    storedSeries: () => "none",
     budgetMs: 200,
-    storePaused: () => false,
     ...over,
   };
 }
@@ -168,10 +170,49 @@ test("a stock with no price series at all: 'No price history', not pending (so t
   assert.equal(rows[0].why.maxFall1y, "No price history");
 });
 
-test("missing while the price store is pausing counts as still loading", async () => {
-  const { rows, pending } = await fillMarket([row("NEW")], deps({ NEW: "missing" }, { storePaused: () => true }));
-  assert.deepEqual(pending, ["NEW"]);
+test("a read skipped by a store pause that has ended by the end of the ask is still loading, per stock", async () => {
+  // The pause covers only SKIP's read: it is over before the ask ends, so a check at the end would miss it.
+  const pausedFor = new Set<string>();
+  const base = deps({ OK: fakeMx(FULL), SKIP: "missing", NEW: "missing" });
+  const out = await fillMarket([row("OK"), row("SKIP"), row("NEW")], {
+    ...base,
+    loadBasket: async (tickers, needPanel, wait) => {
+      if (tickers[0] === "SKIP") pausedFor.add("SKIP");
+      return base.loadBasket(tickers, needPanel, wait);
+    },
+    // What the store holds as each read settles: nothing for the skipped read, "no series" for NEW.
+    storedSeries: (t) => {
+      const skipped = pausedFor.delete(t);
+      return skipped ? "unread" : "none";
+    },
+  });
+  assert.equal(pausedFor.size, 0, "the pause is over by the end");
+  assert.deepEqual(out.pending, ["SKIP"]);
+  assert.equal(out.rows[1].why.rsi14, "Prices loading");
+  assert.equal(out.rows[2].why.rsi14, "No price history");
+});
+
+test("a plain failed read (the store turns it into no bars) is still loading, not 'No price history'", async () => {
+  const { rows, pending } = await fillMarket([row("BAD")], deps({ BAD: "missing" }, { storedSeries: () => "unread" }));
+  assert.deepEqual(pending, ["BAD"]);
   assert.equal(rows[0].why.rsi14, "Prices loading");
+  assert.equal(rows[0].why.maxFall1y, "Prices loading");
+});
+
+test("a series too short for the readings says so and is not pending", async () => {
+  const { rows, pending } = await fillMarket([row("IPO")], deps({ IPO: "missing" }, { storedSeries: () => "short" }));
+  assert.deepEqual(pending, []);
+  assert.equal(rows[0].why.rsi14, "Not enough price history yet");
+});
+
+test("storedSeriesOf reads the price store's held answer: none held, a held 'no series', a held series", async () => {
+  assert.equal(storedSeriesOf("PT-NEVER-READ"), "unread");
+  await cached("store2:PT-NO-SERIES:ohlc", 30 * 60 * 1000, async () => null);
+  assert.equal(storedSeriesOf("PT-NO-SERIES"), "none");
+  await cached("store2:PT-SHORT:ohlc", 30 * 60 * 1000, async () => ({ source: "yahoo", exchange: "NSE", bars: [] }));
+  assert.equal(storedSeriesOf("PT-SHORT"), "short");
+  await cached("store2:PT-FAILED:ohlc", 30 * 60 * 1000, async () => Promise.reject(new Error("pooler"))).catch(() => {});
+  assert.equal(storedSeriesOf("PT-FAILED"), "unread", "a failed read is not held");
 });
 
 test("ret1d…ret1y come from the market returns in PERIODS order; 3Y stays the company table's", async () => {
