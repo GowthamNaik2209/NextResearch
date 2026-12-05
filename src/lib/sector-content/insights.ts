@@ -22,8 +22,8 @@ import { signedPct } from "@/lib/format";
 
 // The same guard as the rule-based baskets (baskets/ideas.ts roceMeaningful): ROCE ranks only with a
 // positive P/E, a profit in the latest year and positive book value - a loss-maker with negative
-// equity can show a huge "ROCE" (Tata Teleservices).
-function roceMeaningful(f: SupplierFinancials): boolean {
+// equity can show a huge "ROCE" (Tata Teleservices). Pro tables blank a ROCE this rejects (protables/companies.ts).
+export function roceMeaningful(f: SupplierFinancials): boolean {
   const pe = num(f.kpi?.[0]);
   const book = num(f.kpi?.[1]);
   const np = num(f.np?.[4]);

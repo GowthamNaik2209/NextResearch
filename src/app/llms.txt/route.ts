@@ -32,7 +32,7 @@ export async function GET() {
     "",
     `Coverage: ${themes} industries and policies${indices.length ? `, plus the ${listJoin(indices.map((s) => s.name))}` : ""}; ${companies.length} NSE-listed companies, each placed in the supply-chain layer(s) it serves. Company figures (market cap, price, P/E, ROCE, ROE, five years of revenue and profit) are one snapshot as of ${dataAsOf()}, refreshed after each trading day. For information only, not investment advice.`,
     "",
-    "Every industry page has a Stock heatmap, Industry pools and Pro tables, a sortable table of its listed covered companies with chosen fundamentals, returns, technical readings, projections and shareholding.",
+    "Industry pages have a Stock heatmap, Industry pools and Pro tables, a sortable table of its listed covered companies with chosen fundamentals, returns, technical readings, projections and shareholding.",
   ];
   for (const g of GROUPS) {
     const list = sectors.filter((s) => (s.category ?? "sector") === g.category);

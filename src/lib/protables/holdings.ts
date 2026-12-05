@@ -40,7 +40,25 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const fin = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
 const change = (now: number | null, before: number | null | undefined) => (fin(now) && fin(before) ? now - before : null);
 
-/** Each company's latest quarter-end row and its change over the quarter-end row before. Pure. */
+/** The quarter end before a quarter end (YYYY-MM-DD): 2026-09-30 → 2026-06-30, 2026-03-31 → 2025-12-31. */
+export function previousQuarterEnd(quarter: string): string {
+  const y = Number(quarter.slice(0, 4));
+  switch (quarter.slice(5)) {
+    case "03-31":
+      return `${y - 1}-12-31`;
+    case "06-30":
+      return `${y}-03-31`;
+    case "09-30":
+      return `${y}-06-30`;
+    default:
+      return `${y}-09-30`;
+  }
+}
+
+/**
+ * Each company's latest quarter-end row and its change over the quarter-end row before. The change is
+ * only over one quarter: when the row before is older (a quarter missing), there is no change. Pure.
+ */
 export function pickLatestQuarters(rows: HoldingRow[]): Map<string, Holding> {
   const byTicker = new Map<string, HoldingRow[]>();
   for (const r of rows) {
@@ -52,7 +70,9 @@ export function pickLatestQuarters(rows: HoldingRow[]): Map<string, Holding> {
   const out = new Map<string, Holding>();
   for (const [ticker, list] of byTicker) {
     list.sort((a, b) => b.quarter.getTime() - a.quarter.getTime());
-    const [now, before] = list;
+    const [now, older] = list;
+    // Only the quarter right before: a gap would make a two-quarter change read as one.
+    const before = older && iso(older.quarter) === previousQuarterEnd(iso(now.quarter)) ? older : undefined;
     out.set(ticker, {
       quarter: iso(now.quarter),
       promoters: now.promoters,

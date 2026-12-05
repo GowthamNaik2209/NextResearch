@@ -4,9 +4,10 @@
 // Needs `await ensureFinancials()` and `await ensureRiskStats()` first (the caller's job).
 import { EXPOSURE_STRENGTH_LABEL, EXPOSURE_TYPE_LABEL, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
 import { sectorCompanies } from "@/lib/sector-content/companies";
+import { roceMeaningful } from "@/lib/sector-content/insights";
 import { isReit } from "@/components/stock/merge";
 import { memoByFinancials } from "@/lib/financials/store";
-import { companyKind, isBank, isLifeInsurer } from "@/lib/financials/kinds";
+import { companyKind, isBank, isLifeInsurer, type CompanyKind } from "@/lib/financials/kinds";
 import { PROFIT_NOTE_LABEL, keyRatios, lenderRatios, missingRatioReason } from "@/lib/financials/key-ratios";
 import { riskStatsFor } from "@/lib/baskets/projection-risk-data";
 import { homeIndustryOf, projectionFor } from "@/lib/baskets/projection-data";
@@ -33,6 +34,44 @@ const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinit
 const NO_HISTORY = "Not enough price history yet";
 const NO_FIGURE = "None stored yet";
 
+type Cell = { v: number | null; why: string };
+
+const LOSS_PE = "Loss in the latest year: no P/E";
+
+/** P/E as the rest of the site reads it (baskets/industry.ts peOf): at or below zero is a loss, not a multiple. */
+export function peCell(f: SupplierFinancials): Cell {
+  const v = f.kpi?.[0];
+  if (fin(v) && v > 0) return { v, why: "" };
+  return { v: null, why: fin(v) ? LOSS_PE : missingRatioReason(f, "pe") };
+}
+
+/**
+ * ROCE only where it means something (sector-content/insights.ts roceMeaningful, the screens' rule):
+ * a loss-maker, or one with negative equity, can show a huge ROCE. A lender's or an insurer's is not
+ * meaningful at all.
+ */
+export function roceCell(f: SupplierFinancials, kind: CompanyKind): Cell {
+  if (kind === "lender") return { v: null, why: "Not meaningful for a lender" };
+  if (kind === "insurer") return { v: null, why: "Not meaningful for an insurer" };
+  const v = f.kpi?.[3];
+  if (!fin(v)) return { v: null, why: missingRatioReason(f, "roce") };
+  if (roceMeaningful(f)) return { v, why: "" };
+  const book = f.kpi?.[1];
+  return { v: null, why: fin(book) && book <= 0 ? "Negative equity: ROCE not meaningful" : "Loss or no P/E: ROCE not meaningful" };
+}
+
+/** A REIT's or InvIT's profit-based figures, blank as in the stock pop-up's "n/m" (stock/merge.ts REIT_NOTE). */
+export const TRUST_NOT_MEANINGFUL = ["pe", "roe", "divYield", "netMargin", "profitGrowth", "profitGrowth3", "peg3"] as const;
+export const TRUST_NM = "Not meaningful for a REIT or InvIT";
+
+/** Blanks a trust's profit-based figures, with the reason. Changes `values` and `why` in place. */
+export function blankTrustFigures(values: Record<string, ProValue>, why: Record<string, string>) {
+  for (const id of TRUST_NOT_MEANINGFUL) {
+    values[id] = null;
+    why[id] = TRUST_NM;
+  }
+}
+
 /** The latest index with a revenue figure, and the yearly rate over `years` back from it (both ends positive). */
 function cagr(series: (number | null)[] | undefined, last: number, years: number): number | null {
   if (last < years || !series) return null;
@@ -58,19 +97,17 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   // Fundamentals
   const mcap = parseCrore(f.mcap);
   set("mcap", mcap, missingRatioReason(f, "price"));
-  set("pe", f.kpi?.[0], missingRatioReason(f, "pe"));
+  const pe = peCell(f);
+  set("pe", pe.v, pe.why);
   set("pb", k.pb, k.pbNote ?? (price == null ? missingRatioReason(f, "price") : "No book value"));
   set("divYield", f.kpi?.[2], missingRatioReason(f, "price"));
+  const roce = roceCell(f, kind);
+  set("roce", roce.v, roce.why);
   const nm = kind === "lender" ? "Not meaningful for a lender" : kind === "insurer" ? "Not meaningful for an insurer" : null;
   if (nm) {
-    values.roce = null;
-    why.roce = nm;
     values.netMargin = null;
     why.netMargin = nm;
-  } else {
-    set("roce", f.kpi?.[3], missingRatioReason(f, "roce"));
-    set("netMargin", k.netMargin, k.marginNote ?? (k.caution ? "See note" : (k.noFigures ?? "No revenue reported")));
-  }
+  } else set("netMargin", k.netMargin, k.marginNote ?? (k.caution ? "See note" : (k.noFigures ?? "No revenue reported")));
   set("roe", f.kpi?.[4], missingRatioReason(f, "roe"));
   const growthWhy = k.caution ? "See note" : (k.noFigures ?? (k.noPrior ? `No ${k.noPrior} figures` : "No annual figures yet"));
   set("revGrowth", k.revGrowth, growthWhy);
@@ -83,9 +120,10 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   set("revGrowth3", k.caution ? null : cagr(rev, last, 3), g3why);
   const pg3 = k.caution ? null : cagr(np, last, 3);
   set("profitGrowth3", pg3, k.caution ? "See note" : "Needs a profit in both years");
-  set("peg3", fin(f.kpi?.[0]) && f.kpi![0]! > 0 && pg3 != null && pg3 > 0 ? f.kpi![0]! / pg3 : null, "Needs a P/E and 3-year profit growth");
+  set("peg3", pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, "Needs a P/E and 3-year profit growth");
   set("revenue", last >= 0 ? rev[last] : null, "No annual figures yet");
   set("netProfit", last >= 0 ? np[last] : null, "No annual figures yet");
+  if (isReit(t)) blankTrustFigures(values, why);
 
   // Returns and risk
   set("ret3y", f.cagr?.[1], "Not enough history");

@@ -136,7 +136,7 @@
 
 - [ ] **Step 1:** Write failing `prefs.test.ts` for `readPrefBody` only: a good body passes; 121 chips, a non-boolean `on`, a missing `pref`, a string body → null. **No test writes to the database** (it is the live one).
 - [ ] **Step 2:** Add the model and write the migration SQL file. **Do not run it.**
-- [ ] **Step 3: STOP.** Show the owner the SQL and ask for the go-ahead to apply it to the shared database (`npm run db:migrate`). Continue only on a clear yes in chat.
+- [ ] **Step 3: STOP.** Show the owner the SQL and ask for the go-ahead to apply it to the shared database: apply with `npx prisma migrate status` then `npx prisma migrate deploy` (prisma7.config.ts uses DIRECT_URL; never `npm run db:migrate` / `migrate dev` against the shared DB). Continue only on a clear yes in chat.
 - [ ] **Step 4:** After the yes: apply, `npx prisma generate`, implement `prefs.ts` and the route.
 - [ ] **Step 5:** Run `npx tsx --test src/lib/protables/prefs.test.ts`. Expected: PASS. Then, in the preview with the staging login, PUT a set and GET it back once (the feature's own write, after the owner's yes in Step 3).
 - [ ] **Step 6:** Commit: "Pro tables: saved sets in the account".

@@ -8,6 +8,19 @@ export type ProSort = { id: string; desc: boolean };
 export type ProPref = { chips: ProChip[]; sort: ProSort };
 export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string> };
 
+/** An industry's Pro table as /api/industry/<slug>/pro answers it (built by ./build.ts on the server). */
+export type ProTableData = {
+  slug: string;
+  name: string;
+  /** figures: the company-table snapshot; prices: the last bar day read; holdings: the latest quarter end used (all YYYY-MM-DD). */
+  asOf: { figures: string; prices: string | null; holdings: string | null };
+  rows: ProRow[];
+  /** Stocks whose price series were still loading: ask again shortly. */
+  pending: string[];
+  /** Not complete yet (stocks pending, price statistics, the industry comparison, the market returns or the shareholding still loading): not kept, ask again. */
+  partial: boolean;
+};
+
 const MCAP_SORT: ProSort = { id: "mcap", desc: true };
 
 const chipSet = (on: string[], off: string[]): ProChip[] => [...on.map((id) => ({ id, on: true })), ...off.map((id) => ({ id, on: false }))];

@@ -5,8 +5,9 @@
 // listed in `pending`, the answer is not kept, and the view asks again. One pass over the list per
 // industry per instance keeps reading after the response, so each ask fills in more. A stock with no price series at all
 // says so and is not pending. The table is kept only when complete: nothing pending, the price
-// statistics installed and the covered-stock comparison (RS vs industry) built; until then it is
-// `partial` and the view asks again.
+// statistics installed, the covered-stock comparison (RS vs industry) built, and the market returns
+// and the shareholding both read (each is down for a while some evenings, between the daily price
+// top-up and the landing rebuild); until then it is `partial` and the view asks again.
 import { unstable_cache } from "next/cache";
 import { getSector } from "@/lib/sector-content";
 import { dataAsOf } from "@/lib/sector-content/insights";
@@ -26,21 +27,12 @@ import { readingsNow, type Reading } from "@/lib/signals/readings";
 import type { Metrics } from "@/lib/signals/compute";
 import { isReit } from "@/components/stock/merge";
 import type { ProValue } from "./catalogue";
-import type { ProRow } from "./state";
+import type { ProRow, ProTableData } from "./state";
 import { proTableCompanies } from "./companies";
 import { latestHoldings, type Holding } from "./holdings";
 
-export type ProTableData = {
-  slug: string;
-  name: string;
-  /** figures: the company-table snapshot; prices: the last bar day read; holdings: the latest quarter end used (all YYYY-MM-DD). */
-  asOf: { figures: string; prices: string | null; holdings: string | null };
-  rows: ProRow[];
-  /** Stocks whose price series were still loading: ask again shortly. */
-  pending: string[];
-  /** Not complete yet (stocks pending, price statistics or the industry comparison still loading): not kept, ask again. */
-  partial: boolean;
-};
+// The answer's shape lives in ./state.ts (client-safe), so the view never imports this server file.
+export type { ProTableData } from "./state";
 
 export type ProDeps = {
   loadBasket: typeof loadBasket;
@@ -292,16 +284,26 @@ async function readAll(tickers: string[], deps: ProDeps): Promise<{ got: Map<str
   return { got: new Map(pass.got), panelPending: pass.run.panelPending };
 }
 
+export type Filled = {
+  rows: ProRow[];
+  pending: string[];
+  asOf: { prices: string | null; holdings: string | null };
+  /** The industry comparison (RS vs industry) was still being built. */
+  panelLoading: boolean;
+  /** The market returns couldn't be read (failed or not built yet): every return reads "not available right now". */
+  marketDown: boolean;
+  /** The shareholding couldn't be read: every ownership column reads "not available right now". */
+  holdingsDown: boolean;
+};
+
 /**
  * Adds the returns 1D to 1Y (the landing's per-stock returns), the deepest fall over a year, the
  * technical filters and readings, and the shareholding to rows from proTableCompanies. Returns new
  * rows (the ones passed in are left as they are), the stocks whose prices are still loading, the
- * as-of days, and whether the industry comparison was still being built.
+ * as-of days, and what was still loading or down (the industry comparison, the market returns, the
+ * shareholding).
  */
-export async function fillMarket(
-  rows: ProRow[],
-  deps: ProDeps,
-): Promise<{ rows: ProRow[]; pending: string[]; asOf: { prices: string | null; holdings: string | null }; panelLoading: boolean }> {
+export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled> {
   const tickers = rows.map((r) => r.ticker);
   const [read, market, holdings] = await Promise.all([
     readAll(tickers, deps),
@@ -360,7 +362,23 @@ export async function fillMarket(
     if (waiting) pending.push(r.ticker);
     return { ...r, values, why };
   });
-  return { rows: out, pending, asOf: { prices: pricesAsOf, holdings: holdingsAsOf }, panelLoading: read.panelPending };
+  return {
+    rows: out,
+    pending,
+    asOf: { prices: pricesAsOf, holdings: holdingsAsOf },
+    panelLoading: read.panelPending,
+    marketDown: !market,
+    holdingsDown: !holdings,
+  };
+}
+
+/**
+ * Whether a table is not complete yet, so it is not kept and the view asks again: stocks still
+ * loading, the price statistics or the industry comparison still being built, or the market returns
+ * or the shareholding down (a blank that would otherwise be kept for the day).
+ */
+export function isPartial(f: Pick<Filled, "pending" | "panelLoading" | "marketDown" | "holdingsDown">, riskLoading: boolean): boolean {
+  return f.pending.length > 0 || riskLoading || f.panelLoading || f.marketDown || f.holdingsDown;
 }
 
 // ---------------------------------------------------------------- the cached table
@@ -379,10 +397,10 @@ async function assemble(slug: string): Promise<ProTableData | null> {
   const sector = getSector(slug);
   const base = proTableCompanies(slug);
   if (!sector || !base) return null;
-  const { rows, pending, asOf, panelLoading } = await fillMarket(base, PRO_DEPS);
+  const filled = await fillMarket(base, PRO_DEPS);
   const figures = dataAsOf();
-  const partial = pending.length > 0 || riskStatsLoading() || panelLoading;
-  return { slug, name: sector.name, asOf: { figures: isoDay(figures) ?? figures, ...asOf }, rows, pending, partial };
+  const partial = isPartial(filled, riskStatsLoading());
+  return { slug, name: sector.name, asOf: { figures: isoDay(figures) ?? figures, ...filled.asOf }, rows: filled.rows, pending: filled.pending, partial };
 }
 
 // Outside a Next server (a script) unstable_cache has no cache and throws: build without it.
@@ -394,6 +412,10 @@ const noNextCache = (e: unknown) => e instanceof Error && e.message.includes("in
  * partial answer goes out as it is and the next ask builds again.
  */
 export async function buildProTable(slug: string): Promise<ProTableData | null> {
+  // An unknown or muted slug answers null before any cache entry is made, so junk addresses add none.
+  await ensureFinancials();
+  const sector = getSector(slug);
+  if (!sector || sector.muted) return null;
   const day = latestDueTradingDay(new Date()).toISOString().slice(0, 10);
   const partial: { data: ProTableData | null } = { data: null };
   const kept = unstable_cache(

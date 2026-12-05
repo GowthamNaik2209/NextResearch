@@ -1,13 +1,21 @@
 // Pro tables: the Excel download. The table as shown (visible columns in chip order, rows after the
-// filters and the sort) under three header lines: the industry, the as-of dates and the filters in
-// use. Numbers stay numbers (percent figures in percent, crore figures in ₹ crore, as the column
+// filters and the sort) under its header lines: the industry, the as-of dates, a note when some prices
+// were still loading, the filters in use, the not-advice line and, with a projection column, the
+// projection disclaimer. Numbers stay numbers (percent figures in percent, crore figures in ₹ crore, as the column
 // header says) and a blank is an empty cell. Pure: built in the browser, tested here.
+import { PROJECTION_DISCLAIMER } from "@/components/baskets/projection-view";
 import { fmtDay } from "@/lib/format";
 import type { Cell, Sheet } from "@/lib/xlsx";
 import type { ProFormat, ProMetric, ProValue } from "./catalogue";
 import type { ProRow } from "./state";
 
 export type ProAsOf = { figures: string; prices: string | null; holdings: string | null };
+
+export const NOT_ADVICE = "For information only, not investment advice.";
+export const STILL_LOADING_NOTE = "Some prices were still loading when this file was made.";
+
+/** Whether any shown column is a projection (Bear / Base / Bull), which then carries PROJECTION_DISCLAIMER. */
+export const hasProjection = (columns: ProMetric[]) => columns.some((m) => m.group === "proj");
 
 const UNIT: Partial<Record<ProFormat, string>> = {
   signedPct: " (%)",
@@ -36,23 +44,37 @@ function cell(m: ProMetric, v: ProValue | undefined): Cell {
   return m.format === "int" || m.format === "ordinal" ? Math.round(v) : Math.round(v * 100) / 100;
 }
 
-export function proTableSheets(x: { name: string; asOf: ProAsOf; columns: ProMetric[]; rows: ProRow[]; filters: ProMetric[] }): Sheet[] {
-  const head: Cell[] = ["Company", "Ticker", "Layer", ...x.columns.map(heading)];
-  const rows: Cell[][] = [
+export function proTableSheets(x: {
+  name: string;
+  asOf: ProAsOf;
+  columns: ProMetric[];
+  rows: ProRow[];
+  filters: ProMetric[];
+  /** The answer was part-loaded (some prices still loading): the file says so. */
+  partial?: boolean;
+}): Sheet[] {
+  const lines: Cell[][] = [
     [x.name],
     [asOfLine(x.asOf)],
+    ...(x.partial ? [[STILL_LOADING_NOTE]] : []),
     [x.filters.length ? `Filters: ${x.filters.map((m) => m.label).join(" + ")}` : "No filters"],
-    head,
+    [NOT_ADVICE],
+    ...(hasProjection(x.columns) ? [[PROJECTION_DISCLAIMER]] : []),
+  ];
+  const headRow = lines.length;
+  const rows: Cell[][] = [
+    ...lines,
+    ["Company", "Ticker", "Layer", ...x.columns.map(heading)],
     ...x.rows.map((r): Cell[] => [r.name, r.ticker, r.layer, ...x.columns.map((m) => cell(m, r.values[m.id]))]),
   ];
   return [
     {
       name: "Pro table",
       rows,
-      bold: [0, 3],
+      bold: [0, headRow],
       widths: [34, 14, 28, ...x.columns.map((m) => Math.max(12, Math.min(28, heading(m).length + 2)))],
-      // Through the column-label row (the three header lines and the labels).
-      freezeRows: 4,
+      // Through the column-label row (the header lines and the labels).
+      freezeRows: headRow + 1,
     },
   ];
 }

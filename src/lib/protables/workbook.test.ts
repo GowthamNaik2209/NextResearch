@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PRO_METRIC_BY_ID, type ProMetric } from "./catalogue";
 import type { ProRow } from "./state";
-import { proTableFileName, proTableSheets } from "./workbook";
+import { PROJECTION_DISCLAIMER } from "@/components/baskets/projection-view";
+import { NOT_ADVICE, STILL_LOADING_NOTE, proTableFileName, proTableSheets } from "./workbook";
 
 const M = (id: string): ProMetric => {
   const m = PRO_METRIC_BY_ID.get(id);
@@ -12,7 +13,7 @@ const M = (id: string): ProMetric => {
 const row = (ticker: string, name: string, values: ProRow["values"], why: ProRow["why"] = {}): ProRow => ({ ticker, name, layer: "Towers", values, why });
 const asOf = { figures: "2026-12-04", prices: "2026-12-04", holdings: "2026-09-30" };
 
-test("header lines: industry, as-of dates, the filters by name, then the column header", () => {
+test("header lines: industry, as-of dates, the filters by name, the not-advice line, then the column header", () => {
   const [sh] = proTableSheets({
     name: "Power Transmission & Grid",
     asOf,
@@ -24,17 +25,47 @@ test("header lines: industry, as-of dates, the filters by name, then the column 
   assert.match(String(sh.rows[1][0]), /^Figures as of 4 Dec 2026/);
   assert.match(String(sh.rows[1][0]), /30 Sep 2026/);
   assert.equal(sh.rows[2][0], "Filters: Above SMA 200 + RSI below 30");
-  assert.deepEqual(sh.rows[3].slice(0, 3), ["Company", "Ticker", "Layer"]);
+  assert.equal(sh.rows[3][0], "For information only, not investment advice.");
+  assert.deepEqual(sh.rows[4].slice(0, 3), ["Company", "Ticker", "Layer"]);
   // Frozen through the column-label row, so the labels stay in view.
-  assert.equal(sh.freezeRows, 4);
-  assert.ok(sh.bold?.includes(3));
+  assert.equal(sh.freezeRows, 5);
+  assert.ok(sh.bold?.includes(4));
+  const text = sh.rows.flat().map(String);
+  assert.ok(!text.includes(PROJECTION_DISCLAIMER), "no projection column: no projection disclaimer");
+  assert.ok(!text.includes(STILL_LOADING_NOTE), "a complete answer: no loading note");
+});
+
+test("a projection column adds the projection disclaimer; the advice line stays; the freeze moves to the labels", () => {
+  const [sh] = proTableSheets({
+    name: "Railways",
+    asOf,
+    columns: [M("mcap"), M("base1")],
+    rows: [row("RVNL", "Rail Vikas Nigam", { mcap: 72_000, base1: 12.5 })],
+    filters: [],
+  });
+  const head = sh.rows.findIndex((r) => r[0] === "Company");
+  assert.equal(sh.rows[head - 2][0], NOT_ADVICE);
+  assert.equal(sh.rows[head - 1][0], PROJECTION_DISCLAIMER);
+  assert.equal(sh.freezeRows, head + 1);
+  assert.ok(sh.bold?.includes(head));
+  assert.equal(sh.rows[head + 1][4], 12.5);
+});
+
+test("a part-loaded answer says some prices were still loading", () => {
+  const [sh] = proTableSheets({ name: "Railways", asOf, columns: [M("pe")], rows: [], filters: [], partial: true });
+  assert.equal(sh.rows[2][0], "Some prices were still loading when this file was made.");
+  const head = sh.rows.findIndex((r) => r[0] === "Company");
+  assert.equal(head, 5);
+  assert.equal(sh.freezeRows, 6);
+  assert.ok(sh.rows.some((r) => r[0] === NOT_ADVICE));
 });
 
 test("no filters says so; zero rows still gives every header line", () => {
   const [sh] = proTableSheets({ name: "Railways", asOf: { figures: "2026-12-04", prices: null, holdings: null }, columns: [M("pe")], rows: [], filters: [] });
-  assert.equal(sh.rows.length, 4);
+  assert.equal(sh.rows.length, 5);
   assert.equal(sh.rows[2][0], "No filters");
-  assert.equal(sh.rows[3][0], "Company");
+  assert.equal(sh.rows[3][0], NOT_ADVICE);
+  assert.equal(sh.rows[4][0], "Company");
 });
 
 test("columns follow the chip order; numbers stay numbers; a blank is empty, not a dash", () => {
@@ -45,12 +76,12 @@ test("columns follow the chip order; numbers stay numbers; a blank is empty, not
     rows: [row("RVNL", "Rail Vikas Nigam", { pe: null, mcap: 72_000.4, supertrendUp: true, layer: "EPC" }, { pe: "Loss-making" })],
     filters: [],
   });
-  const head = sh.rows[3].map(String);
+  const head = sh.rows[4].map(String);
   assert.ok(head[3].startsWith("P/E"));
   assert.ok(head[4].startsWith("Market cap"));
   assert.ok(head[5].startsWith("Supertrend up"));
   assert.equal(head[6], "Layer");
-  const r = sh.rows[4];
+  const r = sh.rows[5];
   assert.deepEqual(r.slice(0, 3), ["Rail Vikas Nigam", "RVNL", "Towers"]);
   assert.equal(r[3], null);
   assert.notEqual(r[3], "—");

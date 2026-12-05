@@ -1,10 +1,10 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { companyFinancials, getSector, parseCrore } from "@/lib/sector-content";
+import { companyFinancials, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
 import { sectorCompanies } from "@/lib/sector-content/companies";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
 import { PRO_METRIC_BY_ID } from "./catalogue";
-import { proTableCompanies } from "./companies";
+import { blankTrustFigures, peCell, proTableCompanies, roceCell, TRUST_NM, TRUST_NOT_MEANINGFUL } from "./companies";
 
 before(installFinancialsFromDatabase);
 
@@ -95,4 +95,50 @@ test("Nifty 500 builds and carries an index name for every row", () => {
   const all = proTableCompanies("nifty500")!;
   assert.ok(all.length > 300);
   for (const r of all) assert.equal(typeof r.values.index, "string", r.ticker);
+});
+
+// ---- Pure: the P/E, ROCE and trust rules on hand-made figures (no snapshot needed).
+
+/** kpi is [pe, bookValue, divYield, roce, roe, faceValue]; np runs FY22..FY26. */
+const fins = (kpi: (number | null)[], np: (number | null)[] = [10, 12, 14, 16, 18]) => ({ ticker: "TEST", kpi, np, rev: [100, 110, 120, 130, 140] }) as unknown as SupplierFinancials;
+
+test("P/E at or below zero is a loss, not a multiple: null with its reason", () => {
+  for (const pe of [-12.4, 0]) {
+    assert.deepEqual(peCell(fins([pe, 50, 1, 18, 15, 1])), { v: null, why: "Loss in the latest year: no P/E" }, String(pe));
+  }
+  assert.equal(peCell(fins([24.5, 50, 1, 18, 15, 1])).v, 24.5);
+  const none = peCell(fins([null, 50, 1, 18, 15, 1]));
+  assert.equal(none.v, null);
+  assert.ok(none.why, "no P/E still gives a reason");
+});
+
+test("ROCE only where it means something: a loss-maker or negative equity is null with a plain reason", () => {
+  assert.equal(roceCell(fins([24.5, 50, 1, 18, 15, 1]), "operating").v, 18);
+  const negEquity = roceCell(fins([24.5, -40, 1, 210, null, 1]), "operating");
+  assert.deepEqual(negEquity, { v: null, why: "Negative equity: ROCE not meaningful" });
+  const loss = roceCell(fins([-8, 50, 1, 95, 15, 1], [10, 12, 14, 16, -5]), "operating");
+  assert.deepEqual(loss, { v: null, why: "Loss or no P/E: ROCE not meaningful" });
+  assert.deepEqual(roceCell(fins([12, 50, 1, 18, 15, 1]), "lender"), { v: null, why: "Not meaningful for a lender" });
+  assert.deepEqual(roceCell(fins([12, 50, 1, 18, 15, 1]), "insurer"), { v: null, why: "Not meaningful for an insurer" });
+  const missing = roceCell(fins([24.5, 50, 1, null, 15, 1]), "operating");
+  assert.equal(missing.v, null);
+  assert.ok(missing.why);
+});
+
+test("a REIT or InvIT: the profit-based figures are blank with the trust reason, as the pop-up's n/m", () => {
+  const values: Record<string, number | null> = { pe: 40, roe: 3, divYield: 2, netMargin: 20, profitGrowth: 5, profitGrowth3: 4, peg3: 10, mcap: 30_000 };
+  const why: Record<string, string> = {};
+  blankTrustFigures(values, why);
+  for (const id of TRUST_NOT_MEANINGFUL) {
+    assert.equal(values[id], null, id);
+    assert.equal(why[id], TRUST_NM, id);
+  }
+  assert.equal(values.mcap, 30_000, "market cap stays");
+});
+
+test("covered trusts in the snapshot read the trust reason for P/E", () => {
+  for (const r of proTableCompanies("transmission")!.filter((x) => x.values.kind === "Trust (REIT/InvIT)")) {
+    assert.equal(r.values.pe, null, r.ticker);
+    assert.equal(r.why.pe, TRUST_NM, r.ticker);
+  }
 });

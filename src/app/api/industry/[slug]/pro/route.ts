@@ -5,8 +5,9 @@ import { buildProTable } from "@/lib/protables/build";
 export const maxDuration = 300;
 
 // GET /api/industry/transmission/pro — one industry's Pro tables (every covered company, every
-// reading). A partial answer (stocks, risk stats or the industry comparison still loading) is kept
-// only a minute so the view asks again soon; a complete one is kept 15 minutes.
+// reading). A partial answer (stocks, risk stats, the industry comparison, the market returns or the
+// shareholding still loading) is kept only a minute so the view asks again soon; a complete one is
+// kept 15 minutes.
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const data = await buildProTable(slug);

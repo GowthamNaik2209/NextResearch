@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { buildXlsx } from "@/lib/xlsx";
 import { PRO_GROUPS, PRO_METRICS, type ProMetric } from "@/lib/protables/catalogue";
-import { DEFAULT_PREF, applyTable, nextProSort } from "@/lib/protables/state";
+import { DEFAULT_PREF, applyTable, nextProSort, type ProTableData } from "@/lib/protables/state";
 import { formatCell } from "@/lib/protables/format";
-import { asOfLine, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
+import { asOfLine, hasProjection, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
 import { useProPref } from "@/lib/protables/pref-store";
-import type { ProTableData } from "@/lib/protables/build";
+import { PROJECTION_DISCLAIMER } from "@/components/baskets/projection-view";
 import { StockLink } from "@/components/stock/StockLink";
 import { ProChips } from "./ProChips";
 import { ProMetricPicker } from "./ProMetricPicker";
@@ -118,7 +118,7 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
     setExporting(true);
     setNote(null);
     try {
-      const bytes = buildXlsx(proTableSheets({ name: data.name, asOf: data.asOf, columns, rows, filters }));
+      const bytes = buildXlsx(proTableSheets({ name: data.name, asOf: data.asOf, columns, rows, filters, partial: data.partial }));
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       const a = document.createElement("a");
       a.href = url;
@@ -281,7 +281,11 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
       </div>
 
       <div className="flex flex-wrap justify-between gap-1.5 text-[11px] text-ink-soft">
-        <span>{data ? `${asOfLine(data.asOf)}. Price and technical readings are on the last close.` : " "}</span>
+        <span>
+          {data
+            ? `${asOfLine(data.asOf)}. Price and technical readings are on the last close.${hasProjection(columns) ? ` ${PROJECTION_DISCLAIMER}` : ""}`
+            : " "}
+        </span>
         <span>Scroll sideways for more columns · tap a name for its pop-up</span>
       </div>
     </div>

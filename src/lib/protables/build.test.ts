@@ -10,8 +10,8 @@ import type { ProRow } from "./state";
 import { cached } from "@/lib/live/cache";
 import { storedDailyBars } from "@/lib/prices/store";
 import { prisma } from "@/lib/prisma";
-import { fillMarket, storedSeriesOf, yearFall, type ProDeps } from "./build";
-import { pickLatestQuarters, type Holding } from "./holdings";
+import { fillMarket, isPartial, storedSeriesOf, yearFall, type ProDeps } from "./build";
+import { pickLatestQuarters, previousQuarterEnd, type Holding } from "./holdings";
 
 const DAY = "2026-12-04";
 
@@ -395,6 +395,71 @@ test("a cold list keeps reading after the ask (one pass at a time): asks while i
   assert.deepEqual([...calls.values()], tickers.map(() => 1), "one pass: every stock read once, whichever ask came");
   const four = await fillMarket(rows, d);
   assert.deepEqual(four.pending, [], "after the pass, an ask has every stock");
+});
+
+test("market returns down: the table is partial (not kept), so it is asked again", async () => {
+  for (const marketStocks of [async () => null, async () => Promise.reject(new Error("landing build"))]) {
+    const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks }));
+    assert.equal(f.marketDown, true);
+    assert.equal(f.holdingsDown, false);
+    assert.deepEqual(f.pending, []);
+    assert.equal(isPartial(f, false), true);
+  }
+});
+
+test("shareholding down: the table is partial (not kept), so it is asked again", async () => {
+  const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { holdings: async () => Promise.reject(new Error("pooler")) }));
+  assert.equal(f.holdingsDown, true);
+  assert.equal(f.marketDown, false);
+  assert.deepEqual(f.pending, []);
+  assert.equal(isPartial(f, false), true);
+});
+
+test("market and shareholding both read and nothing pending: complete (kept); any other gap stays partial", async () => {
+  const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
+  assert.equal(f.marketDown, false);
+  assert.equal(f.holdingsDown, false);
+  assert.equal(f.panelLoading, false);
+  assert.deepEqual(f.pending, []);
+  assert.equal(isPartial(f, false), false);
+  assert.equal(isPartial(f, true), true, "price statistics still loading");
+  assert.equal(isPartial({ ...f, panelLoading: true }, false), true, "industry comparison still building");
+  assert.equal(isPartial({ ...f, pending: ["AAA"] }, false), true, "a stock still loading");
+});
+
+test("previousQuarterEnd steps back one quarter end, across the year", () => {
+  assert.equal(previousQuarterEnd("2026-09-30"), "2026-06-30");
+  assert.equal(previousQuarterEnd("2026-06-30"), "2026-03-31");
+  assert.equal(previousQuarterEnd("2026-03-31"), "2025-12-31");
+  assert.equal(previousQuarterEnd("2026-12-31"), "2026-09-30");
+});
+
+test("pickLatestQuarters: a change only over the quarter right before; a missing quarter gives none", () => {
+  const q = (ticker: string, day: string, promoters: number) => ({ ticker, quarter: new Date(day + "T00:00:00Z"), promoters, fii: 10, dii: 5, public: 20, shareholders: 100 });
+  const got = pickLatestQuarters([
+    q("GAP", "2026-09-30", 55),
+    q("GAP", "2026-03-31", 50), // June is missing: no quarter-on-quarter change
+    q("YR", "2026-03-31", 40),
+    q("YR", "2025-12-31", 41),
+  ]);
+  const gap = got.get("GAP")!;
+  assert.equal(gap.quarter, "2026-09-30");
+  assert.equal(gap.promoters, 55);
+  assert.equal(gap.dPromoters, null);
+  assert.equal(gap.dFii, null);
+  assert.equal(gap.dDii, null);
+  assert.equal(got.get("YR")!.dPromoters, -1, "March over the December before, across the year");
+});
+
+test("a two-quarter gap reads 'No earlier quarter stored' in the table", async () => {
+  const h = pickLatestQuarters([
+    { ticker: "AAA", quarter: new Date("2026-09-30T00:00:00Z"), promoters: 55, fii: 10, dii: 5, public: 30, shareholders: 100 },
+    { ticker: "AAA", quarter: new Date("2026-03-31T00:00:00Z"), promoters: 50, fii: 10, dii: 5, public: 35, shareholders: 90 },
+  ]);
+  const { rows } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { holdings: async () => h }));
+  assert.equal(rows[0].values.dPromoters, null);
+  assert.equal(rows[0].why.dPromoters, "No earlier quarter stored");
+  assert.equal(rows[0].values.promoters, 55);
 });
 
 after(() => prisma.$disconnect());
