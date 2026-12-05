@@ -25,7 +25,8 @@ test("header lines: industry, as-of dates, the filters by name, then the column 
   assert.match(String(sh.rows[1][0]), /30 Sep 2026/);
   assert.equal(sh.rows[2][0], "Filters: Above SMA 200 + RSI below 30");
   assert.deepEqual(sh.rows[3].slice(0, 3), ["Company", "Ticker", "Layer"]);
-  assert.equal(sh.freezeTop, true);
+  // Frozen through the column-label row, so the labels stay in view.
+  assert.equal(sh.freezeRows, 4);
   assert.ok(sh.bold?.includes(3));
 });
 

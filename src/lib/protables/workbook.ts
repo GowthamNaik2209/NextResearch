@@ -51,7 +51,8 @@ export function proTableSheets(x: { name: string; asOf: ProAsOf; columns: ProMet
       rows,
       bold: [0, 3],
       widths: [34, 14, 28, ...x.columns.map((m) => Math.max(12, Math.min(28, heading(m).length + 2)))],
-      freezeTop: true,
+      // Through the column-label row (the three header lines and the labels).
+      freezeRows: 4,
     },
   ];
 }

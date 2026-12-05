@@ -86,15 +86,11 @@ function useProTable(slug: string, reload: number): Got {
   return { slug, reload, data, fail: null, asking: !data || data.partial };
 }
 
-/** Metrics with no figure for any company here; while part-loaded, not those still loading. */
+/** Metrics with no figure for any company here. Only from a complete answer: while part-loaded every metric stays pickable. */
 function noneHere(d: ProTableData | null): Set<string> {
   const out = new Set<string>();
-  if (!d?.rows.length) return out;
-  for (const m of PRO_METRICS) {
-    if (!d.rows.every((r) => r.values[m.id] == null)) continue;
-    if (d.partial && d.rows.some((r) => /loading/i.test(r.why[m.id] ?? ""))) continue;
-    out.add(m.id);
-  }
+  if (!d?.rows.length || d.partial) return out;
+  for (const m of PRO_METRICS) if (d.rows.every((r) => r.values[m.id] == null)) out.add(m.id);
   return out;
 }
 
