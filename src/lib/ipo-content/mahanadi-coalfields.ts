@@ -12,13 +12,13 @@ export const mahanadiCoalfields: IpoReport = {
   sectorLabel: "Coal mining & energy",
   sectorSlug: "energy",
   tagline: "India's largest single coal producer, with 10% sold by parent Coal India at ~8.4x FY26 earnings",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Closed · lists 27 Nov",
+    label: "Listed 27 Nov",
     detail:
-      "Bidding closed on 23 Nov with the book covered 1.52x (QIB 4.95x, NII 0.66x, retail 0.48x, employees 0.22x, Coal India shareholders 0.56x) after a ₹2,295 Cr anchor book at ₹136; institutions carried the issue while the retail and shareholder quotas were not filled. Allotment is due on 25 Nov and the shares are set to list on NSE and BSE on 27 Nov 2026.",
+      "The IPO is complete: priced at ₹136 (top of the ₹129-136 band) after a ₹2,295 Cr anchor book, the book was covered 1.52x (QIB 4.95x, NII 0.66x, retail 0.48x, employees 0.22x, Coal India shareholders 0.56x), with institutions carrying the issue while the retail and shareholder quotas were not filled. The shares listed on 27 Nov 2026 at ₹134 on NSE (MAHACOAL), 1.5% below the issue price, and ₹133.15 on BSE (-2.1%).",
   },
   timeline: [
     { date: "1 Sep 2026", event: "DRHP filed with SEBI, NSE and BSE: OFS of up to 66.18 crore shares by Coal India", done: true },
@@ -26,8 +26,8 @@ export const mahanadiCoalfields: IpoReport = {
     { date: "18 Nov 2026", event: "Anchor book: ₹2,295 Cr at ₹136 from 53 investors (mutual funds ~53%)", done: true },
     { date: "19 Nov 2026", event: "Issue opens", done: true },
     { date: "23 Nov 2026", event: "Issue closes: 1.52x overall, QIB 4.95x, NII 0.66x, retail 0.48x", done: true },
-    { date: "25 Nov 2026", event: "Basis of allotment", done: false },
-    { date: "27 Nov 2026", event: "Listing on NSE and BSE", done: false },
+    { date: "25 Nov 2026", event: "Basis of allotment", done: true },
+    { date: "27 Nov 2026", event: "Listed on NSE at ₹134 (-1.5%) and BSE at ₹133.15", done: true },
   ],
 
   issue: {
@@ -36,7 +36,8 @@ export const mahanadiCoalfields: IpoReport = {
     freshCr: 0,
     ofsCr: 8981,
     ofsShares: "66.18 crore shares (661,836,300), 10% of the company",
-    priceBand: "₹129 - 136",
+    priceBand: "₹129 - 136 (priced at ₹136)",
+    issuePrice: 136,
     lotSize: "110 shares (₹14,960 at ₹136)",
     faceValue: "₹2",
     valuation: "~₹90,010 Cr market cap at the ₹136 upper band (661.84 crore shares; no new shares are issued)",
@@ -206,7 +207,7 @@ export const mahanadiCoalfields: IpoReport = {
     { title: "Mahanadi Coalfields IPO dates, price, subscription and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/mahanadi-coalfields-ipo/3247/", year: "2026" },
     { title: "Mahanadi Coalfields IPO subscription status (QIB, NII, retail and quotas)", source: "InCred Money", url: "https://www.incredmoney.com/blog/?p=15648", year: "2026" },
     { title: "Mahanadi Coalfields IPO raises ₹2,295 crore from anchor investors", source: "Goodreturns", url: "https://www.goodreturns.in/news/mahanadi-coalfields-ipo-raises-rs-2295-crore-anchor-investors-011-1548073.html", year: "2026" },
-    { title: "Mahanadi Coalfields IPO review", source: "IndMoney", url: "https://www.indmoney.com/blog/ipo/mahanadi-coalfields-ipo-review", year: "2026" },
+    { title: "Mahanadi Coalfields share price lists at ₹134, a 1.47% discount on NSE", source: "Angel One", url: "https://www.angelone.in/news/ipos/mahanadi-coalfields-share-price-stock-lists-at-134-00-with-a-1-47-discount-on-nse", year: "2026" },
     { title: "Monthly Coal Statistics, March 2026 (provisional): FY26 all-India production", source: "Ministry of Coal", url: "https://coal.gov.in/sites/default/files/2026-04/msg-march26.pdf", year: "2026" },
     { title: "Annual Report 2025-26, chapter 2: the year at a glance", source: "Ministry of Coal", url: "https://www.coal.nic.in/sites/default/files/2026-02/chap2AnnualReport2026en.pdf", year: "2026" },
     { title: "India achieves record coal production of 997.83 MT in FY24, targets 1.5 BT by 2030", source: "The Tribune", url: "https://www.tribuneindia.com/news/business/india-achieves-record-coal-production-of-997-83-mt-in-fy24-targets-1-5-bt-by-2030", year: "2024" },

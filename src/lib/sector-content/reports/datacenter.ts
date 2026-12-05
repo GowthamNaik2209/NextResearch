@@ -4,18 +4,18 @@ export const datacenter: SectorReport = {
   slug: "datacenter",
   title: "India Data Centres & AI Infrastructure",
   subtitle: "From colocation for Indian enterprises to gigawatt AI campuses",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Structural tailwind",
     tone: "pos",
-    line: "JLL expects capacity to nearly quadruple, from 1.6 GW to ~6 GW by 2029; electrical, cooling and backup suppliers book orders well before any AI revenue shows up.",
+    line: "Vacancy is at a record low and the pipeline is shifting to 100 MW+ campuses; electrical, cooling and backup suppliers book orders well before any AI revenue shows up, while higher rates make operators' long paybacks costlier.",
   },
   keyStats: [
-    { label: "Installed IT capacity, H1 2026", value: "~1.6-1.75 GW", sub: "JLL (mid-2026) / CBRE (H1 2026); ~2 GW expected by end-2026" },
+    { label: "Installed IT capacity, H1 2026", value: "~1.6-1.8 GW", sub: "JLL, Cushman, CBRE, Savills (H1 2026); CBRE sees ~2 GW by end-2026" },
     { label: "Projected capacity, 2029", value: "~6 GW", sub: "JLL; CBRE sees 3 GW+ by 2028" },
-    { label: "Build cost per MW", value: "₹45-60 Cr", sub: "approx., shell + electricals + cooling" },
-    { label: "Share in Mumbai", value: "~50%", sub: "Chennai a distant second" },
+    { label: "Vacancy, H1 2026", value: "2.8%", sub: "record low (JLL, Sep 2026)" },
+    { label: "100 MW+ projects in pipeline", value: "27", sub: "up from 15 in 2025 (Knight Frank, Q3 2026)" },
   ],
   thesis: [
     {
@@ -24,56 +24,56 @@ export const datacenter: SectorReport = {
     },
     {
       title: "Hyperscalers have committed real money",
-      body: "Google, Microsoft and Amazon have together pledged over $65 bn for India cloud and AI through 2030, alongside Reliance, Adani, TCS and Airtel campuses.",
+      body: "Google, Microsoft and Amazon have together pledged over $65 bn for India cloud and AI through 2030; JLL counts $50 bn+ of foreign commitments tied to the cloud tax holiday, alongside gigawatt campuses from Reliance, Adani, TCS, AirTrunk and Airtel.",
     },
     {
       title: "Picks-and-shovels earn first",
-      body: "Roughly half of every rupee of build cost goes to electrical, cooling and backup gear - transformers, switchgear, gensets, UPS and cables made by listed Indian firms.",
+      body: "JLL puts the capital needed for 6 GW by 2029 at ~$110 bn, of which ~$18 bn is mechanical and electrical gear - transformers, switchgear, gensets, UPS, cooling and cables made by listed Indian firms. Most of the rest is imported IT equipment.",
     },
   ],
 
   developments: [
     {
-      date: "Oct 2026",
-      title: "Capacity reaches ~1.75 GW, 2 GW in sight",
-      body: "CBRE's H1 2026 monitor put India's operational capacity at about 1.75 GW after ~130 MW was added in Jan-Jun, 94% of it in Mumbai, with 200 MW+ more due in H2 to reach about 2 GW by end-2026. JLL counts 1.6 GW in mid-2026 and expects 6 GW by 2029.",
+      date: "29 Nov 2026",
+      title: "Pipeline shifts to 100 MW+ campuses",
+      body: "Knight Frank counts 80 data-centre projects in the pipeline across seven cities in Q3 2026; those above 100 MW rose to 27 from 15 in 2025. Mumbai has 34 projects and Hyderabad 15, together over 60% of the pipeline (Business Today).",
       impact: "pos",
       tag: "Capacity",
     },
     {
-      date: "Feb 2026",
-      title: "Budget offers a tax holiday to 2047 for global cloud firms",
-      body: "The Union Budget 2026-27 (1 Feb) proposed a tax holiday until 2047 for foreign companies that serve customers worldwide from data centres in India (Indian customers through an Indian reseller), plus a 15%-on-cost safe-harbour margin for related-party data-centre services.",
+      date: "Nov 2026",
+      title: "New gigawatt and state campuses",
+      body: "Blackstone-backed AirTrunk signed an MoU with Andhra Pradesh for 1.8 GW across two Anakapalli campuses (~₹1.03L Cr per Bloomberg; W.Media, 16 Nov). CtrlS signed for a ₹10,000 Cr, 150 MW campus in Patna, due 2029-30 (Deccan Chronicle, 20 Nov).",
       impact: "pos",
-      tag: "Policy",
+      tag: "Investment",
+    },
+    {
+      date: "Sep 2026",
+      title: "JLL: 6 GW by 2029, vacancy at a record low",
+      body: "JLL counted 1.6 GW in Jun 2026, 101 MW absorbed in H1 (20% above the 3-year average) against 85 MW delivered, and 2.8% vacancy. Reaching ~6 GW by 2029 needs about $110 bn. CBRE puts H1 capacity at ~1.75 GW and expects ~2 GW by end-2026.",
+      impact: "pos",
+      tag: "Capacity",
+    },
+    {
+      date: "5 Sep 2026",
+      title: "TCS HyperVault plans a 1 GW Hyderabad campus",
+      body: "TCS's data-centre arm and partners plan up to ₹70,000 Cr for a liquid-cooled AI campus of up to 1 GW on 264 acres, built in phases (exchange filing, via Inc42).",
+      impact: "pos",
+      tag: "Investment",
     },
     {
       date: "Feb 2026",
-      title: "India AI Impact Summit in New Delhi",
-      body: "The first Global South AI summit drew fresh compute and data-centre announcements and put sovereign AI capacity at the centre of policy.",
+      title: "Budget: tax holiday to 2047 for global cloud firms",
+      body: "The Union Budget 2026-27 proposed a tax holiday until 2047 for foreign companies that serve customers worldwide from data centres in India (Indian customers through an Indian reseller), plus a 15%-on-cost safe-harbour margin for related-party data-centre services.",
       impact: "pos",
       tag: "Policy",
     },
     {
       date: "Dec 2025",
       title: "Microsoft and Amazon scale up India pledges",
-      body: "Microsoft announced ~$17.5 bn for India cloud and AI, and Amazon ~$35 bn across its India businesses by 2030, including AWS regions.",
+      body: "Microsoft announced ~$17.5 bn for India cloud and AI, and Amazon ~$35 bn across its India businesses by 2030, including AWS regions; Google's $15 bn Visakhapatnam AI hub (Oct 2025) is its largest India investment.",
       impact: "pos",
       tag: "Demand",
-    },
-    {
-      date: "Nov 2025",
-      title: "DPDP Rules notified",
-      body: "Rules under the Digital Personal Data Protection Act were notified with a phased roll-out, firming up compliance needs that favour onshore hosting.",
-      impact: "neutral",
-      tag: "Regulation",
-    },
-    {
-      date: "Oct 2025",
-      title: "Google's $15 bn AI hub in Visakhapatnam",
-      body: "A gigawatt-scale campus with AdaniConneX and Airtel, plus a subsea cable landing - Google's largest investment in India.",
-      impact: "pos",
-      tag: "Investment",
     },
   ],
 
@@ -81,27 +81,28 @@ export const datacenter: SectorReport = {
     headline: "JLL expects India's data-centre capacity to rise from 1.6 GW in mid-2026 to ~6 GW by 2029",
     narrative: [
       "India's data-centre base was built for enterprise colocation, banking and telecom. Cloud adoption, UPI-scale digital services and video lifted it past ~1 GW by 2024, and AI is now pulling in larger, denser campuses.",
-      "Policy is supportive: infrastructure status (2022), state data-centre policies with power and land incentives, data-localisation rules and IndiaAI GPU subsidies.",
-      "The binding constraints are reliable green power, grid connections, water for cooling and imported GPUs - not demand.",
+      "Policy is supportive: infrastructure status (2022), state data-centre policies with power and land incentives, the DPDP Rules (Nov 2025), IndiaAI GPU subsidies and the Budget 2026 tax holiday to 2047 for global cloud firms.",
+      "Demand is ahead of supply - vacancy was 2.8% in mid-2026 (JLL). The binding constraints are reliable green power, grid connections, water for cooling and imported GPUs; the RBI's repo-rate rise to 6.00% (4 Dec 2026) also raises the cost of funding long-payback campuses.",
     ],
     chart: {
       title: "Installed data-centre IT capacity in India",
       unit: "MW",
-      source: "JLL / CBRE / Colliers industry estimates for 2020-24; JLL for mid-2026 (1.6 GW; CBRE counts ~1.75 GW) and the 2029 forecast",
+      source: "JLL / CBRE / Colliers industry estimates for 2020-24; JLL for Jun 2026 (1.6 GW; CBRE ~1.75 GW, Savills ~1.8 GW) and the 2029 forecast (Sep 2026); Dec 26 = CBRE end-2026 expectation",
       points: [
         { label: "2020", value: 500 },
         { label: "2022", value: 750 },
         { label: "2024", value: 1050 },
         { label: "Jun 26", value: 1600 },
+        { label: "Dec 26", value: 2000, projected: true },
         { label: "2029P", value: 6000, projected: true },
       ],
     },
     snapshot: [
       { label: "Growth implied by JLL's 2029 forecast", value: "~45% a year", tone: "pos" },
+      { label: "Vacancy, H1 2026 (JLL)", value: "2.8%, record low", tone: "pos" },
       { label: "Rack density, AI halls", value: "30-100+ kW", tone: "neutral" },
       { label: "Power cost share of opex", value: "~40-60%", tone: "neg" },
       { label: "Typical PUE, new builds", value: "~1.4-1.5", tone: "neutral" },
-      { label: "Infrastructure status", value: "Since 2022", tone: "pos" },
       { label: "GPU import dependence", value: "~100%", tone: "neg" },
     ],
   },
@@ -116,7 +117,7 @@ export const datacenter: SectorReport = {
   ],
 
   drivers: [
-    { title: "Cloud and AI workloads", metric: "$65 bn+ pledged", body: "Hyperscaler commitments to 2030 anchor multi-hundred-MW campuses in Mumbai, Chennai, Hyderabad and Vizag." },
+    { title: "Cloud and AI workloads", metric: "$65 bn+ pledged", body: "Hyperscaler commitments to 2030 anchor multi-hundred-MW campuses in Mumbai, Chennai, Hyderabad and Vizag; 27 pipeline projects now exceed 100 MW (Knight Frank, Q3 2026)." },
     { title: "Data localisation", metric: "DPDP + RBI", body: "Payment-data rules and the DPDP Act push banks, fintechs and government data onshore." },
     { title: "Sovereign AI compute", metric: "30,000+ GPUs", body: "IndiaAI subsidised GPU capacity creates demand for high-density, liquid-cooled halls with Indian operators." },
     { title: "Data consumption", metric: "~25-30 GB/user/month", body: "Among the world's highest mobile data use drives content, OTT and edge capacity needs." },
@@ -135,12 +136,12 @@ export const datacenter: SectorReport = {
 
   pestle: {
     political: [
-      { point: "Centre and states (Maharashtra, Tamil Nadu, Telangana, UP, Andhra) compete with land, power and stamp-duty incentives.", impact: "pos" },
+      { point: "Centre and states (Maharashtra, Tamil Nadu, Telangana, Andhra, UP, Bihar) compete with land, power and stamp-duty incentives.", impact: "pos" },
       { point: "US export controls on advanced AI chips can cap GPU allocations to India.", impact: "neg" },
     ],
     economic: [
       { point: "Lower land and labour costs than Singapore make India a regional hub candidate.", impact: "pos" },
-      { point: "High capex per MW and long paybacks make operators sensitive to interest rates.", impact: "neg" },
+      { point: "High capex per MW and long paybacks make operators sensitive to interest rates; the RBI raised the repo rate to 6.00% on 4 Dec 2026.", impact: "neg" },
     ],
     social: [
       { point: "800 mn+ internet users and UPI-scale digital services create domestic base-load demand.", impact: "pos" },
@@ -174,7 +175,7 @@ export const datacenter: SectorReport = {
   ],
 
   companyNews: [
-    { key: "bhartiairtel", date: "Oct 2025", development: "Airtel's Nxtra named a partner on Google's $15 bn Visakhapatnam AI hub.", impact: "Puts an Indian operator inside a gigawatt hyperscaler build.", tone: "pos" },
+    { key: "bhartiairtel", date: "Oct 2025", development: "Airtel's Nxtra named a partner on Google's $15 bn Visakhapatnam AI hub (Google, Oct 2025).", impact: "Puts an Indian operator inside a gigawatt hyperscaler build.", tone: "pos" },
     { key: "netweb", date: "2025", development: "Won large sovereign AI infrastructure orders and launched Blackwell-based servers made in India.", impact: "Shows local server assembly can capture part of the AI compute spend.", tone: "pos" },
     { key: "hitachiEnergy", date: "2024-26", development: "Executing a ~₹2,000 Cr capacity expansion in transformers and grid equipment.", impact: "Eases transformer lead times that gate new DC grid connections.", tone: "pos" },
     { key: "cummins", date: "2025-26", development: "Data-centre gensets remain a key driver of high-horsepower power-gen demand.", impact: "Backup power scales directly with MW added.", tone: "pos" },
@@ -186,11 +187,11 @@ export const datacenter: SectorReport = {
     { risk: "Power and grid-connection delays", mitigant: "Captive renewables, open access and state DC policies with dedicated substations", severity: "high" },
     { risk: "AI capex cycle slows globally", mitigant: "Localisation and enterprise cloud provide base-load demand", severity: "medium" },
     { risk: "GPU access limited by export controls", mitigant: "India's tier status and government-to-government AI deals", severity: "medium" },
-    { risk: "Oversupply in Mumbai compresses rentals", mitigant: "Pre-leasing to hyperscalers; expansion into new cities", severity: "low" },
+    { risk: "Higher rates and a wave of 100 MW+ campuses strain funding and, later, rentals", mitigant: "Pre-leasing to hyperscalers; record-low vacancy today; foreign capital tied to the tax holiday", severity: "medium" },
   ],
   outlook: {
     bull: "Capacity beats JLL's ~6 GW by 2029 as India becomes a regional AI hub, the 2047 cloud tax holiday pulls in global workloads and liquid-cooled campuses multiply.",
-    base: "Capacity passes 3 GW by 2028 (CBRE) and reaches ~5-6 GW by 2030 - more cautious than JLL's ~6 GW by 2029 - with steady orders for transformers, gensets, cooling and cables.",
+    base: "Capacity reaches ~2 GW at end-2026, passes 3 GW by 2028 (CBRE) and ~5-6 GW by 2030 - a year behind JLL's ~6 GW by 2029 - with steady orders for transformers, gensets, cooling and cables.",
     bear: "Power constraints and a global AI pullback hold capacity near ~3-3.5 GW by 2030.",
   },
   reading: [

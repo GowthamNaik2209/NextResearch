@@ -4,18 +4,18 @@ export const semicon2: SectorReport = {
   slug: "semicon2",
   title: "Semicon 2.0 + Mobile Phones (MPMS)",
   subtitle: "India's twin bets on chips and phone assembly, and who gets paid",
-  asOf: "Oct 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive, but early",
     tone: "pos",
-    line: "MPMS gives phone assemblers five more years of incentives; Semicon 2.0's chip payoff is real but slow, and most of it sits in unlisted companies.",
+    line: "MPMS gives phone assemblers five more years of incentives from FY27; Semicon 2.0 only opened for applications in Nov 2026, so its chip payoff is slow and mostly in unlisted companies.",
   },
   keyStats: [
     { label: "Semicon 2.0 outlay", value: "₹1.27L Cr", sub: "Cabinet, 15 Jul 2026 (ISM)" },
     { label: "MPMS outlay", value: "₹62,500 Cr", sub: "FY27-FY31; notified 21 Aug 2026" },
     { label: "Smartphone exports, FY26", value: "~US$29bn", sub: "~75% iPhones (Commerce data, est.)" },
-    { label: "Semicon 1.0 chip plants", value: "12 approved", sub: ">₹1.64L Cr; 5 producing (ISM)" },
+    { label: "Semicon 1.0 chip plants", value: "12 approved", sub: ">₹1.64L Cr; 5 producing (ISM / PIB, Nov 2026)" },
   ],
   thesis: [
     {
@@ -28,31 +28,38 @@ export const semicon2: SectorReport = {
     },
     {
       title: "Semicon 2.0 is a decade-long build",
-      body: "It pays 25-40% of capital cost for fabs, chip packaging, tools and materials, plus design grants. Micron, Kaynes, CG Semi, CDIL and Suchi are producing; Tata's Dholera fab is guided to mid-2028. Listed exposure is thin: CG Power, Kaynes and a few suppliers.",
+      body: "It pays 25-40% of capital cost for fabs, chip packaging, tools and materials, plus design grants; the application portal opened in Nov 2026. Micron, Kaynes, CG Semi, CDIL and Suchi are producing, but listed plants ramp slowly (CG Semi's second plant is guided to FY28-FY29) and Tata's Dholera fab to 2028. Listed exposure is thin: CG Power, Kaynes and a few suppliers.",
     },
   ],
 
   developments: [
     {
+      date: "Nov 2026",
+      title: "Semicon 2.0 portal opens for applications",
+      body: "MeitY launched the Semicon 2.0 web portal for machines and materials, new fabs and chip packaging (pillars 2-4); the stated aim is to attract at least three global equipment makers and five chemical and gas companies (PIB, via Drishti IAS, 11 Nov 2026).",
+      impact: "pos",
+      tag: "Policy",
+    },
+    {
+      date: "Oct-Nov 2026",
+      title: "Listed chip plants: customers, but slow ramps",
+      body: "In Sep-quarter results CG Power guided its second Sanand packaging plant to commercial output around end-FY28 or FY29 (call, 23 Oct); Kaynes added Vishay as an OSAT customer with first billings guided to Oct-Dec 2026 (CRN Asia).",
+      impact: "neutral",
+      tag: "Results",
+    },
+    {
       date: "Oct 2026",
-      title: "Tata's Assam chip plant starts pilot production",
-      body: "Tata Electronics completed its first cleanroom at Jagiroad and began pilot runs at about a quarter of capacity; commercial production is expected around Dec 2026-Jan 2027 (Assam Tribune). Planned output is 48 million chips a day.",
+      title: "Tata's Assam chip plant in pilot production",
+      body: "Tata Electronics began pilot runs at Jagiroad after its first cleanroom came up; commercial production is expected around Dec 2026-Jan 2027, not yet confirmed as of early Dec (Assam Tribune / The Federal). Planned output is 48 million chips a day.",
       impact: "pos",
       tag: "OSAT",
     },
     {
       date: "17 Sep 2026",
-      title: "Five Semicon 1.0 plants now in production",
-      body: "At SEMICON India the Prime Minister launched commercial production at CDIL (Mohali) and Suchi Semicon (Surat), joining Micron, Kaynes and CG Semi - five of the 12 approved units (ISM).",
+      title: "SEMICON India: five plants producing, toolmakers commit",
+      body: "CDIL (Mohali) and Suchi Semicon (Surat) joined Micron, Kaynes and CG Semi in production - five of the 12 approved units (ISM). Applied Materials announced a US$5bn, 10-year India plan, and L&T Semiconductor and Tata Electronics agreed to explore making L&T-designed chips in India.",
       impact: "pos",
       tag: "Chips",
-    },
-    {
-      date: "17 Sep 2026",
-      title: "SEMICON India: toolmakers commit",
-      body: "Applied Materials announced a US$5bn, 10-year India plan including a 140-acre research park; L&T Semiconductor and Tata Electronics agreed to explore making and packaging L&T-designed chips in India.",
-      impact: "pos",
-      tag: "Equipment",
     },
     {
       date: "31 Aug 2026",
@@ -64,14 +71,7 @@ export const semicon2: SectorReport = {
     {
       date: "21 Aug 2026",
       title: "MPMS notified, two tracks",
-      body: "Track 1 is open to makers with ₹10,000 Cr of FY26 turnover; each brand must then beat its FY26 sales by ₹5,000 Cr in FY27 (hurdle rising ₹5,000 Cr a year) and earns 2.25-5% on eligible sales; Track 2 (Indian brands, ₹1,000 Cr turnover) pays 5% plus 3% for design and R&D. Both get up to 1.5% for local sourcing.",
-      impact: "pos",
-      tag: "Policy",
-    },
-    {
-      date: "15 Jul 2026",
-      title: "Cabinet clears both schemes",
-      body: "Semicon 2.0 (₹1.27L Cr) and MPMS (₹62,500 Cr) were approved together. EMS stocks rallied the next day: Dixon rose 4-7%, Cyient DLM ~3%, Kaynes ~2%.",
+      body: "Track 1 is open to makers with ₹10,000 Cr of FY26 turnover; each brand must then beat its FY26 sales by ₹5,000 Cr in FY27 (hurdle rising ₹5,000 Cr a year) and earns 2.25-5% on eligible sales; Track 2 (Indian brands, ₹1,000 Cr turnover) pays 5% plus 3% for design and R&D. Both get up to 1.5% for local sourcing. The Cabinet approved MPMS and Semicon 2.0 together on 15 Jul.",
       impact: "pos",
       tag: "Policy",
     },
@@ -81,7 +81,7 @@ export const semicon2: SectorReport = {
     narrative: [
       "India now makes about 99% of the phones it sells and has become the world's second-largest phone maker; smartphones were its largest single export category in 2025. But local value addition stayed near 18-19% under the smartphone PLI, against a 35-40% target - phones are assembled here from imported chips, screens and modules.",
       "The two schemes approved on 15 Jul 2026 attack that gap from both ends. MPMS keeps assembly growing and pays extra for local parts; Semicon 2.0 funds the chips themselves, from design to wafer fabs, packaging, equipment and materials. The adjacent ECMS scheme funds bare components (PCBs, camera and display modules).",
-      "The money arrives at different speeds: MPMS claims can be filed quarterly from FY27, while most chip plants are still being built - only packaging plants are producing, and the first big fab is guided to 2028.",
+      "The money arrives at different speeds: MPMS claims can be filed quarterly from FY27, while Semicon 2.0 only began taking applications in Nov 2026. Five packaging plants produce today, and the first big fab is guided to 2028.",
     ],
     chart: {
       title: "India smartphone exports",
@@ -101,7 +101,7 @@ export const semicon2: SectorReport = {
       { label: "Local value addition under phone PLI", value: "~18-19% vs 35-40% target", tone: "neg" },
       { label: "MPMS max incentive (Track 1 / Track 2)", value: "6.5% / 9.5% of eligible sales", tone: "neutral" },
       { label: "Semicon 2.0 support, silicon fab", value: "40% of capex (min ₹20,000 Cr)", tone: "pos" },
-      { label: "First commercial wafer fab", value: "Tata-PSMC Dholera, guided mid-2028", tone: "neutral" },
+      { label: "First commercial wafer fab", value: "Tata-PSMC Dholera, guided 2028", tone: "neutral" },
     ],
   },
 
@@ -159,7 +159,7 @@ export const semicon2: SectorReport = {
 
   beneficiaries: [
     { key: "dixon", tier: "core", why: "Largest Indian phone assembler and the clearest MPMS Track 1 beneficiary through its brand customers; building module plants for the sourcing bonus." },
-    { key: "cgpower", tier: "core", why: "Owns most of CG Semi, whose Sanand chip-packaging plant was inaugurated in Jul 2026 - one of the few listed operating chip plants." },
+    { key: "cgpower", tier: "core", why: "Owns most of CG Semi, whose Sanand chip-packaging plant was inaugurated in Jul 2026 - one of the few listed operating chip plants; a second plant is guided to FY28-FY29." },
     { key: "kaynes", tier: "core", why: "Runs an operating OSAT (Kaynes Semicon) and won the largest share of the first ECMS approvals - spans boards, components and chips." },
     { key: "amber", tier: "direct", why: "New phone-assembly deal with Oppo (8 million units in year one) would make it an MPMS player from FY28." },
     { key: "optiemus", tier: "direct", why: "Smartphone contract manufacturing (Ai+) doubled revenue in Q1 FY27; benefits through brand customers." },
@@ -171,17 +171,17 @@ export const semicon2: SectorReport = {
   ],
 
   companyNews: [
+    { key: "cgpower", date: "23 Oct 2026", development: "CG Power said its second Sanand OSAT (G2) needs 2-3 quarters of customer qualification from mid-FY28, with commercial output towards end-FY28 or FY29 (earnings call).", impact: "Chip-packaging revenue builds over years, not quarters - Semicon 2.0's listed payoff is back-ended.", tone: "neutral" },
     { key: "lt", date: "Sep 2026", development: "L&T Semiconductor showed 40 products incl. a 1,200V SiC MOSFET and agreed with Tata Electronics to explore Indian fabrication and packaging.", impact: "An Indian fabless company lining up Indian manufacturing - the full loop Semicon 2.0 is meant to create.", tone: "pos" },
-    { key: "dixon", date: "Aug 2026", development: "CLSA cut Dixon to Underperform after MPMS details, saying much of its sales may miss the hurdle without exports; JPMorgan stayed Overweight.", impact: "Shows MPMS rewards export growth, not domestic volume alone.", tone: "neutral" },
-    { key: "cgpower", date: "Jul 2026", development: "The Prime Minister inaugurated CG Semi's ₹7,600 Cr chip-packaging plant at Sanand on 4 Jul 2026.", impact: "A listed company now runs an operating Indian chip plant; ramp-up losses are the near-term cost.", tone: "pos" },
+    { key: "dixon", date: "Aug 2026", development: "After MPMS details came out, brokerages split on Dixon: CLSA argued much of its phone sales may miss the growth hurdle without exports, while others saw the scheme as neutral to positive.", impact: "Shows MPMS rewards export growth, not domestic volume alone.", tone: "neutral" },
     { key: "amber", date: "Jun 2026", development: "Signed to make smartphones for Oppo, OnePlus and Realme: trial production Q4 FY27, about 8 million phones in year one.", impact: "A new assembler entering phones ahead of MPMS widens the supplier base beyond Dixon.", tone: "pos" },
     { key: "archean", date: "May 2026", development: "Subsidiary SiCSem signed its fiscal-support agreement with the India Semiconductor Mission for the ~₹2,066 Cr Odisha SiC fab.", impact: "First compound-semiconductor fab moves from approval to funded build.", tone: "pos" },
-    { key: "kaynes", date: "Mar 2026", development: "Kaynes Semicon began commercial production at Sanand, India's second operating chip-packaging plant, making power modules for autos and industry.", impact: "Proof that Indian mid-caps can run OSATs; the test now is utilisation and customer wins.", tone: "pos" },
+    { key: "kaynes", date: "Nov 2026", development: "Kaynes Semicon, producing at Sanand since Mar 2026, added Vishay as a customer alongside Alpha & Omega, Infineon and L&T Semiconductor; first OSAT billings were guided to Oct-Dec 2026 (Sep-quarter update, CRN Asia).", impact: "Proof that Indian mid-caps can win global chip customers; the test now is utilisation.", tone: "pos" },
   ],
 
   risks: [
     { risk: "Brands miss MPMS's growth hurdle (₹5,000 Cr over FY26 sales in FY27, rising ₹5,000 Cr a year) if exports stall or US tariffs hit", mitigant: "New anchor customers (Vivo JV, Oppo), Samsung flagship production in Noida", severity: "high" },
-    { risk: "Chip-plant delays (Dholera already moved to mid-2028) and slow customer qualification", mitigant: "Foreign technology partners, six-year support tenure, OSATs starting first", severity: "high" },
+    { risk: "Chip-plant delays (Dholera guided to 2028, CG Semi's second plant to FY28-FY29) and slow customer qualification", mitigant: "Foreign technology partners, six-year support tenure, OSATs starting first", severity: "high" },
     { risk: "Incentives passed through to brands, leaving assemblers' margins thin", mitigant: "Sourcing bonus and in-house modules let assemblers keep more", severity: "medium" },
     { risk: "Listed exposure stays small: most chip plants and brands are unlisted", mitigant: "Possible IPOs (Bharat FIH approved by SEBI) and listed suppliers scaling", severity: "medium" },
   ],

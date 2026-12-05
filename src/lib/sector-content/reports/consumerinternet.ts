@@ -4,12 +4,12 @@ export const consumerinternet: SectorReport = {
   slug: "consumerinternet",
   title: "India Consumer Internet",
   subtitle: "Food delivery, quick commerce, marketplaces and payments after the 2025-26 IPO wave",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Constructive, pick by margin",
     tone: "neutral",
-    line: "Order volumes are compounding and the leaders now make money, but quick commerce is a funded price war and payments earn little until UPI's new merchant fee on larger payments starts - deferred on 13 Oct, with no start date notified yet.",
+    line: "Order volumes are compounding and the leaders now make money, but quick commerce is a funded price war and payments earn little until UPI's new merchant fee on larger payments starts - deferred on 13 Oct, with no start date notified by late November.",
   },
   keyStats: [
     { label: "E-retail GMV, 2025", value: "US$65-66bn", sub: "+19-21% (Bain & Flipkart, Apr 2026)" },
@@ -48,18 +48,18 @@ export const consumerinternet: SectorReport = {
       tag: "Payments",
     },
     {
-      date: "Oct 2026",
-      title: "Blinkit profitable, Instamart's losses peak",
-      body: "Eternal's Q2 FY27 letter showed Blinkit's net order value up ~79% with positive adjusted EBITDA, now bigger than food delivery. Swiggy's Instamart loss widened but management says it peaked, with an owned-inventory model starting mid-Q3.",
-      impact: "pos",
-      tag: "Quick commerce",
-    },
-    {
-      date: "Aug 2026",
-      title: "Zepto defers its IPO; Shiprocket lists",
-      body: "Zepto put its IPO on hold in late July, turning to a ~₹1,000 Cr pre-IPO round and a listing up to three quarters later; Shiprocket listed on 19 Aug at a premium. Earlier 2026 listings included Shadowfax (Jan); PhonePe's IPO, paused in March, was reported restarting in late November.",
+      date: "Nov 2026",
+      title: "PhonePe restarts its IPO; Zepto still waiting",
+      body: "PhonePe, paused in March, was reported on 25 Nov to be restarting its IPO for Jan-Mar 2027 at a US$12-15bn valuation, refiling after Dec-quarter results (Reuters; Business Standard). Zepto put its IPO on hold in July for a pre-IPO round; Shiprocket (Aug) and Shadowfax (Jan) listed in 2026.",
       impact: "neutral",
       tag: "Capital markets",
+    },
+    {
+      date: "Oct 2026",
+      title: "Blinkit profitable, Instamart's losses peak",
+      body: "Eternal's Jul-Sep 2026 shareholder letter showed Blinkit's net order value up ~79% with positive adjusted EBITDA, now bigger than food delivery. Swiggy's Instamart loss widened but management says it peaked, with an owned-inventory model starting mid-Q3.",
+      impact: "pos",
+      tag: "Quick commerce",
     },
     {
       date: "May 2026",
@@ -81,12 +81,12 @@ export const consumerinternet: SectorReport = {
     narrative: [
       "India has ~290-300 million online shoppers, but they are only about 30% of internet users, so growth still comes mostly from new buyers in smaller cities. E-retail grows ~20% a year; quick commerce more than doubled in 2025.",
       "Profits sit unevenly: classifieds (Naukri, IndiaMART) and vertical brands (Lenskart) earn high margins; food delivery is a thin-margin profitable duopoly; quick commerce and horizontal e-commerce are still in a funded land grab; payments carry huge volume at almost no fee until UPI's new charge on larger merchant payments starts (deferred; no date notified yet).",
-      "Swiggy's Nov 2024 listing and the 2025-26 IPO wave (Lenskart, Meesho, Urban Company, Pine Labs, PhysicsWallah, Shadowfax, Shiprocket) gave investors a wide listed menu; Zepto, PhonePe and Flipkart are the big names still to come.",
+      "Swiggy's Nov 2024 listing and the 2025-26 IPO wave (Lenskart, Meesho, Urban Company, Pine Labs, PhysicsWallah, Shadowfax, Shiprocket) gave investors a wide listed menu; PhonePe (reported for Jan-Mar 2027), Zepto and Flipkart are the big names still to come.",
     ],
     chart: {
       title: "UPI transactions per year",
       unit: "billion",
-      source: "NPCI product statistics (FY = April-March)",
+      source: "NPCI product statistics (FY = April-March); FY27P is a NextResearch estimate from H1 FY27 growth of 23%",
       points: [
         { label: "FY21", value: 22.3 },
         { label: "FY22", value: 46.0 },
@@ -94,13 +94,14 @@ export const consumerinternet: SectorReport = {
         { label: "FY24", value: 131.1 },
         { label: "FY25", value: 185.8 },
         { label: "FY26", value: 218.6 },
+        { label: "FY27P", value: 265, projected: true },
       ],
     },
     snapshot: [
       { label: "E-retail GMV, 2030 projection (Bain)", value: "US$170-180bn", tone: "pos" },
       { label: "Quick-commerce order share, FY26 (Zepto UDRHP)", value: "Blinkit ~47% · Zepto ~33% · Instamart ~21%" },
       { label: "UPI volume, H1 FY27 (NPCI)", value: "~140.5 bn, +23%", tone: "pos" },
-      { label: "UPI merchant fee (announced 15 Sep 2026)", value: "0.4% above ₹2,000, cap ₹300; deferred, start date not yet notified", tone: "neutral" },
+      { label: "UPI merchant fee (announced 15 Sep 2026)", value: "0.4% above ₹2,000, cap ₹300; deferred, no start date notified by late Nov", tone: "neutral" },
       { label: "Gig-worker levy (Code on Social Security)", value: "1-2% of turnover; rate not yet notified", tone: "neg" },
       { label: "Real-money gaming", value: "Banned; Act in force from 1 May 2026", tone: "neg" },
     ],
@@ -137,7 +138,7 @@ export const consumerinternet: SectorReport = {
       { point: "Small-trader and distributor lobbies push for curbs on dark stores and deep discounts.", impact: "neg" },
     ],
     economic: [
-      { point: "E-retail grows ~20% a year and the Sep 2025 GST cuts lifted consumer spending.", impact: "pos" },
+      { point: "E-retail grows ~20% a year and the Sep 2025 GST cuts lifted consumer spending; the repo rate is back up at 6.00% (4 Dec 2026), raising funding costs for consumer credit on apps.", impact: "neutral" },
       { point: "Funded discounting by Flipkart and Amazon delays breakeven for listed quick-commerce players.", impact: "neg" },
     ],
     social: [
@@ -161,7 +162,7 @@ export const consumerinternet: SectorReport = {
   beneficiaries: [
     { key: "eternal", tier: "core", why: "Leader in both quick commerce (Blinkit, now profitable) and food delivery." },
     { key: "swiggy", tier: "core", why: "The No. 2 food app plus Instamart; the most leverage to Instamart turning the corner." },
-    { key: "meesho", tier: "direct", why: "Widest reach among value shoppers in smaller towns; free cash flow turned positive in Q2 FY27." },
+    { key: "meesho", tier: "direct", why: "Widest reach among value shoppers in smaller towns; free cash flow turned positive in Jul-Sep 2026." },
     { key: "lenskart", tier: "direct", why: "Profitable, vertically integrated digital-first brand growing in India and abroad." },
     { key: "nykaa", tier: "direct", why: "Beauty leader with own brands and stores; exposed to quick-commerce competition." },
     { key: "paytm", tier: "direct", why: "Largest listed payments business; the main listed gainer from UPI's new merchant fee." },
@@ -172,12 +173,12 @@ export const consumerinternet: SectorReport = {
   ],
 
   companyNews: [
-    { key: "delhivery", date: "Oct 2026", development: "Q2 FY27 express parcel volume rose ~32% to ~325 million shipments and net profit was ~₹41 Cr against a loss a year earlier, with Ecom Express integration costs largely behind it.", impact: "Consolidation in e-commerce logistics is paying off for the largest independent network.", tone: "pos" },
-    { key: "meesho", date: "Oct 2026", development: "Q2 FY27 NMV grew ~23% and contribution margin rose to 6.0%; free cash flow turned positive, though order growth slowed to 17% on sale timing.", impact: "Shows a zero-commission, ad-funded marketplace can generate cash.", tone: "pos" },
-    { key: "paytm", date: "Oct 2026", development: "Q2 FY27 profit rose about ten-fold to ~₹225 Cr; revenue grew ~28% and EBITDA margin crossed 10%.", impact: "Payments turned profitable before any UPI merchant fee, through devices, subscriptions and credit distribution.", tone: "pos" },
-    { key: "swiggy", date: "Oct 2026", development: "Q2 FY27 consolidated loss narrowed to ~₹922 Cr, but Instamart's adjusted EBITDA loss widened to ~₹895 Cr; the shares fell sharply after results.", impact: "Investors are pricing in a longer, costlier quick-commerce race.", tone: "neg" },
-    { key: "eternal", date: "Oct 2026", development: "Q2 FY27 Blinkit NOV rose ~79% to ~₹20,940 Cr with positive adjusted EBITDA; 308 stores added to 2,751.", impact: "The first proof that a scaled Indian quick-commerce business can make money.", tone: "pos" },
-    { key: "nazara", date: "Aug 2026", development: "Posted a Q1 FY27 net loss after further write-downs on its PokerBaazi parent stake; founder Nitish Mittersain stepped down as CEO.", impact: "The real-money gaming ban has wiped out listed exposure to cash games.", tone: "neg" },
+    { key: "delhivery", date: "Oct 2026", development: "Jul-Sep 2026 express parcel volume rose ~32% to ~325 million shipments and it swung to a net profit from a loss a year earlier, with Ecom Express integration costs largely behind it.", impact: "Consolidation in e-commerce logistics is paying off for the largest independent network.", tone: "pos" },
+    { key: "meesho", date: "Oct 2026", development: "Jul-Sep 2026 NMV grew ~23% and contribution margin rose to 6.0%; free cash flow turned positive, though order growth slowed to 17% on sale timing.", impact: "Shows a zero-commission, ad-funded marketplace can generate cash.", tone: "pos" },
+    { key: "paytm", date: "Oct 2026", development: "Jul-Sep 2026 profit rose about ten-fold; revenue grew ~28% and the EBITDA margin crossed 10%.", impact: "Payments turned profitable before any UPI merchant fee, through devices, subscriptions and credit distribution.", tone: "pos" },
+    { key: "swiggy", date: "Oct 2026", development: "Jul-Sep 2026 consolidated loss narrowed, but Instamart's adjusted EBITDA loss widened; management says it has peaked and an owned-inventory model starts in Oct-Dec.", impact: "Investors are pricing in a longer, costlier quick-commerce race.", tone: "neg" },
+    { key: "eternal", date: "Oct 2026", development: "Jul-Sep 2026: Blinkit NOV rose ~79% to ~₹20,940 Cr with positive adjusted EBITDA; 308 stores added to 2,751.", impact: "The first proof that a scaled Indian quick-commerce business can make money.", tone: "pos" },
+    { key: "nazara", date: "Aug 2026", development: "Posted an Apr-Jun 2026 net loss after further write-downs on its PokerBaazi parent stake; founder Nitish Mittersain stepped down as CEO.", impact: "The real-money gaming ban has wiped out listed exposure to cash games.", tone: "neg" },
   ],
 
   risks: [
@@ -187,7 +188,7 @@ export const consumerinternet: SectorReport = {
     { risk: "Regulatory action on dark stores, discounting or data use", mitigant: "Compliance programmes and engagement through industry bodies; CCI processes take years", severity: "medium" },
   ],
   outlook: {
-    bull: "Blinkit's margins keep rising, Instamart breaks even in FY28, discounting eases once Flipkart lists, and the deferred 0.4% UPI fee on larger merchant payments starts in early 2027 and lifts payment margins.",
+    bull: "Blinkit's margins keep rising, Instamart breaks even in FY28, discounting eases as Flipkart and Zepto prepare to list, and the deferred 0.4% UPI fee on larger merchant payments starts in early 2027 and lifts payment margins.",
     base: "Order volumes grow 20%+ a year; food delivery and classifieds compound profits while quick commerce stays near breakeven at the leaders and loss-making for the rest.",
     bear: "Flipkart and Amazon outspend everyone for years, a 2% gig levy and state fees cut margins, and regulators restrict dark stores and deep discounts.",
   },

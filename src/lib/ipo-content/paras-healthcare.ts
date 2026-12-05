@@ -7,7 +7,7 @@ export const parasHealthcare: IpoReport = {
   icon: "PH",
   sectorLabel: "Hospitals & healthcare services",
   tagline: "A North India and Bihar hospital chain, listed at a ~₹7,500 Cr issue valuation after turning profitable in FY26",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
   ticker: "PARASHLTH",
 
   status: {
