@@ -14,6 +14,10 @@ export const DEMERGERS: Record<string, Demerger[]> = {
   // Global services business demerged into STL Networks Ltd (1:1), ex-date 24 Apr 2025. Screener
   // scales every earlier close by 0.7247 (its ratio to Yahoo's close, 0.7233-0.7258 week to week).
   STLTECH: [{ exDate: "2025-04-24", factor: 0.7247 }],
+  // Aluminium, iron and steel, oil and gas, and power demerged into VAML, VISL, VOGL and VEDPOWER,
+  // ex-date 30 Apr 2026. Screener scales every earlier close by 0.3618 (its ratio to Yahoo's close,
+  // 0.36178-0.36179 from Dec 2025 to Apr 2026).
+  VEDL: [{ exDate: "2026-04-30", factor: 0.3618 }],
 };
 
 // Bar-to-bar move across the ex-date, against the factor: within this the drop is still in the

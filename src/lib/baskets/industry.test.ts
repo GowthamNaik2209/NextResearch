@@ -25,13 +25,13 @@ test("dominantIndustry: fixed ticker sets give their pre-index answers", () => {
 });
 
 test("dominantIndustry: a basket of index-only companies still compares with its index", () => {
-  // AIA Engineering and Welspun Corp are mapped only in the broad indices.
-  const got = dominantIndustry(["AIAENG", "WELCORP"]);
+  // Indraprastha Gas and Mahanagar Gas are mapped only in the broad indices.
+  const got = dominantIndustry(["IGL", "MGL"]);
   assert.ok(got && isBroadIndex(got), String(got));
 });
 
 test("counted industries: index membership adds nothing (pre-index counts)", () => {
-  const want: Record<string, number> = { ETERNAL: 4, TMPV: 4, KOTAKBANK: 4, "M&M": 4, SBIN: 4, SAIL: 3, ELGIEQUIP: 1, TTML: 1, LT: 14, DIXON: 5 };
+  const want: Record<string, number> = { ETERNAL: 4, TMPV: 4, KOTAKBANK: 4, "M&M": 4, SBIN: 4, SAIL: 4, JWL: 1, TTML: 1, LT: 14, DIXON: 5 };
   for (const [t, n] of Object.entries(want)) {
     const st = basketStock(t);
     assert.ok(st, t);
@@ -42,7 +42,6 @@ test("counted industries: index membership adds nothing (pre-index counts)", () 
 test("pools: index membership doesn't turn a company into a conglomerate or a sideline", () => {
   const low = (slug: string, t: string) => industryPools(slug)?.companies.find((c) => c.ticker === t)?.lowExposure ?? null;
   // Single-industry names stay "small player"; none of these gets a conglomerate label.
-  assert.equal(low("railways", "ELGIEQUIP"), "Small player in the industry");
   assert.equal(low("telecom5g", "TTML"), "Small player in the industry");
   for (const [slug, t] of [["consumerinternet", "ETERNAL"], ["autos", "TMPV"], ["capmarkets", "KOTAKBANK"], ["ev4w", "M&M"], ["realestate", "SBIN"], ["naval", "SAIL"]]) {
     assert.doesNotMatch(low(slug, t) ?? "", /Conglomerate/, `${t} in ${slug}`);

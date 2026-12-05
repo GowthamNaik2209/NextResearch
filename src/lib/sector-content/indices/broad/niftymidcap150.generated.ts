@@ -27,14 +27,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aiaeng",
     "industry": "Capital Goods",
     "name": "AIA Engineering",
-    "role": "Maker of high-chrome wear parts - mill liners and grinding media - for cement, mining and power plants, sold mostly to customers abroad",
+    "role": "World's second-largest maker of high-chrome mill liners and grinding media for mining, cement and thermal power, selling mostly to miners abroad",
     "strengths": [
-      "One of the world's leading makers of high-chrome grinding media and mill internals",
-      "Wear parts are consumed and reordered, so most sales repeat"
+      "Recurring, consumable demand tied to tonnes ground at large copper, gold and iron-ore mines",
+      "Mining volumes rose to about 39,700 t in Q2 FY27 from 38,387 t",
+      "Net cash balance sheet and long conversion pipeline"
     ],
     "risks": [
-      "Mining customers switch from older parts to its products slowly, so growth there is lumpy",
-      "Exports expose it to currency swings and to global mining and cement cycles"
+      "Guides flat FY27 volumes; Mexico duty and a Chile mine halt hit volumes",
+      "Freight rose to about 10% of sales in Q2 FY27",
+      "Conversions at new mines take years"
+    ],
+    "aka": [
+      "aia engineering",
+      "vega industries"
     ]
   },
   {
@@ -986,14 +992,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "hindcopper",
     "industry": "Metals & Mining",
     "name": "Hindustan Copper",
-    "role": "State-owned and India's only vertically integrated copper miner; 30% partner in KABIL",
+    "role": "Government-owned and India's only vertically integrated copper miner, at Malanjkhand (MP), Khetri (Rajasthan) and in Jharkhand",
     "strengths": [
-      "Plans to lift ore capacity from about 4.2 to 12.2 million tonnes a year by FY30, with about ₹7,189 Cr of capex (company, 2026)",
-      "The closest listed pure play on copper prices, which hit a record in Sep 2026"
+      "The only listed Indian copper miner, so it gains directly from record copper prices",
+      "Q2 FY27 profit rose about 180% to about ₹518 Cr",
+      "Plans to lift ore output to 12.2 Mtpa by about 2030"
     ],
     "risks": [
-      "FY26 ore output was 3.67 million tonnes - tripling it is a large execution task, and Indian mine expansions often slip",
-      "Earnings swing with the copper price; most of India's copper still comes from imported concentrate"
+      "Indian mine expansions often slip",
+      "Earnings swing with the copper price",
+      "Small output beside India's imported concentrate"
+    ],
+    "aka": [
+      "hindustan copper",
+      "hcl"
     ]
   },
   {
@@ -1306,14 +1318,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "jsl",
     "industry": "Metals & Mining",
     "name": "Jindal Stainless",
-    "role": "India's largest stainless steel maker, selling flat and long products for kitchenware, railways, vehicles, construction and export",
+    "role": "India's largest stainless steel maker, at Jajpur (Odisha) and Hisar (Haryana), selling flat and long stainless to kitchenware, railways, autos, process plants and export, with a nickel venture in Indonesia",
     "strengths": [
-      "Largest stainless steel maker in India, with a wide product range",
-      "Growing use of stainless steel in railways, metros and process plants"
+      "Q2 FY27 revenue rose 18.2% to ₹12,874 Cr and profit 11% to ₹898 Cr",
+      "Raised FY27 EBITDA guidance to ₹20,000-22,000 a tonne",
+      "Widest stainless range in India, with exports at about 11% of Q2 FY27 sales"
     ],
     "risks": [
-      "Nickel and ferro-chrome price swings",
-      "Cheap stainless imports from China and Indonesia"
+      "Cut FY27 volume growth guidance to 4-6% after fuel shortages hit Q1",
+      "Cheap stainless from China and Indonesia (stainless is outside the safeguard duty)",
+      "Nickel and ferro-chrome price swings"
+    ],
+    "aka": [
+      "jindal stainless",
+      "jsl"
     ]
   },
   {
@@ -1527,14 +1545,21 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "lloydsme",
     "industry": "Metals & Mining",
     "name": "Lloyds Metals & Energy",
-    "role": "Iron ore miner at Surjagarh in Gadchiroli, Maharashtra, also making sponge iron and expanding into pellets and steel",
+    "role": "Iron ore miner at Surjagarh (Gadchiroli, Maharashtra) adding pellets, sponge iron and a steel and wire-rod plant to earn more on each tonne mined",
     "strengths": [
-      "Owns a large, high-grade iron ore mine",
-      "Moving into pellets and steel to earn more per tonne mined"
+      "Environmental clearance for 55 Mtpa at Surjagarh; guides about 26 Mt of ore in FY27",
+      "Two 4 Mtpa pellet plants since May 2026; Q2 FY27 standalone EBITDA rose 83% to ₹1,538 Cr",
+      "Value-added products made about half of H1 FY27 EBIT"
     ],
     "risks": [
-      "The mine sits in a remote, security-sensitive district, so logistics and local issues can disrupt output",
-      "Large expansion spending raises execution and funding risk"
+      "One mine in a remote, security-sensitive district",
+      "Heavy capex on a steel plant and a slurry pipeline",
+      "Not the same company as Lloyds Steel or Lloyds Engineering"
+    ],
+    "aka": [
+      "lloyds metals",
+      "lme",
+      "surjagarh"
     ]
   },
   {
@@ -1761,15 +1786,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "nmdc",
     "industry": "Metals & Mining",
     "name": "NMDC",
-    "role": "India's largest iron-ore miner, partnering GMDC on rare earths and looking for lithium abroad",
+    "role": "Government-owned and India's largest iron ore miner, at Bailadila (Chhattisgarh) and Donimalai (Karnataka); sets monthly list prices that much of the market follows",
     "strengths": [
-      "Mining scale and cash flows to fund exploration",
-      "MoU with GMDC (Mar 2026) on Ambadungar",
-      "Said in 2025 it was evaluating critical-mineral acquisitions in Australia, Africa and South America; its Australian unit Legacy Iron Ore has a lithium exploration pact with Hancock Prospecting (2023)"
+      "Produced 32.32 Mt in Apr-Oct 2026 (+22%)",
+      "Price-setter for merchant ore with high-grade deposits",
+      "Slurry pipeline and expansion plans to raise output"
     ],
     "risks": [
-      "Rare earths are an MoU-stage side project next to ₹32,000 Cr of iron-ore revenue",
-      "No overseas lithium acquisition had been signed by Nov 2026"
+      "Earnings follow iron ore prices and government royalties",
+      "Rail evacuation limits from Bailadila",
+      "Not the same company as NMDC Steel since the 2022 demerger"
+    ],
+    "aka": [
+      "nmdc"
     ]
   },
   {
@@ -1809,14 +1838,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "nationalum",
     "industry": "Metals & Mining",
     "name": "National Aluminium Company (NALCO)",
-    "role": "State aluminium and alumina producer selling wire rods and EC-grade metal to conductor makers (also in the critical-minerals sector)",
+    "role": "Government-owned bauxite miner, alumina refiner (Damanjodi) and aluminium smelter (Angul) with captive power - one of the lowest-cost alumina producers in the world",
     "strengths": [
-      "Low-cost integrated bauxite-alumina-aluminium chain",
-      "Wire rod sales tie it to conductor demand"
+      "Q2 FY27 profit rose 28% to ₹1,835 Cr; H1 FY27 was its best half-year",
+      "Commissioning a 1 Mtpa fifth refinery stream at Damanjodi",
+      "Planning a 0.5 Mtpa Angul smelter with a 1,080 MW captive power plant, targeted by about 2030"
     ],
     "risks": [
-      "Grid is a small share of sales; alumina prices drive earnings",
-      "State ownership limits capital allocation choices"
+      "Alumina exports fell 16.4% in Q2 FY27",
+      "Costs rose quarter on quarter",
+      "Heavy capex for the smelter and power plant"
+    ],
+    "aka": [
+      "nalco",
+      "national aluminium"
     ]
   },
   {
@@ -2189,14 +2224,21 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "SAIL",
     "key": "sail",
     "industry": "Metals & Mining",
-    "name": "Steel Authority of India (SAIL)",
-    "role": "Sole domestic producer of DMR-249A/B high-tensile warship-grade steel plate (Rourkela)",
+    "name": "Steel Authority of India",
+    "role": "Government-owned steel maker with five integrated plants (Bhilai, Bokaro, Rourkela, Durgapur, Burnpur), special steel plants at Durgapur and Salem, and its own iron ore and some coking-coal mines",
     "strengths": [
-      "Effective monopoly on indigenous warship-grade DMR-249A/B steel plate makes it the default supplier for every domestic shipyard's hull-steel requirement"
+      "Captive iron ore covers almost all its needs",
+      "Q2 FY27 sales of 5.16 Mt (+5%) with profit of about ₹1,774 Cr, roughly four times a year earlier",
+      "Approved a ₹1,714 Cr expansion of the Durgapur Alloy Steels Plant"
     ],
     "risks": [
-      "Naval-grade steel is a small, undisclosed slice of a much larger commodity steel business",
-      "Commodity steel producer - earnings exposed to steel-cycle and input-cost swings unrelated to naval demand"
+      "Older plants with higher costs per tonne than private peers",
+      "Large workforce and pension costs",
+      "Ticker 'SAIL' is an ordinary word in headlines"
+    ],
+    "aka": [
+      "sail",
+      "steel authority"
     ]
   },
   {
@@ -2297,12 +2339,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "thermax",
     "industry": "Capital Goods",
     "name": "Thermax",
-    "role": "Boilers, heaters and power-plant equipment for industrial and utility customers",
+    "role": "Maker of industrial boilers, heaters, waste-heat and captive power plants, air-pollution control, water treatment and specialty chemicals, plus green-energy projects",
     "strengths": [
-      "Established mid-sized power and industrial-equipment maker with a diversified customer base across captive, utility and industrial boiler segments"
+      "Market leader in industrial boilers and heaters with a broad process-industry customer base",
+      "Green solutions (biomass, waste-heat, green hydrogen) add new orders",
+      "Chemicals and service businesses smooth the project cycle"
     ],
     "risks": [
-      "Thermal/power equipment demand is cyclical and order-book driven, with execution timelines that can slip"
+      "Large fixed-price projects have hurt margins in past years",
+      "Order inflow swings with chemical, steel and refinery capex",
+      "Bioenergy and green-energy ventures still scaling"
+    ],
+    "aka": [
+      "thermax"
     ]
   },
   {

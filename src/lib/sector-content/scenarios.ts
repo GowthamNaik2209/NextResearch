@@ -25,6 +25,8 @@ import { AUTOS_SCENARIOS } from "./sectors/autos.extras";
 import { CHEMICALS_SCENARIOS } from "./sectors/chemicals.extras";
 import { FMCG_SCENARIOS } from "./sectors/fmcg.extras";
 import { CONSUMERBRANDS_SCENARIOS } from "./sectors/consumerbrands.extras";
+import { MACHINERY_SCENARIOS } from "./sectors/machinery.extras";
+import { METALS_SCENARIOS } from "./sectors/metals.extras";
 import { NIFTY50_KEYS, NIFTY50_TWEAKS, NIFTY50_ZONE_IDS } from "./indices/nifty50.extras";
 import { resolveScenarios, sectionsFor, type IndexSlug, type IndexTweaks } from "./indices/broad/scenarios";
 import { NIFTY500_TWEAKS, NIFTYMIDCAP150_TWEAKS, NIFTYSMALLCAP250_TWEAKS } from "./indices/broad/tweaks";
@@ -649,6 +651,8 @@ export const SCENARIOS: Record<string, Scenario[]> = {
   chemicals: CHEMICALS_SCENARIOS,
   fmcg: FMCG_SCENARIOS,
   consumerbrands: CONSUMERBRANDS_SCENARIOS,
+  machinery: MACHINERY_SCENARIOS,
+  metals: METALS_SCENARIOS,
   semicon2: SEMICON2_SCENARIOS,
   rareearth: RAREEARTH_SCENARIOS,
   defenceproc: DEFENCEPROC_SCENARIOS,

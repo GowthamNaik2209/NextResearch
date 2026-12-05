@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blankYearsNote, hasYearGap, latestFiscalYearDue, listingBound, noteAfterHistoryFix, preferStandalone } from "./refresh";
+import { blankYearsNote, hasYearGap, latestFiscalYearDue, listingBound, noteAfterHistoryFix, preferStandalone, ROE_FROM_BOOK, roeFromBook } from "./refresh";
 
 const full = [1, 2, 3, 4, 5];
 
@@ -77,4 +77,12 @@ test("a consolidated view that skips years reads the standalone page when revenu
   assert.equal(preferStandalone({ usable: true, years: tarCons, latestRev: 423 }, { usable: true, years: agiSa, latestRev: 333 }), false);
   // No revenue to compare (a lender's page): no switch on a gap alone.
   assert.equal(preferStandalone({ usable: true, years: agiCons, latestRev: null }, { usable: true, years: agiSa, latestRev: null }), false);
+});
+
+test("ROE from book: Maithan Alloys' FY26 profit over its book value (Screener showed 0.54%)", () => {
+  assert.ok(ROE_FROM_BOOK.has("MAITHANALL"));
+  // ₹441 Cr profit, ₹1,570 book value a share, ₹828 price, ₹2,411 Cr market cap -> about 9.6%.
+  assert.equal(roeFromBook(441, 1570, 828, 2411), 9.6);
+  assert.equal(roeFromBook(null, 1570, 828, 2411), null);
+  assert.equal(roeFromBook(441, null, 828, 2411), null);
 });
