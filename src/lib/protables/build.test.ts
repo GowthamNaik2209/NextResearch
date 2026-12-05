@@ -1,4 +1,6 @@
-import { test } from "node:test";
+// The store-key test reads the price store (read-only): DATABASE_URL must be set before the Prisma client loads.
+import "dotenv/config";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import type { Metrics } from "@/lib/signals/compute";
 import { PanelPending, type BasketData } from "@/lib/signals/data";
@@ -6,6 +8,8 @@ import type { MarketStocks } from "@/lib/landing/market-data";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import type { ProRow } from "./state";
 import { cached } from "@/lib/live/cache";
+import { storedDailyBars } from "@/lib/prices/store";
+import { prisma } from "@/lib/prisma";
 import { fillMarket, storedSeriesOf, yearFall, type ProDeps } from "./build";
 import { pickLatestQuarters, type Holding } from "./holdings";
 
@@ -356,3 +360,41 @@ test("pickLatestQuarters: quarter-ends only, latest and the one before, changes 
   assert.equal(b.dFii, null);
   assert.equal(got.has("CCC"), false);
 });
+
+test("storedSeriesOf follows the real price store: fails if store.ts renames its cache key or outlives its lifetime", async () => {
+  // A ticker with no series: the store holds "no series" (null), under its own key and lifetime.
+  assert.equal(await storedDailyBars("PT-NO-SUCH-TICKER", "5Y"), null);
+  assert.equal(storedSeriesOf("PT-NO-SUCH-TICKER"), "none");
+  // A stored series: held as itself.
+  assert.ok(await storedDailyBars("RELIANCE", "5Y"), "RELIANCE has stored bars");
+  assert.equal(storedSeriesOf("RELIANCE"), "short");
+});
+
+test("a cold list keeps reading after the ask (one pass at a time): asks while it runs join it, a later ask has every stock", async () => {
+  const tickers = Array.from({ length: 10 }, (_, i) => `S${i}`);
+  const calls = new Map<string, number>();
+  const base = deps(Object.fromEntries(tickers.map((t) => [t, fakeMx(FULL)])), { budgetMs: 30 });
+  const d: ProDeps = {
+    ...base,
+    loadBasket: async (list, needPanel, wait) => {
+      const n = (calls.get(list[0]) ?? 0) + 1;
+      calls.set(list[0], n);
+      // A first read takes 80 ms; a repeat is answered from the store's caches at once.
+      if (n === 1) await new Promise((r) => setTimeout(r, 80));
+      return base.loadBasket(list, needPanel, wait);
+    },
+  };
+  const rows = tickers.map((t) => row(t));
+  const [one, two] = await Promise.all([fillMarket(rows, d), fillMarket(rows, d)]);
+  assert.equal(one.pending.length, 10, "nothing read by the 30 ms deadline");
+  assert.equal(two.pending.length, 10);
+  await new Promise((r) => setTimeout(r, 70));
+  const three = await fillMarket(rows, d);
+  assert.equal(three.pending.length, 2, "the pass kept reading after the first asks: the first 8 are in");
+  await new Promise((r) => setTimeout(r, 300));
+  assert.deepEqual([...calls.values()], tickers.map(() => 1), "one pass: every stock read once, whichever ask came");
+  const four = await fillMarket(rows, d);
+  assert.deepEqual(four.pending, [], "after the pass, an ask has every stock");
+});
+
+after(() => prisma.$disconnect());

@@ -2,8 +2,8 @@
 // figures, technical readings (the Signals engine on the last close) and shareholding added, kept in
 // Next's shared data cache per industry per trading day. Prices are read under a time budget, as the
 // basket heatmap reads them: a stock whose prices aren't read by then shows "Prices loading" and is
-// listed in `pending`, the answer is not kept, and the view asks again (what was read meanwhile is
-// held in the price store's caches, so each ask fills in more). A stock with no price series at all
+// listed in `pending`, the answer is not kept, and the view asks again. One pass over the list per
+// industry per instance keeps reading after the response, so each ask fills in more. A stock with no price series at all
 // says so and is not pending. The table is kept only when complete: nothing pending, the price
 // statistics installed and the covered-stock comparison (RS vs industry) built; until then it is
 // `partial` and the view asks again.
@@ -58,8 +58,8 @@ export type ProDeps = {
 
 export type StoredSeries = "none" | "short" | "unread";
 
-// Per ask: rows with the company-table figures go out quickly, and each ask fills in more. Reads
-// already running at the deadline carry on and fill the price store's caches for the next ask.
+// Per ask: rows with the company-table figures go out quickly. The list's pass keeps reading after
+// the deadline, so each later ask fills in more.
 const PRICES_BUDGET_MS = 8_000;
 // Stocks read at once (the store's own gate lets two database reads through at a time).
 const CONCURRENCY = 8;
@@ -191,7 +191,6 @@ function fillOwnership(values: Record<string, ProValue>, why: Record<string, str
 
 type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; series: StoredSeries | null };
 type Run = { panelPending: boolean };
-const FAILED = "failed" as const;
 
 /** The deepest fall over the last year of a stock's loaded closes, % (0 or negative), or null under two closes. */
 export function yearFall(mx: Metrics): number | null {
@@ -247,25 +246,50 @@ export function storedSeriesOf(t: string): StoredSeries {
   return held === undefined ? "unread" : held === null ? "none" : "short";
 }
 
-/** Each ticker's prices, read a few at a time until the deadline; null for one still loading then (none is started after it). */
-async function readAll(tickers: string[], deps: ProDeps, run: Run): Promise<Map<string, Loaded | null>> {
-  const deadline = Date.now() + (deps.budgetMs ?? PRICES_BUDGET_MS);
-  const out = new Map<string, Loaded | null>();
+/**
+ * One pass over an industry's list: each stock read a few at a time (the store's gate lets two
+ * database reads through at a time), its result kept in `got` as it lands (null: the read failed,
+ * so the stock is still loading). The pass carries on after an ask's deadline, kept alive past the
+ * response, so the next ask answers from everything it has read by then.
+ */
+type Pass = { got: Map<string, Loaded | null>; run: Run; done: Promise<void> };
+
+// The pass running for each list, per deps (one set of real deps; each test has its own): a second
+// ask while one runs joins it instead of starting another. A new ask after it ends starts a new
+// pass, which answers at once for every stock the store's caches already hold.
+const passes = new WeakMap<ProDeps, Map<string, Pass>>();
+
+function passFor(tickers: string[], deps: ProDeps): Pass {
+  let byList = passes.get(deps);
+  if (!byList) passes.set(deps, (byList = new Map()));
+  const key = tickers.join(",");
+  const running = byList.get(key);
+  if (running) return running;
+  const pass: Pass = { got: new Map(), run: { panelPending: false }, done: Promise.resolve() };
   let next = 0;
-  await Promise.all(
+  pass.done = Promise.all(
     Array.from({ length: Math.min(CONCURRENCY, tickers.length) }, async () => {
       while (next < tickers.length) {
         const t = tickers[next++];
-        if (Date.now() >= deadline) {
-          out.set(t, null);
-          continue;
-        }
-        const got = await byDeadline(loadOne(t, deps, run).catch(() => FAILED), deadline);
-        out.set(t, got === FAILED ? null : got);
+        const got = await loadOne(t, deps, pass.run).catch(() => null);
+        pass.got.set(t, got);
       }
     }),
+  ).then(
+    () => void byList.delete(key),
+    () => void byList.delete(key),
   );
-  return out;
+  byList.set(key, pass);
+  return pass;
+}
+
+/** Each ticker's prices as read by the deadline (null: still loading), from the list's pass, started or joined. */
+async function readAll(tickers: string[], deps: ProDeps): Promise<{ got: Map<string, Loaded | null>; panelPending: boolean }> {
+  const deadline = Date.now() + (deps.budgetMs ?? PRICES_BUDGET_MS);
+  const pass = passFor(tickers, deps);
+  // Past the deadline the pass carries on after the response (byDeadline keeps it alive with after()).
+  await byDeadline(pass.done.then(() => true), deadline);
+  return { got: new Map(pass.got), panelPending: pass.run.panelPending };
 }
 
 /**
@@ -279,9 +303,8 @@ export async function fillMarket(
   deps: ProDeps,
 ): Promise<{ rows: ProRow[]; pending: string[]; asOf: { prices: string | null; holdings: string | null }; panelLoading: boolean }> {
   const tickers = rows.map((r) => r.ticker);
-  const run: Run = { panelPending: false };
-  const [prices, market, holdings] = await Promise.all([
-    readAll(tickers, deps, run),
+  const [read, market, holdings] = await Promise.all([
+    readAll(tickers, deps),
     deps.marketStocks().catch(() => null),
     deps.holdings(tickers).catch(() => null),
   ]);
@@ -311,7 +334,7 @@ export async function fillMarket(
     });
 
     // Prices: the technical filters and readings, and the deepest fall
-    const got = prices.get(r.ticker) ?? null;
+    const got = read.got.get(r.ticker) ?? null;
     if (!got) {
       blank(PRICE_IDS, LOADING);
       waiting = true;
@@ -337,7 +360,7 @@ export async function fillMarket(
     if (waiting) pending.push(r.ticker);
     return { ...r, values, why };
   });
-  return { rows: out, pending, asOf: { prices: pricesAsOf, holdings: holdingsAsOf }, panelLoading: run.panelPending };
+  return { rows: out, pending, asOf: { prices: pricesAsOf, holdings: holdingsAsOf }, panelLoading: read.panelPending };
 }
 
 // ---------------------------------------------------------------- the cached table
