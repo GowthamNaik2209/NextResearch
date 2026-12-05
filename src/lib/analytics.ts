@@ -31,7 +31,11 @@ export type EventParams = {
   /** One what-if picked, or several (comma-joined) on the heatmap's grouped list. */
   run_scenario: { sector: string; scenario: string };
   /** An industry's full-screen Stock heatmap or Industry pools. */
-  open_industry_view: { view: "heatmap" | "pools"; sector: string };
+  open_industry_view: { view: "heatmap" | "pools" | "pro"; sector: string };
+  /** A metric switched on or off in the Pro tables view. */
+  pro_table_metric: { metric: string; on: boolean };
+  /** The Pro tables view downloaded as Excel. */
+  pro_table_export: { sector: string; rows: number; cols: number };
   open_report: { sector: string };
   open_ipo_deck: { ipo: string };
   /** The stock pop-up opened (any page). */

@@ -2,6 +2,7 @@
 // server so the page and the /api/industry/[slug] route (the in-view industry picker) agree. Needs
 // ensureFinancials() first, like every figure read. Client code gets these as JSON, never this module.
 import { getSector, listSectors } from "@/lib/sector-content";
+import { sectorCompanies } from "@/lib/sector-content/companies";
 import { memoByFinancials } from "@/lib/financials/store";
 import type { HeatStock, IndustryViewData, IndustryViewOption } from "@/components/charts/IndustryHeatmap";
 import { getIndustryBasket } from "./industry";
@@ -32,7 +33,7 @@ export function industryViewData(slug: string): IndustryViewData | null {
 
 const GROUP_ORDER: IndustryViewOption["group"][] = ["industry", "policy", "index"];
 
-/** The picker's list: every live industry and policy, with which of the two views it has. */
+/** The picker's list: every live industry and policy, with which of the three views it has. */
 export const industryViewOptions = memoByFinancials((): IndustryViewOption[] =>
   listSectors()
     .filter((s) => !s.muted)
@@ -42,8 +43,10 @@ export const industryViewOptions = memoByFinancials((): IndustryViewOption[] =>
       group: s.category === "policy" ? ("policy" as const) : s.category === "index" ? ("index" as const) : ("industry" as const),
       heat: heatStocksFor(s.slug).length > 0,
       pools: industryPools(s.slug) != null,
+      // Pro tables: any listed company with a ticker (cheap; the table itself is built on request).
+      pro: sectorCompanies(s).some((c) => c.supplier.listed && c.supplier.f?.ticker),
     }))
-    .filter((o) => o.heat || o.pools)
+    .filter((o) => o.heat || o.pools || o.pro)
     // Industries, policies, then the index, each A to Z (as the 3D map switcher lists them).
     .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.name.localeCompare(b.name)),
 );

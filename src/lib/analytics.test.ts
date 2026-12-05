@@ -33,3 +33,16 @@ test("a throwing gtag never breaks the page", () => {
   assert.doesNotThrow(() => track("open_map", { sector: "datacenter", entry: "none" }));
   delete g.window;
 });
+
+test("the Pro tables events are sent under their own names and the view accepts \"pro\"", () => {
+  const calls: unknown[][] = [];
+  g.window = { gtag: (...a) => calls.push(a) };
+  track("open_industry_view", { view: "pro", sector: "transmission" });
+  track("pro_table_metric", { metric: "pe", on: true });
+  track("pro_table_export", { sector: "transmission", rows: 38, cols: 12 });
+  delete g.window;
+  const names = calls.map((c) => c[1] as string);
+  assert.deepEqual(names, ["open_industry_view", "pro_table_metric", "pro_table_export"]);
+  for (const n of names) assert.ok(/^[a-z][a-z0-9_]*$/.test(n) && n.length <= 40);
+  assert.deepEqual(calls[1][2], { metric: "pe", on: true });
+});

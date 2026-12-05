@@ -30,7 +30,7 @@ export type HeatStock = { ticker: string; name: string; layer: string; mcapCr: n
 /** What the two views show for one industry (src/lib/baskets/industry-views.ts builds it). */
 export type IndustryViewData = { slug: string; name: string; stocks: HeatStock[]; pools: Pools | null; basketHref: string | null };
 /** One row of the picker: which of the two views the industry has. */
-export type IndustryViewOption = { slug: string; name: string; group: "industry" | "policy" | "index"; heat: boolean; pools: boolean };
+export type IndustryViewOption = { slug: string; name: string; group: "industry" | "policy" | "index"; heat: boolean; pools: boolean; pro: boolean };
 type ViewId = "heatmap" | "pools";
 
 const RANGES: { id: ChartRange; label: string; long: string }[] = [
