@@ -1,11 +1,13 @@
 // Pro tables: the visitor's chip set and sort, one set for every industry. Always kept in the browser
 // (localStorage "nr-pro-table"); for a signed-in visitor also in the account: one GET per page load,
 // then a PUT 800 ms after each change. On sign-in the account's set wins; with none saved yet the
-// browser's set is saved to it (mergePrefs). A failed save (the saved-set table not there yet, a
+// browser's set is saved to it (planAccountSync). A failed read of the account keeps the browser copy
+// and saves nothing on this page, so it can't write an older set over the account's. A failed save (the saved-set table not there yet, a
 // blip) changes nothing on screen: the browser copy stays. Module-level state so every user of the
 // hook on the page shares one set.
 import { useSyncExternalStore } from "react";
-import { DEFAULT_PREF, mergePrefs, parsePref, type ProPref } from "./state";
+import { DEFAULT_PREF, parsePref, type ProPref } from "./state";
+import { planAccountSync, type AccountAnswer } from "./pref-sync";
 
 const KEY = "nr-pro-table";
 const PUT_DELAY_MS = 800;
@@ -55,18 +57,17 @@ function askAccount() {
   if (asked) return;
   asked = true;
   fetch("/api/pro-tables/pref")
-    .then((r) => (r.ok ? (r.json() as Promise<{ signedIn?: boolean; pref?: unknown }>) : null))
+    .then((r) => (r.ok ? (r.json() as Promise<AccountAnswer>) : null))
     .then((d) => {
       answered = true;
-      if (!d || d.signedIn !== true) return;
-      signedIn = true;
-      if (changedEarly && current) return put(current);
-      const merged = mergePrefs(readLocal(), d.pref ? parsePref(d.pref) : null);
-      if (merged.pref !== current) {
-        writeLocal(merged.pref);
-        show(merged.pref);
+      // A failed read, signed out or no answer: the browser copy stays and nothing is saved this page.
+      const plan = planAccountSync(d, readLocal(), changedEarly ? current : null);
+      signedIn = plan.sync;
+      if (plan.show && plan.show !== current) {
+        writeLocal(plan.show);
+        show(plan.show);
       }
-      if (merged.upload) put(merged.pref);
+      if (plan.put) put(plan.put);
     })
     .catch(() => {
       answered = true;
