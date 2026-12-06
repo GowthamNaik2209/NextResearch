@@ -12,7 +12,7 @@ import { PROFIT_NOTE_LABEL, keyRatios, lenderRatios, missingRatioReason } from "
 import { riskStatsFor } from "@/lib/baskets/projection-risk-data";
 import { homeIndustryOf, projectionFor } from "@/lib/baskets/projection-data";
 import type { ProValue } from "./catalogue";
-import type { ProRow } from "./state";
+import type { ProRow, ProZone } from "./state";
 
 /** The broad indices a company is labelled with, first match wins. */
 const INDEX_ORDER = ["nifty50", "niftymidcap150", "niftysmallcap250", "nifty500"];
@@ -177,7 +177,15 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   values.index = indexName ?? null;
   if (!indexName) why.index = "Not in a broad index";
 
-  return { ticker: t, name: c.supplier.name, layer: first?.zoneLabel ?? "", values, why };
+  const zones: Record<string, ProZone> = {};
+  for (const z of c.zones)
+    zones[z.zoneId] = {
+      label: z.zoneLabel,
+      exposure: z.exposureType ? EXPOSURE_TYPE_LABEL[z.exposureType] : null,
+      strength: z.exposureStrength ? EXPOSURE_STRENGTH_LABEL[z.exposureStrength] : null,
+    };
+
+  return { ticker: t, name: c.supplier.name, layer: first?.zoneLabel ?? "", values, why, zones };
 }
 
 /** Every listed covered company of an industry, policy or index as a row of company-table figures; null for an unknown or muted sector. */

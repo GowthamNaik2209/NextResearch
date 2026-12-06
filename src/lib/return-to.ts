@@ -51,6 +51,15 @@ const SCOPES: Record<ReturnScope, { inScope: (p: string) => boolean; accept: (p:
   docs: { inScope: (p) => /^\/docs\/[^/]+$/.test(p), accept: (p) => p === "/" || p === "/docs" },
 };
 
+/**
+ * A page opened by a 3D map's own button (Compare companies opens an industry page's Pro tables with
+ * from=map). Coming back from it is not a new arrival: the map's back button keeps where it went before.
+ */
+export function openedByMap(url: string): boolean {
+  const query = url.split("#")[0].split("?")[1] ?? "";
+  return new URLSearchParams(query).get("from") === "map";
+}
+
 /** Where a back-style button goes; `back` when that page is the history entry right behind this one. */
 export type ReturnTarget = { href: string; back: boolean };
 
@@ -83,7 +92,9 @@ export function returnTarget(scope: ReturnScope): ReturnTarget | null {
   const from = cameFrom();
   const { inScope, accept } = SCOPES[scope];
   let rec = read(scope);
-  if (from && !inScope(pathOf(from))) rec = accept(pathOf(from)) ? { href: from, back: true } : null;
+  if (from && openedByMap(from)) {
+    // Back from the view this map opened: the entry behind the map is the one it had, so keep it all.
+  } else if (from && !inScope(pathOf(from))) rec = accept(pathOf(from)) ? { href: from, back: true } : null;
   // Moved inside the scope: same target, but it is no longer the entry right behind this one.
   else if (from) rec = rec && { ...rec, back: false };
   else if (!isFirstLoadReload()) {

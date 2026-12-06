@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nextProSort, applyTable, parsePref, mergePrefs,
+  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, dropSpot, dropIndex, layerRows, nextProSort, applyTable, parsePref, mergePrefs,
   type ProPref, type ProRow,
 } from "./state";
 
@@ -146,4 +146,54 @@ test("DEFAULT_PREF matches the spec", () => {
   assert.deepEqual(DEFAULT_PREF.chips.filter((c) => c.on).map((c) => c.id), ["mcap", "pe", "roce", "revGrowth", "netMargin", "ret1y", "trendPct", "rsi14", "aboveSma200"]);
   assert.deepEqual(DEFAULT_PREF.chips.filter((c) => !c.on).map((c) => c.id), ["pb", "promoters", "base1"]);
   assert.deepEqual(DEFAULT_PREF.sort, { id: "mcap", desc: true });
+});
+
+test("dropSpot: the chip nearest the pointer and which side of it, in a gap or just past a line's end", () => {
+  // Two lines of chips: 0,1,2 on top (y 0-28), 3,4 below (y 34-62); 6 px gaps.
+  const rects = [
+    { i: 0, left: 0, right: 100, top: 0, bottom: 28 },
+    { i: 1, left: 106, right: 160, top: 0, bottom: 28 },
+    { i: 2, left: 166, right: 260, top: 0, bottom: 28 },
+    { i: 3, left: 0, right: 80, top: 34, bottom: 62 },
+    { i: 4, left: 86, right: 200, top: 34, bottom: 62 },
+  ];
+  assert.deepEqual(dropSpot(rects, 120, 14), { i: 1, after: false }); // left half of a chip
+  assert.deepEqual(dropSpot(rects, 150, 14), { i: 1, after: true }); // right half
+  assert.deepEqual(dropSpot(rects, 162, 14), { i: 1, after: true }); // the gap, nearer chip 1
+  assert.deepEqual(dropSpot(rects, 165, 14), { i: 2, after: false }); // the same gap, nearer chip 2
+  assert.deepEqual(dropSpot(rects, 290, 14), { i: 2, after: true }); // just past the end of the top line
+  assert.deepEqual(dropSpot(rects, 240, 48), { i: 4, after: true }); // past the end of line 2, not chip 2 above
+  assert.deepEqual(dropSpot(rects, 50, 30), { i: 0, after: false }); // between the lines, nearer the top one
+  assert.equal(dropSpot(rects, 100, 300), null); // far below: no drop
+  assert.equal(dropSpot(rects, 600, 14), null); // far to the side: no drop
+  assert.equal(dropSpot([], 0, 0), null);
+});
+
+test("dropIndex turns a spot into moveChip's index: the chip lands where it was let go", () => {
+  const p = pref(["a", "b", "c", "d", "e"]);
+  const ids = (from: number, spot: { i: number; after: boolean }) => moveChip(p, from, dropIndex(from, spot)).chips.map((c) => c.id).join("");
+  assert.equal(ids(4, { i: 2, after: true }), "abced"); // past the end of a line holding c
+  assert.equal(ids(0, { i: 2, after: false }), "bacde"); // in front of c
+  assert.equal(ids(0, { i: 1, after: true }), "bacde"); // the same gap, from the other chip
+  assert.equal(ids(0, { i: 4, after: true }), "bcdea"); // to the very end
+  assert.equal(ids(3, { i: 0, after: false }), "dabce"); // to the very start
+  assert.equal(ids(2, { i: 2, after: true }), "abcde"); // onto itself: no move
+  assert.equal(ids(2, { i: 3, after: false }), "abcde"); // just behind itself: no move
+});
+
+test("layerRows keeps one layer's companies and shows that layer's exposure", () => {
+  const a: ProRow = { ...row("a", { exposure: "Mixed", strength: "Medium" }), zones: { coaches: { label: "Coaches", exposure: "Direct", strength: "High" }, track: { label: "Track", exposure: "Supplier", strength: "Low" } } };
+  const b: ProRow = { ...row("b", { exposure: "Direct", strength: "Low" }), zones: { track: { label: "Track", exposure: "Direct", strength: null } } };
+  const c = row("c", {}); // no zones known: never in a layer
+  const t = layerRows([a, b, c], "track");
+  assert.equal(t.label, "Track");
+  assert.deepEqual(names(t.rows), ["a", "b"]);
+  assert.equal(t.rows[0].values.exposure, "Supplier");
+  assert.equal(t.rows[0].layer, "Track");
+  assert.equal(t.rows[0].values.strength, "Low");
+  assert.equal(t.rows[1].values.strength, null);
+  assert.equal(t.rows[1].why.strength, "Not classified here");
+  assert.equal(a.values.exposure, "Mixed", "the input rows are not changed");
+  assert.deepEqual(layerRows([a, b, c], "nowhere"), { rows: [], label: null });
+  assert.deepEqual(layerRows([a, b], null), { rows: [a, b], label: null });
 });

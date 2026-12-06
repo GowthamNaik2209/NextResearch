@@ -6,7 +6,10 @@ import { PRO_METRIC_BY_ID, type ProMetric, type ProValue } from "./catalogue";
 export type ProChip = { id: string; on: boolean };
 export type ProSort = { id: string; desc: boolean };
 export type ProPref = { chips: ProChip[]; sort: ProSort };
-export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string> };
+/** A company's place in one layer of the industry: the layer's name and the company's exposure there (labels). */
+export type ProZone = { label: string; exposure: string | null; strength: string | null };
+/** zones: the layers the company is in, by layer id (the 3D map's zone id). */
+export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string>; zones?: Record<string, ProZone> };
 
 /** An industry's Pro table as /api/industry/<slug>/pro answers it (built by ./build.ts on the server). */
 export type ProTableData = {
@@ -60,6 +63,57 @@ export function moveChip(p: ProPref, from: number, to: number): ProPref {
   const [c] = chips.splice(from, 1);
   chips.splice(to, 0, c);
   return { chips, sort: p.sort };
+}
+
+/**
+ * One layer's companies (the 3D map's "Compare companies"): the rows in layer `id`, with the layer under
+ * the name, Exposure and Exposure strength read for that layer rather than the company's first. `label` is the layer's name,
+ * null when no row is in it. With no layer, the rows as they are.
+ */
+export function layerRows(rows: ProRow[], id: string | null): { rows: ProRow[]; label: string | null } {
+  if (!id) return { rows, label: null };
+  let label: string | null = null;
+  const out: ProRow[] = [];
+  for (const r of rows) {
+    const z = r.zones?.[id];
+    if (!z) continue;
+    label ??= z.label;
+    const why = { ...r.why };
+    delete why.exposure;
+    delete why.strength;
+    if (!z.exposure) why.exposure = "Not classified here";
+    if (!z.strength) why.strength = "Not classified here";
+    out.push({ ...r, layer: z.label, values: { ...r.values, exposure: z.exposure, strength: z.strength }, why });
+  }
+  return { rows: out, label };
+}
+
+export type ChipRect = { i: number; left: number; right: number; top: number; bottom: number };
+
+/** How far from the nearest chip a dragged chip can be let go and still land (px). Further away cancels the drag. */
+export const DROP_REACH = 48;
+
+/**
+ * Where a dragged chip is let go: the chip nearest the pointer (within DROP_REACH; being off by a line
+ * weighs more than being off sideways) and whether the pointer is past its middle. A gap between two
+ * chips or just past the end of a line still counts. Null when every chip is further away.
+ */
+export function dropSpot(rects: ChipRect[], x: number, y: number): { i: number; after: boolean } | null {
+  let best: { r: ChipRect; score: number } | null = null;
+  for (const r of rects) {
+    const dx = Math.max(r.left - x, 0, x - r.right);
+    const dy = Math.max(r.top - y, 0, y - r.bottom);
+    if (Math.hypot(dx, dy) > DROP_REACH) continue;
+    const score = dx + 4 * dy;
+    if (!best || score < best.score) best = { r, score };
+  }
+  return best && { i: best.r.i, after: x > (best.r.left + best.r.right) / 2 };
+}
+
+/** moveChip's `to` for the chip at `from` let go at `spot`: in front of the spot's chip, or behind it. */
+export function dropIndex(from: number, spot: { i: number; after: boolean }): number {
+  const pos = spot.after ? spot.i + 1 : spot.i;
+  return from < pos ? pos - 1 : pos;
 }
 
 /** The next sort after tapping a header: text A to Z, lower-is-better low to high, the rest high to low; a second tap flips. */

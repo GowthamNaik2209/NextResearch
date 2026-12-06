@@ -428,7 +428,7 @@ export async function buildProTable(slug: string): Promise<ProTableData | null> 
       }
       return data;
     },
-    ["pro-table-v1", slug, day],
+    ["pro-table-v2", slug, day],
     { revalidate: REVALIDATE_SECONDS, tags: [PRICES_TAG] },
   );
   try {
