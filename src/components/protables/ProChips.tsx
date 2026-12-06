@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PRO_METRIC_BY_ID } from "@/lib/protables/catalogue";
-import { moveChip, nearestChip, toggleChip, type ChipRect, type ProPref } from "@/lib/protables/state";
+import { dropIndex, dropSpot, moveChip, toggleChip, type ChipRect, type ProPref } from "@/lib/protables/state";
 
 // Pro tables: the picked metrics as chips, in column order. Tapping a chip (or its ✕ / +) hides or
 // shows its column and keeps the chip; dragging a chip onto another moves its column there. The drag
@@ -10,17 +10,18 @@ import { moveChip, nearestChip, toggleChip, type ChipRect, type ProPref } from "
 // finger (iPad) it starts after a short hold, or a sideways move while held: an up-or-down swipe that
 // begins on a chip still scrolls the page (touch-action pan-y), and a quick tap still toggles. Once a
 // touch drag has started, the page is kept from scrolling under it. The dragged chip follows the pointer,
-// and it lands on the chip nearest where it is let go (a gap between chips or just past a line's end
-// counts); let go far from every chip and nothing moves.
+// and it lands in front of or behind the chip nearest where it is let go (a gap between chips or just
+// past a line's end counts; an accent bar shows the side); let go far from every chip and nothing moves.
 
 const MOUSE_PX = 6;
 const TOUCH_PX = 8;
 const HOLD_MS = 250;
 
+type Spot = { i: number; after: boolean };
 type Press = { i: number; x: number; y: number; touch: boolean; el: HTMLElement; pointer: number; dragging: boolean; hold?: ReturnType<typeof setTimeout> };
 
 export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProPref) => void }) {
-  const [drag, setDrag] = useState<{ from: number; over: number | null; dx: number; dy: number } | null>(null);
+  const [drag, setDrag] = useState<{ from: number; over: Spot | null; dx: number; dy: number } | null>(null);
   const press = useRef<Press | null>(null);
   // A drag ends with a click on the chip it started on: that click must not also toggle the chip.
   const swallowClick = useRef(false);
@@ -40,7 +41,7 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
     };
   }, []);
 
-  const overIndex = (x: number, y: number, from: number): number | null => {
+  const overSpot = (x: number, y: number, from: number): Spot | null => {
     const rects: ChipRect[] = [];
     for (const el of row.current?.querySelectorAll<HTMLElement>("[data-chip]") ?? []) {
       const i = Number(el.dataset.chip);
@@ -50,7 +51,9 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
       const t = i === from && drag ? { x: drag.dx, y: drag.dy } : { x: 0, y: 0 };
       rects.push({ i, left: r.left - t.x, right: r.right - t.x, top: r.top - t.y, bottom: r.bottom - t.y });
     }
-    return nearestChip(rects, x, y);
+    const spot = dropSpot(rects, x, y);
+    // Let go where it already is: no move, so no marker either.
+    return spot && dropIndex(from, spot) !== from ? spot : null;
   };
   const end = () => {
     clearTimeout(press.current?.hold);
@@ -63,7 +66,7 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
     try {
       p.el.setPointerCapture(p.pointer);
     } catch {}
-    setDrag({ from: p.i, over: p.i, dx: 0, dy: 0 });
+    setDrag({ from: p.i, over: null, dx: 0, dy: 0 });
   };
 
   return (
@@ -80,9 +83,9 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
             style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
             className={
               "inline-flex min-h-7 items-center gap-0.5 whitespace-nowrap rounded-full border border-btn py-0 pl-2.5 pr-0.5 text-xs " +
-              (drag?.from === i ? "relative z-10 shadow-lg " : "transition ") +
+              (drag?.from === i ? "relative z-10 shadow-lg " : "transition-colors ") +
               (c.on ? "bg-accent/15 font-semibold text-ink " : "border-dashed font-normal text-ink-soft ") +
-              (drag && drag.over === i && drag.from !== i ? "outline-2 outline-accent " : "") +
+              (drag?.over?.i === i ? (drag.over.after ? "shadow-[5px_0_0_var(--accent)] " : "shadow-[-5px_0_0_var(--accent)] ") : "") +
               (drag?.from === i ? "opacity-80" : "")
             }
           >
@@ -116,15 +119,15 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
                   } else if (Math.hypot(dx, dy) < MOUSE_PX) return;
                   startDrag(p);
                 }
-                const over = overIndex(e.clientX, e.clientY, p.i);
+                const over = overSpot(e.clientX, e.clientY, p.i);
                 setDrag({ from: p.i, over, dx: e.clientX - p.x, dy: e.clientY - p.y });
               }}
               onPointerUp={(e) => {
                 const p = press.current;
                 if (p?.dragging) {
                   swallowClick.current = true;
-                  const to = overIndex(e.clientX, e.clientY, p.i);
-                  if (to != null && to !== p.i) onChange(moveChip(pref, p.i, to));
+                  const spot = overSpot(e.clientX, e.clientY, p.i);
+                  if (spot) onChange(moveChip(pref, p.i, dropIndex(p.i, spot)));
                 }
                 end();
               }}

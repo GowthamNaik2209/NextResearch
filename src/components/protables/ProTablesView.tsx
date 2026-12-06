@@ -125,7 +125,7 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       const a = document.createElement("a");
       a.href = url;
-      a.download = proTableFileName(slug, new Date());
+      a.download = proTableFileName(inLayer.label && layer ? `${slug}-${layer}` : slug, new Date());
       document.body.appendChild(a);
       a.click();
       a.remove();

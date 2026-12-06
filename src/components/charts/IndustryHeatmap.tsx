@@ -53,6 +53,7 @@ function viewUrl(view: ViewId | null, sector?: string) {
     p.delete("view");
     p.delete("sector");
     p.delete("pick");
+    p.delete("from");
   }
   const qs = p.toString();
   return window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;

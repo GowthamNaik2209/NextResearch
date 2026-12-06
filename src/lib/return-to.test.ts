@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { withoutView } from "./return-to";
+import { openedByMap } from "./return-to";
 
-test("withoutView drops a full-screen view's params and keeps the rest", () => {
-  assert.equal(withoutView("/sector/railways?view=pro&sector=railways&layer=rolling_stock"), "/sector/railways");
-  assert.equal(withoutView("/sector/railways?view=heatmap&sector=power&pick=1&x=1#companies"), "/sector/railways?x=1#companies");
-  assert.equal(withoutView("/sector/railways#companies"), "/sector/railways#companies");
-  assert.equal(withoutView("/"), "/");
+test("openedByMap: only a view the 3D map opened (from=map)", () => {
+  assert.equal(openedByMap("/sector/railways?view=pro&sector=railways&layer=rolling_stock&from=map"), true);
+  assert.equal(openedByMap("/sector/railways?view=pro&sector=power&from=map#x"), true);
+  assert.equal(openedByMap("/sector/railways?view=pro&sector=railways"), false);
+  assert.equal(openedByMap("/docs?view=reports&from=mapx"), false);
+  assert.equal(openedByMap("/"), false);
 });

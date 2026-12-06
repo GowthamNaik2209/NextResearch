@@ -457,13 +457,14 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // nothing downstream needs to know which shape this sector's zones use.
   const zoneSupplierKeys = zone ? zone.suppliers.map(companyLinkKey) : [];
   // Compare companies opens Pro tables of this layer (its listed covered companies) on tablets and
-  // computers; closing it comes back here, to this layer (the URL keeps ?zone=). Phones, which have no
+  // computers; closing it comes back here, to this layer (the URL keeps ?zone=; from=map keeps this map's
+  // own back button as it was). Phones, which have no
   // Pro tables, and a layer with no listed company keep the comparison panel.
   const router = useRouter();
   const zoneHasListed = zoneSupplierKeys.some((key) => sector.suppliers[key]?.listed);
   const openComparison = () => {
     if (zone && zoneHasListed && !window.matchMedia("(max-width: 639px)").matches) {
-      router.push(`/sector/${sector.slug}?view=pro&sector=${sector.slug}&layer=${encodeURIComponent(zone.id)}`);
+      router.push(`/sector/${sector.slug}?view=pro&sector=${sector.slug}&layer=${encodeURIComponent(zone.id)}&from=map`);
     } else setIsComparisonOpen(true);
   };
   // Per-company exposure for *this* zone specifically — a company's exposure can
