@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nextProSort, applyTable, parsePref, mergePrefs,
+  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nearestChip, nextProSort, applyTable, parsePref, mergePrefs,
   type ProPref, type ProRow,
 } from "./state";
 
@@ -146,4 +146,24 @@ test("DEFAULT_PREF matches the spec", () => {
   assert.deepEqual(DEFAULT_PREF.chips.filter((c) => c.on).map((c) => c.id), ["mcap", "pe", "roce", "revGrowth", "netMargin", "ret1y", "trendPct", "rsi14", "aboveSma200"]);
   assert.deepEqual(DEFAULT_PREF.chips.filter((c) => !c.on).map((c) => c.id), ["pb", "promoters", "base1"]);
   assert.deepEqual(DEFAULT_PREF.sort, { id: "mcap", desc: true });
+});
+
+test("nearestChip: a drop counts on the chip it is on, in a gap or just past a line's end", () => {
+  // Two lines of chips: 0,1,2 on top (y 0-28), 3,4 below (y 34-62); 6 px gaps.
+  const rects = [
+    { i: 0, left: 0, right: 100, top: 0, bottom: 28 },
+    { i: 1, left: 106, right: 160, top: 0, bottom: 28 },
+    { i: 2, left: 166, right: 260, top: 0, bottom: 28 },
+    { i: 3, left: 0, right: 80, top: 34, bottom: 62 },
+    { i: 4, left: 86, right: 200, top: 34, bottom: 62 },
+  ];
+  assert.equal(nearestChip(rects, 120, 14), 1); // on a chip
+  assert.equal(nearestChip(rects, 162, 14), 1); // the gap, nearer chip 1
+  assert.equal(nearestChip(rects, 165, 14), 2); // the gap, nearer chip 2
+  assert.equal(nearestChip(rects, 290, 14), 2); // just past the end of the top line
+  assert.equal(nearestChip(rects, 240, 48), 4); // past the end of the second line, not chip 2 above
+  assert.equal(nearestChip(rects, 50, 30), 0); // between the lines, nearer the top one
+  assert.equal(nearestChip(rects, 100, 300), null); // far below: no drop
+  assert.equal(nearestChip(rects, 600, 14), null); // far to the side: no drop
+  assert.equal(nearestChip([], 0, 0), null);
 });

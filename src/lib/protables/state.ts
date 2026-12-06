@@ -62,6 +62,27 @@ export function moveChip(p: ProPref, from: number, to: number): ProPref {
   return { chips, sort: p.sort };
 }
 
+export type ChipRect = { i: number; left: number; right: number; top: number; bottom: number };
+
+/** How far from the nearest chip a dragged chip can be let go and still land (px). Further away cancels the drag. */
+export const DROP_REACH = 48;
+
+/**
+ * Where a dragged chip lands: the chip nearest the pointer, so letting go in the gap between two chips or
+ * just past the end of a line still counts. Being off by a line weighs more than being off sideways.
+ * Null when the pointer is further than DROP_REACH from every chip.
+ */
+export function nearestChip(rects: ChipRect[], x: number, y: number): number | null {
+  let best: { i: number; score: number; dist: number } | null = null;
+  for (const r of rects) {
+    const dx = Math.max(r.left - x, 0, x - r.right);
+    const dy = Math.max(r.top - y, 0, y - r.bottom);
+    const score = dx + 4 * dy;
+    if (!best || score < best.score) best = { i: r.i, score, dist: Math.hypot(dx, dy) };
+  }
+  return best && best.dist <= DROP_REACH ? best.i : null;
+}
+
 /** The next sort after tapping a header: text A to Z, lower-is-better low to high, the rest high to low; a second tap flips. */
 export function nextProSort(sort: ProSort, id: string): ProSort {
   if (sort.id === id) return { id, desc: !sort.desc };
