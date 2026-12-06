@@ -234,7 +234,7 @@ function FullView({ view, slug, own, layer, options, pickOnArrival }: { view: Vi
               {view === "heatmap"
                 ? "Each listed stock in the industry, grouped by layer and coloured by its price change over the period. Pick another industry above."
                 : view === "pro"
-                ? "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. Tap a heading to sort. Pick another industry above."
+                ? "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it to read it. Tap a heading to sort. Pick another industry above."
                 : "How the industry’s revenue, profit and value split across its layers and companies, from the covered companies’ latest results. Tap a layer to see who earns it; pick another industry above."}
             </InfoTip>
           </span>

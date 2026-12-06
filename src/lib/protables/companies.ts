@@ -7,12 +7,14 @@ import { sectorCompanies } from "@/lib/sector-content/companies";
 import { roceMeaningful } from "@/lib/sector-content/insights";
 import { isReit } from "@/components/stock/merge";
 import { memoByFinancials } from "@/lib/financials/store";
-import { companyKind, isBank, isLifeInsurer, type CompanyKind } from "@/lib/financials/kinds";
-import { PROFIT_NOTE_LABEL, keyRatios, lenderRatios, missingRatioReason } from "@/lib/financials/key-ratios";
+import { HOLDING_MARGIN_NOTE, companyKind, isBank, isHoldingCompany, isLifeInsurer, type CompanyKind } from "@/lib/financials/kinds";
+import { MARGIN_MAX, PROFIT_NOTE_LABEL, keyRatios, lenderRatios, missingRatioReason, type ProfitNote } from "@/lib/financials/key-ratios";
 import { riskStatsFor } from "@/lib/baskets/projection-risk-data";
 import { homeIndustryOf, projectionFor } from "@/lib/baskets/projection-data";
 import type { ProValue } from "./catalogue";
-import type { ProRow, ProZone } from "./state";
+import { cagrOf, earningsYield, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
+import { MARKET } from "@/lib/baskets/projection";
+import { addPageRanks, type ProRow, type ProZone } from "./state";
 
 /** The broad indices a company is labelled with, first match wins. */
 const INDEX_ORDER = ["nifty50", "niftymidcap150", "niftysmallcap250", "nifty500"];
@@ -61,7 +63,7 @@ export function roceCell(f: SupplierFinancials, kind: CompanyKind): Cell {
 }
 
 /** A REIT's or InvIT's profit-based figures, blank as in the stock pop-up's "n/m" (stock/merge.ts REIT_NOTE). */
-export const TRUST_NOT_MEANINGFUL = ["pe", "roe", "divYield", "netMargin", "profitGrowth", "profitGrowth3", "peg3"] as const;
+export const TRUST_NOT_MEANINGFUL = ["pe", "roe", "divYield", "netMargin", "profitGrowth", "profitGrowth3", "peg3", "profitGrowth4", "earningsYield", "payout", "marginChange", "margin3", "profitYears"] as const;
 export const TRUST_NM = "Not meaningful for a REIT or InvIT";
 
 /** Blanks a trust's profit-based figures, with the reason. Changes `values` and `why` in place. */
@@ -72,11 +74,27 @@ export function blankTrustFigures(values: Record<string, ProValue>, why: Record<
   }
 }
 
-/** The latest index with a revenue figure, and the yearly rate over `years` back from it (both ends positive). */
-function cagr(series: (number | null)[] | undefined, last: number, years: number): number | null {
-  if (last < years || !series) return null;
-  const a = series[last - years], b = series[last];
-  return fin(a) && fin(b) && a > 0 && b > 0 ? ((b / a) ** (1 / years) - 1) * 100 : null;
+/** How a latest-year profit compares with the year before when the two can't make a growth rate. */
+function profitNoteOf(p0: number, p: number): ProfitNote | null {
+  if (p0 <= 0 && p > 0) return "from a loss";
+  if (p0 > 0 && p <= 0) return "to a loss";
+  if (p0 <= 0 && p <= 0) return p >= p0 ? "loss narrowed" : "loss widened";
+  return null;
+}
+
+/** A net margin as shown: blank for a holding company (its note) or beyond ±100% (profit or loss bigger than revenue). */
+function marginCell(v: number | null, holding: string | null, missing: string): { v: number | null; why: string } {
+  if (holding) return { v: null, why: holding };
+  if (v == null) return { v: null, why: missing };
+  if (Math.abs(v) > MARGIN_MAX) return { v: null, why: v < 0 ? "Loss bigger than revenue" : "Profit bigger than revenue" };
+  return { v, why: "" };
+}
+
+/** Why a `years`-year profit growth is blank: too few years, no figure at the start, or not a profit at both ends. */
+function startWhy(np: (number | null)[], last: number, years: number): string {
+  if (last < years) return `Under ${years} years of figures`;
+  if (!fin(np[last - years]) || !fin(np[last])) return `No profit figure ${years} years back`;
+  return "Needs a profit in both years";
 }
 
 function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFinancials, indexName: string | undefined): ProRow {
@@ -104,26 +122,62 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   const roce = roceCell(f, kind);
   set("roce", roce.v, roce.why);
   const nm = kind === "lender" ? "Not meaningful for a lender" : kind === "insurer" ? "Not meaningful for an insurer" : null;
-  if (nm) {
-    values.netMargin = null;
-    why.netMargin = nm;
-  } else set("netMargin", k.netMargin, k.marginNote ?? (k.caution ? "See note" : (k.noFigures ?? "No revenue reported")));
   set("roe", f.kpi?.[4], missingRatioReason(f, "roe"));
-  const growthWhy = k.caution ? "See note" : (k.noFigures ?? (k.noPrior ? `No ${k.noPrior} figures` : "No annual figures yet"));
-  set("revGrowth", k.revGrowth, growthWhy);
-  set("profitGrowth", k.profitGrowth, k.caution ? "See note" : k.profitNote ? PROFIT_NOTE_LABEL[k.profitNote] : growthWhy);
 
+  // Growth and margins, worked out from the company table's yearly revenue and profit. A latest year the
+  // site flags as a one-off (keyRatios' caution: a note, a screened-out row or a detected outlier) is
+  // still shown, marked ⚠ with that note (`flag`), not left blank: one-offs stay out of the screens, but
+  // a table of figures shows them with the note.
   const rev = f.rev ?? [], np = f.np ?? [];
-  let last = rev.length - 1;
-  while (last >= 0 && !fin(rev[last])) last--;
-  const g3why = k.caution ? "See note" : "Under 3 years of figures";
-  set("revGrowth3", k.caution ? null : cagr(rev, last, 3), g3why);
-  const pg3 = k.caution ? null : cagr(np, last, 3);
-  set("profitGrowth3", pg3, k.caution ? "See note" : "Needs a profit in both years");
-  set("peg3", pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, "Needs a P/E and 3-year profit growth");
+  const last = lastIndex(rev);
+  const caution = k.caution;
+  const flag: Record<string, string> = {};
+  const shown = (id: string, v: number | null, reason: string) => {
+    set(id, v, reason);
+    if (caution && fin(v)) flag[id] = caution;
+  };
+  const growthWhy = k.noFigures ?? (k.noPrior ? `No ${k.noPrior} figures` : "No annual figures yet");
+  const g1 = cagrOf(rev, last, 1);
+  const g3 = cagrOf(rev, last, 3);
+  shown("revGrowth", g1, growthWhy);
+  const pBoth = last >= 1 && fin(np[last]) && fin(np[last - 1]);
+  const profitTurn = pBoth ? profitNoteOf(np[last - 1] as number, np[last] as number) : null;
+  shown("profitGrowth", cagrOf(np, last, 1), profitTurn ? PROFIT_NOTE_LABEL[profitTurn] : growthWhy);
+  shown("revGrowth3", g3, "Under 3 years of figures");
+  const pg3 = cagrOf(np, last, 3);
+  shown("profitGrowth3", pg3, startWhy(np, last, 3));
+  shown("revGrowth4", cagrOf(rev, last, 4), "Under 4 years of figures");
+  shown("profitGrowth4", cagrOf(np, last, 4), startWhy(np, last, 4));
+  shown("growthYears", growthYears(rev, last), "Needs all 5 years of revenue");
+  shown("growthAccel", g1 != null && g3 != null ? g1 - g3 : null, "Needs 1- and 3-year revenue growth");
+  set("peg3", !caution && pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, caution ? `Left out for a year with a note: ${caution}` : "Needs a P/E and 3-year profit growth");
+  shown("profitYears", profitYears(np, last), "Needs all 5 years of profit");
   set("revenue", last >= 0 ? rev[last] : null, "No annual figures yet");
   set("netProfit", last >= 0 ? np[last] : null, "No annual figures yet");
+
+  if (nm) {
+    for (const id of ["netMargin", "marginChange", "margin3"]) {
+      values[id] = null;
+      why[id] = nm;
+    }
+  } else {
+    const holding = isHoldingCompany(t) ? HOLDING_MARGIN_NOTE : null;
+    const now = marginCell(marginAt(rev, np, last), holding, k.noFigures ?? "No revenue reported");
+    shown("netMargin", now.v, now.why);
+    const before = marginCell(marginAt(rev, np, last - 1), holding, "");
+    shown("marginChange", now.v != null && before.v != null ? now.v - before.v : null, now.v == null ? now.why : before.why ? `Year before: ${before.why.toLowerCase()}` : "No figures for the year before");
+    const years = [2, 1, 0].map((back) => marginCell(marginAt(rev, np, last - back), null, ""));
+    const off = years.find((y) => y.v == null && y.why);
+    const avg = marginCell(off ? null : marginAverage(rev, np, last, 3), holding, off ? `A year in the 3: ${off.why.toLowerCase()}` : "Under 3 years of figures");
+    shown("margin3", avg.v, avg.why);
+  }
+
+  // Valuation from the price: works for a loss-maker (price to sales) or needs a positive P/E.
+  set("ps", priceToSales(mcap, last >= 0 ? rev[last] : null), mcap == null ? missingRatioReason(f, "price") : "No revenue reported");
+  set("earningsYield", earningsYield(pe.v), pe.why ?? "No P/E");
+  set("payout", payoutRatio(f.kpi?.[2], pe.v), pe.v == null ? (pe.why ?? "No P/E") : "No dividend yield");
   if (isReit(t)) blankTrustFigures(values, why);
+  for (const id of Object.keys(flag)) if (values[id] == null) delete flag[id];
 
   // Returns and risk
   set("ret3y", f.cagr?.[1], "Not enough history");
@@ -138,6 +192,9 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   const risk = riskStatsFor(t);
   set("vol", fin(risk?.vol) ? risk!.vol * 100 : null, NO_HISTORY);
   set("beta", risk?.beta, NO_HISTORY);
+  // The company table's 1-year return (as 1Y vs Nifty 50 uses) above the repo rate, over the 1-year volatility.
+  const vol = fin(risk?.vol) ? risk!.vol * 100 : null;
+  set("sharpe1y", sharpeOf(f.cagr?.[0], vol, MARKET.rf * 100), vol == null ? NO_HISTORY : "No 1-year return");
 
   // Projections
   const p = projectionFor(t, homeIndustryOf(t));
@@ -185,7 +242,7 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
       strength: z.exposureStrength ? EXPOSURE_STRENGTH_LABEL[z.exposureStrength] : null,
     };
 
-  return { ticker: t, name: c.supplier.name, layer: first?.zoneLabel ?? "", values, why, zones };
+  return { ticker: t, name: c.supplier.name, layer: first?.zoneLabel ?? "", values, why, zones, ...(Object.keys(flag).length ? { flag } : {}) };
 }
 
 /** Every listed covered company of an industry, policy or index as a row of company-table figures; null for an unknown or muted sector. */
@@ -201,5 +258,7 @@ export function proTableCompanies(slug: string): ProRow[] | null {
     seen.add(f.ticker);
     out.push(buildRow(c, f, idx.get(f.ticker)));
   }
+  addPageRanks(out);
   return out;
 }
+

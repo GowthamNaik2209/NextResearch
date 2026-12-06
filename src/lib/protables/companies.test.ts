@@ -4,6 +4,7 @@ import { companyFinancials, getSector, parseCrore, type SupplierFinancials } fro
 import { sectorCompanies } from "@/lib/sector-content/companies";
 import { companyLinkKey, tickerForSupplier } from "@/lib/sector-content/core";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
+import { MARGIN_MAX } from "@/lib/financials/key-ratios";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import { blankTrustFigures, peCell, proTableCompanies, roceCell, TRUST_NM, TRUST_NOT_MEANINGFUL } from "./companies";
 
@@ -163,4 +164,68 @@ test("each row lists its layers by the 3D map's zone ids, matching the sector's 
       if (t) assert.ok(listed.has(t), `${t} in ${zone.id}`);
     }
   }
+});
+
+test("a latest year flagged as a one-off still shows its growth and margin, marked with the note", () => {
+  const all = proTableCompanies("nifty500")!;
+  const flagged = all.filter((r) => r.flag && Object.keys(r.flag).length);
+  assert.ok(flagged.length > 0, "some Nifty 500 company has a flagged year");
+  for (const r of flagged) {
+    for (const [id, note] of Object.entries(r.flag!)) {
+      assert.ok(r.values[id] != null, `${r.ticker} ${id} is shown`);
+      assert.ok(note.length > 0);
+    }
+    assert.equal(r.values.peg3, null, `${r.ticker}: no PEG on a flagged year`);
+    assert.ok(r.why.peg3 === TRUST_NM || r.why.peg3?.includes(Object.values(r.flag!)[0]), `${r.ticker}: the blank PEG gives the note`);
+    if (r.values.profitYears != null) assert.ok(r.flag!.profitYears, `${r.ticker}: profit years counts the flagged year, so it is marked`);
+  }
+  const plain = all.filter((r) => !r.flag);
+  assert.ok(plain.every((r) => r.why.revGrowth !== "See note"));
+});
+
+test("worked-out figures match their formulas on the company table's own figures", () => {
+  for (const r of rows()) {
+    const f = companyFinancials(r.ticker)!;
+    const rev = f.rev ?? [], np = f.np ?? [];
+    let last = rev.length - 1;
+    while (last >= 0 && rev[last] == null) last--;
+    const near = (a: unknown, b: number, id: string) => assert.ok(typeof a === "number" && Math.abs(a - b) < 1e-6, `${r.ticker} ${id}: ${a} vs ${b}`);
+    if (r.values.ps != null) near(r.values.ps, (r.values.mcap as number) / (rev[last] as number), "ps");
+    if (r.values.earningsYield != null) near(r.values.earningsYield, 100 / (r.values.pe as number), "earningsYield");
+    if (r.values.payout != null) near(r.values.payout, (r.values.divYield as number) * (r.values.pe as number), "payout");
+    if (r.values.revGrowth4 != null) near(r.values.revGrowth4, (((rev[last] as number) / (rev[last - 4] as number)) ** 0.25 - 1) * 100, "revGrowth4");
+    if (r.values.growthAccel != null) near(r.values.growthAccel, (r.values.revGrowth as number) - (r.values.revGrowth3 as number), "growthAccel");
+    if (r.values.marginChange != null)
+      near(r.values.marginChange, ((np[last] as number) / (rev[last] as number) - (np[last - 1] as number) / (rev[last - 1] as number)) * 100, "marginChange");
+    if (r.values.growthYears != null) assert.ok(Number.isInteger(r.values.growthYears) && (r.values.growthYears as number) <= 4);
+    if (r.values.profitYears != null) assert.ok(Number.isInteger(r.values.profitYears) && (r.values.profitYears as number) <= 5);
+  }
+  const filled = (id: string) => rows().filter((r) => r.values[id] != null).length;
+  for (const id of ["ps", "revGrowth4", "growthYears", "margin3", "profitYears"]) assert.ok(filled(id) > rows().length / 2, `${id} is filled for most`);
+});
+
+test("the 3-year margin average is blank when any of its years has a margin beyond the limit Net margin blanks", () => {
+  let checked = 0;
+  for (const r of proTableCompanies("nifty500")!) {
+    const f = companyFinancials(r.ticker)!;
+    const rev = f.rev ?? [], np = f.np ?? [];
+    let last = rev.length - 1;
+    while (last >= 0 && rev[last] == null) last--;
+    const wild = [0, 1, 2].some((b) => {
+      const v = rev[last - b], p = np[last - b];
+      return typeof v === "number" && v > 0 && typeof p === "number" && Math.abs((p / v) * 100) > MARGIN_MAX;
+    });
+    if (!wild) continue;
+    checked++;
+    assert.equal(r.values.margin3, null, `${r.ticker}: margin3 blank`);
+  }
+  assert.ok(checked > 0, "some Nifty 500 company has a year beyond the limit");
+});
+
+test("share of revenue adds up to 100% on the page; size rank 1 is the largest market cap", () => {
+  const all = rows();
+  const total = all.reduce((s, r) => s + ((r.values.revShare as number | null) ?? 0), 0);
+  assert.ok(Math.abs(total - 100) < 1e-6, String(total));
+  const top = all.find((r) => r.values.sizeRank === 1)!;
+  assert.equal(top.values.mcap, Math.max(...all.map((r) => (r.values.mcap as number | null) ?? -1)));
 });
