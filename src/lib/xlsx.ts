@@ -14,6 +14,8 @@ export type Sheet = {
   widths?: number[];
   /** Keep the first row in view while scrolling. */
   freezeTop?: boolean;
+  /** Keep this many top rows in view while scrolling (wins over freezeTop; 0 freezes nothing). */
+  freezeRows?: number;
 };
 
 const enc = new TextEncoder();
@@ -62,8 +64,9 @@ function sheetXml(sh: Sheet): string {
     })
     .join("");
   const cols = sh.widths?.length ? `<cols>${sh.widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
-  const pane = sh.freezeTop
-    ? '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
+  const frozen = sh.freezeRows != null ? Math.max(0, Math.floor(sh.freezeRows)) : sh.freezeTop ? 1 : 0;
+  const pane = frozen
+    ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${frozen}" topLeftCell="A${frozen + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
     : "";
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${pane}${cols}<sheetData>${rows}</sheetData></worksheet>`;
 }

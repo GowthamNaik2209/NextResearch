@@ -17,7 +17,7 @@ export function nextSort(current: PoolSort, key: PoolSortKey): PoolSort {
 }
 
 /** Rows sorted by a column; ties and missing figures keep a stable order, missing figures last. */
-export function sortRows<T>(rows: readonly T[], sort: PoolSort, value: (row: T) => number | string | null): T[] {
+export function sortRows<T, S extends { desc: boolean }>(rows: readonly T[], sort: S, value: (row: T) => number | string | null): T[] {
   const dir = sort.desc ? -1 : 1;
   return rows
     .map((row, i) => ({ row, i, v: value(row) }))

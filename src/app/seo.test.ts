@@ -92,3 +92,8 @@ test("each /updates view has its own canonical, sitemap entry and llms.txt line"
     assert.ok(listed(llms, view), `${view}: llms.txt`);
   }
 });
+
+test("llms.txt says industry pages have Pro tables (not every page: muted ones have none)", () => {
+  assert.ok(llms.includes("Industry pages have a Stock heatmap, Industry pools and Pro tables"), "llms.txt: Pro tables line");
+  assert.ok(!llms.includes("Every industry page has"), "llms.txt: no overclaim");
+});

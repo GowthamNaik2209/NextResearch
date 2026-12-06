@@ -191,19 +191,22 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
           {!sector.muted && (
             <Link href={`/baskets/industry/${sector.slug}`} className={actionClass(false)}>
               <span className="sm:hidden">Basket</span>
-              <span className="hidden sm:inline">{`Open ${categoryWord(sector.category)} basket`}</span>
+              <span className="hidden sm:inline xl:hidden">{`Open ${categoryWord(sector.category)} basket`}</span>
+              <span className="hidden xl:inline" aria-label={`Open ${categoryWord(sector.category)} basket`}>Open basket</span>
             </Link>
           )}
           {hasBottlenecks && (
             <a href="#bottlenecks" className={actionClass(false)}>
               <span className="sm:hidden">Bottlenecks</span>
-              <span className="hidden sm:inline">Explore bottlenecks</span>
+              <span className="hidden sm:inline xl:hidden">Explore bottlenecks</span>
+              <span className="hidden xl:inline" aria-label="Explore bottlenecks">Bottlenecks</span>
             </a>
           )}
           {deck && (
             <OpenReportButton slug={deck.slug} className={actionClass(false)}>
               <span className="sm:hidden">Report</span>
-              <span className="hidden sm:inline">Read curated report</span>
+              <span className="hidden sm:inline xl:hidden">Read curated report</span>
+              <span className="hidden xl:inline" aria-label="Read curated report">Curated report</span>
             </OpenReportButton>
           )}
           <a href="#companies" className={actionClass(false)}>
