@@ -14,7 +14,7 @@ import { homeIndustryOf, projectionFor } from "@/lib/baskets/projection-data";
 import type { ProValue } from "./catalogue";
 import { cagrOf, earningsYield, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
 import { MARKET } from "@/lib/baskets/projection";
-import type { ProRow, ProZone } from "./state";
+import { addPageRanks, type ProRow, type ProZone } from "./state";
 
 /** The broad indices a company is labelled with, first match wins. */
 const INDEX_ORDER = ["nifty50", "niftymidcap150", "niftysmallcap250", "nifty500"];
@@ -90,6 +90,13 @@ function marginCell(v: number | null, holding: string | null, missing: string): 
   return { v, why: "" };
 }
 
+/** Why a `years`-year profit growth is blank: too few years, no figure at the start, or not a profit at both ends. */
+function startWhy(np: (number | null)[], last: number, years: number): string {
+  if (last < years) return `Under ${years} years of figures`;
+  if (!fin(np[last - years]) || !fin(np[last])) return `No profit figure ${years} years back`;
+  return "Needs a profit in both years";
+}
+
 function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFinancials, indexName: string | undefined): ProRow {
   const t = f.ticker;
   const values: Record<string, ProValue> = {};
@@ -138,13 +145,13 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   shown("profitGrowth", cagrOf(np, last, 1), profitTurn ? PROFIT_NOTE_LABEL[profitTurn] : growthWhy);
   shown("revGrowth3", g3, "Under 3 years of figures");
   const pg3 = cagrOf(np, last, 3);
-  shown("profitGrowth3", pg3, "Needs a profit in both years");
+  shown("profitGrowth3", pg3, startWhy(np, last, 3));
   shown("revGrowth4", cagrOf(rev, last, 4), "Under 4 years of figures");
-  shown("profitGrowth4", cagrOf(np, last, 4), last >= 4 ? "Needs a profit in both years" : "Under 4 years of figures");
+  shown("profitGrowth4", cagrOf(np, last, 4), startWhy(np, last, 4));
   shown("growthYears", growthYears(rev, last), "Needs all 5 years of revenue");
   shown("growthAccel", g1 != null && g3 != null ? g1 - g3 : null, "Needs 1- and 3-year revenue growth");
-  set("peg3", !caution && pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, caution ? "See note" : "Needs a P/E and 3-year profit growth");
-  set("profitYears", profitYears(np, last), "Needs all 5 years of profit");
+  set("peg3", !caution && pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, caution ? `Left out for a year with a note: ${caution}` : "Needs a P/E and 3-year profit growth");
+  shown("profitYears", profitYears(np, last), "Needs all 5 years of profit");
   set("revenue", last >= 0 ? rev[last] : null, "No annual figures yet");
   set("netProfit", last >= 0 ? np[last] : null, "No annual figures yet");
 
@@ -158,8 +165,10 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
     const now = marginCell(marginAt(rev, np, last), holding, k.noFigures ?? "No revenue reported");
     shown("netMargin", now.v, now.why);
     const before = marginCell(marginAt(rev, np, last - 1), holding, "");
-    shown("marginChange", now.v != null && before.v != null ? now.v - before.v : null, now.v == null ? now.why : before.why || "No figures for the year before");
-    const avg = marginCell(marginAverage(rev, np, last, 3), holding, "Under 3 years of figures");
+    shown("marginChange", now.v != null && before.v != null ? now.v - before.v : null, now.v == null ? now.why : before.why ? `Year before: ${before.why.toLowerCase()}` : "No figures for the year before");
+    const years = [2, 1, 0].map((back) => marginCell(marginAt(rev, np, last - back), null, ""));
+    const off = years.find((y) => y.v == null && y.why);
+    const avg = marginCell(off ? null : marginAverage(rev, np, last, 3), holding, off ? `A year in the 3: ${off.why.toLowerCase()}` : "Under 3 years of figures");
     shown("margin3", avg.v, avg.why);
   }
 
@@ -253,20 +262,3 @@ export function proTableCompanies(slug: string): ProRow[] | null {
   return out;
 }
 
-/**
- * The two figures that compare a company with the rest of the page: its share of the latest-year
- * revenue of every listed covered company here, and its rank by market cap (1 = largest). In place.
- */
-export function addPageRanks(rows: ProRow[]) {
-  const revOf = (r: ProRow) => (fin(r.values.revenue) && (r.values.revenue as number) > 0 ? (r.values.revenue as number) : null);
-  const total = rows.reduce((sum, r) => sum + (revOf(r) ?? 0), 0);
-  const bySize = rows.filter((r) => fin(r.values.mcap)).sort((a, b) => (b.values.mcap as number) - (a.values.mcap as number));
-  const rank = new Map(bySize.map((r, i) => [r.ticker, i + 1]));
-  for (const r of rows) {
-    const v = revOf(r);
-    r.values.revShare = v != null && total > 0 ? (v / total) * 100 : null;
-    if (r.values.revShare == null) r.why.revShare = "No revenue reported";
-    r.values.sizeRank = rank.get(r.ticker) ?? null;
-    if (r.values.sizeRank == null) r.why.sizeRank = "No market cap";
-  }
-}

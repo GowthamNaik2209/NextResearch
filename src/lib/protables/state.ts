@@ -70,7 +70,8 @@ export function moveChip(p: ProPref, from: number, to: number): ProPref {
 
 /**
  * One layer's companies (the 3D map's "Compare companies"): the rows in layer `id`, with the layer under
- * the name, Exposure and Exposure strength read for that layer rather than the company's first. `label` is the layer's name,
+ * the name, Exposure and Exposure strength read for that layer rather than the company's first, and Share of revenue
+ * and Size rank worked out within the layer. `label` is the layer's name,
  * null when no row is in it. With no layer, the rows as they are.
  */
 export function layerRows(rows: ProRow[], id: string | null): { rows: ProRow[]; label: string | null } {
@@ -88,7 +89,29 @@ export function layerRows(rows: ProRow[], id: string | null): { rows: ProRow[]; 
     if (!z.strength) why.strength = "Not classified here";
     out.push({ ...r, layer: z.label, values: { ...r.values, exposure: z.exposure, strength: z.strength }, why });
   }
+  addPageRanks(out);
   return { rows: out, label };
+}
+
+/**
+ * The two figures that compare a company with the rest of the rows given (the industry, or one layer of it):
+ * its share of their latest-year revenue, and its rank by market cap (1 = largest). In place.
+ */
+export function addPageRanks(rows: ProRow[]) {
+  const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+  const revOf = (r: ProRow) => (fin(r.values.revenue) && (r.values.revenue as number) > 0 ? (r.values.revenue as number) : null);
+  const total = rows.reduce((sum, r) => sum + (revOf(r) ?? 0), 0);
+  const bySize = rows.filter((r) => fin(r.values.mcap)).sort((a, b) => (b.values.mcap as number) - (a.values.mcap as number));
+  const rank = new Map(bySize.map((r, i) => [r.ticker, i + 1]));
+  for (const r of rows) {
+    const v = revOf(r);
+    r.values.revShare = v != null && total > 0 ? (v / total) * 100 : null;
+    if (r.values.revShare == null) r.why.revShare = "No revenue reported";
+    else delete r.why.revShare;
+    r.values.sizeRank = rank.get(r.ticker) ?? null;
+    if (r.values.sizeRank == null) r.why.sizeRank = "No market cap";
+    else delete r.why.sizeRank;
+  }
 }
 
 export type ChipRect = { i: number; left: number; right: number; top: number; bottom: number };

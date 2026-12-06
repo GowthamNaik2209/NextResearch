@@ -56,8 +56,8 @@ export const PRO_METRICS: ProMetric[] = [
   m("profitGrowth", "fund", "Profit growth 1Y", "signedPct", "Net profit, latest fiscal year over the one before."),
   m("revGrowth3", "fund", "Revenue growth 3Y", "signedPct", "Yearly rate over the last 3 fiscal years."),
   m("profitGrowth3", "fund", "Profit growth 3Y", "signedPct", "Yearly rate over the last 3 fiscal years."),
-  m("revGrowth4", "fund", "Revenue growth 4Y", "signedPct", "Yearly rate over the last 4 fiscal years (FY22 to FY26)."),
-  m("profitGrowth4", "fund", "Profit growth 4Y", "signedPct", "Yearly rate over the last 4 fiscal years (FY22 to FY26)."),
+  m("revGrowth4", "fund", "Revenue growth 4Y", "signedPct", "Yearly rate over the last 4 reported years."),
+  m("profitGrowth4", "fund", "Profit growth 4Y", "signedPct", "Yearly rate over the last 4 reported years."),
   m("growthYears", "fund", "Years revenue grew (of 4)", "int", "In how many of the last 4 fiscal years revenue grew."),
   m("growthAccel", "fund", "Growth speed-up", "signedPct", "1-year revenue growth less the 3-year rate, in percentage points. Above 0: growth picking up."),
   m("netMargin", "fund", "Net margin", "pct", "Net profit over revenue, latest year."),
@@ -147,8 +147,8 @@ export const PRO_METRICS: ProMetric[] = [
   m("strength", "ind", "Exposure strength", "text", "High, medium or low."),
   m("kind", "ind", "Company kind", "text", "Operating company, lender, insurer or trust."),
   m("index", "ind", "Index", "text", "The broad index it belongs to, if any."),
-  m("revShare", "ind", "Share of revenue", "pct", "Its share of the latest-year revenue of all the listed covered companies on this page."),
-  m("sizeRank", "ind", "Size rank", "int", "1 = the largest market cap on this page.", { lowFirst: true }),
+  m("revShare", "ind", "Share of revenue", "pct2", "Its share of the latest-year revenue of all the listed covered companies in the table (the layer, when one is open)."),
+  m("sizeRank", "ind", "Size rank", "int", "1 = the largest market cap in the table (the layer, when one is open).", { lowFirst: true }),
 ];
 
 export const PRO_METRIC_BY_ID: ReadonlyMap<string, ProMetric> = new Map(PRO_METRICS.map((x) => [x.id, x]));

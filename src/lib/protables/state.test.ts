@@ -197,3 +197,13 @@ test("layerRows keeps one layer's companies and shows that layer's exposure", ()
   assert.deepEqual(layerRows([a, b, c], "nowhere"), { rows: [], label: null });
   assert.deepEqual(layerRows([a, b], null), { rows: [a, b], label: null });
 });
+
+test("layerRows works out Share of revenue and Size rank within the layer", () => {
+  const z = { track: { label: "Track", exposure: "Direct", strength: "High" } };
+  const a: ProRow = { ...row("a", { revenue: 300, mcap: 50, revShare: 10, sizeRank: 4 }), zones: z };
+  const b: ProRow = { ...row("b", { revenue: 100, mcap: 90, revShare: 5, sizeRank: 2 }), zones: z };
+  const c: ProRow = { ...row("c", { revenue: 600, mcap: 900, revShare: 85, sizeRank: 1 }) };
+  const t = layerRows([a, b, c], "track");
+  assert.deepEqual(t.rows.map((r) => [r.ticker, r.values.revShare, r.values.sizeRank]), [["A", 75, 2], ["B", 25, 1]]);
+  assert.equal(a.values.sizeRank, 4, "the input rows are not changed");
+});
