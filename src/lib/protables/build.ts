@@ -60,6 +60,7 @@ const REVALIDATE_SECONDS = 3_600;
 const LOADING = "Prices loading";
 const NO_PRICES = "No price history";
 const TOO_NEW = "Not enough price history yet";
+const UNDER_3Y = "Under 3 years of prices";
 const PANEL_LOADING = "Industry comparison still loading";
 const TRUST = "REITs and InvITs file unitholding, which the shareholding table doesn't carry";
 const NO_HOLDINGS = "No shareholding stored";
@@ -67,6 +68,7 @@ const NO_RETURNS = "Returns not available right now";
 const HOLDINGS_DOWN = "Shareholding not available right now";
 const NOT_REPORTED = "Not reported";
 const NO_PREVIOUS = "No earlier quarter stored";
+const NO_YEAR_BACK = "No quarter a year back stored";
 
 // ---------------------------------------------------------------- which reading fills which column
 
@@ -108,12 +110,24 @@ const ABOVE: [string, string, string][] = [
   ["break20", "close", "dch20"],
 ];
 /** Every column the stock's own prices fill (near52High stays the company table's, ruling R1). */
-const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y"];
+const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y", "maxFall3y", "retYtd"];
 const RET_IDS: Partial<Record<Period, string>> = { "1D": "ret1d", "1W": "ret1w", "1M": "ret1m", "3M": "ret3m", "6M": "ret6m", "1Y": "ret1y" };
 // "Largest fall 1Y": the last year of the closes already loaded (the store's 1Y range, prices/shape.ts).
 const YEAR_DAYS = 366;
-const OWN_IDS = ["promoters", "fii", "dii", "public", "shareholders", "dPromoters", "dFii", "dDii"] as const;
-const CHANGE_OF: Partial<Record<(typeof OWN_IDS)[number], keyof Holding>> = { dPromoters: "promoters", dFii: "fii", dDii: "dii" };
+// "Largest fall 3Y": the 5 years of closes loaded; a stock with under 3 years of them has none.
+const THREE_YEAR_DAYS = 3 * 365 + 1;
+// The loaded closes must start within this many days of the window's start to count as covering it.
+const COVER_SLACK_DAYS = 31;
+const OWN_IDS = ["promoters", "fii", "dii", "public", "shareholders", "dPromoters", "dFii", "dDii", "dPromoters1y", "dFii1y", "dShareholders1y"] as const;
+const CHANGE_OF: Partial<Record<(typeof OWN_IDS)[number], keyof Holding>> = {
+  dPromoters: "promoters",
+  dFii: "fii",
+  dDii: "dii",
+  dPromoters1y: "promoters",
+  dFii1y: "fii",
+  dShareholders1y: "shareholders",
+};
+const YEAR_CHANGES = new Set<string>(["dPromoters1y", "dFii1y", "dShareholders1y"]);
 
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 // Four decimals: more than any column shows, without float noise (110 / 100 − 1 reads 10.000000000000009) or bulk in the cached JSON.
@@ -175,27 +189,55 @@ function fillOwnership(values: Record<string, ProValue>, why: Record<string, str
     }
     values[id] = null;
     const base = CHANGE_OF[id];
-    why[id] = !h ? (isReit(ticker) ? TRUST : NO_HOLDINGS) : base && fin(h[base]) ? NO_PREVIOUS : NOT_REPORTED;
+    why[id] = !h ? (isReit(ticker) ? TRUST : NO_HOLDINGS) : base && fin(h[base]) ? (YEAR_CHANGES.has(id) ? NO_YEAR_BACK : NO_PREVIOUS) : NOT_REPORTED;
   }
 }
 
 // ---------------------------------------------------------------- reading the prices under a budget
 
-type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; series: StoredSeries | null };
+type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; fall3: number | null; ytd: number | null; series: StoredSeries | null };
 type Run = { panelPending: boolean };
 
-/** The deepest fall over the last year of a stock's loaded closes, % (0 or negative), or null under two closes. */
-export function yearFall(mx: Metrics): number | null {
+function closesOf(mx: Metrics): { t: string; c: number }[] {
   const { t, c } = mx.ctx.bars;
   const pts: { t: string; c: number }[] = [];
   t.forEach((day, i) => {
     const v = c[i];
     if (fin(v) && v > 0) pts.push({ t: day, c: v });
   });
-  if (!pts.length) return null;
-  const year = sinceDays(pts, YEAR_DAYS, Date.parse(`${pts[pts.length - 1].t}T00:00:00Z`));
-  return year.length >= 2 ? (seriesStats(year)?.maxDd ?? null) : null;
+  return pts;
 }
+const dayMs = (d: string) => Date.parse(`${d}T00:00:00Z`);
+
+/**
+ * The deepest fall over the last `days` of a stock's loaded closes, % (0 or negative), or null under
+ * two closes. With `whole`, the closes must cover the whole window (a younger listing has none).
+ */
+export function fallOver(mx: Metrics, days: number, whole = false): number | null {
+  const pts = closesOf(mx);
+  if (!pts.length) return null;
+  const end = dayMs(pts[pts.length - 1].t);
+  if (whole && dayMs(pts[0].t) > end - (days - COVER_SLACK_DAYS) * 86_400_000) return null;
+  const win = sinceDays(pts, days, end);
+  return win.length >= 2 ? (seriesStats(win)?.maxDd ?? null) : null;
+}
+
+/** The deepest fall over the last year of a stock's loaded closes (see fallOver). */
+export function yearFall(mx: Metrics): number | null {
+  return fallOver(mx, YEAR_DAYS);
+}
+
+/** The change (%) from the last close of the year before the last close's year; null with none that old. */
+export function ytdReturn(mx: Metrics): number | null {
+  const pts = closesOf(mx);
+  if (!pts.length) return null;
+  const last = pts[pts.length - 1];
+  const yearStart = `${last.t.slice(0, 4)}-01-01`;
+  let base: number | null = null;
+  for (const p of pts) if (p.t < yearStart) base = p.c;
+  return base != null ? (last.c / base - 1) * 100 : null;
+}
+
 
 /**
  * A stock's bars, with the covered-stock panel when it is built (RS vs industry). The panel isn't
@@ -223,7 +265,14 @@ async function loadOne(t: string, deps: ProDeps, run: Run): Promise<Loaded> {
   const series = mx ? null : deps.storedSeries(t);
   if (series === "unread") throw new Error("price read failed or skipped");
   const days = mx?.ctx.bars.t;
-  return { mx, lastDay: days?.length ? days[days.length - 1] : null, fall: mx ? yearFall(mx) : null, series };
+  return {
+    mx,
+    lastDay: days?.length ? days[days.length - 1] : null,
+    fall: mx ? yearFall(mx) : null,
+    fall3: mx ? fallOver(mx, THREE_YEAR_DAYS, true) : null,
+    ytd: mx ? ytdReturn(mx) : null,
+    series,
+  };
 }
 
 // The price store's in-memory copy of a stock's bars (prices/store.ts `load`, read by storedDailyBars):
@@ -335,7 +384,7 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
       else blank([id], rets ? TOO_NEW : NO_RETURNS);
     });
 
-    // Prices: the technical filters and readings, and the deepest fall
+    // Prices: the technical filters and readings, the deepest falls and the return this year
     const got = read.got.get(r.ticker) ?? null;
     if (!got) {
       blank(PRICE_IDS, LOADING);
@@ -343,10 +392,17 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
     } else {
       if (got.mx) {
         fillPrices(values, why, got.mx);
-        if (fin(got.fall)) {
-          values.maxFall1y = r4(got.fall);
-          delete why.maxFall1y;
-        } else blank(["maxFall1y"], TOO_NEW);
+        const own: [string, number | null, string][] = [
+          ["maxFall1y", got.fall, TOO_NEW],
+          ["maxFall3y", got.fall3, UNDER_3Y],
+          ["retYtd", got.ytd, TOO_NEW],
+        ];
+        for (const [id, v, reason] of own) {
+          if (fin(v)) {
+            values[id] = r4(v);
+            delete why[id];
+          } else blank([id], reason);
+        }
       } else blank(PRICE_IDS, got.series === "short" ? TOO_NEW : NO_PRICES);
       if (got.mx && got.lastDay && (!pricesAsOf || got.lastDay > pricesAsOf)) pricesAsOf = got.lastDay;
     }
@@ -428,7 +484,7 @@ export async function buildProTable(slug: string): Promise<ProTableData | null> 
       }
       return data;
     },
-    ["pro-table-v2", slug, day],
+    ["pro-table-v3", slug, day],
     { revalidate: REVALIDATE_SECONDS, tags: [PRICES_TAG] },
   );
   try {

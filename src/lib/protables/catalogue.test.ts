@@ -44,5 +44,5 @@ test("filters follow the brief's tests and null never passes", () => {
 
 test("lowFirst metrics are exactly the brief's list", () => {
   const low = PRO_METRICS.filter((m) => m.lowFirst).map((m) => m.id).sort();
-  assert.deepEqual(low, ["beta", "combinedRatio", "gnpa", "nnpa", "pb", "pe", "peg3", "vol"].sort());
+  assert.deepEqual(low, ["beta", "combinedRatio", "gnpa", "nnpa", "pb", "pe", "peg3", "ps", "sizeRank", "vol"].sort());
 });

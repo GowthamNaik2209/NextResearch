@@ -1,5 +1,5 @@
 // Pro tables, the ownership columns: each company's latest quarter-end shareholding and its change
-// over the quarter before, read (never written) from the Shareholding table the daily company
+// over the quarter before and over the same quarter a year before, read (never written) from the Shareholding table the daily company
 // refresh fills (src/lib/flows/shareholding.ts). Kept 10 minutes per server instance. REITs and
 // InvITs have no rows (they file unitholding), so they are simply absent from the map.
 import { prisma } from "@/lib/prisma";
@@ -17,6 +17,11 @@ export type Holding = {
   dPromoters: number | null;
   dFii: number | null;
   dDii: number | null;
+  /** Percentage points over the same quarter a year before; null with that quarter missing or a side unreported. */
+  dPromoters1y: number | null;
+  dFii1y: number | null;
+  /** The number of shareholders over the same quarter a year before, % change. */
+  dShareholders1y: number | null;
 };
 
 export type HoldingRow = {
@@ -55,6 +60,11 @@ export function previousQuarterEnd(quarter: string): string {
   }
 }
 
+/** The same quarter end a year before (YYYY-MM-DD): 2026-09-30 → 2025-09-30. */
+export function yearBeforeQuarterEnd(quarter: string): string {
+  return `${Number(quarter.slice(0, 4)) - 1}${quarter.slice(4)}`;
+}
+
 /**
  * Each company's latest quarter-end row and its change over the quarter-end row before. The change is
  * only over one quarter: when the row before is older (a quarter missing), there is no change. Pure.
@@ -73,6 +83,7 @@ export function pickLatestQuarters(rows: HoldingRow[]): Map<string, Holding> {
     const [now, older] = list;
     // Only the quarter right before: a gap would make a two-quarter change read as one.
     const before = older && iso(older.quarter) === previousQuarterEnd(iso(now.quarter)) ? older : undefined;
+    const yearAgo = list.find((r) => iso(r.quarter) === yearBeforeQuarterEnd(iso(now.quarter)));
     out.set(ticker, {
       quarter: iso(now.quarter),
       promoters: now.promoters,
@@ -83,6 +94,9 @@ export function pickLatestQuarters(rows: HoldingRow[]): Map<string, Holding> {
       dPromoters: change(now.promoters, before?.promoters),
       dFii: change(now.fii, before?.fii),
       dDii: change(now.dii, before?.dii),
+      dPromoters1y: change(now.promoters, yearAgo?.promoters),
+      dFii1y: change(now.fii, yearAgo?.fii),
+      dShareholders1y: fin(now.shareholders) && fin(yearAgo?.shareholders) && yearAgo.shareholders > 0 ? (now.shareholders / yearAgo.shareholders - 1) * 100 : null,
     });
   }
   return out;

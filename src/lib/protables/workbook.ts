@@ -62,17 +62,24 @@ export function proTableSheets(x: {
     ...(hasProjection(x.columns) ? [[PROJECTION_DISCLAIMER]] : []),
   ];
   const headRow = lines.length;
+  // Figures from a latest year the site flags (shown ⚠ on the page): a Note column says which and why.
+  const noteOf = (r: ProRow): string | null => {
+    const ids = x.columns.filter((m) => r.values[m.id] != null && r.flag?.[m.id]);
+    return ids.length ? `${ids.map((m) => m.label).join(", ")}: ${r.flag![ids[0].id]}` : null;
+  };
+  const notes = x.rows.map(noteOf);
+  const withNotes = notes.some((n) => n);
   const rows: Cell[][] = [
     ...lines,
-    ["Company", "Ticker", "Layer", ...x.columns.map(heading)],
-    ...x.rows.map((r): Cell[] => [r.name, r.ticker, r.layer, ...x.columns.map((m) => cell(m, r.values[m.id]))]),
+    ["Company", "Ticker", "Layer", ...x.columns.map(heading), ...(withNotes ? ["Note"] : [])],
+    ...x.rows.map((r, i): Cell[] => [r.name, r.ticker, r.layer, ...x.columns.map((m) => cell(m, r.values[m.id])), ...(withNotes ? [notes[i]] : [])]),
   ];
   return [
     {
       name: "Pro table",
       rows,
       bold: [0, headRow],
-      widths: [34, 14, 28, ...x.columns.map((m) => Math.max(12, Math.min(28, heading(m).length + 2)))],
+      widths: [34, 14, 28, ...x.columns.map((m) => Math.max(12, Math.min(28, heading(m).length + 2))), ...(withNotes ? [60] : [])],
       // Through the column-label row (the header lines and the labels).
       freezeRows: headRow + 1,
     },

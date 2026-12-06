@@ -272,13 +272,21 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
                   {columns.map((m) => {
                     const v = r.values[m.id] ?? null;
                     const c = formatCell(m, v);
+                    // A figure from a latest year the site flags (a one-off, a merger, a business mix): shown, marked ⚠, with the note.
+                    const flag = v != null ? r.flag?.[m.id] : undefined;
                     return (
                       <td
                         key={m.id}
-                        title={v == null ? r.why[m.id] ?? "No figure" : undefined}
+                        title={v == null ? r.why[m.id] ?? "No figure" : flag ? `Note: ${flag}` : undefined}
                         className={TD + (m.format === "text" ? "text-left font-sans " : "text-right font-mono ") + (c.tone ? TONE[c.tone] : "")}
                       >
+                        {flag && (
+                          <span aria-hidden className="mr-1 text-amber-ink">
+                            ⚠
+                          </span>
+                        )}
                         {c.text}
+                        {flag && <span className="sr-only"> (note: {flag})</span>}
                       </td>
                     );
                   })}

@@ -94,3 +94,14 @@ test("file name: pro-table-<slug>-<YYYY-MM-DD>.xlsx", () => {
   assert.equal(proTableFileName("transmission", new Date(2026, 11, 5, 9, 30)), "pro-table-transmission-2026-12-05.xlsx");
   assert.equal(proTableFileName("nifty-500", new Date(2026, 0, 9)), "pro-table-nifty-500-2026-01-09.xlsx");
 });
+
+test("a figure from a one-off year gets a Note column naming it; none without one", () => {
+  const flagged: ProRow = { ...row("JSWSTEEL", "JSW Steel", { revGrowth: 12, netMargin: 30 }), flag: { netMargin: "FY26 looks like a one-off year: other income." } };
+  const [sh] = proTableSheets({ name: "Steel", asOf, columns: [M("revGrowth"), M("netMargin")], rows: [flagged, row("TATASTEEL", "Tata Steel", { revGrowth: 5, netMargin: 4 })], filters: [] });
+  const head = sh.rows.findIndex((r) => r[0] === "Company");
+  assert.equal(sh.rows[head].at(-1), "Note");
+  assert.equal(sh.rows[head + 1].at(-1), "Net margin: FY26 looks like a one-off year: other income.");
+  assert.equal(sh.rows[head + 2].at(-1), null);
+  const [plain] = proTableSheets({ name: "Steel", asOf, columns: [M("revGrowth")], rows: [flagged], filters: [] });
+  assert.notEqual(plain.rows[plain.rows.findIndex((r) => r[0] === "Company")].at(-1), "Note");
+});

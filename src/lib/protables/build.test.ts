@@ -10,8 +10,8 @@ import type { ProRow } from "./state";
 import { cached } from "@/lib/live/cache";
 import { storedDailyBars } from "@/lib/prices/store";
 import { prisma } from "@/lib/prisma";
-import { fillMarket, isPartial, storedSeriesOf, yearFall, type ProDeps } from "./build";
-import { pickLatestQuarters, previousQuarterEnd, type Holding } from "./holdings";
+import { fallOver, fillMarket, isPartial, storedSeriesOf, yearFall, ytdReturn, type ProDeps } from "./build";
+import { pickLatestQuarters, previousQuarterEnd, yearBeforeQuarterEnd, type Holding } from "./holdings";
 
 const DAY = "2026-12-04";
 
@@ -282,7 +282,7 @@ test("the industry comparison is asked for without waiting; while it builds, sto
 });
 
 test("shareholding: values and quarter changes; a trust gets the unitholding reason; others say none stored", async () => {
-  const h: Holding = { quarter: "2026-09-30", promoters: 51.34, fii: 24.03, dii: 20.83, public: 3.71, shareholders: 1355725, dPromoters: 0, dFii: -0.3, dDii: 0.21 };
+  const h: Holding = { quarter: "2026-09-30", promoters: 51.34, fii: 24.03, dii: 20.83, public: 3.71, shareholders: 1355725, dPromoters: 0, dFii: -0.3, dDii: 0.21, dPromoters1y: -0.5, dFii1y: 1.2, dShareholders1y: 12.5 };
   const { rows } = await fillMarket(
     [row("AAA"), row("EMBASSY", { kind: "Trust (REIT/InvIT)" }), row("CCC")],
     deps({ AAA: fakeMx(FULL), EMBASSY: fakeMx(FULL), CCC: fakeMx(FULL) }, { holdings: async () => new Map([["AAA", h]]) }),
@@ -292,7 +292,10 @@ test("shareholding: values and quarter changes; a trust gets the unitholding rea
   assert.equal(a.values.dFii, -0.3);
   assert.equal(a.values.dDii, 0.21);
   assert.equal(a.values.shareholders, 1355725);
-  for (const id of ["promoters", "fii", "dii", "public", "shareholders", "dPromoters", "dFii", "dDii"]) {
+  assert.equal(a.values.dPromoters1y, -0.5);
+  assert.equal(a.values.dFii1y, 1.2);
+  assert.equal(a.values.dShareholders1y, 12.5);
+  for (const id of ["promoters", "fii", "dii", "public", "shareholders", "dPromoters", "dFii", "dDii", "dPromoters1y", "dFii1y", "dShareholders1y"]) {
     assert.equal(trust.values[id], null);
     assert.equal(trust.why[id], "REITs and InvITs file unitholding, which the shareholding table doesn't carry", id);
     assert.equal(c.why[id], "No shareholding stored", id);
@@ -300,9 +303,10 @@ test("shareholding: values and quarter changes; a trust gets the unitholding rea
 });
 
 test("a quarter change with no quarter before it says so", async () => {
-  const h: Holding = { quarter: "2026-09-30", promoters: 60, fii: null, dii: 10, public: 30, shareholders: null, dPromoters: null, dFii: null, dDii: null };
+  const h: Holding = { quarter: "2026-09-30", promoters: 60, fii: null, dii: 10, public: 30, shareholders: null, dPromoters: null, dFii: null, dDii: null, dPromoters1y: null, dFii1y: 2, dShareholders1y: null };
   const { rows } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { holdings: async () => new Map([["AAA", h]]) }));
   assert.equal(rows[0].why.dPromoters, "No earlier quarter stored");
+  assert.equal(rows[0].why.dPromoters1y, "No quarter a year back stored");
   assert.equal(rows[0].why.fii, "Not reported");
   assert.equal(rows[0].why.shareholders, "Not reported");
 });
@@ -316,7 +320,7 @@ test("shareholding that can't be read: blank with a reason, not pending (pending
 });
 
 test("as-of: the latest bar day and the latest quarter used", async () => {
-  const h: Holding = { quarter: "2026-09-30", promoters: 1, fii: 1, dii: 1, public: 1, shareholders: 1, dPromoters: 0, dFii: 0, dDii: 0 };
+  const h: Holding = { quarter: "2026-09-30", promoters: 1, fii: 1, dii: 1, public: 1, shareholders: 1, dPromoters: 0, dFii: 0, dDii: 0, dPromoters1y: 0, dFii1y: 0, dShareholders1y: 0 };
   const out = await fillMarket(
     [row("AAA"), row("BBB")],
     deps({ AAA: fakeMx(FULL, { day: "2026-12-03" }), BBB: fakeMx(FULL) }, { holdings: async () => new Map([["AAA", h], ["BBB", { ...h, quarter: "2026-06-30" }]]) }),
@@ -463,3 +467,37 @@ test("a two-quarter gap reads 'No earlier quarter stored' in the table", async (
 });
 
 after(() => prisma.$disconnect());
+
+test("fallOver: the 3-year fall needs closes covering the 3 years; a younger series has none", () => {
+  const closes = [
+    { t: "2023-11-20", c: 100 },
+    { t: "2024-06-01", c: 200 },
+    { t: "2025-01-01", c: 80 },
+    { t: "2026-06-01", c: 150 },
+  ];
+  const mx = fakeMx({ close: 120 }, { closes });
+  const near = (a: number | null, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
+  near(fallOver(mx, 3 * 365 + 1, true), -60); // 200 -> 80
+  near(yearFall(mx), -20); // within the last year: 150 -> 120
+  const young = fakeMx({ close: 120 }, { closes: closes.slice(2) });
+  assert.equal(fallOver(young, 3 * 365 + 1, true), null);
+});
+
+test("ytdReturn: from the last close of the year before; none with no close that old", () => {
+  const ytd = ytdReturn(fakeMx({ close: 110 }, { closes: [{ t: "2025-12-30", c: 90 }, { t: "2025-12-31", c: 100 }, { t: "2026-03-01", c: 105 }] }));
+  assert.ok(ytd != null && Math.abs(ytd - 10) < 1e-9);
+  assert.equal(ytdReturn(fakeMx({ close: 110 }, { closes: [{ t: "2026-02-01", c: 100 }] })), null);
+});
+
+
+test("pickLatestQuarters: 1-year changes against the same quarter a year before", () => {
+  const q = (day: string, promoters: number, fii: number, shareholders: number) => ({ ticker: "AAA", quarter: new Date(day + "T00:00:00Z"), promoters, fii, dii: 5, public: 20, shareholders });
+  const got = pickLatestQuarters([q("2026-09-30", 50, 20, 1200), q("2026-06-30", 51, 19, 1100), q("2025-09-30", 52.5, 17, 1000)]).get("AAA")!;
+  assert.equal(got.dPromoters1y, -2.5);
+  assert.equal(got.dFii1y, 3);
+  assert.ok(Math.abs(got.dShareholders1y! - 20) < 1e-9);
+  assert.equal(yearBeforeQuarterEnd("2026-03-31"), "2025-03-31");
+  const none = pickLatestQuarters([q("2026-09-30", 50, 20, 1200), q("2026-06-30", 51, 19, 1100)]).get("AAA")!;
+  assert.equal(none.dPromoters1y, null);
+  assert.equal(none.dShareholders1y, null);
+});

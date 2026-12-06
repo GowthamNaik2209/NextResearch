@@ -8,8 +8,11 @@ export type ProSort = { id: string; desc: boolean };
 export type ProPref = { chips: ProChip[]; sort: ProSort };
 /** A company's place in one layer of the industry: the layer's name and the company's exposure there (labels). */
 export type ProZone = { label: string; exposure: string | null; strength: string | null };
-/** zones: the layers the company is in, by layer id (the 3D map's zone id). */
-export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string>; zones?: Record<string, ProZone> };
+/**
+ * zones: the layers the company is in, by layer id (the 3D map's zone id). flag: figures shown from a
+ * latest year the site flags as a one-off, by metric id, with the note (the page marks them ⚠).
+ */
+export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string>; zones?: Record<string, ProZone>; flag?: Record<string, string> };
 
 /** An industry's Pro table as /api/industry/<slug>/pro answers it (built by ./build.ts on the server). */
 export type ProTableData = {
