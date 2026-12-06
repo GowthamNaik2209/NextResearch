@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { buildXlsx } from "@/lib/xlsx";
 import { PRO_GROUPS, PRO_METRICS, type ProMetric } from "@/lib/protables/catalogue";
-import { DEFAULT_PREF, applyTable, nextProSort, type ProTableData } from "@/lib/protables/state";
+import { DEFAULT_PREF, applyTable, layerRows, nextProSort, type ProTableData } from "@/lib/protables/state";
 import { formatCell } from "@/lib/protables/format";
 import { asOfLine, hasProjection, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
 import { useProPref } from "@/lib/protables/pref-store";
@@ -18,7 +18,8 @@ import { ProMetricPicker } from "./ProMetricPicker";
 // /api/industry/<slug>/pro, kept per industry for the page visit. A cold industry answers before every
 // stock's prices are read (`partial`): the rows show at once and the view asks again every 10 s for
 // as long as each answer brings more, stopping after three asks in a row with nothing new. Chips and
-// sort are the visitor's one set (pref-store), so switching industry keeps them.
+// sort are the visitor's one set (pref-store), so switching industry keeps them. With `layer` (the 3D
+// map's Compare companies) the table holds only that layer's companies, with their exposure there.
 
 const cache = new Map<string, ProTableData>();
 const RETRY_MS = 10_000;
@@ -103,12 +104,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 const TD = "whitespace-nowrap border-b border-line/60 px-2.5 py-1.5 group-hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--panel))] ";
 const TONE = { up: "text-pos", down: "text-danger", soft: "text-ink-soft" } as const;
 
-export function ProTablesView({ slug, name }: { slug: string; name: string }) {
+export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { slug: string; name: string; layer?: string | null; onWholeIndustry?: () => void }) {
   const [pref, setPref] = useProPref();
   const [reload, setReload] = useState(0);
   const { data, fail, asking } = useProTable(slug, reload);
   const none = useMemo(() => noneHere(data), [data]);
-  const table = useMemo(() => applyTable(data?.rows ?? [], pref), [data, pref]);
+  const inLayer = useMemo(() => layerRows(data?.rows ?? [], layer), [data, layer]);
+  const table = useMemo(() => applyTable(inLayer.rows, pref), [inLayer, pref]);
   const { rows, columns, filters, leftOut, noReading } = table;
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -118,7 +120,8 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
     setExporting(true);
     setNote(null);
     try {
-      const bytes = buildXlsx(proTableSheets({ name: data.name, asOf: data.asOf, columns, rows, filters, partial: data.partial }));
+      const sheetName = inLayer.label ? `${data.name}: ${inLayer.label}` : data.name;
+      const bytes = buildXlsx(proTableSheets({ name: sheetName, asOf: data.asOf, columns, rows, filters, partial: data.partial }));
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       const a = document.createElement("a");
       a.href = url;
@@ -166,7 +169,7 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
     );
   };
 
-  const total = data?.rows.length ?? 0;
+  const total = inLayer.rows.length;
   const still = data?.partial
     ? asking
       ? data.pending.length
@@ -188,9 +191,20 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
         <button type="button" onClick={download} disabled={!data || exporting} className={BTN}>
           {exporting ? "Exporting…" : "Download Excel"}
         </button>
+        {layer && onWholeIndustry && (
+          <button type="button" onClick={onWholeIndustry} title={`Every listed covered company in ${name}`} className={BTN_QUIET}>
+            Whole industry
+          </button>
+        )}
         {data && (
           <p className="text-xs text-ink-soft">
             Showing <b className="font-semibold text-ink">{rows.length}</b> of {plural(total, "covered company", "covered companies")}
+            {inLayer.label && (
+              <>
+                {" in the "}
+                <b className="font-semibold text-ink">{inLayer.label}</b> layer
+              </>
+            )}
             {filters.length > 0 && (
               <>
                 {" · "}
@@ -232,7 +246,9 @@ export function ProTablesView({ slug, name }: { slug: string; name: string }) {
             )}
           </div>
         ) : total === 0 ? (
-          <p className="p-6 text-center text-sm text-ink-soft">No listed covered companies in this industry yet.</p>
+          <p className="p-6 text-center text-sm text-ink-soft">
+            {layer ? "No listed covered companies in this layer. Whole industry shows the rest." : "No listed covered companies in this industry yet."}
+          </p>
         ) : (
           <table className="min-w-full border-separate border-spacing-0 text-xs">
             <thead>

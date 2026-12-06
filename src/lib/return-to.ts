@@ -51,6 +51,21 @@ const SCOPES: Record<ReturnScope, { inScope: (p: string) => boolean; accept: (p:
   docs: { inScope: (p) => /^\/docs\/[^/]+$/.test(p), accept: (p) => p === "/" || p === "/docs" },
 };
 
+const VIEW_PARAMS = ["view", "sector", "layer", "pick"];
+/**
+ * A page address without an industry page's full-screen view (heatmap, pools, Pro tables). Coming back
+ * to a map from Pro tables it opened, the map's back button goes to the industry page itself, not to the
+ * view again.
+ */
+export function withoutView(url: string): string {
+  const [rest, hash = ""] = url.split("#");
+  const [path, query = ""] = rest.split("?");
+  const p = new URLSearchParams(query);
+  VIEW_PARAMS.forEach((k) => p.delete(k));
+  const qs = p.toString();
+  return path + (qs ? `?${qs}` : "") + (hash ? `#${hash}` : "");
+}
+
 /** Where a back-style button goes; `back` when that page is the history entry right behind this one. */
 export type ReturnTarget = { href: string; back: boolean };
 
@@ -83,7 +98,11 @@ export function returnTarget(scope: ReturnScope): ReturnTarget | null {
   const from = cameFrom();
   const { inScope, accept } = SCOPES[scope];
   let rec = read(scope);
-  if (from && !inScope(pathOf(from))) rec = accept(pathOf(from)) ? { href: from, back: true } : null;
+  if (from && !inScope(pathOf(from))) {
+    const href = withoutView(from);
+    // Stepping back would land on the view again: a plain link to the page instead.
+    rec = accept(pathOf(from)) ? { href, back: href === from } : null;
+  }
   // Moved inside the scope: same target, but it is no longer the entry right behind this one.
   else if (from) rec = rec && { ...rec, back: false };
   else if (!isFirstLoadReload()) {

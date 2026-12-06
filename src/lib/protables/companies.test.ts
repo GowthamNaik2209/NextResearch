@@ -2,6 +2,7 @@ import { before, test } from "node:test";
 import assert from "node:assert/strict";
 import { companyFinancials, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
 import { sectorCompanies } from "@/lib/sector-content/companies";
+import { companyLinkKey, tickerForSupplier } from "@/lib/sector-content/core";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import { blankTrustFigures, peCell, proTableCompanies, roceCell, TRUST_NM, TRUST_NOT_MEANINGFUL } from "./companies";
@@ -140,5 +141,26 @@ test("covered trusts in the snapshot read the trust reason for P/E", () => {
   for (const r of proTableCompanies("transmission")!.filter((x) => x.values.kind === "Trust (REIT/InvIT)")) {
     assert.equal(r.values.pe, null, r.ticker);
     assert.equal(r.why.pe, TRUST_NM, r.ticker);
+  }
+});
+
+test("each row lists its layers by the 3D map's zone ids, matching the sector's zones", () => {
+  const sector = getSector("transmission")!;
+  const r = row("GVT&D");
+  const ids = Object.keys(r.zones ?? {});
+  assert.ok(ids.length >= 2);
+  for (const id of ids) {
+    const zone = sector.zones.find((z) => z.id === id);
+    assert.ok(zone, `zone ${id} exists`);
+    assert.equal(r.zones![id].label, zone.label);
+  }
+  // Every listed company a zone names is in that zone's rows (what the map's Compare companies opens).
+  for (const zone of sector.zones) {
+    const listed = new Set(rows().filter((x) => x.zones?.[zone.id]).map((x) => x.ticker));
+    for (const link of zone.suppliers) {
+      const s = sector.suppliers[companyLinkKey(link)];
+      const t = s?.listed ? tickerForSupplier(s) : null;
+      if (t) assert.ok(listed.has(t), `${t} in ${zone.id}`);
+    }
   }
 });

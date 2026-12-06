@@ -41,9 +41,11 @@ const RANGES: { id: ChartRange; label: string; long: string }[] = [
   { id: "3Y", label: "3Y", long: "3 years" },
 ];
 
-/** The page URL with the view's params set (or, with `view` null, taken off). */
+/** The page URL with the view's params set (or, with `view` null, taken off). A layer (Pro tables of one
+ *  layer, opened from the 3D map) never carries over: a new view, another industry or closing drops it. */
 function viewUrl(view: ViewId | null, sector?: string) {
   const p = new URLSearchParams(window.location.search);
+  p.delete("layer");
   if (view) {
     p.set("view", view);
     p.set("sector", sector!);
@@ -124,8 +126,10 @@ function IndustryFullView({ data: own, options }: { data: IndustryViewData; opti
   const shown = view && has(slug, view) ? view : null;
   // ?pick=1 (the landing page's links) opens the picker on arrival; the view reads it once, on opening.
   const pickOnArrival = params.get("pick") === "1";
+  // ?layer=<zone id> (the 3D map's Compare companies): Pro tables of that one layer.
+  const layer = shown === "pro" ? params.get("layer") : null;
   if (!shown || !mounted) return null;
-  return createPortal(<FullView view={shown} slug={slug} own={own} pickOnArrival={pickOnArrival} options={options.filter((o) => (shown === "heatmap" ? o.heat : shown === "pools" ? o.pools : o.pro))} />, document.body);
+  return createPortal(<FullView view={shown} slug={slug} own={own} layer={layer} pickOnArrival={pickOnArrival} options={options.filter((o) => (shown === "heatmap" ? o.heat : shown === "pools" ? o.pools : o.pro))} />, document.body);
 }
 
 const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Industry pools", pro: "Pro tables" };
@@ -135,7 +139,7 @@ const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Indust
  * the view under it, scrolling on its own. Esc, ✕ and Back close it; Tab stays inside; the page
  * under it doesn't scroll. A stock pop-up opened from a tile sits on top and is closed first.
  */
-function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; slug: string; own: IndustryViewData; options: IndustryViewOption[]; pickOnArrival: boolean }) {
+function FullView({ view, slug, own, layer, options, pickOnArrival }: { view: ViewId; slug: string; own: IndustryViewData; layer: string | null; options: IndustryViewOption[]; pickOnArrival: boolean }) {
   const [got, setGot] = useState<{ slug: string; data: IndustryViewData | null } | null>(null);
   useEffect(() => {
     if (slug === own.slug) return;
@@ -169,6 +173,7 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
   useEffect(() => {
     closeFn.current = close;
   });
+  const wholeIndustry = () => window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, slug));
   const pick = (s: string) => {
     // In place: Back still closes the view rather than stepping through industries.
     window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, s));
@@ -246,7 +251,7 @@ function FullView({ view, slug, own, options, pickOnArrival }: { view: ViewId; s
           ) : data === null ? (
             <p className="text-sm text-ink-soft">{name} couldn&rsquo;t load right now. Try again in a moment, or pick another industry.</p>
           ) : view === "pro" ? (
-            <ProBody key={data.slug} slug={data.slug} name={data.name} onClose={close} />
+            <ProBody key={data.slug} slug={data.slug} name={data.name} layer={layer} onWholeIndustry={wholeIndustry} onClose={close} />
           ) : view === "heatmap" ? (
             <IndustryHeatmap key={data.slug} slug={data.slug} name={data.name} stocks={data.stocks} basketHref={data.basketHref} range={range} onRange={setRange} />
           ) : (
@@ -269,7 +274,7 @@ function subscribePhone(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-function ProBody({ slug, name, onClose }: { slug: string; name: string; onClose: () => void }) {
+function ProBody({ slug, name, layer, onWholeIndustry, onClose }: { slug: string; name: string; layer: string | null; onWholeIndustry: () => void; onClose: () => void }) {
   // Unknown on the server: nothing is drawn until the browser says which it is.
   const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => null);
   if (phone === null) return null;
@@ -284,7 +289,7 @@ function ProBody({ slug, name, onClose }: { slug: string; name: string; onClose:
     );
   return (
     <Suspense fallback={<p className="text-sm text-ink-soft">Loading&hellip;</p>}>
-      <ProTablesView slug={slug} name={name} />
+      <ProTablesView slug={slug} name={name} layer={layer} onWholeIndustry={onWholeIndustry} />
     </Suspense>
   );
 }

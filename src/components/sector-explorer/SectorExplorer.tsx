@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   companyLinkExposure,
   companyLinkKey,
@@ -456,6 +456,16 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // {key, exposureType, exposureStrength} objects (see SectorCompanyLink) — so
   // nothing downstream needs to know which shape this sector's zones use.
   const zoneSupplierKeys = zone ? zone.suppliers.map(companyLinkKey) : [];
+  // Compare companies opens Pro tables of this layer (its listed covered companies) on tablets and
+  // computers; closing it comes back here, to this layer (the URL keeps ?zone=). Phones, which have no
+  // Pro tables, and a layer with no listed company keep the comparison panel.
+  const router = useRouter();
+  const zoneHasListed = zoneSupplierKeys.some((key) => sector.suppliers[key]?.listed);
+  const openComparison = () => {
+    if (zone && zoneHasListed && !window.matchMedia("(max-width: 639px)").matches) {
+      router.push(`/sector/${sector.slug}?view=pro&sector=${sector.slug}&layer=${encodeURIComponent(zone.id)}`);
+    } else setIsComparisonOpen(true);
+  };
   // Per-company exposure for *this* zone specifically — a company's exposure can
   // differ zone to zone, so this is keyed off the current zone's own links, not
   // looked up from the company record.
@@ -1236,7 +1246,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
                   </button>
                 )}
                 {zoneSupplierKeys.length > 1 && (
-                  <button className="compare-btn" onClick={() => setIsComparisonOpen(true)}>
+                  <button className="compare-btn" onClick={openComparison}>
                     Compare companies &rarr;
                   </button>
                 )}

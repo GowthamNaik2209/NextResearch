@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nearestChip, nextProSort, applyTable, parsePref, mergePrefs,
+  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, nearestChip, layerRows, nextProSort, applyTable, parsePref, mergePrefs,
   type ProPref, type ProRow,
 } from "./state";
 
@@ -166,4 +166,20 @@ test("nearestChip: a drop counts on the chip it is on, in a gap or just past a l
   assert.equal(nearestChip(rects, 100, 300), null); // far below: no drop
   assert.equal(nearestChip(rects, 600, 14), null); // far to the side: no drop
   assert.equal(nearestChip([], 0, 0), null);
+});
+
+test("layerRows keeps one layer's companies and shows that layer's exposure", () => {
+  const a: ProRow = { ...row("a", { exposure: "Mixed", strength: "Medium" }), zones: { coaches: { label: "Coaches", exposure: "Direct", strength: "High" }, track: { label: "Track", exposure: "Supplier", strength: "Low" } } };
+  const b: ProRow = { ...row("b", { exposure: "Direct", strength: "Low" }), zones: { track: { label: "Track", exposure: "Direct", strength: null } } };
+  const c = row("c", {}); // no zones known: never in a layer
+  const t = layerRows([a, b, c], "track");
+  assert.equal(t.label, "Track");
+  assert.deepEqual(names(t.rows), ["a", "b"]);
+  assert.equal(t.rows[0].values.exposure, "Supplier");
+  assert.equal(t.rows[0].values.strength, "Low");
+  assert.equal(t.rows[1].values.strength, null);
+  assert.equal(t.rows[1].why.strength, "Not classified here");
+  assert.equal(a.values.exposure, "Mixed", "the input rows are not changed");
+  assert.deepEqual(layerRows([a, b, c], "nowhere"), { rows: [], label: null });
+  assert.deepEqual(layerRows([a, b], null), { rows: [a, b], label: null });
 });

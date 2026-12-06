@@ -6,7 +6,10 @@ import { PRO_METRIC_BY_ID, type ProMetric, type ProValue } from "./catalogue";
 export type ProChip = { id: string; on: boolean };
 export type ProSort = { id: string; desc: boolean };
 export type ProPref = { chips: ProChip[]; sort: ProSort };
-export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string> };
+/** A company's place in one layer of the industry: the layer's name and the company's exposure there (labels). */
+export type ProZone = { label: string; exposure: string | null; strength: string | null };
+/** zones: the layers the company is in, by layer id (the 3D map's zone id). */
+export type ProRow = { ticker: string; name: string; layer: string; values: Record<string, ProValue>; why: Record<string, string>; zones?: Record<string, ProZone> };
 
 /** An industry's Pro table as /api/industry/<slug>/pro answers it (built by ./build.ts on the server). */
 export type ProTableData = {
@@ -60,6 +63,29 @@ export function moveChip(p: ProPref, from: number, to: number): ProPref {
   const [c] = chips.splice(from, 1);
   chips.splice(to, 0, c);
   return { chips, sort: p.sort };
+}
+
+/**
+ * One layer's companies (the 3D map's "Compare companies"): the rows in layer `id`, with Exposure and
+ * Exposure strength read for that layer rather than the company's first. `label` is the layer's name,
+ * null when no row is in it. With no layer, the rows as they are.
+ */
+export function layerRows(rows: ProRow[], id: string | null): { rows: ProRow[]; label: string | null } {
+  if (!id) return { rows, label: null };
+  let label: string | null = null;
+  const out: ProRow[] = [];
+  for (const r of rows) {
+    const z = r.zones?.[id];
+    if (!z) continue;
+    label ??= z.label;
+    const why = { ...r.why };
+    delete why.exposure;
+    delete why.strength;
+    if (!z.exposure) why.exposure = "Not classified here";
+    if (!z.strength) why.strength = "Not classified here";
+    out.push({ ...r, values: { ...r.values, exposure: z.exposure, strength: z.strength }, why });
+  }
+  return { rows: out, label };
 }
 
 export type ChipRect = { i: number; left: number; right: number; top: number; bottom: number };
