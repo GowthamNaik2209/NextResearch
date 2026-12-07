@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { MARKET } from "@/lib/baskets/projection";
 import { SITE_URL } from "@/lib/site";
-import { mailerReady, sendBatch, BATCH_MAX, type OutMail } from "@/lib/brief/mailer";
+import { mailerReady, deliverBatch, BATCH_MAX, type OutMail } from "@/lib/brief/mailer";
 import { loadBasket, loadStock } from "./data";
 import { rangeStart, runSignals } from "./engine";
 import { runBasketSignals } from "./basket";
@@ -143,25 +143,61 @@ const EVENT_SELECT = {
   strategy: { select: { userId: true, scope: true, target: true, name: true, rules: true, token: true, alerts: true, user: { select: { email: true } } } },
 } as const;
 
-export type SendReport = { users: number; sent: number; dryRun: boolean };
+export type SendReport = { users: number; sent: number; dryRun: boolean; unconfirmed?: number };
 
-/** Emails every user their unsent events (one email each). A dry run counts them and sends nothing. */
-export async function sendAlerts(): Promise<SendReport> {
+/**
+ * Marks these events emailed if nobody has yet, and returns the ids this run marked. Done before
+ * sending, so two overlapping runs never email the same events. Stored as UTC (the column has no zone).
+ */
+export async function claimEvents(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    UPDATE "SignalEvent" SET "emailedAt" = (now() AT TIME ZONE 'UTC')
+    WHERE "id" = ANY(${[...ids].sort()}::text[]) AND "emailedAt" IS NULL
+    RETURNING "id"`;
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Puts events back as unsent (their email was refused, or another run holds part of them). */
+async function releaseEvents(ids: string[]): Promise<void> {
+  if (ids.length) await prisma.signalEvent.updateMany({ where: { id: { in: ids } }, data: { emailedAt: null } });
+}
+
+// No batch starts with less than this left before the deadline (claim plus one 30 s Resend call).
+const BATCH_RESERVE_MS = 45_000;
+
+/**
+ * Emails every user their unsent events (one email each). A dry run counts them and sends nothing.
+ * Batches not started by `deadline` wait for the next run.
+ */
+export async function sendAlerts(deadline: number): Promise<SendReport> {
   const events = (await prisma.signalEvent.findMany({ where: { emailedAt: null }, orderBy: { day: "asc" }, select: EVENT_SELECT })) as EventRow[];
   const byUser = new Map<string, EventRow[]>();
   for (const e of events) byUser.set(e.strategy.userId, [...(byUser.get(e.strategy.userId) ?? []), e]);
   const mails = [...byUser.values()].map((ev) => emailFor(ev, SITE_URL)).filter((m): m is NonNullable<typeof m> => m != null);
   if (!alertsLive()) return { users: mails.length, sent: 0, dryRun: true };
   let sent = 0;
-  for (let i = 0; i < mails.length; i += BATCH_MAX) {
-    const batch = mails.slice(i, i + BATCH_MAX);
-    if (await sendBatch(batch.map((m) => m.mail))) {
-      await prisma.signalEvent.updateMany({ where: { id: { in: batch.flatMap((m) => m.ids) } }, data: { emailedAt: new Date() } });
-      sent += batch.length;
+  let unconfirmed = 0;
+  for (let i = 0; i < mails.length && Date.now() + BATCH_RESERVE_MS < deadline; i += BATCH_MAX) {
+    const all = mails.slice(i, i + BATCH_MAX);
+    const claimed = await claimEvents(all.flatMap((m) => m.ids));
+    // A user's email goes out only when this run holds every event in it; a part another run took
+    // is handed back, and the next run sends those events.
+    const batch = all.filter((m) => m.ids.every((id) => claimed.has(id)));
+    await releaseEvents(all.filter((m) => !batch.includes(m)).flatMap((m) => m.ids.filter((id) => claimed.has(id))));
+    if (!batch.length) continue;
+    const ids = batch.flatMap((m) => m.ids);
+    const outcome = await deliverBatch(batch.map((m) => m.mail), { purpose: "signal-alerts", retryUntil: deadline });
+    if (outcome === "sent") sent += batch.length;
+    else if (outcome === "refused") await releaseEvents(ids); // nothing went out: try again next run
+    else {
+      // Still unclear after the retries, possibly delivered: stays marked, never re-sent.
+      console.error(`[signals] ${batch.length} alert emails unconfirmed; not re-sent`);
+      unconfirmed += batch.length;
     }
   }
   // Events whose signal has since had alerts turned off are closed without an email.
   const quiet = [...byUser.values()].filter((ev) => !ev.some((e) => e.strategy.alerts)).flatMap((ev) => ev.map((e) => e.id));
   if (quiet.length) await prisma.signalEvent.updateMany({ where: { id: { in: quiet } }, data: { emailedAt: new Date() } });
-  return { users: mails.length, sent, dryRun: false };
+  return { users: mails.length, sent, dryRun: false, unconfirmed };
 }

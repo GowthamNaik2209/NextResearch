@@ -63,6 +63,8 @@ ALTER TABLE "Company" ALTER COLUMN "role" SET DEFAULT '';
 
 -- ---------------------------------------------------------------------------------------------
 -- 4. Lock the public schema to the app's own connection (Row Level Security)
+-- SUPERSEDED 7 Dec 2026: the API roles already had no grants on the live database; RLS on every
+-- table is now migration prisma/migrations/20261207120000_enable_rls. Kept for the record.
 -- Supabase exposes the public schema through its REST/GraphQL API to the `anon` and `authenticated`
 -- roles (the anon key is in the browser bundle). The app never reads data that way: every query goes
 -- through Prisma as the `postgres` role, which owns these tables and so bypasses RLS. Enabling RLS

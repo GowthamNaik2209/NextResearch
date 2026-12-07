@@ -8,15 +8,18 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { checkSignals, sendAlerts } from "@/lib/signals/alerts";
 
 export const maxDuration = 300;
-const BUDGET_MS = 240_000;
+// The check stops starting signals after 200 s; the emails get until 290 s (maxDuration 300).
+const CHECK_BUDGET_MS = 200_000;
+const SEND_BUDGET_MS = 290_000;
 
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.SIGNAL_ALERTS_CHECK === "0") return Response.json({ status: "disabled" });
   try {
+    const start = Date.now();
     await ensureFinancials();
-    const check = await checkSignals(Date.now() + BUDGET_MS);
-    const send = await sendAlerts();
+    const check = await checkSignals(start + CHECK_BUDGET_MS);
+    const send = await sendAlerts(start + SEND_BUDGET_MS);
     console.log("signals alerts", JSON.stringify({ check, send }));
     return Response.json({ check, send });
   } catch (e) {

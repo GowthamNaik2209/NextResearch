@@ -5,8 +5,9 @@
 // run's lease), and when a chunk publishes the run the financials cache is revalidated so the site
 // moves to the new date in one step.
 //
-// Off unless enabled: on by default in Vercel production and preview (VERCEL_ENV), off everywhere
-// else (local dev, tests, scripts), so a dev server never writes to the shared database.
+// Off unless enabled: on by default only in Vercel production (VERCEL_ENV), off everywhere else
+// (staging, PR previews, local dev, tests, scripts). Production and staging share one database, so a
+// preview running an unreviewed parser must never publish figures the live site then shows.
 // FINANCIALS_AUTO_REFRESH=1 turns it on, =0 off, wherever it runs. Imported only by server code
 // (./load.ts and the route); it uses next/server and next/cache, so the scripts can't load it.
 import { revalidateTag } from "next/cache";
@@ -30,7 +31,7 @@ export function autoRefreshEnabled(): boolean {
   const v = process.env.FINANCIALS_AUTO_REFRESH;
   if (v === "1") return true;
   if (v === "0") return false;
-  return process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview";
+  return process.env.VERCEL_ENV === "production";
 }
 
 let nextAttemptAt = 0;

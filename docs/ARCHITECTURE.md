@@ -196,8 +196,8 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
   (`vercel.json`; crons run on production only), authorised by `Authorization: Bearer
   $CRON_SECRET`. Without `CRON_SECRET` the route refuses everything.
 - *Env:* `CRON_SECRET` must be set in Vercel (Production and Preview). The visit trigger is on by
-  default where `VERCEL_ENV` is `production` or `preview` and off elsewhere, so dev servers and
-  tests never write to the shared database; `FINANCIALS_AUTO_REFRESH=1` forces it on,
+  default only where `VERCEL_ENV` is `production` and off elsewhere (staging, PR previews, dev
+  servers, tests), so only reviewed code on main publishes figures to the shared database; `FINANCIALS_AUTO_REFRESH=1` forces it on,
   `=0` turns it and the cron route off.
 - *Status:* `SELECT * FROM "FinancialsRun" ORDER BY "snapshotDate" DESC` shows each day's progress
   (`done`/`total`, `failed`, lease). A stuck run (lease past, never published) is taken over by the
@@ -308,11 +308,16 @@ one transaction, so two edits at once can't lose each other's weights.
 `FinancialStatementLine`, `PriceSnapshot`, `NewsLink`, `Subscription` and their enums, and the
 columns `Company.dataStatus`, `Company.notes`, `Company.sectorSlugs`, `KpiSnapshot.note`.
 `Company.role` stays modelled because it is NOT NULL with no database default. The drops, a default
-for `role`, Row Level Security for the public schema (closing the Supabase REST API's `anon` /
-`authenticated` access; the app connects as `postgres` and is unaffected), an optional
-`Watchlist(companyId)` index and a `KpiSnapshot` retention delete (latest plus one per month) are
-drafted in **`prisma/proposed/2026-10-22_cleanup.sql` - not applied**. It sits outside
-`prisma/migrations` on purpose; each section lists its prerequisites; take a backup first.
+for `role`, an optional `Watchlist(companyId)` index and a `KpiSnapshot` retention delete (latest
+plus one per month) are drafted in **`prisma/proposed/2026-10-22_cleanup.sql`**. It sits outside
+`prisma/migrations` on purpose; each section lists its prerequisites; take a backup first. (A
+read-only check on 7 Dec 2026 found those four tables already gone from the live database.)
+
+**Row Level Security.** The Supabase REST API's `anon` / `authenticated` roles have no privileges on
+any public table (checked 7 Dec 2026), and migration `20261207120000_enable_rls` turns RLS on for
+every table, with no policies. The app connects as `postgres` (owner, BYPASSRLS) and is unaffected.
+A migration that creates a table must also `ENABLE ROW LEVEL SECURITY` on it
+(`src/lib/migrations-rls.test.ts`).
 
 **Connections.** `src/lib/prisma.ts` gives each server instance a pool of at most 5 connections
 that close after 10s idle, because on Vercel every instance has its own pool. Runtime
