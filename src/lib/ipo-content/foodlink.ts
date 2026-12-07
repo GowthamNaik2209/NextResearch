@@ -13,9 +13,10 @@ export const foodlink: IpoReport = {
   sectorSlug: "consumerbrands",
   tagline: "A Mumbai luxury wedding and event caterer that also runs banquets and China Bistro restaurants, valued at ~₹1,191 Cr at its ₹191 issue price",
   asOf: "Dec 2026",
+  ticker: "FOODLINK",
 
   status: {
-    stage: "upcoming",
+    stage: "listed",
     label: "Listed 3 Dec",
     detail: "",
   },
