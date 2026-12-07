@@ -11,12 +11,15 @@ import { buildMarketBrief } from "./market";
 import { closesOn, watchBrief, type Saved } from "./watchlist";
 import { calendarsFor, stockEvents } from "./events";
 import { renderBriefEmail, type BriefEmail } from "./email";
-import { BATCH_MAX, mailerReady, sendBatch, type OutMail } from "./mailer";
+import { BATCH_MAX, deliverBatch, mailerReady, type OutMail } from "./mailer";
 import type { MarketBrief, WatchBrief } from "./types";
 
 const DAY_MS = 86_400_000;
 // A stored brief older than this isn't sent (a send that kept failing for days is stale news).
 const SEND_WITHIN_DAYS = 4;
+// No batch starts with less than this left before the deadline: claim, render and one Resend call
+// (30 s timeout) must finish inside the function's time, or the claimed users are never mailed.
+const BATCH_RESERVE_MS = 45_000;
 
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 export const sendDay = () => new Date(istToday()).toISOString().slice(0, 10);
@@ -88,7 +91,29 @@ export async function hadBrief(ids: string[]): Promise<Set<string>> {
   return new Set(rows.map((r) => r.userId));
 }
 
-export type SendResult = { status: "nothing to send" | "dry run" | "sent" | "partly sent"; day?: string; recipients: number; sent: number; failed: number };
+export type SendResult = {
+  status: "nothing to send" | "dry run" | "sent" | "partly sent";
+  day?: string;
+  recipients: number;
+  sent: number;
+  failed: number;
+  /** Batches with no clear answer from Resend (possibly delivered): kept as claimed, never re-sent. */
+  unconfirmed?: number;
+};
+
+/**
+ * Claims (userId, day) rows for a batch and returns the ids this run claimed. A row another run (or
+ * an earlier batch) already holds is skipped, so two overlapping runs never mail the same person.
+ */
+export async function claimBriefSends(day: string, ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.$queryRaw<{ userId: string }[]>`
+    INSERT INTO "BriefSend" ("userId", "day", "sentAt")
+    SELECT u, ${day}::date, (now() AT TIME ZONE 'UTC') FROM unnest(${[...ids].sort()}::text[]) AS u
+    ON CONFLICT DO NOTHING
+    RETURNING "userId"`;
+  return new Set(rows.map((r) => r.userId));
+}
 
 /** Sends the latest unsent brief to everyone subscribed who hasn't had it yet. `site` is the links' origin. */
 export async function sendStored(deadline: number, site = SITE_URL): Promise<SendResult> {
@@ -98,32 +123,43 @@ export async function sendStored(deadline: number, site = SITE_URL): Promise<Sen
   });
   if (!row) return { status: "nothing to send", recipients: 0, sent: 0, failed: 0 };
   const market = row.data as unknown as MarketBrief;
+  const day = row.day.toISOString().slice(0, 10);
   const done = new Set((await prisma.briefSend.findMany({ where: { day: row.day }, select: { userId: true } })).map((r) => r.userId));
-  const todo = (await subscribers()).filter((s) => !done.has(s.userId));
+  // In userId order, so overlapping runs claim rows in the same order (no deadlock between them).
+  const todo = (await subscribers()).filter((s) => !done.has(s.userId)).sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
   if (!mailerReady()) return { status: "dry run", day: market.day, recipients: todo.length, sent: 0, failed: 0 };
 
   const [watch, before] = await Promise.all([watchBriefs(market, todo.map((s) => s.saved)), hadBrief(todo.map((s) => s.userId))]);
   let sent = 0;
   let failed = 0;
-  for (let i = 0; i < todo.length && Date.now() < deadline; i += BATCH_MAX) {
-    const batch = todo.slice(i, i + BATCH_MAX);
-    const ids = batch.map((s) => s.userId);
-    // Claimed before sending: a run that dies mid-batch never sends these again (a missed email beats a doubled one).
-    await prisma.briefSend.createMany({ data: ids.map((userId) => ({ userId, day: row.day })), skipDuplicates: true });
-    const mails: OutMail[] = batch.map((s, j) => {
-      const e = briefEmail(market, watch[i + j], s.token, site, !before.has(s.userId));
+  let unconfirmed = 0;
+  for (let i = 0; i < todo.length && Date.now() + BATCH_RESERVE_MS < deadline; i += BATCH_MAX) {
+    // Claimed before sending, and only the rows this run claimed are mailed: a run that dies
+    // mid-batch never sends these again (a missed email beats a doubled one).
+    const claimed = await claimBriefSends(day, todo.slice(i, i + BATCH_MAX).map((s) => s.userId));
+    const batch = todo.map((s, k) => ({ s, k })).slice(i, i + BATCH_MAX).filter(({ s }) => claimed.has(s.userId));
+    if (!batch.length) continue;
+    const ids = batch.map(({ s }) => s.userId);
+    const mails: OutMail[] = batch.map(({ s, k }) => {
+      const e = briefEmail(market, watch[k], s.token, site, !before.has(s.userId));
       return { to: s.email, subject: e.subject, html: e.html, text: e.text, unsubscribe: unsubscribeOneClick(s.token, site) };
     });
-    if (await sendBatch(mails)) {
+    const outcome = await deliverBatch(mails, { purpose: `brief/${day}`, retryUntil: deadline });
+    if (outcome === "sent") {
       await prisma.briefSend.updateMany({ where: { day: row.day, userId: { in: ids } }, data: { ok: true } });
       sent += batch.length;
-    } else {
-      // Refused whole: let the next run try them again.
+    } else if (outcome === "refused") {
+      // Refused whole, so nothing went out: let the next run try them again.
       await prisma.briefSend.deleteMany({ where: { day: row.day, userId: { in: ids }, ok: false } });
       failed += batch.length;
+    } else {
+      // Still unclear after the retries, possibly delivered: the claims stay, so no later run mails them again.
+      console.error(`[brief] ${batch.length} emails for ${day} unconfirmed; not re-sent`);
+      unconfirmed += batch.length;
     }
   }
+  // Rows another run claimed count as not sent here: the next run finds nobody left and marks the brief sent.
   const complete = sent === todo.length;
   if (complete) await prisma.morningBrief.update({ where: { day: row.day }, data: { sentAt: new Date() } });
-  return { status: complete ? "sent" : "partly sent", day: market.day, recipients: todo.length, sent, failed };
+  return { status: complete ? "sent" : "partly sent", day: market.day, recipients: todo.length, sent, failed, unconfirmed };
 }
