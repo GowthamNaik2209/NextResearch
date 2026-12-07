@@ -120,7 +120,7 @@ export function Tape({ tape, covers, mine = new Set<string>() }: { tape: TapePar
           ) : (
             <p className="text-ink-soft">No covered company traded three times its usual volume.</p>
           )}
-          {anyRoundTrip && <p className="mt-2 text-label text-ink-soft">Marked "round trip": the spike came from same-day buy-and-sell bulk deals by trading firms, not new owners.</p>}
+          {anyRoundTrip && <p className="mt-2 text-label text-ink-soft">Marked &ldquo;round trip&rdquo;: the spike came from same-day buy-and-sell bulk deals by trading firms, not new owners.</p>}
         </div>
       </div>
       {(tape.gainers.length > 0 || tape.fallers.length > 0) && (
