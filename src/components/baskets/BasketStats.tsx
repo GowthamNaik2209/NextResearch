@@ -124,7 +124,7 @@ export function BasketStats({
       label: "Sortino",
       value: s?.sortino != null ? ratio(s.sortino) : NA,
       sub: s && s.sortino == null && s.vol == null ? SHORT : `target: repo rate ${pct(MARKET.rf * 100, 1)}`,
-      help: "Annualised return above the RBI repo rate per unit of downside volatility (only falling bars count). Higher is better; above 1 is good.",
+      help: "Annualised return above the RBI repo rate per unit of downside volatility (only bars below the repo rate count). Higher is better; above 1 is good.",
     },
     {
       label: `Beta · ${BENCH.name}`,

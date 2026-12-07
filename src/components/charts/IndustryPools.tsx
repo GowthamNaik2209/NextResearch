@@ -170,7 +170,7 @@ export function IndustryPools({
               onClick={() => setMetric(x.id)}
               className={"min-h-8 flex-none rounded-full border px-3 text-xs transition sm:text-[13px] " + (metric === x.id ? "border-accent bg-accent font-semibold text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")}
             >
-              {metricLabel(x, pools.year)}
+              {x.label}
             </button>
           ))}
         </div>
@@ -222,15 +222,15 @@ export function IndustryPools({
       )}
 
       {view === "layer" ? (
-        <LayerRows layers={layers} metric={metric} year={pools.year} sel={sel} onPick={setPicked} />
+        <LayerRows layers={layers} metric={metric} sel={sel} onPick={setPicked} />
       ) : (
-        <CompanyRows companies={counted} colorOf={colorOf} metric={metric} year={pools.year} />
+        <CompanyRows companies={counted} colorOf={colorOf} metric={metric} />
       )}
 
-      {sel && <LayerCompanies layer={layers.find((l) => l.name === sel)!} metric={metric} year={pools.year} onCompare={onCompare} />}
+      {sel && <LayerCompanies layer={layers.find((l) => l.name === sel)!} metric={metric} onCompare={onCompare} />}
 
       <p className="max-w-4xl text-[11px] leading-relaxed text-ink-soft sm:text-xs">
-        Company-wide {pools.year} figures, each company in its main layer; one-off years left out of profit. P/E is today&rsquo;s market cap over {pools.year} profit; ROCE is the layer median.
+        Company-wide {pools.year} figures, each company in its main layer; one-off years left out of profit. P/E is each company&rsquo;s trailing P/E, as in Pro tables; a layer&rsquo;s is its market cap over the earnings those P/Es imply. ROCE is the layer median.
         {pools.companies.some((c) => c.kind && c.kind !== "operating") && " Margin and ROCE are not meaningful for lenders and insurers, so they are left out of those; P/B, ROE and the lender and insurer figures are layer medians."}
       </p>
     </div>
@@ -396,7 +396,7 @@ function Axis({ tk, x, id }: { tk: number[]; x: (v: number) => number; id: PoolM
 }
 
 /** The metric by layer, in the map's order: a pool split into its companies, a rate as a bar with each company as a dot. */
-type RowsProps = { layers: LayerPool[]; metric: PoolMetricId; year: string; sel?: string; onPick: (l: string) => void };
+type RowsProps = { layers: LayerPool[]; metric: PoolMetricId; sel?: string; onPick: (l: string) => void };
 
 /** A lender (insurer) metric no covered lender (insurer) has yet: one line saying so, not an empty axis. */
 function LayerRows(props: RowsProps) {
@@ -406,7 +406,7 @@ function LayerRows(props: RowsProps) {
   return <LayerRowsChart {...props} />;
 }
 
-function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
+function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
   const m = poolMetric(metric);
   const shown = layers.filter((l) => l.all.length);
   const only = metricKind(metric);
@@ -431,7 +431,7 @@ function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
     <div ref={box} className="flex flex-col gap-1">
       {tipNode}
       <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
-        {metricLabel(m, year)} by layer{m.kind === "rate" && " · dots are companies"}
+        {m.label} by layer{m.kind === "rate" && " · dots are companies"}
       </h3>
       {rows.map(({ l, items, total }, i) => {
         const share = totalShares[i].share;
@@ -523,7 +523,7 @@ function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
 }
 
 /** Every counted company ranked on the metric, each bar in its layer's colour. */
-function CompanyRows({ companies, colorOf, metric, year, titled = true }: { companies: PoolCompany[]; colorOf: Map<string, string>; metric: PoolMetricId; year: string; titled?: boolean }) {
+function CompanyRows({ companies, colorOf, metric, titled = true }: { companies: PoolCompany[]; colorOf: Map<string, string>; metric: PoolMetricId; titled?: boolean }) {
   const m = poolMetric(metric);
   const only = metricKind(metric);
   // A lender (insurer) metric lists the lenders (insurers) only; the rest are not applicable. VNB
@@ -547,7 +547,7 @@ function CompanyRows({ companies, colorOf, metric, year, titled = true }: { comp
     <div className="flex flex-col gap-0.5">
       {titled && (
         <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
-          {metricLabel(m, year)} by company · {ranked.length}
+          {m.label} by company · {ranked.length}
         </h3>
       )}
       {ranked.map(({ c, v }, i) => {
@@ -609,7 +609,7 @@ function CompanyRows({ companies, colorOf, metric, year, titled = true }: { comp
  * low-exposure list, to add from there). Every figure for them side by side is Pro tables of the
  * layer, which needs a tablet or a computer, so its button is left off phones.
  */
-function LayerCompanies({ layer, metric, year, onCompare }: { layer: LayerPool; metric: PoolMetricId; year: string; onCompare?: (zone: string) => void }) {
+function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric: PoolMetricId; onCompare?: (zone: string) => void }) {
   const zone = layer.zone;
   return (
     <div id="pools-companies" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-2 border-t border-line pt-4 outline-none">
@@ -632,7 +632,7 @@ function LayerCompanies({ layer, metric, year, onCompare }: { layer: LayerPool; 
         )}
       </div>
       {layer.counted.length ? (
-        <CompanyRows companies={layer.counted} colorOf={new Map([[layer.name, layer.color]])} metric={metric} year={year} titled={false} />
+        <CompanyRows companies={layer.counted} colorOf={new Map([[layer.name, layer.color]])} metric={metric} titled={false} />
       ) : (
         <p className="text-xs text-ink-soft sm:text-[13px]">Only low-exposure companies here. Add them from the low-exposure list above to see them.</p>
       )}
@@ -640,11 +640,6 @@ function LayerCompanies({ layer, metric, year, onCompare }: { layer: LayerPool; 
   );
 }
 
-/** A metric's name as shown: P/E carries its year ("P/E (FY26)"), as it is market cap over that
- * year's profit, not the trailing P/E the stock pop-ups and decks show. */
-function metricLabel(m: { id: PoolMetricId; label: string }, year: string): string {
-  return m.id === "pe" ? `${m.label} (${year})` : m.label;
-}
 
 /**
  * "Low-exposure: 2 of 4 added": a checklist of the industry's low-exposure companies, each with its

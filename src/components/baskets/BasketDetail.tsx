@@ -612,8 +612,10 @@ export function BasketDetail(p: BasketDetailProps) {
     if (seq !== itemsSeq.current) return;
     if (!res) res = await fetch(`/api/baskets/${p.id}`).then((r) => (r.ok ? (r.json() as Promise<Saved>) : null), () => null);
     if (!res || seq !== itemsSeq.current) return;
-    // A stock the server has that this page never loaded (added elsewhere): its record first.
-    await fetchMissing(res.items.map((i) => i.ticker));
+    // A stock the server has that this page never loaded (added elsewhere): its record first, asked
+    // twice (one without a record isn't shown until the next visit).
+    const tickers = res.items.map((i) => i.ticker);
+    if (!(await fetchMissing(tickers))) await fetchMissing(tickers);
     if (seq !== itemsSeq.current) return;
     act({ type: "sync", items: res.items.map((i) => i.ticker), known: knownRecords(), weights: weighting === "custom" ? res.weights : null });
     const w = current().custom;

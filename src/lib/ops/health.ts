@@ -116,7 +116,7 @@ export function evaluateHealth(input: HealthInputs, now: Date, skipped: Readonly
       true,
       fr && fr.status !== "PUBLISHED"
         ? fr.held?.length
-          ? `run held before publishing, the figures look broken: ${fr.held.join("; ")} (check with scripts/refresh-financials.ts, then --apply)`
+          ? `run held before publishing, the figures look broken: ${fr.held.join("; ")} (check with scripts/refresh-financials.ts, then --apply --force once the figures are confirmed right)`
           : `run ${fr.status}: ${fr.done}/${fr.total} done, ${fr.failed} failed${fr.status === "FAILED" ? " (needs a manual run: scripts/refresh-financials.ts --apply)" : ""}`
         : undefined,
     ),

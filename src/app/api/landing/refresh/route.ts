@@ -9,6 +9,7 @@
 // (src/lib/ops/cron-status.ts).
 //
 // LANDING_AUTO_REFRESH=0 turns it off. Crons run on production deployments only.
+import { revalidatePath } from "next/cache";
 import { cronAuthorized } from "@/lib/cron-auth";
 import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { prisma } from "@/lib/prisma";
@@ -35,6 +36,9 @@ async function handle(request: Request) {
     const start = Date.now();
     const prices = await waitForPrices(prisma, start + PRICES_WAIT_MS);
     const warm = await warmMarketStocks(start + BUDGET_MS);
+    // The landing page is cached for 15 minutes: one rebuilt while the figures were being worked out
+    // would keep reading "updating" until then, so the next visit rebuilds it with the day's figures.
+    if (warm.done) revalidatePath("/");
     return cronJson({ ...warm, prices }, landingDegraded(prices, warm));
   } catch (e) {
     console.error("landing refresh (cron): failed", e);

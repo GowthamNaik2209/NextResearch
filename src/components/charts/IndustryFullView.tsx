@@ -45,6 +45,12 @@ function loadIndustry(slug: string) {
   return p;
 }
 
+/** This entry's own history marks, kept when the view rewrites its URL in place (another industry, whole industry). */
+function nrMarks() {
+  const st = window.history.state;
+  return { nrView: !!st?.nrView, ...(st?.nrStep ? { nrStep: true, nrBase: !!st.nrBase } : {}) };
+}
+
 const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Industry pools", pro: "Pro tables" };
 
 /**
@@ -78,23 +84,30 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
   const closeRef = useRef<HTMLButtonElement>(null);
   // Opened from this page's button: step back. Arrived on a link from another page of the site (the
   // landing page's buttons): back there too. Otherwise (a shared link) stay on the overview page.
+  // Pro tables opened from the pools ("Compare every figure") is a step of its own: Back returns to the
+  // pools, but ✕ and Esc close the whole view, stepping back past both where the pools would have.
   const close = () => {
-    if (window.history.state?.nrView || cameFrom()) window.history.back();
+    const st = window.history.state;
+    if (st?.nrStep) {
+      if (st.nrBase) window.history.go(-2);
+      else window.history.replaceState(null, "", viewUrl(null));
+    } else if (st?.nrView || cameFrom()) window.history.back();
     else window.history.replaceState(null, "", viewUrl(null));
   };
   const closeFn = useRef(close);
   useEffect(() => {
     closeFn.current = close;
   });
-  const wholeIndustry = () => window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, slug));
+  const wholeIndustry = () => window.history.replaceState(nrMarks(), "", viewUrl(view, slug));
   // The pools' "Compare every figure": Pro tables of that layer, a step of its own (Back returns to the pools).
   const compare = (zone: string) => {
-    window.history.pushState({ nrView: true }, "", viewUrl("pro", slug, zone));
+    // nrBase: whether closing the pools would have stepped back (opened from a button, or a link on the site).
+    window.history.pushState({ nrView: true, nrStep: true, nrBase: !!window.history.state?.nrView || !!cameFrom() }, "", viewUrl("pro", slug, zone));
     body.current?.scrollTo(0, 0);
   };
   const pick = (s: string) => {
     // In place: Back still closes the view rather than stepping through industries.
-    window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, s));
+    window.history.replaceState(nrMarks(), "", viewUrl(view, s));
     body.current?.scrollTo(0, 0);
   };
 
@@ -107,7 +120,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
     if (new URLSearchParams(window.location.search).has("pick")) {
       const p = new URLSearchParams(window.location.search);
       p.delete("pick");
-      window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", window.location.pathname + `?${p}` + window.location.hash);
+      window.history.replaceState(nrMarks(), "", window.location.pathname + `?${p}` + window.location.hash);
     }
     const onKey = (e: KeyboardEvent) => {
       // A stock pop-up on top handles its own keys.
