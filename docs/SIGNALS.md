@@ -67,7 +67,8 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - Growth of ₹100: the rules, the stock bought and held, and the Nifty 50, over the chosen range
   (1, 2, 3 or 5 years; indicators use the history before it, so a 200-day average exists from day one
   when there is enough).
-- CAGR, largest fall, Sharpe and Sortino (risk-free rate: the RBI repo rate, `MARKET.rf`), trades,
+- CAGR (only over 1.1 years or more, `MIN_CAGR_YEARS` in `src/lib/math.ts`; under it the plain
+  return), largest fall, Sharpe and Sortino (risk-free rate: the RBI repo rate, `MARKET.rf`), trades,
   win rate, average win and loss, payoff, average days held, share of time invested, and the open
   trade, if any.
 - First 60% of the range against the last 40%: a rule that only works in the earlier part was
@@ -130,8 +131,9 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
   at most 50. Opening that stock or basket again loads them; `/signals` with no stock in the link
   reopens the most recently saved one. Saving, the email switch and delete are in "My signals".
 - The nightly check (`/api/signals/alerts`, 8:30 pm IST on weekdays, after the evening price
-  top-up) runs every saved signal with its email on against the newest close and logs each entry or
-  exit met (`SignalEvent`, unique per close, so a second run adds nothing). Each user then gets one
+  top-up) runs every saved signal with its email on against each close since it was last checked (up
+  to 5, so a missed night is caught up) and logs each entry or exit met (`SignalEvent`, unique per
+  close, so a second run adds nothing). Each user then gets one
   email listing them (`alert-email.ts`), with a one-click unsubscribe that turns all their alerts off.
 - Emails go out only with `SIGNAL_ALERTS_SEND=1` (and the brief's Resend keys); otherwise the check
   logs and sends nothing. `POST /api/signals/alerts/test-send?email=` (local dev only) sends a preview

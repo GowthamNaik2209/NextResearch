@@ -8,6 +8,7 @@
 //
 // Same guard as the other crons (CRON_SECRET). SIGNAL_ALERTS_CHECK=0 turns the check off.
 import { cronAuthorized } from "@/lib/cron-auth";
+import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { ensureFinancials } from "@/lib/financials/load";
 import { checkSignals, sendAlerts } from "@/lib/signals/alerts";
 import { prisma } from "@/lib/prisma";
@@ -21,13 +22,20 @@ const SEND_BUDGET_MS = 290_000;
 // Longest wait for a running price top-up (out of the check's budget).
 const PRICES_WAIT_MS = 45_000;
 
-export async function GET(request: Request) {
+// The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
+// a chunk queued at the end of this call would be cut off by the time limit and its lease would hold
+// up the visit-triggered ones.
+export function GET(request: Request) {
+  return withoutVisitRefresh(() => handle(request));
+}
+
+async function handle(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.SIGNAL_ALERTS_CHECK === "0") return Response.json({ status: "disabled" });
   try {
     const start = Date.now();
     const prices = await waitForPrices(prisma, start + PRICES_WAIT_MS);
-    await ensureFinancials();
+    await ensureFinancials({ scheduleRefresh: false });
     const check = await checkSignals(start + CHECK_BUDGET_MS);
     const send = await sendAlerts(start + SEND_BUDGET_MS);
     console.log("signals alerts", JSON.stringify({ check, send, prices }));

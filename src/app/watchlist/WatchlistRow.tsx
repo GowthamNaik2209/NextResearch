@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { SectorSupplier } from "@/lib/sector-content";
 import { WatchlistButton, isWatched, restoreToWatchlist, subscribeWatchlist } from "@/components/sector-explorer/WatchlistButton";
 import { OpenStockCard } from "@/components/stock/OpenStockCard";
 
@@ -12,13 +11,14 @@ import { OpenStockCard } from "@/components/stock/OpenStockCard";
 export function WatchlistRow({
   ticker,
   name,
-  supplier,
+  opens,
   className,
   children,
 }: {
   ticker: string;
   name: string;
-  supplier: SectorSupplier | null;
+  /** A covered company: the card opens its pop-up (the record is fetched on opening). */
+  opens: boolean;
   className: string;
   children: React.ReactNode;
 }) {
@@ -83,8 +83,8 @@ export function WatchlistRow({
 
   // Dashed and flat while removed: reads as a placeholder, not a card to open.
   const boxClass = removed ? className.replace("bg-panel", "bg-transparent border-dashed").replace("hover:border-accent", "") : className;
-  return supplier ? (
-    <OpenStockCard ticker={ticker} supplier={supplier} disabled={removed} className={boxClass}>
+  return opens ? (
+    <OpenStockCard ticker={ticker} disabled={removed} className={boxClass}>
       {body}
     </OpenStockCard>
   ) : (

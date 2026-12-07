@@ -2,16 +2,13 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { InfoTip } from "@/components/InfoTip";
-import { ScrollX } from "@/components/ScrollX";
 import { useSegmentTip } from "@/components/charts/SegmentTip";
 import { StockLink } from "@/components/stock/StockLink";
 import { NA, croreShort, pct } from "@/lib/format";
 import { notMeaningfulNote } from "@/lib/financials/kinds";
 import { poolFmt, poolTick } from "./pool-format";
-import { firstDesc, nextSort, sortRows, type PoolSort, type PoolSortKey } from "./pool-table";
 import {
   LOWER_IS_BETTER,
-  POOL_METRICS,
   companyValue,
   countedCompanies,
   swampLine,
@@ -30,7 +27,6 @@ import {
   type IndustryPools as Pools,
   type LayerPool,
   type PoolCompany,
-  type PoolMetric,
   type PoolMetricId,
   type PoolTakeaway,
   type TakeawayRow,
@@ -39,7 +35,8 @@ import {
 // The industry page's "Industry pools" panel: how the industry's revenue, profit and market value
 // split across its layers and companies (the maths and its rules are in src/lib/baskets/pools.ts).
 // Three 100% bars show where the money sits; under them the chosen metric by layer or by company,
-// then the picked layer's companies with every figure.
+// then the picked layer's companies on the chosen metric. The full table of a layer's companies is
+// Pro tables (`onCompare` opens it on that layer, tablets and computers).
 
 export type PoolsView = "layer" | "company";
 type View = PoolsView;
@@ -57,9 +54,6 @@ const nmNote = (c: PoolCompany, id: PoolMetricId) => (RETURN_ON_SALES_OR_CAPITAL
 // The insurers' hand-kept figures; a stale quarter's is marked.
 const HAND_KEPT: ReadonlySet<PoolMetricId> = new Set(["vnb", "combined", "solvency"]);
 const STALE_NOTE = "older figure";
-// Short cell marks in the layer table, explained under it: not meaningful (a lender's margin) and not applicable (a lender's NPA for a cable maker).
-const NM = "n.m.";
-const NAP = "n.a.";
 const PENDING_TITLE = { lender: "Lending figures not yet added", insurer: "Insurance figures not yet added" } as const;
 
 /** In place of the rows while no covered lender (insurer) has the chosen figure yet. */
@@ -110,10 +104,13 @@ export function IndustryPools({
   onMetric,
   view: viewIn,
   onView,
+  onCompare,
   titled = true,
 }: {
   pools: Pools;
   titled?: boolean;
+  /** Opens Pro tables on a layer (its 3D map zone id); left out where the industry has no Pro tables. */
+  onCompare?: (zone: string) => void;
   metric?: PoolMetricId;
   onMetric?: (m: PoolMetricId) => void;
   view?: View;
@@ -173,7 +170,7 @@ export function IndustryPools({
               onClick={() => setMetric(x.id)}
               className={"min-h-8 flex-none rounded-full border px-3 text-xs transition sm:text-[13px] " + (metric === x.id ? "border-accent bg-accent font-semibold text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")}
             >
-              {metricLabel(x, pools.year)}
+              {x.label}
             </button>
           ))}
         </div>
@@ -225,15 +222,15 @@ export function IndustryPools({
       )}
 
       {view === "layer" ? (
-        <LayerRows layers={layers} metric={metric} year={pools.year} sel={sel} onPick={setPicked} />
+        <LayerRows layers={layers} metric={metric} sel={sel} onPick={setPicked} />
       ) : (
-        <CompanyRows companies={counted} colorOf={colorOf} metric={metric} year={pools.year} />
+        <CompanyRows companies={counted} colorOf={colorOf} metric={metric} />
       )}
 
-      {sel && <LayerTable layer={layers.find((l) => l.name === sel)!} metric={metric} year={pools.year} offered={offered} />}
+      {sel && <LayerCompanies layer={layers.find((l) => l.name === sel)!} metric={metric} onCompare={onCompare} />}
 
       <p className="max-w-4xl text-[11px] leading-relaxed text-ink-soft sm:text-xs">
-        Company-wide {pools.year} figures, each company in its main layer; one-off years left out of profit. P/E is today&rsquo;s market cap over {pools.year} profit; ROCE is the layer median.
+        Company-wide {pools.year} figures, each company in its main layer; one-off years left out of profit. P/E is each company&rsquo;s trailing P/E, as in Pro tables; a layer&rsquo;s is its market cap over the earnings those P/Es imply. ROCE is the layer median.
         {pools.companies.some((c) => c.kind && c.kind !== "operating") && " Margin and ROCE are not meaningful for lenders and insurers, so they are left out of those; P/B, ROE and the lender and insurer figures are layer medians."}
       </p>
     </div>
@@ -399,7 +396,7 @@ function Axis({ tk, x, id }: { tk: number[]; x: (v: number) => number; id: PoolM
 }
 
 /** The metric by layer, in the map's order: a pool split into its companies, a rate as a bar with each company as a dot. */
-type RowsProps = { layers: LayerPool[]; metric: PoolMetricId; year: string; sel?: string; onPick: (l: string) => void };
+type RowsProps = { layers: LayerPool[]; metric: PoolMetricId; sel?: string; onPick: (l: string) => void };
 
 /** A lender (insurer) metric no covered lender (insurer) has yet: one line saying so, not an empty axis. */
 function LayerRows(props: RowsProps) {
@@ -409,7 +406,7 @@ function LayerRows(props: RowsProps) {
   return <LayerRowsChart {...props} />;
 }
 
-function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
+function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
   const m = poolMetric(metric);
   const shown = layers.filter((l) => l.all.length);
   const only = metricKind(metric);
@@ -434,7 +431,7 @@ function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
     <div ref={box} className="flex flex-col gap-1">
       {tipNode}
       <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
-        {metricLabel(m, year)} by layer{m.kind === "rate" && " · dots are companies"}
+        {m.label} by layer{m.kind === "rate" && " · dots are companies"}
       </h3>
       {rows.map(({ l, items, total }, i) => {
         const share = totalShares[i].share;
@@ -526,7 +523,7 @@ function LayerRowsChart({ layers, metric, year, sel, onPick }: RowsProps) {
 }
 
 /** Every counted company ranked on the metric, each bar in its layer's colour. */
-function CompanyRows({ companies, colorOf, metric, year }: { companies: PoolCompany[]; colorOf: Map<string, string>; metric: PoolMetricId; year: string }) {
+function CompanyRows({ companies, colorOf, metric, titled = true }: { companies: PoolCompany[]; colorOf: Map<string, string>; metric: PoolMetricId; titled?: boolean }) {
   const m = poolMetric(metric);
   const only = metricKind(metric);
   // A lender (insurer) metric lists the lenders (insurers) only; the rest are not applicable. VNB
@@ -548,9 +545,11 @@ function CompanyRows({ companies, colorOf, metric, year }: { companies: PoolComp
   );
   return (
     <div className="flex flex-col gap-0.5">
-      <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
-        {metricLabel(m, year)} by company · {ranked.length}
-      </h3>
+      {titled && (
+        <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
+          {m.label} by company · {ranked.length}
+        </h3>
+      )}
       {ranked.map(({ c, v }, i) => {
         const color = colorOf.get(c.layer) ?? "#64748B";
         const a = v == null ? 0 : x(Math.min(0, v));
@@ -605,150 +604,42 @@ function CompanyRows({ companies, colorOf, metric, year }: { companies: PoolComp
   );
 }
 
-/** A metric's name as shown: P/E carries its year ("P/E (FY26)"), as it is market cap over that
- * year's profit, not the trailing P/E the stock pop-ups and decks show. */
-function metricLabel(m: { id: PoolMetricId; label: string }, year: string): string {
-  return m.id === "pe" ? `${m.label} (${year})` : m.label;
-}
-
-// The company column stays put while the figures scroll sideways (a phone shows two or three).
-const STICKY = "sticky left-0 z-[1] min-w-[8.5rem] max-w-[11rem] bg-panel sm:static sm:max-w-none";
-
 /**
- * The picked layer's companies with every figure; the chosen metric's column is marked. Every column
- * heading sorts the table (best first on the first tap, reversed on the next); it starts sorted by the
- * chosen metric and goes back to it when another metric is picked.
+ * The picked layer's companies on the chosen metric (the counted ones: the rest are in the
+ * low-exposure list, to add from there). Every figure for them side by side is Pro tables of the
+ * layer, which needs a tablet or a computer, so its button is left off phones.
  */
-function LayerTable({ layer, metric, year, offered }: { layer: LayerPool; metric: PoolMetricId; year: string; offered: PoolMetric[] }) {
-  // Each column's number is the one its cell shows, so the order matches what is read.
-  const margin = (c: PoolCompany) => (nmNote(c, "margin") || c.np[1] == null || !c.rev[1] ? null : c.np[1] / c.rev[1]);
-  const pe = (c: PoolCompany) => (c.np[1] != null && c.np[1] > 0 && c.mcapCr != null ? c.mcapCr / c.np[1] : null);
-  const cols: { id: PoolMetricId; label: string; value: (c: PoolCompany) => number | null; cell: (c: PoolCompany) => string }[] = [
-    { id: "rev", label: "Revenue", value: (c) => c.rev[1] ?? null, cell: (c) => croreShort(c.rev[1]) },
-    { id: "np", label: "Net profit", value: (c) => c.np[1] ?? null, cell: (c) => croreShort(c.np[1]) },
-    { id: "margin", label: "Margin", value: margin, cell: (c) => (nmNote(c, "margin") ? NM : margin(c) != null ? pct(margin(c)! * 100) : NA) },
-    { id: "growth", label: "Rev growth", value: (c) => companyValue(c, "growth"), cell: (c) => fmt("growth", companyValue(c, "growth")) },
-    { id: "mcap", label: "Mkt cap", value: (c) => c.mcapCr ?? null, cell: (c) => croreShort(c.mcapCr) },
-    { id: "pe", label: `P/E (${year})`, value: pe, cell: (c) => (pe(c) != null ? `${pe(c)!.toFixed(1)}×` : c.np[1] != null && c.np[1] <= 0 ? "loss" : NA) },
-    { id: "roce", label: "ROCE", value: (c) => (nmNote(c, "roce") ? null : companyValue(c, "roce")), cell: (c) => (nmNote(c, "roce") ? NM : fmt("roce", companyValue(c, "roce"))) },
-    // The lender and insurer figures when the industry offers them (P/B and ROE for every company;
-    // a lender's figure reads "n.a." for everyone else, an insurer's likewise).
-    ...offered
-      .filter((m) => !POOL_METRICS.some((p) => p.id === m.id))
-      .map((m) => ({
-        id: m.id,
-        label: m.label,
-        value: (c: PoolCompany) => (metricApplies(c, m.id) ? companyValue(c, m.id) : null),
-        cell: (c: PoolCompany) => (metricApplies(c, m.id) ? fmt(m.id, companyValue(c, m.id)) : NAP),
-      })),
-  ];
-  // The tapped column, remembered with the metric it was tapped under: picking another metric sorts by it again.
-  const [tapped, setTapped] = useState<(PoolSort & { metric: PoolMetricId }) | null>(null);
-  const sort: PoolSort = tapped && tapped.metric === metric ? tapped : { key: metric, desc: firstDesc(metric) };
-  const onSort = (k: PoolSortKey) => setTapped({ ...nextSort(sort, k), metric });
-  const valueOf = (c: PoolCompany): number | string | null => {
-    if (sort.key === "name") return c.name;
-    const col = cols.find((x) => x.id === sort.key);
-    return col ? col.value(c) : companyValue(c, sort.key);
-  };
-  // Only the companies that count: the rest are in the low-exposure list, to add from there.
-  const rows = sortRows(layer.counted, sort, valueOf);
-  // The short marks used in the cells, explained once under the table.
-  // A column that reads n.a. or n.m. for every company in the layer is left out (ROA and NPAs for
-  // insurers, margin and ROCE for banks), except the chosen metric's, which the panel is about.
-  const blank = new Set([NA, NM, NAP]);
-  const shown = cols.filter((col) => col.id === metric || col.id === sort.key || rows.some((c) => !blank.has(col.cell(c))));
-  // The shaded column is the one the table is sorted by (the chosen metric until a heading is tapped).
-  const marked = sort.key === "name" ? metric : sort.key;
-  const hasNm = shown.some((col) => rows.some((c) => col.cell(c) === NM));
-  const hasNa = shown.some((col) => rows.some((c) => col.cell(c) === NAP));
+function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric: PoolMetricId; onCompare?: (zone: string) => void }) {
+  const zone = layer.zone;
   return (
     <div id="pools-companies" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-2 border-t border-line pt-4 outline-none">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
           <span aria-hidden className="h-3 w-3 flex-none rounded-sm" style={{ backgroundColor: layer.color }} />
           {layer.name}
+          <span className="text-[11px] font-normal text-ink-soft tabular-nums sm:text-xs">
+            {layer.counted.length} counted · {croreShort(groupValue(layer.counted, "rev"))} revenue · {croreShort(groupValue(layer.counted, "np"))} profit
+          </span>
         </h3>
-        <p className="text-[11px] text-ink-soft tabular-nums sm:text-xs">
-          {layer.counted.length} counted · {croreShort(groupValue(layer.counted, "rev"))} revenue · {croreShort(groupValue(layer.counted, "np"))} profit
-        </p>
-      </div>
-      {!rows.length && <p className="text-xs text-ink-soft sm:text-[13px]">Only low-exposure companies here. Add them from the low-exposure list above to see them.</p>}
-      <div className={rows.length ? "" : "hidden"}>
-        <ScrollX hint={<>Scroll sideways for every column &rarr;</>}>
-        <table className="w-full min-w-[640px] border-collapse text-xs tabular-nums sm:text-[13px]">
-          <thead>
-            <tr className="border-b border-line text-[11px] text-ink-soft">
-              <SortHead label="Company" k="name" sort={sort} onSort={onSort} className={STICKY + " pr-2 text-left"} />
-              {shown.map((c) => (
-                <SortHead key={c.id} label={c.label} k={c.id} sort={sort} onSort={onSort} right className={"px-2 " + (c.id === marked ? "bg-panel-2 text-ink" : "")} />
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((c) => {
-              return (
-                <tr key={c.ticker} className="border-b border-line text-ink">
-                  <td className={STICKY + " py-1.5 pr-2"}>
-                    <StockLink ticker={c.ticker} className="tap-y hover:text-accent">
-                      {c.name}
-                    </StockLink>
-                    <span className="ml-1.5 font-mono text-[10px] text-ink-soft">{c.ticker}</span>
-                    {c.oneOff && <Tag title={`${c.oneOff}: its profit, margin and P/E are left out of the pool totals`}>One-off year · profit not in totals</Tag>}
-                    {c.insurerFresh === "stale" && <Tag title="Its VNB margin, combined and solvency ratios are from a quarter more than 200 days back">Older figure</Tag>}
-                  </td>
-                  {shown.map((col) => (
-                    <td key={col.id} className={"px-2 py-1.5 text-right whitespace-nowrap " + (col.id === marked ? "bg-panel-2 font-semibold" : "") + (col.id === "np" && (c.np[1] ?? 0) < 0 ? " text-danger" : "")}>
-                      {col.cell(c)}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-        </ScrollX>
-        {(hasNm || hasNa) && (
-          <p className="mt-1.5 text-[11px] text-ink-soft">
-            {hasNm && <>n.m.: not meaningful for lenders and insurers (margin and ROCE).</>}
-            {hasNm && hasNa && " "}
-            {hasNa && `n.a.: not applicable (${[offered.some((m) => metricKind(m.id) === "lender") && "ROA and NPAs are lenders’ figures", offered.some((m) => metricKind(m.id) === "insurer") && "VNB margin is life insurers’, combined ratio general and health insurers’, solvency every insurer’s"].filter(Boolean).join("; ")}).`}
-          </p>
+        {onCompare && zone && layer.counted.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onCompare(zone)}
+            className="flex min-h-9 flex-none items-center gap-1.5 rounded-lg border border-btn px-3 text-xs font-semibold text-ink hover:bg-accent/10 max-sm:hidden sm:text-[13px]"
+          >
+            Compare every figure in Pro tables <span aria-hidden className="text-accent">&rarr;</span>
+          </button>
         )}
       </div>
+      {layer.counted.length ? (
+        <CompanyRows companies={layer.counted} colorOf={new Map([[layer.name, layer.color]])} metric={metric} titled={false} />
+      ) : (
+        <p className="text-xs text-ink-soft sm:text-[13px]">Only low-exposure companies here. Add them from the low-exposure list above to see them.</p>
+      )}
     </div>
   );
 }
 
-/** A column heading that sorts the layer table: tap for best first, tap again to reverse. */
-function SortHead({ label, k, sort, onSort, right = false, className = "" }: { label: string; k: PoolSortKey; sort: PoolSort; onSort: (k: PoolSortKey) => void; right?: boolean; className?: string }) {
-  const on = sort.key === k;
-  const way = (desc: boolean) => (k === "name" ? (desc ? "Z to A" : "A to Z") : desc ? "high to low" : "low to high");
-  return (
-    <th scope="col" aria-sort={on ? (sort.desc ? "descending" : "ascending") : "none"} className={"py-1 font-semibold whitespace-nowrap " + (right ? "text-right " : "") + className}>
-      <button
-        type="button"
-        onClick={() => onSort(k)}
-        aria-label={on ? `${label}, ${way(sort.desc)}. Tap for ${way(!sort.desc)}` : `Sort by ${label}, ${way(firstDesc(k))}`}
-        title={on ? `Sorted ${way(sort.desc)} · tap for ${way(!sort.desc)}` : `Sort ${way(firstDesc(k))}`}
-        className={"tap-y inline-flex min-h-7 items-center gap-1 whitespace-nowrap hover:text-ink pointer-coarse:min-h-10 pointer-coarse:min-w-11 " + (right ? "justify-end " : "") + (on ? "text-ink" : "")}
-      >
-        {label}
-        <span aria-hidden className={on ? "" : "opacity-30"}>
-          {on && !sort.desc ? "▲" : "▼"}
-        </span>
-      </button>
-    </th>
-  );
-}
-
-function Tag({ title, children }: { title: string; children: string }) {
-  return (
-    <span title={title} className="ml-1.5 inline-block rounded border border-line px-1 align-[1px] text-[9px] font-semibold uppercase tracking-wide text-amber-ink">
-      {children}
-    </span>
-  );
-}
 
 /**
  * "Low-exposure: 2 of 4 added": a checklist of the industry's low-exposure companies, each with its

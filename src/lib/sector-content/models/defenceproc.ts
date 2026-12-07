@@ -83,8 +83,6 @@ export const DEFENCEPROC_VIEWS = [
     // fills a portrait phone stage as well as the desktop one.
     pos: [4.68, 8.61, 10.54],
     target: [0.18, 0.3, 0.9],
-    narration:
-      "Welcome to the defence procurement yard. A Defence Acquisition Council approval is only a promise to buy. This yard shows what that promise turns into: missiles, drones, guns and ships tested on the range in front, and the hangar, electronics lab and ordnance shop behind where Indian industry builds them.",
   },
   {
     id: "range",
@@ -92,8 +90,6 @@ export const DEFENCEPROC_VIEWS = [
     // From the front and high enough to take in the whole range, howitzer to frigate.
     pos: [0.5, 7.4, 11.4],
     target: [0.3, 0.2, 1.4],
-    narration:
-      "The trials and acceptance range. Before any contract is signed, equipment goes through field trials here: the howitzer on the test track, the canister missile launcher, the drone pad and the counter-drone jammer. Trials are the slowest step between an approval and an order. At the jetty on the right a frigate is fitting out: warships and submarines are the largest single contracts in Indian defence.",
   },
   {
     id: "hangar",
@@ -101,8 +97,6 @@ export const DEFENCEPROC_VIEWS = [
     label: "Assembly Hangar",
     pos: [2.2, 3.5, 2.4],
     target: [-0.45, 0.25, -1.95],
-    narration:
-      "Inside the assembly hangar: a delta-wing fighter and a light helicopter on the aircraft line, an engine on its cradle beside a wing jig, and military trucks on the vehicle line. This is where platform primes turn orders into deliveries, and where engine supply often sets the pace.",
   },
   {
     id: "lab",
@@ -110,8 +104,6 @@ export const DEFENCEPROC_VIEWS = [
     label: "Electronics Lab",
     pos: [5.9, 2.9, 0.9],
     target: [3.3, 0.25, -2.25],
-    narration:
-      "The electronics lab: an active radar face made of hundreds of transmit-receive modules sits on its test stand in front of an anechoic wall, with circuit-board benches and test racks behind. Radars, electronic warfare and avionics are the fastest-growing slice of every platform.",
   },
   {
     id: "ordnance",
@@ -119,15 +111,12 @@ export const DEFENCEPROC_VIEWS = [
     label: "Ordnance & Materials",
     pos: [-1.6, 3.0, 1.9],
     target: [-3.7, 0.25, -1.75],
-    narration:
-      "The ordnance and materials shop: propellant and explosive mixing, artillery shells on pallets and in the earth-covered magazine, a forging press with a hot billet, and special-alloy bar stock. Ammunition is consumed, so it is the most repeatable order in defence.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration: "From above: the range at the front, and the ordnance shop, assembly hangar and electronics lab along the back.",
   },
 ];
 

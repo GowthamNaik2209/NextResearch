@@ -1,15 +1,20 @@
 // The app's side of the automatic refresh (the work itself is ./refresh.ts): a page view that finds
 // the published figures older than the latest NSE trading day (past 18:30 IST) schedules one chunk
-// with after(), so the response is never held up; the daily cron (src/app/api/financials/refresh)
-// is the backstop for days nobody visits. Only one chunk runs at a time across every instance (the
-// run's lease), and when a chunk publishes the run the financials cache is revalidated so the site
-// moves to the new date in one step.
+// with after(), so the response is never held up; the cron (src/app/api/financials/refresh, every
+// 10 minutes from 18:30 IST and hourly after) carries the run on days nobody visits. Only one chunk
+// runs at a time across every instance (the run's lease), and when a chunk publishes the run the
+// financials cache is revalidated so the site moves to the new date in one step.
+//
+// The other cron routes load the company table too, but run inside withoutVisitRefresh(): a chunk
+// queued with after() at the end of a long cron call would be cut off by the function's time limit,
+// and its lease would hold up the visit-triggered chunks until it lapsed.
 //
 // Off unless enabled: on by default only in Vercel production (VERCEL_ENV), off everywhere else
 // (staging, PR previews, local dev, tests, scripts). Production and staging share one database, so a
 // preview running an unreviewed parser must never publish figures the live site then shows.
 // FINANCIALS_AUTO_REFRESH=1 turns it on, =0 off, wherever it runs. Imported only by server code
 // (./load.ts and the route); it uses next/server and next/cache, so the scripts can't load it.
+import { AsyncLocalStorage } from "node:async_hooks";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -37,13 +42,25 @@ export function autoRefreshEnabled(): boolean {
 let nextAttemptAt = 0;
 let running = false;
 
+// Set for the length of a cron route's work (withoutVisitRefresh): no chunk is queued from inside it.
+const noVisitRefresh = new AsyncLocalStorage<true>();
+
+/**
+ * Runs `work` (a cron route's handler) with the visit trigger off: every ensureFinancials() inside it,
+ * however deep (the baskets, the landing figures, the brief), loads the table without queuing a chunk.
+ */
+export function withoutVisitRefresh<T>(work: () => Promise<T>): Promise<T> {
+  return noVisitRefresh.run(true, work);
+}
+
 /**
  * Called on every ensureFinancials() with the date the installed table is published at. Cheap and
- * synchronous; never throws (outside a request, e.g. generateStaticParams or the build, it does nothing).
+ * synchronous; never throws (outside a request, e.g. generateStaticParams or the build, it does
+ * nothing; inside withoutVisitRefresh it does nothing either).
  */
 export function maybeScheduleRefresh(published: Date | null): void {
   try {
-    if (!autoRefreshEnabled() || process.env.NEXT_PHASE === "phase-production-build") return;
+    if (!autoRefreshEnabled() || process.env.NEXT_PHASE === "phase-production-build" || noVisitRefresh.getStore()) return;
     const now = Date.now();
     if (running || now < nextAttemptAt || !isRefreshDue(published, new Date(now))) return;
     nextAttemptAt = now + ATTEMPT_EVERY_MS;

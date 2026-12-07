@@ -69,6 +69,8 @@ export function industryPools(slug: string): IndustryPools | null {
       rev: [at(f.rev, last - 1), at(f.rev, last)],
       np: [at(f.np, last - 1), at(f.np, last)],
       mcapCr: s.mcapCr,
+      // The company table's P/E (TTM), the one every page shows.
+      pe: f.kpi?.[0] ?? null,
       // Null for a lender or insurer (the company table empties it; companyValue ignores it too).
       roce: f.kpi?.[3] ?? null,
       kind,
@@ -83,7 +85,7 @@ export function industryPools(slug: string): IndustryPools | null {
   }
   if (!companies.length) return null;
 
-  const extra = new Set(LOW_EXPOSURE_EXTRA[slug] ?? []);
+  const extra = new Set(Object.hasOwn(LOW_EXPOSURE_EXTRA, slug) ? LOW_EXPOSURE_EXTRA[slug] : []);
   const revOf = (c: { rev: PoolCompany["rev"] }) => Math.max(c.rev[1] ?? 0, 0);
   const totalRev = companies.reduce((t, c) => t + revOf(c), 0);
   // A conglomerate is judged against the whole industry, once: L&T is 61% of defence. A
@@ -127,7 +129,7 @@ export function industryPools(slug: string): IndustryPools | null {
 
   const used = new Set(out.map((c) => c.layer));
   const layers: IndustryPools["layers"] = [];
-  for (const z of sector.zones) if (used.has(z.label) && !layers.some((l) => l.name === z.label)) layers.push({ name: z.label, color: z.color });
+  for (const z of sector.zones) if (used.has(z.label) && !layers.some((l) => l.name === z.label)) layers.push({ name: z.label, color: z.color, zone: z.id });
   // A layer label the map doesn't list (shouldn't happen) still shows, after the map's own.
   for (const l of used) if (!layers.some((x) => x.name === l)) layers.push({ name: l, color: "#64748B" });
 

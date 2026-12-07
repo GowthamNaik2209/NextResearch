@@ -46,3 +46,11 @@ test("lowFirst metrics are exactly the brief's list", () => {
   const low = PRO_METRICS.filter((m) => m.lowFirst).map((m) => m.id).sort();
   assert.deepEqual(low, ["beta", "combinedRatio", "gnpa", "nnpa", "pb", "pe", "peg3", "ps", "sizeRank", "vol"].sort());
 });
+
+test("beta and volatility say which figures they are: the projections' (2 years weekly, Blume; the last year)", () => {
+  const beta = PRO_METRICS.find((x) => x.id === "beta")!;
+  assert.match(beta.label, /2Y weekly/);
+  assert.match(beta.note, /Blume/);
+  assert.match(PRO_METRICS.find((x) => x.id === "vol")!.label, /1Y/);
+  assert.match(PRO_METRICS.find((x) => x.id === "ret1y")!.note, /pop-up/);
+});

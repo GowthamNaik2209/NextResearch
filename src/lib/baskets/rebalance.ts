@@ -1,7 +1,7 @@
 // Basket strategies on top of the backtest: target weights (equal, market cap, custom) and a backtest that puts the basket back to those targets on a schedule
 // (monthly, quarterly, or when a stock drifts too far off target), counting the trades and
 // turnover that takes. Pure (no fetching), so it is unit-tested on its own, like backtest.ts.
-import { splitHeld, type BacktestInput, type BacktestResult, type JoinOptions } from "./backtest";
+import { splitHeld, todayCapWeights, type BacktestInput, type BacktestResult, type JoinOptions } from "./backtest";
 import { walkShares } from "./walk";
 import { customTargets, type RebalanceRule, type WeightScheme } from "./strategy";
 
@@ -18,14 +18,9 @@ export type RebalancedResult = BacktestResult & {
   rebalances: Rebalance[];
 };
 
-const median = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  return s.length ? s[Math.floor(s.length / 2)] : 1;
-};
-
 /**
  * Target weights (summing to 1) for the stocks actually held. Equal and market cap match
- * basketWeights (a stock with no market cap gets the median); custom takes each stock's own %
+ * basketWeights (todayCapWeights: a stock with no market cap gets the median); custom takes each stock's own %
  * (see customTargets). Market cap here is today's: a backtest moves it to each day it trades on
  * (JoinOptions.capWeights).
  */
@@ -34,10 +29,9 @@ export function targetWeights(stocks: WeightStock[], scheme: WeightScheme, custo
   if (!n) return new Map();
   if (scheme === "equal") return new Map(stocks.map((s) => [s.ticker, 1 / n]));
   if (scheme === "custom") return customTargets(stocks.map((s) => s.ticker), custom);
-  const med = median(stocks.map((s) => s.mcapCr).filter((v): v is number => v != null && v > 0));
-  const raw = stocks.map((s) => (s.mcapCr && s.mcapCr > 0 ? s.mcapCr : med));
-  const sum = raw.reduce((a, b) => a + b, 0);
-  return new Map(stocks.map((s, i) => [s.ticker, raw[i] / sum]));
+  const caps = todayCapWeights(stocks);
+  const sum = [...caps.values()].reduce((a, b) => a + b, 0);
+  return new Map(stocks.map((s) => [s.ticker, caps.get(s.ticker)! / sum]));
 }
 
 /**

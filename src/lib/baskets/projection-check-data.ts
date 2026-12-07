@@ -13,7 +13,8 @@ import { memoByFinancials } from "@/lib/financials/store";
 import { companyKind } from "@/lib/financials/kinds";
 import { FISCAL_YEARS } from "@/lib/financials/rows";
 import { addDays, checkCase, closeOn, figuresTo, fyIndexOn, inputOn, summarise, type Check, type CheckSummary } from "./projection-check";
-import { explainStock, fundamentalScore, median, scoreScale, type Horizon, type ProjectionContext, type ScoreScale } from "./projection";
+import { explainStock, fundamentalScore, scoreScale, type Horizon, type ProjectionContext, type ScoreScale } from "./projection";
+import { median } from "@/lib/math";
 import { homeIndustryOf } from "./projection-data";
 import type { PricePoint } from "./backtest";
 

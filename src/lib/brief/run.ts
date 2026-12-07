@@ -3,11 +3,13 @@
 // unsubscribed, each with their own watchlist. One close gets one brief: a close already sent is skipped, so the
 // morning after a holiday sends nothing new, and Monday's brief covers Friday.
 import { prisma } from "@/lib/prisma";
+import { isTestEmail } from "@/lib/ops/test-email";
 import { SITE_URL } from "@/lib/site";
 import { storedDeals } from "@/lib/flows/query";
 import { istToday } from "@/lib/ipo-content/status";
 import { ensureFinancials } from "@/lib/financials/load";
 import { buildMarketBrief } from "./market";
+import { newUnsubscribeToken } from "./token";
 import { closesOn, watchBrief, type Saved } from "./watchlist";
 import { calendarsFor, stockEvents } from "./events";
 import { renderBriefEmail, type BriefEmail } from "./email";
@@ -45,16 +47,29 @@ export async function buildAndStore(): Promise<BuildResult> {
 
 type Subscriber = { userId: string; email: string; token: string; saved: Saved[] };
 
-// Test accounts (the staging tester, "@example.com" style addresses) never get the brief.
-const TEST_EMAIL = /@(nextresearch\.test|example\.(com|org|net)|test\.com)$/i;
+
+/** The ids among `ids` whose Supabase account has a confirmed email (auth.users, read-only). */
+async function confirmedUserIds(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id::text AS id FROM auth.users WHERE email_confirmed_at IS NOT NULL AND id::text = ANY(${ids}::text[])`;
+  return new Set(rows.map((r) => r.id));
+}
 
 /**
- * Every signed-up user who hasn't turned the brief off (no EmailPref row counts as on). Each gets
- * an EmailPref row first if they have none, so their email carries an unsubscribe token.
+ * Every signed-up user with a confirmed email who hasn't turned the brief off (no EmailPref row
+ * counts as on). Each gets an EmailPref row first if they have none, so their email carries an
+ * unsubscribe token. An unconfirmed sign-up (an address typed by someone who may not own it) is
+ * never mailed.
  */
 async function subscribers(): Promise<Subscriber[]> {
   const missing = await prisma.profile.findMany({ where: { emailPref: null }, select: { id: true } });
-  if (missing.length) await prisma.emailPref.createMany({ data: missing.map((p) => ({ userId: p.id, morningBrief: true })), skipDuplicates: true });
+  if (missing.length) {
+    await prisma.emailPref.createMany({
+      data: missing.map((p) => ({ userId: p.id, morningBrief: true, token: newUnsubscribeToken() })),
+      skipDuplicates: true,
+    });
+  }
   const rows = await prisma.emailPref.findMany({
     where: { morningBrief: true },
     select: {
@@ -63,8 +78,11 @@ async function subscribers(): Promise<Subscriber[]> {
       user: { select: { email: true, watchlist: { select: { priceAtAdd: true, company: { select: { ticker: true, name: true } } } } } },
     },
   });
-  return rows
-    .filter((r) => !TEST_EMAIL.test(r.user.email))
+  // Test accounts (the staging tester, "@example.com" style addresses) never get the brief.
+  const candidates = rows.filter((r) => !isTestEmail(r.user.email));
+  const confirmed = await confirmedUserIds(candidates.map((r) => r.userId));
+  return candidates
+    .filter((r) => confirmed.has(r.userId))
     .map((r) => ({
       userId: r.userId,
       email: r.user.email,

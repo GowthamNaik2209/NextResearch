@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runBacktest } from "./backtest";
 import { runRebalanced, targetWeights } from "./rebalance";
-import { addToWeights, customTargets, heldStrategy, parseStrategy, removeFromWeights, strategyQuery, strategyShort, toPercents, weightsTotal, weightsValid } from "./strategy";
+import { addToWeights, customTargets, heldStrategy, parseStrategy, removeFromWeights, strategyQuery, toPercents, weightsTotal, weightsValid } from "./strategy";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`);
 const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
@@ -154,7 +154,7 @@ test("adding a stock gives it an equal share; removing one keeps the others' pro
   assert.deepEqual(addToWeights(off, ["A"], { A: 20 }), { B: 10, C: 50, D: 20, A: 20 });
 });
 
-test("plain cap weights match the held backtest's (median for a missing figure)", () => {
+test("plain cap weights match the held backtest's (the true median for a missing figure)", () => {
   const w = targetWeights(
     [
       { ticker: "A", mcapCr: 100 },
@@ -163,7 +163,8 @@ test("plain cap weights match the held backtest's (median for a missing figure)"
     ],
     "mcap",
   );
-  near(w.get("C")!, 300 / 700);
+  // The median of 100 and 300 is 200 (not the upper one, 300).
+  near(w.get("C")!, 200 / 600);
 });
 
 test("an old link with the removed layer-balanced weighting opens at equal weight", () => {
@@ -185,7 +186,6 @@ test("strategy query: the default is the old w= only, and it round-trips", () =>
   assert.equal(j.weighting, "mcap");
   assert.equal(j.rebalance, "never");
   assert.equal(j.band, 50);
-  assert.equal(strategyShort(s), "Custom · drift 10 pts");
   // Capped is gone: an old link reads as market cap, its caps ignored.
   const old = parseStrategy(new URLSearchParams("wt=capped&cap=15&lcap=35&rb=monthly"), "equal", { w: "wt" });
   assert.deepEqual(old, { weighting: "mcap", rebalance: "monthly", band: 5 });

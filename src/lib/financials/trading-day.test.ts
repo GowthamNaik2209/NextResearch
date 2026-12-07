@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { istDay, isRefreshDue, isTradingDay, latestDueTradingDay, NSE_HOLIDAY_YEARS, NSE_HOLIDAYS, pickSnapshot, publishedCutoff } from "./trading-day";
+import { istDay, isRefreshDue, isTradingDay, latestDueTradingDay, NSE_HOLIDAY_YEARS, NSE_HOLIDAYS, publishedCutoff } from "./trading-day";
 
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
 // An instant given in IST wall-clock time.
@@ -50,19 +50,6 @@ test("the cutoff is the latest published run, else the day before the first run,
   assert.equal(iso(publishedCutoff(day("2026-10-22"), day("2026-10-01"))), "2026-10-22");
   assert.equal(iso(publishedCutoff(null, day("2026-10-23"))), "2026-10-22");
   assert.equal(publishedCutoff(null, null), null);
-});
-
-test("each company shows its latest snapshot on or before the published date", () => {
-  const snaps = [{ asOf: day("2026-10-21") }, { asOf: day("2026-10-23") }, { asOf: day("2026-10-22") }];
-  // A run for the 23rd is half written: the 23rd stays hidden until it publishes.
-  assert.equal(iso(pickSnapshot(snaps, day("2026-10-22"))?.asOf), "2026-10-22");
-  assert.equal(iso(pickSnapshot(snaps, day("2026-10-23"))?.asOf), "2026-10-23");
-  // A company the run could not read keeps its own older date.
-  assert.equal(iso(pickSnapshot([{ asOf: day("2026-10-14") }], day("2026-10-23"))?.asOf), "2026-10-14");
-  // Only newer snapshots than the cutoff: nothing to show.
-  assert.equal(pickSnapshot([{ asOf: day("2026-10-23") }], day("2026-10-22")), undefined);
-  // No cutoff (no runs recorded): the latest.
-  assert.equal(iso(pickSnapshot(snaps, null)?.asOf), "2026-10-23");
 });
 
 test("the NSE holiday list covers the current year", () => {

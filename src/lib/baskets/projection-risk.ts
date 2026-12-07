@@ -1,8 +1,11 @@
-// A stock's price statistics for its projection (./projection.ts): beta to the Nifty 50 from 2 years
-// of weekly returns, and realised volatility over the last year from daily closes. Pure, so it is
-// unit-tested and the validation scripts use the same arithmetic.
+// A stock's price statistics for its projection (./projection.ts) and its Pro tables columns: beta to
+// the Nifty 50 from 2 years of weekly returns, and realised volatility over the last year from daily
+// closes, both with lib/math.ts's arithmetic (the volatility is ./stats.ts volOf, the stats grid's).
+// Pure, so it is unit-tested and the validation scripts use the same arithmetic.
 import type { PricePoint } from "./backtest";
 import type { RiskInput } from "./projection";
+import { volOf } from "./stats";
+import { slope } from "@/lib/math";
 
 const DAY = 86_400_000;
 /** Fewer weekly returns than this and the beta is left out (the model then uses 1). */
@@ -36,25 +39,15 @@ export function betaOf(pts: PricePoint[], index: PricePoint[], day: string): num
     xs.push(m1 / m0 - 1);
   }
   if (xs.length < MIN_WEEKS) return null;
-  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
-  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
-  let cov = 0;
-  let vx = 0;
-  for (let i = 0; i < xs.length; i++) {
-    cov += (xs[i] - mx) * (ys[i] - my);
-    vx += (xs[i] - mx) ** 2;
-  }
-  return vx > 0 ? cov / vx : null;
+  return slope(ys, xs);
 }
 
-/** Realised volatility over the year to `day`: sqrt(250 x mean squared daily log return). */
+/** Realised volatility over the year to `day` (a fraction): the sample standard deviation of daily returns, × √252 (./stats.ts volOf). */
 export function realisedVol(pts: PricePoint[], day: string): number | null {
   const from = addDays(day, -365);
   const s = pts.filter((p) => p.t > from && p.t <= day && p.c > 0);
-  const r: number[] = [];
-  for (let i = 1; i < s.length; i++) r.push(Math.log(s[i].c / s[i - 1].c));
-  if (r.length < MIN_DAYS) return null;
-  return Math.sqrt((r.reduce((a, x) => a + x * x, 0) / r.length) * 250);
+  if (s.length - 1 < MIN_DAYS) return null;
+  return volOf(s);
 }
 
 /** Both, as of the stock's last close. */

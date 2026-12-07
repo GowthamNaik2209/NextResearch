@@ -27,7 +27,8 @@ median, and drop the multiple reversion. Ship the CAPM anchor as the level, with
 but never present v2's Base as a ranking signal. None of it changes this conclusion: the projection
 is not a way to pick between stocks.
 
-Reproduce: `npx tsx scripts/validate-projections-v2.ts [--json out.json] [--prices cache.json]`.
+Reproduce: the script is archived at git tag `archive/research-prototypes-2026-12-07`; check it out
+and run `npx tsx scripts/validate-projections-v2.ts [--json out.json] [--prices cache.json]`.
 It reads the company table read-only from `DATABASE_URL` and fetches 5Y daily prices from Yahoo,
 cached to the `--prices` file so reruns use the same prices. A first run takes about 40 seconds.
 Figures here are from the run on 24 Oct 2026 (last close 23 Oct 2026). `src/lib/baskets/projection.ts`

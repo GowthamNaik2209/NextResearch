@@ -1,21 +1,19 @@
 import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
 import type { SectorWithSlug } from "@/lib/sector-content";
-import type { SearchEntry } from "@/lib/sector-content/stats";
 import { ThemeWindow, type ThemeRow } from "./ThemeWindow";
 import type { ThemeTab } from "@/components/research/ThemeCards";
 
 type Props = {
   /** The industry the quick-access buttons open (and listed first in the theme window). */
   featured: Pick<SectorWithSlug, "slug" | "name" | "zones"> | undefined;
-  searchIndex: SearchEntry[];
   /** Rows for the theme window on the right (buildHeroThemeRows). */
   themeRows: Record<ThemeTab, ThemeRow[]>;
 };
 
 const QUICK = "items-center justify-center whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold";
 
-export function Hero({ featured, searchIndex, themeRows }: Props) {
+export function Hero({ featured, themeRows }: Props) {
   const slug = featured?.slug ?? "datacenter";
   return (
     <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-6 px-5 py-6 sm:gap-8 sm:py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10 lg:py-10">
@@ -31,7 +29,7 @@ export function Hero({ featured, searchIndex, themeRows }: Props) {
           company&rsquo;s financials, strengths and risks one click away.
         </p>
         <div className="mt-5">
-          <HeroSearch index={searchIndex} />
+          <HeroSearch />
         </div>
         {/* Quick access to each way into the research, all outlined alike (the 3D maps open on the map
             switcher). On phones the 3D maps button spans the row and the other four sit 2x2 below; one

@@ -121,16 +121,12 @@ export const RAREEARTH_VIEWS = [
     // Aimed at the model's visual centre so it sits mid-stage on phones and tablets.
     pos: [2.13, 9.39, 9.86],
     target: [-0.11, 0.25, 0.18],
-    narration:
-      "Welcome to India's critical-minerals chain. Read it left to right: rare earths and lithium are mined and new blocks explored, then separated, smelted and refined into oxides, metal, alloy and copper, turned into magnets or recovered from scrap magnets and old batteries, and finally built into wind turbines, aircraft, electric cars and e-scooters. The Rs 7,280 crore magnet scheme and the National Critical Mineral Mission pay to build these steps at home.",
   },
   {
     id: "uses",
     label: "End Uses",
     pos: [-0.1, 4.6, 6.0],
     target: [3.25, 0.6, 0.1],
-    narration:
-      "Where the magnets end up. The traction motor beside the car is cut open to show the magnet blocks buried in its rotor; the e-scooter carries one in its rear hub; fighter jets use them in the actuators that move their control surfaces; and direct-drive wind turbines ring their generators with them. In 2025, China's export curbs halved some Indian e-scooter output within weeks.",
   },
   {
     id: "magnets",
@@ -138,8 +134,6 @@ export const RAREEARTH_VIEWS = [
     label: "Magnet Line",
     pos: [0.2, 3.5, 5.4],
     target: [-0.25, 0.2, 1.35],
-    narration:
-      "The sintered magnet line the scheme pays for. Alloy flakes are crushed with hydrogen and jet-milled to a fine powder, pressed inside a magnetic field to line the grains up, sintered in vacuum furnaces, machined, coated and finally magnetised. Next door, scrap magnets are recycled back into powder, and in front of them spent EV batteries are shredded into black mass and leached for lithium, cobalt and nickel.",
   },
   {
     id: "refining",
@@ -147,8 +141,6 @@ export const RAREEARTH_VIEWS = [
     label: "Refining",
     pos: [0.45, 5.6, 3.5],
     target: [0.35, 0.2, -2.1],
-    narration:
-      "The hardest step. Monazite is cracked with caustic soda, then hundreds of mixer-settler stages pull neodymium and praseodymium apart from their near-identical neighbours; the oxide becomes metal in molten-salt electrolysis cells and is melted with iron and boron into magnet alloy. On the right, a copper smelter feeds a refinery tankhouse where copper cathode sheets grow in blue electrolyte.",
   },
   {
     id: "mine",
@@ -156,8 +148,6 @@ export const RAREEARTH_VIEWS = [
     label: "Mine",
     pos: [-0.5, 4.4, 5.4],
     target: [-3.15, 0.15, 0.3],
-    narration:
-      "The source. India's rare earths sit mostly in monazite, a heavy mineral in the black beach sands of Kerala, Tamil Nadu, Odisha and Andhra Pradesh, mined by the state-owned IREL. Behind it is a hard-rock carbonatite deposit of the kind Gujarat's GMDC is developing at Ambadungar, and between them lithium brine ponds, with a map of the overseas lithium assets India has bought into in Argentina and Australia.",
   },
   {
     id: "explore",
@@ -165,16 +155,12 @@ export const RAREEARTH_VIEWS = [
     label: "Lithium & Auctions",
     pos: [0.6, 5.2, 7.2],
     target: [-2.25, 0.15, 1.15],
-    narration:
-      "The Mission's new frontier. On the left, lithium brine ponds concentrate brine from blue to yellow beside a map of India's overseas lithium assets; in front, an exploration block is staked out and drilled. The government now auctions blocks of lithium, graphite, rare earths and other critical minerals; winners such as Vedanta, Coal India, NMDC and Hindustan Zinc drill a grid of holes and log the rock cores before deciding to mine.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0, 13, 1.2],
     target: [0, 0, 0],
-    narration:
-      "From above: the coast, the mines, the lithium ponds and an exploration block on the left; rare-earth refining and copper smelting at the back; the magnet plant and the two recycling sheds in the middle; and the products that use magnets on the right.",
   },
 ];
 

@@ -73,6 +73,16 @@ test("evaluateHealth: stale checks, and what they say", () => {
   assert.equal(by.get("brief")!.latest, null);
 });
 
+test("evaluateHealth: a run held by the pre-publish check says why", () => {
+  const checks = evaluateHealth(
+    { ...FRESH, financialsPublished: d("2026-12-04"), financialsRun: { status: "FAILED", done: 916, total: 916, failed: 0, held: ["roe blank for 98% of companies (was 2%)"] } },
+    MON_2130,
+  );
+  const fin = checks.find((c) => c.name === "financials")!;
+  assert.equal(fin.status, "stale");
+  assert.match(fin.note!, /held before publishing.*roe blank for 98%/);
+});
+
 test("evaluateHealth: a switched-off job is skipped, not stale", () => {
   const checks = evaluateHealth({ ...FRESH, briefSent: null }, MON_2130, new Set(["brief"]));
   assert.equal(checks.find((c) => c.name === "brief")!.status, "skipped");

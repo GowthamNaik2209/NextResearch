@@ -7,7 +7,7 @@
 // projected with a beta of 1 and a volatility from its 52-week range (shown as such).
 import { after } from "next/server";
 import { unstable_cache } from "next/cache";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
+import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { listCompanyPages } from "@/lib/sector-content/companies";
 import { invalidateDerived } from "@/lib/financials/store";
@@ -37,15 +37,19 @@ const cachedIndex = unstable_cache(
   { revalidate: DAY_SECONDS },
 );
 
+// Each stock's 2-year closes as basketChart answers them; when the cached statistics expire together,
+// the workers' misses are read in batches (prices/store.ts batchedBasketCharts), not a query per stock.
+const riskChart = batchedBasketCharts("2Y");
+
 const cachedRisk = unstable_cache(
   async (ticker: string): Promise<RiskStats> => {
-    const [chart, index] = await Promise.all([basketChart(ticker, "2Y"), cachedIndex()]);
+    const [chart, index] = await Promise.all([riskChart(ticker), cachedIndex()]);
     const pts = chart?.points;
     // An error is never cached: the next visit tries again.
     if (!pts || pts.length < 2) throw new Error(`no price history for ${ticker}`);
     return { ...riskOf(pts, index), asOf: pts[pts.length - 1].t };
   },
-  ["projection-risk-2y-v1"],
+  ["projection-risk-2y-v2"],
   { revalidate: DAY_SECONDS },
 );
 

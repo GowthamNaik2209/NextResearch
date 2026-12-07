@@ -2,7 +2,7 @@
 // the same way: every tracked company with its FY22-FY26 revenue/profit and ONE KpiSnapshot - its
 // latest dated on or before the published date (./trading-day.ts publishedCutoff), so a refresh run
 // that is still writing (./refresh.ts) never shows: every company switches together when it publishes.
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import type { SupplierFinancials } from "@/lib/sector-content";
 import { FISCAL_YEARS, rowToFinancials, type CompanyFinRow } from "./rows";
 import { readInsurerRows, readLenderFigures } from "./blocks";
@@ -30,35 +30,68 @@ export async function readPublishedCutoff(prisma: PrismaClient): Promise<Date | 
   }
 }
 
+// The KpiSnapshot columns the table reads, named: a whole row would also ask for columns a database
+// that is behind the schema does not have yet (the lender figures before migration 20261118120000).
+const KPI_COLUMNS = {
+  companyId: true, asOf: true, price: true, marketCap: true, pe: true, bookValue: true, divYield: true, roce: true, roe: true,
+  faceValue: true, low52w: true, high52w: true, cagr1y: true, cagr3y: true, cagr5y: true,
+} as const;
+/** One company's snapshot as the table reads it (numbers as Prisma Decimals, or as numeric text from latestBefore). */
+export type TableKpi = CompanyFinRow["kpis"][number] & { companyId: string };
+
 /**
- * Each company's latest KpiSnapshot on or before `cutoff`. Asked for directly because a nested
- * `kpis: { take: 1 }` makes Prisma fetch every snapshot ever written (one more per company each
- * trading day) and drop all but one in memory: most of the table's database egress.
+ * The tracked companies' snapshots dated exactly `cutoff`. A refresh run writes every company on its
+ * snapshot date, so this one read (on the KpiSnapshot(asOf) index) finds nearly all of them, however
+ * many days of snapshots the table holds.
  */
-async function latestKpis(prisma: PrismaClient, cutoff: Date | null) {
-  const latest = await prisma.kpiSnapshot.groupBy({
-    by: ["companyId"],
-    where: { company: { tracked: true }, ...(cutoff ? { asOf: { lte: cutoff } } : {}) },
-    _max: { asOf: true },
-  });
-  // Nearly every company shares the published date, so one condition per distinct date.
-  const byDay = new Map<number, string[]>();
-  for (const l of latest) if (l._max.asOf) byDay.set(l._max.asOf.getTime(), [...(byDay.get(l._max.asOf.getTime()) ?? []), l.companyId]);
-  if (!byDay.size) return new Map<string, CompanyFinRow["kpis"][number] & { companyId: string }>();
-  const kpis = await prisma.kpiSnapshot.findMany({
-    where: { OR: [...byDay].map(([t, ids]) => ({ asOf: new Date(t), companyId: { in: ids } })) },
-    // The columns the table reads, named: a whole row would also ask for columns a database that
-    // is behind the schema does not have yet (the lender figures before migration 20261118120000).
-    select: {
-      companyId: true, asOf: true, price: true, marketCap: true, pe: true, bookValue: true, divYield: true, roce: true, roe: true,
-      faceValue: true, low52w: true, high52w: true, cagr1y: true, cagr3y: true, cagr5y: true,
-    },
-  });
+export async function kpisOn(prisma: PrismaClient, cutoff: Date | null): Promise<Map<string, TableKpi>> {
+  if (!cutoff) return new Map();
+  const kpis = await prisma.kpiSnapshot.findMany({ where: { asOf: cutoff, company: { tracked: true } }, select: KPI_COLUMNS });
   return new Map(kpis.map((k) => [k.companyId, k]));
 }
 
+// timestamp(3) columns hold UTC wall times (Prisma writes them so): compared and read back as UTC text.
+const utcText = (d: Date) => d.toISOString().replace("T", " ").replace("Z", "");
+
+type LatestRow = { companyId: string; later: boolean; asOf: string | null } & Omit<Record<keyof typeof KPI_COLUMNS, string | null>, "companyId" | "asOf">;
+
+/**
+ * For companies with no snapshot dated `cutoff` (a company the latest run missed, or every company
+ * when there is no cutoff): each one's latest snapshot on or before it, one index seek per company
+ * on KpiSnapshot(companyId, asOf), all in one query. `later`: companies with no snapshot that early
+ * but some newer one (an IPO a run is adding), held back until that run publishes; an EXISTS stops
+ * at the first row instead of counting them all.
+ */
+export async function latestBefore(prisma: PrismaClient, ids: string[], cutoff: Date | null): Promise<{ kpis: Map<string, TableKpi>; later: Set<string> }> {
+  const kpis = new Map<string, TableKpi>();
+  const later = new Set<string>();
+  if (!ids.length) return { kpis, later };
+  const upTo = cutoff ? Prisma.sql`AND k."asOf" <= ${utcText(cutoff)}::timestamp` : Prisma.empty;
+  const rows = await prisma.$queryRaw<LatestRow[]>`
+    SELECT c.id AS "companyId",
+      l."asOf" IS NULL AND EXISTS (SELECT 1 FROM "KpiSnapshot" e WHERE e."companyId" = c.id) AS later,
+      l."asOf", l.price, l."marketCap", l.pe, l."bookValue", l."divYield", l.roce, l.roe, l."faceValue",
+      l."low52w", l."high52w", l."cagr1y", l."cagr3y", l."cagr5y"
+    FROM unnest(${ids}::text[]) AS c(id)
+    LEFT JOIN LATERAL (
+      SELECT to_char(k."asOf", 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "asOf",
+        k.price::text AS price, k."marketCap", k.pe::text AS pe, k."bookValue"::text AS "bookValue", k."divYield"::text AS "divYield",
+        k.roce::text AS roce, k.roe::text AS roe, k."faceValue"::text AS "faceValue", k."low52w"::text AS "low52w",
+        k."high52w"::text AS "high52w", k."cagr1y"::text AS "cagr1y", k."cagr3y"::text AS "cagr3y", k."cagr5y"::text AS "cagr5y"
+      FROM "KpiSnapshot" k
+      WHERE k."companyId" = c.id ${upTo}
+      ORDER BY k."asOf" DESC
+      LIMIT 1
+    ) l ON true`;
+  for (const { later: isLater, asOf, ...r } of rows) {
+    if (asOf) kpis.set(r.companyId, { ...r, asOf: new Date(asOf) });
+    else if (isLater) later.add(r.companyId);
+  }
+  return { kpis, later };
+}
+
 export async function readCompanyTableAt(prisma: PrismaClient, cutoff: Date | null): Promise<Record<string, SupplierFinancials>> {
-  const [rows, kpis] = await Promise.all([
+  const [rows, onCutoff] = await Promise.all([
     prisma.company.findMany({
       where: { tracked: true },
       orderBy: { ticker: "asc" },
@@ -70,11 +103,13 @@ export async function readCompanyTableAt(prisma: PrismaClient, cutoff: Date | nu
         financialsNote: true,
         screenOut: true,
         financials: { where: { year: { in: [...FISCAL_YEARS] } }, select: { year: true, revenueCr: true, netProfitCr: true } },
-        _count: { select: { kpis: true } },
       },
     }),
-    latestKpis(prisma, cutoff),
+    kpisOn(prisma, cutoff),
   ]);
+  // Each company's latest snapshot on or before the cutoff: the cutoff's own, else looked up for just the rest.
+  const rest = await latestBefore(prisma, rows.filter((r) => !onCutoff.has(r.id)).map((r) => r.id), cutoff);
+  const kpis = new Map([...onCutoff, ...rest.kpis]);
   // The lender and insurer blocks (./blocks.ts): read on their own, so a database without their
   // columns or table yet still gives the rest of the table.
   const ofKind = (kind: "lender" | "insurer") => rows.filter((r) => companyKind(r.ticker) === kind);
@@ -91,7 +126,7 @@ export async function readCompanyTableAt(prisma: PrismaClient, cutoff: Date | nu
       const k = kpis.get(id);
       // Held to a published date, a company whose first snapshot is newer (an IPO a run is adding)
       // joins the table when that run publishes, with everyone else.
-      if (!k && r._count.kpis > 0) return [];
+      if (!k && rest.later.has(id)) return [];
       return [[r.ticker, rowToFinancials({ ...r, kpis: k ? [k] : [] }, { lender: lenders.get(id), insurer: insurers.get(id) })]];
     }),
   ));

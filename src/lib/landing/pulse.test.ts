@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pulseFlowSums, pulseHeading, pulseItems, signedCrShort, type PulseCashDay } from "./pulse";
+import { pulseFlowSums, pulseHeading, pulseItems, type PulseCashDay } from "./pulse";
 
 const IDX = [
   { name: "Nifty 50", ret: { "1D": 0.42, "1W": -1.26, "1M": -0.04, "3Y": 140.2 } },
@@ -41,15 +41,6 @@ const weekdays = (from: string, to: string, f: (day: string, i: number) => Omit<
   }
   return out;
 };
-
-test("signed short crore: grouping under a lakh crore, L Cr above, the sign before the rupee", () => {
-  assert.equal(signedCrShort(6837.4), "+₹6,837 Cr");
-  assert.equal(signedCrShort(-2418.4), "−₹2,418 Cr");
-  assert.equal(signedCrShort(123456), "+₹1.23L Cr");
-  assert.equal(signedCrShort(-250000), "−₹2.50L Cr");
-  assert.equal(signedCrShort(0.2), "₹0 Cr");
-  assert.equal(signedCrShort(Number.NaN), "—");
-});
 
 // FII every weekday from Oct 2021 at +10; DII from SEBI's mutual-fund figures (+1000, which must not be
 // summed as DII) until NSDL's DII report starts on Fri 29 May 2026, then +100; the latest day Tue 3 Nov 2026.

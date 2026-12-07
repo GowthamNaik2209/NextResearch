@@ -10,8 +10,8 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { latestDueTradingDay } from "@/lib/financials/trading-day";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
+import { IST_OFFSET_MS } from "@/lib/ist";
 
-const IST_OFFSET_MS = 330 * 60_000;
 const INDEX_KEY = BENCHMARKS.nifty50.symbol;
 
 /**

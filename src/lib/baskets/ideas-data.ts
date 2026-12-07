@@ -6,7 +6,7 @@ import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { listSectors, companyLinkKey, companyLinkExposure, findSupplierByTicker, strengthPoints } from "@/lib/sector-content";
 import { HISTORY_FROM } from "@/lib/live/yahoo";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
+import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { listBasketUniverse } from "./industry";
 import { ensureFinancials } from "@/lib/financials/load";
@@ -117,6 +117,10 @@ export const DEMERGED_LISTINGS: ReadonlySet<string> = new Set([
 // has stay in the cache below, and the next visit carries on from there.
 const SNAPSHOT_BUDGET_MS = 30_000;
 
+// Each stock's five-year closes as basketChart answers them; a new day's misses are read in batches
+// (prices/store.ts batchedBasketCharts), not a query per stock.
+const historyChart = batchedBasketCharts("5Y");
+
 /**
  * A stock's five-year closes for one trading day's lists, kept one by one in the shared cache
  * (every instance reads it). Keyed by the day, so a new day fetches afresh rather than serving
@@ -128,7 +132,7 @@ const dayHistory = unstable_cache(
   // `day` is only part of the cache key.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async (ticker: string, day: string): Promise<{ t: string; c: number }[] | null> => {
-    const pts = (await basketChart(ticker, "5Y").catch(() => null))?.points;
+    const pts = (await historyChart(ticker).catch(() => null))?.points;
     return pts && pts.length >= 2 ? pts : null;
   },
   ["basket-ideas-history-5y-v2"],

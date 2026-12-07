@@ -4,7 +4,8 @@
 // Dates are IST trading days stored at UTC midnight, like KpiSnapshot.asOf: "23 Oct 2026" is
 // 2026-10-23T00:00:00Z whatever the server's time zone.
 
-const IST_OFFSET_MS = 330 * 60_000; // UTC+5:30, no daylight saving
+import { istDayUtc, istMinutes } from "../ist";
+
 const DAY_MS = 86_400_000;
 
 // NSE closes at 15:30 IST; Screener's pages reliably carry the day's close by about 18:00. Figures
@@ -55,14 +56,7 @@ const iso = (day: Date) => day.toISOString().slice(0, 10);
 
 /** The IST calendar date of `now`, at UTC midnight. */
 export function istDay(now: Date): Date {
-  const ist = new Date(now.getTime() + IST_OFFSET_MS);
-  return new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()));
-}
-
-/** Minutes since IST midnight. */
-function istMinutes(now: Date): number {
-  const ist = new Date(now.getTime() + IST_OFFSET_MS);
-  return ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  return new Date(istDayUtc(now.getTime()));
 }
 
 /** A weekday that is not an NSE holiday (`day` at UTC midnight). */
@@ -76,7 +70,7 @@ export function isTradingDay(day: Date): boolean {
 /** The latest trading day whose figures are due by `now` (on or before today, IST). */
 export function latestDueTradingDay(now: Date): Date {
   let day = istDay(now);
-  if (!(isTradingDay(day) && istMinutes(now) >= DUE_MINUTES_IST)) day = new Date(day.getTime() - DAY_MS);
+  if (!(isTradingDay(day) && istMinutes(now.getTime()) >= DUE_MINUTES_IST)) day = new Date(day.getTime() - DAY_MS);
   while (!isTradingDay(day)) day = new Date(day.getTime() - DAY_MS);
   return day;
 }
@@ -95,14 +89,4 @@ export function publishedCutoff(latestPublished: Date | null, earliestRun: Date 
   if (latestPublished) return latestPublished;
   if (earliestRun) return new Date(earliestRun.getTime() - DAY_MS);
   return null;
-}
-
-/** A company's snapshot to show: its latest dated on or before `cutoff` (any, when cutoff is null). */
-export function pickSnapshot<T extends { asOf: Date }>(snapshots: readonly T[], cutoff: Date | null): T | undefined {
-  let best: T | undefined;
-  for (const s of snapshots) {
-    if (cutoff && s.asOf.getTime() > cutoff.getTime()) continue;
-    if (!best || s.asOf.getTime() > best.asOf.getTime()) best = s;
-  }
-  return best;
 }

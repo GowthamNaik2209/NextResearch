@@ -232,7 +232,10 @@ test("figures: a steady 1% a day stock held for the range", () => {
   const c = Array.from({ length: 260 }, (_, i) => 100 * 1.001 ** i);
   const r = runSignals(metrics(bars(c)), strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 0 }] } }), 0)!;
   assert.equal(r.hold.maxDd, 0);
-  assert.ok((r.hold.cagr as number) > 20);
+  // About a year of closes: under MIN_CAGR_YEARS, so no yearly rate, only the plain return.
+  assert.equal(r.hold.cagr, null);
+  near(r.hold.ret!, (r.curve[r.curve.length - 1].price / r.curve[0].price - 1) * 100);
+  assert.ok((r.hold.ret as number) > 20);
   assert.equal(r.trades[0].entryT, r.curve[1].t);
   near(r.stats.timeIn, ((r.curve.length - 1) / r.curve.length) * 100);
 });

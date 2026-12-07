@@ -6,9 +6,9 @@ import { isTradingDay } from "@/lib/financials/trading-day";
 import { METRIC_BY_ID } from "./metrics";
 import type { Metrics } from "./compute";
 import { RANGE_DAYS, strategyMetrics, type Condition, type RuleSet, type Strategy } from "./strategy";
+import { MIN_CAGR_YEARS, TRADING_DAYS, barReturns, cagrOf, sharpe, sortino, yearsBetween } from "@/lib/math";
 
 const DAY = 86_400_000;
-const TRADING_DAYS = 252;
 /** The share of the range before the split: rules found in the first part, checked on the last. */
 export const SPLIT_AT = 0.6;
 /** Under this many closed trades a backtest's figures are flagged as resting on too few. */
@@ -32,16 +32,21 @@ export type Trade = {
   exitSignal?: SignalDay;
 };
 
-export type Figures = { cagr: number | null; maxDd: number | null; sharpe: number | null; sortino: number | null };
+/**
+ * A line's figures (lib/math.ts): `cagr`, its yearly rate, only over MIN_CAGR_YEARS or more (null
+ * under it: show `ret`, the plain return over the range, instead); Sharpe and Sortino on daily
+ * returns above the repo rate.
+ */
+export type Figures = { cagr: number | null; ret?: number | null; maxDd: number | null; sharpe: number | null; sortino: number | null };
 
-/** One part of the range: its yearly return (when it spans a year or more, else null), plain return, length and trades. */
+/** One part of the range: its yearly return (over MIN_CAGR_YEARS or more, else null), plain return, length and trades. */
 export type SplitPart = { cagr: number | null; ret: number | null; years: number; closed: number; winRate: number | null };
 
 export function splitPart(values: number[], days: string[], closed: Trade[], rf: number): SplitPart {
-  const years = days.length > 1 ? (Date.parse(days[days.length - 1]) - Date.parse(days[0])) / (365.25 * DAY) : 0;
+  const years = days.length > 1 ? yearsBetween(days[0], days[days.length - 1]) : 0;
   const f = figures(values, days, rf);
   const st = tradeStats(closed);
-  return { cagr: years >= 1 ? f.cagr : null, ret: values.length > 1 ? (values[values.length - 1] / values[0] - 1) * 100 : null, years, closed: st.closed, winRate: st.winRate };
+  return { cagr: f.cagr, ret: f.ret ?? null, years, closed: st.closed, winRate: st.winRate };
 }
 
 export type SignalResult = {
@@ -78,8 +83,6 @@ export type SignalResult = {
 };
 
 const isNum = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
-// Daily volatility under this is rounding error on a flat line, not risk.
-const FLAT = 1e-9;
 
 /**
  * True when day `i` is the last trading day of its week or month. The newest close has no next day to
@@ -146,25 +149,25 @@ const rulesMet = (r: RuleSet, i: number, prev: number, mx: Metrics) =>
   r.conds.length ? (r.all ? r.conds.every((c) => condMet(c, i, prev, mx)) : r.conds.some((c) => condMet(c, i, prev, mx))) : false;
 
 export function figures(values: number[], days: string[], rf: number): Figures {
-  if (values.length < 2) return { cagr: null, maxDd: null, sharpe: null, sortino: null };
-  const years = (Date.parse(days[days.length - 1]) - Date.parse(days[0])) / (365.25 * DAY);
-  const growth = values[values.length - 1] / values[0];
+  if (values.length < 2) return { cagr: null, ret: null, maxDd: null, sharpe: null, sortino: null };
+  const years = yearsBetween(days[0], days[days.length - 1]);
+  const first = values[0];
+  const last = values[values.length - 1];
   let peak = values[0], maxDd = 0;
   for (const v of values) {
     peak = Math.max(peak, v);
     maxDd = Math.min(maxDd, v / peak - 1);
   }
-  const rets = values.slice(1).map((v, i) => v / values[i] - 1);
-  const ex = rets.map((r) => r - rf / TRADING_DAYS);
-  const mean = ex.reduce((a, b) => a + b, 0) / ex.length;
-  const sd = Math.sqrt(ex.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, ex.length - 1));
-  const down = Math.sqrt(ex.reduce((a, b) => a + Math.min(0, b) ** 2, 0) / ex.length);
+  const rets = barReturns(values);
+  // Annualised only over MIN_CAGR_YEARS: a stock listed four months ago at +25% would read +95% a year.
+  const growth = years >= MIN_CAGR_YEARS ? cagrOf(first, last, years) : null;
   return {
-    cagr: years >= 0.25 && growth > 0 ? (Math.pow(growth, 1 / years) - 1) * 100 : null,
+    cagr: growth == null ? null : growth * 100,
+    ret: first > 0 ? (last / first - 1) * 100 : null,
     maxDd: maxDd * 100,
-    // A line that never moves (the rules stayed in cash) has no risk to measure a return against.
-    sharpe: sd > FLAT ? (mean / sd) * Math.sqrt(TRADING_DAYS) : null,
-    sortino: sd > FLAT && down > 0 ? (mean / down) * Math.sqrt(TRADING_DAYS) : null,
+    // A line that never moves (the rules stayed in cash) has no risk to measure a return against: null.
+    sharpe: sharpe(rets, TRADING_DAYS, rf),
+    sortino: sortino(rets, TRADING_DAYS, rf),
   };
 }
 

@@ -7,6 +7,7 @@ import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/basket
 import { HeatLegend, heatFmt, heatScale, heatStyle } from "@/components/charts/Heatmap";
 import { collapsesOnPhones, PHONE_GROUP_SIZE, phoneVisible } from "./heatmap-collapse";
 import { pts, rankByHistory, type Combined, type Episodes } from "./macro";
+import { upperMedian } from "@/lib/math";
 
 // The explorer's stage for a sector drawn as a heatmap instead of a 3D model (stage: "heatmap", the
 // an index page): every stock as a tile, grouped by the sector's zones (NSE's industries), coloured by
@@ -142,8 +143,7 @@ export function HeatmapStage({
   const picked = zoneId ? groups.find((g) => g.id === zoneId) ?? null : null;
 
   // Bigger companies take bigger tiles, against the whole index's median market cap.
-  const caps = groups.flatMap((g) => g.stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : []))).sort((a, b) => a - b);
-  const median = caps.length ? caps[Math.floor(caps.length / 2)] : 0;
+  const median = upperMedian(groups.flatMap((g) => g.stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : [])))) ?? 0;
   const sizeOf = (c: number | null) => (!c || !median ? 1 : c >= median * 4 ? 3 : c >= median * 1.6 ? 2 : 1);
   // Grid cells a tile of each size takes (explorer.css: s2 spans two columns, s3 two by two).
   const CELLS = { 1: 1, 2: 2, 3: 4 } as const;

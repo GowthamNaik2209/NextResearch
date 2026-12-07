@@ -1,9 +1,9 @@
 // Server side of "P/E in context" (./pe-context.ts): the stock's own month-end P/E history from the
-// price store, kept in Next's shared data cache for a day, plus today's P/E and its primary industry's
-// median from the company table (read fresh, so they move with each published refresh). Callers
-// await ensureFinancials() first.
+// price store, kept in Next's shared data cache for a day (a failed read is not kept), plus today's
+// P/E and its primary industry's median from the company table (read fresh, so they move with each
+// published refresh). Callers await ensureFinancials() first.
 import { unstable_cache } from "next/cache";
-import { basketChart } from "@/lib/prices/store";
+import { basketChart, priceStorePaused } from "@/lib/prices/store";
 import { companyFinancials, getSector } from "@/lib/sector-content";
 import { companySlug, getCompanyPage, primaryIndustry } from "@/lib/sector-content/companies";
 import { basketStock, getIndustryBasket, listBasketUniverse } from "@/lib/baskets/industry";
@@ -21,15 +21,36 @@ const tablePrice = (s: string | null | undefined) => {
 };
 
 // Keyed by ticker and the inputs that set the share count and profits, so a new FY or a corrected
-// market cap gives a new entry rather than a day-old one.
+// market cap gives a new entry rather than a day-old one. No prices (a failed read: the store and
+// Yahoo both missed), or a read while the price store is pausing (the closes may be Yahoo's, today's
+// session included), is thrown rather than kept for the day: the next visit tries again.
 const cachedHistory = unstable_cache(
   async (ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> => {
     const pts = (await basketChart(ticker, "5Y"))?.points;
-    return pts?.length ? peHistory(pts, mcapCr, np, price) : null;
+    if (priceStorePaused()) throw new Error(`price store pausing: P/E history for ${ticker} not kept`);
+    if (!pts?.length) throw new Error(`no price history for ${ticker}`);
+    return peHistory(pts, mcapCr, np, price);
   },
   ["pe-history-5y-v2"],
   { revalidate: DAY_SECONDS },
 );
+
+// After a miss an instance leaves a stock's P/E history out for a few minutes rather than read its
+// prices again on every view (a stock with no prices at all would otherwise be read each time).
+const MISS_RETRY_MS = 5 * 60 * 1000;
+const missedUntil = new Map<string, number>();
+
+async function historyFor(ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> {
+  if ((missedUntil.get(ticker) ?? 0) > Date.now()) return null;
+  try {
+    const got = await cachedHistory(ticker, mcapCr, np, price);
+    missedUntil.delete(ticker);
+    return got;
+  } catch {
+    missedUntil.set(ticker, Date.now() + MISS_RETRY_MS);
+    return null;
+  }
+}
 
 /** The peers' names for a lender or an insurer, compared with its own kind across industries. */
 const GROUP_NAME = { lender: "Covered lenders", insurer: "Covered insurers" } as const;
@@ -133,7 +154,7 @@ export async function peContext(ticker: string): Promise<PeContext | null> {
   const stock = basketStock(ticker);
   if (!f || !stock || isReit(ticker)) return null;
   const mcap = parseCrore(f.mcap);
-  const history = mcap && f.np?.length ? await cachedHistory(ticker, mcap, f.np, tablePrice(f.price)).catch(() => null) : null;
+  const history = mcap && f.np?.length ? await historyFor(ticker, mcap, f.np, tablePrice(f.price)) : null;
   const kind = companyKind(ticker);
   const industry = industryPe(ticker);
   return { ...(kind !== "operating" ? { group: kind } : {}), pe: stock.pe, history, industry, fewPeers: industry ? null : fewPeers(ticker) };

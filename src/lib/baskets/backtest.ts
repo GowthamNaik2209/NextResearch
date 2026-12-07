@@ -3,6 +3,7 @@
 // bought the basket that day would hold now. Price change only: dividends are not added back.
 // Pure (no fetching), so it is unit-tested on its own.
 import { basketStart, isLate, walkShares, walkStart } from "./walk";
+import { median } from "@/lib/math";
 
 export type PricePoint = { t: string; c: number };
 
@@ -164,13 +165,23 @@ export function runBacktest(input: BacktestInput[], slackDays: number, opts: Joi
 }
 
 /**
- * Weights for a basket: equal, or by today's market cap (a stock with no figure gets the median cap).
+ * Today's market caps as weights (any scale), the one market-cap weighting the baskets, their
+ * rebalanced backtests (rebalance.ts targetWeights) and the signal baskets (signals/weighting.ts
+ * slotWeights) share. A stock without a cap stands in at the median of the others' (lib/math.ts);
+ * with none known, every stock weighs the same. A backtest moves each back to the day it is bought
+ * (capOn), so this is never a look-ahead.
+ */
+export function todayCapWeights(stocks: { ticker: string; mcapCr: number | null }[]): Map<string, number> {
+  const stand = median(stocks.map((s) => s.mcapCr).filter((v): v is number => v != null && v > 0)) ?? 1;
+  return new Map(stocks.map((s) => [s.ticker, s.mcapCr && s.mcapCr > 0 ? s.mcapCr : stand]));
+}
+
+/**
+ * Weights for a basket: equal, or by today's market cap (todayCapWeights).
  * Today's caps are right for what is held from today (projections, the custom weights' "Reset to
  * market cap"); a backtest passes them with `capWeights` so they are moved back to its first day.
  */
 export function basketWeights(stocks: { ticker: string; mcapCr: number | null }[], scheme: "equal" | "mcap"): Map<string, number> {
   if (scheme === "equal") return new Map(stocks.map((s) => [s.ticker, 1]));
-  const known = stocks.map((s) => s.mcapCr).filter((v): v is number => v != null && v > 0).sort((a, b) => a - b);
-  const median = known.length ? known[Math.floor(known.length / 2)] : 1;
-  return new Map(stocks.map((s) => [s.ticker, s.mcapCr && s.mcapCr > 0 ? s.mcapCr : median]));
+  return todayCapWeights(stocks);
 }

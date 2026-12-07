@@ -6,7 +6,8 @@
 //
 // Each source is independent: one failing (NSE refusing us, NSDL slow) never stops the others, and
 // the summary says what each did. Every write is idempotent (an upsert, or a day's deals replaced as
-// a whole), so running twice, or after a partial run, is safe.
+// a whole), so running twice, or after a partial run, is safe; two runs at once (a cron Vercel
+// delivers twice, a hand run during a cron) replace a day's deals one after the other, never both.
 //
 // What a run covers:
 //   cash     the latest day NSE publishes (it keeps no history, so a missed day is lost).
@@ -18,7 +19,7 @@
 //   official NSDL's confirmed FPI and DII days and SEBI's mutual-fund days for this month and the
 //            last (a few small requests), by trade date; the history before NSE's provisional
 //            figures were collected is scripts/refresh-flows.ts --official, by hand.
-import type { PrismaClient } from "@/generated/prisma/client";
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { istDay, isTradingDay, latestDueTradingDay } from "@/lib/financials/trading-day";
 import { fetchCashFlows, fetchDeals, fetchLatestDealsArchive, fetchParticipantOi } from "./nse";
 import { fetchDiiReport, fetchFortnightList, fetchFpiArchiveMonth, fetchSectorReport, tradeDatesFor, type ReportedFlow } from "./nsdl";
@@ -66,45 +67,55 @@ export async function writeParticipantOi(prisma: PrismaClient, o: ParticipantOiD
   await prisma.marketFlowDay.upsert({ where: { day: o.day }, create: { day: o.day, ...data }, update: data });
 }
 
-/** Every sector row of one fortnight (Grand Total included), in one transaction. */
+/** Every sector row of one fortnight (Grand Total included), in one statement (atomic, safe to repeat). */
 export async function writeSectorFortnight(prisma: PrismaClient, f: SectorFortnight): Promise<void> {
-  // An interactive transaction with a longer wait (as src/lib/financials/write.ts): a batch of 25 upserts
-  // timed out waiting for a connection on the shared pooler.
-  await prisma.$transaction(
-    async (tx) => {
-      for (const r of f.rows) {
-        const data = { periodLabel: f.periodLabel, netEquityCr: r.netEquityCr, aucEquityCr: r.aucEquityCr };
-        await tx.sectorFpiFlow.upsert({
-          where: { periodEnd_sector: { periodEnd: f.periodEnd, sector: r.sector } },
-          create: { periodEnd: f.periodEnd, sector: r.sector, ...data },
-          update: data,
-        });
-      }
-    },
-    { maxWait: 10_000, timeout: 30_000 },
-  );
+  // One row per sector (a repeated name: the last one, as row-by-row upserts left it).
+  const rows = [...new Map(f.rows.map((r) => [r.sector, r])).values()];
+  if (!rows.length) return;
+  const period = iso(f.periodEnd);
+  const values = rows.map((r) => Prisma.sql`(gen_random_uuid()::text, ${period}::date, ${f.periodLabel}, ${r.sector}, ${r.netEquityCr}::float8, ${r.aucEquityCr}::float8)`);
+  await prisma.$executeRaw`
+    INSERT INTO "SectorFpiFlow" ("id", "periodEnd", "periodLabel", "sector", "netEquityCr", "aucEquityCr")
+    VALUES ${Prisma.join(values)}
+    ON CONFLICT ("periodEnd", "sector") DO UPDATE SET
+      "periodLabel" = EXCLUDED."periodLabel", "netEquityCr" = EXCLUDED."netEquityCr", "aucEquityCr" = EXCLUDED."aucEquityCr"`;
+}
+
+type DealRow = { day: Date; kind: DealKind; symbol: string; securityName: string; clientName: string; side: Deal["side"]; quantity: bigint; price: number };
+
+/**
+ * The rows stored for one day and kind: the deals of that day and kind, each trade once. NSE sometimes
+ * lists one trade twice; the stored key (day, kind, symbol, client, side, quantity, price) is unique
+ * (prisma/schema.prisma BulkDeal), as the deals view already showed each such trade once. Pure.
+ */
+export function dealRows(day: Date, kind: DealKind, deals: readonly Deal[]): DealRow[] {
+  const seen = new Set<string>();
+  const out: DealRow[] = [];
+  for (const d of deals) {
+    if (d.kind !== kind || d.day.getTime() !== day.getTime()) continue;
+    const row: DealRow = { day, kind, symbol: d.symbol, securityName: d.securityName, clientName: d.clientName, side: d.side, quantity: BigInt(Math.round(d.quantity)), price: d.price };
+    const key = [row.symbol, row.clientName, row.side, row.quantity, row.price].join("|");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(row);
+  }
+  return out;
 }
 
 /** One day's deals of one kind, replacing what was stored for that day and kind (every symbol). */
 export async function replaceDeals(prisma: PrismaClient, day: Date, kind: DealKind, deals: Deal[]): Promise<number> {
-  const rows = deals.filter((d) => d.kind === kind && d.day.getTime() === day.getTime());
+  const rows = dealRows(day, kind, deals);
   // Interactive, with the longer wait the company figures use: under load the shared pooler can take
-  // more than the default 2 s to hand out a connection for a batch.
+  // more than the default 2 s to hand out a connection for a batch. The transaction first takes a lock
+  // on this day and kind (released when it ends): a second run replacing the same day waits, then its
+  // delete sees the first run's rows. Without it both deletes find only the old rows and both inserts
+  // land, storing every deal twice. skipDuplicates (ON CONFLICT DO NOTHING) keeps a repeat out once the
+  // unique key is in the database.
   await prisma.$transaction(
     async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`BulkDeal:${iso(day)}:${kind}`}))`;
       await tx.bulkDeal.deleteMany({ where: { day, kind } });
-      await tx.bulkDeal.createMany({
-        data: rows.map((d) => ({
-          day,
-          kind,
-          symbol: d.symbol,
-          securityName: d.securityName,
-          clientName: d.clientName,
-          side: d.side,
-          quantity: BigInt(Math.round(d.quantity)),
-          price: d.price,
-        })),
-      });
+      if (rows.length) await tx.bulkDeal.createMany({ data: rows, skipDuplicates: true });
     },
     { maxWait: 10_000, timeout: 30_000 },
   );
@@ -139,19 +150,25 @@ export function officialByTradeDate(f: Pick<OfficialFetch, "fpi" | "dii" | "mf">
   return [...out.values()].sort((a, b) => a.day.getTime() - b.day.getTime());
 }
 
-/** Upserts the three official columns only (the provisional NSE and OI columns stay as they are). */
+/**
+ * Upserts the three official columns only (the provisional NSE and OI columns stay as they are), in
+ * statements of up to 200 days. A source a row leaves out keeps the value already stored.
+ */
 export async function writeOfficialFlows(prisma: PrismaClient, rows: OfficialFlowDay[]): Promise<number> {
-  const CHUNK = 50;
+  const CHUNK = 200;
+  const num = (v: number | undefined) => v ?? null;
   for (let i = 0; i < rows.length; i += CHUNK) {
-    await prisma.$transaction(
-      async (tx) => {
-        for (const r of rows.slice(i, i + CHUNK)) {
-          const data = { fpiNsdlNetCr: r.fpiNsdlNetCr, diiNsdlNetCr: r.diiNsdlNetCr, mfSebiNetCr: r.mfSebiNetCr };
-          await tx.marketFlowDay.upsert({ where: { day: r.day }, create: { day: r.day, ...data }, update: data });
-        }
-      },
-      { maxWait: 10_000, timeout: 30_000 },
-    );
+    const values = rows
+      .slice(i, i + CHUNK)
+      .map((r) => Prisma.sql`(${iso(r.day)}::date, ${num(r.fpiNsdlNetCr)}::float8, ${num(r.diiNsdlNetCr)}::float8, ${num(r.mfSebiNetCr)}::float8, (now() AT TIME ZONE 'UTC'))`);
+    await prisma.$executeRaw`
+      INSERT INTO "MarketFlowDay" ("day", "fpiNsdlNetCr", "diiNsdlNetCr", "mfSebiNetCr", "updatedAt")
+      VALUES ${Prisma.join(values)}
+      ON CONFLICT ("day") DO UPDATE SET
+        "fpiNsdlNetCr" = COALESCE(EXCLUDED."fpiNsdlNetCr", "MarketFlowDay"."fpiNsdlNetCr"),
+        "diiNsdlNetCr" = COALESCE(EXCLUDED."diiNsdlNetCr", "MarketFlowDay"."diiNsdlNetCr"),
+        "mfSebiNetCr" = COALESCE(EXCLUDED."mfSebiNetCr", "MarketFlowDay"."mfSebiNetCr"),
+        "updatedAt" = (now() AT TIME ZONE 'UTC')`;
   }
   return rows.length;
 }

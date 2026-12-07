@@ -4,7 +4,7 @@
 // Needs `await ensureFinancials()` and `await ensureRiskStats()` first (the caller's job).
 import { EXPOSURE_STRENGTH_LABEL, EXPOSURE_TYPE_LABEL, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
 import { sectorCompanies } from "@/lib/sector-content/companies";
-import { roceMeaningful } from "@/lib/sector-content/insights";
+import { companyRoceMeaningful } from "@/lib/sector-content/insights";
 import { isReit } from "@/components/stock/merge";
 import { memoByFinancials } from "@/lib/financials/store";
 import { HOLDING_MARGIN_NOTE, companyKind, isBank, isHoldingCompany, isLifeInsurer, type CompanyKind } from "@/lib/financials/kinds";
@@ -12,8 +12,8 @@ import { MARGIN_MAX, PROFIT_NOTE_LABEL, keyRatios, lenderRatios, missingRatioRea
 import { riskStatsFor } from "@/lib/baskets/projection-risk-data";
 import { homeIndustryOf, projectionFor } from "@/lib/baskets/projection-data";
 import type { ProValue } from "./catalogue";
-import { cagrOf, earningsYield, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
-import { MARKET } from "@/lib/baskets/projection";
+import { earningsYield, growthOver, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
+import { MARKET, blume } from "@/lib/baskets/projection";
 import { addPageRanks, type ProRow, type ProZone } from "./state";
 
 /** The broad indices a company is labelled with, first match wins. */
@@ -48,8 +48,9 @@ export function peCell(f: SupplierFinancials): Cell {
 }
 
 /**
- * ROCE only where it means something (sector-content/insights.ts roceMeaningful, the screens' rule):
- * a loss-maker, or one with negative equity, can show a huge ROCE. A lender's or an insurer's is not
+ * ROCE only where it means something (baskets/ideas.ts roceMeaningful, the screens' rule, through
+ * sector-content/insights.ts companyRoceMeaningful): a loss-maker, or one with negative equity, can
+ * show a huge ROCE; so can one whose latest year isn't out. A lender's or an insurer's is not
  * meaningful at all.
  */
 export function roceCell(f: SupplierFinancials, kind: CompanyKind): Cell {
@@ -57,9 +58,14 @@ export function roceCell(f: SupplierFinancials, kind: CompanyKind): Cell {
   if (kind === "insurer") return { v: null, why: "Not meaningful for an insurer" };
   const v = f.kpi?.[3];
   if (!fin(v)) return { v: null, why: missingRatioReason(f, "roce") };
-  if (roceMeaningful(f)) return { v, why: "" };
+  if (companyRoceMeaningful(f)) return { v, why: "" };
   const book = f.kpi?.[1];
-  return { v: null, why: fin(book) && book <= 0 ? "Negative equity: ROCE not meaningful" : "Loss or no P/E: ROCE not meaningful" };
+  const np = f.np ?? [];
+  const latest = np.length ? np[np.length - 1] : null;
+  if (fin(book) && book <= 0) return { v: null, why: "Negative equity: ROCE not meaningful" };
+  const pe = f.kpi?.[0];
+  if (!fin(latest) && fin(pe) && pe > 0) return { v: null, why: "No latest-year profit yet: ROCE not meaningful" };
+  return { v: null, why: "Loss or no P/E: ROCE not meaningful" };
 }
 
 /** A REIT's or InvIT's profit-based figures, blank as in the stock pop-up's "n/m" (stock/merge.ts REIT_NOTE). */
@@ -137,17 +143,17 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
     if (caution && fin(v)) flag[id] = caution;
   };
   const growthWhy = k.noFigures ?? (k.noPrior ? `No ${k.noPrior} figures` : "No annual figures yet");
-  const g1 = cagrOf(rev, last, 1);
-  const g3 = cagrOf(rev, last, 3);
+  const g1 = growthOver(rev, last, 1);
+  const g3 = growthOver(rev, last, 3);
   shown("revGrowth", g1, growthWhy);
   const pBoth = last >= 1 && fin(np[last]) && fin(np[last - 1]);
   const profitTurn = pBoth ? profitNoteOf(np[last - 1] as number, np[last] as number) : null;
-  shown("profitGrowth", cagrOf(np, last, 1), profitTurn ? PROFIT_NOTE_LABEL[profitTurn] : growthWhy);
+  shown("profitGrowth", growthOver(np, last, 1), profitTurn ? PROFIT_NOTE_LABEL[profitTurn] : growthWhy);
   shown("revGrowth3", g3, "Under 3 years of figures");
-  const pg3 = cagrOf(np, last, 3);
+  const pg3 = growthOver(np, last, 3);
   shown("profitGrowth3", pg3, startWhy(np, last, 3));
-  shown("revGrowth4", cagrOf(rev, last, 4), "Under 4 years of figures");
-  shown("profitGrowth4", cagrOf(np, last, 4), startWhy(np, last, 4));
+  shown("revGrowth4", growthOver(rev, last, 4), "Under 4 years of figures");
+  shown("profitGrowth4", growthOver(np, last, 4), startWhy(np, last, 4));
   shown("growthYears", growthYears(rev, last), "Needs all 5 years of revenue");
   shown("growthAccel", g1 != null && g3 != null ? g1 - g3 : null, "Needs 1- and 3-year revenue growth");
   set("peg3", !caution && pe.v != null && pg3 != null && pg3 > 0 ? pe.v / pg3 : null, caution ? `Left out for a year with a note: ${caution}` : "Needs a P/E and 3-year profit growth");
@@ -179,7 +185,10 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   if (isReit(t)) blankTrustFigures(values, why);
   for (const id of Object.keys(flag)) if (values[id] == null) delete flag[id];
 
-  // Returns and risk
+  // Returns and risk. The 1-year return is the company table's (the stock pop-up's "1Y price
+  // return"), the one 1Y vs Nifty 50, Sharpe 1Y and the Trend percentile are worked out from, so the
+  // row's 1-year figures share one return and one date.
+  set("ret1y", f.cagr?.[0], k.vsNiftyNote ?? "Listed under a year");
   set("ret3y", f.cagr?.[1], "Not enough history");
   set("ret5y", f.cagr?.[2], "Not enough history");
   set("vsNifty", k.vsNifty, k.vsNiftyNote ?? "No reading");
@@ -191,7 +200,8 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   set("trendPct", f.trend, "Not enough history");
   const risk = riskStatsFor(t);
   set("vol", fin(risk?.vol) ? risk!.vol * 100 : null, NO_HISTORY);
-  set("beta", risk?.beta, NO_HISTORY);
+  // The beta the projections use: 2 years of weekly returns, Blume-adjusted (projection.ts blume).
+  set("beta", fin(risk?.beta) ? blume(risk!.beta) : null, NO_HISTORY);
   // The company table's 1-year return (as 1Y vs Nifty 50 uses) above the repo rate, over the 1-year volatility.
   const vol = fin(risk?.vol) ? risk!.vol * 100 : null;
   set("sharpe1y", sharpeOf(f.cagr?.[0], vol, MARKET.rf * 100), vol == null ? NO_HISTORY : "No 1-year return");

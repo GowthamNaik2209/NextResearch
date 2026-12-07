@@ -41,6 +41,15 @@ export type BatchHandle = {
   done: Promise<void>;
 };
 
+/** A batch whose keys can be waited for one at a time (batchReader): each settles as its chunk lands. */
+export type WatchedBatch = BatchHandle & {
+  /** Settles (never rejects) once `key` is settled; at once for a key the batch wasn't asked for. */
+  whenSettled: (key: string) => Promise<void>;
+};
+
+/** A batch with nothing to read: every key settled, none charted (the caller reads each its own way). */
+export const settledBatch = (keys: string[]): WatchedBatch => ({ charts: new Map(), settled: new Set(keys), done: Promise.resolve(), whenSettled: () => Promise.resolve() });
+
 /** Series per chunk: about `rows` bar rows for a window of `days` (trading days ≈ 5/7 of them). */
 export const chunkSize = (days: number, rows: number, maxKeys: number) => Math.max(1, Math.min(maxKeys, Math.floor(rows / Math.ceil((days * 5) / 7))));
 
@@ -57,19 +66,25 @@ export function chunked<T>(items: T[], size: number): T[][] {
  * at a time, so the batch takes a single turn at the database gate. Keys already held in memory
  * answer from there; the rest are read from the range's window (shape.ts batchWindowDays) and held.
  */
-export function startBatch(keys: string[], range: ChartRange, deps: BatchDeps): BatchHandle {
-  const charts = new Map<string, ChartData>();
-  const settled = new Set<string>();
+export function startBatch(keys: string[], range: ChartRange, deps: BatchDeps): WatchedBatch {
   const sorted = [...new Set(keys)].sort();
   const days = batchWindowDays(range);
-  if (days == null) {
-    for (const k of sorted) settled.add(k);
-    return { charts, settled, done: Promise.resolve() };
-  }
+  if (days == null) return settledBatch(sorted);
+  const charts = new Map<string, ChartData>();
+  const settled = new Set<string>();
+  const asked = new Set(sorted);
+  const waiting = new Map<string, (() => void)[]>();
+  const settle = (key: string) => {
+    settled.add(key);
+    for (const w of waiting.get(key) ?? []) w();
+    waiting.delete(key);
+  };
+  const whenSettled = (key: string) =>
+    settled.has(key) || !asked.has(key) ? Promise.resolve() : new Promise<void>((r) => waiting.set(key, [...(waiting.get(key) ?? []), r]));
   const put = (key: string, got: Loaded) => {
     const c = storedChartFrom(key, range, got);
     if (c) charts.set(key, c);
-    settled.add(key);
+    settle(key);
   };
   const run = async () => {
     const now = (deps.now ?? Date.now)();
@@ -88,7 +103,7 @@ export function startBatch(keys: string[], range: ChartRange, deps: BatchDeps): 
         rows = await deps.readChunk(chunk, fromDay);
       } catch (e) {
         deps.failed(toRead, e);
-        for (const k of toRead) settled.add(k);
+        for (const k of toRead) settle(k);
         continue;
       }
       for (const key of toRead) {
@@ -97,7 +112,7 @@ export function startBatch(keys: string[], range: ChartRange, deps: BatchDeps): 
         // Fresh as load() judges it, and the window holds the whole range (else it is read on its own).
         const fresh = !!s?.lastDay && now - Date.parse(`${s.lastDay}T00:00:00Z`) <= MAX_QUOTE_AGE_DAYS * DAY;
         if (!s || !fresh || !lastT || !windowCovers(range, days, windowFrom, lastT)) {
-          settled.add(key);
+          settle(key);
           continue;
         }
         const w: HeldWindow = { source: s.source, exchange: s.exchange === "BSE" ? "BSE" : "NSE", points: s.days.map((t, i) => ({ t, c: s.closes[i] })) };
@@ -109,9 +124,40 @@ export function startBatch(keys: string[], range: ChartRange, deps: BatchDeps): 
   const done = run().catch((e: unknown) => {
     const rest = sorted.filter((k) => !settled.has(k));
     deps.failed(rest, e);
-    for (const k of rest) settled.add(k);
+    for (const k of rest) settle(k);
   });
-  return { charts, settled, done };
+  return { charts, settled, done, whenSettled };
+}
+
+/**
+ * A loader for many stocks' charts over one range that is asked stock by stock, each behind its own
+ * cache (so only the misses ask): the asks that arrive within `waitMs` of each other are read as one
+ * batch, and each stock's chart comes from it as its chunk lands. Only the stocks asked for are read,
+ * so a few misses never read the whole list. A stock the batch has no chart for (no stored chart, a
+ * failed chunk) is read by `single`.
+ */
+export function batchReader(
+  start: (keys: string[]) => WatchedBatch,
+  single: (key: string) => Promise<ChartData | null>,
+  opts: { waitMs: number },
+): (key: string) => Promise<ChartData | null> {
+  let gathering: { keys: Set<string>; batch: Promise<WatchedBatch> } | null = null;
+  return async (key) => {
+    if (!gathering) {
+      const keys = new Set<string>();
+      const batch = new Promise<WatchedBatch>((resolve) =>
+        setTimeout(() => {
+          gathering = null;
+          resolve(start([...keys]));
+        }, opts.waitMs),
+      );
+      gathering = { keys, batch };
+    }
+    gathering.keys.add(key);
+    const batch = await gathering.batch;
+    await batch.whenSettled(key);
+    return batch.charts.get(key) ?? single(key);
+  };
 }
 
 /**

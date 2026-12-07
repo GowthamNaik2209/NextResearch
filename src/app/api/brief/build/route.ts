@@ -9,6 +9,7 @@
 //
 // BRIEF_AUTO_SEND=0 turns the brief off. Crons run on production deployments only.
 import { cronAuthorized } from "@/lib/cron-auth";
+import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { buildAndStore } from "@/lib/brief/run";
 import { prisma } from "@/lib/prisma";
 import { waitForPrices } from "@/lib/prices/run-status";
@@ -17,7 +18,14 @@ import { briefBuildDegraded, cronJson } from "@/lib/ops/cron-status";
 export const maxDuration = 120;
 const PRICES_WAIT_MS = 30_000;
 
-export async function GET(request: Request) {
+// The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
+// a chunk queued at the end of this call would be cut off by the time limit and its lease would hold
+// up the visit-triggered ones.
+export function GET(request: Request) {
+  return withoutVisitRefresh(() => handle(request));
+}
+
+async function handle(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.BRIEF_AUTO_SEND === "0") return Response.json({ status: "disabled" });
   try {

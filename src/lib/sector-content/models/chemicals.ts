@@ -64,8 +64,6 @@ export const CHEMICALS_VIEWS = [
     label: "Overview",
     pos: [8.4, 6.8, 9.4],
     target: [0, 0.8, 0],
-    narration:
-      "Welcome to the chemical complex. Crude-oil and gas feedstock arrives at the jetty at the back, commodity plants turn it into polymers, soda ash and nitrates, specialty plants make intermediates, refrigerants and custom molecules, and the farm inputs in front reach the fields. Peel it layer by layer, from the farm to the feedstock.",
   },
   {
     id: "farm",
@@ -73,8 +71,6 @@ export const CHEMICALS_VIEWS = [
     label: "Farm Inputs",
     pos: [1.0, 3.0, 7.4],
     target: [-0.4, 0.6, 1.6],
-    narration:
-      "The farm-input strip. A drone sprays the field with crop-protection chemicals from makers like UPL and PI Industries, the fertiliser plant prills urea and bags complex fertilisers like Chambal and Coromandel, and the greenhouse grows hybrid seed.",
   },
   {
     id: "specialty",
@@ -82,8 +78,6 @@ export const CHEMICALS_VIEWS = [
     label: "Specialty Chemicals",
     pos: [0.6, 7.6, 7.2],
     target: [0.0, 0.3, -0.3],
-    narration:
-      "The specialty plants. On the west, reactors make custom molecules for global innovators like Aether and Anupam Rasayan do, spheres hold refrigerants like SRF's and Navin Fluorine's, and the columns of an intermediates plant like Aarti's or Deepak's. On the east, adhesives and aroma chemicals like Pidilite's, and carbon black like PCBL's.",
   },
   {
     id: "commodity",
@@ -91,8 +85,6 @@ export const CHEMICALS_VIEWS = [
     label: "Commodity Chemicals",
     pos: [5.8, 4.6, 2.4],
     target: [1.8, 0.4, -1.4],
-    narration:
-      "Commodity chemicals. A cracker turns feedstock into polymers and solvents, the kind Reliance runs. Behind earth berms, explosives magazines store mining explosives like Solar Industries'. In front, a chlor-alkali cell house and a soda-ash pile like Tata Chemicals'.",
   },
   {
     id: "feedstock",
@@ -100,16 +92,12 @@ export const CHEMICALS_VIEWS = [
     label: "Feedstock & Logistics",
     pos: [6.8, 6.2, 6.8],
     target: [2.0, 0.3, -0.5],
-    narration:
-      "Feedstock and logistics. At the back, a tanker unloads at the jetty and the tank farm holds naphtha and gas from refiners and gas companies like IOC, BPCL and GAIL, piped to the plants on a long pipe rack. By the road, a tank terminal stores liquid chemicals and loads them into road tankers.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the farm strip along the front, the specialty plants on the west, adhesives, carbon black and chlor-alkali down the east, and the cracker, magazines, tank farm and jetty on the waterfront at the back.",
   },
 ];
 

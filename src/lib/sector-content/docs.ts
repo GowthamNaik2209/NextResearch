@@ -125,5 +125,5 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
 };
 
 export function getResearchForSector(slug: string): ResearchLink[] {
-  return SECTOR_DOCS[slug] ?? [];
+  return Object.hasOwn(SECTOR_DOCS, slug) ? SECTOR_DOCS[slug] : [];
 }

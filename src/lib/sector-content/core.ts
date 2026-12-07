@@ -18,12 +18,6 @@ export type SectorView = {
   label: string;
   pos: [number, number, number];
   target: [number, number, number];
-  // Guided-tour voiceover line for this camera position (spoken via the Web
-  // Speech API, shown as a caption when narration is muted). Optional — a view
-  // without one falls back to a generic "Now viewing <label>" line at the call
-  // site (SectorExplorer.tsx), so sectors that haven't been scripted yet still
-  // get a working (if plainer) tour.
-  narration?: string;
   // A view about one layer (e.g. "Cooling Yard", "Underground") also peels the model to it.
   layer?: number;
 };

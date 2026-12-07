@@ -3,6 +3,7 @@ import { signup, loginWithGoogle } from "@/app/auth/actions";
 import { SiteHeader } from "@/components/SiteHeader";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
+import { authErrorMessage } from "@/app/auth/helpers";
 import { getCurrentUser } from "@/lib/auth";
 import { TrackOnMount } from "@/components/TrackOnMount";
 
@@ -13,6 +14,7 @@ export default async function SignupPage({
 }: {
   searchParams: Promise<{ error?: string; checkEmail?: string; next?: string }>;
 }) {
+  // ?error= is a code from the auth actions; only its fixed message is ever shown.
   const { error, checkEmail, next: rawNext } = await searchParams;
   const next = safeNext(rawNext);
   // Already signed in: the form has nothing to do, so go where they were heading (a safe,
@@ -37,7 +39,7 @@ export default async function SignupPage({
         ) : null}
         {error ? (
           <p className="mt-4 rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
-            {error}
+            {authErrorMessage(error)}
           </p>
         ) : null}
 

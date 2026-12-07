@@ -39,7 +39,7 @@ the company table in (`scripts/refresh-financials.ts --add=...`, or a dump of th
 | `npm test` | Unit tests (Node's built-in runner via `tsx`) - parsers, merge rules, idea screens |
 | `npm run validate:content` | Integrity checks over the authored sector content |
 | `npm run db:migrate` / `db:seed` | Prisma migration / seed (writes to the shared live database - ask first) |
-| `npx tsx prisma/extract-source-data.ts` | Regenerate `extracted.json` from `products.ts` |
+| `npx tsx prisma/extract-source-data.ts` | Regenerate `extracted.json` and `news.json` from `products.ts` |
 | `npx tsx scripts/check-report.ts <slug>` | Check one research deck |
 
 Before opening a PR: `npx tsc --noEmit && npx eslint src scripts && npm test && npm run validate:content`,
@@ -89,12 +89,12 @@ npx tsx scripts/refresh-prices.ts --apply    # fetch and store what is due (shar
 
 ## Refreshing the seed data
 
-`prisma/seed-source/extracted.json` holds the curated news and the content's company list. It is
-read by the app (fallback news) and loaded into Postgres by the seed (company names, roles,
-sector links - not figures):
+`prisma/seed-source/extracted.json` holds the content's company list, loaded into Postgres by the
+seed (company names, roles, sector links - not figures). `prisma/seed-source/news.json` holds the
+curated news the app reads as fallback news. One script writes both:
 
 ```bash
-npx tsx prisma/extract-source-data.ts   # products.ts -> extracted.json
+npx tsx prisma/extract-source-data.ts   # products.ts -> extracted.json + news.json
 npm run db:seed                         # shared live DB: get a go-ahead first
 ```
 

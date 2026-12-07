@@ -8,7 +8,9 @@ import { companySlug, getCompanyPage, listCompanyPages, primaryAppearance } from
 import { memoByFinancials } from "@/lib/financials/store";
 import { companyKind } from "@/lib/financials/kinds";
 import { detectOutlier } from "./outliers";
-import { compactProjection, fundamentalScore, median, projectStock, scoreScale, SCENARIOS, type CaseReturns, type ProjectionInput, type ScoreScale, type StockProjection } from "./projection";
+import { compactProjection, fundamentalScore, projectStock, scoreScale, SCENARIOS, type CaseReturns, type ProjectionInput, type ScoreScale, type StockProjection } from "./projection";
+import { median } from "@/lib/math";
+import { fyIndexOf } from "@/lib/fiscal-years";
 import { riskStatsFor } from "./projection-risk-data";
 import { projectBasket } from "./projection-basket";
 import { basketWeights } from "./backtest";
@@ -67,7 +69,7 @@ export function projectionInputFor(ticker: string, homeSlug: string | null): Pro
   const f = companyFinancials(ticker);
   if (!f) return null;
   const out = detectOutlier(f);
-  const m = out ? /^FY(\d\d)$/.exec(out.year) : null;
+  const oneOff = out ? fyIndexOf(out.year) : -1;
   const pe = num(f.kpi?.[0]);
   const risk = riskStatsFor(ticker);
   return {
@@ -80,7 +82,7 @@ export function projectionInputFor(ticker: string, homeSlug: string | null): Pro
     divYield: num(f.kpi?.[2]),
     range: f.range ?? null,
     asOf: f.asOf,
-    oneOffIndex: m ? Number(m[1]) - 22 : null,
+    oneOffIndex: oneOff >= 0 ? oneOff : null,
     industry: { margin: homeSlug && getSector(homeSlug) ? (industryMargins().get(homeSlug) ?? null) : null },
     kind: f.kind ?? companyKind(ticker),
     risk: risk ? { beta: risk.beta, vol: risk.vol } : null,

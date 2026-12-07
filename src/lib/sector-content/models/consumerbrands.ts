@@ -92,8 +92,6 @@ export const CONSUMERBRANDS_VIEWS = [
     label: "Overview",
     pos: [-1.8, 3.7, 11.0],
     target: [0.1, 1.15, 0.8],
-    narration:
-      "Welcome to the high street. A shopping arcade cut open floor by floor: clothes, shoes and jewellery at street level, appliances and home goods above, a food court and a cinema on top, and the department store in the middle. A textile mill and a distillery stand at the corners. Peel it layer by layer.",
   },
   {
     id: "home",
@@ -101,8 +99,6 @@ export const CONSUMERBRANDS_VIEWS = [
     label: "Home & Appliances",
     pos: [-0.3, 2.7, 9.0],
     target: [0.0, 1.25, 0.5],
-    narration:
-      "The first floor sells the home. Split ACs, refrigerators and front-load washers from makers like LG Electronics, Whirlpool, Voltas and Blue Star; ceiling fans, lights, pressure cookers and mixer-grinders from brands like Crompton and Havells; and mattresses, bed linen and towels from makers like Welspun Living.",
   },
   {
     id: "wear",
@@ -110,8 +106,6 @@ export const CONSUMERBRANDS_VIEWS = [
     label: "Wear & Adorn",
     pos: [-2.9, 2.9, 11.4],
     target: [-1.35, 0.55, 1.35],
-    narration:
-      "Street level dresses people. Mannequins and racks for apparel and innerwear brands like Page Industries, a shoe wall for footwear like Bata, and a jewellery showroom of gold display cases and a watch counter like Titan's and Kalyan's. In the corner, a mill spins yarn and weaves fabric, the kind KPR Mill, Trident and Vardhman run.",
   },
   {
     id: "stores",
@@ -119,8 +113,6 @@ export const CONSUMERBRANDS_VIEWS = [
     label: "Stores & Eating Out",
     pos: [-1.3, 3.5, 8.4],
     target: [-0.9, 1.25, 0.9],
-    narration:
-      "Store chains and restaurants. The department store's double-height hall and the giant bag outside stand for fashion and value chains like Trent and Vishal Mega Mart. Upstairs, the food court's pizza oven, fried-chicken and burger counters are the quick-service chains run by Jubilant FoodWorks and Devyani, with delivery scooters waiting below.",
   },
   {
     id: "leisure",
@@ -128,16 +120,12 @@ export const CONSUMERBRANDS_VIEWS = [
     label: "Drinks & Leisure",
     pos: [3.6, 3.5, 8.4],
     target: [2.0, 1.2, 1.1],
-    narration:
-      "Drinks and leisure. On the top floor, a cinema's curved screen over rows of red seats and a popcorn counter, the business PVR INOX runs. In the corner, copper pot stills, oak casks, beer fermenters and a bar shelf for spirits and beer makers like United Spirits, United Breweries and Radico Khaitan.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0, 12.5, 2.2],
     target: [0, 0, 1.2],
-    narration:
-      "From above: the arcade's curve round the plaza, the cinema and food court under the glass roof, the textile mill in the west corner, the distillery in the east and the street along the front.",
   },
 ];
 

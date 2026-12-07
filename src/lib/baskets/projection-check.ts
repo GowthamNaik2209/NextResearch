@@ -9,6 +9,8 @@ import { detectOutlier } from "./outliers";
 import { companyKind } from "@/lib/financials/kinds";
 import { casesFor, type Horizon, type ProjectionContext, type ProjectionInput } from "./projection";
 import { riskOf } from "./projection-risk";
+import { median } from "@/lib/math";
+import { fyIndexOf } from "@/lib/fiscal-years";
 import type { PricePoint } from "./backtest";
 
 const DAY = 86_400_000;
@@ -27,7 +29,7 @@ export function closeOn(pts: PricePoint[], day: string): { t: string; c: number 
   return hit && hit.c > 0 && Date.parse(day) - Date.parse(hit.t) <= MAX_GAP_DAYS * DAY ? hit : null;
 }
 
-/** Index in FISCAL_YEARS of the latest year reported by `day` (FY y, ending 31 Mar y, counts from 1 June y); -1 before FY22. */
+/** Index in FISCAL_YEARS of the latest year reported by `day` (FY y, ending 31 Mar y, counts from 1 June y); -1 before the first column. */
 export function fyIndexOn(day: string): number {
   let y = Number(day.slice(0, 4));
   if (day.slice(5) < "06-01") y -= 1;
@@ -80,7 +82,7 @@ export function inputOn(
   const first = pts[0]?.t ?? day;
   const traded3y = first <= addDays(day, -3 * 365 + MAX_GAP_DAYS) || first <= addDays(storeFrom, MAX_GAP_DAYS);
   const out = detectOutlier({ rev, np, note: f.note });
-  const m = out ? /^FY(\d\d)$/.exec(out.year) : null;
+  const oneOff = out ? fyIndexOf(out.year) : -1;
   const upTo = (xs: PricePoint[]) => xs.filter((q) => q.t <= day);
   return {
     ok: true,
@@ -95,7 +97,7 @@ export function inputOn(
       cagr: [year ? (p0.c / year.c - 1) * 100 : null, traded3y ? 0 : null, null],
       divYield: typeof f.kpi?.[2] === "number" ? f.kpi[2] : null,
       asOf: day,
-      oneOffIndex: m ? Number(m[1]) - 22 : null,
+      oneOffIndex: oneOff >= 0 ? oneOff : null,
       industry: { margin: industryMargin },
       kind: f.kind ?? companyKind(f.ticker),
       risk: riskOf(upTo(pts), upTo(index)),
@@ -182,11 +184,6 @@ export function spearman(a: number[], b: number[]): number | null {
   return da && db ? num / Math.sqrt(da * db) : null;
 }
 
-const medianOf = (xs: number[]) => {
-  const s = [...xs].sort((a, b) => a - b);
-  const k = (s.length - 1) / 2;
-  return (s[Math.floor(k)] + s[Math.ceil(k)]) / 2;
-};
 
 /** Every stock's check for one start and horizon, summed up. Null with no checks. */
 export function summarise(checks: Check[]): CheckSummary | null {
@@ -200,7 +197,7 @@ export function summarise(checks: Check[]): CheckSummary | null {
     below: share("below"),
     inside: share("inside"),
     above: share("above"),
-    baseMiss: medianOf(checks.map((c) => c.actual - c.base)),
+    baseMiss: median(checks.map((c) => c.actual - c.base))!,
     rankCorr: spearman(
       checks.map((c) => c.base),
       checks.map((c) => c.actual),

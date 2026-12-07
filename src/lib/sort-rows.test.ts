@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { firstDesc, nextSort, sortRows } from "./pool-table";
+import { sortRows } from "./sort-rows";
 
 type R = { name: string; v: number | null };
 const rows: R[] = [
@@ -25,21 +25,6 @@ test("non-finite values count as no figure", () => {
 test("names sort A to Z ignoring case, then Z to A", () => {
   assert.deepEqual(names(sortRows(rows, { key: "name", desc: false }, (r) => r.name)), ["Alpha", "beta", "delta", "Epsilon", "gamma"]);
   assert.deepEqual(names(sortRows(rows, { key: "name", desc: true }, (r) => r.name)), ["gamma", "Epsilon", "delta", "beta", "Alpha"]);
-});
-
-test("the first tap is best first: high for most figures, low for bad loans and the combined ratio, A to Z for names", () => {
-  assert.equal(firstDesc("rev"), true);
-  assert.equal(firstDesc("pe"), true);
-  assert.equal(firstDesc("gnpa"), false);
-  assert.equal(firstDesc("nnpa"), false);
-  assert.equal(firstDesc("combined"), false);
-  assert.equal(firstDesc("name"), false);
-});
-
-test("tapping the sorted column reverses it; tapping another starts at its first direction", () => {
-  assert.deepEqual(nextSort({ key: "rev", desc: true }, "rev"), { key: "rev", desc: false });
-  assert.deepEqual(nextSort({ key: "rev", desc: false }, "gnpa"), { key: "gnpa", desc: false });
-  assert.deepEqual(nextSort({ key: "gnpa", desc: false }, "name"), { key: "name", desc: false });
 });
 
 test("the input is not changed", () => {

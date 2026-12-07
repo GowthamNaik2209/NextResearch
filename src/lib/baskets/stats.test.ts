@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MIN_DAILY_RETURNS, MIN_WEEKLY_RETURNS, periodsPerYear, relativeStats, seriesStats } from "./stats";
+import { MARKET } from "./projection";
 import { monthlyCapture } from "./analysis";
 import type { PricePoint } from "./backtest";
 
@@ -72,7 +73,12 @@ test("volatility and Sortino from bar returns", () => {
   const r = Array.from({ length: 20 }, (_, i) => (i % 2 ? -0.1 : 0.1));
   const sd = Math.sqrt(r.reduce((n, x) => n + x * x, 0) / (r.length - 1));
   near(s.vol, sd * Math.sqrt(252) * 100);
-  near(s.sortino, 0, 1e-12); // mean return 0
+  // Sortino against a target of 0: the mean return is 0.
+  near(seriesStats(daily(zigzag(20, 0.1)), 0)!.sortino, 0, 1e-12);
+  // By default against the repo rate, spread over the year's bars (the signals' Sortino too).
+  const ex = r.map((x) => x - MARKET.rf / 252);
+  const down = Math.sqrt(ex.reduce((n, x) => n + Math.min(0, x) ** 2, 0) / ex.length);
+  near(s.sortino, (ex.reduce((n, x) => n + x, 0) / ex.length / down) * Math.sqrt(252), 1e-12);
 });
 
 test("a few days of prices: return and drawdown, but no volatility, beta or best month", () => {

@@ -219,10 +219,12 @@ test("storedSeriesOf reads the price store's held answer: none held, a held 'no 
   assert.equal(storedSeriesOf("PT-FAILED"), "unread", "a failed read is not held");
 });
 
-test("ret1d…ret1y come from the market returns in PERIODS order; 3Y stays the company table's", async () => {
-  const { rows } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
+test("ret1d…ret6m come from the market returns in PERIODS order; 1Y and 3Y stay the company table's", async () => {
+  const { rows } = await fillMarket([row("AAA", { ret1y: 9 })], deps({ AAA: fakeMx(FULL) }));
   const v = rows[0].values;
-  assert.deepEqual([v.ret1d, v.ret1w, v.ret1m, v.ret3m, v.ret6m, v.ret1y], [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual([v.ret1d, v.ret1w, v.ret1m, v.ret3m, v.ret6m], [1, 2, 3, 4, 5]);
+  // The 1-year return is the one 1Y vs Nifty 50, Sharpe 1Y and Trend are worked out from, not the market returns' 6.
+  assert.equal(v.ret1y, 9);
   assert.equal(v.ret3y, 12);
 });
 
@@ -230,7 +232,7 @@ test("market returns down (null or failing): 'Returns not available right now', 
   for (const marketStocks of [async () => null, async () => Promise.reject(new Error("landing build"))]) {
     const { rows, pending } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks }));
     assert.equal(rows[0].values.ret1d, null);
-    assert.equal(rows[0].why.ret1y, "Returns not available right now");
+    assert.equal(rows[0].why.ret6m, "Returns not available right now");
     assert.deepEqual(pending, []);
     assert.equal(rows[0].values.rsi14, 72);
   }

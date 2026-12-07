@@ -17,8 +17,8 @@
 // bare; on a 401 or 403 we load the home page, keep the cookies it sets, and try once more with them.
 // nsearchives.nseindia.com serves files without cookies.
 import type { CashFlowDay, Deal, DealKind, ParticipantOiDay } from "./types";
+import { EXCHANGE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const TIMEOUT_MS = 20_000;
 const NSE_HOME = "https://www.nseindia.com/";
 const ARCHIVES = "https://nsearchives.nseindia.com/content";
@@ -87,7 +87,7 @@ export function parseCsv(text: string): string[][] {
 
 async function get(url: string, accept: string, cookie?: string): Promise<Response | null> {
   try {
-    const headers: Record<string, string> = { "User-Agent": UA, Accept: accept, "Accept-Language": "en-US,en;q=0.9" };
+    const headers: Record<string, string> = { "User-Agent": EXCHANGE_UA, Accept: accept, "Accept-Language": "en-US,en;q=0.9" };
     if (cookie) headers.Cookie = cookie;
     if (url.includes("www.nseindia.com/api/")) headers.Referer = NSE_HOME;
     return await fetch(url, { headers, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
@@ -205,20 +205,6 @@ function toDeal(kind: DealKind, f: { date: unknown; symbol: unknown; name: unkno
   const price = num(f.price);
   if (!day || !symbol || !clientName || (side !== "BUY" && side !== "SELL") || quantity === null || price === null) return null;
   return { day, kind, symbol, securityName: typeof f.name === "string" ? f.name.trim() : "", clientName, side, quantity, price };
-}
-
-/**
- * Deals from the historicalOR API's JSON ({ data: [{ BD_DT_DATE, BD_SYMBOL, ... }] }; bulk and block
- * use the same fields). Kept for completeness: that answer stops at 70 rows, so the refresh reads the CSV.
- */
-export function parseDealsJson(json: unknown, kind: DealKind): Deal[] {
-  const data = (json as { data?: unknown } | null)?.data;
-  if (!Array.isArray(data)) return [];
-  return data
-    .map((r: Record<string, unknown>) =>
-      toDeal(kind, { date: r.BD_DT_DATE, symbol: r.BD_SYMBOL, name: r.BD_SCRIP_NAME, client: r.BD_CLIENT_NAME, side: r.BD_BUY_SELL, qty: r.BD_QTY_TRD, price: r.BD_TP_WATP }),
-    )
-    .filter((d): d is Deal => d !== null);
 }
 
 /**

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { asLoaded, gatedChunks, startBatch, type BatchDeps, type ChunkRows, type HeldWindow } from "./batch";
+import { asLoaded, batchReader, gatedChunks, settledBatch, startBatch, type BatchDeps, type ChunkRows, type HeldWindow } from "./batch";
+import type { ChartData } from "@/lib/live/yahoo";
 import { createReadGate, ReadTimedOut } from "./read-gate";
 import { storedChartFrom, type Loaded } from "./shape";
 
@@ -145,4 +146,59 @@ test("a failed chunk read is reported and settled (the batch never rejects)", as
   assert.equal(h.charts.size, 0);
   assert.deepEqual(failed, [["A", "B"]]);
   assert.equal(h.settled.size, 2);
+});
+
+test("each key can be waited for on its own: it settles when its chunk lands", async () => {
+  let second!: () => void;
+  const secondChunk = new Promise<void>((r) => (second = r));
+  const { d } = deps(async (keys, fromDay) => {
+    if (keys[0] === "C") await secondChunk;
+    return Object.fromEntries(keys.map((k, i) => [k, series(i, fromDay)]));
+  });
+  const h = startBatch(["A", "B", "C", "D"], "1M", d);
+  await h.whenSettled("A");
+  assert.equal(h.charts.has("A"), true);
+  let dSettled = false;
+  void h.whenSettled("D").then(() => (dSettled = true));
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(dSettled, false, "D's chunk hasn't landed");
+  second();
+  await h.whenSettled("D");
+  assert.equal(h.charts.has("D"), true);
+  // A key the batch wasn't asked for settles at once (its caller reads it another way).
+  await h.whenSettled("NOT-ASKED");
+  // So does every key of a batch with nothing to read.
+  await settledBatch(["X"]).whenSettled("X");
+});
+
+test("batchReader reads the asks of one moment as one batch, only the stocks asked for", async () => {
+  const batches: string[][] = [];
+  const singles: string[] = [];
+  const chart = (c: number): ChartData => ({ range: "1M", points: [{ t: "2026-12-02", c }], source: "yahoo", exchange: "NSE" });
+  const read = batchReader(
+    (keys) => {
+      batches.push([...keys].sort());
+      // NOSERIES: no stored chart, left to the single-stock read.
+      return { ...settledBatch(keys), charts: new Map(keys.filter((k) => k !== "NOSERIES").map((k) => [k, chart(k.length)])) };
+    },
+    async (key) => (singles.push(key), chart(-1)),
+    { waitMs: 5 },
+  );
+  const first = await Promise.all(["B", "A", "NOSERIES"].map(read));
+  assert.deepEqual(batches, [["A", "B", "NOSERIES"]]);
+  assert.deepEqual(first.map((c) => c?.points[0].c), [1, 1, -1]);
+  assert.deepEqual(singles, ["NOSERIES"]);
+  // A later ask starts its own batch with just its stock.
+  await read("C");
+  assert.deepEqual(batches, [["A", "B", "NOSERIES"], ["C"]]);
+});
+
+test("batchReader: a stock whose chunk failed is read the single-stock way", async () => {
+  const { d } = deps(async () => {
+    throw new ReadTimedOut(1);
+  });
+  const singles: string[] = [];
+  const read = batchReader((keys) => startBatch(keys, "1M", d), async (key) => (singles.push(key), null), { waitMs: 1 });
+  assert.equal(await read("A"), null);
+  assert.deepEqual(singles, ["A"]);
 });

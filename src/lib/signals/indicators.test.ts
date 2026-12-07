@@ -117,8 +117,9 @@ test("beta of a stock that moves twice the index is 2", () => {
   const stk: number[] = [100];
   for (let i = 1; i < 300; i++) {
     const r = Math.sin(i) * 0.01;
-    idx.push(idx[i - 1] * Math.exp(r));
-    stk.push(stk[i - 1] * Math.exp(2 * r));
+    // Simple daily returns, the ones beta is read on (lib/math.ts).
+    idx.push(idx[i - 1] * (1 + r));
+    stk.push(stk[i - 1] * (1 + 2 * r));
   }
   near(I.beta(stk, idx, 252)[299], 2, 1e-9);
 });

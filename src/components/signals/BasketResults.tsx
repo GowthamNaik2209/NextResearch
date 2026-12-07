@@ -14,6 +14,9 @@ import { ResultHeader } from "./ResultHeader";
 import { REASON, Tile, fmtValue, num, tone, type BasketAnswer } from "./ui";
 import { WEIGHTING_LABEL } from "@/lib/signals/weighting";
 
+// A range under MIN_CAGR_YEARS has no yearly figure: the tile shows the plain return over the range.
+const rangeReturn = (f: { cagr: number | null; ret?: number | null }) => f.cagr ?? f.ret ?? null;
+
 // A basket's results (docs/SIGNALS.md section 4): each stock in its own equal slot, in cash while the
 // rules are out. The tiles, growth of ₹100 with how many stocks the rules held, the signal heatmap
 // (each stock's key readings now, and whether the rules hold it), and each stock's own figures. Slots
@@ -69,7 +72,12 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
         </p>
       )}
       <div className="grid grid-cols-2 overflow-hidden rounded-md border border-line bg-panel sm:grid-cols-4">
-        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty 50 ${signedPct(r.nifty.cagr, 1)}`} />
+        <Tile
+          label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
+          value={signedPct(rangeReturn(r.rules), 1)}
+          valueClass={tone(rangeReturn(r.rules))}
+          sub={`held ${signedPct(rangeReturn(r.hold), 1)} · Nifty 50 ${signedPct(rangeReturn(r.nifty), 1)}`}
+        />
         <Tile label="Largest fall" value={`${num(r.rules.maxDd)}%`} sub={`held ${num(r.hold.maxDd)}%`} />
         <Tile label="Trades" value={String(r.stats.closed)} sub={`across ${r.stats.size} stocks`} />
         <Tile label="Win rate" value={r.stats.winRate != null ? `${Math.round(r.stats.winRate)}%` : NA} sub={r.stats.payoff != null ? `payoff ${r.stats.payoff.toFixed(1)}×` : undefined} />

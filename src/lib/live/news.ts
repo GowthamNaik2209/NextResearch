@@ -11,9 +11,9 @@ import { formatNewsDate } from "./news-date";
 export { formatNewsDate };
 import { CORE_CENTRALITY, listCompanyMetrics, listNews, sectorCompanyMetrics, newsForTickers, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { companyLinkExposure, companyLinkKey, listSectors, tickerForSupplier } from "@/lib/sector-content";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
 const REVALIDATE_S = 15 * 60;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const MAX_AGE_DAYS = 30;
 // Not company news: price-prediction pages, "stock analysis" boilerplate, and multi-stock
 // tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice.
@@ -100,7 +100,7 @@ async function fetchHeadlines(companyName: string): Promise<Headline[] | null> {
   // The abort signal covers the request; the race also covers reading the body and Next's data
   // cache (a /updates request once hung for 50+ minutes), so one stuck upstream can't hold a feed.
   const load = (async () => {
-    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), next: { revalidate: REVALIDATE_S } });
+    const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), next: { revalidate: REVALIDATE_S } });
     return res.ok ? parseGoogleNewsRss(await res.text()) : null;
   })().catch(() => null);
   return withDeadline(load, FETCH_TIMEOUT_MS + 1000, null);

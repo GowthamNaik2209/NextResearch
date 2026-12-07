@@ -19,6 +19,7 @@ import { croreShort, fmtMonth, NA, signedPct } from "@/lib/format";
 import { shownPct, signedPts } from "@/lib/baskets/fmt";
 import { MAX_BASKET_STOCKS } from "@/lib/baskets/limits";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { fetchBasketRecords, type PickerStock } from "./picker-records";
 import { ReturnCards, picksKey } from "./ReturnCards";
 import { BasketStats } from "./BasketStats";
 import { BasketAnalysis } from "./BasketAnalysis";
@@ -167,8 +168,9 @@ export type BasketDetailProps = {
   compareName: string | null;
   indices: Benchmark[];
   market: Benchmark[];
-  /** Owner only: every listed company that can be added, and their watchlist. */
-  universe: BasketStock[] | null;
+  /** Owner only: every listed company that can be added (names and layers; a stock's full record
+   *  is fetched when it is added), and their watchlist. */
+  universe: PickerStock[] | null;
   watchlist: string[];
   /** URL parameter the phone's Stocks / Chart switch is kept in ("view" on basket pages). */
   viewParam?: string;
@@ -485,34 +487,43 @@ export function BasketDetail(p: BasketDetailProps) {
   // The table's backtest: the basket's own, or the picks' when it shows just the picks (the cards
   // and panels load their lines themselves; the basket's is asked for here too, so it is ready).
   const { get: at, retry: retryLoad } = useSeries(tickers.length ? [basketKey, tableKey] : [], range, { reload });
-  const byTicker = new Map(stocks.map((s) => [s.ticker, s]));
+  // Lookups by ticker, built once per change rather than on every render (a keystroke in a
+  // weight box or the name re-renders the page; a 500-stock basket felt it).
+  const byTicker = useMemo(() => new Map(stocks.map((s) => [s.ticker, s])), [stocks]);
   const rangeLong = RANGES.find((r) => r.id === range)!.long;
 
   const tbt = at(tableKey);
   const tData = tbt?.status === "ok" ? tbt.data : null;
-  const tHoldings = new Map(((projection ? projection.table.holdings : tData?.holdings) ?? []).map((h) => [h.ticker, h]));
+  const holdingsList = projection ? projection.table.holdings : tData?.holdings;
+  const tHoldings = useMemo(() => new Map((holdingsList ?? []).map((h) => [h.ticker, h])), [holdingsList]);
   // Every stock in the table's current sort: the table's rows, the chart's Stocks menu and Select
   // all (in either place) all follow this one order, so Select all ticks the top rows you see.
-  const sortValue = (st: BasketStock): number | null => {
-    if (sort === "pe") return st.pe;
-    if (sort === "trend") return st.trend;
-    if (sort === "mcap") return st.mcapCr;
-    // A case's projected return over the chosen horizon.
-    if (CASE_SORTS.includes(sort) && projection) return caseReturn(st.proj, projection.settings.h, sort as Scenario);
-    const h = tHoldings.get(st.ticker);
-    if (!h) return null;
-    // A case column picked with Projections then switched off sorts by the return.
-    return sort === "return" || CASE_SORTS.includes(sort) ? h.ret : sort === "weight" ? h.endWeight : h.contribution;
-  };
-  const sortDir = (sortAscFirst(sort) ? 1 : -1) * (sortRev ? -1 : 1);
-  const sortedLive = [...stocks].sort((a, b) => {
-    if (sort === "name") return sortDir * a.name.localeCompare(b.name);
-    // Stocks with no figure go last either way.
-    const va = sortValue(a);
-    const vb = sortValue(b);
-    if (va == null || vb == null || !Number.isFinite(va) || !Number.isFinite(vb)) return (va == null || !Number.isFinite(va) ? 1 : 0) - (vb == null || !Number.isFinite(vb) ? 1 : 0);
-    return sortDir * (va - vb) || a.name.localeCompare(b.name);
-  });
+  const caseH = projection?.settings.h;
+  const sortedLive = useMemo(() => {
+    const sortValue = (st: BasketStock): number | null => {
+      if (sort === "pe") return st.pe;
+      if (sort === "trend") return st.trend;
+      if (sort === "mcap") return st.mcapCr;
+      // A case's projected return over the chosen horizon.
+      if (CASE_SORTS.includes(sort) && caseH != null) return caseReturn(st.proj, caseH, sort as Scenario);
+      const h = tHoldings.get(st.ticker);
+      if (!h) return null;
+      // A case column picked with Projections then switched off sorts by the return.
+      return sort === "return" || CASE_SORTS.includes(sort) ? h.ret : sort === "weight" ? h.endWeight : h.contribution;
+    };
+    const sortDir = (sortAscFirst(sort) ? 1 : -1) * (sortRev ? -1 : 1);
+    if (sort === "name") return [...stocks].sort((a, b) => sortDir * a.name.localeCompare(b.name));
+    // Each figure worked out once, not twice per comparison.
+    const value = new Map(stocks.map((st) => [st.ticker, sortValue(st)]));
+    const has = (v: number | null | undefined): v is number => v != null && Number.isFinite(v);
+    return [...stocks].sort((a, b) => {
+      const va = value.get(a.ticker);
+      const vb = value.get(b.ticker);
+      // Stocks with no figure go last either way.
+      if (!has(va) || !has(vb)) return (has(va) ? 0 : 1) - (has(vb) ? 0 : 1);
+      return sortDir * (va - vb) || a.name.localeCompare(b.name);
+    });
+  }, [stocks, sort, sortRev, caseH, tHoldings]);
   // While the weight boxes are open the rows keep the order they had when the boxes opened: typing a
   // weight moves its stock's figures (and, with Projections on, at once), and a row that jumped would
   // take the next Tab to another stock's box. They re-sort when the boxes close.
@@ -524,17 +535,18 @@ export function BasketDetail(p: BasketDetailProps) {
     setHeldOrder(boxesOpen ? liveOrder.split(",") : null);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- on opening or closing the boxes, or a new sort picked (which re-sorts at once)
   }, [boxesOpen, sort, sortRev]);
-  const sortedAll = heldOrder
-    ? [...stocks].sort((a, b) => {
-        const ia = heldOrder.indexOf(a.ticker);
-        const ib = heldOrder.indexOf(b.ticker);
-        // A stock added while the boxes are open goes after the rest.
-        return (ia < 0 ? Infinity : ia) - (ib < 0 ? Infinity : ib);
-      })
-    : sortedLive;
-  const rows = tableScope === "picks" ? sortedAll.filter((s) => chartSel.picks[s.ticker] != null) : sortedAll;
+  const sortedAll = useMemo(() => {
+    if (!heldOrder) return sortedLive;
+    const at = new Map(heldOrder.map((t, i) => [t, i]));
+    // A stock added while the boxes are open goes after the rest.
+    return [...stocks].sort((a, b) => (at.get(a.ticker) ?? Infinity) - (at.get(b.ticker) ?? Infinity));
+  }, [heldOrder, sortedLive, stocks]);
+  const rows = useMemo(() => (tableScope === "picks" ? sortedAll.filter((s) => chartSel.picks[s.ticker] != null) : sortedAll), [tableScope, sortedAll, chartSel.picks]);
   // The Breakdown's stocks: those in view with a figure (prices for the whole period, or a projection).
-  const bdHoldings = ((projection ? projection.table.holdings : tData?.holdings) ?? []).filter((h) => rows.some((s) => s.ticker === h.ticker));
+  const bdHoldings = useMemo(() => {
+    const inView = new Set(rows.map((s) => s.ticker));
+    return (holdingsList ?? []).filter((h) => inView.has(h.ticker));
+  }, [holdingsList, rows]);
   // A stock just taken off leaves a placeholder row where it was ("Removed X · Undo"), at the
   // row's own height, while the Undo offer is open: the Undo is where the tap was (a phone's
   // header is far above), and the rows under it don't move until the offer goes.
@@ -573,7 +585,23 @@ export function BasketDetail(p: BasketDetailProps) {
     queue.current = run;
     return run;
   };
-  const universe = useMemo(() => new Map((p.universe ?? []).map((s) => [s.ticker, s])), [p.universe]);
+  const universe = useMemo(() => new Set((p.universe ?? []).map((s) => s.ticker)), [p.universe]);
+  // Full basket records fetched for stocks added here (the picker lists only names and layers).
+  const records = useRef(new Map<string, BasketStock>());
+  // Every record this page has: fetched ones, the basket's stocks and the ones taken off.
+  const knownRecords = () => {
+    const cur = current();
+    return new Map<string, BasketStock>([...records.current, ...cur.stocks.map((s) => [s.ticker, s] as const), ...Object.values(cur.takenOff).map((o) => [o.stock.ticker, o.stock] as const)]);
+  };
+  // Fetches the records of any of these tickers the page doesn't have yet; false when that failed.
+  const fetchMissing = async (list: string[]) => {
+    const known = knownRecords();
+    const missing = list.filter((t) => !known.has(t));
+    if (!missing.length) return true;
+    const got = await fetchBasketRecords(missing);
+    for (const st of got ?? []) records.current.set(st.ticker, st);
+    return got != null;
+  };
   // An add or remove: the list already shows it; the server's list is applied only from the reply
   // to the latest one (the server may have left out a stock past the limit). A failed latest
   // change reloads the basket as saved, so the page never shows what the server doesn't have; the
@@ -584,9 +612,12 @@ export function BasketDetail(p: BasketDetailProps) {
     if (seq !== itemsSeq.current) return;
     if (!res) res = await fetch(`/api/baskets/${p.id}`).then((r) => (r.ok ? (r.json() as Promise<Saved>) : null), () => null);
     if (!res || seq !== itemsSeq.current) return;
-    const cur = current();
-    const known = new Map<string, BasketStock>([...universe, ...cur.stocks.map((s) => [s.ticker, s] as const), ...Object.values(cur.takenOff).map((o) => [o.stock.ticker, o.stock] as const)]);
-    act({ type: "sync", items: res.items.map((i) => i.ticker), known, weights: weighting === "custom" ? res.weights : null });
+    // A stock the server has that this page never loaded (added elsewhere): its record first, asked
+    // twice (one without a record isn't shown until the next visit).
+    const tickers = res.items.map((i) => i.ticker);
+    if (!(await fetchMissing(tickers))) await fetchMissing(tickers);
+    if (seq !== itemsSeq.current) return;
+    act({ type: "sync", items: res.items.map((i) => i.ticker), known: knownRecords(), weights: weighting === "custom" ? res.weights : null });
     const w = current().custom;
     if (weighting === "custom" && w && Object.keys(w).length) reweigh(w);
   };
@@ -615,9 +646,18 @@ export function BasketDetail(p: BasketDetailProps) {
   const locked = createStep != null || deleting;
   const add = async (list: string[], fromIndustry?: string) => {
     if (locked) return;
-    const { fresh, asked } = planAdd(current().stocks, list.flatMap((t) => (universe.has(t) ? [universe.get(t)!] : [])));
+    // The stocks that would go in (listed, not in it yet, up to the limit): their full records
+    // are fetched first. The note below counts every one asked for.
+    const inIt = new Set(current().stocks.map((s) => s.ticker));
+    const wanted = [...new Set(list)].filter((t) => universe.has(t) && !inIt.has(t));
+    if (!(await fetchMissing(wanted.slice(0, Math.max(0, MAX_BASKET_STOCKS - inIt.size))))) {
+      setNote(`Couldn’t add ${wanted.length === 1 ? "that stock" : "those stocks"}. Check your connection and try again.`);
+      return;
+    }
+    const known = knownRecords();
+    const { fresh } = planAdd(current().stocks, wanted.flatMap((t) => (known.has(t) ? [known.get(t)!] : [])));
     // The limit cut some off: say so, rather than quietly adding fewer.
-    if (asked > fresh.length) setNote(`Added ${fresh.length} of ${asked}: a basket holds up to ${MAX_BASKET_STOCKS} stocks.`);
+    if (wanted.length > fresh.length) setNote(`Added ${fresh.length} of ${wanted.length}: a basket holds up to ${MAX_BASKET_STOCKS} stocks.`);
     else setNote(null);
     if (!fresh.length) return;
     act({ type: "add", stocks: fresh, from: fromIndustry });
@@ -1151,15 +1191,19 @@ export function BasketDetail(p: BasketDetailProps) {
     const r = v == null ? 0 : shownPct(v);
     return r > 0 ? "text-pos" : r < 0 ? "text-danger" : "text-ink-soft";
   };
+  // Per-row lookups for the notes below, by ticker (a row each, so no scan of the lists per row).
+  const leftOutBy = useMemo(() => new Map((projection?.table.leftOut ?? []).map((l) => [l.ticker, l])), [projection]);
+  const excludedBy = useMemo(() => new Map((tData?.excluded ?? []).map((e) => [e.ticker, e])), [tData]);
+  const pendingSet = useMemo(() => new Set(tData?.pending ?? []), [tData]);
   const excludedNote = (t: string) => {
     if (projection) {
-      const lo = projection.table.leftOut.find((l) => l.ticker === t);
+      const lo = leftOutBy.get(t);
       if (lo) return `Left out: ${lo.reason}`;
       return (projection.shares.get(t) ?? 0) <= 0 ? "Set to 0%" : null;
     }
     // Prices still loading when the backtest answered: asked again shortly (use-series.ts).
-    if (tData?.pending?.includes(t)) return "Prices still loading…";
-    const ex = tData?.excluded?.find((e) => e.ticker === t);
+    if (pendingSet.has(t)) return "Prices still loading…";
+    const ex = excludedBy.get(t);
     if (!ex) return null;
     if (ex.reason === "zero") return "Set to 0%";
     // Listed mid-period: its own move since listing, kept out of the basket's return (bought on day one).
@@ -2375,7 +2419,7 @@ function StockPicker({
   onAdd,
   onRemove,
 }: {
-  universe: BasketStock[];
+  universe: PickerStock[];
   industries: CompareBasket[];
   initialIndustry: string | null;
   watchlist: string[];
@@ -2436,7 +2480,7 @@ function StockPicker({
   const inIndustry = useMemo(
     () =>
       universe
-        .filter((s) => s.industries.some((i) => i.slug === industry))
+        .filter((s) => s.industries.includes(industry))
         .sort((a, b) => Number(pinned.has(b.ticker)) - Number(pinned.has(a.ticker)) || a.name.localeCompare(b.name)),
     [universe, industry, pinned],
   );
