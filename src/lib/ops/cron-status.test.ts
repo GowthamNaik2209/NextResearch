@@ -45,16 +45,19 @@ test("flows: only a source that failed outright", () => {
   assert.equal(flowsDegraded({ ...ok, sectors: { status: "failed", written: [], missing: [] } }), true);
 });
 
-test("price top-up: stopped, a finished day without the Nifty 50's bar, or not done after the last slot", () => {
+test("price top-up: stopped, or after the last slot not done or without the Nifty 50's bar", () => {
   assert.equal(priceTopUpDegraded({ status: "finished" }, READY, AT_1940), false);
   assert.equal(priceTopUpDegraded({ status: "up-to-date" }, READY, AT_1955), false);
   assert.equal(priceTopUpDegraded({ status: "stopped" }, { ...READY, state: "unfinished" }, AT_1940), true);
-  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1940), true);
+  // A finished run still missing the Nifty 50's bar: the next slot retries it; after the last, degraded.
+  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1940), false);
+  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1955), true);
   // Work left at 19:40 is for the next slot; at 19:55 there is none.
   assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1940), false);
   assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1955), true);
   assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1940), false);
-  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "disabled", indexCurrent: false }, AT_1955), false);
+  // Another call holding the run (a cron delivered twice, a manual run) is not a failure, even late.
+  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1955), false);
 });
 
 test("baskets, landing: degraded on unfinished prices or their own shortfall", () => {

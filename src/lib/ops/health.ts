@@ -3,7 +3,7 @@
 // job, each by what the job leaves in the database:
 //   financials  the latest PUBLISHED FinancialsRun          due 21:00 IST on the trading day
 //   prices      the latest finished PriceRun, and the Nifty 50's last bar   due 20:00 IST
-//   baskets     the oldest BasketReturn figure's day (every basket, every period)   due 20:30 IST
+//   baskets     the oldest of each basket's newest BasketReturn day          due 20:30 IST
 //   flows       the latest MarketFlowDay with NSE's FII cash figure          due 23:30 IST
 //   brief       the latest MorningBrief marked sent         due 08:30 IST the next weekday
 // A job switched off by its env flag (or the brief with no mailer) is skipped, not stale. The
@@ -141,7 +141,8 @@ export async function loadHealthInputs(prisma: PrismaClient, now: Date): Promise
     prisma.priceRun.findFirst({ where: { finishedAt: { not: null } }, orderBy: { day: "desc" }, select: { day: true } }),
     prisma.priceSeries.findUnique({ where: { key: BENCHMARKS.nifty50.symbol }, select: { lastDay: true } }),
     prisma.priceRun.findUnique({ where: { day: priceDay }, select: { done: true, total: true, failed: true, finishedAt: true } }),
-    prisma.basketReturn.aggregate({ _min: { asOf: true }, _max: { asOf: true } }),
+    // Each basket's newest figure: one period that stops being computed doesn't leave a stale row behind it.
+    prisma.basketReturn.groupBy({ by: ["slug"], _max: { asOf: true } }),
     prisma.marketFlowDay.findFirst({ where: { fiiNetCr: { not: null } }, orderBy: { day: "desc" }, select: { day: true } }),
     prisma.morningBrief.findFirst({ where: { sentAt: { not: null } }, orderBy: { day: "desc" }, select: { day: true } }),
   ]);
@@ -151,11 +152,17 @@ export async function loadHealthInputs(prisma: PrismaClient, now: Date): Promise
     pricesFinished: finished?.day ?? null,
     indexLast: index?.lastDay ?? null,
     priceRun: priceRun ? { done: priceRun.done, total: priceRun.total, failed: priceRun.failed.length, finished: !!priceRun.finishedAt } : null,
-    basketsOldest: baskets._min.asOf ?? null,
-    basketsNewest: baskets._max.asOf ?? null,
+    basketsOldest: extremeDay(baskets.map((b) => b._max.asOf), "min"),
+    basketsNewest: extremeDay(baskets.map((b) => b._max.asOf), "max"),
     flowsLatest: flows?.day ?? null,
     briefSent: brief?.day ?? null,
   };
+}
+
+/** The earliest or latest of these days (nulls ignored); null when there are none. */
+function extremeDay(days: (Date | null)[], which: "min" | "max"): Date | null {
+  const ts = days.filter((d): d is Date => d != null).map((d) => d.getTime());
+  return ts.length ? new Date(which === "min" ? Math.min(...ts) : Math.max(...ts)) : null;
 }
 
 /** "2026-12-07 21:30 IST". */

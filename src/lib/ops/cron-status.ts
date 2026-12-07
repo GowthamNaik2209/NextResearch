@@ -23,13 +23,14 @@ export const financialsDegraded = (r: Pick<ChunkResult, "status">) => r.status =
 export const flowsDegraded = (s: FlowsSummary) => [s.cash, s.oi, s.deals, s.sectors, s.official].some((x) => x.status === "failed");
 
 /**
- * The price top-up call: Yahoo refused us; the run finished without the Nifty 50's bar for the day;
- * or, from the evening's last slot on, the day is still not done.
+ * The price top-up call: Yahoo refused us, or from the evening's last slot on the day is still not
+ * done or has no Nifty 50 bar (earlier slots leave that to the next one). Another call holding the
+ * run (busy) or nothing left to do is fine; the health check catches a run that never finishes.
  */
 export function priceTopUpDegraded(r: Pick<PriceChunkResult, "status">, ready: PricesReady, now: number): boolean {
   if (r.status === "stopped") return true;
-  if (ready.state === "finished" && !ready.indexCurrent) return true;
-  return !pricesOk(ready) && pastLastSlot(ready.day, now);
+  if (r.status === "busy" || r.status === "up-to-date") return false;
+  return pastLastSlot(ready.day, now) && !pricesOk(ready);
 }
 
 /** The basket figures: run on unfinished prices, a basket left out, or the rule-based lists' warm-up failing. */

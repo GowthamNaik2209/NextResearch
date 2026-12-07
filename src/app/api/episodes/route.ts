@@ -9,8 +9,8 @@ import { episodeMoves, parseWindows, scenarioWindows } from "@/lib/prices/episod
 // explorer's "last time this happened" and its history ranking. Past prices don't change, so the CDN
 // keeps an answer for a day.
 // Only the page's own scenario episodes are answered (lib/sector-content/scenarios.ts): any other
-// window, or more windows than the page has, is refused outright with a 400 (dropping some silently
-// left the explorer waiting for them).
+// window, or more windows than the page has, is refused outright with a 400 (an answer missing
+// some windows would leave the explorer waiting for them).
 export async function GET(req: Request) {
   await ensureFinancials();
   const q = new URL(req.url).searchParams;

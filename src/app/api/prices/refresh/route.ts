@@ -34,6 +34,10 @@ export async function GET(request: Request) {
   if (process.env.PRICES_AUTO_REFRESH === "0") return Response.json({ status: "disabled" });
   const startedAt = Date.now();
   try {
+    // A later slot on a day already done (with the Nifty 50's bar) stops here, before loading the
+    // company table, which would also queue a financials chunk that the function's end cuts short.
+    const before = await pricesReady(prisma);
+    if (before.state === "finished" && before.indexCurrent) return cronJson({ status: "up-to-date", ready: before }, false);
     // The list of stocks comes from the content, which reads the company table.
     await ensureFinancials();
     const result = await runChunkLoop((budgetMs) => runPriceChunk(prisma, { budgetMs }), {

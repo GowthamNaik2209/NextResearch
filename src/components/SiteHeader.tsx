@@ -5,8 +5,8 @@ import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavPill } from "./NavPill";
 import { HeaderAccount } from "./AccountSlot";
 
-// No request-time reads here (cookies, headers): the header is on every page, and one such read made
-// every page render per request. The signed-in parts (watchlist count, Sign up, account menu) are
+// No request-time reads here (cookies, headers): the header is on every page, and one such read would
+// make every page render per request instead of being served as a cached page. The signed-in parts (watchlist count, Sign up, account menu) are
 // filled in the browser by HeaderAccount.
 export function SiteHeader() {
   return (
