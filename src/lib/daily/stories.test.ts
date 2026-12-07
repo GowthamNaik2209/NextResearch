@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NOISE_TITLE } from "@/lib/live/news";
 import {
-  brief30, closedLead, fitHeadline, highInLastSessions, largestBy, leadHeadline, monthMovePct, nextSpotlight,
+  brief30, closedLead, fitHeadline, highInLastSessions, indexHeadline, largestBy, leadHeadline, monthMovePct, nextSpotlight,
   pickLeadIndustry, weekWindowIst, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate,
 } from "./stories";
 import type { EditionData } from "./types";
@@ -141,4 +141,25 @@ test("rankStories can lift the per-industry cap", () => {
   const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t }));
   assert.equal(rankStories(cs, 5).length, 2);
   assert.equal(rankStories(cs, 5, 5).length, 4);
+});
+
+test("lead headlines: a tiny Nifty move is flat or 0.0%, never NaN", () => {
+  assert.equal(indexHeadline(5e-7, 25921.2), "The Nifty ends flat at 25,921");
+  assert.equal(indexHeadline(-3e-7, 25921.2), "The Nifty ends flat at 25,921");
+  const lead = leadHeadline({ niftyPct: 5e-7, niftyClose: 25921.2, industry: { slug: "itservices", ret: 0.1 }, names: [] });
+  assert.equal(lead, "IT lifts the Nifty 0.0% to 25,921");
+  assert.doesNotMatch(indexHeadline(Infinity, 25921.2), /NaN/);
+  assert.doesNotMatch(indexHeadline(0.5, NaN), /NaN/);
+});
+
+test("brief30: tiny and non-finite figures never print NaN", () => {
+  const lines = brief30({
+    market: { ...base.market!, niftyPct: 5e-7, sensexPct: Infinity },
+    afterBell: [{ key: "k", ticker: "T", companyName: "T Co", slug: "", sectorSlug: null, type: "orders", subject: "Order", summary: "", url: "u", filedAt: "", valueCr: 1, sizePct: Infinity, sizeBasis: "revenue", premiumPct: null, relatedParty: false, sizeLine: null, lateOn: null }],
+    spotlight: { slug: "autos", name: "Automobiles", asOf: "2026-12-05", returns: [{ period: "1M", basketPct: -2e-7, niftyPct: NaN }], largest: [], highsThisWeek: [], headlines: [], filings: [] },
+  }, true);
+  assert.doesNotMatch(lines.join("\n"), /NaN|Infinity/);
+  assert.equal(lines[0], "Nifty 25,921, 0.00%; Sensex not available");
+  const closed = brief30({ spotlight: { slug: "autos", name: "Automobiles", asOf: "2026-12-05", returns: [{ period: "1M", basketPct: -2e-7, niftyPct: NaN }], largest: [], highsThisWeek: [], headlines: [], filings: [] } }, false);
+  assert.doesNotMatch(closed.join("\n"), /NaN|Infinity/);
 });

@@ -375,3 +375,11 @@ test("writeGate: the staging hook never rewrites a live edition; the cron path i
     assert.equal(writeGate(n, pa, future, false), buildGate(future, n));
   }
 });
+
+test("a non-finite Nifty move never reaches the lead: the top story leads, and nothing prints NaN", () => {
+  const out = assembleEdition(inputs({ headlines: [head()], indices: [{ name: "Nifty 50", close: 25_921, change: 221, pct: Infinity }] }));
+  assert.equal(out.data.lead?.headline, "AAA signs a cloud deal with a US bank");
+  assert.equal(JSON.stringify(out.data).match(/NaN/), null);
+  const tiny = assembleEdition(inputs({ headlines: [head()], indices: [{ name: "Nifty 50", close: 25_921, change: 0, pct: 4e-7 }], basket1D: {} }));
+  assert.equal(tiny.data.lead?.headline, "The Nifty ends flat at 25,921");
+});

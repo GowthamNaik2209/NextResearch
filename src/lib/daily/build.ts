@@ -107,6 +107,8 @@ const istWindow = (day: string) => ({ gte: new Date(`${day}T00:00:00+05:30`), lt
 const grouped = (n: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(n);
 const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+/** A figure kept only when it is a finite number (a zero previous close makes an infinite move), else null. */
+const finite = (v: number | null | undefined) => (v != null && Number.isFinite(v) ? v : null);
 
 /** A build may write only before its edition is published (12:00:00 am IST on the edition date). */
 export function canWrite(publishAt: Date, now: Date): boolean {
@@ -155,7 +157,7 @@ export function usableStrip(rows: GlobalRow[] | null): GlobalRow[] | null {
 export function closedPart(lastClose: string, indices: IndexClose[]): NonNullable<EditionData["closed"]> {
   const nifty = indices.find((x) => x.name === BENCHMARKS.nifty50.name);
   const sensex = indices.find((x) => x.name === BENCHMARKS.sensex.name);
-  return { lastClose, nifty: nifty?.close ?? null, niftyPct: nifty?.pct ?? null, sensex: sensex?.close ?? null, sensexPct: sensex?.pct ?? null };
+  return { lastClose, nifty: finite(nifty?.close), niftyPct: finite(nifty?.pct), sensex: finite(sensex?.close), sensexPct: finite(sensex?.pct) };
 }
 
 const QUARTER_ENDS: [number, string, string][] = [
@@ -304,12 +306,12 @@ export function assembleEdition(i: EditionInputs): Assembled {
       monthAgo.setUTCMonth(monthAgo.getUTCMonth() - 1);
       const from = isoDay(monthAgo);
       const market: MarketPart = {
-        nifty: nifty.close,
-        niftyPct: nifty.pct,
-        sensex: sensex?.close ?? null,
-        sensexPct: sensex?.pct ?? null,
-        vix: i.vix?.close ?? null,
-        vixPct: i.vix && i.vix.prev > 0 ? (i.vix.close / i.vix.prev - 1) * 100 : null,
+        nifty: finite(nifty.close),
+        niftyPct: finite(nifty.pct),
+        sensex: finite(sensex?.close),
+        sensexPct: finite(sensex?.pct),
+        vix: finite(i.vix?.close),
+        vixPct: i.vix && i.vix.prev > 0 ? finite((i.vix.close / i.vix.prev - 1) * 100) : null,
         breadth: i.breadth,
         fii,
         dii,

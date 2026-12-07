@@ -1,7 +1,7 @@
 // Story ranking, the lead headline, the "In 30 seconds" box and the closed-day spotlight rotation.
 // Pure: the 11:15 pm build feeds it plain data. Wording is fixed templates in the house style.
 import { NOISE_TITLE } from "@/lib/live/news";
-import { signedCr, signedPct } from "./format";
+import { NOT_AVAILABLE, roundFixed, signedCr, signedPct } from "./format";
 import { shortName } from "./short-names";
 import { isNewHigh, type Bar } from "./tape";
 import type { EditionData, Story } from "./types";
@@ -82,8 +82,9 @@ export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER
   return out;
 }
 
-const round1 = (v: number) => Number(`${Math.round(Number(`${Math.abs(v)}e1`))}e-1`).toFixed(1);
-const grouped0 = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(v);
+// Non-finite figures print "not available", never "NaN" (format.ts).
+const round1 = (v: number) => (Number.isFinite(v) ? roundFixed(v, 1) : NOT_AVAILABLE);
+const grouped0 = (v: number) => (Number.isFinite(v) ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(v) : NOT_AVAILABLE);
 const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** "IT lifts the Nifty 0.9% to 25,921 as TCS, Infosys and HCL Tech climb 4–5%". */
@@ -106,6 +107,7 @@ export function leadHeadline(m: {
 
 /** The lead on a market day when no industry moved the Nifty's way: "The Nifty climbs 0.3% to 25,921". */
 export function indexHeadline(niftyPct: number, niftyClose: number): string {
+  if (!Number.isFinite(niftyPct)) return `The Nifty closes at ${grouped0(niftyClose)}`;
   const pct = round1(niftyPct);
   if (Number(pct) === 0) return `The Nifty ends flat at ${grouped0(niftyClose)}`;
   return `The Nifty ${niftyPct > 0 ? "climbs" : "falls"} ${pct}% to ${grouped0(niftyClose)}`;
@@ -134,7 +136,7 @@ export function closedLead(top: Story): { headline: string; dek: string } {
 }
 
 const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
-  f.sizePct != null && f.sizeBasis ? `, ${f.sizePct.toFixed(1)}% of ${f.sizeBasis === "revenue" ? "revenue" : f.sizeBasis === "netProfit" ? "net profit" : "market value"}` : "";
+  f.sizePct != null && Number.isFinite(f.sizePct) && f.sizeBasis ? `, ${f.sizePct.toFixed(1)}% of ${f.sizeBasis === "revenue" ? "revenue" : f.sizeBasis === "netProfit" ? "net profit" : "market value"}` : "";
 
 /**
  * Up to five lines, built only from real content (never filler). `marketDay` comes from the build (the price
