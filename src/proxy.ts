@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stagingSkipLogin } from "@/lib/staging-user";
 
 const PROTECTED_PREFIXES = ["/watchlist", "/account"];
+// The Signals lab itself needs a sign-in; its indicator guide and unsubscribe page don't.
+const PROTECTED_EXACT = ["/signals"];
 
 export async function proxy(request: NextRequest) {
   // Staging test mode: everyone is the test user, so there's no session to refresh or check.
@@ -37,7 +39,8 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isProtected = PROTECTED_PREFIXES.some((p) => request.nextUrl.pathname.startsWith(p));
+  const path = request.nextUrl.pathname;
+  const isProtected = PROTECTED_EXACT.includes(path) || PROTECTED_PREFIXES.some((p) => path.startsWith(p));
   if (isProtected && !user) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", request.nextUrl.pathname);
@@ -47,8 +50,12 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Not run on the public, cached content pages and the public read-only APIs: they read no session
+// on the server (the header reads it in the browser, and the browser's Supabase client refreshes
+// the token), and a session check there would add a Supabase Auth round trip before every cached
+// page. Every other page and API still runs it, so sessions stay fresh where the server reads them.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|company/|sector/|companies(?:/|$)|connections(?:/|$)|docs/|baskets/industry/|signals/indicators|api/stock/|api/episodes|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
