@@ -18,3 +18,13 @@ export const STAGING_USER = {
   aud: "authenticated",
   created_at: "2026-10-21T00:00:00.000Z",
 } as User;
+
+/**
+ * The test user as the account slot shows it (header, footer, explorer bar), or null off staging's
+ * skip-login mode. Read where the page renders (build or revalidation), so a staging deployment's
+ * cached pages show the test user signed in without any cookie.
+ */
+export function stagingSessionUser(): { id: string; email: string; displayName: string | null } | null {
+  if (!stagingSkipLogin()) return null;
+  return { id: STAGING_USER.id, email: STAGING_USER.email!, displayName: (STAGING_USER.user_metadata.display_name as string | undefined) ?? null };
+}
