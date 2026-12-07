@@ -111,6 +111,41 @@ export function canWrite(publishAt: Date, now: Date): boolean {
   return !isPublished(publishAt, now);
 }
 
+/** The build window: the six hours before an edition's publish instant (6:00 pm to 11:59:59 pm IST on the covered day). */
+const WINDOW_MS = 6 * 3_600_000;
+
+/**
+ * Whether a build may run (or write) at `now` for the edition published at `publishAt`: "published-already" from the
+ * publish instant on, "outside-window" before the window opens (a run delayed past midnight covers the new day, whose
+ * window opens at 6 pm), else "ok".
+ */
+export function buildGate(publishAt: Date, now: Date): "ok" | "outside-window" | "published-already" {
+  if (!canWrite(publishAt, now)) return "published-already";
+  return now.getTime() < publishAt.getTime() - WINDOW_MS ? "outside-window" : "ok";
+}
+
+/** The day the missed-build check looks at: the one whose build window opened last (6 pm IST on it, until 6 pm the next day). */
+export function checkCovers(now: Date): string {
+  return istDay(now.getTime() - 18 * 3_600_000);
+}
+
+/** A market day: the price store has a Nifty session for it, or NSE published its bhavcopy or India VIX close for it. */
+export function isMarketDay(nifty: Bar[] | null, breadthPosted: boolean, vixPosted: boolean, day: string): boolean {
+  return !!nifty?.some((b) => b.day === day) || breadthPosted || vixPosted;
+}
+
+/** The global strip, or null when Yahoo gave no row a value (the repo rate is ours, not Yahoo's). */
+export function usableStrip(rows: GlobalRow[] | null): GlobalRow[] | null {
+  return rows?.some((r) => r.key !== "repo" && r.value != null) ? rows : null;
+}
+
+/** The closed-day line's figures: the last close on or before the covered day. */
+export function closedPart(lastClose: string, indices: IndexClose[]): NonNullable<EditionData["closed"]> {
+  const nifty = indices.find((x) => x.name === BENCHMARKS.nifty50.name);
+  const sensex = indices.find((x) => x.name === BENCHMARKS.sensex.name);
+  return { lastClose, nifty: nifty?.close ?? null, niftyPct: nifty?.pct ?? null, sensex: sensex?.close ?? null, sensexPct: sensex?.pct ?? null };
+}
+
 const QUARTER_ENDS: [number, string, string][] = [
   [3, "31", "Mar"],
   [6, "30", "Jun"],
@@ -181,8 +216,8 @@ export function assembleEdition(i: EditionInputs): Assembled {
   const note = (section: keyof EditionData, text: string) => notes.push(`${section}: ${text}`);
   const data: EditionData = {};
 
-  // A market day is one the price store has a Nifty session for; without the store, NSE's day files decide.
-  const marketDay = i.nifty ? i.nifty.some((b) => b.day === D) : i.breadth != null || i.vix != null;
+  // A stale price store (a failed 7:30 pm top-up) must not turn a trading day into a closed one: NSE's day files count too.
+  const marketDay = isMarketDay(i.nifty, i.breadth != null, i.vix != null, D);
   if (!i.nifty) note("market", "the price store did not answer for the Nifty 50");
 
   const co = (t: string) => i.companies.get(t);
@@ -271,7 +306,8 @@ export function assembleEdition(i: EditionInputs): Assembled {
       data.market = market;
     }
 
-    if (i.global) data.global = i.global;
+    const strip = usableStrip(i.global);
+    if (strip) data.global = strip;
     else note("global", "Yahoo did not answer for the global strip");
 
     if (i.bars) {
@@ -462,7 +498,7 @@ async function readResults(
   return { rows, note: got.length < todo.length ? "results: Screener's figures for some companies were not read in time" : null };
 }
 
-export type BuildResult = { status: "built" | "partial" | "published-already"; covers: string; notes: string[] };
+export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[] };
 
 export async function buildEdition(now: Date): Promise<BuildResult> {
   const started = Date.now();
@@ -471,7 +507,9 @@ export async function buildEdition(now: Date): Promise<BuildResult> {
   const editionDate = editionDateFor(covers);
   const publishAt = publishAtFor(editionDate);
   const existing = await prisma.dailyEdition.findUnique({ where: { covers: coversDate } });
-  if (!canWrite(existing?.publishAt ?? publishAt, now)) return { status: "published-already", covers, notes: [] };
+  // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
+  const gate = buildGate(existing?.publishAt ?? publishAt, now);
+  if (gate !== "ok") return { status: gate, covers, notes: [] };
 
   await ensureFinancials();
   const prevCovers = shiftDay(covers, -1);
@@ -570,15 +608,26 @@ export async function buildEdition(now: Date): Promise<BuildResult> {
   });
   let data = built.data;
   const notes = [...built.notes, ...(results.note ? [results.note] : [])];
+  // The last close on or before the covered day; unknown when the price store failed.
+  const lastClose = niftyBars?.filter((b) => b.day <= covers).at(-1)?.day ?? null;
+  if (!built.marketDay && lastClose) {
+    const closes = await settle(
+      Promise.all([indexClose(nifty.name, nifty.symbol, lastClose), indexClose(BENCHMARKS.sensex.name, BENCHMARKS.sensex.symbol, lastClose)]).then((xs) => xs.filter((x): x is IndexClose => x != null)),
+      null,
+      "daily last close",
+    );
+    if (closes) data = { ...data, closed: closedPart(lastClose, closes) };
+    else notes.push("closed: the last close did not load from the price store");
+  }
   if (built.spotlight) {
-    const asOf = niftyBars?.filter((b) => b.day <= covers).at(-1)?.day ?? covers;
+    const asOf = lastClose ?? covers;
     const part = await settle(buildSpotlight(built.spotlight, asOf, covers), null, "daily spotlight");
     if (part) data = withSpotlight(data, part);
     else notes.push("spotlight: the spotlight could not be built");
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
-  if (!canWrite(publishAt, new Date())) return { status: "published-already", covers, notes };
+  if (buildGate(publishAt, new Date()) !== "ok") return { status: "published-already", covers, notes };
   const final = existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
@@ -613,9 +662,9 @@ export function missedMail(to: string, covers: string): OutMail {
   return { to, subject: `Daily: no edition built for ${when}`, html: `<p>${text}</p>`, text, unsubscribe: `mailto:${CONTACT_EMAIL}` };
 }
 
-/** At 11:55 pm IST: true when the covered day has no edition row (the owner is emailed when the mailer is set up). */
+/** At 11:55 pm IST (a delayed run still checks the same day, see checkCovers): true when the covered day has no edition row (the owner is emailed when the mailer is set up). */
 export async function checkMissed(now: Date): Promise<boolean> {
-  const covers = buildCovers(now);
+  const covers = checkCovers(now);
   const row = await prisma.dailyEdition.findUnique({ where: { covers: dayDate(covers) }, select: { covers: true } });
   if (row) return false;
   const to = process.env.DAILY_ALERT_TO;

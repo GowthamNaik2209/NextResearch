@@ -161,4 +161,7 @@ export type EditionData = {
   flows?: FlowsPart;
   ahead?: AheadItem[];
   spotlight?: SpotlightPart;
+  /** Closed days only: the last close on or before the covered day, for "Markets closed on <day>; last close <date>: Nifty <x>, Sensex <y>"
+   *  (`lastClose` is that close's day, "YYYY-MM-DD", whose edition the line links to). */
+  closed?: { lastClose: string; nifty: number | null; niftyPct: number | null; sensex: number | null; sensexPct: number | null };
 };

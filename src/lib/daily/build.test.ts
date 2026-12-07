@@ -2,8 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
-import { assembleEdition, canWrite, expectedQuarter, mergeRetry, quietIndustries, withSpotlight, type CompanyFacts, type EditionInputs } from "./build";
-import { publishAtFor } from "./dates";
+import {
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, mergeRetry, quietIndustries, usableStrip, withSpotlight,
+  type CompanyFacts, type EditionInputs,
+} from "./build";
+import { buildCovers, editionDateFor, publishAtFor } from "./dates";
 import { indexHeadline } from "./stories";
 import type { Bar } from "./tape";
 import type { SpotlightPart } from "./types";
@@ -42,6 +45,9 @@ const niftyBars: Bar[] = [
   { day: "2026-12-04", close: 25_700, high: null, low: null, volume: null },
   { day: D, close: 25_921, high: null, low: null, volume: null },
 ];
+
+// A closed day: no Nifty session for D in the price store, and NSE posted no bhavcopy or VIX close for it.
+const closedDay: Partial<EditionInputs> = { nifty: niftyBars.filter((b) => b.day !== D), indices: [], breadth: null, vix: null, flows: null };
 
 const inputs = (o: Partial<EditionInputs> = {}): EditionInputs => ({
   covers: D,
@@ -114,8 +120,7 @@ test("a full market day has no notes and fills every market section", () => {
 });
 
 test("no Nifty bar for the day (weekday holiday): closed day, spotlight picked, market hidden", () => {
-  const holiday = niftyBars.filter((b) => b.day !== D);
-  const out = assembleEdition(inputs({ nifty: holiday, indices: [], breadth: null, vix: null, flows: null, headlines: [head()], previousSpotlight: "banks" }));
+  const out = assembleEdition(inputs({ ...closedDay, headlines: [head()], previousSpotlight: "banks" }));
   assert.equal(out.marketDay, false);
   assert.equal(out.data.market, undefined);
   assert.equal(out.data.global, undefined);
@@ -128,12 +133,12 @@ test("no Nifty bar for the day (weekday holiday): closed day, spotlight picked, 
   assert.match(out.data.lead!.dek, /Markets were closed/);
   assert.ok(out.data.industries!.every((b) => b.dayPct === null));
   // A module with no 1M basket return is skipped.
-  const skip = assembleEdition(inputs({ nifty: holiday, previousSpotlight: "banks", with1M: ["autos", "banks", "itservices", "pharma"] }));
+  const skip = assembleEdition(inputs({ ...closedDay, previousSpotlight: "banks", with1M: ["autos", "banks", "itservices", "pharma"] }));
   assert.equal(skip.spotlight, "itservices");
 });
 
 test("withSpotlight adds the section and its 30-second line", () => {
-  const out = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D), headlines: [head()] }));
+  const out = assembleEdition(inputs({ ...closedDay, headlines: [head()] }));
   const part: SpotlightPart = {
     slug: "autos", name: "Automobiles", asOf: "2026-12-04",
     returns: [{ period: "1M", basketPct: 4.2, niftyPct: 1.1 }], largest: [], highsThisWeek: [], headlines: [], filings: [],
@@ -224,7 +229,7 @@ test("lead: index-only headline when no industry moved the Nifty's way; no stori
   assert.equal(out.data.lead?.headline, "The Nifty climbs 0.9% to 25,921");
   assert.equal(indexHeadline(-1.26, 25_100.4), "The Nifty falls 1.3% to 25,100");
   assert.equal(indexHeadline(0.04, 25_921.2), "The Nifty ends flat at 25,921");
-  const closed = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D) }));
+  const closed = assembleEdition(inputs(closedDay));
   assert.equal(closed.data.lead, undefined);
 });
 
@@ -281,6 +286,68 @@ test("mergeRetry keeps what the first build had when the retry lost it, and its 
   assert.ok(!merged.notes.some((n) => n.startsWith("global: ")));
   assert.ok(merged.notes.some((n) => /VIX/.test(n)));
   // A changed market-day call takes the retry whole.
-  const closed = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D) }));
+  const closed = assembleEdition(inputs(closedDay));
   assert.equal(mergeRetry(first, closed).data.market, undefined);
+});
+
+test("buildGate: builds only from 6:00 pm IST to before 12:00:00 am on the edition date", () => {
+  const publishAt = publishAtFor("2026-12-08");
+  assert.equal(buildGate(publishAt, new Date("2026-12-07T17:59:59+05:30")), "outside-window");
+  assert.equal(buildGate(publishAt, new Date("2026-12-07T18:00:00+05:30")), "ok");
+  assert.equal(buildGate(publishAt, new Date("2026-12-07T23:15:00+05:30")), "ok");
+  assert.equal(buildGate(publishAt, new Date("2026-12-07T23:59:59.999+05:30")), "ok");
+  // A build that finishes at 12:03 am checks the gate again before writing: it writes nothing.
+  assert.equal(buildGate(publishAt, new Date("2026-12-08T00:03:00+05:30")), "published-already");
+  // A run that only starts at 12:03 am covers the new day, whose window has not opened: it reads and writes nothing.
+  const late = new Date("2026-12-08T00:03:00+05:30");
+  assert.equal(buildCovers(late), "2026-12-08");
+  assert.equal(buildGate(publishAtFor(editionDateFor(buildCovers(late))), late), "outside-window");
+});
+
+test("checkCovers: the missed-build check looks at the day whose build window opened last", () => {
+  assert.equal(checkCovers(new Date("2026-12-07T23:55:00+05:30")), D);
+  assert.equal(checkCovers(new Date("2026-12-08T00:20:00+05:30")), D, "a check delayed past midnight still checks the 7th");
+  assert.equal(checkCovers(new Date("2026-12-08T17:59:00+05:30")), D);
+  assert.equal(checkCovers(new Date("2026-12-08T18:00:00+05:30")), "2026-12-08");
+});
+
+test("isMarketDay: the Nifty bar, or NSE's bhavcopy or VIX close for the day", () => {
+  const stale = niftyBars.filter((b) => b.day !== D);
+  assert.equal(isMarketDay(niftyBars, false, false, D), true);
+  assert.equal(isMarketDay(stale, true, false, D), true, "a failed price top-up is not a holiday");
+  assert.equal(isMarketDay(stale, false, true, D), true);
+  assert.equal(isMarketDay(null, false, true, D), true);
+  assert.equal(isMarketDay(stale, false, false, D), false);
+  assert.equal(isMarketDay(null, false, false, D), false);
+  // In the assembly: a stale store with NSE's files posted is a market day, no spotlight, the gap noted.
+  const out = assembleEdition(inputs({ nifty: stale, indices: [], headlines: [head()] }));
+  assert.equal(out.marketDay, true);
+  assert.equal(out.spotlight, null);
+  assert.ok(out.notes.some((n) => n.startsWith("market: ") && /Nifty 50/.test(n)));
+  assert.doesNotMatch(out.data.lead!.dek, /closed/);
+});
+
+test("a global strip with no Yahoo value is a failed source: hidden, noted, and the first build's strip survives the retry", () => {
+  const dead = [
+    { key: "brent", label: "Brent crude", value: null, change: null, day: null, unit: "$/bbl" },
+    { key: "repo", label: "RBI repo rate", value: 5.25, change: null, day: null, unit: "%" },
+  ];
+  assert.equal(usableStrip(dead), null);
+  assert.equal(usableStrip(null), null);
+  const ok = [{ ...dead[0], value: 63.1, change: 0.4, day: D }, dead[1]];
+  assert.deepEqual(usableStrip(ok), ok);
+  const first = assembleEdition(inputs());
+  const retry = assembleEdition(inputs({ global: dead }));
+  assert.equal(retry.data.global, undefined);
+  assert.ok(retry.notes.some((n) => n.startsWith("global: ")));
+  assert.deepEqual(mergeRetry(first, retry).data.global, first.data.global);
+});
+
+test("closedPart: the last close's Nifty and Sensex for the closed-day line", () => {
+  const closes = [
+    { name: "Sensex", close: 85_100.5, change: 600, pct: 0.71 },
+    { name: "Nifty 50", close: 25_921.2, change: 221, pct: 0.86 },
+  ];
+  assert.deepEqual(closedPart("2026-12-04", closes), { lastClose: "2026-12-04", nifty: 25_921.2, niftyPct: 0.86, sensex: 85_100.5, sensexPct: 0.71 });
+  assert.deepEqual(closedPart("2026-12-04", []), { lastClose: "2026-12-04", nifty: null, niftyPct: null, sensex: null, sensexPct: null });
 });
