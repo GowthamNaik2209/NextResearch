@@ -103,7 +103,7 @@ export default async function BasketsPage() {
                 Rule-based baskets
               </h2>
               <InfoTip label="About rule-based baskets">
-                Each list is picked by a fixed rule (past return, company figures, industry maps) and re-ranked daily; tap a card&rsquo;s i for its rule. A card&rsquo;s return is how
+                Each list is picked by a fixed rule (past return, company figures, industry maps) and re-ranked daily; tap a card&rsquo;s i for its rule. Where a card shows a return, it is how
                 today&rsquo;s picks did over the period shown. They are picked with today&rsquo;s figures, so it is not what following the rule over that period would have earned. Returns
                 shown are past performance, not a recommendation or forecast.
               </InfoTip>

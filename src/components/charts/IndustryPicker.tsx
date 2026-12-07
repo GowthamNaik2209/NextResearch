@@ -67,6 +67,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
         ref={btn}
         type="button"
         aria-haspopup="listbox"
+        aria-label={`${name}: pick another industry`}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => (open ? close() : setOpen(true))}

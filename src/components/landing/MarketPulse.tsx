@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Suspense, use, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { HeatGrid, HeatLegend, heatScale, shortName, type HeatCell } from "@/components/charts/Heatmap";
 import { InfoTip } from "@/components/InfoTip";
@@ -31,7 +31,41 @@ const toneText = (v: number | null | undefined) => {
   return s.startsWith("+") ? "text-pos" : s.startsWith("−") ? "text-danger" : "text-ink-soft";
 };
 
-export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; figures: Promise<MarketFigures>; stocks: Promise<MarketStocks | null> }) {
+// Waits between asks while the day's movers are still being worked out (about five minutes in all).
+const STOCKS_RETRY_MS = [10_000, 15_000, 20_000, 30_000, 45_000, 60_000, 90_000];
+
+/**
+ * The movers and watchlist figures: the server's, or, when the page (rebuilt from a cache every 15
+ * minutes) came without them, the latest from /api/landing/stocks, asked again until they are ready.
+ */
+function useStocks(fromPage: Promise<MarketStocks | null>): Promise<MarketStocks | null> {
+  const [late, setLate] = useState<Promise<MarketStocks | null> | null>(null);
+  useEffect(() => {
+    let live = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let n = 0;
+    const ask = () =>
+      fetch("/api/landing/stocks")
+        .then((r) => (r.ok ? (r.json() as Promise<MarketStocks>) : null))
+        .catch(() => null)
+        .then((got) => {
+          if (!live) return;
+          if (got) setLate(Promise.resolve(got));
+          else if (n < STOCKS_RETRY_MS.length) timer = setTimeout(ask, STOCKS_RETRY_MS[n++]);
+        });
+    fromPage.then((s) => {
+      if (!s && live) ask();
+    });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [fromPage]);
+  return late ?? fromPage;
+}
+
+export function MarketPulse({ tiles, figures, stocks: fromPage }: { tiles: MarketTile[]; figures: Promise<MarketFigures>; stocks: Promise<MarketStocks | null> }) {
+  const stocks = useStocks(fromPage);
   const [period, setPeriod] = useState<Period>("1D");
   const [filter, setFilter] = useState<Filter>("all");
   const shown = filter === "all" ? tiles : tiles.filter((t) => t.category === filter);

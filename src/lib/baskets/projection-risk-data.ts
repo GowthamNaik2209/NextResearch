@@ -75,7 +75,12 @@ export function riskStatsLoading(): boolean {
 }
 
 /** Loads every basket stock's price statistics (from the shared cache where it has them) and installs them. */
-export async function ensureRiskStats(): Promise<void> {
+/**
+ * `waitMs`: how long an instance with no statistics yet waits for its first load. Pages kept in the
+ * cache for 15 minutes pass a longer wait, so the copy they cache isn't one on stand-ins (a refresh
+ * there would only fetch the same copy again).
+ */
+export async function ensureRiskStats(opts: { waitMs?: number } = {}): Promise<void> {
   if (!loading && Date.now() - checkedAt < RECHECK_MS) return;
   if (!loading) {
     checkedAt = Date.now();
@@ -99,8 +104,10 @@ export async function ensureRiskStats(): Promise<void> {
   // The hourly re-check with statistics already installed runs in the background: only an
   // instance with none yet waits, and only once per load (a basket page calls this up to three
   // times per view, and every view during a slow load would otherwise wait again).
-  const wait = stats.size === 0 && waitedOn !== work;
-  const done = wait && (await Promise.race([work.then(() => true), new Promise<false>((r) => setTimeout(() => r(false), WAIT_MS))]));
+  const long = opts.waitMs != null && opts.waitMs > WAIT_MS;
+  const wait = stats.size === 0 && (long || waitedOn !== work);
+  const waitMs = long ? opts.waitMs! : WAIT_MS;
+  const done = wait && (await Promise.race([work.then(() => true), new Promise<false>((r) => setTimeout(() => r(false), waitMs))]));
   if (wait && !done) waitedOn = work;
   if (!done)
     try {
