@@ -14,7 +14,7 @@ export function Masthead({ editionDate, covers, prev }: { editionDate: string; c
         <span>
           <b>{dayLong(editionDate)}</b>{" "}
           <span className="text-ink-soft">
-            · Covers {dayMid(covers)} · Out at <span className="whitespace-nowrap">12:00 am</span> IST
+            · Covers {dayMid(covers)} · Out at midnight IST
           </span>
         </span>
         <span className="flex flex-wrap items-center gap-2">
@@ -28,7 +28,7 @@ export function Masthead({ editionDate, covers, prev }: { editionDate: string; c
           </Link>
           <span className="inline-flex h-10 w-10 items-center justify-center">
             <InfoTip label="About this edition">
-              Each edition covers one day in India (IST), from midnight to midnight, and goes live at 12:00 am the next day.
+              Each edition covers one day in India (IST), from midnight to midnight, and goes live at midnight IST that night.
               It is built from the NextResearch price store, NSE filings and flow data, and news timestamped that day; nothing
               from the edition&apos;s own date is included. Filings are sized against each company&apos;s own figures from the
               company table. Once published an edition does not change.

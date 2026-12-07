@@ -4,17 +4,18 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ensureFinancials } from "@/lib/financials/load";
 import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
+import { DailyEmpty } from "@/components/daily/Empty";
 import { Edition, type PersonalProp } from "@/components/daily/Edition";
 import { dayDate } from "@/components/daily/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { dailyEnabled } from "@/lib/daily/enabled";
-import { editionOrNotFound, personalOn } from "@/lib/daily/page-data";
+import { editionOrError, personalOn } from "@/lib/daily/page-data";
 import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 import { editionDescription, editionHeadline, editionLd } from "../meta";
 
 // One edition's permanent page. A date that is not a real "YYYY-MM-DD", one not yet published (before its
-// stored publish time) or one never built is a 404, and so is a failed read (the tables not migrated, the
-// database down): logged, never a crash. Dynamic, so the gate is read per request and a signed-in reader's
+// stored publish time) or one never built is a 404. A failed read (the tables not migrated, the database
+// down) is logged and shows the could-not-load state, not indexed: never a crash, never a false 404. Dynamic, so the gate is read per request and a signed-in reader's
 // section never lands in a shared cache.
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,8 @@ type Props = { params: Promise<{ date: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!dailyEnabled()) return NOT_FOUND_METADATA;
   const { date } = await params;
-  const view = await editionOrNotFound(date, new Date());
+  const view = await editionOrError(date, new Date());
+  if (view === "error") return { title: "NextResearch Daily", robots: { index: false, follow: false }, openGraph: null, twitter: null };
   if (!view) return NOT_FOUND_METADATA;
   const title = `${editionHeadline(view)} · NextResearch Daily, ${dayDate(view.editionDate)}`;
   const line = view.data.lead?.dek || `Indian markets on ${dayDate(view.covers)}, in one edition.`;
@@ -40,7 +42,18 @@ export default async function EditionPage({ params }: Props) {
   if (!dailyEnabled()) notFound();
   const { date } = await params;
   const now = new Date();
-  const view = await editionOrNotFound(date, now);
+  const view = await editionOrError(date, now);
+  if (view === "error") {
+    return (
+      <>
+        <SiteHeader />
+        <main className="flex w-full min-w-0 flex-1 flex-col">
+          <DailyEmpty noindex>This edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
   if (!view) notFound();
   // Company names and home industries on the page come from the company table's snapshot.
   await ensureFinancials();

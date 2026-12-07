@@ -10,10 +10,10 @@ import { listEditions } from "@/lib/daily/read";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 
-// Every published edition, newest first. Dynamic: a new edition joins the list at 12:00 am IST.
+// Every published edition, newest first. Dynamic: a new edition joins the list at midnight IST.
 export const dynamic = "force-dynamic";
 
-const DESCRIPTION = "Every edition of NextResearch Daily, newest first: one permanent page per day in Indian markets, each published at 12:00 am IST.";
+const DESCRIPTION = "Every edition of NextResearch Daily, newest first: one permanent page per day in Indian markets, each published at midnight IST.";
 
 const METADATA: Metadata = {
   title: "All editions of NextResearch Daily",
@@ -41,7 +41,7 @@ export default async function EditionsPage() {
       <main className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-14 pt-6 text-body sm:px-5">
         <h1 className="font-display text-sec font-bold">All editions of NextResearch Daily</h1>
         <p className="mt-2 max-w-[66ch] text-ink-soft">
-          Each edition covers one day in Indian markets and is published at <span className="whitespace-nowrap">12:00 am</span> IST the next morning.{" "}
+          Each edition covers one day in Indian markets and is published at midnight IST.{" "}
           <Link href="/daily" className="whitespace-nowrap font-medium text-accent hover:underline">
             Today&apos;s edition ›
           </Link>

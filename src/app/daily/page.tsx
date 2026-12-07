@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ensureFinancials } from "@/lib/financials/load";
 import { JsonLd, breadcrumbLd, webPageLd } from "@/components/JsonLd";
+import { DailyEmpty } from "@/components/daily/Empty";
 import { Edition, type PersonalProp } from "@/components/daily/Edition";
 import { getCurrentUser } from "@/lib/auth";
 import { editionView, latestEditionDate, type EditionView } from "@/lib/daily/page-data";
@@ -43,15 +43,6 @@ async function read(userId: string | null, now: Date): Promise<{ view: EditionVi
   return { view, personal };
 }
 
-function Empty({ children }: { children: ReactNode }) {
-  return (
-    <div className="mx-auto w-full max-w-page px-4 py-16 text-center sm:px-5">
-      <h1 className="font-display text-mast font-bold tracking-tight">NextResearch Daily</h1>
-      <p className="mx-auto mt-4 max-w-[60ch] text-body text-ink-soft">{children}</p>
-    </div>
-  );
-}
-
 export default async function DailyPage() {
   if (!dailyEnabled()) notFound();
   // Company names and home industries on the page come from the company table's snapshot.
@@ -72,12 +63,11 @@ export default async function DailyPage() {
         {view ? (
           <Edition meta={view} data={view.data} personal={got!.personal} />
         ) : got ? (
-          <Empty>
-            No edition has been published yet. Each edition covers one day in Indian markets and goes live at 12:00 am IST the next
-            morning.
-          </Empty>
+          <DailyEmpty>
+            No edition has been published yet. Each edition covers one day in Indian markets and goes live at midnight IST.
+          </DailyEmpty>
         ) : (
-          <Empty>Today&apos;s edition could not be loaded just now. Please try again in a minute.</Empty>
+          <DailyEmpty noindex>Today&apos;s edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
         )}
         <JsonLd
           graph={[

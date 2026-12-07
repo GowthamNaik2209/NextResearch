@@ -164,7 +164,7 @@ export function YourWatchlist({ personal, closed = null }: { personal: PersonalP
         </div>
       ) : personal === null ? (
         <div className={card}>
-          <p>Your watchlist could not be loaded this morning. Please try again in a few minutes.</p>
+          <p>Your watchlist could not be loaded just now. Please try again in a few minutes.</p>
         </div>
       ) : personal.empty ? (
         <div className={card}>

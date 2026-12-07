@@ -73,7 +73,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       {data.ahead && <WeekAhead items={data.ahead} />}
       <footer className="pb-10 pt-6 text-label text-ink-soft">
         Built from the NextResearch price store, NSE announcements, NSE flow data, Yahoo Finance for global markets and news timestamped{" "}
-        {dayLong(covers)} (IST). Each edition is built in the evening and published at <span className="whitespace-nowrap">12:00 am</span> IST. Sizes
+        {dayLong(covers)} (IST). Each edition is built in the evening and published at midnight IST. Sizes
         compare a filing with the company&apos;s latest full-year revenue, profit or market value from the company table. For information only, not
         investment advice.
       </footer>

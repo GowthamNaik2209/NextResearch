@@ -86,14 +86,15 @@ export async function editionView(editionDate: string, now: Date, reads: Edition
 
 /**
  * For /daily/[date]: editionView, but a failed read (the Daily tables not migrated yet, the database down) is
- * logged and counts as no edition, so the page is the site's 404, never a crash or an error's details.
+ * logged and comes back as "error", never a crash or an error's details. The page shows its could-not-load
+ * state (not indexed) for that, and the site's 404 only for null: an edition that is not there.
  */
-export async function editionOrNotFound(editionDate: string, now: Date, reads: EditionReads = DB_READS): Promise<EditionView | null> {
+export async function editionOrError(editionDate: string, now: Date, reads: EditionReads = DB_READS): Promise<EditionView | null | "error"> {
   try {
     return await editionView(editionDate, now, reads);
   } catch (e) {
     console.error(`[daily] reading the edition of ${editionDate} failed`, e);
-    return null;
+    return "error";
   }
 }
 

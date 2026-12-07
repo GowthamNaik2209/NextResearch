@@ -60,7 +60,7 @@ test("signed in on the latest edition: the reader's alerts, stocks, industries a
 });
 
 test("a watchlist that could not be loaded says so; an empty one says how to fill it", () => {
-  assert.match(watchlistSection(render(OPEN, null)), /could not be loaded this morning/);
+  assert.match(watchlistSection(render(OPEN, null)), /could not be loaded just now/);
   assert.match(watchlistSection(render(OPEN, { empty: true, line: "Add stocks to your watchlist and they show up here each morning." })), /Add stocks to your watchlist/);
 });
 

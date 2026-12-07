@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { editionOrNotFound, editionView, isCanonicalDate, personalOn, type EditionView } from "./page-data";
+import { editionOrError, editionView, isCanonicalDate, personalOn, type EditionView } from "./page-data";
 import { publishAtFor } from "./dates";
 import type { EditionRow, PersonalPart } from "./types";
 
@@ -41,13 +41,15 @@ test("the pages gate on the row's stored publishAt, as latestPublished does", as
   assert.equal(await editionView("2026-12-09", new Date("2026-12-09T10:00:00Z"), stored(null)), null);
 });
 
-test("/daily/[date]: a failed read (tables not migrated, database down) is no edition, not a crash", async (t) => {
+test("/daily/[date]: a failed read (tables not migrated, database down) is \"error\", not a crash and not a missing edition", async (t) => {
   const logged = t.mock.method(console, "error", () => {});
   const down = { storedPublishAt: async () => { throw new Error('relation "DailyEdition" does not exist'); }, frozen: async () => VIEW };
   const now = new Date("2026-12-09T10:00:00Z");
   await assert.rejects(editionView("2026-12-09", now, down), "editionView itself reports the failure (the /daily page shows its could-not-load state)");
-  assert.equal(await editionOrNotFound("2026-12-09", now, down), null);
+  assert.equal(await editionOrError("2026-12-09", now, down), "error");
   assert.equal(logged.mock.callCount(), 1);
+  // A genuinely missing or unpublished edition stays null (the real 404).
+  assert.equal(await editionOrError("2026-12-09", now, { storedPublishAt: async () => null, frozen: async () => VIEW }), null);
 });
 
 const ROW: EditionRow = { covers: "2026-12-08", editionDate: "2026-12-09", publishAt: publishAtFor("2026-12-09"), marketDay: true, spotlight: null, data: {}, notes: [] };
