@@ -147,4 +147,3 @@ export function peNote(group: PeIndustry["group"] | null | undefined): string {
   return `Today's P/E against its own past P/Es since 2022 (the shaded band is the middle half) and ${peers}. Context, not a call.`;
 }
 
-export const PE_NOTE = peNote(null);

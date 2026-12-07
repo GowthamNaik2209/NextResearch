@@ -1,8 +1,8 @@
 // Landing-page "numbers" layer: sector aggregates, rule-based idea screens and
 // the news feed — derived from the authored content, the company figures (the
 // database's company table, cached by src/lib/financials/load.ts) and the curated
-// headlines in the extracted seed data.
-import extracted from "../../../prisma/seed-source/extracted.json";
+// headlines in prisma/seed-source/news.json (written by `npm run db:extract`).
+import curatedNews from "../../../prisma/seed-source/news.json";
 import {
   getSector,
   isSideLink,
@@ -275,7 +275,7 @@ export const listNews = memoByFinancials((): NewsItem[] => {
   for (const c of listCompanyMetrics()) byTicker.set(c.ticker, c);
   const now = Date.now();
   const items: NewsItem[] = [];
-  const news = (extracted as unknown as { news: Record<string, { items: { date: string; headline: string; source: string; url: string }[] }> }).news;
+  const news = (curatedNews as unknown as { news: Record<string, { items: { date: string; headline: string; source: string; url: string }[] }> }).news;
   for (const [ticker, entry] of Object.entries(news)) {
     const c = byTicker.get(ticker);
     if (!c) continue;

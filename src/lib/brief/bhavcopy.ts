@@ -4,8 +4,8 @@
 // holiday's 404, a timeout) and never throw; the parsers are pure, so the tests run them on text.
 import { parseCsv } from "@/lib/flows/nse";
 import type { Breadth } from "./types";
+import { EXCHANGE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const TIMEOUT_MS = 20_000;
 const ARCHIVES = "https://nsearchives.nseindia.com";
 
@@ -43,7 +43,7 @@ export function breadth(rows: BhavRow[]): Breadth {
 
 async function getText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/csv,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const res = await fetch(url, { headers: { "User-Agent": EXCHANGE_UA, Accept: "text/csv,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     return res.ok ? await res.text() : null;
   } catch {
     return null;

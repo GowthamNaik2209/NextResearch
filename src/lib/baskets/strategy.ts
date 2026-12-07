@@ -103,7 +103,6 @@ export function strategyQuery(s: Strategy): string {
 export const isPlainHold = (s: Strategy) => s.rebalance === "never" && (s.weighting === "equal" || s.weighting === "mcap");
 
 export const SCHEME_SHORT: Record<WeightScheme, string> = { equal: "Equal", mcap: "M-cap", custom: "Custom" };
-export const RULE_SHORT: Record<RebalanceRule, string> = { never: "Hold", monthly: "Monthly", quarterly: "Quarterly", drift: "Drift" };
 
 export function weightingLabel(s: Strategy): string {
   if (s.weighting === "equal") return "Equal weight";
@@ -115,12 +114,6 @@ export function rebalanceLabel(s: Strategy): string {
   if (s.rebalance === "never") return "bought and held";
   if (s.rebalance === "drift") return `rebalanced when a stock drifts ${s.band} pts above or below its target`;
   return `rebalanced ${s.rebalance}`;
-}
-
-/** A short name for panel titles: "Equal · held", "Custom · monthly", "M-cap · drift 5 pts". */
-export function strategyShort(s: Strategy): string {
-  const r = s.rebalance === "never" ? "held" : s.rebalance === "drift" ? `drift ${s.band} pts` : s.rebalance;
-  return `${SCHEME_SHORT[s.weighting]} · ${r}`;
 }
 
 /**

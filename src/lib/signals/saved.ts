@@ -21,11 +21,6 @@ function toSaved(r: Row): SavedSignal | null {
   return { id: r.id, scope: r.scope, target: r.target, name: r.name, strategy: p.strategy, alerts: r.alerts, updatedAt: r.updatedAt.toISOString() };
 }
 
-export async function getSaved(userId: string, scope: Scope, target: string): Promise<SavedSignal | null> {
-  const r = await prisma.signalStrategy.findUnique({ where: { userId_scope_target: { userId, scope, target } }, select: SELECT });
-  return r ? toSaved(r) : null;
-}
-
 /** Newest first. */
 export async function listSaved(userId: string): Promise<SavedSignal[]> {
   const rows = await prisma.signalStrategy.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, select: SELECT });

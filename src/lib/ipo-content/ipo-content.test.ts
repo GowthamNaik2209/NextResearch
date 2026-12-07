@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { getIpo, listIpoDecks, listIpos, priceBandTop } from "./index";
+import { listIpoDecks, listIpos, priceBandTop } from "./index";
 import { validateIpo } from "./validate";
 import { liveIpoStatus } from "./status";
 import { companyFinancials, parseCrore } from "../sector-content";
@@ -13,10 +13,9 @@ test("every IPO deck is well formed", () => {
   for (const r of listIpos()) assert.deepEqual(validateIpo(r), [], r.slug);
 });
 
-test("IPO slugs are unique and resolvable", () => {
+test("IPO slugs are unique", () => {
   const slugs = listIpos().map((r) => r.slug);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const s of slugs) assert.ok(getIpo(s));
 });
 
 test("IPOs are listed nearest-to-listing first", () => {
@@ -63,7 +62,7 @@ test("an IPO's stage and chip follow its dates, not the authored text", () => {
   assert.deepEqual([paras("2026-10-25").stage, paras("2026-10-25").label], ["upcoming", "Closed · lists 28 Oct"]);
   assert.equal(paras("2026-10-29").stage, "listed");
   // No dated window to go by: the authored stage stays.
-  assert.equal(getIpo("oyo", day("2027-06-01"))!.status.stage, "approved");
+  assert.equal(listIpos(day("2027-06-01")).find((r) => r.slug === "oyo")!.status.stage, "approved");
 });
 
 test("no IPO chip promises an opening date that has passed", () => {

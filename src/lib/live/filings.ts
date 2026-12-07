@@ -12,6 +12,7 @@
 import { cached } from "./cache";
 import { fetchText } from "@/lib/flows/nse";
 import { parseAnnouncements, type Filing, type FilingType } from "@/lib/filings/classify";
+import { istDayUtc } from "@/lib/ist";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 
 export type FilingItem = Filing & { sectorSlug: string; sectorName: string };
@@ -27,8 +28,7 @@ const ddmmyyyy = (d: Date) => `${pad2(d.getUTCDate())}-${pad2(d.getUTCMonth() + 
 
 /** The last `days` days, today in India included, as NSE's from_date / to_date (DD-MM-YYYY). */
 export function nseRange(days: number, now = new Date()): { from: string; to: string } {
-  const ist = new Date(now.getTime() + 330 * 60_000);
-  const to = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()));
+  const to = new Date(istDayUtc(now.getTime()));
   const from = new Date(to.getTime() - (days - 1) * 86_400_000);
   return { from: ddmmyyyy(from), to: ddmmyyyy(to) };
 }

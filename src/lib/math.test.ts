@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MIN_CAGR_YEARS, TRADING_DAYS, annualVol, barReturns, cagrOf, median, sampleSd, sharpe, slope, sortino } from "./math";
+import { MIN_CAGR_YEARS, TRADING_DAYS, annualVol, barReturns, cagrOf, median, sampleSd, sharpe, slope, sortino, upperMedian } from "./math";
 import { seriesStats, volOf } from "./baskets/stats";
 import { annualVol as projectionVol } from "./baskets/projection-basket";
 import { realisedVol } from "./baskets/projection-risk";
@@ -19,6 +19,13 @@ test("median: the middle value, the mean of the two middle ones for an even coun
   const xs = [5, 1, 4];
   median(xs);
   assert.deepEqual(xs, [5, 1, 4], "the list is not sorted in place");
+});
+
+test("upperMedian: the middle value, the higher middle one for an even count, null when empty", () => {
+  assert.equal(upperMedian([3, 1, 2]), 2);
+  assert.equal(upperMedian([4, 1, 3, 2]), 3);
+  assert.equal(upperMedian([7]), 7);
+  assert.equal(upperMedian([]), null);
 });
 
 test("cagrOf: yearly rate between two positive figures, null otherwise", () => {

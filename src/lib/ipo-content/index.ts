@@ -46,11 +46,6 @@ export function authoredStage(slug: string): IpoStage | null {
   return IPOS.find((x) => x.slug === slug)?.status.stage ?? null;
 }
 
-export function getIpo(slug: string, today = istToday()): IpoReport | null {
-  const r = IPOS.find((x) => x.slug === slug);
-  return r ? liveIpoStatus(r, today) : null;
-}
-
 // After the join every peer has all three figures (null when unknown). `asOf` is the shared table's
 // date for an NSE peer, the deck's own `asOf` for a peer with no NSE listing.
 export type IpoPeer = Omit<IpoReport["peers"][number], "mcapCr" | "revenueCr" | "pe"> & {

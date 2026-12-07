@@ -129,7 +129,7 @@ it: the repo rate, rather than the G-sec yield, which carries the default spread
 
 Rules for which stocks are projected are as in section 3. Out of sample over three 1-year periods
 (Oct 2024 – Oct 2026; [PROJECTIONS-V2-PROTOTYPE.md](./PROJECTIONS-V2-PROTOTYPE.md), "Built v2" rows of
-`scripts/validate-projections-v2.ts`), this model's Bear–Bull held 91%, 90% and 81% of actual
+`scripts/validate-projections-v2.ts`, archived at git tag `archive/research-prototypes-2026-12-07`), this model's Bear–Bull held 91%, 90% and 81% of actual
 outcomes (the first model's: 47%, 48%, 33%); Base's rank correlation with outcomes was +0.01, +0.01
 and −0.11: it describes risk and the market's pricing, it does not pick stocks. (Those figures had Base as the
 average outcome. The rolling check on the method page, every covered stock as it stood 1 and 2 years

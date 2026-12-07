@@ -4,9 +4,9 @@
 // go out as written, linked to the publisher; near-duplicates of one story are kept once.
 import { parseGoogleNewsRss, type Headline } from "@/lib/live/news";
 import type { MarketHeadline } from "./types";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
 const QUERY = "(Sensex OR Nifty) when:1d";
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const TIMEOUT_MS = 10_000;
 
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []);
@@ -36,7 +36,7 @@ export function pickHeadlines(all: Headline[], n = 3): MarketHeadline[] {
 export async function fetchMarketHeadlines(n = 3): Promise<MarketHeadline[]> {
   try {
     const url = `https://news.google.com/rss/search?q=${encodeURIComponent(QUERY)}&hl=en-IN&gl=IN&ceid=IN:en`;
-    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     return res.ok ? pickHeadlines(parseGoogleNewsRss(await res.text()), n) : [];
   } catch {
     return [];

@@ -26,7 +26,6 @@ export type MoversByPeriod = Record<Period, PeriodMovers | null>;
 
 /** The landing page's All / Industries / Policies filter: which companies the movers rank. */
 export type MoverFilter = "all" | "sector" | "policy";
-export const MOVER_FILTERS: MoverFilter[] = ["all", "sector", "policy"];
 
 /** Ranked per list on the server; the landing page shows the first MOVERS_SHOWN and "Show more" the rest. */
 export const MOVERS_N = 20;

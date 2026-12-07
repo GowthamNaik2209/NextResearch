@@ -32,6 +32,17 @@ export function median(xs: readonly number[]): number | null {
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
+/**
+ * The upper median: the middle value for an odd count, the higher of the two middle ones for an
+ * even count (never an average, so it is always one of the values); null when empty. The heatmaps
+ * size their tiles against it.
+ */
+export function upperMedian(xs: readonly number[]): number | null {
+  if (!xs.length) return null;
+  const s = [...xs].sort((a, b) => a - b);
+  return s[s.length >> 1];
+}
+
 /** The average; null when empty. */
 export function mean(xs: readonly number[]): number | null {
   return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;

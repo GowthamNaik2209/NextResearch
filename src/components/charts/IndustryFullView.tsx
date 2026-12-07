@@ -17,6 +17,7 @@ import { track } from "@/lib/analytics";
 import type { PoolMetricId } from "@/lib/baskets/pools";
 import type { HeatStock, IndustryViewData, IndustryViewOption } from "./IndustryHeatmap";
 import { viewUrl, type ViewId } from "./industry-view-url";
+import { upperMedian } from "@/lib/math";
 
 // An industry page's full-screen views (IndustryHeatmap.tsx opens them): the Stock heatmap, the
 // Industry pools and Pro tables, with the industry picker in their header. Loaded only when one is
@@ -242,8 +243,7 @@ function IndustryHeatmap({ slug, name, stocks, basketHref, range, onRange }: { s
   const ret = new Map(got && got !== "error" && !loading ? got.holdings.map((h) => [h.ticker, h.ret]) : []);
   const long = RANGES.find((r) => r.id === range)!.long;
   // Biggest companies take bigger tiles: against the industry's median market cap.
-  const caps = stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : [])).sort((a, b) => a - b);
-  const median = caps.length ? caps[Math.floor(caps.length / 2)] : 0;
+  const median = upperMedian(stocks.flatMap((s) => (s.mcapCr ? [s.mcapCr] : []))) ?? 0;
   const sizeOf = (c: number | null): HeatCell["size"] => (!c || !median ? 1 : c >= median * 6 ? 3 : c >= median * 2 ? 2 : 1);
 
   const groups: { layer: string; cells: HeatCell[] }[] = [];

@@ -9,6 +9,8 @@ import { getFundamentals, type Fundamentals } from "./screener-company";
 import { samePeriod, type BarInterval, type OhlcBar } from "./ohlc-format";
 import { adjustDemergers } from "./demergers";
 import { startsInside } from "@/lib/prices/bars";
+import { istIsoDate } from "@/lib/ist";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"], validation: { logErrors: false } });
 // Yahoo occasionally returns a shape the library's schema rejects (symbol-specific);
@@ -57,7 +59,6 @@ function withTimeout<T>(p: Promise<T>, ms = TIMEOUT_MS): Promise<T> {
   return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const DAY = 86_400_000;
 
 // Interval chosen so each range lands at a few hundred points: enough detail,
@@ -105,7 +106,7 @@ const ordered = (ticker: string, kind: "q" | "c", list: string[]) => {
 };
 
 // Exchange-local (IST) calendar day, so a bar never lands on the previous date.
-const istDay = (d: Date) => new Date(d.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+const istDay = (d: Date) => istIsoDate(d.getTime());
 
 // A timeout, rate limit or outage, as opposed to Yahoo answering that it has no such symbol.
 const upstreamDown = (e: unknown) => /yahoo timeout|too many requests|\b429\b|\b50[234]\b|fetch failed|ECONNRESET|ETIMEDOUT/i.test(e instanceof Error ? e.message : String(e));
@@ -268,7 +269,7 @@ const SCREENER_DAYS: Record<ChartRange, number> = { "1M": 31, "6M": 183, "1Y": 3
 
 async function screenerChart(companyId: string, range: ChartRange): Promise<ChartData | null> {
   const url = `https://www.screener.in/api/company/${companyId}/chart/?q=Price&days=${SCREENER_DAYS[range]}&consolidated=true`;
-  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
+  const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(8000) });
   if (!res.ok) return null;
   const json = await res.json();
   const values: [string, string][] | undefined = json?.datasets?.find((d: { metric: string }) => d.metric === "Price")?.values;
@@ -367,7 +368,7 @@ const SCREENER_DAILY_DAYS = 365;
 
 async function screenerBars(companyId: string, days: number): Promise<ScreenerBar[] | null> {
   const url = `https://www.screener.in/api/company/${companyId}/chart/?q=Price-Volume&days=${days}&consolidated=true`;
-  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) return null;
   const json = await res.json();
   const dataset = (metric: string): [string, string | number][] | undefined => json?.datasets?.find((d: { metric: string }) => d.metric === metric)?.values;

@@ -37,8 +37,8 @@ import { lenderColumnsKnownMissing, writeFinancials } from "./write";
 import { companyKind } from "./kinds";
 import { lenderFromStandalone, type LenderFigures } from "./lender";
 import { checkRunSanity } from "./sanity";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** The pause between requests to Screener (a chunk's default gap between companies, and before a lender's extra request). */
 export const DEFAULT_GAP_MS = 1000;
@@ -81,7 +81,7 @@ async function get(url: string, o: FetchOptions): Promise<string | "missing" | n
   for (let attempt = 0; attempt < o.attempts; attempt++) {
     lastUnavailable = 0;
     try {
-      const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(o.timeoutMs) });
+      const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(o.timeoutMs) });
       const answer = screenerAnswer(res.status);
       if (answer === "missing") return "missing";
       if (answer === "ok") return await res.text();
@@ -101,7 +101,7 @@ async function get(url: string, o: FetchOptions): Promise<string | "missing" | n
 async function screenerUp(avoid: string): Promise<boolean> {
   const probe = avoid === "RELIANCE" ? "TCS" : "RELIANCE";
   try {
-    const res = await fetch(`https://www.screener.in/company/${probe}/consolidated/`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`https://www.screener.in/company/${probe}/consolidated/`, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(10_000) });
     return res.ok;
   } catch {
     return false;

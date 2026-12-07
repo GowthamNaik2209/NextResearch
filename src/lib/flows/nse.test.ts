@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseCashFlows, parseCsv, parseDayMonYear, parseDealsCsv, parseDealsJson, parseParticipantOi } from "./nse";
+import { parseCashFlows, parseCsv, parseDayMonYear, parseDealsCsv, parseParticipantOi } from "./nse";
 
 const fixture = (name: string) => readFileSync(join(__dirname, "__fixtures__", name), "utf8");
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -99,14 +99,6 @@ test("deals: the historicalOR CSV (quoted, Indian digit grouping, padded header)
   const block = parseDealsCsv(fixture("historical-block-deals.csv"), "BLOCK");
   assert.equal(block.length, 48);
   assert.equal(block.find((d) => d.clientName === "PABRAI WAGONS ETF")?.quantity, 14572000);
-});
-
-test("deals: the historicalOR JSON gives the same rows as its CSV", () => {
-  const json = parseDealsJson(JSON.parse(fixture("historical-block-deals.json")), "BLOCK");
-  assert.equal(json.length, 12);
-  const csv = parseDealsCsv(fixture("historical-block-deals.csv"), "BLOCK").slice(0, 12);
-  assert.deepEqual(json, csv);
-  assert.deepEqual(parseDealsJson({}, "BULK"), []);
 });
 
 test("deals: an unexpected header reads nothing rather than wrong columns", () => {

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runBacktest } from "./backtest";
 import { runRebalanced, targetWeights } from "./rebalance";
-import { addToWeights, customTargets, heldStrategy, parseStrategy, removeFromWeights, strategyQuery, strategyShort, toPercents, weightsTotal, weightsValid } from "./strategy";
+import { addToWeights, customTargets, heldStrategy, parseStrategy, removeFromWeights, strategyQuery, toPercents, weightsTotal, weightsValid } from "./strategy";
 
 const near = (a: number, b: number, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} != ${b}`);
 const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
@@ -186,7 +186,6 @@ test("strategy query: the default is the old w= only, and it round-trips", () =>
   assert.equal(j.weighting, "mcap");
   assert.equal(j.rebalance, "never");
   assert.equal(j.band, 50);
-  assert.equal(strategyShort(s), "Custom · drift 10 pts");
   // Capped is gone: an old link reads as market cap, its caps ignored.
   const old = parseStrategy(new URLSearchParams("wt=capped&cap=15&lcap=35&rb=monthly"), "equal", { w: "wt" });
   assert.deepEqual(old, { weighting: "mcap", rebalance: "monthly", band: 5 });

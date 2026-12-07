@@ -13,8 +13,8 @@ commands see the [README](../README.md); for step-by-step recipes (adding a sect
    zones, suppliers (tickers),  │          Screener.in (HTML parse)        ratios, growth,
    3D scene                     │                                          shareholding, P&L,
  prisma/seed-source/            │                                          industry medians
-   extracted.json (fallback     │          Google News RSS                 latest headlines
-   news)                        │                         │
+   news.json (fallback news)    │          Google News RSS                 latest headlines
+                                │                         │
                                 │                         │
  Postgres company table ────────┤  (src/lib/financials/: │
    figures per ticker, written  │   cached loader fills   │
@@ -231,14 +231,16 @@ company, dated at the published date so it shows at once). See Playbook 1.5.
 
 ### Price store - `src/lib/prices/`
 
-Every company with a page and every benchmark keeps its last five years of daily bars (open, high,
-low, close, volume) in the database (`PriceSeries`, `PriceBar`), so baskets don't fetch Yahoo on a
-visit (a cold rule-based list or industry table used to fetch hundreds of histories and could run
-past a function's 60 s). The Nifty 50's stocks and the Nifty 50 index keep their whole daily history
-instead (from 2000, or their listing; Yahoo's index starts Sep 2007), for the explorer's what-if
-episodes: their weekly re-read covers the last five years and keeps the older bars, and changed
-history (a split) brings the whole series again. First fill: `scripts/refresh-prices.ts
---only=nifty50 --refetch --apply`.
+Every covered listed company with a page and a traded price, and every benchmark index in
+`sector-content/benchmarks.ts`, keeps its last five years of daily bars (open, high, low, close,
+volume) in the database (`PriceSeries`, `PriceBar`; the list is `storeKeys()` in `refresh.ts`), so
+baskets don't fetch Yahoo on a visit (a cold rule-based list or industry table would otherwise fetch
+hundreds of histories and could run past a function's 60 s). The Nifty 500's stocks (the Nifty 50's
+included) and the broad indices (Nifty 50, Nifty 500, Midcap 150, Smallcap 250) keep their whole
+daily history instead (from 2000, or their listing), for the explorer's what-if episodes: their
+weekly re-read covers the last five years and keeps the older bars, and changed history (a split)
+brings the whole series again. First fill of the deep series: `scripts/refresh-prices.ts
+--only=deep --refetch --apply`.
 
 - *Reads* (`store.ts`): the baskets (backtests, industry figures, rule-based lists, the projections'
   beta and volatility) read the store first and fall back to Yahoo when it can't serve: no series
@@ -270,7 +272,8 @@ history (a split) brings the whole series again. First fill: `scripts/refresh-pr
   day's lease, then go ahead either way and answer 503 unless the day's run is finished and the
   Nifty 50 has the day's bar.
 - *By hand:* `npx tsx scripts/refresh-prices.ts` (status), `--apply` (the first fill, or catching
-  up), `--only=LT,^NSEI --apply`. About 290 series x 1,250 bars: ~360k rows, ~50 MB.
+  up), `--only=LT,^NSEI --apply`. The status run prints how many series the store keeps and holds,
+  and how many bars.
 - *Status:* `SELECT * FROM "PriceRun" ORDER BY day DESC`, and `"PriceSeries"."checkedDay"` per series.
 - Before the tables exist (code deployed ahead of its migration) the reads skip the store and use Yahoo.
 
@@ -305,6 +308,22 @@ published by an exchange or depository; there is no public per-stock daily FII/D
 If the database is unreachable, an instance keeps serving the table it has installed (and the data
 cache its last copy); a cold instance with neither cannot render pages until it is back. Run the
 migration and the data copy together: with `tracked` rows missing, the table reads as empty.
+
+### Other subsystems
+
+- **Morning brief** (`src/lib/brief/`): the market part of the latest close is built at 7:30 am IST
+  (`MorningBrief`) and emailed at 8:00 am through Resend to every signed-up user who hasn't
+  unsubscribed, each with their own watchlist (`BriefSend` stops a double send; `EmailPref` holds the opt-out).
+- **Signals** (`src/lib/signals/`, `/signals`; method in [SIGNALS.md](SIGNALS.md)): rule backtests on
+  one stock or a basket, saved per user (`SignalStrategy`); the evening check runs saved rules with
+  alerts on each new close and emails what was met (`SignalEvent`, one row per rule met per close).
+- **Pro tables** (`src/lib/protables/`, the industry full view's `pro` tab): a per-industry metric
+  table built from the company table, the price store, the signals engine's readings and
+  shareholding, cached per industry per trading day; each user's picked columns and sort are kept in
+  `ProTablePref`.
+- **Follows** (`src/lib/follows.ts`, `/api/follows`): the industries, policies and indices a user
+  follows (`IndustryFollow`); their headlines show on `/watchlist` beside the saved stocks' news.
+- **Crons**: every scheduled job, its time and its status codes are in the next section.
 
 ### Cron jobs - `vercel.json`
 
@@ -363,10 +382,16 @@ Node functions don't support it.) Moving the database to Mumbai would let both m
 | `Profile` | mirror of a Supabase auth user (`ensureProfile`, on sign-in and before a watchlist or basket write) | app |
 | `Watchlist` | user x company, `priceAtAdd` | `/api/watchlist` |
 | `Basket`, `BasketItem` | a user's baskets; items keyed by ticker, with `priceAtAdd`, custom `weight` and `pickedFrom` (industry slug) | `/api/baskets` |
+| `BasketReturn` | each industry and policy basket's figures per period of the Baskets page's menu | `baskets/basket-returns.ts` (evening cron) |
+| `InsurerMetric` | an insurer's quarterly disclosures (VNB margin, embedded value, combined and solvency ratios) | `scripts/insurer-metrics.ts` (by hand) |
+| `MorningBrief`, `BriefSend`, `EmailPref` | the brief per close, one send row per user per brief, the email opt-out | `brief/run.ts`, the unsubscribe link |
+| `SignalStrategy`, `SignalEvent` | a user's saved signal rules (with alerts on or off), and each rule met on a close | `/signals`, `signals/alerts.ts` |
+| `IndustryFollow` | user x followed industry, policy or index | `/api/follows` |
+| `ProTablePref` | a user's Pro tables columns and sort | `/api/pro-tables/pref` |
 
 `npm run db:seed` writes company identity only (ticker, name, listed, role) from
-`prisma/seed-source/extracted.json`; the curated news in that file is read by the app straight from
-the file, not from the database. The watchlist's `priceAtAdd` is the live quote when the heart is
+`prisma/seed-source/extracted.json`; the curated news is in `prisma/seed-source/news.json`, read by
+the app straight from the file, not from the database. The watchlist's `priceAtAdd` is the live quote when the heart is
 tapped, else the company table's price; the column is NOT NULL, so 0 means "unknown" and the
 watchlist shows no move for it. A basket PATCH locks the basket row (`SELECT ... FOR UPDATE`) inside
 one transaction, so two edits at once can't lose each other's weights.
@@ -416,7 +441,7 @@ after checking no watchlist references it (children cascade).
 | `/api/stock/[ticker]/chart?range=1M\|6M\|1Y\|3Y\|5Y\|MAX` | route | price history |
 | `/api/benchmark/[id]/chart?range=...` | route | index history for the ids in `sector-content/benchmarks.ts` (Nifty 50, Sensex, sector indices; ETF stand-ins where Yahoo has no index history) |
 | `/api/watchlist` | route | GET (returns `signedIn`, always 200) / POST / DELETE; the heart checks GET first so signed-out taps show the prompt without a 401 |
-| `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 20:15 IST weekdays: works out the landing page's per-stock figures (top movers, % of stocks up, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
+| `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 20:15 IST weekdays: works out the landing page's per-stock figures (top movers, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
 | `/api/flows/refresh` | route | Vercel Cron (CRON_SECRET): collects the day's FII/DII cash, participant OI, bulk/block deals and new NSDL fortnights |
 | `/api/ops/health` | route | Vercel Cron (CRON_SECRET), 09:00 and 21:30 IST weekdays: data freshness check, 503 and an email to `OPS_ALERT_EMAIL` when stale (see Cron jobs) |
 
@@ -484,7 +509,7 @@ after checking no watchlist references it (children cascade).
      `muted` off. The full recipe is in the [Playbook](PLAYBOOK.md).
   2. `scenarios.ts`: 3-4 "what if" shocks; `docs.ts`: reading links; `reports/<slug>.ts`: the research deck
      (register it in `reports/index.ts`; `npx tsx scripts/check-report.ts <slug>` checks one while authoring).
-  3. `npm run db:extract` (regenerates `extracted.json`) + `npm run db:seed`, so every listed company has a `Company` row (the
+  3. `npm run db:extract` (regenerates `extracted.json` and `news.json`) + `npm run db:seed`, so every listed company has a `Company` row (the
      watchlist heart needs it). The seed hits the shared live DB - get a go-ahead first.
   4. Run `npm run validate:content` - it fails a live sector that lacks scenarios, reading links,
      an integrator zone, a thesis, or a valid `layer` on any zone/view.
@@ -518,7 +543,7 @@ after checking no watchlist references it (children cascade).
 - Screener scraping is fragile and sits in a legal grey area (see the note in
   `screener-company.ts`); a licensed data vendor would replace `lib/live/screener-*`.
 - Yahoo NSE quotes are ~15 minutes delayed; the UI says so. There is no streaming.
-- News comes from Google News RSS (unofficial, headline + link only); the curated set in `extracted.json` is only the fallback. A licensed news API would be the upgrade path.
+- News comes from Google News RSS (unofficial, headline + link only); the curated set in `news.json` is only the fallback. A licensed news API would be the upgrade path.
 - The Analysis page (`/docs`) shows research decks from `sector-content/reports/` (authored industry text; company
   figures pulled from the supplier seed data) viewed in `components/research/ResearchDeck.tsx`.
 - No CI: tests/lint/types/build are run by hand (see the checklist above). A GitHub Action

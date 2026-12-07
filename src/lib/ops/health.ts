@@ -19,9 +19,9 @@ import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { deliverBatch, mailerReady, type BatchOutcome } from "@/lib/brief/mailer";
 import { failedTickers } from "@/lib/financials/refresh";
 import { checkRunSanity } from "@/lib/financials/sanity";
+import { IST_OFFSET_MS } from "@/lib/ist";
 
 const DAY_MS = 86_400_000;
-const IST_OFFSET_MS = 330 * 60_000;
 
 export type CheckName = "financials" | "prices" | "baskets" | "flows" | "brief";
 

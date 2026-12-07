@@ -50,6 +50,16 @@ export function croreShort(cr: number | null | undefined, { rupee = true }: { ru
   return a >= 100_000 ? `${sign}${sym}${(a / 100_000).toFixed(2)}L Cr` : `${sign}${sym}${Math.round(a).toLocaleString("en-IN")} Cr`;
 }
 
+/**
+ * A signed short crore figure: "+₹6,837 Cr", "−₹1.23L Cr" (the sign before the rupee, as the
+ * percentages carry theirs). A figure that rounds to zero shows "₹0 Cr", with no sign.
+ */
+export function signedCroreShort(cr: number | null | undefined): string {
+  if (cr == null || !Number.isFinite(cr)) return NA;
+  const s = croreShort(Math.abs(cr));
+  return s === "₹0 Cr" ? s : `${cr < 0 ? MINUS : "+"}${s}`;
+}
+
 /** Indian digit grouping, e.g. 1,74,575. */
 export function inr(v: number | null | undefined, dp = 0): string {
   if (v == null || !Number.isFinite(v)) return NA;

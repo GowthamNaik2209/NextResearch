@@ -13,6 +13,7 @@ import { BLUME_WEIGHT, GROWTH_FADE, HORIZONS, IC, LONG_RUN_GROWTH, MARGIN_SHIFT_
 import { projectBasket, type ProjectionSettings, type Simulation } from "./projection-basket";
 import type { Cell, Sheet } from "@/lib/xlsx";
 import { cagrOf } from "@/lib/math";
+import { slugify } from "@/lib/slugify";
 
 export type WorkbookInput = {
   name: string;
@@ -340,6 +341,5 @@ export function basketWorkbook(x: WorkbookInput): Sheet[] {
 
 /** "ev-4w-basket-1Y.xlsx" from the basket's name and period. */
 export function workbookFileName(name: string, range: string, extra?: string) {
-  const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `${slugOf(name) || "basket"}-${range}${extra ? `-${slugOf(extra)}` : ""}.xlsx`;
+  return `${slugify(name) || "basket"}-${range}${extra ? `-${slugify(extra)}` : ""}.xlsx`;
 }

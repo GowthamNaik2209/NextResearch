@@ -8,8 +8,8 @@
 import { cached } from "./cache";
 import { parseTopRatios, type ScreenerKpi } from "./screener-ratios";
 import type { ShareholdingQuarter } from "@/lib/flows/types";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
 // One row of Screener's peer table (columns: CMP, P/E, Mar Cap, Div Yld, NP Qtr,
 // Qtr Profit Var, Sales Qtr, Qtr Sales Var, ROCE). Used for the industry median
@@ -63,7 +63,7 @@ function parseDataTable(table: string) {
 }
 
 async function fetchText(url: string): Promise<string | null> {
-  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(9000) });
+  const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(9000) });
   return res.ok ? res.text() : null;
 }
 

@@ -40,6 +40,7 @@ import { formatAsOf } from "../src/lib/financials/rows";
 import { readCompanyTable, readPublishedCutoff } from "../src/lib/financials/query";
 import { claimRun, fetchSnapshot, fiscalColumns, isStandalone, listingBound, noteAfterHistoryFix, listedIposToAdd, newCompanyFigures, newCompanyWriteOptions, publishRun, releaseRun, ScreenerBlocked, withSnapshot, type Run, type Snap } from "../src/lib/financials/refresh";
 import { istDay, isTradingDay, latestDueTradingDay } from "../src/lib/financials/trading-day";
+import { istMinutes } from "../src/lib/ist";
 import { checkRunSanity } from "../src/lib/financials/sanity";
 import { writeFinancials } from "../src/lib/financials/write";
 import { databaseLabel, scriptPrisma } from "./db";
@@ -90,8 +91,7 @@ async function claimToday(): Promise<Run> {
 
 /** Between 09:00 and 18:30 IST on a trading day: Screener shows the session's live prices, not a close. */
 function duringSession(now: Date): boolean {
-  const ist = new Date(now.getTime() + 330 * 60_000);
-  const minutes = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+  const minutes = istMinutes(now.getTime());
   return isTradingDay(istDay(now)) && minutes >= 9 * 60 && minutes < 18 * 60 + 30;
 }
 

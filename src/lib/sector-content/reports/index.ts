@@ -5,6 +5,7 @@
 import { getSector, parseCrore, type SectorSupplier } from "../index";
 import { memoByFinancials } from "@/lib/financials/store";
 import { cagrOf } from "@/lib/math";
+import { fyLabel } from "@/lib/fiscal-years";
 import type { SectorReport } from "./types";
 import { ev4w } from "./ev4w";
 import { semiconductors } from "./semiconductors";
@@ -115,8 +116,6 @@ export type Deck = {
   news: DeckNews[];
 };
 
-// Seed financials hold five fiscal years, FY22..FY26 (see SupplierFinancials).
-const FIRST_FY = 22;
 const MIN_CAGR_YEARS = 3;
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
@@ -143,10 +142,11 @@ export function toCompany(key: string, sup: SectorSupplier): DeckCompany {
     mcap: f?.mcap ?? null,
     mcapCr: parseCrore(f?.mcap),
     revCr: revLast,
-    revYear: last != null ? `FY${FIRST_FY + last}` : null,
+    revYear: last != null ? fyLabel(last) : null,
     revCagr: cagrOk ? (cagrOf(rev[first], revLast, span) ?? NaN) * 100 : null,
     revStart: cagrOk ? rev[first]! : null,
-    cagrSpan: span > 0 ? `FY${FIRST_FY + first}-${FIRST_FY + last}` : null,
+    // "FY22-26"
+    cagrSpan: span > 0 ? `${fyLabel(first)}-${fyLabel(last).slice(2)}` : null,
     cagrNote: span > 0 && !cagrOk ? `only ${span + 1} years reported` : null,
     npMargin: kind === "operating" && revLast && npLast != null ? (npLast / revLast) * 100 : null,
     pe: num(f?.kpi?.[0]),

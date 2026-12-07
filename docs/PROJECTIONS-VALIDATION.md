@@ -12,7 +12,8 @@ sensitivity check changes the picture. This is one year in a falling market, so 
 a verdict; but it is the only evidence we have and it does not support reading Base as a ranking
 signal or Bear–Bull as a likely range.
 
-Reproduce: `npx tsx scripts/validate-projections.ts [--json rows.json]` (reads the company table
+Reproduce: check out git tag `archive/research-prototypes-2026-12-07`, where the script is archived,
+and run `npx tsx scripts/validate-projections.ts [--json rows.json]` (reads the company table
 read-only from `DATABASE_URL`, prices from Yahoo; runs in about 30 seconds). Figures below are from
 the run on 24 Oct 2026 (last close 23 Oct 2026). The model and everything the site serves are
 unchanged.
