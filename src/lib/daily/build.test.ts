@@ -131,7 +131,9 @@ test("no Nifty bar for the day (weekday holiday): closed day, spotlight picked, 
   assert.equal(out.spotlight, "defenceproc");
   assert.deepEqual(out.notes, [], "closed-day market files are not missing sources");
   assert.equal(out.data.lead?.headline, "AAA signs a cloud deal with a US bank");
-  assert.match(out.data.lead!.dek, /Markets were closed/);
+  // The closed-day line says markets were closed; the dek does not say it again.
+  assert.doesNotMatch(out.data.lead!.dek, /closed/i);
+  assert.equal(out.data.lead?.storyUrl, out.data.stories![0].url);
   assert.ok(out.data.industries!.every((b) => b.dayPct === null));
   // A module with no 1M basket return is skipped.
   const skip = assembleEdition(inputs({ ...closedDay, previousSpotlight: "banks", with1M: ["autos", "banks", "itservices", "pharma"] }));
@@ -382,4 +384,16 @@ test("a non-finite Nifty move never reaches the lead: the top story leads, and n
   assert.equal(JSON.stringify(out.data).match(/NaN/), null);
   const tiny = assembleEdition(inputs({ headlines: [head()], indices: [{ name: "Nifty 50", close: 25_921, change: 0, pct: 4e-7 }], basket1D: {} }));
   assert.equal(tiny.data.lead?.headline, "The Nifty ends flat at 25,921");
+});
+
+test("a closed day's lead story is said once: not In 30 seconds line 1, not repeated in its lines", () => {
+  const headlines = ["AAA signs a cloud deal with a US bank", "Beta Bank opens 40 branches", "Gamma Pharma gets a USFDA nod"].map((h, n) =>
+    head({ url: `https://news/${n}`, ticker: ["AAA", "BBB", "CCC"][n], headline: h, publishedAt: at(`1${n}:00`) }),
+  );
+  for (const out of [assembleEdition(inputs({ ...closedDay, headlines })), assembleEdition(inputs({ indices: null, headlines }))]) {
+    const lead = out.data.lead!;
+    assert.equal(lead.storyUrl, out.data.stories![0].url);
+    assert.notEqual(out.data.brief30![0], `In the news: ${lead.headline}`);
+    assert.ok(!out.data.brief30!.some((l) => l.includes(lead.headline)), "the lead is not an In 30 seconds line");
+  }
 });

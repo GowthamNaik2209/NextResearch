@@ -5,7 +5,8 @@
   "data": {
     "lead": {
       "headline": "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
-      "dek": "Markets were closed. The day's biggest story, reported by Business Standard."
+      "dek": "The day's biggest story, reported by Business Standard.",
+      "storyUrl": "https://example.com/news/hal-and-safran-sign-a-pa"
     },
     "stories": [
       {
@@ -662,11 +663,11 @@
       "sensexPct": 0.31
     },
     "brief30": [
-      "In the news: HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
       "In the news: Maruti Suzuki to raise prices across models from January",
+      "In the news: Adani Green commissions 1.2 GW of solar capacity in Khavda",
       "After the bell: Bharat Electronics, Orders worth ₹572 cr since the last disclosure, 2.4% of revenue",
       "Spotlight: Aerospace Components & MRO, +6.2% over a month against the Nifty's +7.9%",
-      "In the news: Indian Hotels signs three new properties in the North East"
+      "In the news: SEBI board to meet on 18 Dec to review rules for small and mid-sized REITs"
     ]
   },
   "personal": {

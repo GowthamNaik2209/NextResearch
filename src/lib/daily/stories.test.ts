@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { NOISE_TITLE } from "@/lib/live/news";
 import {
-  brief30, closedLead, fitHeadline, highInLastSessions, indexHeadline, largestBy, leadHeadline, monthMovePct, nextSpotlight,
-  pickLeadIndustry, weekWindowIst, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate,
+  brief30, fitHeadline, highInLastSessions, indexHeadline, largestBy, leadHeadline, monthMovePct, nextSpotlight,
+  pickLeadIndustry, weekWindowIst, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, storiesAfterLead, storyLead, type StoryCandidate,
 } from "./stories";
 import type { EditionData } from "./types";
 
@@ -99,10 +99,29 @@ test("rankStories never guesses a company slug", () => {
   assert.equal(by.B.companyName, "B Co");
 });
 
-test("closedLead", () => {
-  const l = closedLead(base.stories![0]);
+test("storyLead: the top story as the lead, marked by its url; the dek never says markets were closed", () => {
+  const l = storyLead(base.stories![0]);
   assert.equal(l.headline, "S1");
+  assert.equal(l.storyUrl, "u");
   assert.match(l.dek, /Mint/);
+  assert.doesNotMatch(l.dek, /closed/i);
+});
+
+const own = (h: string) => ({ ...base.stories![0], headline: h, url: `https://x/${h}` });
+
+test("a story that leads is not repeated: not in the top stories, not in In 30 seconds", () => {
+  const stories = ["S1", "S2", "S3", "S4"].map(own);
+  const data: EditionData = { stories, lead: storyLead(stories[0]) };
+  assert.deepEqual(storiesAfterLead(data).map((s) => s.headline), ["S2", "S3", "S4"]);
+  const closed = brief30(data, false);
+  assert.equal(closed[0], "In the news: S2", "a different first line from the lead");
+  assert.ok(!closed.some((l) => l.includes("S1")), "the lead is not an In 30 seconds line");
+  const degraded = brief30(data, true);
+  assert.ok(!degraded.some((l) => l.includes("S1")));
+  // A market lead is not a story: every story stays.
+  const market: EditionData = { stories, lead: { headline: "IT lifts the Nifty", dek: "" } };
+  assert.equal(storiesAfterLead(market).length, 4);
+  assert.equal(brief30(market, false)[0], "In the news: S1");
 });
 
 test("nextSpotlight rotates, wraps and skips", () => {

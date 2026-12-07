@@ -149,7 +149,9 @@ export type EditionData = {
   market?: MarketPart;
   /** The "In 30 seconds" lines, built from the other sections. */
   brief30?: string[];
-  lead?: { headline: string; dek: string };
+  /** `storyUrl` is set when the lead is a top story (closed days, or a market day whose market part failed): that
+   *  story is then left out of Top stories and In 30 seconds, so it is said once. */
+  lead?: { headline: string; dek: string; storyUrl?: string };
   stories?: Story[];
   afterBell?: SizedFiling[];
   /** Filed after the last build on the previous covered day; opens After the bell under its own heading. */

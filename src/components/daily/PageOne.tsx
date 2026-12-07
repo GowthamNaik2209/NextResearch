@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { EditionData, MarketPart, Story } from "@/lib/daily/types";
 import { editionDateFor } from "@/lib/daily/dates";
 import { signedCr } from "@/lib/daily/format";
+import { storiesAfterLead } from "@/lib/daily/stories";
 import { NiftyChart } from "./NiftyChart";
 import { CELL, CompanyName, Go, Kicker, Label, Num, Out, Pct, RULED, Signed, Txt, dayDate, dayMid, dayShort, grouped, industryName, timeOf } from "./ui";
 
@@ -131,7 +132,8 @@ function StoryItem({ s }: { s: Story }) {
 /** Page one: the lead (headline, dek, Nifty chart and stats, or the closed-day line) beside the top stories. */
 export function PageOne({ data, covers, marketDay }: { data: EditionData; covers: string; marketDay: boolean }) {
   const m = data.market;
-  const stories = data.stories ?? [];
+  // A story that leads the page is not listed again under Top stories.
+  const stories = storiesAfterLead(data);
   const month = m?.niftyMonth ?? [];
   const first = month[0];
   const last = month[month.length - 1];

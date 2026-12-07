@@ -34,8 +34,8 @@ import { shortName } from "./short-names";
 import { sizeLine, sizeOf } from "./sizing";
 import { buildSpotlight, slugsWith1M } from "./spotlight";
 import {
-  brief30, closedLead, fitHeadline, indexHeadline, leadHeadline, nextSpotlight, pickLeadIndustry, pickLeadNames, rankStories,
-  spotlightOrder, type StoryCandidate,
+  brief30, fitHeadline, indexHeadline, leadHeadline, nextSpotlight, pickLeadIndustry, pickLeadNames, rankStories,
+  spotlightOrder, storyLead, type StoryCandidate,
 } from "./stories";
 import { tape, volumeMultiple, type Bar } from "./tape";
 import type { AheadItem, EditionData, FlowsPart, GlobalRow, IndustryBlock, MarketPart, ResultRow, SizedFiling, SpotlightPart, Story } from "./types";
@@ -396,7 +396,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
     ].filter(Boolean).join(" ");
     data.lead = { headline, dek };
   } else if (top) {
-    data.lead = marketDay ? { headline: top.headline, dek: `The day's biggest story, reported by ${top.source}.` } : closedLead(top);
+    data.lead = storyLead(top);
   }
 
   // ---- the closed-day spotlight (its section is read by the build) and the 30-second box

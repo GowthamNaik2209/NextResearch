@@ -98,6 +98,12 @@ test("a closed day: no bars or market sections, the last-close line linked to th
   assert.match(html, /id="spotlight"/);
   assert.match(html, /Spotlight: Aerospace Components &amp; MRO/);
   assert.match(html, /Filed late on Sat 5 Dec, after the last edition was built/);
+  // The lead story is said once on page one, and "Markets were closed" once.
+  const p1 = html.slice(html.indexOf('id="p1"'), html.indexOf("</aside>", html.indexOf('id="p1"')));
+  const lead = CLOSED.data.lead!.headline;
+  assert.equal(text(p1).split(lead).length - 1, 1, "the lead headline once on page one (not again in Top stories)");
+  assert.equal(text(p1).split("Markets were closed").length - 1, 1, "\"Markets were closed\" once on page one");
+  assert.ok(!CLOSED.data.brief30!.some((l) => l.includes(lead)), "the lead is not an In 30 seconds line");
   // The spotlight's company with an empty slug is plain text.
   assert.match(html, /<span class="font-medium">Data Patterns \(India\)<\/span>/);
 });

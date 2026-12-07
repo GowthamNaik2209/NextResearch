@@ -130,9 +130,19 @@ export function pickLeadNames(cos: { name: string; mcapCr: number | null; pct: n
     .map(({ name, pct }) => ({ name, pct }));
 }
 
-/** Closed-day lead: the top-ranked story with a plain dek. */
-export function closedLead(top: Story): { headline: string; dek: string } {
-  return { headline: top.headline, dek: `Markets were closed. The day's biggest story, reported by ${top.source}.` };
+/**
+ * The lead when there is no market lead (a closed day, or a market day whose market part failed): the top-ranked
+ * story with a plain dek, marked by its url so it is not repeated. A closed day's page says markets were closed
+ * in its own line, so the dek does not.
+ */
+export function storyLead(top: Story): { headline: string; dek: string; storyUrl: string } {
+  return { headline: top.headline, dek: `The day's biggest story, reported by ${top.source}.`, storyUrl: top.url };
+}
+
+/** The top stories with the one that leads the page left out (all of them under a market lead). */
+export function storiesAfterLead(e: Pick<EditionData, "stories" | "lead">): Story[] {
+  const lead = e.lead?.storyUrl;
+  return (e.stories ?? []).filter((s) => !lead || s.url !== lead);
 }
 
 const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
@@ -145,7 +155,8 @@ const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
  */
 export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
-  const stories = e.stories ?? [];
+  // "In the news" lines are the stories after the lead (spec: In 30 seconds uses the next stories).
+  const stories = storiesAfterLead(e);
   const after = e.afterBell?.[0];
   const afterLine = after ? `After the bell: ${after.companyName}, ${after.subject}${sizeWords(after)}` : "";
   const highs = e.tape ? e.tape.highs.reduce((s, x) => s + x.count, 0) : null;
