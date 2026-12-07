@@ -1,0 +1,92 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  basketsDegraded,
+  briefBuildDegraded,
+  briefSendDegraded,
+  cronJson,
+  financialsDegraded,
+  flowsDegraded,
+  landingDegraded,
+  priceTopUpDegraded,
+  signalsDegraded,
+} from "./cron-status";
+import type { PricesReady } from "@/lib/prices/run-status";
+import type { FlowsSummary } from "@/lib/flows/refresh";
+
+const READY: PricesReady = { day: "2026-12-07", state: "finished", indexCurrent: true, done: 965, total: 965, failed: 0, waitedMs: 0 };
+const AT_1940 = Date.parse("2026-12-07T14:10:00Z");
+const AT_1955 = Date.parse("2026-12-07T14:25:00Z");
+
+test("cronJson: 200 for a good outcome, 503 with the same body for a degraded one", async () => {
+  const ok = cronJson({ status: "sent" }, false);
+  const bad = cronJson({ status: "partly sent" }, true);
+  assert.equal(ok.status, 200);
+  assert.equal(bad.status, 503);
+  assert.deepEqual(await bad.json(), { status: "partly sent" });
+});
+
+test("financials: blocked and failed are degraded; progress, busy, up-to-date and published are not", () => {
+  for (const s of ["blocked", "failed"] as const) assert.equal(financialsDegraded({ status: s }), true, s);
+  for (const s of ["progress", "busy", "up-to-date", "published"] as const) assert.equal(financialsDegraded({ status: s }), false, s);
+});
+
+test("flows: only a source that failed outright", () => {
+  const ok: FlowsSummary = {
+    target: "2026-12-07",
+    cash: { status: "missing", day: "2026-12-04" },
+    oi: { status: "partial", written: [], missing: [] },
+    deals: { status: "ok", source: "api", days: 1, rows: { BULK: 1, BLOCK: 0 }, failed: [] },
+    sectors: { status: "up-to-date", written: [], missing: [] },
+    official: { status: "ok", days: 1, latest: { fpi: null, dii: null, mf: null }, failed: [] },
+  };
+  assert.equal(flowsDegraded(ok), false);
+  assert.equal(flowsDegraded({ ...ok, cash: { status: "failed", day: null } }), true);
+  assert.equal(flowsDegraded({ ...ok, sectors: { status: "failed", written: [], missing: [] } }), true);
+});
+
+test("price top-up: stopped, a finished day without the Nifty 50's bar, or not done after the last slot", () => {
+  assert.equal(priceTopUpDegraded({ status: "finished" }, READY, AT_1940), false);
+  assert.equal(priceTopUpDegraded({ status: "up-to-date" }, READY, AT_1955), false);
+  assert.equal(priceTopUpDegraded({ status: "stopped" }, { ...READY, state: "unfinished" }, AT_1940), true);
+  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1940), true);
+  // Work left at 19:40 is for the next slot; at 19:55 there is none.
+  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1940), false);
+  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1955), true);
+  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1940), false);
+  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "disabled", indexCurrent: false }, AT_1955), false);
+});
+
+test("baskets, landing: degraded on unfinished prices or their own shortfall", () => {
+  const unfinished = { ...READY, state: "unfinished" as const };
+  assert.equal(basketsDegraded(READY, { skipped: [] }, { built: true }), false);
+  assert.equal(basketsDegraded(unfinished, { skipped: [] }, { built: true }), true);
+  assert.equal(basketsDegraded(READY, { skipped: ["defence 1Y"] }, { built: true }), true);
+  assert.equal(basketsDegraded(READY, { skipped: [] }, null), true);
+  assert.equal(landingDegraded(READY, { done: true }), false);
+  assert.equal(landingDegraded(READY, { done: false }), true);
+  assert.equal(landingDegraded({ ...READY, indexCurrent: false }, { done: true }), true);
+});
+
+test("signals: unfinished prices, unconfirmed emails, or more than a tenth of signals failing", () => {
+  const send = { users: 3, sent: 3, dryRun: false };
+  assert.equal(signalsDegraded(READY, { checked: 50, skipped: 0, failed: 2, events: 4 }, send), false);
+  assert.equal(signalsDegraded(READY, { checked: 40, skipped: 0, failed: 10, events: 4 }, send), true);
+  assert.equal(signalsDegraded(READY, { checked: 0, skipped: 0, failed: 3, events: 0 }, send), true);
+  assert.equal(signalsDegraded(READY, { checked: 50, skipped: 0, failed: 0, events: 4 }, { ...send, unconfirmed: 1 }), true);
+  assert.equal(signalsDegraded({ ...READY, state: "missing" }, { checked: 50, skipped: 0, failed: 0, events: 0 }, send), true);
+});
+
+test("brief build: no close, or a close behind the latest due day, is degraded; the morning after a holiday is not", () => {
+  assert.equal(briefBuildDegraded({ status: "built", day: "2026-12-07" }, "2026-12-07", READY), false);
+  assert.equal(briefBuildDegraded({ status: "already sent", day: "2026-12-07" }, "2026-12-07", READY), false);
+  // The Nifty 50 missed Monday's bar: Friday's close, already sent, so no brief at all.
+  assert.equal(briefBuildDegraded({ status: "already sent", day: "2026-12-04" }, "2026-12-07", READY), true);
+  assert.equal(briefBuildDegraded({ status: "no close" }, "2026-12-07", READY), true);
+  assert.equal(briefBuildDegraded({ status: "built", day: "2026-12-07" }, "2026-12-07", { ...READY, state: "unfinished" }), true);
+});
+
+test("brief send: only partly sent", () => {
+  assert.equal(briefSendDegraded({ status: "partly sent" }), true);
+  for (const s of ["sent", "nothing to send", "dry run"] as const) assert.equal(briefSendDegraded({ status: s }), false, s);
+});

@@ -42,8 +42,14 @@ export type WalkResult = { points: PricePoint[]; holdings: BacktestHolding[]; tu
  * aside included), its share on the last day, its own price change from the day it was bought, and
  * the points it added (they sum to the basket's return: no money comes in or out). A join counts in
  * turnover and trades only when the basket is rebalanced (a held basket reports none).
+ *
+ * `capWeighted`: the weights are market caps on each stock's first bar (splitHeld's capWeights), and
+ * the target on any later day is that cap moved by the price since (the share count held constant),
+ * so a rebalance or a drift check uses the caps of that day, not the first day's. A stock not yet
+ * listed keeps its cap at listing. Held at constant shares a cap-weighted basket stays at its caps,
+ * so such a rebalance trades little or nothing.
  */
-export function walkShares(held: HeldInput[], slackDays: number, rule: RebalanceRule, band = 5, calendar: string[] = []): WalkResult {
+export function walkShares(held: HeldInput[], slackDays: number, rule: RebalanceRule, band = 5, calendar: string[] = [], capWeighted = false): WalkResult {
   const start = walkStart(held, calendar);
   // The day each late stock joins (its first bar); null for those there from day one.
   const joinAt = held.map((s) => (isLate(s, start, slackDays) ? s.points[0].t : null));
@@ -52,6 +58,13 @@ export function walkShares(held: HeldInput[], slackDays: number, rule: Rebalance
   const target = held.map((s) => (total > 0 ? s.weight / total : 1 / held.length));
   // What each stock was bought at: its first close.
   const first = held.map((s) => s.points[0].c);
+  // The targets on a day at these prices: fixed, or by market cap that day (first-bar cap × price ÷ first close).
+  const targetAt = (price: number[]) => {
+    if (!capWeighted) return target;
+    const cap = held.map((s, i) => (s.weight * price[i]) / first[i]);
+    const sum = cap.reduce((a, b) => a + b, 0);
+    return sum > 0 ? cap.map((v) => v / sum) : target;
+  };
 
   const dates = [...new Set([...calendar.filter((t) => t >= start), ...held.flatMap((s) => s.points.map((p) => p.t))])].sort();
   const cursor = held.map(() => 0);
@@ -89,6 +102,7 @@ export function walkShares(held: HeldInput[], slackDays: number, rule: Rebalance
       shares[i] = cash[i] / price[i];
       cash[i] = 0;
     }
+    const goal = targetAt(price);
     const due =
       d > 0 &&
       (rule === "monthly" ? monthOf(t) !== monthOf(dates[d - 1]) : rule === "quarterly" ? quarterOf(t) !== quarterOf(dates[d - 1]) : rule === "drift" ? drifted : false);
@@ -97,7 +111,7 @@ export function walkShares(held: HeldInput[], slackDays: number, rule: Rebalance
       let moved = 0;
       let count = 0;
       held.forEach((_, i) => {
-        const off = Math.abs(target[i] - sleeve(i));
+        const off = Math.abs(goal[i] - sleeve(i));
         moved += off;
         if (off > 1e-6) count++;
       });
@@ -106,10 +120,10 @@ export function walkShares(held: HeldInput[], slackDays: number, rule: Rebalance
         turnover += (moved / 2) * 100;
         trades += count;
       }
-      shares = target.map((w, i) => (active[i] ? (w * value) / price[i] : 0));
-      cash = target.map((w, i) => (active[i] ? 0 : w * value));
+      shares = goal.map((w, i) => (active[i] ? (w * value) / price[i] : 0));
+      cash = goal.map((w, i) => (active[i] ? 0 : w * value));
     }
-    if (rule === "drift") drifted = held.some((_, i) => Math.abs(sleeve(i) - target[i]) * 100 > band);
+    if (rule === "drift") drifted = held.some((_, i) => Math.abs(sleeve(i) - goal[i]) * 100 > band);
     points.push({ t, c: value * 100 });
   });
 

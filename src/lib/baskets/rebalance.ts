@@ -26,7 +26,8 @@ const median = (xs: number[]) => {
 /**
  * Target weights (summing to 1) for the stocks actually held. Equal and market cap match
  * basketWeights (a stock with no market cap gets the median); custom takes each stock's own %
- * (see customTargets).
+ * (see customTargets). Market cap here is today's: a backtest moves it to each day it trades on
+ * (JoinOptions.capWeights).
  */
 export function targetWeights(stocks: WeightStock[], scheme: WeightScheme, custom?: Record<string, number>): Map<string, number> {
   const n = stocks.length;
@@ -44,7 +45,8 @@ export function targetWeights(stocks: WeightStock[], scheme: WeightScheme, custo
  * then, on the first bar of each new month or quarter, or on the bar after any stock has drifted
  * more than `band` percentage points off its target, every stock is traded back to its target at
  * that bar's close. The drift rule acts a bar late on purpose: it can't trade on the close it just
- * saw. No costs or taxes are taken; turnover and trade counts say how much trading it took.
+ * saw. By market cap (`opts.capWeights`) the targets are each stock's cap on that day, not today's.
+ * No costs or taxes are taken; turnover and trade counts say how much trading it took.
  * Holdings report the target weight, the weight on the last day, the stock's own price change and
  * the points it added to the basket's return (they sum to the basket's return). With a start date
  * of its own or `opts.joinLate`, a stock listed during the period joins on its first bar, bought
@@ -53,5 +55,5 @@ export function targetWeights(stocks: WeightStock[], scheme: WeightScheme, custo
 export function runRebalanced(input: BacktestInput[], slackDays: number, rule: RebalanceRule, band = 5, opts: JoinOptions = {}): RebalancedResult {
   const { held, excluded } = splitHeld(input, slackDays, opts);
   if (!held.length) return { points: [], holdings: [], excluded, turnover: 0, trades: 0, rebalances: [] };
-  return { ...walkShares(held, slackDays, rule, band, opts.joinLate ? (opts.calendar ?? []) : []), excluded };
+  return { ...walkShares(held, slackDays, rule, band, opts.joinLate ? (opts.calendar ?? []) : [], !!opts.capWeights), excluded };
 }

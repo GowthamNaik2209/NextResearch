@@ -94,7 +94,8 @@ export function basketStock(ticker: string): BasketStock | null {
     if (oneOff) out.oneOff = oneOff;
     out.proj = projectionFor(ticker, primary.sectorSlug);
   }
-  stockCache.set(ticker, out);
+  // A ticker the content doesn't know isn't remembered: any string in a URL would add an entry.
+  if (sup) stockCache.set(ticker, out);
   return out;
 }
 

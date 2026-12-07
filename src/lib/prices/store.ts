@@ -38,6 +38,8 @@ const READ_TIMEOUT_MS = 8000;
 const PAUSE_MS = 60_000;
 const gate = createReadGate({ atOnce: READS_AT_ONCE, timeoutMs: READ_TIMEOUT_MS, pauseMs: PAUSE_MS, holdMaxMs: 60_000 });
 const oneRead = gate.run;
+/** One database read through this instance's price-store gate (other readers of the bars, as ./episodes.ts). */
+export const gatedStoreRead = gate.run;
 /** This instance is skipping the store after a slow read, so price histories it fetches now may be Yahoo's. */
 export const priceStorePaused = () => gate.paused();
 
