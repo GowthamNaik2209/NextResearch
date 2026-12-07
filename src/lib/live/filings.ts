@@ -104,6 +104,15 @@ export async function getLatestFilings({ sectorSlug, type, limit = 30 }: { secto
   return { items, live: true, counts };
 }
 
+/** Covered companies' filings for one IST day ("YYYY-MM-DD"), uncached; null when NSE didn't answer. For the nightly Daily build. */
+export async function getFilingsForDay(day: string): Promise<FilingItem[] | null> {
+  const [y, m, d] = day.split("-");
+  const got = await load(`${API}&from_date=${d}-${m}-${y}&to_date=${d}-${m}-${y}`);
+  if (!got) return null;
+  const home = new Map(listCompanyMetrics().map((c) => [c.ticker, c]));
+  return got.filter((f) => home.has(f.ticker)).map((f) => tag(f, home.get(f.ticker)!));
+}
+
 /** The last 30 days' filings for specific stocks (a watchlist), newest first. */
 export async function getFilingsForTickers(tickers: string[], limit = 20): Promise<FilingsResult> {
   const { from, to } = nseRange(WATCHLIST_DAYS);
