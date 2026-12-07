@@ -61,14 +61,21 @@ export function windowAhead(items: AheadItem[], from: string, days: number): Ahe
   return items.filter((i) => i.day >= from && i.day < end).sort((a, b) => a.day.localeCompare(b.day) || a.label.localeCompare(b.label));
 }
 
-/** IPO issue dates (opens, closes, listing) from the decks' dated timelines. */
-function ipoItems(): AheadItem[] {
+type IpoLike = { name: string; slug: string; timeline: { date: string; event: string }[] };
+const IPO_EVENTS: [RegExp, string][] = [
+  [/^issue open(s|ed)?\b/i, "opens"],
+  [/^issue clos(e|es|ed)\b/i, "closes"],
+  [/^(listing|listed)\b/i, "lists"],
+];
+
+/** IPO issue dates (opens, closes, listing): one item per dated timeline event. Events with a range or month-only date are skipped. */
+export function ipoItemsFrom(ipos: IpoLike[]): AheadItem[] {
   const out: AheadItem[] = [];
-  for (const r of listIpos()) {
-    for (const [re, what] of [[/^issue opens/i, "opens"], [/^issue closes/i, "closes"], [/^(listing|listed)\b/i, "lists"]] as const) {
-      const t = r.timeline.find((x) => re.test(x.event));
-      const at = t ? parseDay(t.date) : null;
-      if (at != null) out.push({ day: new Date(at).toISOString().slice(0, 10), kind: "ipo", label: `${r.name} IPO ${what}`, ticker: null, slug: r.slug });
+  for (const r of ipos) {
+    for (const t of r.timeline) {
+      const what = IPO_EVENTS.find(([re]) => re.test(t.event))?.[1];
+      const at = what ? parseDay(t.date) : null;
+      if (what && at != null) out.push({ day: new Date(at).toISOString().slice(0, 10), kind: "ipo", label: `${r.name} IPO ${what}`, ticker: null, slug: r.slug });
     }
   }
   return out;
@@ -88,7 +95,7 @@ export async function weekAhead(from: string, days: 7): Promise<AheadItem[]> {
   const items: AheadItem[] = [];
   const warn = (what: string, e: unknown) => console.warn(`[daily] week ahead, ${what}:`, e instanceof Error ? e.message : e);
   try {
-    items.push(...ipoItems());
+    items.push(...ipoItemsFrom(listIpos()));
   } catch (e) {
     warn("IPOs", e);
   }

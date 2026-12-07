@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parseQuarters } from "@/lib/live/screener-company";
 import { isReported, resultRow } from "./results";
-import { parseBoardMeetings, parseCorporateActions, windowAhead } from "./calendar";
+import { listIpos } from "@/lib/ipo-content";
+import { parseDay } from "@/lib/ipo-content/status";
+import { ipoItemsFrom, parseBoardMeetings, parseCorporateActions, windowAhead } from "./calendar";
 
 const fixture = (n: string) => readFileSync(new URL(`./__fixtures__/${n}`, import.meta.url), "utf8");
 const MOVE = { companyName: "Intellect Design Arena", slug: "intellect", stockPct: 3.2, volumeMultiple: 2.4 };
@@ -83,4 +85,22 @@ test("the week keeps [from, from+7) and sorts by day", () => {
   const mk = (day: string) => ({ day, kind: "market" as const, label: day, ticker: null, slug: null });
   const got = windowAhead([mk("2026-12-14"), mk("2026-12-13"), mk("2026-12-06"), mk("2026-12-07"), mk("2026-12-09")], "2026-12-07", 7);
   assert.deepEqual(got.map((i) => i.day), ["2026-12-07", "2026-12-09", "2026-12-13"]);
+});
+
+test("an IPO timeline event worded 'Issue open;' still gives an opens item", () => {
+  const items = ipoItemsFrom([{ name: "Acme", slug: "acme", timeline: [{ date: "9 Dec 2026", event: "Issue open; subscribed ~4.9x" }, { date: "Dec 2026", event: "Issue closes" }] }]);
+  assert.deepEqual(items, [{ day: "2026-12-09", kind: "ipo", label: "Acme IPO opens", ticker: null, slug: "acme" }]);
+});
+
+test("every dated open, close and listing event of every real deck becomes one item of its kind", () => {
+  const kinds: [RegExp, string][] = [[/^issue open/i, "opens"], [/^issue close/i, "closes"], [/^(listing|listed)/i, "lists"]];
+  for (const deck of listIpos()) {
+    const expected = deck.timeline.flatMap((t) => {
+      const kind = kinds.find(([re]) => re.test(t.event))?.[1];
+      const at = parseDay(t.date);
+      return kind && at != null ? [`${new Date(at).toISOString().slice(0, 10)} ${deck.name} IPO ${kind}`] : [];
+    });
+    const got = ipoItemsFrom([deck]).map((i) => `${i.day} ${i.label}`);
+    assert.deepEqual(got, expected, deck.slug);
+  }
 });
