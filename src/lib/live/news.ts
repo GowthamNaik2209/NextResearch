@@ -19,13 +19,14 @@ const MAX_AGE_DAYS = 30;
 // tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice. Broker
 // calls on a stock read as advice too: an upgrade or downgrade to buy/sell/hold (or the like), a
 // "buy rating", and a target price in rupees. Credit ratings (ICRA, CRISIL, CARE, Moody's...: "to
-// AA+", "outlook") and policy targets ("solar capacity target", "to 500 GW") are news and pass.
+// AA+", "outlook"), policy targets ("to 500 GW", "₹11 lakh crore") and company goals are news and pass.
 const BROKER_CALL = "buy|sell|hold|neutral|add|reduce|accumulate|overweight|underweight|outperform|underperform|equal[- ]?weight";
 export const NOISE_TITLE = new RegExp(
   // The call ends its clause ("to buy", "to buy, target", "to buy from hold"), so "upgrades plant to add 500 MW" passes.
   `\\b(?:up|down)grade[sd]?\\b.*\\bto\\s+(?:an?\\s+)?['"‘“]?(?:strong\\s+)?(?:${BROKER_CALL})['"’”]?(?=\\s*(?:$|[,;:.(|]|-\\s|\\s(?:from|on|with|rating|call)\\b))|` +
-    `\\b(?:strong\\s+)?(?:${BROKER_CALL})\\s+(?:rating|call)\\b|` +
-    `\\btarget\\s+(?:price\\s+)?(?:(?:cut|raised|lowered|hiked|revised|trimmed)\\s+)?(?:to\\s+|of\\s+|at\\s+)?(?:₹|rs\\.?\\s?|inr\\s?)\\d|` +
+    `(?<!\\bon\\s)\\b(?:strong\\s+)?(?:${BROKER_CALL})\\s+(?:rating|call)\\b|` +
+    // A per-share price, so "target of ₹47,000 crore" / "₹11 lakh crore" / "$5 billion" (policy and company goals) pass.
+    `\\btarget\\s+(?:price\\s+)?(?:(?:cut|raised|lowered|hiked|revised|trimmed)\\s+)?(?:to\\s+|of\\s+|at\\s+)?(?:₹|rs\\.?\\s?|inr\\s?)\\d[\\d,.]*(?![\\d,.])(?!\\s*(?:lakh|lac|crore|cr\\b|k\\b|mn|million|bn|billion|trillion|tn\\b))|` +
     /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source,
   "i",
 );

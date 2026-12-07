@@ -52,6 +52,8 @@ test("NOISE_TITLE drops broker stock calls (target prices, buy/sell/hold ratings
     "CLSA retains buy rating on ITC",
     "Nomura downgrades Tata Motors, target cut to Rs 600",
     "Kotak upgrades Zomato to 'buy' from 'add'",
+    "Motilal Oswal sets target of ₹1,850 on Trent",
+    "Jefferies target price raised to Rs. 2,450.50",
   ]) assert.ok(NOISE_TITLE.test(h), h);
   assert.ok(!NOISE_TITLE.test("Infosys wins a large deal"));
 });
@@ -71,6 +73,12 @@ test("NOISE_TITLE keeps credit-rating news and policy targets", () => {
     "Government raises renewable energy target to 500 GW",
     "Reliance upgrades its Jamnagar refinery to add 2 million tonnes",
     "Power Grid upgrades lines to reduce transmission losses",
+    "Government raises capex target to ₹11 lakh crore",
+    "Centre sets disinvestment target of ₹47,000 crore for FY27",
+    "DIPAM misses divestment target of Rs 51,000 crore",
+    "Tata Motors sets revenue target of ₹1 lakh crore by FY30",
+    "Adani Green sets target of Rs 2 trillion investment",
+    "Sebi puts on hold rating agency rules",
   ]) assert.ok(!NOISE_TITLE.test(h), h);
 });
 
