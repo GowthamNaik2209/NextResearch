@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACCOUNT_MENU_EVENT } from "./KeyboardShortcuts";
@@ -17,6 +18,9 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
   const pathname = usePathname();
   const anchor = useAnchorInView(pathname);
   const ref = useRef<HTMLDivElement>(null);
+  const backdrop = useRef<HTMLDivElement>(null);
+  // Just under the header that holds the menu (the site header is z-40, the explorer's z-25).
+  const [backdropZ, setBackdropZ] = useState(39);
 
   // ⌥P opens the account menu; close this one so the two dropdowns never overlap.
   useEffect(() => {
@@ -27,8 +31,14 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
 
   useEffect(() => {
     if (!open) return;
+    const header = ref.current?.closest("header");
+    const hz = header ? parseInt(getComputedStyle(header).zIndex, 10) : NaN;
+    if (Number.isFinite(hz) && hz > 0) setBackdropZ(hz - 1);
     const onDown = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      // A tap on the page is the backdrop's (below): it closes the menu on click and swallows the tap, so it
+      // never also activates what is underneath. Anything else outside (the header) closes it here.
+      const t = e.target as Node;
+      if (ref.current && !ref.current.contains(t) && t !== backdrop.current) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onDown);
@@ -53,6 +63,13 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
+      {open &&
+        createPortal(
+          // Transparent, over the page but under the header (which holds the menu): a tap outside closes
+          // the menu and goes no further. In the body, since the header's blur makes it the box a fixed child fills.
+          <div ref={backdrop} aria-hidden="true" onClick={() => setOpen(false)} style={{ zIndex: backdropZ }} className="fixed inset-0" />,
+          document.body,
+        )}
       {open && (
         // Below sm the ☰ sits mid-header, so a 208px dropdown right-aligned to it ran off the left
         // edge at 360px: there it spans the screen with a 12px gutter instead.
