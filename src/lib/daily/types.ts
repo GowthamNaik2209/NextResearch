@@ -165,3 +165,29 @@ export type EditionData = {
    *  (`lastClose` is that close's day, "YYYY-MM-DD", whose edition the line links to). */
   closed?: { lastClose: string; nifty: number | null; niftyPct: number | null; sensex: number | null; sensexPct: number | null };
 };
+
+/** A stored edition as the pages read it: the row with its JSON column checked (read.ts). */
+export type EditionRow = {
+  /** The day covered, "YYYY-MM-DD". */
+  covers: string;
+  /** The day it is published under, "YYYY-MM-DD". */
+  editionDate: string;
+  publishAt: Date;
+  marketDay: boolean;
+  spotlight: string | null;
+  data: EditionData;
+  notes: string[];
+};
+
+/** The signed-in reader's "Your watchlist" section, read per request and never stored (personal.ts). */
+export type PersonalPart =
+  | { empty: true; line: string }
+  | {
+      empty: false;
+      alerts: string[];
+      stocks: PersonalStock[];
+      news: Story[];
+      industries: { slug: string; ret: number }[];
+      baskets: { name: string; ret: number }[];
+      ahead: AheadItem[];
+    };

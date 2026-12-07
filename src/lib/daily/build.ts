@@ -450,7 +450,7 @@ function companyFacts(modules: Set<string>): Map<string, CompanyFacts> {
 }
 
 /** Daily bars from the price store for `keys` over [from, to], oldest first, in chunks of 200 keys. */
-async function readBars(keys: string[], from: string, to: string): Promise<Map<string, Bar[]>> {
+export async function readBars(keys: string[], from: string, to: string): Promise<Map<string, Bar[]>> {
   const out = new Map<string, Bar[]>();
   for (let k = 0; k < keys.length; k += 200) {
     const rows = await prisma.priceBar.findMany({

@@ -91,7 +91,7 @@ async function nseRows(feed: string, from: string, days: number): Promise<unknow
 }
 
 /** The next `days` days from `from` ("YYYY-MM-DD"): IPOs, market-wide dates, covered companies' results and dividend dates. */
-export async function weekAhead(from: string, days: 7): Promise<AheadItem[]> {
+export async function weekAhead(from: string, days: 7 | 14): Promise<AheadItem[]> {
   const items: AheadItem[] = [];
   const warn = (what: string, e: unknown) => console.warn(`[daily] week ahead, ${what}:`, e instanceof Error ? e.message : e);
   try {
