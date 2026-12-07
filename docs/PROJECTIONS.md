@@ -95,7 +95,8 @@ it: the repo rate, rather than the G-sec yield, which carries the default spread
 1. **Beta.** The slope of the stock's weekly returns on the Nifty 50's over the last 2 years
    (52+ weeks needed), pulled a third of the way to 1 (Blume: 0.67 β + 0.33), since measured betas
    overshoot. No price history: 1.
-2. **Volatility σ.** Realised over the last year: √(250 × mean squared daily log return), never
+2. **Volatility σ.** Realised over the last year: the sample standard deviation of daily returns
+   × √252 (`src/lib/math.ts`, the basket stats grid's volatility), never
    below 20% a year. Until a stock's price statistics are loaded (the first visits after the cache
    is cleared), σ is estimated from the 52-week range, ln(high ÷ low) ÷ √(8/π), and beta is 1; the
    Assumptions table says so. While a server instance has no statistics at all yet, basket pages

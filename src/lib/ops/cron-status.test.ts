@@ -26,8 +26,8 @@ test("cronJson: 200 for a good outcome, 503 with the same body for a degraded on
   assert.deepEqual(await bad.json(), { status: "partly sent" });
 });
 
-test("financials: blocked and failed are degraded; progress, busy, up-to-date and published are not", () => {
-  for (const s of ["blocked", "failed"] as const) assert.equal(financialsDegraded({ status: s }), true, s);
+test("financials: blocked, failed and held are degraded; progress, busy, up-to-date and published are not", () => {
+  for (const s of ["blocked", "failed", "held"] as const) assert.equal(financialsDegraded({ status: s }), true, s);
   for (const s of ["progress", "busy", "up-to-date", "published"] as const) assert.equal(financialsDegraded({ status: s }), false, s);
 });
 

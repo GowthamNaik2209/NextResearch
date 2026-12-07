@@ -27,11 +27,11 @@ const pools: IndustryPools = {
   ],
   companies: [
     co("BORO", "Glass", [1476, 1556], [-87, 127], 5687, { oneOff: "FY25 loss looks one-off" }),
-    co("WAAREE", "Modules", [14444, 26537], [1928, 3884], 66161, { roce: 38.4 }),
-    co("VIKRAM", "Modules", [3415, 4803], [139, 469], 4542, { roce: 30.6 }),
+    co("WAAREE", "Modules", [14444, 26537], [1928, 3884], 66161, { roce: 38.4, pe: 15.2 }),
+    co("VIKRAM", "Modules", [3415, 4803], [139, 469], 4542, { roce: 30.6, pe: 9.1 }),
     co("ADANI", "Modules", [97895, 100469], [8005, 9951], 349157, { lowExposure: "Large group, most revenue elsewhere" }),
     co("KPI", "EPC", [1735, 2696], [325, 509], 5470),
-    co("SW", "EPC", [6302, 7548], [86, -296], 3170),
+    co("SW", "EPC", [6302, 7548], [86, -296], 3170, { pe: -10.7 }),
   ],
 };
 
@@ -60,7 +60,8 @@ test("rates are the layer's own ratio, not an average of its companies'", () => 
   const mods = layerPools(pools, none)[1];
   assert.equal(groupValue(mods.counted, "margin"), (3884 + 469) / (26537 + 4803));
   assert.equal(groupValue(mods.counted, "growth"), (26537 + 4803) / (14444 + 3415) - 1);
-  assert.equal(groupValue(mods.counted, "pe"), (66161 + 4542) / (3884 + 469));
+  // P/E: market cap over the earnings the table's P/Es imply.
+  assert.equal(groupValue(mods.counted, "pe"), (66161 + 4542) / (66161 / 15.2 + 4542 / 9.1));
   assert.equal(groupValue(mods.counted, "roce"), (38.4 + 30.6) / 2);
 });
 
@@ -70,6 +71,22 @@ test("P/E needs a profit: a loss-making company or layer has none", () => {
   assert.equal(groupValue([sw], "pe"), null);
   // Only the one-off company in the layer: no margin or P/E at all.
   assert.equal(groupValue([pools.companies[0]], "margin"), null);
+});
+
+test("P/E is the company table's (TTM), the one every page shows; a layer's weighs it by market cap", () => {
+  const mods = layerPools(pools, none)[1];
+  // A company reads its own table P/E, not market cap over its latest-year profit (66161 / 3884 = 17.0x).
+  assert.equal(companyValue(mods.counted[0], "pe"), 15.2);
+  // One company: the layer's P/E is that company's.
+  assert.ok(Math.abs(groupValue([mods.counted[0]], "pe")! - 15.2) < 1e-9);
+  // A company with no latest-year profit in the table but a TTM P/E still counts.
+  const noYear: PoolCompany = { ...co("NEWLIST", "Modules", [0, 900], [0, 0], 2000, { pe: 40 }), rev: [null, 900], np: [null, null] };
+  assert.equal(companyValue(noYear, "pe"), 40);
+  assert.equal(groupValue([...mods.counted, noYear], "pe"), (66161 + 4542 + 2000) / (66161 / 15.2 + 4542 / 9.1 + 2000 / 40));
+  // No P/E stored: left out of both sides.
+  const noPe = co("NOPE", "Modules", [100, 120], [10, 12], 500);
+  assert.equal(companyValue(noPe, "pe"), null);
+  assert.ok(Math.abs(groupValue([mods.counted[0], noPe], "pe")! - 15.2) < 1e-9);
 });
 
 test("only positive totals take a share of a pool", () => {

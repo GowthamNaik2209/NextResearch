@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Account and API surfaces: nothing worth indexing, and the stock API proxies third-party data.
-      disallow: ["/api/", "/auth/", "/watchlist", "/account", "/login", "/signup"],
+      disallow: ["/api/", "/auth/", "/watchlist", "/login", "/signup"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

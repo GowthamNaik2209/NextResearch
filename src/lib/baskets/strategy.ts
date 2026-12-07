@@ -35,18 +35,31 @@ const int = (v: string | null, min: number, max: number, fallback: number) => {
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
 
-/** "TCS:40,INFY:60" -> { TCS: 40, INFY: 60 }. Junk entries are dropped; undefined when none are left. */
+/** A ticker as written in cw, or null when its percent-encoding is malformed ("%E0"). */
+const decodeTicker = (s: string): string | null => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * "TCS:40,INFY:60" -> { TCS: 40, INFY: 60 }. Junk entries (no weight, a weight outside 0-100, a
+ * ticker with malformed percent-encoding) are dropped; undefined when none are left. Collected in a
+ * Map and turned into own properties, so a "__proto__" entry is a plain key, never the prototype.
+ */
 export function parseWeights(v: string | null): Record<string, number> | undefined {
   if (!v) return undefined;
-  const out: Record<string, number> = {};
+  const out = new Map<string, number>();
   for (const part of v.split(",")) {
     const at = part.lastIndexOf(":");
     if (at <= 0) continue;
-    const t = decodeURIComponent(part.slice(0, at));
+    const t = decodeTicker(part.slice(0, at));
     const w = Number(part.slice(at + 1));
-    if (t && Number.isFinite(w) && w >= 0 && w <= 100) out[t] = w;
+    if (t && Number.isFinite(w) && w >= 0 && w <= 100) out.set(t, w);
   }
-  return Object.keys(out).length ? out : undefined;
+  return out.size ? Object.fromEntries(out) : undefined;
 }
 
 /** The weights as a stable query value: tickers A to Z, at most two decimals. */

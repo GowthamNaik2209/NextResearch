@@ -13,6 +13,7 @@
 // Same guard as the financials cron (CRON_SECRET; refused without it, so local dev never writes).
 // PRICES_AUTO_REFRESH=0 turns it off. Crons run on production deployments only.
 import { cronAuthorized } from "@/lib/cron-auth";
+import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { prisma } from "@/lib/prisma";
 import { ensureFinancials } from "@/lib/financials/load";
 import { runPriceChunk } from "@/lib/prices/refresh";
@@ -29,17 +30,24 @@ const TOTAL_MS = 230_000;
 const CHUNK_MS = 75_000;
 const MIN_CHUNK_MS = 15_000;
 
-export async function GET(request: Request) {
+// The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
+// a chunk queued at the end of this call would be cut off by the time limit and its lease would hold
+// up the visit-triggered ones.
+export function GET(request: Request) {
+  return withoutVisitRefresh(() => handle(request));
+}
+
+async function handle(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.PRICES_AUTO_REFRESH === "0") return Response.json({ status: "disabled" });
   const startedAt = Date.now();
   try {
     // A later slot on a day already done (with the Nifty 50's bar) stops here, before loading the
-    // company table, which would also queue a financials chunk that the function's end cuts short.
+    // company table.
     const before = await pricesReady(prisma);
     if (before.state === "finished" && before.indexCurrent) return cronJson({ status: "up-to-date", ready: before }, false);
     // The list of stocks comes from the content, which reads the company table.
-    await ensureFinancials();
+    await ensureFinancials({ scheduleRefresh: false });
     const result = await runChunkLoop((budgetMs) => runPriceChunk(prisma, { budgetMs }), {
       totalMs: TOTAL_MS,
       chunkMs: CHUNK_MS,

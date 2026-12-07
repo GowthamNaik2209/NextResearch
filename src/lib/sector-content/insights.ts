@@ -16,18 +16,31 @@ import {
   type SupplierFinancials,
 } from "./index";
 import { memoByFinancials } from "@/lib/financials/store";
+import { companyKind } from "@/lib/financials/kinds";
+import { keyRatios } from "@/lib/financials/key-ratios";
 import { detectOutlier, ONE_OFF_NOTE } from "@/lib/baskets/outliers";
+import { roceMeaningful } from "@/lib/baskets/ideas";
+import { median } from "@/lib/math";
 import { signedPct } from "@/lib/format";
 
+// The rule-based baskets' guard (baskets/ideas.ts roceMeaningful) on a company-table record: ROCE
+// ranks only for an operating company with a positive P/E, a profit in the latest year and positive
+// book value - a loss-maker with negative equity can show a huge "ROCE" (Tata Teleservices). Pro
+// tables blank a ROCE this rejects (protables/companies.ts).
+export function companyRoceMeaningful(f: SupplierFinancials): boolean {
+  return roceMeaningful({ roce: num(f.kpi?.[3]), pe: num(f.kpi?.[0]), book: num(f.kpi?.[1]), np: f.np, kind: f.kind ?? companyKind(f.ticker) });
+}
 
-// The same guard as the rule-based baskets (baskets/ideas.ts roceMeaningful): ROCE ranks only with a
-// positive P/E, a profit in the latest year and positive book value - a loss-maker with negative
-// equity can show a huge "ROCE" (Tata Teleservices). Pro tables blank a ROCE this rejects (protables/companies.ts).
-export function roceMeaningful(f: SupplierFinancials): boolean {
-  const pe = num(f.kpi?.[0]);
-  const book = num(f.kpi?.[1]);
-  const np = num(f.np?.[4]);
-  return num(f.kpi?.[3]) != null && pe != null && pe > 0 && (np == null || np > 0) && !(book != null && book <= 0);
+/**
+ * Latest-year revenue growth, % (latest column over the one before), as the stock pop-up shows it
+ * (financials/key-ratios.ts keyRatios): null when the company's note or the one-off detector says the
+ * latest year misleads (its `caution`: a one-off, a reverse merger, a different fiscal year), or when
+ * its latest-column figures aren't out yet. The landing's "Fastest revenue growth" screen and the
+ * sector median growth read this, so a company the pop-up marks "See note" never tops them.
+ */
+export function latestRevGrowth(f: SupplierFinancials): number | null {
+  const k = keyRatios(f);
+  return k.caution || k.notOut ? null : k.revGrowth;
 }
 
 export type CompanyMetrics = {
@@ -42,7 +55,8 @@ export type CompanyMetrics = {
   cagr1y: number | null;
   cagr3y: number | null;
   revenueCr: number | null;
-  revGrowthPct: number | null; // latest year vs previous
+  // Latest year vs previous, as the stock pop-up shows it (latestRevGrowth).
+  revGrowthPct: number | null;
   pctFrom52wHigh: number | null; // negative = below the high
   mcapCr: number | null;
   // 0-1: how central this sector is to the company (its strongest exposure here), used to
@@ -86,7 +100,6 @@ function buildSectorMetrics(s: SectorWithSlug): CompanyMetrics[] {
     const hi = num(f.range?.[1]);
     const rev = f.rev ?? [];
     const last = rev[rev.length - 1];
-    const prev = rev[rev.length - 2];
     const zone = zoneOf.get(key);
     out.push({
       ticker,
@@ -95,13 +108,13 @@ function buildSectorMetrics(s: SectorWithSlug): CompanyMetrics[] {
       sectorName: s.name,
       href: `/sector/${s.slug}/explore${zone ? `?zone=${encodeURIComponent(zone)}&company=${encodeURIComponent(key)}` : ""}`,
       pe: num(f.kpi?.[0]),
-      // ROCE ranks only where it means something (see roceMeaningful).
-      roce: roceMeaningful(f) ? num(f.kpi?.[3]) : null,
+      // ROCE ranks only where it means something (see companyRoceMeaningful).
+      roce: companyRoceMeaningful(f) ? num(f.kpi?.[3]) : null,
       divYield: num(f.kpi?.[2]),
       cagr1y: num(f.cagr?.[0]),
       cagr3y: num(f.cagr?.[1]),
       revenueCr: num(last),
-      revGrowthPct: last != null && prev ? ((last - prev) / prev) * 100 : null,
+      revGrowthPct: latestRevGrowth(f),
       pctFrom52wHigh: price != null && hi ? ((price - hi) / hi) * 100 : null,
       mcapCr: parseCrore(f.mcap),
       centrality: centralityOf.get(ticker) ?? 1,
@@ -140,13 +153,6 @@ export const listCompanyMetrics = memoByFinancials((): CompanyMetrics[] => {
     }
   return [...best.values()];
 });
-
-const median = (xs: number[]) => {
-  if (xs.length === 0) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
 
 export type SectorNumbers = { medianPe: number | null; medianRoce: number | null; combinedRevenueCr: number | null; medianGrowthPct: number | null };
 

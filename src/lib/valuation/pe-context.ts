@@ -7,6 +7,7 @@
 // today's price (share-count changes ignored). A month with a loss in that year has no P/E. Today's
 // P/E is the company table's (trailing twelve months), so the basis differs slightly; the note says so.
 import { FISCAL_YEARS } from "@/lib/financials/rows";
+import { median } from "@/lib/math";
 
 export type PeHistory = {
   /** First and last month-end sampled (ISO dates). */
@@ -73,9 +74,9 @@ function quantile(sorted: number[], q: number): number {
   return sorted[lo] + (sorted[Math.min(lo + 1, sorted.length - 1)] - sorted[lo]) * (i - lo);
 }
 
+/** The median (lib/math.ts median, the site's one). */
 export function medianOf(xs: number[]): number | null {
-  if (!xs.length) return null;
-  return quantile([...xs].sort((a, b) => a - b), 0.5);
+  return median(xs);
 }
 
 /** One month-end in a P/E history: the working behind each past P/E (the method page's worked example). */

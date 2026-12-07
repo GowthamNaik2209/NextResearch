@@ -116,6 +116,7 @@ model KpiSnapshot {
   finMarginYear   String?
 
   @@unique([companyId, asOf])
+  @@index([asOf])
 }
 
 // One automatic refresh of the company table per NSE trading day (src/lib/financials/refresh.ts).
@@ -185,6 +186,7 @@ model BriefSend {
   ok     Boolean  @default(false)
 
   @@id([userId, day])
+  @@index([day])
 }
 
 model Watchlist {
@@ -197,6 +199,7 @@ model Watchlist {
   addedAt    DateTime @default(now())
 
   @@unique([userId, companyId])
+  @@index([companyId])
 }
 
 // An industry, policy or index a user follows ("Follow industry" on its page): its headlines show
@@ -399,8 +402,8 @@ enum DealSide {
 }
 
 // NSE bulk deals (one client trading over 0.5% of a company's equity in a day) and block deals, as
-// published, every listed symbol. A day's rows for one kind are replaced together, so a re-run never
-// doubles them (two identical trades on one day are real and both kept).
+// published, every listed symbol. A day's rows for one kind are replaced together, one run at a time,
+// so a re-run never doubles them; a trade NSE lists twice is stored once (the unique key below).
 model BulkDeal {
   id           String   @id @default(cuid())
   day          DateTime @db.Date
@@ -412,6 +415,7 @@ model BulkDeal {
   quantity     BigInt
   price        Float
 
+  @@unique([day, kind, symbol, clientName, side, quantity, price])
   @@index([day])
   @@index([symbol, day])
 }

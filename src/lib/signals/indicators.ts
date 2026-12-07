@@ -1,7 +1,10 @@
 // Technical indicators as daily series (docs/SIGNALS.md section 2). Each takes arrays aligned to the
 // stock's trading days and returns one of the same length; a day without enough history before it
 // (or with a missing input) is null. Standard definitions: Wilder's smoothing for RSI, ATR and ADX;
-// EMAs seeded with the simple average of their first `n` values. Pure, so they are unit-tested.
+// EMAs seeded with the simple average of their first `n` values. Volatility and beta use the site's
+// one arithmetic for them (lib/math.ts: simple daily returns, sample standard deviation × √252,
+// beta as the slope on the index's returns). Pure, so they are unit-tested.
+import { TRADING_DAYS, annualVol, slope } from "@/lib/math";
 
 export type Series = (number | null)[];
 
@@ -303,11 +306,20 @@ export function keltner(h: Series, l: Series, c: Series, n = 20, atrN = 10, k = 
   return { upper: zip(mid, a, (m, x) => m + k * x), lower: zip(mid, a, (m, x) => m - k * x) };
 }
 
-/** Daily log returns. */
-export const logReturns = (c: Series): Series => c.map((v, i) => (i > 0 && isNum(v) && isNum(c[i - 1]) && v > 0 && (c[i - 1] as number) > 0 ? Math.log(v / (c[i - 1] as number)) : null));
+/** Daily simple returns (close ÷ previous close − 1). */
+export const dailyReturns = (c: Series): Series => c.map((v, i) => (i > 0 && isNum(v) && isNum(c[i - 1]) && v > 0 && (c[i - 1] as number) > 0 ? v / (c[i - 1] as number) - 1 : null));
 
-/** Volatility of daily returns over `n` days, annualised (× √252), %. */
-export const histVol = (c: Series, n = 60): Series => stdev(logReturns(c), n).map((s) => (s == null ? null : s * Math.sqrt(252) * 100));
+/** Volatility of daily returns over `n` days, annualised (lib/math.ts annualVol, × √252), %; null with a missing return in the window. */
+export const histVol = (c: Series, n = 60): Series => {
+  const r = dailyReturns(c);
+  return r.map((_, i) => {
+    if (i < n) return null;
+    const win = r.slice(i - n + 1, i + 1);
+    if (!win.every(isNum)) return null;
+    const v = annualVol(win as number[], TRADING_DAYS);
+    return v == null ? null : v * 100;
+  });
+};
 
 export function obv(c: Series, v: Series): Series {
   const out: Series = new Array(c.length).fill(null);
@@ -357,25 +369,20 @@ export function vwap(h: Series, l: Series, c: Series, v: Series, n = 20): Series
   return zip(sma(pv, n), sma(v, n), (a, b) => (b > 0 ? a / b : null));
 }
 
-/** Rolling beta of daily returns against the benchmark's over `n` days. */
+/** Rolling beta of daily returns against the benchmark's over `n` days (lib/math.ts slope); null under 80% of the days paired. */
 export function beta(c: Series, bench: Series, n = 252): Series {
-  const r = logReturns(c), m = logReturns(bench);
+  const r = dailyReturns(c), m = dailyReturns(bench);
   return r.map((_, i) => {
     if (i < n) return null;
-    let sx = 0, sy = 0, sxy = 0, sxx = 0, k = 0;
+    const xs: number[] = [];
+    const ys: number[] = [];
     for (let j = i - n + 1; j <= i; j++) {
       const x = m[j], y = r[j];
       if (!isNum(x) || !isNum(y)) continue;
-      sx += x;
-      sy += y;
-      sxy += x * y;
-      sxx += x * x;
-      k++;
+      xs.push(x);
+      ys.push(y);
     }
-    if (k < n * 0.8) return null;
-    const cov = sxy / k - (sx / k) * (sy / k);
-    const v = sxx / k - (sx / k) ** 2;
-    return v > 0 ? cov / v : null;
+    return xs.length < n * 0.8 ? null : slope(ys, xs);
   });
 }
 

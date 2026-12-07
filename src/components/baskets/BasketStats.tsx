@@ -4,6 +4,7 @@ import { useMemo, type ReactNode } from "react";
 import type { ChartRange } from "@/lib/live/yahoo";
 import { relativeStats, seriesStats } from "@/lib/baskets/stats";
 import { rebalanceLabel, weightingLabel, type Strategy } from "@/lib/baskets/strategy";
+import { MARKET } from "@/lib/baskets/projection";
 import { fmtDay, fmtMonth, NA, pct, signedPct } from "@/lib/format";
 import { useSeries } from "./use-series";
 import { basisLabel, pastPeriod } from "./labels";
@@ -122,8 +123,8 @@ export function BasketStats({
     {
       label: "Sortino",
       value: s?.sortino != null ? ratio(s.sortino) : NA,
-      sub: s && s.sortino == null && s.vol == null ? SHORT : "target 0%",
-      help: "Annualised return per unit of downside volatility (only falling bars count). Higher is better; above 1 is good.",
+      sub: s && s.sortino == null && s.vol == null ? SHORT : `target: repo rate ${pct(MARKET.rf * 100, 1)}`,
+      help: "Annualised return above the RBI repo rate per unit of downside volatility (only falling bars count). Higher is better; above 1 is good.",
     },
     {
       label: `Beta · ${BENCH.name}`,

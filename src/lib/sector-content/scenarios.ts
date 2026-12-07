@@ -666,7 +666,7 @@ export const SCENARIOS: Record<string, Scenario[]> = {
 };
 
 export function listScenarios(slug: string): Scenario[] {
-  return SCENARIOS[slug] ?? [];
+  return Object.hasOwn(SCENARIOS, slug) ? SCENARIOS[slug] : [];
 }
 
 /** The headings a sector groups its scenarios under, in order; none for a flat list. */
@@ -678,7 +678,7 @@ const SCENARIO_SECTIONS: Record<string, ScenarioSection[]> = {
 };
 
 export function listScenarioSections(slug: string): ScenarioSection[] {
-  return SCENARIO_SECTIONS[slug] ?? [];
+  return Object.hasOwn(SCENARIO_SECTIONS, slug) ? SCENARIO_SECTIONS[slug] : [];
 }
 
 export type ScenarioZoneImpact = { zone: string; label: string; severity: Severity; effect: ScenarioEffect; why: string };

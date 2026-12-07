@@ -16,16 +16,18 @@ import {
   MARGIN_YEARS,
   MARKET,
   MIN_YEARS,
+  RANGE_TO_VOL,
   VOL_FLOOR,
   Z80,
   Z_MAX,
   casesFor,
   explainStock,
-  median,
+  growthCandidates,
   type ProjectionContext,
   type ProjectionInput,
 } from "@/lib/baskets/projection";
 import { getSector } from "@/lib/sector-content";
+import { fyIndexOf, fyLabel as fyColumnLabel } from "@/lib/fiscal-years";
 import { allChecks, stockChecks, type AllChecks, type StockCheck } from "@/lib/baskets/projection-check-data";
 import type { Landed } from "@/lib/baskets/projection-check";
 import { NA, fmtDay, signedPct } from "@/lib/format";
@@ -60,7 +62,6 @@ const plus = (v: number, dp = 2, frac = false) => `${v < 0 ? "−" : "+"} ${frac
 const n2 = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(2)}`;
 const n3 = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(3)}`;
 const cr = (v: number | null | undefined) => (v == null || !Number.isFinite(v) ? NA : Math.round(v).toLocaleString("en-IN"));
-const RANGE_TO_VOL = Math.sqrt(8 / Math.PI);
 
 
 const SECTIONS = [
@@ -345,9 +346,9 @@ function StockChecks({ name, checks }: { name: string; checks: StockCheck[] }) {
 
 function Example({ name, home, ctx, input, riskAsOf }: { name: string; home: string | null; ctx: ProjectionContext; input: ProjectionInput; riskAsOf: string | null }) {
   const f = ctx.fundamentals;
-  const firstFy = Number(/^FY(\d\d)/.exec(ctx.span)?.[1] ?? 22);
+  const firstFy = Number(/^FY(\d\d)/.exec(ctx.span)?.[1] ?? fyColumnLabel(0).slice(2));
   const runYears = Array.from({ length: ctx.years }, (_, i) => firstFy + i);
-  const at = (fy: number) => fy - 22;
+  const at = (fy: number) => fyIndexOf(`FY${fy}`);
   const fyLabel = (fy: number) => `FY${fy}`;
   const volFromPrices = typeof input.risk?.vol === "number" && Number.isFinite(input.risk.vol) && input.risk.vol > 0;
   const [lo, hi] = [input.range?.[0] ?? null, input.range?.[1] ?? null];
@@ -359,19 +360,8 @@ function Example({ name, home, ctx, input, riskAsOf }: { name: string; home: str
   const npLast = input.np[at(runYears[runYears.length - 1])];
   const noScoreWhy = input.pe == null ? "it has no positive P/E" : typeof npLast === "number" && npLast <= 0 ? "it made a loss in its latest year" : "its usual margin isn't positive";
 
-  // Growth's three candidates (as usualGrowth in projection.ts).
-  const g = f
-    ? (() => {
-        const mid = median(f.yoy);
-        const first = f.revs[0];
-        const last = f.revs[f.revs.length - 1];
-        const cagr = first > 0 && last > 0 ? Math.pow(last / first, 1 / (f.revs.length - 1)) - 1 : null;
-        const latest = f.yoy.length ? f.yoy[f.yoy.length - 1] : null;
-        const recent = mid != null && latest != null ? (mid + latest) / 2 : null;
-        const faded = f.histGrowth + (LONG_RUN_GROWTH - f.histGrowth) * GROWTH_FADE;
-        return { mid, cagr, recent, faded };
-      })()
-    : null;
+  // Growth's three candidates (usualGrowth's own working, projection.ts growthCandidates).
+  const g = f ? growthCandidates(f.revs) : null;
   // The years whose margins were used (one-off left out, revenue positive), in order.
   const marginYears = runYears.filter((fy) => fyLabel(fy) !== ctx.skipped && (input.rev[at(fy)] ?? 0) > 0);
   // A year's margin outside −50% … +60% is used at the limit (projection.ts); says so beside it, as

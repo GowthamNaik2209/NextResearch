@@ -16,8 +16,12 @@ export const DEGRADED_STATUS = 503;
 /** The route's JSON body, 503 when the outcome is degraded. */
 export const cronJson = (body: unknown, degraded: boolean): Response => Response.json(body, { status: degraded ? DEGRADED_STATUS : 200 });
 
-/** Screener refused us (blocked) or the run missed too many companies (failed: needs a manual fix). */
-export const financialsDegraded = (r: Pick<ChunkResult, "status">) => r.status === "blocked" || r.status === "failed";
+/**
+ * Screener refused us or is down (blocked), the run missed too many companies (failed), or its
+ * figures failed the pre-publish check (held). The last two need a manual run and stay degraded on
+ * every later call that day.
+ */
+export const financialsDegraded = (r: Pick<ChunkResult, "status">) => r.status === "blocked" || r.status === "failed" || r.status === "held";
 
 /** A source that could not be read at all. Partial reads and NSE not having published yet are normal. */
 export const flowsDegraded = (s: FlowsSummary) => [s.cash, s.oi, s.deals, s.sectors, s.official].some((x) => x.status === "failed");

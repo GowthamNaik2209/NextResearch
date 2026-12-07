@@ -318,7 +318,7 @@ export const GUIDE: Record<string, GuideEntry> = {
     what: "How much the daily returns have swung over the last 60 days, scaled up to a year, in %.",
     use: "Some traders avoid entries when volatility is high, or size positions smaller. A falling reading is often read as the stock settling.",
     trap: "It looks backward and can jump suddenly on news.",
-    how: "Standard deviation of 60 daily log returns × √252 × 100.",
+    how: "Sample standard deviation of 60 daily returns × √252 × 100.",
     example: "Historical volatility 60D is below 30",
   },
 
@@ -478,7 +478,7 @@ export const GUIDE: Record<string, GuideEntry> = {
     what: "How much the stock has tended to move for each 1% move in the Nifty 50, over the past year.",
     use: "Above 1 is often read as more volatile than the market and below 1 as calmer. Some traders filter on it to control risk.",
     trap: "It changes over time and says nothing about moves that are specific to the company.",
-    how: "Covariance of daily log returns with the Nifty 50's ÷ the Nifty 50's variance, over 252 days.",
+    how: "Covariance of daily returns with the Nifty 50's ÷ the Nifty 50's variance, over 252 days.",
     example: "Beta 1Y is below 1",
   },
 };

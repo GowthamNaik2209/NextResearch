@@ -2,9 +2,12 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { stagingSkipLogin } from "@/lib/staging-user";
 
-const PROTECTED_PREFIXES = ["/watchlist", "/account"];
+const PROTECTED_PREFIXES = ["/watchlist"];
 // The Signals lab itself needs a sign-in; its indicator guide and unsubscribe page don't.
 const PROTECTED_EXACT = ["/signals"];
+
+/** Pages a signed-out visitor is sent to /login from. */
+export const isProtectedPath = (path: string) => PROTECTED_EXACT.includes(path) || PROTECTED_PREFIXES.some((p) => path.startsWith(p));
 
 export async function proxy(request: NextRequest) {
   // Staging test mode: everyone is the test user, so there's no session to refresh or check.
@@ -40,8 +43,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isProtected = PROTECTED_EXACT.includes(path) || PROTECTED_PREFIXES.some((p) => path.startsWith(p));
-  if (isProtected && !user) {
+  if (isProtectedPath(path) && !user) {
     const loginUrl = new URL("/login", request.url);
     // The whole path with its query, so a deep link (a stock's signals, a watchlist tab) survives the sign-in.
     loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);

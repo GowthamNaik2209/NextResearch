@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cagrOf, earningsYield, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
+import { earningsYield, growthOver, growthYears, lastIndex, marginAt, marginAverage, payoutRatio, priceToSales, profitYears, sharpeOf } from "./derived";
 
 const near = (a: number | null, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} ≈ ${b}`);
 
@@ -14,11 +14,11 @@ test("lastIndex: the latest year with a revenue figure", () => {
   assert.equal(lastIndex([]), -1);
 });
 
-test("cagrOf: yearly rate over n years back from the latest, both ends positive", () => {
-  near(cagrOf(rev, 4, 4), ((150 / 100) ** (1 / 4) - 1) * 100);
-  near(cagrOf(rev, 4, 1), 25);
-  assert.equal(cagrOf(rev, 2, 4), null); // not 4 years back
-  assert.equal(cagrOf(np, 1, 1), null); // a loss at one end
+test("growthOver: yearly rate over n years back from the latest, both ends positive", () => {
+  near(growthOver(rev, 4, 4), ((150 / 100) ** (1 / 4) - 1) * 100);
+  near(growthOver(rev, 4, 1), 25);
+  assert.equal(growthOver(rev, 2, 4), null); // not 4 years back
+  assert.equal(growthOver(np, 1, 1), null); // a loss at one end
 });
 
 test("growthYears: years revenue grew out of the last 4; needs all 5 years", () => {

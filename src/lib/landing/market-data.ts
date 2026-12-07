@@ -7,13 +7,12 @@
 // for whatever isn't ready.
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { cached } from "@/lib/live/cache";
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
 import { listSectors, findSupplierByTicker } from "@/lib/sector-content";
 import { BENCHMARKS, indexSeriesFor } from "@/lib/sector-content/benchmarks";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
-import { readBasketReturns } from "@/lib/baskets/basket-returns";
+import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
+import { readBasketReturnsCached } from "@/lib/baskets/basket-returns";
 import { listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
 import { lastTradingDay } from "@/lib/baskets/ideas-data";
 import { detectOutlier } from "@/lib/baskets/outliers";
@@ -83,10 +82,10 @@ const indexReturns = async (symbol: string, upTo?: string | null): Promise<Parti
   return out;
 };
 
-// The stored basket returns, read on every visit (one small query), so the tiles always show what
-// the Baskets page shows: a copy cached here would lag its rebuild each evening.
+// The stored basket returns, from the shared cache their evening rebuild expires
+// (baskets/basket-returns.ts BASKET_RETURNS_TAG), so the tiles show what the Baskets page shows.
 async function storedReturns(): Promise<Partial<Record<Period, Record<string, number>>>> {
-  const stored = await readBasketReturns(prisma);
+  const stored = await readBasketReturnsCached();
   const out: Partial<Record<Period, Record<string, number>>> = {};
   for (const [p, bySlug] of Object.entries(stored) as [Period, Record<string, { ret: number }>][])
     out[p] = Object.fromEntries(Object.entries(bySlug).map(([slug, f]) => [slug, f.ret]));
@@ -148,12 +147,16 @@ const benchCharts = (day: string) =>
     return out;
   });
 
+// Each stock's closes per range as basketChart answers them; a new day's misses are read in batches
+// per range (prices/store.ts batchedBasketCharts), not a query per stock and range.
+const rangeCharts = new Map(RANGES.map((r) => [r, batchedBasketCharts(r)]));
+
 /** One stock's returns for the trading day, kept per stock in the shared cache (a cut-short build keeps what it finished). */
 const dayReturns = unstable_cache(
   async (ticker: string, day: string): Promise<Partial<Record<Period, number>>> => {
     const bench = await benchCharts(day);
     const charts: Partial<Record<ChartRange, PricePoint[] | null>> = {};
-    for (const r of RANGES) charts[r] = (await basketChart(ticker, r).catch(() => null))?.points ?? null;
+    await Promise.all(RANGES.map(async (r) => (charts[r] = (await rangeCharts.get(r)!(ticker).catch(() => null))?.points ?? null)));
     return stockPeriodReturns(charts, bench);
   },
   ["landing-stock-returns-v3"],

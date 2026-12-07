@@ -2,6 +2,7 @@
 // return, how each stock moved, and how the weights drifted. Pure: rows and headlines from the
 // backtest's holdings, so the charts and their one-line takeaways are tested (breakdown.test.ts).
 import type { BacktestHolding } from "./backtest";
+import { median } from "@/lib/math";
 
 export type BarRow =
   | { kind: "stock"; ticker: string; value: number; start?: number }
@@ -101,8 +102,8 @@ export function contributionHeadline(h: BacktestHolding[], nameOf: (t: string) =
 /** How many rose, and the middle stock's return. `ahead`: a projection over the next `period`. */
 export function returnHeadline(h: BacktestHolding[], period: string, ahead = false): string | null {
   if (!h.length) return null;
-  const rets = h.map((x) => x.ret).sort((a, b) => a - b);
-  const mid = rets.length % 2 ? rets[(rets.length - 1) / 2] : (rets[rets.length / 2 - 1] + rets[rets.length / 2]) / 2;
+  const rets = h.map((x) => x.ret);
+  const mid = median(rets)!;
   if (ahead) {
     if (rets.length === 1) return `The stock is projected to ${mid >= 0 ? "rise" : "fall"} ${num(mid)}% over the next ${period}`;
     const n = rets.filter((r) => r > 0).length;

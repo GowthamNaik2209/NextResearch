@@ -4,6 +4,7 @@
 // cross the server/client boundary to the slide viewer (components/research).
 import { getSector, parseCrore, type SectorSupplier } from "../index";
 import { memoByFinancials } from "@/lib/financials/store";
+import { cagrOf } from "@/lib/math";
 import type { SectorReport } from "./types";
 import { ev4w } from "./ev4w";
 import { semiconductors } from "./semiconductors";
@@ -76,7 +77,7 @@ const REPORTS: Record<string, SectorReport> = {
 };
 
 export function getReport(slug: string): SectorReport | null {
-  return REPORTS[slug] ?? null;
+  return Object.hasOwn(REPORTS, slug) ? REPORTS[slug] : null;
 }
 
 export type DeckCompany = {
@@ -143,7 +144,7 @@ export function toCompany(key: string, sup: SectorSupplier): DeckCompany {
     mcapCr: parseCrore(f?.mcap),
     revCr: revLast,
     revYear: last != null ? `FY${FIRST_FY + last}` : null,
-    revCagr: cagrOk ? (Math.pow(revLast! / rev[first]!, 1 / span) - 1) * 100 : null,
+    revCagr: cagrOk ? (cagrOf(rev[first], revLast, span) ?? NaN) * 100 : null,
     revStart: cagrOk ? rev[first]! : null,
     cagrSpan: span > 0 ? `FY${FIRST_FY + first}-${FIRST_FY + last}` : null,
     cagrNote: span > 0 && !cagrOk ? `only ${span + 1} years reported` : null,
@@ -163,7 +164,7 @@ export function buildDeck(slug: string): Deck | null {
 }
 
 function makeDeck(slug: string): Deck | null {
-  const report = REPORTS[slug];
+  const report = getReport(slug);
   const sector = getSector(slug);
   if (!report || !sector) return null;
   const { beneficiaries, companyNews, ...rest } = report;

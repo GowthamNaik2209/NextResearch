@@ -7,9 +7,12 @@
 // A run is one FinancialsRun row per IST trading day. Each chunk claims the run's lease (one chunk at
 // a time across every instance), snapshots the companies that have no KpiSnapshot dated that day
 // yet, a few seconds apart, saves progress after each, and releases the lease. When every tracked
-// company has been tried, the run is PUBLISHED: the app shows snapshots dated on or before the latest
-// published run (./query.ts), so the whole table moves to the new date in one step, and a company
-// Screener could not read keeps its previous snapshot and its own (older) date.
+// company has been tried, the ones Screener could not read get one more try (the retry pass), and
+// the run is decided: PUBLISHED when the misses are few and the figures pass the check against the
+// last published run (./sanity.ts), FAILED otherwise. The app shows snapshots dated on or before the
+// latest published run (./query.ts), so the whole table moves to the new date in one step, and a
+// company Screener could not read keeps its previous snapshot and its own (older) date. Screener
+// refusing us (429/403/503) or down (500/502/504) pauses the run for 15 minutes; it is not a miss.
 //
 // Automatic runs write only KpiSnapshot rows (price, valuation, ratios, CAGR, 52-week range). The
 // FY22-FY26 revenue/profit history (FinancialSnapshot) is curated and changes only by hand
@@ -33,6 +36,7 @@ import { latestDueTradingDay } from "./trading-day";
 import { lenderColumnsKnownMissing, writeFinancials } from "./write";
 import { companyKind } from "./kinds";
 import { lenderFromStandalone, type LenderFigures } from "./lender";
+import { checkRunSanity } from "./sanity";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -48,25 +52,60 @@ export class ScreenerBlocked extends Error {
   }
 }
 
+/**
+ * Screener answered 500, 502 or 504 on every attempt. Usually the site is down for a while, which is
+ * a back-off like a 503 (the company is tried again later in the run, not counted as failed); the
+ * run checks another company's page first, so one page that always errors counts as that company's
+ * miss instead of holding up everyone (runChunk).
+ */
+export class ScreenerUnavailable extends ScreenerBlocked {}
+
+/** What an HTTP status from Screener means for a request. Pure. */
+export function screenerAnswer(status: number): "ok" | "missing" | "blocked" | "unavailable" | "retry" {
+  if (status === 404) return "missing";
+  if (status >= 200 && status < 300) return "ok";
+  if (status === 429 || status === 403 || status === 503) return "blocked";
+  if (status === 500 || status === 502 || status === 504) return "unavailable";
+  return "retry";
+}
+
 export type FetchOptions = { attempts: number; timeoutMs: number; retryDelayMs: number };
 // The script's defaults (patient); the automatic refresh passes tighter ones to fit its time budget.
 export const SCRIPT_FETCH: FetchOptions = { attempts: 4, timeoutMs: 20_000, retryDelayMs: 3000 };
 
-// "missing" (404) is a real answer; null means the request itself failed (network, timeout, 5xx).
+// "missing" (404) is a real answer; null means the request itself failed (network, timeout, another
+// status). 429/403/503 throw ScreenerBlocked at once; 500/502/504 are retried like a network error and
+// throw ScreenerUnavailable when the last attempt still gets one.
 async function get(url: string, o: FetchOptions): Promise<string | "missing" | null> {
+  let lastUnavailable = 0;
   for (let attempt = 0; attempt < o.attempts; attempt++) {
+    lastUnavailable = 0;
     try {
       const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(o.timeoutMs) });
-      if (res.status === 404) return "missing";
-      if (res.ok) return await res.text();
-      if (res.status === 429 || res.status === 403 || res.status === 503) throw new ScreenerBlocked(res.status);
+      const answer = screenerAnswer(res.status);
+      if (answer === "missing") return "missing";
+      if (answer === "ok") return await res.text();
+      if (answer === "blocked") throw new ScreenerBlocked(res.status);
+      if (answer === "unavailable") lastUnavailable = res.status;
     } catch (e) {
       if (e instanceof ScreenerBlocked) throw e;
       // network error or timeout: retry below
     }
     if (attempt < o.attempts - 1) await sleep(o.retryDelayMs * (attempt + 1));
   }
+  if (lastUnavailable) throw new ScreenerUnavailable(lastUnavailable);
   return null;
+}
+
+/** Whether Screener serves a known company's page now (one quick request): tells an outage from one broken page. */
+async function screenerUp(avoid: string): Promise<boolean> {
+  const probe = avoid === "RELIANCE" ? "TCS" : "RELIANCE";
+  try {
+    const res = await fetch(`https://www.screener.in/company/${probe}/consolidated/`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10_000) });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 // Screener addresses most companies by NSE symbol; SME, BSE-only and trust listings by a BSE code.
@@ -472,7 +511,8 @@ export async function publishRun(prisma: PrismaClient, run: Run) {
 export type ChunkResult =
   | { status: "up-to-date"; date: string }
   | { status: "busy"; date: string }
-  | { status: "progress" | "published" | "blocked" | "failed"; date: string; done: number; total: number; failed: string[]; wrote: number };
+  | { status: "progress" | "published" | "blocked" | "failed"; date: string; done: number; total: number; failed: string[]; wrote: number }
+  | { status: "held"; date: string; done: number; total: number; failed: string[]; wrote: number; reasons: string[] };
 
 export type ChunkOptions = {
   now?: Date;
@@ -491,19 +531,50 @@ const CHUNK_WORKERS = 2;
 // More misses than this and a run is not published (see runChunk); a couple of companies Screener
 // can't read just keep their older snapshot and date (listings with no traded price are not tried).
 export const maxFailures = (total: number) => Math.max(5, Math.ceil(total * 0.05));
-// Screener refused us: no chunk for this long (the lease is held, so every instance waits).
+// Screener refused us or is down: no chunk for this long (the lease is held, so every instance waits).
 const BLOCKED_BACKOFF_SECONDS = 15 * 60;
+
+// ---- the retry pass
+//
+// Once every company has been tried, the ones that failed get one more try before the run is
+// decided (a timeout or a dropped request twenty minutes earlier is usually fine now). The pass can
+// span chunks, so where it has got to is kept in the run's own `failed` list: RETRY_MARK is appended
+// when it starts, a company read on the retry leaves the list, and one that fails again moves behind
+// the mark. Before the mark: still to retry; after it: failed twice. The mark never leaves runChunk
+// in a result, and is dropped when the run is published or failed.
+
+/** Where the retry pass has reached in a run's `failed` list (an entry no ticker can have). */
+export const RETRY_MARK = "~retry~";
+/** No retry pass when more than this many failed: Screener's pages are broken for everyone, not a blip. */
+export const retryLimit = (total: number) => 3 * maxFailures(total);
+
+/** A run's failed list read as the retry pass sees it. Pure. */
+export function retryState(failed: readonly string[]): { started: boolean; pending: string[]; retried: string[] } {
+  const i = failed.indexOf(RETRY_MARK);
+  if (i < 0) return { started: false, pending: [...failed], retried: [] };
+  return { started: true, pending: failed.slice(0, i), retried: failed.slice(i + 1) };
+}
+/** The failed tickers, without the retry pass's mark. */
+export const failedTickers = (failed: readonly string[]) => failed.filter((t) => t !== RETRY_MARK);
+/** The list after the retry pass read `ticker` (it leaves) or failed it again (it moves behind the mark). Pure. */
+export const afterRetry = (failed: readonly string[], ticker: string, ok: boolean): string[] => {
+  const rest = failed.filter((t) => t !== ticker);
+  return ok ? rest : [...rest, ticker];
+};
 
 /**
  * Runs one chunk of the refresh that is due (the latest NSE trading day past 18:30 IST, see
  * ./trading-day.ts), if no other chunk is running: up to `budgetMs` of companies, then saves
- * progress, and publishes when every company has been tried.
+ * progress. When every company has been tried, the ones that failed are tried once more (the retry
+ * pass), and then the run is decided: too many misses and it is FAILED; figures that look broken
+ * against the last published run (./sanity.ts) and it is FAILED as "held"; otherwise PUBLISHED.
  */
 export async function runChunk(prisma: PrismaClient, opts: ChunkOptions): Promise<ChunkResult> {
   const log = opts.log ?? ((m: string) => console.log(`financials refresh: ${m}`));
   const started = Date.now();
   const target = latestDueTradingDay(opts.now ?? new Date());
   const date = formatAsOf(target);
+  const inBudget = () => Date.now() - started < opts.budgetMs;
 
   const published = await prisma.financialsRun.findFirst({ where: { status: "PUBLISHED" }, orderBy: { snapshotDate: "desc" }, select: { snapshotDate: true } });
   if (published && published.snapshotDate.getTime() >= target.getTime()) return { status: "up-to-date", date };
@@ -511,7 +582,13 @@ export async function runChunk(prisma: PrismaClient, opts: ChunkOptions): Promis
   // The lease outlives the budget by the slowest company (a few fetches with timeouts) and the writes.
   const leaseSeconds = Math.ceil(opts.budgetMs / 1000) + 120;
   const run = await claimRun(prisma, target, { leaseSeconds });
-  if (!run) return { status: "busy", date };
+  if (!run) {
+    // Refused: another chunk holds a lease, or the day's run is FAILED (needs a manual run), which
+    // every later call reports too, so the cron log keeps showing it.
+    const row = await prisma.financialsRun.findUnique({ where: { snapshotDate: target }, select: { status: true, done: true, total: true, failed: true } });
+    if (row?.status === "FAILED") return { status: "failed", date, done: row.done, total: row.total, failed: failedTickers(row.failed), wrote: 0 };
+    return { status: "busy", date };
+  }
 
   try {
     // An older run that never finished is superseded: its writes stay hidden (dated before this run,
@@ -524,13 +601,14 @@ export async function runChunk(prisma: PrismaClient, opts: ChunkOptions): Promis
     const table = await readCompanyTable(prisma);
     const doneRows = await prisma.kpiSnapshot.findMany({ where: { asOf: target, company: { tracked: true } }, select: { company: { select: { ticker: true } } } });
     const done = new Set(doneRows.map((r) => r.company.ticker));
-    const failed = new Set(run.failed);
+    const failed = new Set(failedTickers(run.failed));
     // Newly listed IPOs join this run (full history, tracked from now on); until it publishes they
     // have no snapshot on or before the published date, so the site doesn't show them yet (query.ts).
     const ipos = listedIposToAdd(new Set(Object.keys(table)), target, log);
     const newNames = new Map(ipos.map((i) => [i.ticker, i.name]));
     // Listings with no traded price (./no-quote.ts) keep their stored figures and are not tried.
     const all: SupplierFinancials[] = [...Object.values(table), ...ipos.map((i) => ({ ticker: i.ticker }))].filter((f) => hasQuote(f.ticker));
+    const byTicker = new Map(all.map((f) => [f.ticker, f]));
     const todo = all.filter((f) => !done.has(f.ticker) && !failed.has(f.ticker));
     run.total = all.length;
     run.done = all.filter((f) => done.has(f.ticker)).length;
@@ -538,75 +616,123 @@ export async function runChunk(prisma: PrismaClient, opts: ChunkOptions): Promis
     let wrote = 0;
     let blocked = false;
     const saveShareholding = shareholdingWriter(prisma, log);
-    let next = 0;
     const gap = opts.gapMs ?? DEFAULT_GAP_MS;
-    // A couple of companies at a time, each worker pausing between requests (the script runs three).
-    const worker = async () => {
-      while (!blocked && next < todo.length && Date.now() - started < opts.budgetMs) {
-        const old = todo[next++];
-        let s: Snap | null = null;
-        try {
-          s = await fetchSnapshot(old.ticker, isStandalone(old), old.tl?.[1] ?? null, CHUNK_FETCH);
-          if (!s && !blocked && Date.now() - started < opts.budgetMs) {
-            await sleep(3000);
-            s = await fetchSnapshot(old.ticker, isStandalone(old), old.tl?.[1] ?? null, CHUNK_FETCH);
-          }
-        } catch (e) {
-          if (!(e instanceof ScreenerBlocked)) throw e;
-          if (!blocked) log(`${e.message} at ${old.ticker}; backing off ${BLOCKED_BACKOFF_SECONDS / 60} min`);
-          blocked = true; // this company stays untried (no snapshot for the day, not failed): the next chunk takes it
-          return;
-        }
-        const name = newNames.get(old.ticker);
-        const fresh = s && name ? newCompanyFigures(old.ticker, s, target, target) : null; // listing today
-        if (s && name && fresh) {
-          await writeFinancials(prisma, fresh, target, newCompanyWriteOptions(s, name));
-          await saveShareholding(old.ticker, s.shareholding);
-          log(`added newly listed ${old.ticker} (${name})`);
-          run.done++;
-          wrote++;
-        } else if (s && !name) {
-          await writeFinancials(prisma, withSnapshot(old, s, target), target, { identity: { name: old.ticker }, history: false, lender: s.lender });
-          await saveShareholding(old.ticker, s.shareholding);
-          run.done++;
-          wrote++;
-        } else {
-          run.failed = [...run.failed, old.ticker];
-        }
-        await saveProgress(prisma, run, leaseSeconds);
-        await sleep(gap);
-      }
-    };
-    // On an error, stop the other worker before giving the lease back (allSettled waits for it).
-    const settled = await Promise.allSettled(
-      Array.from({ length: CHUNK_WORKERS }, () =>
-        worker().catch((e) => {
-          blocked = true;
-          throw e;
-        }),
-      ),
-    );
-    const err = settled.find((r) => r.status === "rejected");
-    if (err) throw (err as PromiseRejectedResult).reason;
 
-    const finished = !blocked && next >= todo.length;
-    if (finished && run.failed.length > maxFailures(run.total)) {
+    // One company: read it (a second try after a short pause) and write it. True when written, false
+    // when Screener could not give its figures; null when Screener refused us or is down (the company
+    // stays as it was, for a later chunk).
+    const refreshOne = async (old: SupplierFinancials): Promise<boolean | null> => {
+      let s: Snap | null = null;
+      try {
+        s = await fetchSnapshot(old.ticker, isStandalone(old), old.tl?.[1] ?? null, CHUNK_FETCH);
+        if (!s && !blocked && inBudget()) {
+          await sleep(3000);
+          s = await fetchSnapshot(old.ticker, isStandalone(old), old.tl?.[1] ?? null, CHUNK_FETCH);
+        }
+      } catch (e) {
+        if (!(e instanceof ScreenerBlocked)) throw e;
+        // 5xx on this page: an outage, unless another company's page loads, when it is this company's miss.
+        if (e instanceof ScreenerUnavailable && (await screenerUp(old.ticker))) {
+          log(`${e.message} for ${old.ticker} only; counted as a miss`);
+          return false;
+        }
+        if (!blocked) log(`${e.message} at ${old.ticker}; backing off ${BLOCKED_BACKOFF_SECONDS / 60} min`);
+        blocked = true;
+        return null;
+      }
+      const name = newNames.get(old.ticker);
+      const fresh = s && name ? newCompanyFigures(old.ticker, s, target, target) : null; // listing today
+      if (s && name && fresh) {
+        await writeFinancials(prisma, fresh, target, newCompanyWriteOptions(s, name));
+        await saveShareholding(old.ticker, s.shareholding);
+        log(`added newly listed ${old.ticker} (${name})`);
+        return true;
+      }
+      if (s && !name) {
+        await writeFinancials(prisma, withSnapshot(old, s, target), target, { identity: { name: old.ticker }, history: false, lender: s.lender });
+        await saveShareholding(old.ticker, s.shareholding);
+        return true;
+      }
+      return false;
+    };
+
+    // A couple of workers over a queue, each pausing between companies (the script runs three). On an
+    // error the other worker stops before the lease is given back (allSettled waits for it).
+    const runPass = async (queue: SupplierFinancials[], record: (ticker: string, ok: boolean) => void): Promise<boolean> => {
+      let next = 0;
+      const worker = async () => {
+        while (!blocked && next < queue.length && inBudget()) {
+          const old = queue[next++];
+          const ok = await refreshOne(old);
+          if (ok === null) return; // untried: the next chunk takes it
+          if (ok) {
+            run.done++;
+            wrote++;
+          }
+          record(old.ticker, ok);
+          await saveProgress(prisma, run, leaseSeconds);
+          await sleep(gap);
+        }
+      };
+      const settled = await Promise.allSettled(
+        Array.from({ length: CHUNK_WORKERS }, () =>
+          worker().catch((e) => {
+            blocked = true;
+            throw e;
+          }),
+        ),
+      );
+      const err = settled.find((r) => r.status === "rejected");
+      if (err) throw (err as PromiseRejectedResult).reason;
+      return !blocked && next >= queue.length;
+    };
+
+    // The first pass: every company not yet tried. A miss goes in front of the retry mark, if any.
+    const firstDone = await runPass(todo, (t, ok) => {
+      if (ok) return;
+      const { started, pending, retried } = retryState(run.failed);
+      run.failed = started ? [...pending, t, RETRY_MARK, ...retried] : [...pending, t];
+    });
+
+    // The retry pass, once the first is done and the misses are few enough to be worth it.
+    let decided = firstDone;
+    if (firstDone && run.failed.length && failedTickers(run.failed).length <= retryLimit(run.total)) {
+      if (!retryState(run.failed).started) run.failed = [...run.failed, RETRY_MARK];
+      const queue = retryState(run.failed).pending.map((t) => byTicker.get(t)).filter((f): f is SupplierFinancials => !!f);
+      // A ticker no longer in the table (untracked meanwhile) is simply dropped from the list.
+      run.failed = run.failed.filter((t) => t === RETRY_MARK || byTicker.has(t));
+      if (queue.length && inBudget() && !blocked) log(`${date}: retrying ${queue.length} that failed`);
+      decided = (await runPass(queue, (t, ok) => (run.failed = afterRetry(run.failed, t, ok)))) && retryState(run.failed).pending.length === 0;
+    }
+    const shown = () => failedTickers(run.failed);
+
+    if (decided && shown().length > maxFailures(run.total)) {
       // Too many misses (Screener down or its markup changed): publishing would show a mix of new and
       // old dates. The run is abandoned; the site stays on the last published date and tomorrow's run
       // tries again. Fix with scripts/refresh-financials.ts (dry run first).
+      run.failed = shown();
       await prisma.financialsRun.update({ where: { id: run.id }, data: { status: "FAILED", done: run.done, total: run.total, failed: run.failed, leaseUntil: null } });
       console.error(`financials refresh: NOT published ${date} - ${run.failed.length}/${run.total} companies could not be read: ${run.failed.slice(0, 20).join(", ")}`);
       return { status: "failed", date, done: run.done, total: run.total, failed: run.failed, wrote };
     }
-    if (finished) {
+    if (decided) {
+      run.failed = shown();
+      const sanity = await checkRunSanity(prisma, target);
+      if (!sanity.ok) {
+        // The figures look broken next to the last published run's (./sanity.ts): held back, like a
+        // failed run, for a person to check.
+        await prisma.financialsRun.update({ where: { id: run.id }, data: { status: "FAILED", done: run.done, total: run.total, failed: run.failed, leaseUntil: null } });
+        console.error(`financials refresh: NOT published ${date} - the figures look broken: ${sanity.reasons.join("; ")}`);
+        return { status: "held", date, done: run.done, total: run.total, failed: run.failed, wrote, reasons: sanity.reasons };
+      }
       await publishRun(prisma, run);
       log(`published ${date}: ${run.done}/${run.total} companies${run.failed.length ? `, kept older figures for ${run.failed.join(", ")}` : ""}`);
       await opts.onPublished?.(run);
-    } else {
-      await releaseRun(prisma, run, blocked ? BLOCKED_BACKOFF_SECONDS : 0);
-      log(`${date}: ${run.done}/${run.total} done (+${wrote} this chunk), ${run.failed.length} failed`);
+      return { status: "published", date, done: run.done, total: run.total, failed: run.failed, wrote };
     }
-    return { status: finished ? "published" : blocked ? "blocked" : "progress", date, done: run.done, total: run.total, failed: run.failed, wrote };
+    await releaseRun(prisma, run, blocked ? BLOCKED_BACKOFF_SECONDS : 0);
+    log(`${date}: ${run.done}/${run.total} done (+${wrote} this chunk), ${shown().length} failed`);
+    return { status: blocked ? "blocked" : "progress", date, done: run.done, total: run.total, failed: shown(), wrote };
   } catch (e) {
     // Give the lease back so the next visit can carry on; the error goes to the caller's log.
     await releaseRun(prisma, run).catch(() => {});

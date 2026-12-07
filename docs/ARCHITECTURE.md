@@ -173,17 +173,32 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
 - *Trigger on visit:* each `ensureFinancials()` checks, in memory, whether the installed table's
   published date is behind the latest due day; if so it schedules one chunk with `after()` (never
   blocks or fails the page; at most one attempt per instance a minute; skipped during `next build`).
+  The other cron routes run inside `withoutVisitRefresh()` (`auto.ts`), so loading the table there
+  queues nothing: a chunk queued at the end of a long cron call would be cut off and its lease would
+  hold up the visit chunks. `ensureFinancials({ scheduleRefresh: false })` does the same for one call.
 - *Chunk:* claims the day's `FinancialsRun` lease in one atomic `INSERT ... ON CONFLICT DO UPDATE
   ... WHERE leaseUntil IS NULL OR leaseUntil < now()` (refused while any run holds a live lease), so
   one chunk runs at a time across all instances. It snapshots the tracked companies that have no
   `KpiSnapshot` for D yet and are not in `failed`, two at a time with a 1s pause each, for ~40s
   (the cron: ~230s), saving progress after each company, then releases the lease. Screener
-  answering 429/403/503 stops the chunk and holds the lease 15 minutes (back-off).
-- *Publish:* when every company has been tried, the run is marked `PUBLISHED` and the `financials`
-  tag is expired, so the whole site moves to D in one step (from a prerender, where Next refuses
-  that, the 15-minute clock picks it up). A company Screener could not read (DIGIFIBRE)
-  keeps its previous snapshot and its own date. More than max(5, 5%) misses and the run
-  is marked `FAILED` instead: the site stays on the last published date and the next day retries.
+  answering 429/403/503 stops the chunk and holds the lease 15 minutes (back-off); so does
+  500/502/504 on every attempt, unless another company's page loads (then it is that company's miss).
+  A company left untried by a back-off is not a miss: a later chunk takes it.
+- *Retry pass:* once every company has been tried, the ones that failed are tried once more (skipped
+  when more than three times the publish limit failed). Its progress is kept in the run's `failed`
+  list: a `~retry~` entry marks the start, a company read on the retry leaves the list, one that fails
+  again moves behind the mark; the mark is dropped when the run is decided.
+- *Publish:* when every company has been tried and the retry pass is done, the run is marked
+  `PUBLISHED` and the `financials` tag is expired, so the whole site moves to D in one step (from a
+  prerender, where Next refuses that, the 15-minute clock picks it up). A company Screener could not
+  read (DIGIFIBRE) keeps its previous snapshot and its own date. More than max(5, 5%) misses and the
+  run is marked `FAILED` instead: the site stays on the last published date and the next day retries.
+- *Check before publishing* (`sanity.ts`): the run's key ratios against the last published run's. A
+  ratio (price, market cap, P/E, book value, ROCE, ROE) blank for 25 points more of the companies, or
+  more than half the companies moving one (price, P/E, book value, ROCE, ROE) by over 3x, and the run
+  is marked `FAILED` as "held": the cron answers 503 and the health check names the reasons. Nothing
+  is judged with fewer than 30 companies on either side. Fix: check with the script's dry run, then
+  `--apply` (it runs the same check; `--force` publishes anyway).
 - *New listings:* each run also includes every IPO deck whose live stage (`liveIpoStatus`) is
   `listed` by D and that names a `ticker` the table doesn't track: it is created/tracked with its
   full FY history (as `--add` does) and snapshotted in the same run. Until the run publishes it has
@@ -192,10 +207,12 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
 - *History:* automatic runs write only `KpiSnapshot`s for companies already in the table. FY revenue/profit (`FinancialSnapshot`) is
   curated and changes only by hand (`--fix-history`, `--add`), so a run in progress can never change
   the history the site shows.
-- *Backstop:* Vercel Cron calls `GET /api/financials/refresh` at 13:30 UTC (19:00 IST) on weekdays
-  (`vercel.json`; crons run on production only), authorised by `Authorization: Bearer
-  $CRON_SECRET`. Without `CRON_SECRET` the route refuses everything. A chunk that ends `blocked` or
-  `failed` answers 503 (see Cron jobs below).
+- *Cron:* Vercel Cron calls `GET /api/financials/refresh` on weekdays every 10 minutes from 18:30 to
+  19:20 IST, then at 20:00, 21:00, 22:00 and 23:00 IST (`vercel.json`; crons run on production only),
+  authorised by `Authorization: Bearer $CRON_SECRET`, so a run publishes the same evening without any
+  visits. Each call runs one ~230s chunk; once the day is published a call is one query
+  (`up-to-date`). Without `CRON_SECRET` the route refuses everything. A chunk that ends `blocked`,
+  `failed` or `held` answers 503, and every later call on a `FAILED` day says `failed` (see Cron jobs below).
 - *Env:* `CRON_SECRET` must be set in Vercel (Production and Preview). The visit trigger is on by
   default only where `VERCEL_ENV` is `production` and off elsewhere (staging, PR previews, dev
   servers, tests), so only reviewed code on main publishes figures to the shared database; `FINANCIALS_AUTO_REFRESH=1` forces it on,
@@ -204,8 +221,11 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
   (`done`/`total`, `failed`, lease). A stuck run (lease past, never published) is taken over by the
   next chunk; an older unfinished run is marked `FAILED` when a newer day starts.
 
-**By hand:** `npx tsx scripts/refresh-financials.ts` (dry run, history report), `--apply` (claims
-today's run, waiting while a chunk holds the lease, writes everyone dated today in IST and publishes),
+**By hand:** `npx tsx scripts/refresh-financials.ts` (dry run, history report), `--apply` (claims the
+latest due trading day's run - today from 18:30 IST, else the trading day before - waiting while a
+chunk holds the lease, writes everyone dated that day and publishes after the same check as the
+automatic run; refused between 09:00 and 18:30 IST on a trading day, when Screener's prices are live,
+and when the check fails, unless `--force`),
 `--only A,B` (dry run with before/after), `--fix-history=A,B --apply`, `--add=T,...` (a new
 company, dated at the published date so it shows at once). See Playbook 1.5.
 
@@ -227,8 +247,10 @@ history (a split) brings the whole series again. First fill: `scripts/refresh-pr
   bars for 3Y/5Y are rolled up from the daily ones the way Yahoo dates them (Monday). Daily ranges
   match the Yahoo charts point for point; weekly ones too, except a point or two in weeks with a
   weekend session, where Yahoo's weekly close disagrees with its own daily closes. Backtests from
-  the store equal the Yahoo ones. Kept in memory 15 min per instance; a read slower than 8 s
-  falls back to Yahoo.
+  the store equal the Yahoo ones. Kept in memory 30 min per instance (1 min from 19:25 to 20:45
+  IST, while the top-up writes and the basket, landing and alert jobs read), in front of Next's
+  shared data cache, which the top-up expires after each chunk; a read slower than 8 s falls back to
+  Yahoo.
 - *Top-up* (`refresh.ts`): after 18:30 IST each trading day (as the company figures), one
   `PriceRun` per day holds a lease; each chunk fetches the series not yet checked for that day.
   A new series is fetched whole (Yahoo's symbol walk, else Screener's closes, but never because
@@ -262,7 +284,7 @@ published by an exchange or depository; there is no public per-stock daily FII/D
 | `Shareholding` | each company's quarterly shareholding filing, from Screener's quarterly table (12 quarters) plus its yearly table's March filings back to 2017 | with the daily company refresh, no extra requests | `financials/refresh.ts` -> `flows/shareholding.ts`; `scripts/backfill-shareholding.ts` by hand |
 | `MarketFlowDay` | NSE provisional FII/DII cash (NSE+BSE+MSEI, latest day only, collected from 30 Oct 2026); official confirmed history by trade date: NSDL FPI equity on the exchanges (back to 2010; loaded from Oct 2021), NSDL DII equity (from Jun 2026), SEBI mutual-fund equity (a DII proxy); NSE participant-wise index-futures open interest (back to 2021) | daily | `flows/refresh.ts` (`--official=YYYY-MM` backfill) |
 | `SectorFpiFlow` | NSDL fortnightly FPI equity flows by sector (BSE classification) | fortnightly | `flows/refresh.ts` |
-| `BulkDeal` | NSE bulk and block deals, every symbol; a day+kind is replaced together | daily (last 5 days re-read) | `flows/refresh.ts` |
+| `BulkDeal` | NSE bulk and block deals, every symbol; a day+kind is replaced together, one run at a time (a transaction lock per day and kind), each trade once (unique on day, kind, symbol, client, side, quantity, price) | daily (last 5 days re-read) | `flows/refresh.ts` |
 
 - *Reads* (`query.ts`): each table loaded once and kept 10 min, then cut to the period (`?period=` 1D-5Y,
   `periods.ts`), an industry (stake changes and deals only: their companies, as the news feed) or the
@@ -296,7 +318,7 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 | 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
 | 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
 | 16:00-21:00 hourly, 23:00 | 10:30-15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
-| 19:00 | 13:30 | `/api/financials/refresh` | company figures backstop chunk |
+| 18:30-19:20 every 10 min, 20:00-23:00 hourly | 13:00-13:50, 14:30-17:30 | `/api/financials/refresh` | company figures run, one chunk a call (one query once published) |
 | 19:30, 19:40, 19:50 | 14:00, 14:10, 14:20 | `/api/prices/refresh` | price store top-up (later slots finish the day) |
 | 20:00 | 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
 | 20:15 | 14:45 | `/api/landing/refresh` | landing per-stock figures |
@@ -305,14 +327,15 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 
 - *Status codes* (`src/lib/ops/cron-status.ts`): a job that ran but did not get its work done
   answers 503 with its usual JSON, so Vercel's cron log shows the run as failed: financials
-  `blocked`/`failed`, prices `stopped` or not done after the last slot (or the Nifty 50 without the
+  `blocked`/`failed`/`held`, prices `stopped` or not done after the last slot (or the Nifty 50 without the
   day's bar), basket/landing/signal/brief jobs run on unfinished prices or short of their own work,
   brief `partly sent` or built for a close older than the latest due trading day, flows with a
   source `failed`. Nothing to do, already done, busy (another run holds the lease) and switched off
   stay 200; a thrown error is 500.
 - *Health check* (`/api/ops/health`, `src/lib/ops/health.ts`): read-only. For each job it compares
   what the database holds with the latest NSE trading day the job should have reached by now:
-  `FinancialsRun` published (due 21:00 IST on the day), `PriceRun` finished plus the Nifty 50's last
+  `FinancialsRun` published (due 21:00 IST on the day; a run held by its check is named with the
+  reasons), `PriceRun` finished plus the Nifty 50's last
   bar (20:00), the oldest `BasketReturn` day (20:30), the latest `MarketFlowDay` with NSE's FII cash
   figure (23:30), the latest `MorningBrief` sent (08:30 the next weekday). A job switched off by its
   env flag, or the brief without a mailer, is skipped. Answers 503 when any check is stale and, with

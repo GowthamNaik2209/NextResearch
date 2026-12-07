@@ -82,7 +82,7 @@ export function indexSeriesFor(slug: string): Benchmark {
 }
 
 export function sectorBenchmarks(slug: string): Benchmark[] {
-  return (SECTOR_INDEX[slug] ?? []).map((id) => BENCHMARKS[id]);
+  return ((Object.hasOwn(SECTOR_INDEX, slug) ? SECTOR_INDEX[slug] : undefined) ?? []).map((id) => BENCHMARKS[id]);
 }
 
 export function getBenchmark(id: string): Benchmark | null {

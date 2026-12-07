@@ -11,6 +11,7 @@
 // Same guard as the other crons (CRON_SECRET; refused without it, so local dev never writes).
 // BASKET_RETURNS_AUTO_REFRESH=0 turns it off. Crons run on production deployments only.
 import { cronAuthorized } from "@/lib/cron-auth";
+import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { prisma } from "@/lib/prisma";
 import { ensureFinancials } from "@/lib/financials/load";
 import { refreshBasketReturns } from "@/lib/baskets/basket-returns";
@@ -25,14 +26,21 @@ const WARM_UNTIL_MS = 285_000;
 // Longest wait for a running price top-up (out of the figures' budget).
 const PRICES_WAIT_MS = 60_000;
 
-export async function GET(request: Request) {
+// The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
+// a chunk queued at the end of this call would be cut off by the time limit and its lease would hold
+// up the visit-triggered ones.
+export function GET(request: Request) {
+  return withoutVisitRefresh(() => handle(request));
+}
+
+async function handle(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.BASKET_RETURNS_AUTO_REFRESH === "0") return Response.json({ status: "disabled" });
   try {
     // The baskets' stocks come from the content, which reads the company table.
     const start = Date.now();
     const prices = await waitForPrices(prisma, start + PRICES_WAIT_MS);
-    await ensureFinancials();
+    await ensureFinancials({ scheduleRefresh: false });
     const returns = await refreshBasketReturns(prisma, { deadline: start + BUDGET_MS });
     // The day's rule-based baskets, built here so the first visitor doesn't wait on ~700 histories.
     const ideas = await warmIdeas(start + WARM_UNTIL_MS).catch((e: unknown) => {

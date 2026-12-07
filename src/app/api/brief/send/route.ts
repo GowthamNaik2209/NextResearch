@@ -6,13 +6,21 @@
 //
 // Same guard as the other crons (CRON_SECRET). BRIEF_AUTO_SEND=0 turns the brief off.
 import { cronAuthorized } from "@/lib/cron-auth";
+import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { sendStored } from "@/lib/brief/run";
 import { briefSendDegraded, cronJson } from "@/lib/ops/cron-status";
 
 export const maxDuration = 300;
 const BUDGET_MS = 270_000;
 
-export async function GET(request: Request) {
+// The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
+// a chunk queued at the end of this call would be cut off by the time limit and its lease would hold
+// up the visit-triggered ones.
+export function GET(request: Request) {
+  return withoutVisitRefresh(() => handle(request));
+}
+
+async function handle(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.BRIEF_AUTO_SEND === "0") return Response.json({ status: "disabled" });
   try {

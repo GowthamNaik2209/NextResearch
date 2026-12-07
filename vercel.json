@@ -1,7 +1,8 @@
 {
   "regions": ["syd1"],
   "crons": [
-    { "path": "/api/financials/refresh", "schedule": "30 13 * * 1-5" },
+    { "path": "/api/financials/refresh", "schedule": "0,10,20,30,40,50 13 * * 1-5" },
+    { "path": "/api/financials/refresh", "schedule": "30 14,15,16,17 * * 1-5" },
     { "path": "/api/prices/refresh", "schedule": "0 14 * * 1-5" },
     { "path": "/api/prices/refresh", "schedule": "10 14 * * 1-5" },
     { "path": "/api/prices/refresh", "schedule": "20 14 * * 1-5" },

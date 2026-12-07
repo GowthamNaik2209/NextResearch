@@ -2,6 +2,7 @@
 // each daily job's output from the latest NSE trading day it should have reached by now? One check per
 // job, each by what the job leaves in the database:
 //   financials  the latest PUBLISHED FinancialsRun          due 21:00 IST on the trading day
+//               (a run held by its pre-publish check is named, with the check's reasons)
 //   prices      the latest finished PriceRun, and the Nifty 50's last bar   due 20:00 IST
 //   baskets     the oldest of each basket's newest BasketReturn day          due 20:30 IST
 //   flows       the latest MarketFlowDay with NSE's FII cash figure          due 23:30 IST
@@ -16,6 +17,8 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { isTradingDay, istDay } from "@/lib/financials/trading-day";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { deliverBatch, mailerReady, type BatchOutcome } from "@/lib/brief/mailer";
+import { failedTickers } from "@/lib/financials/refresh";
+import { checkRunSanity } from "@/lib/financials/sanity";
 
 const DAY_MS = 86_400_000;
 const IST_OFFSET_MS = 330 * 60_000;
@@ -44,7 +47,7 @@ function nextWeekday(day: Date): Date {
 
 /** When each job's output for trading day D should be in place. */
 export const READY_AT: Record<CheckName, (day: Date) => number> = {
-  // The visit-driven run publishes ~19:00 IST; the 19:00 cron is the backstop.
+  // The cron chunks every 10 minutes from 18:30 IST (and page visits) usually publish by ~19:30.
   financials: (d) => atIst(d, 21 * 60),
   // The top-up slots run 19:30-19:50 IST.
   prices: (d) => atIst(d, 20 * 60),
@@ -68,8 +71,11 @@ const iso = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : 
 /** What the database holds for each check (null: nothing yet). */
 export type HealthInputs = {
   financialsPublished: Date | null;
-  /** The FinancialsRun for the financials' expected day, if any. */
-  financialsRun: { status: string; done: number; total: number; failed: number } | null;
+  /**
+   * The FinancialsRun for the financials' expected day, if any. `held`: a FAILED run whose figures
+   * failed the pre-publish check (src/lib/financials/sanity.ts), and why.
+   */
+  financialsRun: { status: string; done: number; total: number; failed: number; held?: string[] } | null;
   pricesFinished: Date | null;
   indexLast: Date | null;
   /** The PriceRun for the prices' expected day, if any. */
@@ -109,7 +115,9 @@ export function evaluateHealth(input: HealthInputs, now: Date, skipped: Readonly
       input.financialsPublished,
       true,
       fr && fr.status !== "PUBLISHED"
-        ? `run ${fr.status}: ${fr.done}/${fr.total} done, ${fr.failed} failed${fr.status === "FAILED" ? " (needs a manual run: scripts/refresh-financials.ts --apply)" : ""}`
+        ? fr.held?.length
+          ? `run held before publishing, the figures look broken: ${fr.held.join("; ")} (check with scripts/refresh-financials.ts, then --apply)`
+          : `run ${fr.status}: ${fr.done}/${fr.total} done, ${fr.failed} failed${fr.status === "FAILED" ? " (needs a manual run: scripts/refresh-financials.ts --apply)" : ""}`
         : undefined,
     ),
     check(
@@ -146,9 +154,13 @@ export async function loadHealthInputs(prisma: PrismaClient, now: Date): Promise
     prisma.marketFlowDay.findFirst({ where: { fiiNetCr: { not: null } }, orderBy: { day: "desc" }, select: { day: true } }),
     prisma.morningBrief.findFirst({ where: { sentAt: { not: null } }, orderBy: { day: "desc" }, select: { day: true } }),
   ]);
+  // A FAILED run with few misses may have been held by the pre-publish check: say why.
+  const held = finRun?.status === "FAILED" ? await checkRunSanity(prisma, finDay).catch(() => null) : null;
   return {
     financialsPublished: published?.snapshotDate ?? null,
-    financialsRun: finRun ? { status: finRun.status, done: finRun.done, total: finRun.total, failed: finRun.failed.length } : null,
+    financialsRun: finRun
+      ? { status: finRun.status, done: finRun.done, total: finRun.total, failed: failedTickers(finRun.failed).length, ...(held && !held.ok ? { held: held.reasons } : {}) }
+      : null,
     pricesFinished: finished?.day ?? null,
     indexLast: index?.lastDay ?? null,
     priceRun: priceRun ? { done: priceRun.done, total: priceRun.total, failed: priceRun.failed.length, finished: !!priceRun.finishedAt } : null,

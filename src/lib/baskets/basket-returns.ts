@@ -3,8 +3,11 @@
 // heatmap and table switch periods at once instead of running a dozen backtests in the browser.
 // Filled after the price store's daily top-up (src/app/api/prices/refresh, and by hand with
 // scripts/refresh-basket-returns.ts) from the same backtests the API serves: four per basket (1M,
-// 6M, 1Y, 3Y), the shorter periods cut from them. Server side only.
+// 6M, 1Y, 3Y), the shorter periods cut from them. The landing page reads them through Next's shared
+// cache (readBasketReturnsCached, expired by each rebuild). Server side only.
+import { unstable_cache, revalidateTag } from "next/cache";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { prisma as appPrisma } from "@/lib/prisma";
 import { basketSymbolChart } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
@@ -22,6 +25,9 @@ const PASSES = 3;
 // Older than this and the stored figures are left out (the cron has stopped): the page falls back
 // to backtesting in the browser rather than show last week's numbers as today's.
 const STALE_MS = 4 * 86_400_000;
+
+/** The shared-cache tag on the stored figures (readBasketReturnsCached): refreshBasketReturns expires it after writing. */
+export const BASKET_RETURNS_TAG = "basket-returns";
 
 export type BasketReturnsResult = { baskets: number; rows: number; skipped: string[] };
 
@@ -69,31 +75,88 @@ export async function refreshBasketReturns(
   }
   const skipped = todo.map(({ b, range }) => `${b.slug} ${range}`);
 
-  // Upserts a few at a time, not one transaction: a long batch can't start on the busy pooler, and
-  // each row stands on its own (a run cut short leaves the rest at their last figures).
   await prisma.basketReturn.deleteMany({ where: { slug: { notIn: baskets.map((b) => b.slug) } } });
-  for (let i = 0; i < rows.length; i += 10)
-    await Promise.all(
-      rows.slice(i, i + 10).map(({ slug, period, ...data }) =>
-        prisma.basketReturn.upsert({ where: { slug_period: { slug, period } }, create: { slug, period, ...data }, update: data }),
-      ),
-    );
+  await upsertBasketReturns(prisma, rows);
+  // The landing page's cached copy (readBasketReturnsCached) reads the new figures on its next visit.
+  // Outside a Next server (scripts/refresh-basket-returns.ts) there is no cache to expire: the copy
+  // catches up within CACHED_SECONDS.
+  try {
+    revalidateTag(BASKET_RETURNS_TAG, { expire: 0 });
+  } catch {
+    // Not in a Next server.
+  }
   return { baskets: baskets.length, rows: rows.length, skipped };
+}
+
+// timestamp(3) columns hold UTC wall times (Prisma writes @updatedAt so).
+const utcText = (d: Date) => d.toISOString().replace("T", " ").replace("Z", "");
+
+/**
+ * Every row in one statement (INSERT ... ON CONFLICT over unnest'd arrays): one round trip and
+ * milliseconds on the pooler for the ~300 rows, where an upsert per row took ~300. Rows a run
+ * skipped keep their last figures; updatedAt is set as Prisma's @updatedAt would (the write's time, UTC).
+ */
+export async function upsertBasketReturns(
+  prisma: PrismaClient,
+  rows: { slug: string; period: string; ret: number; maxDd: number; vs: number | null; asOf: Date }[],
+  now = new Date(),
+): Promise<number> {
+  if (!rows.length) return 0;
+  return prisma.$executeRaw`
+    INSERT INTO "BasketReturn" ("slug", "period", "ret", "maxDd", "vs", "asOf", "updatedAt")
+    SELECT r.slug, r.period, r.ret, r."maxDd", r.vs, r."asOf", ${utcText(now)}::timestamp
+    FROM unnest(
+      ${rows.map((r) => r.slug)}::text[], ${rows.map((r) => r.period)}::text[], ${rows.map((r) => r.ret)}::float8[],
+      ${rows.map((r) => r.maxDd)}::float8[], ${rows.map((r) => r.vs)}::float8[], ${rows.map((r) => r.asOf.toISOString().slice(0, 10))}::date[]
+    ) AS r(slug, period, ret, "maxDd", vs, "asOf")
+    ON CONFLICT ("slug", "period") DO UPDATE SET
+      "ret" = EXCLUDED."ret", "maxDd" = EXCLUDED."maxDd", "vs" = EXCLUDED."vs", "asOf" = EXCLUDED."asOf", "updatedAt" = EXCLUDED."updatedAt"`;
+}
+
+type StoredRow = { slug: string; period: string; ret: number; maxDd: number; vs: number | null; updatedAt: Date };
+// The columns the figures need, named (the row's asOf is the backtests' own business).
+const ROW_COLUMNS = { slug: true, period: true, ret: true, maxDd: true, vs: true, updatedAt: true } as const;
+
+/** Rows by period, then industry slug; rows older than STALE_MS (the cron has stopped) left out. */
+export function figuresByPeriod(rows: StoredRow[], now = Date.now()): Partial<Record<Period, Record<string, BasketFigures>>> {
+  const out: Partial<Record<Period, Record<string, BasketFigures>>> = {};
+  for (const r of rows) {
+    if (!isPeriod(r.period) || r.updatedAt.getTime() < now - STALE_MS) continue;
+    (out[r.period] ??= {})[r.slug] = { ret: r.ret, maxDd: r.maxDd, vs: r.vs };
+  }
+  return out;
 }
 
 /** The stored figures by period, then industry slug. Empty when the table is missing, empty or stale. */
 export async function readBasketReturns(prisma: PrismaClient): Promise<Partial<Record<Period, Record<string, BasketFigures>>>> {
-  const out: Partial<Record<Period, Record<string, BasketFigures>>> = {};
-  let rows: { slug: string; period: string; ret: number; maxDd: number; vs: number | null }[] = [];
+  let rows: StoredRow[] = [];
   // Never takes the page down: without the table (not migrated yet) the browser backtests as before.
   try {
-    rows = await prisma.basketReturn.findMany({ where: { updatedAt: { gte: new Date(Date.now() - STALE_MS) } } });
+    rows = await prisma.basketReturn.findMany({ where: { updatedAt: { gte: new Date(Date.now() - STALE_MS) } }, select: ROW_COLUMNS });
   } catch (e) {
     console.error("[baskets] reading stored period figures failed", e);
   }
-  for (const r of rows) {
-    if (!isPeriod(r.period)) continue;
-    (out[r.period] ??= {})[r.slug] = { ret: r.ret, maxDd: r.maxDd, vs: r.vs };
+  return figuresByPeriod(rows);
+}
+
+// The shared cache's copy is a backstop for a rebuild that couldn't expire BASKET_RETURNS_TAG (a run by hand).
+const CACHED_SECONDS = 60 * 60;
+const cachedRows = unstable_cache(
+  async () => (await appPrisma.basketReturn.findMany({ select: ROW_COLUMNS })).map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() })),
+  ["basket-returns-rows-v1"],
+  { revalidate: CACHED_SECONDS, tags: [BASKET_RETURNS_TAG] },
+);
+
+/**
+ * readBasketReturns from Next's shared data cache (one read per rebuild across every server
+ * instance, not one per visit): for pages every visitor loads (the landing page). The staleness cut
+ * is made on each read, so a cached copy never outlives it.
+ */
+export async function readBasketReturnsCached(): Promise<Partial<Record<Period, Record<string, BasketFigures>>>> {
+  try {
+    return figuresByPeriod((await cachedRows()).map((r) => ({ ...r, updatedAt: new Date(r.updatedAt) })));
+  } catch (e) {
+    console.error("[baskets] reading stored period figures failed", e);
+    return {};
   }
-  return out;
 }

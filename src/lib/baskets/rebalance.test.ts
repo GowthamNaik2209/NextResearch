@@ -154,7 +154,7 @@ test("adding a stock gives it an equal share; removing one keeps the others' pro
   assert.deepEqual(addToWeights(off, ["A"], { A: 20 }), { B: 10, C: 50, D: 20, A: 20 });
 });
 
-test("plain cap weights match the held backtest's (median for a missing figure)", () => {
+test("plain cap weights match the held backtest's (the true median for a missing figure)", () => {
   const w = targetWeights(
     [
       { ticker: "A", mcapCr: 100 },
@@ -163,7 +163,8 @@ test("plain cap weights match the held backtest's (median for a missing figure)"
     ],
     "mcap",
   );
-  near(w.get("C")!, 300 / 700);
+  // The median of 100 and 300 is 200 (not the upper one, 300).
+  near(w.get("C")!, 200 / 600);
 });
 
 test("an old link with the removed layer-balanced weighting opens at equal weight", () => {

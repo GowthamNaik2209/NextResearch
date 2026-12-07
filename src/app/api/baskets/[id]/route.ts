@@ -10,6 +10,7 @@ import { ensureRiskStats } from "@/lib/baskets/projection-risk-data";
 import { cleanPickedFrom } from "@/lib/baskets/picked-from";
 
 type Ctx = { params: Promise<{ id: string }> };
+const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(_req: Request, { params }: Ctx) {
   await ensureFinancials();
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   try {
     const user = await getCurrentUser();
     const b = await getVisibleBasket(id, user?.id ?? null);
-    return b ? NextResponse.json(b) : NextResponse.json({ error: "not found" }, { status: 404 });
+    // Depends on who asks (owner fields, private baskets), so never kept in a shared cache.
+    return b ? NextResponse.json(b, { headers: NO_STORE }) : NextResponse.json({ error: "not found" }, { status: 404, headers: NO_STORE });
   } catch (e) {
     // A database read that timed out: say so, rather than an empty 500.
     console.error(`[baskets] reading basket ${id} failed`, e);

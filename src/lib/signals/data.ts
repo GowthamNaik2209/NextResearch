@@ -8,6 +8,7 @@ import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { rankIn } from "@/lib/financials/trend";
 import { alignTo, dataGaps, Metrics, type DailyBars, type PanelRows } from "./compute";
 import { PENDING, waitUpTo } from "./wait";
+import { median } from "@/lib/math";
 
 const PANEL_TTL_MS = 6 * 60 * 60 * 1000;
 const TREND_DAYS = 252;
@@ -54,9 +55,7 @@ async function buildPanel(): Promise<Panel | null> {
     const medians = new Map<string, number>();
     for (const [ind, qs] of quarterly) {
       if (qs.length < MIN_INDUSTRY) continue;
-      const s = qs.sort((a, b) => a - b);
-      const mid = s.length >> 1;
-      medians.set(ind, s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2);
+      medians.set(ind, median(qs)!);
     }
     for (const [t] of closes) {
       const ind = industry.get(t);

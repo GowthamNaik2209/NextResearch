@@ -6,8 +6,10 @@
 // Which callers read the store first: the baskets (backtests, industry figures, the rule-based
 // lists and the projections' price statistics). The stock pop-up's charts still fetch Yahoo first,
 // for the day's live moves, and fall back to the store. A basket's backtest reads all its stocks
-// together first (startStoredChartsBatch). Cutting a range from the bars is ./shape.ts.
+// together first (startStoredChartsBatch); loaders that ask stock by stock for hundreds of stocks
+// gather their asks into batches (batchedBasketCharts). Cutting a range from the bars is ./shape.ts.
 import { unstable_cache } from "next/cache";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { cached, peekCached, shareInflight } from "@/lib/live/cache";
 import { MAX_QUOTE_AGE_DAYS } from "@/lib/live/freshness";
@@ -15,12 +17,26 @@ import { getChartWithFallback, getOhlcChart, getSymbolChart, type ChartData, typ
 import { STORE_DAYS, storedRange, toCandles, toPoints, type StoredBar } from "./bars";
 import { createReadGate, ReadTimedOut, StorePaused } from "./read-gate";
 import { chartOf, shapeStored, withLastDay, type Loaded, type Shaped } from "./shape";
-import { asLoaded, gatedChunks, startBatch, type BatchDeps, type BatchHandle, type ChunkRows, type HeldWindow } from "./batch";
+import { asLoaded, batchReader, gatedChunks, settledBatch, startBatch, type BatchDeps, type ChunkRows, type HeldWindow, type WatchedBatch } from "./batch";
 
 const DAY = 86_400_000;
-// The store moves once a day: an instance's in-memory copy may be this old (it asks the shared cache
-// again after it; the daily top-up expires that).
+// The store moves once a day, in the evening top-up. An instance's in-memory copy may be TTL_MS old
+// (it then asks the shared cache again, which the top-up expires after each chunk it writes). From
+// 19:25 to 20:45 IST, while the top-up writes and the jobs after it read (baskets 20:00, landing
+// 20:15, signal alerts 20:30), only TOP_UP_TTL_MS: a warm instance picks up a chunk's bars within a
+// minute instead of backtesting on the day before's for half an hour. The age is judged when a
+// series is read, so a copy taken before the window is dropped once it opens.
 const TTL_MS = 30 * 60 * 1000;
+const TOP_UP_TTL_MS = 60_000;
+const TOP_UP_FROM_UTC_MIN = 13 * 60 + 55; // 19:25 IST
+const TOP_UP_TO_UTC_MIN = 15 * 60 + 15; // 20:45 IST
+
+/** How old an in-memory copy of a series may be at `now`. */
+export function memoryTtlMs(now = Date.now()): number {
+  const d = new Date(now);
+  const m = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return m >= TOP_UP_FROM_UTC_MIN && m < TOP_UP_TO_UTC_MIN ? TOP_UP_TTL_MS : TTL_MS;
+}
 // Next's shared data cache: the daily top-up expires this tag; the clock catches a hand-run
 // scripts/refresh-prices.ts (or a top-up that couldn't expire it) within a day.
 export const PRICES_TAG = "price-store";
@@ -43,22 +59,46 @@ export const gatedStoreRead = gate.run;
 /** This instance is skipping the store after a slow read, so price histories it fetches now may be Yahoo's. */
 export const priceStorePaused = () => gate.paused();
 
+type SeriesRow = {
+  source: string;
+  exchange: string;
+  lastDay: string | null;
+  days: string[] | null;
+  closes: number[] | null;
+  opens?: (number | null)[] | null;
+  highs?: (number | null)[] | null;
+  lows?: (number | null)[] | null;
+  volumes?: (number | null)[] | null;
+};
+
 /**
  * A series' whole stored span (every range is cut from it), read from the database at most about
  * once a day across all server instances: reads are the bulk of the database's egress, and the
  * store only moves when the daily top-up writes (which expires PRICES_TAG). An error, or a series
- * too short to chart, is never cached: the next read tries again.
+ * too short to chart, is never cached: the next read tries again. One query: the series' row and its
+ * bars as arrays (one row back, rather than a row per bar after a second round trip).
  */
 async function readSeries(key: string, candles: boolean): Promise<Loaded & { lastDay: string }> {
-  const s = await oneRead(() => prisma.priceSeries.findUnique({ where: { key }, select: { source: true, exchange: true, lastDay: true } }));
-  if (!s?.lastDay) throw new NoSeries(key);
-  const from = new Date(Date.now() - STORE_DAYS * DAY);
-  const rows = await oneRead(() =>
-    prisma.priceBar.findMany({ where: { key, day: { gte: from } }, orderBy: { day: "asc" }, select: { day: true, close: true, open: candles, high: candles, low: candles, volume: candles } }),
+  const fromDay = new Date(Date.now() - STORE_DAYS * DAY).toISOString().slice(0, 10);
+  const ohlcv = candles
+    ? Prisma.sql`, array_agg(p.open ORDER BY p.day) AS opens, array_agg(p.high ORDER BY p.day) AS highs,
+        array_agg(p.low ORDER BY p.day) AS lows, array_agg(p.volume ORDER BY p.day) AS volumes`
+    : Prisma.empty;
+  const [s] = await oneRead(
+    () => prisma.$queryRaw<SeriesRow[]>`
+      SELECT s.source, s.exchange, to_char(s."lastDay", 'YYYY-MM-DD') AS "lastDay", b.*
+      FROM "PriceSeries" s
+      LEFT JOIN LATERAL (
+        SELECT array_agg(to_char(p.day, 'YYYY-MM-DD') ORDER BY p.day) AS days, array_agg(p.close ORDER BY p.day) AS closes ${ohlcv}
+        FROM "PriceBar" p
+        WHERE p.key = s.key AND p.day >= ${fromDay}::date
+      ) b ON true
+      WHERE s.key = ${key}`,
   );
-  if (rows.length < 2) throw new NoSeries(key);
-  const bars = rows.map((r) => ({ t: r.day.toISOString().slice(0, 10), o: r.open ?? null, h: r.high ?? null, l: r.low ?? null, c: r.close, v: r.volume ?? null }));
-  return { source: s.source, exchange: s.exchange === "BSE" ? "BSE" : "NSE", bars, lastDay: s.lastDay.toISOString() };
+  if (!s?.lastDay || !s.days || !s.closes || s.days.length < 2) throw new NoSeries(key);
+  const closes = s.closes;
+  const bars = s.days.map((t, i) => ({ t, o: s.opens?.[i] ?? null, h: s.highs?.[i] ?? null, l: s.lows?.[i] ?? null, c: closes[i], v: s.volumes?.[i] ?? null }));
+  return { source: s.source, exchange: s.exchange === "BSE" ? "BSE" : "NSE", bars, lastDay: `${s.lastDay}T00:00:00.000Z` };
 }
 const sharedLoad = unstable_cache(readSeries, ["price-store-v1"], { revalidate: SHARED_REVALIDATE_SECONDS, tags: [PRICES_TAG] });
 // Outside a Next server (scripts/*) unstable_cache has no cache to use and throws; read the database
@@ -77,7 +117,7 @@ class NoSeries extends Error {
  * with open/high/low/volume too; the line charts (every basket read) need only the closes.
  */
 function load(key: string, candles: boolean): Promise<Loaded | null> {
-  return cached(`store2:${key}:${candles ? "ohlc" : "c"}`, TTL_MS, async () => {
+  return cached(`store2:${key}:${candles ? "ohlc" : "c"}`, memoryTtlMs(), async () => {
     const got = await sharedLoad(key, candles)
       .catch((e: unknown) => (noNextCache(e) ? readSeries(key, candles) : Promise.reject(e)))
       .catch((e: unknown) => {
@@ -148,12 +188,12 @@ const sharedChunk = unstable_cache(gatedChunk, ["price-store-window-v1"], { reva
 
 const batchDeps: BatchDeps = {
   held: (key, days) => {
-    const whole = peekCached<Loaded | null>(`store2:${key}:c`, TTL_MS);
+    const whole = peekCached<Loaded | null>(`store2:${key}:c`, memoryTtlMs());
     if (whole) return whole;
-    const w = peekCached<HeldWindow | null>(`store2w:${key}:${days}`, TTL_MS);
+    const w = peekCached<HeldWindow | null>(`store2w:${key}:${days}`, memoryTtlMs());
     return w ? asLoaded(w) : null;
   },
-  hold: (key, days, w) => void cached(`store2w:${key}:${days}`, TTL_MS, async () => w),
+  hold: (key, days, w) => void cached(`store2w:${key}:${days}`, memoryTtlMs(), async () => w),
   // Two batches over the same stocks at once (a page's re-ask while the first still reads, or two
   // viewers) share the chunk being read rather than each sending its rows.
   readChunk: (keys, fromDay) =>
@@ -167,17 +207,36 @@ const batchDeps: BatchDeps = {
   rows: BATCH_ROWS,
   maxKeys: BATCH_KEYS,
 };
+const unsharedDeps: BatchDeps = { ...batchDeps, readChunk: (keys, fromDay) => shareInflight(`price-store-chunk:${fromDay}:${keys.join(",")}`, () => gatedChunk(keys, fromDay)) };
 
 /**
  * Starts reading many series' closes for a range from the store (./batch.ts startBatch), for a
- * basket of hundreds of stocks: two reads per stock took minutes on a cold instance. Each chart is
+ * basket of hundreds of stocks: reading them stock by stock took minutes on a cold instance. Each chart is
  * the one storedChart(key, range) answers. The handle's map fills as each chunk lands; a key
  * settled without a chart (no stored chart, or a chunk that failed) is for the caller to fetch the
- * single-stock way.
+ * single-stock way. `shared: false`: the chunks go straight to the database, not through the shared
+ * cache (for keys gathered from one moment's asks, which no other call groups the same way).
  */
-export function startStoredChartsBatch(keys: string[], range: ChartRange): BatchHandle {
-  if (Date.now() < absentUntil) return { charts: new Map(), settled: new Set(keys), done: Promise.resolve() };
-  return startBatch(keys, range, batchDeps);
+export function startStoredChartsBatch(keys: string[], range: ChartRange, opts: { shared?: boolean } = {}): WatchedBatch {
+  if (Date.now() < absentUntil) return settledBatch(keys);
+  return startBatch(keys, range, opts.shared === false ? unsharedDeps : batchDeps);
+}
+
+// How long batchedBasketCharts gathers asks into one batch. Callers ask from 8-10 workers at once,
+// each between its own cache lookups, so a few tens of ms collects most of a round of asks.
+const GATHER_MS = 25;
+
+/**
+ * basketChart for loaders that ask stock by stock for many stocks, each behind its own shared-cache
+ * entry (the landing movers, the projections' price statistics, the rule-based lists' histories):
+ * when those entries miss together (after the nightly top-up), the misses asked at about the same
+ * time are read as one batch (./batch.ts batchReader), a chunk query per few series instead of a
+ * query per stock. The chunks aren't kept in the shared cache: the callers keep each stock's result
+ * themselves. Each chart is the one basketChart(ticker, range) answers: a stock the batch has no
+ * chart for is read the single-stock way (the store, then Yahoo).
+ */
+export function batchedBasketCharts(range: ChartRange): (ticker: string) => Promise<ChartData | null> {
+  return batchReader((keys) => startStoredChartsBatch(keys, range, { shared: false }), (t) => basketChart(t, range), { waitMs: GATHER_MS });
 }
 
 /** A stock's candles for a range from the store, or null (also for a closes-only series). */
