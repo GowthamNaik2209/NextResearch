@@ -464,3 +464,14 @@ model SignalEvent {
   @@unique([strategyId, day, ticker, kind])
   @@index([emailedAt])
 }
+
+// The moving facts of one IPO deck (price band, issue size, valuation, dates, anchor book,
+// subscription, listing prices), written by the daily IPO check (scripts/ipo-live-set.ts) and laid
+// over the authored deck at read time (src/lib/ipo-content/live-store.ts). The deck's written
+// analysis stays in code until it is rerun; only these facts change day to day. `data` is an
+// IpoLivePatch; the slug is the deck's (src/lib/ipo-content/<slug>.ts), not a foreign key.
+model IpoLive {
+  slug      String   @id
+  data      Json
+  updatedAt DateTime @updatedAt
+}

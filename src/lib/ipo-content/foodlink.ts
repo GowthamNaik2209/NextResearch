@@ -1,7 +1,7 @@
 import type { IpoReport } from "./types";
 
 // Foodlink F&B Holdings (India): RHP dated 19 Nov 2026 (on the BRLM Equirus's site), DRHP dated 27 Jun 2025,
-// SEBI final observation letter 28 Nov 2025. Issue 26-30 Nov 2026, allotment 1 Dec, listing 3 Dec (tentative).
+// SEBI final observation letter 28 Nov 2025. Issue 26-30 Nov 2026 (3.08x), priced at ₹191, listed 3 Dec 2026 at ₹192 on NSE (Upstox, Kotak Neo).
 // Financials FY24-FY26 and H1 FY27 (six months to 30 Sep 2026) are the RHP's restated consolidated figures;
 // revenue is revenue from operations (aggregators such as Chittorgarh show total income).
 export const foodlink: IpoReport = {
@@ -11,25 +11,25 @@ export const foodlink: IpoReport = {
   icon: "FLK",
   sectorLabel: "Restaurants, catering & food services",
   sectorSlug: "consumerbrands",
-  tagline: "A Mumbai luxury wedding and event caterer that also runs banquets and China Bistro restaurants, asking ~₹1,191 Cr",
-  asOf: "Nov 2026",
+  tagline: "A Mumbai luxury wedding and event caterer that also runs banquets and China Bistro restaurants, valued at ~₹1,191 Cr at its ₹191 issue price",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Opens 26 Nov",
-    detail:
-      "The ₹360.76 Cr issue (price band ₹181-191, lot of 78 shares) is open for bids from 26 to 30 Nov 2026, with allotment on 1 Dec and listing on NSE and BSE expected on 3 Dec; the anchor book is on 25 Nov.",
+    label: "Listed 3 Dec",
+    detail: "",
   },
   timeline: [
     { date: "27 Jun 2025", event: "DRHP filed with SEBI (₹160 Cr fresh + 1.20 crore-share OFS)", done: true },
     { date: "28 Nov 2025", event: "SEBI final observation letter received", done: true },
     { date: "19 Nov 2026", event: "RHP filed: fresh issue raised to ₹192 Cr, OFS cut to 88.35 lakh shares; price band ₹181-191", done: true },
-    { date: "25 Nov 2026", event: "Anchor bidding day", done: false },
-    { date: "26 Nov 2026", event: "Issue opens", done: false },
-    { date: "30 Nov 2026", event: "Issue closes", done: false },
-    { date: "1 Dec 2026", event: "Basis of allotment", done: false },
-    { date: "3 Dec 2026", event: "Listing on NSE and BSE (expected)", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "25 Nov 2026", open: "26 Nov 2026", close: "30 Nov 2026", allotment: "1 Dec 2026", listing: "3 Dec 2026" },
+    subscription: { asOf: "30 Nov", final: true, overall: 3.08 },
+    listing: { nse: 192, bse: 192.15 },
+  },
 
   issue: {
     size: "₹360.76 Cr at the upper band",
@@ -37,6 +37,7 @@ export const foodlink: IpoReport = {
     freshCr: 192,
     ofsCr: 168.76,
     ofsShares: "88.35 lakh shares",
+    issuePrice: 191,
     priceBand: "₹181 - 191",
     lotSize: "78 shares (₹14,898 at the upper band)",
     faceValue: "₹2",
@@ -54,7 +55,7 @@ export const foodlink: IpoReport = {
     line: "Revenue grew ~23% a year over FY24-26 and EBITDA more than doubled, but the business is lumpy (two thirds of sales come in the October-March wedding season), lost money in FY24 and in H1 FY27, and faces open tax proceedings; at ~41x FY26 earnings the price leaves little room, though it is about half what pre-IPO investors paid in 2025.",
   },
   keyStats: [
-    { label: "Issue size", value: "₹360.76 Cr", sub: "₹192 Cr fresh + ₹168.76 Cr offer for sale" },
+    { label: "Issue size", value: "₹360.76 Cr", sub: "₹192 Cr fresh + ₹168.76 Cr offer for sale; subscribed 3.08x" },
     { label: "Valuation at upper band", value: "~₹1,191 Cr", sub: "~41x FY26 profit; ~2.1x FY26 revenue (post-issue)" },
     { label: "Revenue, FY26", value: "₹567.5 Cr", sub: "+25.9% YoY; profit ₹29.1 Cr (₹14.3 Cr in FY25)" },
     { label: "Loss, H1 FY27", value: "₹16.2 Cr", sub: "Seasonally weak half; UAE unit hit by regional conflict" },
@@ -211,5 +212,6 @@ export const foodlink: IpoReport = {
     { title: "Foodlink F&B Holdings (India) IPO date, price, issue details and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/foodlink-fb-ipo/2493/", year: "2026" },
     { title: "Foodlink F&B Holdings IPO price band set at ₹181-191 per share; lot size and key dates", source: "Upstox", url: "https://upstox.com/news/market-news/ipo/foodlink-f-and-b-holdings-ipo-price-band-set-at-181-191-per-share-check-lot-size-and-key-dates/article-203832/", year: "2026" },
     { title: "Foodlink F&B Holdings files DRHP with SEBI for IPO", source: "IIFL (India Infoline)", url: "https://www.indiainfoline.com/news/business/foodlink-fb-holdings-files-drhp-with-sebi-for-ipo", year: "2025" },
+    { title: "Foodlink F&B Holdings shares list at 0.5% premium on NSE", source: "Upstox", url: "https://upstox.com/news/market-news/ipo/foodlink-f-and-b-holdings-shares-list-at-0-5-premium-on-nse-here-s-how-much-investors-made-per-lot/article-204385/", year: "2026" },
   ],
 };

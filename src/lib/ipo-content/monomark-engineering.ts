@@ -2,7 +2,7 @@ import type { IpoReport } from "./types";
 
 // Monomark Engineering (India) Ltd. Figures from the RHP dated 21 Nov 2026 (restated consolidated,
 // on the BRLM Holani Consultants' site) unless a field names another source; price band, lot and
-// dates as reported by Chittorgarh and Kotak Neo (Nov 2026).
+// dates as reported by Chittorgarh and Kotak Neo (Nov 2026); final subscription (139.82x) from IPO Guru and Upstox (Dec 2026).
 export const monomarkEngineering: IpoReport = {
   slug: "monomark-engineering",
   name: "Monomark Engineering",
@@ -10,24 +10,24 @@ export const monomarkEngineering: IpoReport = {
   icon: "MEI",
   sectorLabel: "Industrial O&M & engineering services",
   tagline: "A Chittorgarh-based plant operations and maintenance contractor, mostly for Vedanta group metal plants, raising ₹175.5 Cr for working capital",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Opens 2 Dec",
-    detail:
-      "SEBI cleared the DRHP on 4 Sep 2026 and the RHP is dated 21 Nov 2026. The ₹175.5 Cr all-fresh issue (₹60-65 band) takes anchor bids on 1 Dec, is open from 2 to 4 Dec, with allotment on 7 Dec and listing on NSE and BSE planned for 9 Dec 2026. It is a mainboard issue, not SME.",
+    label: "Closed · lists 9 Dec",
+    detail: "",
   },
   timeline: [
     { date: "30 Mar 2026", event: "DRHP filed with SEBI, BSE and NSE for 2.70 crore fresh shares", done: true },
     { date: "4 Sep 2026", event: "SEBI observations received", done: true },
     { date: "21 Nov 2026", event: "RHP filed; price band later set at ₹60-65, lot of 225 shares", done: true },
-    { date: "1 Dec 2026", event: "Anchor investor bidding", done: false },
-    { date: "2 Dec 2026", event: "Issue opens", done: false },
-    { date: "4 Dec 2026", event: "Issue closes", done: false },
-    { date: "7 Dec 2026", event: "Basis of allotment finalised", done: false },
-    { date: "9 Dec 2026", event: "Listing on NSE and BSE (tentative)", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "1 Dec 2026", open: "2 Dec 2026", close: "4 Dec 2026", allotment: "7 Dec 2026", listing: "9 Dec 2026" },
+    subscription: { asOf: "4 Dec", final: true, overall: 139.82, qib: 133.27, retail: 87.35 },
+    note: "It is a mainboard issue, not SME.",
+  },
 
   issue: {
     size: "₹175.50 Cr at the ₹65 upper band (2.70 crore fresh shares)",
@@ -51,7 +51,7 @@ export const monomarkEngineering: IpoReport = {
     line: "Revenue has grown ~20% a year on multi-year plant contracts, but about 78% of it comes from the Vedanta group, margins are thin and Q1 FY27 was weak; at ~24x FY26 earnings after the issue, the price assumes those contracts keep renewing.",
   },
   keyStats: [
-    { label: "Issue size", value: "₹175.5 Cr", sub: "All fresh issue at ₹60-65; no offer for sale" },
+    { label: "Issue size", value: "₹175.5 Cr", sub: "All fresh issue at ₹60-65; subscribed ~140x" },
     { label: "Valuation at upper band", value: "~₹624 Cr", sub: "~24x FY26 PAT and ~1.1x FY26 revenue, post-issue" },
     { label: "Revenue, FY26", value: "₹561.9 Cr", sub: "+18.3% YoY; PAT ₹25.9 Cr (+42%)" },
     { label: "Unexecuted order book, Sep 2026", value: "₹1,762 Cr", sub: "~3.1x FY26 revenue; 28 ongoing projects" },
@@ -208,5 +208,6 @@ export const monomarkEngineering: IpoReport = {
     { title: "SEBI clears Monomark Engineering, RKB Global IPOs", source: "Kotak Neo", url: "https://www.kotakneo.com/news/regulations/sebi-clears-monomark-engineering-rkb-global-ipos/", year: "2026" },
     { title: "Monomark Engineering (India) Limited files DRHP with BSE, NSE", source: "The Tribune", url: "https://www.tribuneindia.com/news/business/monomark-engineering-india-limited-files-drhp-with-bse-nse/", year: "2026" },
     { title: "Upcoming IPOs: Monomark Engineering, 2-4 Dec, ₹60-65, mainboard", source: "IPO Watch", url: "https://ipowatch.in/?p=138932", year: "2026" },
+    { title: "Monomark Engineering IPO subscribed 139.82x, retail 87.35x", source: "IPO Guru", url: "https://www.ipoguru.in/news/monomark-engineering-ipo-final-subscription", year: "2026" },
   ],
 };
