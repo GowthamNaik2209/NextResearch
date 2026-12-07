@@ -88,6 +88,8 @@ Edition dates: the edition dated D+1 covers day D (IST calendar day, 00:00 to 23
   the stats row becomes one line "Markets closed on <day>; last close <date>: Nifty <x>, Sensex <y>"
   linking to that close's edition, and "In 30 seconds" drops its market and flows lines and uses the
   next stories instead.
+- Closed-day editions also carry an **industry spotlight** (owner's decision, see "Closed-day
+  spotlight" below), placed right after page one.
 - *(Builder-check call)* If an edition is not built by 11:55 pm, the owner gets an email through the
   existing Resend mailer (the NextResearch owner address) and the run is logged on the ops
   dashboard; the previous edition stays up.
@@ -114,6 +116,24 @@ and the edition still publishes, as `src/lib/brief/market.ts` does today.
 | Money flows | FII and DII cash (day and month so far), FII index-futures long share, bulk and block deals with round trips netted out | stored flows and deals |
 | Week ahead | Next 7 days: IPO listings, market-wide dates (`key-dates.ts`), and covered companies' results dates, ex-dividend and record dates; says so when no covered company has results | IPO content; **NSE corporate actions and board meetings feeds** (Yahoo's calendar found 1 date across 935 companies) |
 | Footer | Sources, build and publish times, "For information only, not investment advice" | |
+
+### Closed-day spotlight (owner's decision)
+
+Every edition covering a weekend day or an NSE holiday features one industry or policy module from
+the platform, rotating, with figures as on the covered date (the last close on or before it).
+- Rotation: the live (not muted) industry and policy modules, indices left out, in a fixed order
+  (by slug); each closed-day edition takes the next one after the previous closed-day edition's
+  spotlight, wrapping round. A module with no 1M basket return is skipped. A new module joins the
+  rotation in its slug position. The chosen slug is stored in the edition's data.
+- Contents *(my proposal, all existing data)*: its basket's return over 1W, 1M, 3M, 1Y and 3Y
+  against the Nifty 50 (`BasketReturn`); its five largest covered companies by market value with
+  each one's 1-month move and FY26 revenue growth (company table, the site's one snapshot); its
+  52-week highs over the past week; the past week's headlines and material filings on its
+  companies (stored headlines and filings); links to its map and Pro table.
+- Heading: "Spotlight: <module name>", with "Figures as of <last close>" under it.
+- It sits after page one; the In 30 seconds box gets one spotlight line.
+- The Sunday Industry Week email lives outside the app (local content work), so the rotation does not
+  check it; a Sunday spotlight may match that week's email industry.
 
 ### Late arrivals (owner's decision)
 
