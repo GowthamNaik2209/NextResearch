@@ -160,6 +160,8 @@ export type EditionData = {
   filings?: SizedFiling[];
   flows?: FlowsPart;
   ahead?: AheadItem[];
+  /** Covered companies' own dates over the next 14 days (market-wide items left out); filtered to a reader's saved stocks in the personal section. */
+  companyDates?: AheadItem[];
   spotlight?: SpotlightPart;
   /** Closed days only: the last close on or before the covered day, for "Markets closed on <day>; last close <date>: Nifty <x>, Sensex <y>"
    *  (`lastClose` is that close's day, "YYYY-MM-DD", whose edition the line links to). */
@@ -188,6 +190,7 @@ export type PersonalPart =
       stocks: PersonalStock[];
       news: Story[];
       industries: { slug: string; ret: number }[];
-      baskets: { name: string; ret: number }[];
+      /** `ret` is null when the day move cannot be told exactly from stored prices. */
+      baskets: { name: string; ret: number | null }[];
       ahead: AheadItem[];
     };

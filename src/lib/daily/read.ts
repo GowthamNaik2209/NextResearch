@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isPublished } from "./dates";
 import type { EditionData, EditionRow } from "./types";
 
-const ARRAY_KEYS = ["global", "brief30", "stories", "afterBell", "industries", "filings", "ahead"] as const;
+const ARRAY_KEYS = ["global", "brief30", "stories", "afterBell", "industries", "filings", "ahead", "companyDates"] as const;
 const OBJECT_KEYS = ["market", "lead", "late", "results", "tape", "flows", "spotlight", "closed"] as const;
 
 /** True for an object whose present sections have the right container type (array or object). */

@@ -69,6 +69,7 @@ const inputs = (o: Partial<EditionInputs> = {}): EditionInputs => ({
   deals: [],
   results: [],
   ahead: [],
+  companyDates: [],
   companies,
   modules,
   with1M: modules.map((m) => m.slug),
@@ -82,7 +83,7 @@ test("every market source down: news only, market sections absent, each missing 
     head({ url: `https://news/${n}`, ticker: `T${n}`, sectorSlug: modules[n % modules.length].slug, headline: `Company ${n} opens a new plant`, publishedAt: at(`1${n % 10}:0${n % 6}`) }),
   );
   const out = assembleEdition(
-    inputs({ indices: null, flows: null, breadth: null, vix: null, global: null, basket1D: null, bars: null, deals: null, results: null, ahead: null, headlines }),
+    inputs({ indices: null, flows: null, breadth: null, vix: null, global: null, basket1D: null, bars: null, deals: null, results: null, ahead: null, companyDates: null, headlines }),
   );
   assert.equal(out.marketDay, true, "the price store still has a Nifty bar for the day");
   assert.equal(out.data.market, undefined);
@@ -247,6 +248,11 @@ test("slugs come from the company data, never from the ticker", () => {
   );
   assert.deepEqual(out.data.ahead?.map((a) => a.slug), ["alpha tech", null, "new-co"]);
   assert.equal(out.data.results?.reported[0].slug, "beta bank");
+  const dated = assembleEdition(inputs({ companyDates: [{ day: "2026-12-20", kind: "results", label: "Alpha Tech results", ticker: "AAA", slug: null }] }));
+  assert.deepEqual(dated.data.companyDates?.map((a) => a.slug), ["alpha tech"]);
+  const none = assembleEdition(inputs({ companyDates: null }));
+  assert.equal(none.data.companyDates, undefined);
+  assert.ok(none.notes.some((n) => /company dates/.test(n)));
   assert.equal(out.data.results?.reportedCount, 1);
   const story = out.data.stories!.find((s) => s.ticker === "ZZZ")!;
   assert.equal(story.companySlug, null);

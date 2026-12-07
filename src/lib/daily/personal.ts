@@ -3,15 +3,13 @@
 // stored: the section is built per request and only for the latest edition.
 import { prisma } from "@/lib/prisma";
 import { crossedLevel } from "@/lib/brief/watchlist";
-import { backtestBasket } from "@/lib/baskets/run";
-import { cutTo } from "@/lib/baskets/periods";
-import { heldStrategy } from "@/lib/baskets/strategy";
+import { basketStock } from "@/lib/baskets/industry";
+import { targetWeights } from "@/lib/baskets/rebalance";
 import { readBasketReturns } from "@/lib/baskets/basket-returns";
 import { getSector } from "@/lib/sector-content";
 import { companySlug } from "@/lib/sector-content/companies";
 import { editionDateFor } from "./dates";
 import { readBars } from "./build";
-import { weekAhead } from "./calendar";
 import { signedPct, timeIst } from "./format";
 import { isNewHigh, isNewLow, type Bar } from "./tape";
 import { monthMovePct } from "./stories";
@@ -42,7 +40,7 @@ export type PersonalInput = {
   headlines: Story[];
   /** The reader's followed industries with their 1-day move (retired or missing ones already left out). */
   follows: { slug: string; ret: number }[];
-  baskets: { name: string; ret: number }[];
+  baskets: { name: string; ret: number | null }[];
   /** Dated items for the next 14 days (market-wide and company); filtered to saved stocks here. */
   ahead: AheadItem[];
 };
@@ -68,7 +66,7 @@ function stockRow(s: PersonalInput["saved"][number], bars: Bar[], day: string): 
       slug: s.slug,
       name: s.name,
       close: last.close,
-      dayPct: prev ? round2(pctMove(prev.close, last.close)) : null,
+      dayPct: prev && prev.close > 0 ? round2(pctMove(prev.close, last.close)) : null,
       monthPct: month == null ? null : round2(month),
       sincePct: known ? round2(pctMove(s.priceAtAdd, last.close)) : null,
     },
@@ -100,12 +98,12 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
     if (r.last.day !== day) continue;
     if (isNewHigh(r.last.close, r.prior)) alerts.push(`${s.name} closed at a 52-week high`);
     else if (isNewLow(r.last.close, r.prior)) alerts.push(`${s.name} closed at a 52-week low`);
-    if (r.prev && s.priceAtAdd > 0) {
+    if (r.prev && r.prev.close > 0 && s.priceAtAdd > 0) {
       const level = crossedLevel(pctMove(s.priceAtAdd, r.prev.close), pctMove(s.priceAtAdd, r.last.close));
       if (level != null) alerts.push(`${s.name} crossed ${level > 0 ? "+" : "−"}${Math.abs(level)}% since you added it`);
     }
     const move = r.row.dayPct;
-    if (move != null && Math.abs(r.prev ? pctMove(r.prev.close, r.last.close) : 0) >= QUIET_MOVE_PCT && !hasNews.has(s.ticker)) {
+    if (move != null && r.prev && r.prev.close > 0 && Math.abs(pctMove(r.prev.close, r.last.close)) >= QUIET_MOVE_PCT && !hasNews.has(s.ticker)) {
       quiet.push(`${s.name} ${move < 0 ? "fell" : "rose"} ${signedPct(Math.abs(move), 1).slice(1)} with no news or filing on ${dayLabel(day)}`);
     }
   }
@@ -150,71 +148,93 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
   return { empty: false, alerts, stocks, news, industries: input.follows, baskets: input.baskets, ahead };
 }
 
+/**
+ * A held basket's move on `day`, % (null when it cannot be told exactly). Bought on the first
+ * common session of the last month at `weights` (fractions summing to 1) and held, as the app's basket
+ * backtest holds it, so the day's weights are the drifted ones. Needs every stock to have a bar on
+ * `day`, one shared previous session, and a bar on the shared start day; otherwise null, never a partial figure.
+ */
+export function basketDayMove(weights: Map<string, number>, bars: Map<string, Bar[]>, day: string): number | null {
+  if (!weights.size) return null;
+  const monthAgo = new Date(`${day}T00:00:00Z`);
+  monthAgo.setUTCMonth(monthAgo.getUTCMonth() - 1);
+  const from = monthAgo.toISOString().slice(0, 10);
+  const series: { w: number; at: Map<string, number>; first: string }[] = [];
+  let prevDay: string | null = null;
+  for (const [ticker, w] of weights) {
+    const inWindow = (bars.get(ticker) ?? []).filter((b) => b.day >= from && b.day <= day && b.close > 0);
+    const last = inWindow[inWindow.length - 1];
+    const before = inWindow[inWindow.length - 2];
+    if (!last || last.day !== day || !before) return null;
+    if (prevDay != null && prevDay !== before.day) return null;
+    prevDay = before.day;
+    series.push({ w, at: new Map(inWindow.map((b) => [b.day, b.close])), first: inWindow[0].day });
+  }
+  const start = series.map((x) => x.first).sort().pop()!;
+  let prevValue = 0;
+  let dayValue = 0;
+  for (const x of series) {
+    const c0 = x.at.get(start);
+    const cPrev = x.at.get(prevDay!);
+    const cDay = x.at.get(day);
+    if (c0 == null || cPrev == null || cDay == null) return null;
+    prevValue += (x.w * cPrev) / c0;
+    dayValue += (x.w * cDay) / c0;
+  }
+  return prevValue > 0 ? round2(pctMove(prevValue, dayValue)) : null;
+}
+
 // ---- Reading (stored data only; verified by the type checker, not by unit tests) ----
 
 const dayDate = (d: string) => new Date(`${d}T00:00:00Z`);
 const istWindow = (d: string) => ({ gte: new Date(`${d}T00:00:00+05:30`), lt: new Date(Date.parse(`${d}T00:00:00+05:30`) + DAY_MS) });
 
-// The 14-day calendar is NSE feeds; one fetch per edition is shared by every reader for an hour.
-let aheadCache: { editionDate: string; at: number; items: AheadItem[] } | null = null;
-const AHEAD_TTL_MS = 60 * 60_000;
+const MAX_BASKETS = 20;
 
-async function aheadFor(e: EditionRow): Promise<AheadItem[]> {
-  if (aheadCache && aheadCache.editionDate === e.editionDate && Date.now() - aheadCache.at < AHEAD_TTL_MS) return aheadCache.items;
-  try {
-    const items = await weekAhead(e.editionDate, AHEAD_DAYS);
-    aheadCache = { editionDate: e.editionDate, at: Date.now(), items };
-    return items;
-  } catch (err) {
-    console.warn("[daily] 14-day look ahead failed, using the edition's 7 days", err instanceof Error ? err.message : err);
-    return e.data.ahead ?? [];
-  }
-}
-
-async function basketMoves(userId: string): Promise<{ name: string; ret: number }[]> {
+async function basketMoves(userId: string, day: string): Promise<{ name: string; ret: number | null }[]> {
   const rows = await prisma.basket.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
+    take: MAX_BASKETS,
     select: { name: true, weighting: true, customWeighting: true, items: { select: { ticker: true, weight: true } } },
   });
-  const out = await Promise.all(
-    rows.map(async (b) => {
-      if (!b.items.length) return null;
-      // As the basket's own page reads it: custom weights win, then market cap, else equal.
-      const strategy = b.customWeighting
-        ? heldStrategy("custom", Object.fromEntries(b.items.filter((i) => i.weight != null).map((i) => [i.ticker, i.weight!])))
-        : heldStrategy(b.weighting === "MCAP" ? "mcap" : "equal");
-      try {
-        // The app's basket return code: the 1M backtest cut to its latest two closes (periods.ts 1D).
-        const bt = await backtestBasket(b.items.map((i) => i.ticker), "1M", strategy);
-        const pts = cutTo(bt.points, "1D");
-        if (bt.pending?.length || pts.length < 2 || !(pts[0].c > 0)) return null;
-        return { name: b.name, ret: round2(pctMove(pts[0].c, pts[pts.length - 1].c)) };
-      } catch (err) {
-        console.warn(`[daily] basket "${b.name}" day move failed`, err instanceof Error ? err.message : err);
-        return null;
-      }
-    }),
-  );
-  return out.filter((x): x is { name: string; ret: number } => x != null);
+  const tickers = [...new Set(rows.flatMap((b) => b.items.map((i) => i.ticker)))];
+  const from = new Date(Date.parse(`${day}T00:00:00Z`) - 45 * DAY_MS).toISOString().slice(0, 10);
+  // Price store only: no Yahoo on this path.
+  const bars = await readBars(tickers, from, day);
+  return rows.map((b) => {
+    const stocks = b.items.map((i) => ({ ticker: i.ticker, mcapCr: basketStock(i.ticker)?.mcapCr ?? null, weight: i.weight }));
+    // As the basket's own page reads it: custom weights win, then market cap, else equal.
+    const custom = b.customWeighting ? Object.fromEntries(stocks.filter((x) => x.weight != null).map((x) => [x.ticker, x.weight!])) : undefined;
+    const scheme = b.customWeighting ? "custom" : b.weighting === "MCAP" ? "mcap" : "equal";
+    return { name: b.name, ret: basketDayMove(targetWeights(stocks, scheme, custom), bars, day) };
+  });
 }
 
-/** One reader's section for the (latest) edition `e`: read per request from stored data, never cached across readers. */
-export async function personalFor(userId: string, e: EditionRow): Promise<PersonalPart> {
+/** One reader's section for the (latest) edition `e`: read per request from stored data (no network), never cached across readers. Null (logged) when any read fails. */
+export async function personalFor(userId: string, e: EditionRow): Promise<PersonalPart | null> {
+  try {
+    return await readPersonal(userId, e);
+  } catch (err) {
+    console.error("[daily] personal section failed", err);
+    return null;
+  }
+}
+
+async function readPersonal(userId: string, e: EditionRow): Promise<PersonalPart> {
   const rows = await prisma.watchlist.findMany({ where: { userId }, orderBy: { addedAt: "asc" }, select: { priceAtAdd: true, company: { select: { ticker: true, name: true } } } });
   if (!rows.length) return { empty: true, line: EMPTY_LINE };
   const saved = rows.map((r) => ({ ticker: r.company.ticker, slug: companySlug(r.company.ticker), name: r.company.name, priceAtAdd: Number(r.priceAtAdd) }));
   const tickers = saved.map((s) => s.ticker);
   const from = new Date(Date.parse(`${e.covers}T00:00:00Z`) - 400 * DAY_MS).toISOString().slice(0, 10);
 
-  const [bars, events, stored, follows, daily, baskets, ahead] = await Promise.all([
+  const [bars, events, stored, follows, daily, baskets] = await Promise.all([
     readBars(tickers, from, e.covers),
     prisma.signalEvent.findMany({ where: { day: dayDate(e.covers), strategy: { userId } }, select: { ticker: true, kind: true, reason: true, strategy: { select: { name: true } } } }),
     prisma.storedHeadline.findMany({ where: { ticker: { in: tickers }, publishedAt: istWindow(e.covers) }, orderBy: { publishedAt: "desc" } }),
     prisma.industryFollow.findMany({ where: { userId }, orderBy: { followedAt: "asc" }, select: { sectorSlug: true } }),
     readBasketReturns(prisma),
-    basketMoves(userId),
-    aheadFor(e),
+    basketMoves(userId, e.covers),
   ]);
 
   const names = new Map(saved.map((s) => [s.ticker, s]));
@@ -248,7 +268,8 @@ export async function personalFor(userId: string, e: EditionRow): Promise<Person
       headlines,
       follows: followed,
       baskets,
-      ahead: ahead.length ? ahead : (e.data.ahead ?? []),
+      // The 14-day company dates stored by the build (no network here); an older edition without them falls back to its 7 days.
+      ahead: e.data.companyDates ?? e.data.ahead ?? [],
     },
     e.editionDate,
   );

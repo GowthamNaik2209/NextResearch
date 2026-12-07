@@ -23,7 +23,7 @@ import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import { listCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 import { CONTACT_EMAIL } from "@/lib/site";
-import { weekAhead } from "./calendar";
+import { weekAhead, windowAhead } from "./calendar";
 import { dedupeFilings, isRoundTrip } from "./clean";
 import { buildCovers, editionDateFor, isPublished, istDay, publishAtFor } from "./dates";
 import { pickLate, storeFilings } from "./filings-store";
@@ -86,6 +86,8 @@ export type EditionInputs = {
   deals: DealView[] | null;
   results: ResultRow[] | null;
   ahead: AheadItem[] | null;
+  /** Covered companies' own dates (results meetings, ex-dividend, record) over the next 14 days, for the readers' personal sections; null when they did not load. */
+  companyDates: AheadItem[] | null;
   companies: Map<string, CompanyFacts>;
   /** The live industry and policy modules (not muted, no index). */
   modules: { slug: string; name: string }[];
@@ -362,6 +364,8 @@ export function assembleEdition(i: EditionInputs): Assembled {
   }
   if (i.ahead) data.ahead = i.ahead.map((a) => (a.ticker && !a.slug ? { ...a, slug: co(a.ticker)?.slug ?? null } : a));
   else note("ahead", "the week ahead did not load");
+  if (i.companyDates) data.companyDates = i.companyDates.map((a) => (a.ticker && !a.slug ? { ...a, slug: co(a.ticker)?.slug ?? null } : a));
+  else note("companyDates", "the 14-day company dates did not load");
 
   // ---- the lead
   const top = stories[0];
@@ -559,7 +563,7 @@ export async function buildEdition(now: Date): Promise<BuildResult> {
       prevBuilt ? prisma.storedFiling.findMany({ where: { filedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       prevBuilt ? prisma.storedHeadline.findMany({ where: { publishedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       storedDeals(),
-      settle(weekAhead(editionDate, 7), null, "daily week ahead"),
+      settle(weekAhead(editionDate, 14), null, "daily week ahead"),
       settle(slugsWith1M().then((s) => [...s]), null, "daily 1M returns"),
       settle(
         prisma.dailyEdition.findFirst({ where: { covers: { lt: coversDate }, spotlight: { not: null } }, orderBy: { covers: "desc" }, select: { spotlight: true } }).then((r) => r?.spotlight ?? null),
@@ -599,7 +603,9 @@ export async function buildEdition(now: Date): Promise<BuildResult> {
     lateHeadlines,
     deals,
     results: results.rows,
-    ahead,
+    // One NSE read of 14 days: the first 7 are the market-wide week ahead, the company dates feed the personal sections.
+    ahead: ahead && windowAhead(ahead, editionDate, 7),
+    companyDates: ahead && ahead.filter((a) => a.ticker != null),
     companies,
     modules,
     with1M,

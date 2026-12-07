@@ -156,3 +156,34 @@ test("a closed day: saved stocks show the last close, with no day-specific alert
   assert.equal(p.stocks[0].close, 120);
   assert.deepEqual(p.alerts, []);
 });
+
+import { basketDayMove } from "./personal";
+
+test("basketDayMove: held weights drift; equal start gives the value-weighted day move", () => {
+  const ds = ["2026-11-20", "2026-12-04", D];
+  const mk = (cs: number[]) => ds.map((d, i) => bar(d, cs[i]));
+  const bars = new Map([["A", mk([100, 100, 110])], ["B", mk([100, 200, 200])]]);
+  // Start equal (0.5 each): prev value = 0.5*1 + 0.5*2 = 1.5; day value = 0.5*1.1 + 0.5*2 = 1.55.
+  const ret = basketDayMove(new Map([["A", 0.5], ["B", 0.5]]), bars, D);
+  assert.equal(ret, 3.33);
+});
+
+test("basketDayMove: any stock missing the day or the previous session gives null, never a partial figure", () => {
+  const ds = ["2026-11-20", "2026-12-04", D];
+  const full = ds.map((d) => bar(d, 100));
+  const noDay = full.slice(0, 2);
+  const noPrev = [full[0], full[2]];
+  const w = new Map([["A", 0.5], ["B", 0.5]]);
+  assert.equal(basketDayMove(w, new Map([["A", full], ["B", noDay]]), D), null);
+  assert.equal(basketDayMove(w, new Map([["A", full], ["B", noPrev]]), D), null);
+  assert.equal(basketDayMove(w, new Map([["A", full]]), D), null);
+  assert.equal(basketDayMove(new Map(), new Map(), D), null);
+});
+
+test("a zero previous close cannot produce NaN or Infinity", () => {
+  const p = personalPart(base({ bars: new Map([["AAA", [bar("2026-12-04", 0), bar(D, 100)]]]) }));
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  assert.equal(p.stocks[0].dayPct, null);
+  assert.ok(p.alerts.every((a) => !/NaN|Infinity/.test(a)));
+});
