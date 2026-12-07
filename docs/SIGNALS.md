@@ -87,7 +87,8 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - A basket is an industry ("industry:<slug>", every listed stock mapped in it) or one of the user's
   own baskets (`src/lib/signals/targets.ts`). The same rules run on every stock, each in its own
   slot: in the stock while its rules hold it, in cash otherwise (`src/lib/signals/basket.ts`).
-- Slots are sized by the basket's weighting (`src/lib/signals/weighting.ts`): equal, market cap, or
+- Slots are sized by the basket's weighting (`src/lib/signals/weighting.ts`): equal, market cap (each
+  stock's cap on the slot's first day: today's cap x that day's close / the latest close), or
   the user's own %, always the basket's saved one (an own basket's as stored, an industry basket's
   equal), for the page and the nightly alerts alike; a line over the results says which. There is no
   weighting control on Signals. The basket's value is the

@@ -3,9 +3,13 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { getSector, listSectorSlugs, listSectors } from "@/lib/sector-content";
 import { SectorExplorer } from "@/components/sector-explorer/SectorExplorer";
-import { getCurrentUser } from "@/lib/auth";
+import { stagingSessionUser } from "@/lib/staging-user";
 import { NOT_FOUND_METADATA, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials, financialsFor } from "@/lib/financials/load";
+
+// Cached like the sector overview: the figures are the database snapshot, re-read every 15 minutes.
+// The account button fills itself in the browser, so nothing here reads the request.
+export const revalidate = 900;
 
 export async function generateStaticParams() {
   await ensureFinancials();
@@ -50,9 +54,6 @@ export default async function SectorExplorePage({ params }: { params: Promise<{ 
     .filter((s) => (!s.muted || s.slug === slug) && s.category !== "index" && s.stage !== "heatmap")
     .map((s) => ({ slug: s.slug, name: s.name, category: s.category === "policy" ? ("policy" as const) : ("industry" as const) }));
 
-  const user = await getCurrentUser();
-  const displayName = (user?.user_metadata?.display_name as string | undefined) ?? null;
-
   // dvh, not vh: on phones 100vh is the viewport *without* the browser's address bar, so the page was
   // taller than the screen and scrolled a little, dragging the top bar around. Fixed + overflow-hidden
   // keeps the explorer pinned to the visible screen; it scrolls its own panels.
@@ -62,7 +63,7 @@ export default async function SectorExplorePage({ params }: { params: Promise<{ 
           linking and the guided tour — Next requires a Suspense boundary around any
           client component that does, even one rendered from a static page like this. */}
       <Suspense fallback={<ExplorerLoading heatmap={sector.stage === "heatmap"} />}>
-        <SectorExplorer slug={slug} figures={figures} userEmail={user?.email ?? null} displayName={displayName} maps={maps} />
+        <SectorExplorer slug={slug} figures={figures} stagingUser={stagingSessionUser()} maps={maps} />
       </Suspense>
     </div>
   );

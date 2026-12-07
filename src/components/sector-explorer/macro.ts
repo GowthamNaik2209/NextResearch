@@ -28,6 +28,7 @@ export function combineScenarios(sector: SectorWithSlug, picked: Scenario[]): Co
 export type EpisodeData = { from: string; to: string; index: number | null; stocks: Record<string, number> };
 export type Episodes = { status: "idle" | "loading" | "error" } | { status: "ok"; list: (ScenarioEpisode & { scenario: string; data: EpisodeData })[] };
 
+// Keyed by page and window ("slug:from:to"): the same window has different stocks on each page.
 const loaded = new Map<string, EpisodeData>();
 
 /** The picked scenarios' episodes, each stock's and the index's actual move over each (one request). */
@@ -39,7 +40,7 @@ export function useEpisodes(slug: string, picked: Scenario[]): Episodes {
   const tries = got?.key === key ? got.tries : 0;
   useEffect(() => {
     if (!key) return;
-    const missing = key.split(",").filter((w) => !loaded.has(w));
+    const missing = key.split(",").filter((w) => !loaded.has(`${slug}:${w}`));
     if (!missing.length) return;
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -51,9 +52,9 @@ export function useEpisodes(slug: string, picked: Scenario[]): Episodes {
     fetch(`/api/episodes?sector=${encodeURIComponent(slug)}&w=${missing.join(",")}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(r)))
       .then((j: { episodes: EpisodeData[] }) => {
-        for (const e of j.episodes) loaded.set(`${e.from}:${e.to}`, e);
+        for (const e of j.episodes) loaded.set(`${slug}:${e.from}:${e.to}`, e);
         // A window the answer left out would otherwise keep the panel "replaying" for good.
-        if (missing.every((w) => loaded.has(w))) {
+        if (missing.every((w) => loaded.has(`${slug}:${w}`))) {
           if (live) setGot({ key, ok: true, tries });
         } else fail();
       })
@@ -64,7 +65,7 @@ export function useEpisodes(slug: string, picked: Scenario[]): Episodes {
     };
   }, [slug, key, tries]);
   if (!key) return { status: "idle" };
-  const list = withEp.map((s) => ({ ...s.episode!, scenario: s.title, data: loaded.get(`${s.episode!.from}:${s.episode!.to}`) }));
+  const list = withEp.map((s) => ({ ...s.episode!, scenario: s.title, data: loaded.get(`${slug}:${s.episode!.from}:${s.episode!.to}`) }));
   if (list.every((e) => e.data)) return { status: "ok", list: list as (ScenarioEpisode & { scenario: string; data: EpisodeData })[] };
   return got?.key === key && !got.ok ? { status: "error" } : { status: "loading" };
 }

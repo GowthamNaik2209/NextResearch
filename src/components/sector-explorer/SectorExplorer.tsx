@@ -26,7 +26,8 @@ import { combineScenarios, useEpisodes } from "./macro";
 import { CompanyComparison } from "./CompanyComparison";
 import { WatchlistButton } from "./WatchlistButton";
 import { MapSwitcher, type MapListItem } from "./MapSwitcher";
-import { UserMenu } from "@/components/UserMenu";
+import { AccountMenu } from "@/components/AccountSlot";
+import type { SessionUser } from "@/lib/auth-session";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ShortcutLink } from "@/components/KeyboardShortcuts";
 import { BackLink } from "@/components/BackLink";
@@ -52,13 +53,14 @@ type Props = {
   slug: string;
   // This sector's company figures by ticker, from the database (the explore page loads them).
   figures: Record<string, SupplierFinancials>;
-  userEmail?: string | null;
-  displayName?: string | null;
+  /** Staging's skip-login test user (src/lib/staging-user.ts); null elsewhere, where the account
+   * button reads the session in the browser. */
+  stagingUser?: SessionUser | null;
   /** Every live map for the header's map switcher (slug, name, category only; built by the explore page). */
   maps?: MapListItem[];
 };
 
-export function SectorExplorer({ slug, figures, userEmail = null, displayName = null, maps = [] }: Props) {
+export function SectorExplorer({ slug, figures, stagingUser = null, maps = [] }: Props) {
   const searchParams0 = useSearchParams();
   // Fill this sector's suppliers (`f`) before anything below reads them. Idempotent (the same
   // figures land in the same places), so running it during render is safe.
@@ -684,7 +686,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
               <path d="M12 21s-7.5-4.6-10.2-9.3C.1 8.9 1 5.3 4.3 4.1c2.3-.8 4.6.1 5.9 2 .5.7 1.4 1.9 1.8 2.5.4-.6 1.3-1.8 1.8-2.5 1.3-1.9 3.6-2.8 5.9-2 3.3 1.2 4.2 4.8 2.5 7.6C19.5 16.4 12 21 12 21z" />
             </svg>
           </ShortcutLink>
-          <UserMenu key={`${userEmail ?? "anon"}-${displayName}`} email={userEmail} displayName={displayName} />
+          <AccountMenu staging={stagingUser} />
         </div>
       </header>
 

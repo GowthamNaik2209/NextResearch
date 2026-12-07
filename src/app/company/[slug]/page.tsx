@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WatchlistButton } from "@/components/sector-explorer/WatchlistButton";
 import { OpenStockCard } from "@/components/stock/OpenStockCard";
-import { getCompanyPage, listCompanyPages, primaryAppearance, type CompanyPage } from "@/lib/sector-content/companies";
+import { getCompanyPage, primaryAppearance, type CompanyPage } from "@/lib/sector-content/companies";
 import { getSector } from "@/lib/sector-content";
 import { NOT_FOUND_METADATA, SITE_URL, jsonLd, shareMeta } from "@/lib/site";
 import { FaqSection } from "@/components/FaqSection";
@@ -42,9 +42,10 @@ const listJoin = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0
 // An index (the Nifty 50) is membership, not a place in a supply chain: shown in its own section.
 const inIndex = (a: { sectorSlug: string }) => getSector(a.sectorSlug)?.category === "index";
 
-export async function generateStaticParams() {
-  await ensureFinancials();
-  return listCompanyPages().map((c) => ({ slug: c.slug }));
+// None is built ahead (about 940 pages would add minutes to every build, which runs far from the
+// database): each renders on its first visit and is then served from the cache.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

@@ -3,6 +3,8 @@
   "crons": [
     { "path": "/api/financials/refresh", "schedule": "30 13 * * 1-5" },
     { "path": "/api/prices/refresh", "schedule": "0 14 * * 1-5" },
+    { "path": "/api/prices/refresh", "schedule": "10 14 * * 1-5" },
+    { "path": "/api/prices/refresh", "schedule": "20 14 * * 1-5" },
     { "path": "/api/baskets/returns/refresh", "schedule": "30 14 * * 1-5" },
     { "path": "/api/landing/refresh", "schedule": "45 14 * * 1-5" },
     { "path": "/api/flows/refresh", "schedule": "30 10 * * 1-5" },
@@ -15,6 +17,8 @@
     { "path": "/api/brief/build", "schedule": "0 2 * * 1-5" },
     { "path": "/api/brief/send", "schedule": "30 2 * * 1-5" },
     { "path": "/api/brief/send", "schedule": "45 2 * * 1-5" },
-    { "path": "/api/signals/alerts", "schedule": "0 15 * * 1-5" }
+    { "path": "/api/signals/alerts", "schedule": "0 15 * * 1-5" },
+    { "path": "/api/ops/health", "schedule": "30 3 * * 1-5" },
+    { "path": "/api/ops/health", "schedule": "0 16 * * 1-5" }
   ]
 }

@@ -194,7 +194,8 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
   the history the site shows.
 - *Backstop:* Vercel Cron calls `GET /api/financials/refresh` at 13:30 UTC (19:00 IST) on weekdays
   (`vercel.json`; crons run on production only), authorised by `Authorization: Bearer
-  $CRON_SECRET`. Without `CRON_SECRET` the route refuses everything.
+  $CRON_SECRET`. Without `CRON_SECRET` the route refuses everything. A chunk that ends `blocked` or
+  `failed` answers 503 (see Cron jobs below).
 - *Env:* `CRON_SECRET` must be set in Vercel (Production and Preview). The visit trigger is on by
   default only where `VERCEL_ENV` is `production` and off elsewhere (staging, PR previews, dev
   servers, tests), so only reviewed code on main publishes figures to the shared database; `FINANCIALS_AUTO_REFRESH=1` forces it on,
@@ -235,10 +236,17 @@ history (a split) brings the whole series again. First fill: `scripts/refresh-pr
   those disagree with stored closes by more than 2%, when a day-to-day move tops 45% (a split Yahoo
   dates months from the drop), when it is on Screener's closes (Yahoo is asked again), and at least
   weekly. Bars after the day being topped up are never stored (no intraday price as a close).
-  Least recently checked series go first; eight failures in a row stop the chunk (Yahoo down); a
-  day missed is caught up by the next top-up. Vercel Cron calls
-  `/api/prices/refresh` at 19:30 IST on weekdays (`CRON_SECRET`, as the financials cron;
-  `PRICES_AUTO_REFRESH=0` turns it off).
+  The Nifty 50 goes first, then the other benchmarks, then the stocks, least recently checked first
+  within each; the Nifty 50 is asked again by every chunk until it has the day's bar (the "latest
+  close" everywhere is dated by it). Eight failures in a row stop the chunk (Yahoo down); a day
+  missed is caught up by the next top-up. Vercel Cron calls `/api/prices/refresh` at 19:30, 19:40
+  and 19:50 IST on weekdays (`CRON_SECRET`, as the financials cron; `PRICES_AUTO_REFRESH=0` turns
+  it off): each call runs 75 s chunks for up to ~4 minutes (`top-up-loop.ts`), and a slot after the
+  day's `PriceRun` is finished exits at once.
+- *Readiness* (`run-status.ts`): the jobs that read the store after the top-up (basket figures,
+  landing figures, signal alerts, the brief's build) wait up to 30-60 s while a chunk holds the
+  day's lease, then go ahead either way and answer 503 unless the day's run is finished and the
+  Nifty 50 has the day's bar.
 - *By hand:* `npx tsx scripts/refresh-prices.ts` (status), `--apply` (the first fill, or catching
   up), `--only=LT,^NSEI --apply`. About 290 series x 1,250 bars: ~360k rows, ~50 MB.
 - *Status:* `SELECT * FROM "PriceRun" ORDER BY day DESC`, and `"PriceSeries"."checkedDay"` per series.
@@ -265,8 +273,9 @@ published by an exchange or depository; there is no public per-stock daily FII/D
   not created) shows a "collected from ..." note in place; the others still show.
 - *Industry filter:* only stake changes and deals (exact, per company); every other block is market-wide.
 - *Deal clients* are tagged FII / DII / other from their names (`flows/parties.ts`); unsure is "other".
-- *Collection:* Vercel Cron calls `/api/flows/refresh` at 20:30 IST on weekdays (`CRON_SECRET`;
-  `FLOWS_AUTO_REFRESH=0` turns it off). By hand: `npx tsx scripts/refresh-flows.ts` (dry run),
+- *Collection:* Vercel Cron calls `/api/flows/refresh` hourly 16:00-21:00 IST and at 23:00 IST on
+  weekdays (`CRON_SECRET`; `FLOWS_AUTO_REFRESH=0` turns it off); a source that could not be read at
+  all answers 503. By hand: `npx tsx scripts/refresh-flows.ts` (dry run),
   `--apply --backfill=60`.
 - *Headline tone* (`src/lib/news-tone.ts`): a traffic light per headline from keyword rules over the
   headline only (no model); shown by `NewsList` everywhere and filterable on `/updates` (`?tone=`).
@@ -274,6 +283,41 @@ published by an exchange or depository; there is no public per-stock daily FII/D
 If the database is unreachable, an instance keeps serving the table it has installed (and the data
 cache its last copy); a cold instance with neither cannot render pages until it is back. Run the
 migration and the data copy together: with `tracked` rows missing, the table reads as empty.
+
+### Cron jobs - `vercel.json`
+
+Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:30), weekdays
+(Mon-Fri, NSE holidays included: each job finds nothing new and says so). Every route checks
+`Authorization: Bearer $CRON_SECRET` (`src/lib/cron-auth.ts`).
+
+| IST | UTC | Route | Job |
+| --- | --- | --- | --- |
+| 07:30 | 02:00 | `/api/brief/build` | the morning brief's market part for the latest close |
+| 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
+| 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
+| 16:00-21:00 hourly, 23:00 | 10:30-15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
+| 19:00 | 13:30 | `/api/financials/refresh` | company figures backstop chunk |
+| 19:30, 19:40, 19:50 | 14:00, 14:10, 14:20 | `/api/prices/refresh` | price store top-up (later slots finish the day) |
+| 20:00 | 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
+| 20:15 | 14:45 | `/api/landing/refresh` | landing per-stock figures |
+| 20:30 | 15:00 | `/api/signals/alerts` | signal check and alert emails |
+| 21:30 | 16:00 | `/api/ops/health` | data health check (below) |
+
+- *Status codes* (`src/lib/ops/cron-status.ts`): a job that ran but did not get its work done
+  answers 503 with its usual JSON, so Vercel's cron log shows the run as failed: financials
+  `blocked`/`failed`, prices `stopped` or not done after the last slot (or the Nifty 50 without the
+  day's bar), basket/landing/signal/brief jobs run on unfinished prices or short of their own work,
+  brief `partly sent` or built for a close older than the latest due trading day, flows with a
+  source `failed`. Nothing to do, already done, busy (another run holds the lease) and switched off
+  stay 200; a thrown error is 500.
+- *Health check* (`/api/ops/health`, `src/lib/ops/health.ts`): read-only. For each job it compares
+  what the database holds with the latest NSE trading day the job should have reached by now:
+  `FinancialsRun` published (due 21:00 IST on the day), `PriceRun` finished plus the Nifty 50's last
+  bar (20:00), the oldest `BasketReturn` day (20:30), the latest `MarketFlowDay` with NSE's FII cash
+  figure (23:30), the latest `MorningBrief` sent (08:30 the next weekday). A job switched off by its
+  env flag, or the brief without a mailer, is skipped. Answers 503 when any check is stale and, with
+  `OPS_ALERT_EMAIL` set and the brief's mailer configured, emails one plain summary to that address
+  (once per half-day: a repeat delivery reuses the Resend idempotency key).
 
 ### Database (Postgres via Prisma)
 
@@ -351,6 +395,7 @@ after checking no watchlist references it (children cascade).
 | `/api/watchlist` | route | GET (returns `signedIn`, always 200) / POST / DELETE; the heart checks GET first so signed-out taps show the prompt without a 401 |
 | `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 20:15 IST weekdays: works out the landing page's per-stock figures (top movers, % of stocks up, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
 | `/api/flows/refresh` | route | Vercel Cron (CRON_SECRET): collects the day's FII/DII cash, participant OI, bulk/block deals and new NSDL fortnights |
+| `/api/ops/health` | route | Vercel Cron (CRON_SECRET), 09:00 and 21:30 IST weekdays: data freshness check, 503 and an email to `OPS_ALERT_EMAIL` when stale (see Cron jobs) |
 
 ## Frontend structure
 

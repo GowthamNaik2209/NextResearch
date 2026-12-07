@@ -175,7 +175,8 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
   // The plain held backtest keeps the cache key it has always had.
   const plain = isPlainHold(strategy);
   const sorted = stocks.map((s) => s.ticker).sort();
-  const key = `basket4:${plain ? strategy.weighting : strategyQuery(strategy)}:${range}:${sorted.join(",")}${opts.joinLate ? ":J2" : ""}`;
+  // ":C": market cap weights taken on the first day (capOn), not today's.
+  const key = `basket4:${plain ? strategy.weighting : strategyQuery(strategy)}:${range}:${sorted.join(",")}${opts.joinLate ? ":J2" : ""}${strategy.weighting === "mcap" ? ":C" : ""}`;
   const ttl = range === "3Y" || range === "5Y" || range === "MAX" ? 60 * 60 * 1000 : 5 * 60 * 1000;
   return cached(key, ttl, async () => {
     const deadline = Date.now() + PRICES_BUDGET_MS;
@@ -214,8 +215,12 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
     // A stock with no target is one the backtest leaves out anyway; any positive weight lets it
     // be reported with the right reason (no prices, or listed during the period).
     const input = stocks.map((s, i) => ({ ticker: s.ticker, weight: weights.get(s.ticker) ?? 1, points: series[i]?.points ?? null }));
+    // Market cap: today's caps go in, and the backtest moves each back along the stock's own closes
+    // to the day it is bought (and to each rebalance day), so a stock that rose since isn't bought at
+    // the size it only reached later (capOn).
+    const run = strategy.weighting === "mcap" ? { ...opts, capWeights: true } : opts;
     const result =
-      strategy.rebalance === "never" ? { ...runBacktest(input, slackDays, opts), turnover: 0, trades: 0, rebalances: [] } : runRebalanced(input, slackDays, strategy.rebalance, strategy.band, opts);
+      strategy.rebalance === "never" ? { ...runBacktest(input, slackDays, run), turnover: 0, trades: 0, rebalances: [] } : runRebalanced(input, slackDays, strategy.rebalance, strategy.band, run);
     const last: Record<string, number> = {};
     stocks.forEach((s, i) => {
       const p = series[i]?.points;

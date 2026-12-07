@@ -7,6 +7,7 @@ import { logout, updateDisplayName } from "@/app/auth/actions";
 import { forgetFollows } from "@/components/FollowIndustryButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { ACCOUNT_MENU_EVENT, useShortcutHint, withHint } from "./KeyboardShortcuts";
+import { markSignedOut, patchDisplayName, refreshSession } from "@/lib/auth-session";
 
 type Props = {
   email: string | null;
@@ -132,7 +133,7 @@ export function UserMenu({ email, displayName }: Props) {
       {open && (
         <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-line bg-panel p-3 shadow-lg">
           {editing ? (
-            <form action={updateDisplayName} onSubmit={() => setEditing(false)} className="flex flex-col gap-2">
+            <form action={saveName} onSubmit={() => setEditing(false)} className="flex flex-col gap-2">
               <input
                 name="name"
                 autoComplete="name"
@@ -192,7 +193,7 @@ export function UserMenu({ email, displayName }: Props) {
               >
                 All companies
               </Link>
-              <form action={logout} onSubmit={forgetFollows} className="mt-1">
+              <form action={logout} onSubmit={signOut} className="mt-1">
                 <button
                   type="submit"
                   className="w-full rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-left text-xs text-ink-soft hover:border-danger hover:text-danger"
@@ -208,7 +209,23 @@ export function UserMenu({ email, displayName }: Props) {
   );
 }
 
-function UserIcon({ small }: { small?: boolean }) {
+// The account slot reads the session in the browser (src/lib/auth-session.ts), so a saved name or
+// a log out has to reach it from here: the server's refresh no longer re-renders it.
+async function saveName(formData: FormData) {
+  const name = String(formData.get("name") ?? "").trim();
+  if (name) patchDisplayName(name);
+  await updateDisplayName(formData);
+  await refreshSession();
+}
+
+function signOut() {
+  forgetFollows();
+  // After the submit has dispatched the action: this swaps the menu (and its form) for the
+  // signed-out one. The server clears the cookie and sends the visitor home.
+  window.setTimeout(markSignedOut, 0);
+}
+
+export function UserIcon({ small }: { small?: boolean }) {
   const size = small ? 14 : 16;
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

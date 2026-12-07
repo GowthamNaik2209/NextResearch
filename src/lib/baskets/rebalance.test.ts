@@ -230,3 +230,43 @@ test("custom weights typed to one decimal around an even split are exactly equal
   const w = customTargets(tickers, shown);
   for (const t of tickers) assert.ok(Math.abs(w.get(t)! - 1 / 23) < 1e-12);
 });
+
+// ---- market cap: each rebalance resets to that day's caps, not today's or the first day's ----
+
+test("market cap rebalancing uses the caps on each rebalance day, so it matches buy and hold", () => {
+  // A: 10 → 30 by February (caps then 75/25) → 15 at the end (today's caps 60/40); B flat. Both
+  // were worth the same on day one.
+  const input = [
+    { ticker: "A", weight: 150, points: [{ t: "2026-01-05", c: 10 }, { t: "2026-02-02", c: 30 }, { t: "2026-03-02", c: 30 }, { t: "2026-04-01", c: 15 }] },
+    { ticker: "B", weight: 100, points: [{ t: "2026-01-05", c: 50 }, { t: "2026-02-02", c: 50 }, { t: "2026-03-02", c: 50 }, { t: "2026-04-01", c: 50 }] },
+  ];
+  const held = runBacktest(input, 10, { capWeights: true });
+  near(held.holdings[0].weight, 0.5);
+  near(held.points[3].c, 125);
+  for (const rule of ["monthly", "quarterly", "drift"] as const) {
+    const r = runRebalanced(input, 10, rule, 5, { capWeights: true });
+    // On each rebalance day the basket already sits at that day's caps, so nothing is traded.
+    r.points.forEach((p, i) => near(p.c, held.points[i].c));
+    assert.deepEqual(r.rebalances, [], rule);
+    assert.equal(r.trades, 0, rule);
+    near(r.holdings[0].weight, 0.5);
+  }
+  // The same first-day weights held fixed (no capWeights) sell A back to 50% in February.
+  const fixed = runRebalanced(input.map((s) => ({ ...s, weight: 1 })), 10, "monthly");
+  assert.equal(fixed.rebalances[0].t, "2026-02-02");
+  near(fixed.rebalances[0].turnover, 25);
+  near(fixed.points[3].c, 150);
+});
+
+test("market cap rebalancing with a stock joining: it is bought at its cap at listing and kept there", () => {
+  const input = [
+    { ticker: "OLD", weight: 100, points: [{ t: "2026-01-05", c: 100 }, { t: "2026-02-02", c: 100 }, { t: "2026-03-02", c: 100 }] },
+    { ticker: "NEW", weight: 200, points: [{ t: "2026-02-02", c: 10 }, { t: "2026-03-02", c: 20 }] },
+  ];
+  const r = runRebalanced(input, 10, "monthly", 5, { joinLate: true, capWeights: true });
+  near(r.holdings.find((h) => h.ticker === "NEW")!.weight, 0.5);
+  // March's rebalance finds the basket at March's caps (NEW doubled to 2/3): only the join traded.
+  assert.deepEqual(r.rebalances, []);
+  assert.equal(r.trades, 1);
+  near(r.points[r.points.length - 1].c, 150);
+});

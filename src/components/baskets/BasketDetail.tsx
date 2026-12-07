@@ -719,8 +719,9 @@ export function BasketDetail(p: BasketDetailProps) {
   const editWeights = (next: Record<string, number>) => {
     setCustomEdit(next);
     if (!weightsValid(next, tickers)) return;
-    // Reset to market cap shows each share to one decimal; the backtest takes the exact shares, so
-    // it gives the M-cap weighting's figure to the last digit (equal ones snap in customTargets).
+    // Reset to market cap shows each share of today's caps to one decimal; the backtest takes the
+    // exact shares (equal ones snap in customTargets). Held from the first day, these are fixed
+    // weights, unlike the M-cap weighting, which sizes each stock by its cap on the day it is bought.
     const isMcap = tickers.every((t) => Math.abs((next[t] ?? 0) - (resetTargets.mcap[t] ?? 0)) < 1e-9);
     const exact = isMcap ? Object.fromEntries([...schemeShares(stocks, "mcap")].map(([t, v]) => [t, v * 100])) : next;
     pickStrategy({ ...strategy, weights: exact });
@@ -1585,7 +1586,7 @@ export function BasketDetail(p: BasketDetailProps) {
             <InfoTip label="What the weightings mean">
               <ul className="flex flex-col gap-1">
                 <li><b>Equal</b>: every stock the same share.</li>
-                <li><b>M-cap</b>: bigger companies get more, by market cap.</li>
+                <li><b>M-cap</b>: bigger companies get more, by market cap on the day each is bought.</li>
                 <li><b>Custom</b>: you set each stock&rsquo;s %; they must total 100%.{ownsWeights ? " Saved with the basket." : ""} Type them in the stock table&rsquo;s Target % column (Edit weights opens them again).</li>
               </ul>
             </InfoTip>

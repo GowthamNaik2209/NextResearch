@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { basketWeights, runBacktest } from "./backtest";
+import { basketWeights, capOn, runBacktest } from "./backtest";
 
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
@@ -139,4 +139,60 @@ test("with no late stock, joinLate changes nothing", () => {
     { ticker: "B", weight: 1, points: [{ t: "2026-01-01", c: 50 }, { t: "2026-01-02", c: 50 }] },
   ];
   assert.deepEqual(runBacktest(input, 10, { joinLate: true }), runBacktest(input, 10));
+});
+
+// ---- market cap weights taken on the first day, not today (no look-ahead) ----
+
+// A and B were both ₹100 Cr three years ago; A rose 200% since, so today's caps are 300 and 100 (75/25).
+const ab = () => [
+  { ticker: "A", weight: 300, points: [{ t: "2023-12-01", c: 10 }, { t: "2025-06-02", c: 20 }, { t: "2026-12-04", c: 30 }] },
+  { ticker: "B", weight: 100, points: [{ t: "2023-12-01", c: 50 }, { t: "2025-06-02", c: 50 }, { t: "2026-12-04", c: 50 }] },
+];
+
+test("market cap: bought at the first day's caps, so the A/B basket made +100%, not +150%", () => {
+  const r = runBacktest(ab(), 35, { capWeights: true });
+  near(r.points[r.points.length - 1].c, 200);
+  near(r.holdings.find((h) => h.ticker === "A")!.weight, 0.5);
+  // Held at constant shares, the last day's shares are today's caps.
+  near(r.holdings.find((h) => h.ticker === "A")!.endWeight, 0.75);
+  // Today's caps as fixed weights (the look-ahead this replaces) would have shown +150%.
+  near(runBacktest(ab(), 35).points[2].c, 250);
+});
+
+test("market cap: equal and custom weights are left as they are", () => {
+  const equal = ab().map((s) => ({ ...s, weight: 1 }));
+  assert.deepEqual(runBacktest(equal, 35).points, runBacktest(equal, 35, {}).points);
+  near(runBacktest(equal, 35).points[2].c, 200);
+  // Custom 75/25: no capWeights, so the % are used as typed.
+  const custom = ab().map((s) => ({ ...s, weight: s.ticker === "A" ? 75 : 25 }));
+  near(runBacktest(custom, 35).holdings[0].weight, 0.75);
+  near(runBacktest(custom, 35).points[2].c, 250);
+});
+
+test("market cap: a stock listed during the period is sized by its cap when it joins", () => {
+  const input = [
+    { ticker: "OLD", weight: 100, points: [{ t: "2026-01-01", c: 100 }, { t: "2026-02-01", c: 100 }, { t: "2026-03-01", c: 100 }] },
+    // Lists at 10 and doubles: today's cap 200 was 100 at listing, the same as OLD's.
+    { ticker: "NEW", weight: 200, points: [{ t: "2026-02-01", c: 10 }, { t: "2026-03-01", c: 20 }] },
+  ];
+  const r = runBacktest(input, 10, { joinLate: true, capWeights: true });
+  near(r.holdings.find((h) => h.ticker === "NEW")!.weight, 0.5);
+  near(r.points[r.points.length - 1].c, 150);
+});
+
+test("capOn: today's cap moved by the price since; without a usable close today's cap stands", () => {
+  near(capOn(300, 10, 30), 100);
+  assert.equal(capOn(300, null, 30), 300);
+  assert.equal(capOn(300, 10, 0), 300);
+  assert.equal(capOn(300, Number.NaN, 30), 300);
+  assert.equal(capOn(300, 10, undefined), 300);
+});
+
+test("market cap: a stock whose closes can't give a past cap keeps today's", () => {
+  // B's latest close is unusable (0), so its weight stays today's 100; A's moves back to 100.
+  const input = [
+    { ticker: "A", weight: 300, points: [{ t: "2026-01-01", c: 10 }, { t: "2026-01-02", c: 30 }] },
+    { ticker: "B", weight: 100, points: [{ t: "2026-01-01", c: 50 }, { t: "2026-01-02", c: 0 }] },
+  ];
+  near(runBacktest(input, 10, { capWeights: true }).holdings.find((h) => h.ticker === "A")!.weight, 0.5);
 });
