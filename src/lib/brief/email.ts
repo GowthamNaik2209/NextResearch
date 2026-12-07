@@ -4,6 +4,9 @@
 // Pure, so the tests and the preview route render exactly what goes out.
 import { croreShort, fmtDay, inr, signedPct } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
+import { signedCr as dailyCr, signedPct as dailyPct } from "@/lib/daily/format";
+import { editionDateFor } from "@/lib/daily/dates";
+import type { EditionRow, GlobalRow } from "@/lib/daily/types";
 import type { MarketBrief, WatchBrief, WatchItem } from "./types";
 
 export type BriefEmail = { subject: string; preview: string; html: string; text: string };
@@ -189,23 +192,36 @@ export function renderBriefEmail(m: MarketBrief, w: WatchBrief | null, links: Br
     ipoSection(m, site),
   ].join("");
 
-  // The last line is hidden and differs every day: Gmail trims ("•••") the part of an email that
-  // repeats the one before it in a conversation, and the footer otherwise repeats daily.
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(subject)}</title></head>
+  const html = page({
+    subject,
+    preview,
+    masthead: `${SITE_NAME} morning brief`,
+    sendDay,
+    body,
+    button: hasStocks(w) ? button(`${site}/watchlist`, "Open your watchlist") : null,
+    unsubscribe: links.unsubscribe,
+    tag: `${sendDay} ${m.day}`,
+  });
+  return { subject, preview, html, text: renderText(m, w, links, sendDay, first) };
+}
+
+/** The email around its sections: masthead and date, the body, an optional button over the footer, the footer. */
+function page(o: { subject: string; preview: string; masthead: string; sendDay: string; body: string; button: string | null; unsubscribe: string; tag: string }): string {
+  // The last line (`tag`) is hidden and differs every day: Gmail trims ("•••") the part of an email
+  // that repeats the one before it in a conversation, and the footer otherwise repeats daily.
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${esc(o.subject)}</title></head>
 <body style="margin:0;padding:0;background:${C.panel};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preview)}</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(o.preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};"><tr><td align="center" style="padding:16px 8px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:${C.bg};border:1px solid ${C.line};border-radius:12px;font-family:${FONT};color:${C.ink};">
 <tr><td style="padding:18px 24px;">
-<div style="font-size:17px;font-weight:600;color:${C.accent};">${SITE_NAME} morning brief</div>
-<div style="font-size:12px;color:${C.soft};margin-top:2px;">${esc(dayShort(sendDay))} ${sendDay.slice(0, 4)}</div></td></tr>
-${body}
-<tr><td style="padding:${hasStocks(w) ? "6px" : "18px"} 24px 20px;${hasStocks(w) ? "" : `border-top:1px solid ${C.line};`}">
-${hasStocks(w) ? `${button(`${site}/watchlist`, "Open your watchlist")}<div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>` : ""}<div style="font-size:11px;line-height:1.6;color:${C.soft};"><a href="${esc(links.unsubscribe)}" style="color:${C.soft};">Unsubscribe</a> · Not investment advice</div>
-<div style="display:none;font-size:0;line-height:0;max-height:0;overflow:hidden;">${esc(`${sendDay} ${m.day}`)}</div></td></tr>
+<div style="font-size:17px;font-weight:600;color:${C.accent};">${o.masthead}</div>
+<div style="font-size:12px;color:${C.soft};margin-top:2px;">${esc(dayShort(o.sendDay))} ${o.sendDay.slice(0, 4)}</div></td></tr>
+${o.body}
+<tr><td style="padding:${o.button ? "6px" : "18px"} 24px 20px;${o.button ? "" : `border-top:1px solid ${C.line};`}">
+${o.button ? `${o.button}<div style="height:16px;line-height:16px;font-size:0;">&nbsp;</div>` : ""}<div style="font-size:11px;line-height:1.6;color:${C.soft};"><a href="${esc(o.unsubscribe)}" style="color:${C.soft};">Unsubscribe</a> · Not investment advice</div>
+<div style="display:none;font-size:0;line-height:0;max-height:0;overflow:hidden;">${esc(o.tag)}</div></td></tr>
 </table></td></tr></table></body></html>`;
-
-  return { subject, preview, html, text: renderText(m, w, links, sendDay, first) };
 }
 
 function renderText(m: MarketBrief, w: WatchBrief | null, links: BriefLinks, sendDay: string, first: boolean): string {
@@ -232,4 +248,142 @@ function renderText(m: MarketBrief, w: WatchBrief | null, links: BriefLinks, sen
   if (w?.items.length) out.push("", `Open your watchlist: ${links.site}/watchlist`);
   out.push("", `Unsubscribe: ${links.unsubscribe} · Not investment advice`);
   return out.join("\n");
+}
+
+// ---------------------------------------------------------------- the Daily teaser
+// When that morning's Daily edition is published, the 8 am email points to it: the edition's lead
+// and top after-the-bell item, the market line, the US close that came in overnight, the reader's
+// watchlist counts and a button to the edition. Same palette, layout and footer as the brief.
+
+const WEEKDAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/** "Friday" */
+const weekday = (day: string) => WEEKDAYS_LONG[new Date(`${day}T00:00:00Z`).getUTCDay()];
+/** Indian grouping, no decimals: "25,921". */
+const whole = (v: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(v);
+const editionUrl = (site: string, editionDate: string) => `${site}/daily/${editionDate}`;
+/** A figure that never wraps inside itself. */
+const nowrap = (s: string) => `<span style="white-space:nowrap;">${esc(s)}</span>`;
+const EMPTY_WATCHLIST = "Add stocks to your watchlist to get updates on them here every morning";
+
+/** A line as HTML and as plain text. */
+type Line = { html: string; text: string };
+
+/** The edition's lead headline, then its top after-the-bell filing ("<company>: <what>"). */
+export function teaserSubject(e: EditionRow): string {
+  const lead = e.data.lead?.headline.trim() || `${SITE_NAME} Daily, ${dayShort(e.editionDate)}`;
+  const top = e.data.afterBell?.[0];
+  return top ? `${lead}; ${top.companyName || top.ticker}: ${top.subject}` : lead;
+}
+
+/**
+ * The US closes that came in after the edition was built: a US session dated on the covered day (or
+ * later) was still trading when the edition went to press, so the edition could not show it.
+ */
+export function overnightRows(us: GlobalRow[], e: EditionRow): GlobalRow[] {
+  return us.filter((r) => r.value != null && r.day != null && r.day >= e.covers);
+}
+
+/** Market days: "Nifty 25,921 (+0.87%) · FII +₹684 cr · DII +₹3,345 cr". Closed days: "Friday's close: Nifty 25,921", linked to that close's edition. */
+function marketLine(e: EditionRow, site: string): Line | null {
+  if (!e.marketDay) {
+    const c = e.data.closed;
+    if (!c) return null;
+    const href = editionUrl(site, editionDateFor(c.lastClose));
+    const label = `${weekday(c.lastClose)}'s close`;
+    const nifty = c.nifty != null ? `Nifty ${whole(c.nifty)}` : "";
+    return {
+      html: `<a href="${esc(href)}" style="color:${C.accent};">${esc(label)}</a>${nifty ? `: ${nowrap(nifty)}` : ""}`,
+      text: `${label}${nifty ? `: ${nifty}` : ""} (${href})`,
+    };
+  }
+  const m = e.data.market;
+  if (!m) return null;
+  const parts: string[] = [];
+  if (m.nifty != null) parts.push(`Nifty ${whole(m.nifty)}${m.niftyPct != null ? ` (${dailyPct(m.niftyPct, 2)})` : ""}`);
+  if (m.fii) parts.push(`FII ${dailyCr(m.fii.day)}`);
+  if (m.dii) parts.push(`DII ${dailyCr(m.dii.day)}`);
+  return parts.length ? { html: parts.map(nowrap).join(" · "), text: parts.join(" · ") } : null;
+}
+
+/** "Overnight: S&P 500 7,350 (+0.73%) at Monday's US close", or null when no US session closed after the edition was built. */
+function overnightLine(us: GlobalRow[], e: EditionRow): Line | null {
+  const rows = overnightRows(us, e);
+  if (!rows.length) return null;
+  const parts = rows.map((r) => `${r.label} ${whole(r.value!)}${r.change != null ? ` (${dailyPct(r.change, 2)})` : ""}`);
+  const day = rows.map((r) => r.day!).sort().pop()!;
+  const tail = ` at ${weekday(day)}'s US close`;
+  return { html: `Overnight: ${parts.map(nowrap).join(", ")}${esc(tail)}`, text: `Overnight: ${parts.join(", ")}${tail}` };
+}
+
+const count = (n: number, what: string) => (n ? `${n} ${what}${n === 1 ? "" : "s"}` : `no ${what}s`);
+
+/** "Your watchlist: 2 alerts, 2 headlines" (linked to the edition's watchlist section); the brief's wording for an empty watchlist; null when not known. */
+function watchLine(alerts: number | null, headlines: number | null, emptyWatchlist: boolean, site: string, editionDate: string): Line | null {
+  if (emptyWatchlist) return { html: `${esc(EMPTY_WATCHLIST)}.`, text: `${EMPTY_WATCHLIST}: ${site}` };
+  if (alerts == null || headlines == null) return null;
+  const a = count(alerts, "alert");
+  const h = count(headlines, "headline");
+  return {
+    html: `<a href="${esc(`${editionUrl(site, editionDate)}#yours`)}" style="color:${C.ink};text-decoration:none;">Your watchlist: ${alerts ? `<b style="font-weight:600;">${a}</b>` : a}, ${h}</a>`,
+    text: `Your watchlist: ${a}, ${h}`,
+  };
+}
+
+export type TeaserOptions = {
+  /** The reader's first email from us: it opens with a thank-you. */
+  first?: boolean;
+  /** The reader has no saved stocks: the brief's "add stocks" line instead of the counts. */
+  emptyWatchlist?: boolean;
+};
+
+/**
+ * The 8 am email as a teaser for the edition `e` (published that morning; its date is the send day).
+ * `alerts` and `headlines` are the reader's counts from their watchlist section (null: not known, so
+ * the line is left out); `us` the US closes fetched at 7:30 am.
+ */
+export function teaserEmail(e: EditionRow, alerts: number | null, headlines: number | null, us: GlobalRow[], links: BriefLinks, { first = false, emptyWatchlist = false }: TeaserOptions = {}): BriefEmail {
+  const site = links.site;
+  const subject = teaserSubject(e);
+  const preview = `${first ? `Thank you for using ${SITE_NAME}. ` : ""}${e.data.lead?.dek.trim() || "Today's edition: the close, after-the-bell filings and your watchlist"}`;
+  const url = editionUrl(site, e.editionDate);
+  const market = marketLine(e, site);
+  const overnight = overnightLine(us, e);
+  const watch = watchLine(alerts, headlines, emptyWatchlist, site, e.editionDate);
+  const welcome = `This is your first morning email: a look at each morning's ${SITE_NAME} Daily and your watchlist, every weekday at 8 am.`;
+
+  const lines = [
+    `<div style="font-size:17px;font-weight:600;line-height:1.35;word-wrap:break-word;"><a href="${esc(url)}" style="color:${C.ink};text-decoration:none;">${esc(subject)}</a></div>`,
+    market ? `<div style="font-size:14px;line-height:1.6;color:${C.ink};margin-top:10px;">${market.html}</div>` : "",
+    overnight ? `<div style="font-size:13px;line-height:1.5;color:${C.soft};margin-top:${market ? "2px" : "10px"};">${overnight.html}</div>` : "",
+  ].join("");
+  const body = [
+    first ? `<tr><td style="padding:18px 24px;border-top:1px solid ${C.line};">${heading(`Thank you for using ${SITE_NAME}`)}<div style="font-size:14px;line-height:1.6;color:${C.ink};">${esc(welcome)}</div></td></tr>` : "",
+    section(lines),
+    watch ? section(`<div style="font-size:14px;line-height:1.6;color:${C.ink};">${watch.html}</div>`) : "",
+  ].join("");
+  const html = page({
+    subject,
+    preview,
+    masthead: `${SITE_NAME} Daily`,
+    sendDay: e.editionDate,
+    body,
+    button: button(url, "Read today's edition"),
+    unsubscribe: links.unsubscribe,
+    tag: `${e.editionDate} ${e.covers}`,
+  });
+
+  const text = [
+    `${SITE_NAME} Daily · ${dayShort(e.editionDate)} ${e.editionDate.slice(0, 4)}`,
+    "",
+    ...(first ? [`Thank you for using ${SITE_NAME}. ${welcome}`, ""] : []),
+    subject,
+    ...(market ? [market.text] : []),
+    ...(overnight ? [overnight.text] : []),
+    ...(watch ? ["", watch.text] : []),
+    "",
+    `Read today's edition: ${url}`,
+    "",
+    `Unsubscribe: ${links.unsubscribe} · Not investment advice`,
+  ].join("\n");
+  return { subject, preview, html, text };
 }

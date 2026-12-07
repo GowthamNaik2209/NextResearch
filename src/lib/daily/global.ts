@@ -27,17 +27,18 @@ export function lastCompleted(points: PricePoint[], buildDay: string, us: boolea
   return { day: last.t, close: last.c, prev: ok[ok.length - 2].c };
 }
 
+/** One symbol's row as of `buildDay`, fetched from Yahoo; null values when Yahoo fails or has too few bars. */
+export async function globalRow(s: (typeof GLOBAL_SYMBOLS)[number], buildDay: string): Promise<GlobalRow> {
+  const h = await yahooDailyFor(s.symbol, 15).catch(() => null);
+  const l = h ? lastCompleted(h.points, buildDay, !!s.us) : null;
+  if (!l) return { key: s.key, label: s.label, value: null, change: null, day: null, unit: s.unit };
+  const change = s.points ? l.close - l.prev : l.prev > 0 ? (l.close / l.prev - 1) * 100 : null;
+  return { key: s.key, label: s.label, value: l.close, change, day: l.day, unit: s.unit };
+}
+
 /** The strip's rows, in order. A symbol Yahoo fails on is shown with null values rather than dropped. */
 export async function globalStrip(buildDay: string): Promise<GlobalRow[]> {
-  const rows = await Promise.all(
-    GLOBAL_SYMBOLS.map(async (s): Promise<GlobalRow> => {
-      const h = await yahooDailyFor(s.symbol, 15).catch(() => null);
-      const l = h ? lastCompleted(h.points, buildDay, !!s.us) : null;
-      if (!l) return { key: s.key, label: s.label, value: null, change: null, day: null, unit: s.unit };
-      const change = s.points ? l.close - l.prev : l.prev > 0 ? (l.close / l.prev - 1) * 100 : null;
-      return { key: s.key, label: s.label, value: l.close, change, day: l.day, unit: s.unit };
-    }),
-  );
+  const rows = await Promise.all(GLOBAL_SYMBOLS.map((s) => globalRow(s, buildDay)));
   rows.push({ key: "repo", label: "RBI repo rate", value: MARKET.rf * 100, change: null, day: null, unit: "%" });
   return rows;
 }

@@ -6,8 +6,13 @@ import { pickHeadlines } from "./headlines";
 import { stockEvents } from "./events";
 import { keyDates } from "./key-dates";
 import { crossedLevel, dealLine, watchBrief } from "./watchlist";
-import { briefSubject, mergedDates, renderBriefEmail } from "./email";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { briefSubject, mergedDates, overnightRows, renderBriefEmail, teaserEmail, teaserSubject } from "./email";
 import { briefFlows } from "./market";
+import { briefKey, coveredCloses, isSendable, isTeaserBrief, storedEdition, teaserData, teaserEdition, watchCounts } from "./run";
+import { publishAtFor } from "@/lib/daily/dates";
+import type { EditionData, EditionRow, GlobalRow } from "@/lib/daily/types";
 import type { MarketBrief } from "./types";
 
 const BHAV = `SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, HIGH_PRICE, LOW_PRICE, LAST_PRICE, CLOSE_PRICE, AVG_PRICE, TTL_TRD_QNTY, TURNOVER_LACS, NO_OF_TRADES, DELIV_QTY, DELIV_PER
@@ -203,4 +208,132 @@ test("undated IPOs are titled as the pipeline", () => {
   const links = { site: "https://x.test", unsubscribe: "https://x.test/u" };
   assert.match(renderBriefEmail({ ...MARKET, iposDated: false }, null, links, "2026-11-06").html, /IPO pipeline \(approved, not yet dated\)/);
   assert.match(renderBriefEmail({ ...MARKET, iposDated: true }, null, links, "2026-11-06").html, /Upcoming IPOs/);
+});
+
+// ---------------------------------------------------------------- the Daily teaser
+
+type Fixture = { editionDate: string; covers: string; marketDay: boolean; data: EditionData };
+const edition = (covers: string): EditionRow => {
+  const f: Fixture = JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__", `edition-${covers}.json`), "utf8"));
+  return { covers: f.covers, editionDate: f.editionDate, publishAt: publishAtFor(f.editionDate), marketDay: f.marketDay, spotlight: null, data: f.data, notes: [] };
+};
+const OPEN = edition("2026-12-07"); // Tue 8 Dec, covering Monday's session
+const CLOSED = edition("2026-12-06"); // Mon 7 Dec, covering Sunday (last close Friday 4 Dec)
+const LINKS = { site: "https://x.test", unsubscribe: "https://x.test/brief/unsubscribe?t=abc" };
+const us = (key: string, label: string, value: number, change: number, day: string): GlobalRow => ({ key, label, value, change, day, unit: "" });
+// The S&P 500 finished Monday's session after the edition was built; the Nasdaq row is still Friday's (shown in the edition already).
+const US_ROWS = [us("sp500", "S&P 500", 7350.4, 0.73, "2026-12-07"), us("nasdaq", "Nasdaq", 24187, -2.4, "2026-12-04")];
+
+test("teaser subject: the edition's lead, then its top after-the-bell item", () => {
+  assert.equal(
+    teaserSubject(OPEN),
+    "IT lifts the Nifty 0.9% to 25,921 as TCS, Infosys and HCL Technologies climb 4–5%; Indigo Paints: Buyback at ₹1,400, ₹200 cr",
+  );
+  assert.equal(teaserSubject({ ...OPEN, data: { ...OPEN.data, afterBell: [] } }), OPEN.data.lead!.headline);
+  // A closed-day edition's subject is its own lead story.
+  assert.equal(teaserSubject(CLOSED).split("; ")[0], "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru");
+  assert.equal(teaserSubject({ ...OPEN, data: {} }), "NextResearch Daily, Tue 8 Dec");
+});
+
+test("teaser body: market line, overnight US close, watchlist counts and the edition button", () => {
+  const e = teaserEmail(OPEN, 2, 2, US_ROWS, LINKS);
+  assert.equal(e.subject, teaserSubject(OPEN));
+  // The HTML's figures sit in no-wrap spans; compared with the tags out.
+  for (const out of [e.html.replace(/<[^>]+>/g, ""), e.text]) {
+    assert.match(out, /Nifty 25,921 \(\+0\.87%\) · FII \+₹684 cr · DII \+₹3,345 cr/);
+    // Only closes completed after the edition was built: Monday's S&P 500, not Friday's Nasdaq.
+    assert.match(out, /Overnight: S&amp;P 500 7,350 \(\+0\.73%\) at Monday's US close|Overnight: S&P 500 7,350 \(\+0\.73%\) at Monday's US close/);
+    assert.doesNotMatch(out, /Nasdaq 24,187/);
+  }
+  assert.match(e.html, /Your watchlist: <b[^>]*>2 alerts<\/b>, 2 headlines/);
+  assert.match(e.text, /Your watchlist: 2 alerts, 2 headlines/);
+  assert.match(e.html, /href="https:\/\/x\.test\/daily\/2026-12-08"[^>]*>Read today's edition<\/a>/);
+  assert.match(e.text, /Read today's edition: https:\/\/x\.test\/daily\/2026-12-08/);
+  assert.match(e.html, /NextResearch Daily/);
+  assert.match(e.html, /Tue 8 Dec 2026/);
+  // The footer stays the brief's: unsubscribe and "Not investment advice", no F&O expiries.
+  assert.match(e.html, /href="https:\/\/x\.test\/brief\/unsubscribe\?t=abc"[^>]*>Unsubscribe<\/a> · Not investment advice/);
+  assert.match(e.text, /Unsubscribe: https:\/\/x\.test\/brief\/unsubscribe\?t=abc · Not investment advice/);
+  assert.doesNotMatch(e.html, /undefined|NaN|expiry|…/i);
+  assert.doesNotMatch(e.text, /[\s(]-\d/); // figures carry the true minus
+});
+
+test("teaser: no overnight line when no US session closed after the edition was built", () => {
+  const e = teaserEmail(OPEN, 0, 1, [us("sp500", "S&P 500", 7297, -1.5, "2026-12-04")], LINKS);
+  assert.doesNotMatch(e.html, /Overnight/);
+  assert.doesNotMatch(e.text, /Overnight/);
+  assert.match(e.text, /Your watchlist: no alerts, 1 headline$/m);
+  assert.equal(overnightRows([us("sp500", "S&P 500", 7297, -1.5, "2026-12-07"), { ...us("nasdaq", "Nasdaq", 0, 0, "2026-12-07"), value: null }], OPEN).length, 1);
+});
+
+test("closed-day teaser: the market line is the last close, linked to that close's edition", () => {
+  const e = teaserEmail(CLOSED, 1, 0, [], LINKS);
+  assert.match(e.html, /<a href="https:\/\/x\.test\/daily\/2026-12-05"[^>]*>Friday's close<\/a>: <span style="white-space:nowrap;">Nifty 25,699<\/span>/);
+  assert.match(e.text, /Friday's close: Nifty 25,699 \(https:\/\/x\.test\/daily\/2026-12-05\)/);
+  assert.match(e.html, /href="https:\/\/x\.test\/daily\/2026-12-07"[^>]*>Read today's edition/);
+  assert.doesNotMatch(e.html, /FII|Overnight/);
+});
+
+test("teaser watchlist line: omitted when the section could not be read, the brief's wording for an empty watchlist", () => {
+  const none = teaserEmail(OPEN, null, null, [], LINKS);
+  assert.doesNotMatch(none.html, /Your watchlist/);
+  assert.doesNotMatch(none.text, /Your watchlist/);
+  const empty = teaserEmail(OPEN, null, null, [], LINKS, { emptyWatchlist: true });
+  assert.match(empty.html, /Add stocks to your watchlist to get updates on them here every morning\./);
+  assert.match(empty.text, /Add stocks to your watchlist to get updates on them here every morning: https:\/\/x\.test/);
+  assert.deepEqual(watchCounts(null), { alerts: null, headlines: null, empty: false });
+  assert.deepEqual(watchCounts({ empty: true, line: "x" }), { alerts: null, headlines: null, empty: true });
+  const part = { empty: false as const, alerts: ["a", "b"], stocks: [], news: [], industries: [], baskets: [], ahead: [] };
+  assert.deepEqual(watchCounts(part), { alerts: 2, headlines: 0, empty: false });
+});
+
+test("teaser escapes the edition's text and thanks a first-time reader", () => {
+  const odd = { ...OPEN, data: { ...OPEN.data, lead: { headline: "M&M <rises>", dek: "d" }, afterBell: [] } };
+  const e = teaserEmail(odd, 0, 0, [], LINKS, { first: true });
+  assert.equal(e.subject, "M&M <rises>");
+  assert.match(e.html, /<title>M&amp;M &lt;rises&gt;<\/title>/);
+  assert.match(e.html, /Thank you for using NextResearch/);
+  assert.match(e.preview, /^Thank you for using NextResearch\. /);
+});
+
+test("the teaser goes out only with the Daily on and today's edition published; otherwise the brief as before", () => {
+  assert.equal(teaserEdition(undefined, OPEN, "2026-12-08"), OPEN);
+  assert.equal(teaserEdition("1", OPEN, "2026-12-08"), OPEN);
+  assert.equal(teaserEdition("0", OPEN, "2026-12-08"), null);
+  assert.equal(teaserEdition(undefined, OPEN, "2026-12-09"), null); // yesterday's edition is the latest: no teaser
+  assert.equal(teaserEdition(undefined, null, "2026-12-08"), null);
+});
+
+test("stored teasers round-trip through JSON and are told apart from old briefs", () => {
+  const stored = JSON.parse(JSON.stringify(teaserData(OPEN, US_ROWS)));
+  assert.ok(isTeaserBrief(stored));
+  assert.ok(!isTeaserBrief(MARKET));
+  assert.ok(!isTeaserBrief({ kind: "teaser" }));
+  const back = storedEdition(stored);
+  assert.equal(back.publishAt.getTime(), OPEN.publishAt.getTime());
+  assert.equal(teaserEmail(back, 2, 2, stored.us, LINKS).html, teaserEmail(OPEN, 2, 2, US_ROWS, LINKS).html);
+});
+
+test("a teaser is sent only on its own morning; an old brief keeps its four-day window", () => {
+  const t = teaserData(OPEN, []);
+  assert.equal(isSendable("2026-12-08", t, "2026-12-08"), true);
+  assert.equal(isSendable("2026-12-08", t, "2026-12-09"), false);
+  assert.equal(isSendable("2026-11-05", MARKET, "2026-11-07"), true);
+});
+
+test("an old-style brief reuses the row of an email that already covered its close, else takes today's", () => {
+  // Rows keyed on the close day (stored before the teaser) and on the send day (after).
+  const oldFri = { day: "2026-12-04", data: { ...MARKET, day: "2026-12-04" } };
+  const teaserTue = { day: "2026-12-08", data: teaserData(OPEN, []) }; // covers Monday 7 Dec
+  const teaserMon = { day: "2026-12-07", data: teaserData(CLOSED, []) }; // Sunday edition, last close Friday 4 Dec
+  // First morning after release: Monday's close was never sent, so today's row.
+  assert.equal(briefKey([oldFri], "2026-12-07", "2026-12-08"), "2026-12-08");
+  // A close already covered (by a teaser or an old brief) maps to that email's row, which is then "already sent".
+  assert.equal(briefKey([teaserTue], "2026-12-07", "2026-12-09"), "2026-12-08");
+  assert.equal(briefKey([teaserMon], "2026-12-04", "2026-12-08"), "2026-12-07");
+  assert.equal(briefKey([oldFri], "2026-12-04", "2026-12-07"), "2026-12-04");
+  assert.deepEqual(coveredCloses(teaserData(CLOSED, [])), ["2026-12-04"]);
+  assert.deepEqual(coveredCloses(teaserData(OPEN, [])), ["2026-12-07"]);
+  assert.deepEqual(coveredCloses(MARKET), ["2026-11-05"]);
+  assert.deepEqual(coveredCloses(null), []);
 });
