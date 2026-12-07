@@ -37,7 +37,9 @@ async function main() {
 
     if (!live) {
       if (raw.status.stage === "approved" || raw.status.stage === "filed")
-        due.push("Any RHP, price band or issue dates? If so, add a `live` block (see the runbook); otherwise any change to the reported plan (size, timing, valuation)?");
+        due.push(
+          "Any RHP, price band or issue dates? If so, write one IpoLive update with the band, size, lot, valuation and all the dates (scripts/ipo-live-set.ts, runbook step 3; never edit the deck's code); otherwise any change to the reported plan (size, timing, valuation)?",
+        );
     } else {
       const d = live.dates;
       const sub = live.subscription;
