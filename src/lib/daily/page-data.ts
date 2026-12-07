@@ -1,12 +1,14 @@
 // What the /daily pages read. The publish gate is read on every request (the pages are dynamic): it is
-// worked out from the clock and one light query, never cached. An edition's own data is frozen once it
-// is published, so it is read through unstable_cache keyed by its edition date. The personal section is
-// never cached here: the pages build it per request with personalFor(latestPublished()).
+// the row's stored publishAt (one light query, never cached), the same gate latestPublished uses, so an
+// edition shows on its own page and on /daily from the same instant. An edition's own data is frozen once
+// it is published, so it is read through unstable_cache keyed by its edition date. The personal section
+// is never cached here: the pages build it per request with personalFor(latestPublished()).
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isPublished, publishAtFor } from "./dates";
-import { editionByDate } from "./read";
-import type { EditionData } from "./types";
+import { personalFor } from "./personal";
+import { editionByDate, latestPublished } from "./read";
+import type { EditionData, EditionRow, PersonalPart } from "./types";
 
 export type EditionView = {
   editionDate: string;
@@ -31,11 +33,12 @@ class NoEdition extends Error {
   name = "NoEdition";
 }
 
-// Only called once the edition's publish time has passed, so what it caches never changes. A missing
-// edition throws instead of returning null, so "not there" is never cached (errors are not).
+// Only called once the row's stored publish time has passed, and a published row is never written again
+// (build.ts writeGate), so what it caches never changes. A missing edition throws instead of returning
+// null, so "not there" is never cached (errors are not).
 const frozen = unstable_cache(
   async (editionDate: string): Promise<EditionView> => {
-    const row = await editionByDate(editionDate, publishAtFor(editionDate));
+    const row = await editionByDate(editionDate, new Date());
     if (!row) throw new NoEdition(editionDate);
     const prev = await prisma.dailyEdition.findFirst({
       where: { editionDate: { lt: new Date(`${editionDate}T00:00:00Z`) } },
@@ -48,14 +51,75 @@ const frozen = unstable_cache(
   { revalidate: 86_400, tags: ["daily-edition"] },
 );
 
-/** The published edition for `editionDate`, or null: a non-canonical date, one not yet published, or one never built. */
-export async function editionView(editionDate: string, now: Date): Promise<EditionView | null> {
-  if (!isCanonicalDate(editionDate) || !isPublished(publishAtFor(editionDate), now)) return null;
+export type EditionReads = {
+  /** The stored publishAt of the edition dated `editionDate`, or null when there is no row. */
+  storedPublishAt: (editionDate: string) => Promise<Date | null>;
+  /** The edition's frozen view (cached); throws NoEdition when it is missing. */
+  frozen: (editionDate: string) => Promise<EditionView>;
+};
+
+const DB_READS: EditionReads = {
+  storedPublishAt: async (editionDate) =>
+    (await prisma.dailyEdition.findUnique({ where: { editionDate: new Date(`${editionDate}T00:00:00Z`) }, select: { publishAt: true } }))?.publishAt ?? null,
+  frozen,
+};
+
+/** A build writes only on its covered day (the day before the edition date), so no row is published more than a day before its 12:00 am IST. */
+const EARLIEST_MS = 86_400_000;
+
+/**
+ * The published edition for `editionDate`, or null: a non-canonical date, one whose stored publishAt has not
+ * passed, or one never built. A failed read throws (the /daily page shows its could-not-load state).
+ */
+export async function editionView(editionDate: string, now: Date, reads: EditionReads = DB_READS): Promise<EditionView | null> {
+  if (!isCanonicalDate(editionDate)) return null;
+  if (now.getTime() < publishAtFor(editionDate).getTime() - EARLIEST_MS) return null;
+  const publishAt = await reads.storedPublishAt(editionDate);
+  if (!publishAt || !isPublished(publishAt, now)) return null;
   try {
-    return await frozen(editionDate);
+    return await reads.frozen(editionDate);
   } catch (e) {
     if (e instanceof Error && e.name === "NoEdition") return null;
     throw e;
+  }
+}
+
+/**
+ * For /daily/[date]: editionView, but a failed read (the Daily tables not migrated yet, the database down) is
+ * logged and counts as no edition, so the page is the site's 404, never a crash or an error's details.
+ */
+export async function editionOrNotFound(editionDate: string, now: Date, reads: EditionReads = DB_READS): Promise<EditionView | null> {
+  try {
+    return await editionView(editionDate, now, reads);
+  } catch (e) {
+    console.error(`[daily] reading the edition of ${editionDate} failed`, e);
+    return null;
+  }
+}
+
+/** The reader's section as the edition page takes it (components/daily/YourWatchlist PersonalProp). */
+export type PersonalOn = PersonalPart | null | "signed-out" | "archive";
+
+export type PersonalReads = {
+  latestEditionDate: (now: Date) => Promise<string | null>;
+  latestPublished: (now: Date) => Promise<EditionRow | null>;
+  personalFor: (userId: string, e: EditionRow) => Promise<PersonalPart | null>;
+};
+
+/**
+ * The reader's section on the edition dated `date`: their own on the latest edition (signed in), the sign-up card
+ * there (signed out), today's-edition pointer on past ones. A failed read is logged and fails soft: the
+ * could-not-load state for a signed-in reader, today's pointer for a signed-out one.
+ */
+export async function personalOn(date: string, userId: string | null, now: Date, reads: PersonalReads = { latestEditionDate, latestPublished, personalFor }): Promise<PersonalOn> {
+  try {
+    if ((await reads.latestEditionDate(now)) !== date) return "archive";
+    if (!userId) return "signed-out";
+    const latest = await reads.latestPublished(now);
+    return latest && latest.editionDate === date ? await reads.personalFor(userId, latest) : "archive";
+  } catch (e) {
+    console.error(`[daily] the reader's section on ${date} could not be read`, e);
+    return userId ? null : "archive";
   }
 }
 

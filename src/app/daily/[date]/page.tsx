@@ -7,22 +7,21 @@ import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { Edition, type PersonalProp } from "@/components/daily/Edition";
 import { dayDate } from "@/components/daily/ui";
 import { getCurrentUser } from "@/lib/auth";
-import { editionView, latestEditionDate } from "@/lib/daily/page-data";
-import { personalFor } from "@/lib/daily/personal";
-import { latestPublished } from "@/lib/daily/read";
+import { editionOrNotFound, personalOn } from "@/lib/daily/page-data";
 import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 import { editionDescription, editionHeadline, editionLd } from "../meta";
 
-// One edition's permanent page. A date that is not a real "YYYY-MM-DD", one still in the future (before
-// its 12:00 am IST publish time) or one never built is a 404. Dynamic, so the gate is read per request
-// and a signed-in reader's section never lands in a shared cache.
+// One edition's permanent page. A date that is not a real "YYYY-MM-DD", one not yet published (before its
+// stored publish time) or one never built is a 404, and so is a failed read (the tables not migrated, the
+// database down): logged, never a crash. Dynamic, so the gate is read per request and a signed-in reader's
+// section never lands in a shared cache.
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ date: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { date } = await params;
-  const view = await editionView(date, new Date()).catch(() => null);
+  const view = await editionOrNotFound(date, new Date());
   if (!view) return NOT_FOUND_METADATA;
   const title = `${editionHeadline(view)} · NextResearch Daily, ${dayDate(view.editionDate)}`;
   const line = view.data.lead?.dek || `Indian markets on ${dayDate(view.covers)}, in one edition.`;
@@ -34,23 +33,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-/** The reader's section: their own on the latest edition (signed in), the sign-up card there (signed out), today's-edition pointer on past ones. */
-async function personalOn(date: string, userId: string | null, now: Date): Promise<PersonalProp> {
-  if ((await latestEditionDate(now)) !== date) return "archive";
-  if (!userId) return "signed-out";
-  const latest = await latestPublished(now);
-  return latest && latest.editionDate === date ? personalFor(userId, latest) : "archive";
-}
-
 export default async function EditionPage({ params }: Props) {
   const { date } = await params;
   const now = new Date();
-  const view = await editionView(date, now);
+  const view = await editionOrNotFound(date, now);
   if (!view) notFound();
   // Company names and home industries on the page come from the company table's snapshot.
   await ensureFinancials();
   const user = await getCurrentUser();
-  const personal = await personalOn(date, user?.id ?? null, now);
+  // The reader's section (page-data personalOn); a failed read is its could-not-load state, not the page's.
+  const personal: PersonalProp = await personalOn(date, user?.id ?? null, now);
   return (
     <>
       <SiteHeader />

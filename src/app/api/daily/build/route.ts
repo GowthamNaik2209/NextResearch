@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   if (!cronAuthorized(request)) return Response.json({ error: "unauthorized" }, { status: 401 });
   if (process.env.DAILY_ENABLED === "0") return Response.json({ status: "disabled" });
   const now = new Date();
-  // Staging test hook: ?publishInMinutes=<1..120> sets the publish instant and skips the build window; refused in production.
+  // Staging test hook: ?publishInMinutes=<1..120> sets the publish instant and skips the build window; only on preview or development (VERCEL_ENV).
   const hook = parsePublishHook(new URL(request.url).searchParams, process.env.VERCEL_ENV, now);
   if (!hook.ok) return Response.json({ error: hook.error }, { status: 400 });
   try {
