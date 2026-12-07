@@ -52,8 +52,16 @@ export type SizedFiling = {
   url: string;
   filedAt: string;
   valueCr: number | null;
-  /** Size as a share of the company's revenue, percent. */
-  pctOfRevenue: number | null;
+  /** The size as a percent of sizeBasis: orders of latest full-year revenue, capex of net profit (only
+   *  when positive), buybacks of market value. Null means "not stated". */
+  sizePct: number | null;
+  sizeBasis: "revenue" | "netProfit" | "marketCap" | null;
+  /** Buybacks only: offer price versus the day's close, percent. */
+  premiumPct: number | null;
+  /** Acquisition with a promoter counterparty, flagged as a related-party deal. */
+  relatedParty: boolean;
+  /** Set on late arrivals: the covered day it was filed on, "YYYY-MM-DD". */
+  lateOn: string | null;
 };
 
 export type ResultRow = {
@@ -69,6 +77,8 @@ export type ResultRow = {
   netProfitYoyPct: number | null;
   stockPct: number | null;
   volumeMultiple: number | null;
+  /** Set when the results were filed late: the day it was filed, "YYYY-MM-DD" ("filed late on <day>"). */
+  lateOn: string | null;
   /** False when Screener has not yet published the quarter ("figures not yet available"). */
   figuresReady: boolean;
 };
@@ -140,7 +150,8 @@ export type EditionData = {
   lead?: { headline: string; dek: string };
   stories?: Story[];
   afterBell?: SizedFiling[];
-  late?: SizedFiling[];
+  /** Filed after the last build on the previous covered day; opens After the bell under its own heading. */
+  late?: { filings: SizedFiling[]; headlines: Story[] };
   results?: { reported: ResultRow[]; clarifications: SizedFiling[]; reportedCount: number };
   tape?: TapePart;
   industries?: IndustryBlock[];
