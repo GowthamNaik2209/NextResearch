@@ -17,6 +17,25 @@ export type IpoStage = "open" | "upcoming" | "approved" | "filed" | "listed";
 
 export type IpoSource = { title: string; source: string; url: string; year?: string };
 
+/**
+ * An issue's moving facts from the RHP onwards, in one place, so the daily IPO check
+ * (docs/IPO-DAILY-UPDATE.md) edits only this block and the `issue` terms. The dated timeline rows and
+ * the status sentence are built from it (live.ts), so no figure here is repeated by hand in prose.
+ * Dates are "11 Dec 2026"; times in `subscription.asOf` are IST.
+ */
+export type IpoLive = {
+  /** Day these facts were last checked against the news. */
+  checked: string;
+  dates: { anchor?: string; open: string; close: string; allotment?: string; listing?: string };
+  anchor?: { amountCr: number | null; investors?: number | null };
+  /** Times subscribed, excluding the anchor book; `final` once bidding has closed and the exchange figure is out. */
+  subscription?: { asOf: string; final: boolean; overall: number; qib?: number | null; nii?: number | null; retail?: number | null; employee?: number | null };
+  /** Listing-day opening prices, ₹ per share. */
+  listing?: { nse?: number | null; bse?: number | null };
+  /** One optional authored sentence added to the status line, e.g. "Employees get ₹1 off a share." */
+  note?: string;
+};
+
 export type IpoReport = {
   /** URL slug, e.g. "jio-platforms". */
   slug: string;
@@ -46,11 +65,15 @@ export type IpoReport = {
     stage: IpoStage;
     /** Chip text, e.g. "Opens 21 Oct", "SEBI approved", "DRHP filed". */
     label: string;
-    /** One sentence on where the issue stands and what comes next. */
+    /** One sentence on where the issue stands and what comes next. Built from `live` when the deck has it (leave ""). */
     detail: string;
   };
-  /** 4-7 dated milestones in order (DRHP filed, SEBI observation, RHP, open, close, listing). */
+  /** 4-7 dated milestones in order (DRHP filed, SEBI observation, RHP, open, close, listing). With
+   *  `live`, only the history up to the RHP: the anchor, open, close, allotment and listing rows are
+   *  built from `live.dates` and appended (3-8 rows in all). */
   timeline: { date: string; event: string; done: boolean }[];
+  /** The facts that move day to day once the issue is dated; see `IpoLive`. */
+  live?: IpoLive;
 
   issue: {
     /** Display size, e.g. "Rs 30,213 Cr" or "~Rs 30,000 Cr (expected)". */

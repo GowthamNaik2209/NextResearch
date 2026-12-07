@@ -3,8 +3,13 @@
 // serializable data for the client slide viewer (components/ipo).
 import { companyFinancials, findSupplierByTicker, parseCrore, type SectorSupplier } from "../sector-content";
 import type { IpoReport, IpoStage } from "./types";
-import { memoByFinancials } from "@/lib/financials/store";
+import { financialsVersion } from "@/lib/financials/store";
+import { ipoLivePatch, ipoLiveVersion, mergeIpoLive } from "./live-store";
 import { istToday, liveIpoStatus } from "./status";
+import { expandLive } from "./live";
+import { priceBandTop } from "./band";
+
+export { priceBandTop };
 import { jioPlatforms } from "./jio-platforms";
 import { nse } from "./nse";
 import { zepto } from "./zepto";
@@ -37,13 +42,32 @@ const byStage = (a: { status: { stage: IpoStage } }, b: { status: { stage: IpoSt
 // forward to `today` (IST) from the dated timeline (liveIpoStatus), keeping the authored ones when
 // the timeline has no dated opening, closing or listing to go by.
 export function listIpos(today = istToday()): IpoReport[] {
-  return IPOS.map((r) => liveIpoStatus(r, today)).sort(byStage);
+  return IPOS.map((r) => liveIpoStatus(expandLive(withLive(r), today), today)).sort(byStage);
 }
 
 /** The stage as authored, before the timeline rolls it forward: a deck the timeline alone has moved
  *  to "listed" (e.g. on listing day) is not yet held to the listed-deck rules until it is updated. */
 export function authoredStage(slug: string): IpoStage | null {
   return IPOS.find((x) => x.slug === slug)?.status.stage ?? null;
+}
+
+/** The deck exactly as authored in code, without the database's facts. */
+export function authoredIpo(slug: string): IpoReport | null {
+  return IPOS.find((x) => x.slug === slug) ?? null;
+}
+
+/** The authored deck with the database's moving facts laid over it (./live-store.ts). */
+const withLive = (r: IpoReport) => mergeIpoLive(r, ipoLivePatch(r.slug));
+
+/** The deck with the database's facts, before `live` is expanded and the status rolled forward. */
+export function unexpandedIpo(slug: string): IpoReport | null {
+  const r = authoredIpo(slug);
+  return r ? withLive(r) : null;
+}
+
+export function getIpo(slug: string, today = istToday()): IpoReport | null {
+  const r = IPOS.find((x) => x.slug === slug);
+  return r ? liveIpoStatus(expandLive(withLive(r), today), today) : null;
 }
 
 // After the join every peer has all three figures (null when unknown). `asOf` is the shared table's
@@ -85,12 +109,6 @@ const rupees = (s: string | null | undefined) => {
   return Number.isFinite(n) ? n : null;
 };
 
-/** "₹143 - 151" -> 151; "₹1,700 - 1,785 (priced at ₹1,785)" -> 1785: the band's highest figure. */
-export function priceBandTop(band: string | null | undefined): number | null {
-  const nums = (band ?? "").match(/\d[\d,]*(?:\.\d+)?/g)?.map((x) => parseFloat(x.replace(/,/g, ""))) ?? [];
-  const top = Math.max(...nums.filter((n) => Number.isFinite(n) && n > 0));
-  return Number.isFinite(top) ? top : null;
-}
 
 function nowFigures(r: IpoReport): IpoNow | null {
   const f = r.ticker ? companyFinancials(r.ticker) : null;
@@ -128,10 +146,19 @@ export function buildIpoDeck(r: IpoReport): IpoDeck {
   };
 }
 
-// The peer join reads the company table, so it is rebuilt only when new figures are installed; the
-// status is rolled forward on every call, as it depends on the day, not the figures.
-const joinedDecks = memoByFinancials(() => IPOS.map(buildIpoDeck));
+// The peer join reads the company table and the moving facts, so it is rebuilt only when either is
+// installed again; the status is rolled forward on every call, as it depends on the day.
+let joinedKey = "";
+let joined: IpoDeck[] = [];
+function joinedDecks(): IpoDeck[] {
+  const key = `${financialsVersion()}:${ipoLiveVersion()}`;
+  if (key !== joinedKey) {
+    joined = IPOS.map((r) => buildIpoDeck(withLive(r)));
+    joinedKey = key;
+  }
+  return joined;
+}
 
 export function listIpoDecks(today = istToday()): IpoDeck[] {
-  return joinedDecks().map((d) => liveIpoStatus(d, today)).sort(byStage);
+  return joinedDecks().map((d) => liveIpoStatus(expandLive(d, today), today)).sort(byStage);
 }

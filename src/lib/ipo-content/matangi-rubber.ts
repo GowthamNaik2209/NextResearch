@@ -3,7 +3,7 @@ import type { IpoReport } from "./types";
 // Matangi Rubber Ltd. Issue terms and restated consolidated FY24-FY26 + Q1 FY27 figures from the RHP
 // (Nov 2026) as summarised by Chittorgarh, Kotak Neo and Trendlyne; business mix, shareholding and
 // sellers from the DRHP (25 May 2026). FY24 is standalone (the MG Industries subsidiary was bought in
-// Oct 2024). Status as of 25 Nov 2026.
+// Oct 2024). Status as of 7 Dec 2026: closed 3 Dec at 218.26x (The Week, IPO Premium).
 export const matangiRubber: IpoReport = {
   slug: "matangi-rubber",
   name: "Matangi Rubber",
@@ -12,24 +12,23 @@ export const matangiRubber: IpoReport = {
   sectorLabel: "Tyres & rubber products",
   sectorSlug: "autos",
   tagline: "A tyre-flap and tube maker whose largest customer is JK Tyre, raising ₹125 Cr at a ~₹492 Cr valuation",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Opens 1 Dec",
-    detail:
-      "The RHP is filed with a ₹163-172 price band: anchor bidding on 30 Nov, the issue is open 1-3 Dec, allotment is on 4 Dec and the shares list on NSE and BSE on 8 Dec 2026. Anchor and subscription figures are not out yet.",
+    label: "Closed · lists 8 Dec",
+    detail: "",
   },
   timeline: [
-    { date: "Dec 2025", event: "An earlier BSE SME plan (37.1 lakh-share fresh issue) got exchange approval but was not launched", done: true },
-    { date: "25 May 2026", event: "Mainboard DRHP filed with SEBI: 57.6 lakh fresh shares + 15.2 lakh-share OFS", done: true },
+    { date: "25 May 2026", event: "Mainboard DRHP filed with SEBI: 57.6 lakh fresh shares + 15.2 lakh-share OFS (an earlier BSE SME plan was not launched)", done: true },
     { date: "28 Sep 2026", event: "SEBI observations received", done: true },
     { date: "Nov 2026", event: "RHP filed; price band ₹163-172, lot of 87 shares", done: true },
-    { date: "30 Nov 2026", event: "Anchor book bidding", done: false },
-    { date: "1 Dec 2026", event: "Issue opens", done: false },
-    { date: "3 Dec 2026", event: "Issue closes; allotment on 4 Dec", done: false },
-    { date: "8 Dec 2026", event: "Listing on NSE and BSE", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "30 Nov 2026", open: "1 Dec 2026", close: "3 Dec 2026", allotment: "4 Dec 2026", listing: "8 Dec 2026" },
+    subscription: { asOf: "3 Dec", final: true, overall: 218.26, qib: 166.19, nii: 527.15, retail: 115.63 },
+  },
 
   issue: {
     size: "₹125.16 Cr (at the ₹172 upper band)",
@@ -54,7 +53,7 @@ export const matangiRubber: IpoReport = {
     line: "Margins and returns are far above listed tyre makers and the price is ~22x FY26 earnings, but one customer gives about 60% of revenue, cash generation has lagged profits, and two new plants are still to be built.",
   },
   keyStats: [
-    { label: "Issue size", value: "₹125.16 Cr", sub: "₹99.10 Cr fresh + ₹26.06 Cr offer for sale" },
+    { label: "Issue size", value: "₹125.16 Cr", sub: "₹99.10 Cr fresh + ₹26.06 Cr offer for sale; subscribed 218x" },
     { label: "Valuation at upper band", value: "~₹492 Cr", sub: "~22x FY26 PAT; ~3.8x FY26 revenue" },
     { label: "Revenue, FY26", value: "₹129.8 Cr", sub: "+28.1% YoY; PAT ₹22.3 Cr" },
     { label: "Largest customer", value: "59.6% of revenue", sub: "Top 10 customers 96.0% (RHP)" },
@@ -211,7 +210,7 @@ export const matangiRubber: IpoReport = {
     { title: "Matangi Rubber Limited - Red Herring Prospectus", source: "Matangi Rubber (company site)", url: "https://matangirubber.com/wp-content/uploads/2026/11/Matangi_Red-Herring-Prospectus.pdf", year: "2026" },
     { title: "Matangi Rubber IPO: dates, price band, issue details and restated financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/matangi-rubber-ipo/3136/", year: "2026" },
     { title: "Matangi Rubber IPO details, financials and risks", source: "Kotak Neo", url: "https://www.kotakneo.com/ipo/matangi-rubber-ltd-ipo/", year: "2026" },
-    { title: "Matangi Rubber IPO gets SEBI nod for 72.76 lakh-share issue", source: "Kotak Neo", url: "https://www.kotakneo.com/news/ipos/matangi-rubber-ipo-sebi-nod-72-76-lakh-share-issue/", year: "2026" },
+    { title: "Matangi Rubber IPO subscribed 218 times: allotment date, listing and key details", source: "The Week", url: "https://www.theweek.in/news/biz-tech/2026/12/03/matangi-rubber-ipo-subscribed-218-times-check-gmp-allotment-date-listing-and-key-details-here.html", year: "2026" },
     { title: "Matangi Rubber Ltd IPO: quarterly and annual financials", source: "Trendlyne", url: "https://trendlyne.com/ipo/detail/2454/matangi-rubber-ltd/", year: "2026" },
     { title: "Matangi Rubber IPO: DRHP analysis", source: "Equity Research India", url: "https://www.equityresearchindia.com/post/matangi-rubber-ipo-dhrp-analysis", year: "2026" },
     { title: "Rising raw material costs to weigh on tyre industry profitability in FY2027", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/rising-raw-material-costs-to-weigh-on-tyre-industry-profitability-in-fy2027/7142", year: "2026" },

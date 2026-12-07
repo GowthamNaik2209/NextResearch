@@ -7,25 +7,26 @@ export const crystalCropProtection: IpoReport = {
   icon: "CCP",
   sectorLabel: "Crop protection & seeds",
   sectorSlug: "chemicals",
-  tagline: "A Delhi-based maker of farm chemicals and hybrid seeds that grew by buying brands from global companies, priced at up to ~₹4,438 Cr",
-  asOf: "Nov 2026",
+  tagline: "A Delhi-based maker of farm chemicals and hybrid seeds that grew by buying brands from global companies, valued at ~₹4,438 Cr at its ₹272 issue price",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Closed · lists 26 Nov",
-    detail:
-      "Bidding closed on 20 Nov 2026 with the ₹455.49 Cr issue subscribed 17.68x (QIB 15.81x, NII 39.16x, retail 9.71x) after a ₹135.96 Cr anchor book at ₹272; allotment was finalised on 23 Nov and the shares are due to list on NSE (CRYSTALCP) and BSE on 26 Nov 2026.",
+    label: "Listed 26 Nov",
+    detail: "",
   },
   timeline: [
     { date: "Dec 2025", event: "DRHP filed: ₹600 Cr fresh issue plus an offer for sale by the promoter and IFC", done: true },
     { date: "May 2026", event: "SEBI observations received; deal signed to buy FMC India for $252 million", done: true },
     { date: "12 Nov 2026", event: "RHP filed at ₹259-272; fresh issue cut to ₹355 Cr after an ₹84 Cr pre-IPO placement", done: true },
-    { date: "17 Nov 2026", event: "Anchor book: ₹135.96 Cr at ₹272", done: true },
-    { date: "18 Nov 2026", event: "Issue opens", done: true },
-    { date: "20 Nov 2026", event: "Issue closes: 17.68x overall (QIB 15.81x, NII 39.16x, retail 9.71x)", done: true },
-    { date: "23 Nov 2026", event: "Allotment finalised", done: true },
-    { date: "26 Nov 2026", event: "Listing on NSE and BSE", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "17 Nov 2026", open: "18 Nov 2026", close: "20 Nov 2026", allotment: "23 Nov 2026", listing: "26 Nov 2026" },
+    anchor: { amountCr: 135.96 },
+    subscription: { asOf: "20 Nov", final: true, overall: 17.68, qib: 15.81, nii: 39.16, retail: 9.71 },
+    listing: { nse: 278, bse: 278 },
+  },
 
   issue: {
     size: "₹455.49 Cr (at the ₹272 upper band)",
@@ -33,6 +34,7 @@ export const crystalCropProtection: IpoReport = {
     freshCr: 354.77,
     ofsCr: 100.71,
     ofsShares: "37.03 lakh shares",
+    issuePrice: 272,
     priceBand: "₹259 - 272",
     lotSize: "55 shares (₹14,960)",
     faceValue: "₹10",
@@ -206,7 +208,7 @@ export const crystalCropProtection: IpoReport = {
     { title: "Crystal Crop Protection Limited - DRHP", source: "SEBI", url: "https://www.sebi.gov.in/filings/public-issues/dec-2025/crystal-crop-protection-limited-drhp_98530.html", year: "2025" },
     { title: "Crystal Crop Protection IPO dates, price, subscription and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/crystal-crop-protection-ipo/2813/", year: "2026" },
     { title: "Crystal Crop Protection raises ₹136 Cr from anchor investors ahead of IPO", source: "HDFC Sky (PTI)", url: "https://hdfcsky.com/news/crystal-crop-protection-raises-rs-136-cr-from-anchor-investors-ahead-of-ipo", year: "2026" },
-    { title: "Crystal Crop Protection IPO subscription status", source: "m.Stock", url: "https://www.mstock.com/ipo/crystal-crop-protection-ltd/ipo1376", year: "2026" },
+    { title: "Crystal Crop Protection listing price: ₹278 on NSE, +2.21%", source: "IPO Guru", url: "https://www.ipoguru.in/news/crystal-crop-protection-ipo-listing-price", year: "2026" },
     { title: "FMC to sell India crop protection business to Crystal Crop for ₹2,375 Cr", source: "Indian Chemical News", url: "https://www.indianchemicalnews.com/chemical/fmc-to-sell-india-crop-protection-business-to-crystal-crop-for-rs-2375-cr-30332", year: "2026" },
     { title: "Crystal Crop Protection IPO priced above peer P/E average", source: "Multibagg", url: "https://www.multibagg.ai/market-pulse/articles/crystal-ipo-valuation-peer-premium-cmwkgpr5v000r2drxvsyzlxz2", year: "2026" },
     { title: "Crystal Crop Protection IPO details", source: "Anand Rathi", url: "https://anandrathi.com/blog/crystal-crop-protection-ipo-details", year: "2026" },

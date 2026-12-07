@@ -2,12 +2,29 @@
 // content test. Returns human-readable problems; an empty list means the deck is well formed.
 import { companyFinancials } from "../sector-content";
 import type { IpoReport } from "./types";
-import { authoredStage } from "./index";
+import { authoredStage, unexpandedIpo } from "./index";
+import { parseDay } from "./status";
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 const near100 = (xs: number[]) => Math.abs(sum(xs) - 100) <= 2;
 
+/** Every problem with a deck: its shape (`structural`) and prose the live facts have overtaken (`prose`). */
 export function validateIpo(r: IpoReport): string[] {
+  const { structural, prose } = validateIpoParts(r);
+  return [...structural, ...prose];
+}
+
+/**
+ * The same checks, split. `structural` problems make a deck wrong to show (the daily check refuses to
+ * write facts that cause one); `prose` problems are written lines the facts now contradict ("no price
+ * band yet" once a band is out), which wait for the deck to be rerun.
+ */
+export function validateIpoParts(r: IpoReport): { structural: string[]; prose: string[] } {
+  const lp = liveProblems(r, JSON.stringify(r));
+  return { structural: [...shapeProblems(r), ...lp.structural], prose: lp.prose };
+}
+
+function shapeProblems(r: IpoReport): string[] {
   const p: string[] = [];
   const need = (ok: unknown, msg: string) => !ok && p.push(msg);
 
@@ -80,4 +97,58 @@ export function validateIpo(r: IpoReport): string[] {
   need(!/P\/E[^"]{0,20}\((Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* 20\d\d\)/.test(all), "quotes peers' P/E as of a month - the peer table carries their current figures");
   need(!/TODO|TBD|lorem|XXX/i.test(all), "placeholder text left in the deck");
   return p;
+}
+
+const NUM = String.raw`(\d[\d,]*(?:\.\d+)?)`;
+const num = (x: string) => parseFloat(x.replace(/,/g, ""));
+/** Wording that is only true before a price band is out. */
+const PRE_BAND = /no price band|price band (?:is |has )?not (?:yet )?(?:been )?(?:set|out|announced)|band not yet set|price still unknown|an unknown price|once the price(?: band)? is set|until the price band|no RHP|RHP (?:with [^"]{0,40})?awaited|not yet confirmed by an RHP/i;
+/** Timeline rows that `live` builds; with `live` they must not be authored by hand as well. */
+const GENERATED_ROW = /^(anchor|issue opens|issue closes|basis of allotment|allotment|listing|listed)\b/i;
+
+// Once the issue is dated, its moving facts live in one block (`live`, from code or the IpoLive
+// table) and the prose must agree with them: the prose checks list the lines a rerun must rewrite.
+function liveProblems(r: IpoReport, all: string): { structural: string[]; prose: string[] } {
+  const p: string[] = [];
+  const prose: string[] = [];
+  const need = (ok: unknown, msg: string) => !ok && p.push(msg);
+  const say = (ok: unknown, msg: string) => !ok && prose.push(msg);
+  const raw = unexpandedIpo(r.slug) ?? r;
+  const live = raw.live;
+
+  if (r.issue.priceBand) {
+    const pre = all.match(PRE_BAND);
+    say(!pre, `the price band is out but the deck still says "${pre?.[0]}"`);
+    const [lo, hi] = (r.issue.priceBand.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map(num);
+    const bands = [
+      ...all.matchAll(new RegExp(String.raw`(?:price band|band)\s+(?:of\s+|at\s+|is\s+)?₹\s?${NUM}\s?[-–]\s?₹?${NUM}`, "gi")),
+      ...all.matchAll(new RegExp(String.raw`₹\s?${NUM}\s?[-–]\s?₹?${NUM}\s+(?:price\s+)?band`, "gi")),
+    ];
+    for (const m of bands) say(num(m[1]) === lo && num(m[2]) === hi, `mentions a ₹${m[1]}-${m[2]} band, but the price band is ${r.issue.priceBand}`);
+  }
+
+  if (!live) return { structural: p, prose };
+  need(r.issue.priceBand, "a deck with `live` needs issue.priceBand");
+  need(["upcoming", "open", "listed"].includes(raw.status.stage), `a deck with \`live\` is authored as "upcoming" (the dates move it on), not "${raw.status.stage}"`);
+  need(typeof live.dates?.open === "string" && typeof live.dates?.close === "string", "live.dates needs open and close");
+  need(parseDay(live.checked) != null, `live.checked "${live.checked}" must be a day like "7 Dec 2026"`);
+  const order = (["anchor", "open", "close", "allotment", "listing"] as const).filter((k) => live.dates[k]);
+  const days = order.map((k) => parseDay(live.dates[k]!));
+  order.forEach((k, i) => need(days[i] != null, `live.dates.${k} "${live.dates[k]}" must be a day like "11 Dec 2026"`));
+  need(days.every((t, i) => i === 0 || t == null || days[i - 1] == null || t >= days[i - 1]!), `live.dates are out of order (${order.join(" < ")})`);
+  for (const t of raw.timeline) need(!GENERATED_ROW.test(t.event), `timeline row "${t.event}" is built from live.dates - remove it from the authored timeline`);
+  need(!live.listing || live.dates.listing, "live.listing needs live.dates.listing");
+  need(!live.listing || r.issue.issuePrice != null || r.issue.priceBand, "live.listing needs an issue price or band to compare with");
+
+  const s = live.subscription;
+  if (s) {
+    need(s.overall > 0, "live.subscription.overall must be positive");
+    // Every "subscribed Nx" / "Nx overall" in the prose must be today's figure (rounding allowed).
+    const said = [
+      ...all.matchAll(/(?:subscribed|booked|covered)\s+~?(\d[\d.]*)\s?(?:x|times)\b/gi),
+      ...all.matchAll(/~?(\d[\d.]*)x (?:subscribed|overall)\b/gi),
+    ].map((m) => parseFloat(m[1]));
+    for (const x of said) say(Math.abs(x - s.overall) <= Math.max(0.01, s.overall * 0.01), `prose says ${x}x subscribed, but live.subscription.overall is ${s.overall}`);
+  }
+  return { structural: p, prose };
 }

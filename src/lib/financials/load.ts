@@ -23,6 +23,7 @@ import { FINANCIALS_TAG, maybeScheduleRefresh } from "./auto";
 import { readPublishedTable } from "./query";
 import { forDisplay } from "./kinds";
 import { installFinancials, missingTickers } from "./store";
+import { ensureIpoLive } from "@/lib/ipo-content/live-load";
 
 export const FINANCIALS_REVALIDATE_SECONDS = 900;
 
@@ -52,6 +53,11 @@ const RECHECK_MS = 60_000;
  * at all fails the request.
  */
 export async function ensureFinancials(opts: { scheduleRefresh?: boolean } = {}): Promise<void> {
+  // The IPO decks' moving facts load alongside (they never throw), so every surface sees both.
+  await Promise.all([ensureCompanyTable(opts), ensureIpoLive()]);
+}
+
+async function ensureCompanyTable(opts: { scheduleRefresh?: boolean }): Promise<void> {
   const schedule = opts.scheduleRefresh !== false;
   if (installedAt !== null && schedule) maybeScheduleRefresh(installedPublished);
   if (installedAt !== null && Date.now() - checkedAt < RECHECK_MS) return;
