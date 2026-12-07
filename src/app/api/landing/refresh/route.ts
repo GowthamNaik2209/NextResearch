@@ -1,4 +1,4 @@
-// The landing page's per-stock figures (movers, % of stocks up, the watchlist strip;
+// The landing page's per-stock figures (movers, the watchlist strip;
 // src/lib/landing/market-data.ts): Vercel Cron calls this each weekday evening (vercel.json, 20:15
 // IST, after the price store's top-up and the basket figures) so the day's figures are already in the
 // shared cache when the first visitor arrives, instead of being worked out over the first visits.

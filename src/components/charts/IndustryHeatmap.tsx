@@ -93,5 +93,5 @@ function IndustryFullView({ data: own, options }: { data: IndustryViewData; opti
   // ?layer=<zone id> (the 3D map's Compare companies): Pro tables of that one layer.
   const layer = shown === "pro" ? params.get("layer") : null;
   if (!shown || !mounted) return null;
-  return createPortal(<FullView view={shown} slug={slug} own={own} layer={layer} pickOnArrival={pickOnArrival} options={options.filter((o) => (shown === "heatmap" ? o.heat : shown === "pools" ? o.pools : o.pro))} />, document.body);
+  return createPortal(<FullView view={shown} slug={slug} own={own} layer={layer} pickOnArrival={pickOnArrival} canPro={has(slug, "pro")} options={options.filter((o) => (shown === "heatmap" ? o.heat : shown === "pools" ? o.pools : o.pro))} />, document.body);
 }

@@ -138,6 +138,7 @@ export function UserMenu({ email, displayName }: Props) {
                 name="name"
                 autoComplete="name"
                 aria-label="Display name"
+                maxLength={60}
                 defaultValue={label}
                 autoFocus
                 className="rounded-lg border border-line bg-panel-2 px-2 py-1.5 pointer-coarse:py-2.5 text-base text-ink outline-none focus:border-accent sm:text-sm"

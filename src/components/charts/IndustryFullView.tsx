@@ -51,7 +51,7 @@ const LABEL: Record<ViewId, string> = { heatmap: "Stock heatmap", pools: "Indust
  * the view under it, scrolling on its own. Esc, ✕ and Back close it; Tab stays inside; the page
  * under it doesn't scroll. A stock pop-up opened from a tile sits on top and is closed first.
  */
-export function FullView({ view, slug, own, layer, options, pickOnArrival }: { view: ViewId; slug: string; own: IndustryViewData; layer: string | null; options: IndustryViewOption[]; pickOnArrival: boolean }) {
+export function FullView({ view, slug, own, layer, options, pickOnArrival, canPro }: { view: ViewId; slug: string; own: IndustryViewData; layer: string | null; options: IndustryViewOption[]; pickOnArrival: boolean; canPro: boolean }) {
   const [got, setGot] = useState<{ slug: string; data: IndustryViewData | null } | null>(null);
   useEffect(() => {
     if (slug === own.slug) return;
@@ -86,6 +86,11 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival }: { v
     closeFn.current = close;
   });
   const wholeIndustry = () => window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, slug));
+  // The pools' "Compare every figure": Pro tables of that layer, a step of its own (Back returns to the pools).
+  const compare = (zone: string) => {
+    window.history.pushState({ nrView: true }, "", viewUrl("pro", slug, zone));
+    body.current?.scrollTo(0, 0);
+  };
   const pick = (s: string) => {
     // In place: Back still closes the view rather than stepping through industries.
     window.history.replaceState({ nrView: !!window.history.state?.nrView }, "", viewUrl(view, s));
@@ -168,7 +173,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival }: { v
             <IndustryHeatmap key={data.slug} slug={data.slug} name={data.name} stocks={data.stocks} basketHref={data.basketHref} range={range} onRange={setRange} />
           ) : (
             data.pools && (
-              <IndustryPools key={data.slug} pools={data.pools} metric={metric} onMetric={setMetric} view={split} onView={setSplit} titled={false} />
+              <IndustryPools key={data.slug} pools={data.pools} metric={metric} onMetric={setMetric} view={split} onView={setSplit} onCompare={canPro ? compare : undefined} titled={false} />
             )
           )}
         </div>

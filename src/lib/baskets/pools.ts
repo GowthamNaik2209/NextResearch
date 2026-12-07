@@ -63,7 +63,8 @@ export type PoolCompany = {
   insurerFresh?: "fresh" | "stale";
 };
 
-export type PoolLayer = { name: string; color: string };
+/** `zone`: the 3D map's zone id for the layer (Pro tables of that layer open on it). */
+export type PoolLayer = { name: string; color: string; zone?: string };
 
 export type IndustryPools = {
   slug: string;

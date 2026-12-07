@@ -129,7 +129,7 @@ export function industryPools(slug: string): IndustryPools | null {
 
   const used = new Set(out.map((c) => c.layer));
   const layers: IndustryPools["layers"] = [];
-  for (const z of sector.zones) if (used.has(z.label) && !layers.some((l) => l.name === z.label)) layers.push({ name: z.label, color: z.color });
+  for (const z of sector.zones) if (used.has(z.label) && !layers.some((l) => l.name === z.label)) layers.push({ name: z.label, color: z.color, zone: z.id });
   // A layer label the map doesn't list (shouldn't happen) still shows, after the map's own.
   for (const l of used) if (!layers.some((x) => x.name === l)) layers.push({ name: l, color: "#64748B" });
 

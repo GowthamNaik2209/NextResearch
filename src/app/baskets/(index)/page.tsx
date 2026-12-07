@@ -12,7 +12,7 @@ import { BasketsPanel, BasketsSummary, IndustryBaskets, type IndustryRow, type S
 import { industrySeriesKey } from "@/components/baskets/series";
 import { toSaved } from "@/lib/baskets/store";
 import { industryFigures } from "@/lib/baskets/industry-figures";
-import { readBasketReturns } from "@/lib/baskets/basket-returns";
+import { readBasketReturnsCached } from "@/lib/baskets/basket-returns";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { ProjectionStatsPending } from "@/components/baskets/ProjectionStatsPending";
@@ -103,8 +103,9 @@ export default async function BasketsPage() {
                 Rule-based baskets
               </h2>
               <InfoTip label="About rule-based baskets">
-                Each list is picked by a fixed rule (past return, company figures, industry maps) and re-ranked daily; tap a card&rsquo;s i for its rule. Returns shown are past performance, not a
-                recommendation or forecast.
+                Each list is picked by a fixed rule (past return, company figures, industry maps) and re-ranked daily; tap a card&rsquo;s i for its rule. A card&rsquo;s return is how
+                today&rsquo;s picks did over the period shown. They are picked with today&rsquo;s figures, so it is not what following the rule over that period would have earned. Returns
+                shown are past performance, not a recommendation or forecast.
               </InfoTip>
             </div>
             <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">Lists picked by a fixed rule, re-ranked daily. Open one to see its past performance, or copy it to your baskets.</p>
@@ -188,7 +189,7 @@ export default async function BasketsPage() {
 async function IndustryTable({ rows }: { rows: IndustryRow[] }) {
   // Every period from the stored table (the figures the landing page and the morning brief read, so
   // an industry's return is the same everywhere); the page's own backtests only where it has none.
-  const [{ figs, benchRet }, stored] = await Promise.all([figures(), readBasketReturns(prisma)]);
+  const [{ figs, benchRet }, stored] = await Promise.all([figures(), readBasketReturnsCached()]);
   const bySeriesKey = (bySlug: Record<string, BasketFigures>) => Object.fromEntries(Object.entries(bySlug).map(([slug, f]) => [industrySeriesKey(slug), f]));
   const seed = {
     figs: bySeriesKey({ ...figs, ...(stored["1Y"] ?? {}) }),
