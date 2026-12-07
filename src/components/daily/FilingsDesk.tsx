@@ -34,7 +34,7 @@ function Row({ f, typed }: { f: SizedFiling; typed: boolean }) {
           <Txt>{f.subject}</Txt>
         </Out>
       </td>
-      <td className={stack.tdR}>
+      <td className={`${stack.tdR}${f.sizeLine ? "" : " max-sm:hidden"}`}>
         {f.sizeLine ? (
           <SizeTag>
             <Txt>{f.sizeLine}</Txt>

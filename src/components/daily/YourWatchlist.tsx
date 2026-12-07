@@ -96,7 +96,7 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
                   <Out href={s.url}>
                     <Txt>{s.headline}</Txt>
                   </Out>{" "}
-                  <Label>· {s.source}</Label>
+                  <Label className="whitespace-nowrap">·&nbsp;{s.source}</Label>
                 </li>
               ))}
             </ul>

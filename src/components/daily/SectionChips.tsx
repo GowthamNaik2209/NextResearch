@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 
+// Fades the last 32px to transparent (a mask, so it follows the page background in both themes).
+const FADE = "linear-gradient(to right, #000 calc(100% - 32px), transparent)";
+
 /**
  * "In this edition": one chip per section on the page, lit while its section is on screen. It is the
  * only row on the page that scrolls sideways; below 1024px it sticks under the site header.
@@ -11,6 +14,21 @@ export function SectionChips({ items }: { items: { id: string; label: string }[]
   // Below 1024px the row sticks right under the site header, whose height changes with the width.
   const [top, setTop] = useState(57);
   const row = useRef<HTMLElement>(null);
+  // More chips to the right than fit: the row's right edge fades out as a hint that it scrolls.
+  const [more, setMore] = useState(false);
+  const readMore = () => {
+    const r = row.current;
+    if (r) setMore(r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
+  };
+
+  useEffect(() => {
+    const r = row.current;
+    if (!r) return;
+    readMore();
+    const ro = new ResizeObserver(readMore);
+    ro.observe(r);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     const header = document.querySelector("header");
@@ -49,7 +67,8 @@ export function SectionChips({ items }: { items: { id: string; label: string }[]
     <nav
       ref={row}
       aria-label="In this edition"
-      style={{ top }}
+      onScroll={readMore}
+      style={more ? { top, maskImage: FADE, WebkitMaskImage: FADE } : { top }}
       className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-bg px-4 py-3 sm:-mx-5 sm:px-5 max-lg:sticky max-lg:z-30 lg:mx-0 lg:border-b-0 lg:px-0"
     >
       {items.map((i) => (
