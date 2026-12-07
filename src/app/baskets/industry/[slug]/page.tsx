@@ -2,8 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BasketDetail } from "@/components/baskets/BasketDetail";
-import { getCurrentUser } from "@/lib/auth";
+import { PublicBasketDetail } from "@/components/baskets/PublicBasketDetail";
+import { stagingSessionUser } from "@/lib/staging-user";
 import { getIndustryBasket, listIndustryBaskets } from "@/lib/baskets/industry";
 import { compareProps } from "@/lib/baskets/page-props";
 import { ensureFinancials } from "@/lib/financials/load";
@@ -15,6 +15,10 @@ import { JsonLd, breadcrumbLd, itemListLd, webPageLd } from "@/components/JsonLd
 import { companySlug } from "@/lib/sector-content/companies";
 import { isoDay } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
+
+// A cached page, re-rendered at most every 15 minutes like the sector and company pages: the stock
+// list and figures are the database snapshot. "Signed in?" is read in the browser.
+export const revalidate = 900;
 
 export async function generateStaticParams() {
   await ensureFinancials();
@@ -44,7 +48,6 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
   const { slug } = await params;
   const b = getIndustryBasket(slug);
   if (!b) notFound();
-  const user = await getCurrentUser();
 
   return (
     <>
@@ -60,7 +63,7 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
             All baskets
           </Link>
         </nav>
-        <BasketDetail
+        <PublicBasketDetail
           mode="industry"
           id={b.slug}
           name={b.category === "index" ? `${b.name} basket` : `${b.name} ${categoryWord(b.category)} basket`}
@@ -74,7 +77,7 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
           weighting="equal"
           isOwner={false}
           isPublic
-          signedIn={!!user}
+          staging={stagingSessionUser()}
           universe={null}
           watchlist={[]}
           {...compareProps(b.slug)}

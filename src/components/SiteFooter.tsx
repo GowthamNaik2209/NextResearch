@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth";
 import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/lib/site";
+import { stagingSessionUser } from "@/lib/staging-user";
+import { FooterLoginLink } from "./AccountSlot";
 
-/** Site-wide footer, including the "information only, not advice" disclaimer. */
-export async function SiteFooter() {
-  // Shares the header's per-request lookup (getCurrentUser is cache()d), so this costs nothing.
-  const user = await getCurrentUser();
+/** Site-wide footer, including the "information only, not advice" disclaimer. No request-time
+ * reads (like the header), so the pages around it can be cached; "Log in" is settled in the browser. */
+export function SiteFooter() {
   return (
     <footer className="border-t border-line bg-panel">
       <div className="mx-auto max-w-page px-5 py-10">
@@ -34,7 +34,7 @@ export async function SiteFooter() {
             <Link href="/baskets" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Baskets</Link>
             <Link href="/watchlist" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Watchlist</Link>
             {/* Signed in, the Watchlist and Baskets links above are the account's pages; "Log in" was a dead end. */}
-            {!user && <Link href="/login" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Log in</Link>}
+            <FooterLoginLink staging={stagingSessionUser()} className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9" />
           </nav>
         </div>
         <p className="mt-8 max-w-3xl text-[11px] leading-relaxed text-ink-soft">

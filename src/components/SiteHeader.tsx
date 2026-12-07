@@ -1,16 +1,14 @@
-import { getCurrentUser } from "@/lib/auth";
-import { UserMenu } from "./UserMenu";
+import { stagingSessionUser } from "@/lib/staging-user";
 import { MobileMenu } from "./MobileMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavPill } from "./NavPill";
-import { WatchlistNavLink } from "./WatchlistNavLink";
-import { SignupLink } from "./SignupLink";
+import { HeaderAccount } from "./AccountSlot";
 
-export async function SiteHeader() {
-  const user = await getCurrentUser();
-  const displayName = (user?.user_metadata?.display_name as string | undefined) ?? null;
-
+// No request-time reads here (cookies, headers): the header is on every page, and one such read made
+// every page render per request. The signed-in parts (watchlist count, Sign up, account menu) are
+// filled in the browser by HeaderAccount.
+export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       {/* md+: logo | centred section pill | actions. The equal 1fr side columns keep the pill on
@@ -32,15 +30,7 @@ export async function SiteHeader() {
           <span className="hidden sm:contents md:hidden lg:contents">
             <ThemeToggle variant="icon" />
           </span>
-          <WatchlistNavLink signedIn={!!user} />
-          {/* Signed-out only, so it never shares the row with the landing-page name chip. All widths
-              see the same "Sign up" label everywhere (it fits beside the logo and icons at 375px). */}
-          {!user && (
-            <SignupLink from="header" className="tap-target whitespace-nowrap rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-bg hover:opacity-90 sm:px-3.5 sm:py-2 sm:text-sm">
-              Sign up
-            </SignupLink>
-          )}
-          <UserMenu key={`${user?.id ?? "anon"}-${displayName}`} email={user?.email ?? null} displayName={displayName} />
+          <HeaderAccount staging={stagingSessionUser()} />
         </div>
       </div>
     </header>
