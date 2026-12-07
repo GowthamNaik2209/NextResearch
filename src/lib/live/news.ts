@@ -17,8 +17,8 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const MAX_AGE_DAYS = 30;
 // Not company news: price-prediction pages, "stock analysis" boilerplate, and multi-stock
 // tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice.
-const NOISE_TITLE =
-  /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i;
+export const NOISE_TITLE =
+  /\b(downgrades?|upgrades?)\b.*\b(target|rating)\b|\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i;
 // Quote / profile pages that Google News indexes as articles: "Tata Motors Limited (TMCV.NS)
 // Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
 const QUOTE_PAGE =

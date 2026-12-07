@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { NOISE_TITLE } from "@/lib/live/news";
+import {
+  brief30, closedLead, fitHeadline, highInLastSessions, largestBy, leadHeadline, monthMovePct, nextSpotlight,
+  pickLeadIndustry, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate,
+} from "./stories";
+import type { EditionData } from "./types";
+
+const cand = (o: Partial<StoryCandidate>): StoryCandidate => ({
+  kind: "headline", ticker: "AAA", industry: "autos", text: "A story", source: "Mint", url: "https://x/a", ts: 1,
+  mcapCr: 50_000, sizePctOfRevenue: null, outlets: 1, movePct: null, ...o,
+});
+
+test("leadHeadline up and down", () => {
+  const up = leadHeadline({ niftyPct: 0.865, niftyClose: 25921.2, industry: { slug: "itservices", ret: 2.5 }, names: [{ name: "TCS", pct: 4.66 }, { name: "Infosys", pct: 4.32 }, { name: "HCL Tech", pct: 5.09 }] });
+  assert.equal(up, "IT lifts the Nifty 0.9% to 25,921 as TCS, Infosys and HCL Tech climb 4–5%");
+  const down = leadHeadline({ niftyPct: -0.865, niftyClose: 25921.2, industry: { slug: "itservices", ret: -2.5 }, names: [{ name: "TCS", pct: -4.66 }, { name: "Infosys", pct: -4.32 }] });
+  assert.equal(down, "IT drags the Nifty 0.9% to 25,921 as TCS and Infosys fall 4–5%");
+});
+
+test("lead picks follow the Nifty's direction", () => {
+  assert.deepEqual(pickLeadIndustry([{ slug: "a", ret: 3 }, { slug: "b", ret: -4 }, { slug: "c", ret: 1 }], 0.5), { slug: "a", ret: 3 });
+  assert.deepEqual(pickLeadIndustry([{ slug: "a", ret: 3 }, { slug: "b", ret: -4 }], -0.5), { slug: "b", ret: -4 });
+  assert.equal(pickLeadIndustry([{ slug: "a", ret: 3 }], -1), null);
+  const names = pickLeadNames([{ name: "S", mcapCr: 1, pct: 2 }, { name: "L", mcapCr: 9, pct: 1 }, { name: "X", mcapCr: 99, pct: -1 }, { name: "M", mcapCr: 5, pct: 3 }], 1, 2);
+  assert.deepEqual(names.map((n) => n.name), ["L", "M"]);
+});
+
+test("rankStories: one per company, two per industry, noise dropped, material filing first", () => {
+  const out = rankStories([
+    cand({ ticker: "A", text: "A one", url: "u1", outlets: 3 }),
+    cand({ ticker: "A", text: "A two", url: "u2", outlets: 2 }),
+    cand({ ticker: "B", text: "B one", url: "u3" }),
+    cand({ ticker: "C", text: "C one", url: "u4" }),
+    cand({ ticker: "D", industry: "banks", text: "Citi downgrades D, cuts target to ₹1,500", url: "u5", outlets: 9 }),
+    cand({ ticker: "E", industry: "pharma", kind: "filing", text: "E wins order", url: "u6", mcapCr: 1000, sizePctOfRevenue: 12 }),
+  ]);
+  assert.equal(out[0].ticker, "E");
+  assert.equal(out.filter((s) => s.ticker === "A").length, 1);
+  assert.equal(out.filter((s) => s.sectorSlug === "autos").length, 2);
+  assert.ok(!out.some((s) => s.ticker === "D"));
+  assert.equal(rankStories([cand({ ticker: "Z", industry: "z1" }), cand({ ticker: "Y", industry: "z2" })], 1).length, 1);
+});
+
+test("NOISE_TITLE catches broker rating changes", () => {
+  assert.ok(NOISE_TITLE.test("Citi downgrades Infosys, cuts target to ₹1,500"));
+  assert.ok(!NOISE_TITLE.test("Infosys wins a large deal"));
+});
+
+test("fitHeadline", () => {
+  const h100 = "word ".repeat(19).trim() + " abcd";
+  assert.equal(h100.length, 99);
+  assert.equal(fitHeadline("x".repeat(100)), "x".repeat(100));
+  const long = "alpha beta gamma delta ".repeat(7).trim();
+  const cut = fitHeadline(long);
+  assert.ok(long.length > 130 && cut.length <= 110 && !cut.includes("…"));
+  assert.ok(long.startsWith(cut) && long[cut.length] === " ");
+});
+
+const base: EditionData = {
+  market: { nifty: 25921.2, niftyPct: 0.87, sensex: 85000, sensexPct: 0.8, vix: 12, vixPct: 1, breadth: null, fii: { day: -500, month: -3000 }, dii: { day: 900, month: 4000 }, niftyMonth: [] },
+  stories: [
+    { headline: "S1", source: "Mint", url: "u", publishedAt: "", ticker: null, companyName: null, companySlug: null, sectorSlug: null, score: 1 },
+    { headline: "S2", source: "Mint", url: "u", publishedAt: "", ticker: null, companyName: null, companySlug: null, sectorSlug: null, score: 1 },
+    { headline: "S3", source: "Mint", url: "u", publishedAt: "", ticker: null, companyName: null, companySlug: null, sectorSlug: null, score: 1 },
+  ],
+};
+
+test("brief30 gives five lines; closed day has no market or flows line but a spotlight line", () => {
+  const open = brief30(base);
+  assert.equal(open.length, 5);
+  assert.ok(open[0].startsWith("Nifty 25,921"));
+  assert.ok(open.some((l) => l.startsWith("FII")));
+  const closed = brief30({
+    stories: base.stories,
+    spotlight: { slug: "autos", name: "Automobiles", asOf: "2026-12-05", returns: [{ period: "1M", basketPct: 4.2, niftyPct: 1.1 }], largest: [], highsThisWeek: [], headlines: [], filings: [] },
+  }, "Alert line");
+  assert.equal(closed.length, 5);
+  assert.ok(!closed.some((l) => /^(Nifty|FII)/.test(l)));
+  assert.equal(closed.filter((l) => l.startsWith("Spotlight:")).length, 1);
+  assert.equal(closed[4], "Alert line");
+  assert.equal(brief30({}).length, 5);
+});
+
+test("closedLead", () => {
+  const l = closedLead(base.stories![0]);
+  assert.equal(l.headline, "S1");
+  assert.match(l.dek, /Mint/);
+});
+
+test("nextSpotlight rotates, wraps and skips", () => {
+  const o = ["autos", "banks", "itservices"];
+  assert.equal(nextSpotlight(o, "banks", () => true), "itservices");
+  assert.equal(nextSpotlight(o, "itservices", () => true), "autos");
+  assert.equal(nextSpotlight(o, "autos", (s) => s !== "banks"), "itservices");
+  assert.equal(nextSpotlight(o, null, () => true), "autos");
+  assert.deepEqual(spotlightOrder(["b", "a", "b"]), ["a", "b"]);
+});
+
+test("spotlight helpers", () => {
+  assert.deepEqual(largestBy([{ mcapCr: 1 }, { mcapCr: null }, { mcapCr: 9 }], 2), [{ mcapCr: 9 }, { mcapCr: 1 }]);
+  const bars = [{ day: "2026-11-05", close: 100 }, { day: "2026-12-04", close: 110 }];
+  assert.equal(monthMovePct(bars, "2026-12-05")?.toFixed(1), "10.0");
+  assert.equal(monthMovePct([{ day: "2026-12-04", close: 110 }], "2026-12-05"), null);
+  const r = spotlightReturns({ "1M": { autos: { ret: 5, vs: 2 } } }, "autos");
+  assert.deepEqual(r[1], { period: "1M", basketPct: 5, niftyPct: 3 });
+  assert.deepEqual(r[0], { period: "1W", basketPct: null, niftyPct: null });
+  const hist = Array.from({ length: 205 }, (_, i) => ({ day: new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), close: 100, high: 100, low: 99, volume: 1 }));
+  const asOf = hist[204].day;
+  assert.equal(highInLastSessions(hist, asOf), false);
+  assert.equal(highInLastSessions([...hist.slice(0, 203), { ...hist[203], close: 120, high: 120 }, hist[204]], asOf), true);
+});
