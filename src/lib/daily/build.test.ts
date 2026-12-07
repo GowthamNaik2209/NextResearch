@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, mergeRetry, quietIndustries, usableStrip, withSpotlight,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, mergeRetry, quietIndustries, usableStrip, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -356,4 +356,22 @@ test("closedPart: the last close's Nifty and Sensex for the closed-day line", ()
   ];
   assert.deepEqual(closedPart("2026-12-04", closes), { lastClose: "2026-12-04", nifty: 25_921.2, niftyPct: 0.86, sensex: 85_100.5, sensexPct: 0.71 });
   assert.deepEqual(closedPart("2026-12-04", []), { lastClose: "2026-12-04", nifty: null, niftyPct: null, sensex: null, sensexPct: null });
+});
+
+test("writeGate: the staging hook never rewrites a live edition; the cron path is unchanged", () => {
+  const now = new Date("2026-12-08T10:00:00Z");
+  const soon = new Date("2026-12-08T10:05:00Z");
+  const future = new Date("2026-12-08T18:30:00Z");
+  const past = new Date("2026-12-08T09:00:00Z");
+  assert.equal(writeGate(now, soon, null, true), "ok");
+  assert.equal(writeGate(now, soon, future, true), "ok");
+  assert.equal(writeGate(now, soon, past, true), "published-already");
+  assert.equal(writeGate(now, soon, now, true), "published-already");
+  // Cron path: exactly buildGate on the stored row's publishAt, else the computed one.
+  const pa = publishAtFor("2026-12-08");
+  for (const t of ["2026-12-07T17:00:00+05:30", "2026-12-07T23:15:00+05:30", "2026-12-08T00:03:00+05:30"]) {
+    const n = new Date(t);
+    assert.equal(writeGate(n, pa, null, false), buildGate(pa, n));
+    assert.equal(writeGate(n, pa, future, false), buildGate(future, n));
+  }
 });

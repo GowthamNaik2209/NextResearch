@@ -126,6 +126,16 @@ export function buildGate(publishAt: Date, now: Date): "ok" | "outside-window" |
   return now.getTime() < publishAt.getTime() - WINDOW_MS ? "outside-window" : "ok";
 }
 
+/**
+ * The gate for one build step. Cron path (`hook` false): buildGate on the stored row's publishAt when there is one, else
+ * the computed one. Staging hook (`hook` true): the window is lifted, but neither the new publishAt nor an existing row's
+ * may be reached yet, so a hook call can never un-publish or rewrite a live edition.
+ */
+export function writeGate(now: Date, publishAt: Date, existingPublishAt: Date | null, hook: boolean): "ok" | "outside-window" | "published-already" {
+  if (!hook) return buildGate(existingPublishAt ?? publishAt, now);
+  return canWrite(publishAt, now) && (!existingPublishAt || canWrite(existingPublishAt, now)) ? "ok" : "published-already";
+}
+
 /** The day the missed-build check looks at: the one whose build window opened last (6 pm IST on it, until 6 pm the next day). */
 export function checkCovers(now: Date): string {
   return istDay(now.getTime() - 18 * 3_600_000);
@@ -516,7 +526,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   const publishAt = options.publishAt ?? publishAtFor(editionDate);
   const existing = await prisma.dailyEdition.findUnique({ where: { covers: coversDate } });
   // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
-  const gate = options.publishAt ? (canWrite(publishAt, now) ? "ok" : "published-already") : buildGate(existing?.publishAt ?? publishAt, now);
+  const gate = writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
   if (gate !== "ok") return { status: gate, covers, notes: [] };
 
   await ensureFinancials();
@@ -637,7 +647,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
-  if ((options.publishAt ? !canWrite(publishAt, new Date()) : buildGate(publishAt, new Date()) !== "ok")) return { status: "published-already", covers, notes };
+  if (writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
   const final = existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
