@@ -15,7 +15,6 @@ import { shareMeta } from "@/lib/site";
 // Shared baskets are reachable by link but never indexed: they are a person's own picks.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
   const { id } = await params;
   const user = await getCurrentUser();
   const b = await getVisibleBasket(id, user?.id ?? null);

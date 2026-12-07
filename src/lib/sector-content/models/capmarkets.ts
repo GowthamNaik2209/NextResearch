@@ -90,8 +90,6 @@ export const CAPMARKETS_VIEWS = [
     label: "Overview",
     pos: [8.2, 6.6, 9.2],
     target: [0, 0.9, 0.05],
-    narration:
-      "Welcome to the capital markets block. Money flows inward: savers on the plaza buy funds from asset managers and distributors, brokers and wealth managers route their orders, the exchange matches them, and in the vault below depositories and registrars keep the record of who owns what. Peel the building layer by layer, from the street to the vault.",
   },
   {
     id: "street",
@@ -99,8 +97,6 @@ export const CAPMARKETS_VIEWS = [
     label: "Street",
     pos: [0.6, 3.9, 10.6],
     target: [-0.1, 0.8, 1.0],
-    narration:
-      "Street level is where savings enter the market. The glass tower on the left is an asset manager, like HDFC AMC or Nippon Life, running mutual funds; on the right a distribution pavilion sells funds and insurance, the business of Prudent Corporate and PolicyBazaar. Investors on the plaza mostly do it all from their phones.",
   },
   {
     id: "floor",
@@ -108,8 +104,6 @@ export const CAPMARKETS_VIEWS = [
     label: "Broker Floor",
     pos: [4.6, 6.6, 5.4],
     target: [0.1, UF, -0.9],
-    narration:
-      "Up on the first floor sit the intermediaries. The centre is a retail broker's trading floor under a big order-book screen - Angel One, Groww and Motilal Oswal earn from these orders. On the right is a wealth lounge, the world of 360 ONE and Anand Rathi, and on the left an investment bank's deal room where firms like JM Financial take companies public.",
   },
   {
     id: "hall",
@@ -117,8 +111,6 @@ export const CAPMARKETS_VIEWS = [
     label: "Exchange Hall",
     pos: [3.6, 4.0, 4.4],
     target: [0.1, S + 0.35, -1.3],
-    narration:
-      "The ground floor is the exchange hall. A curved ticker wall faces arcs of market-operations desks, and behind the glass on the right the matching-engine racks pair every buy with a sell - this is what NSE, BSE and MCX run. In the office on the left, rating agencies such as CRISIL, ICRA and CARE grade the bonds that list here.",
   },
   {
     id: "vault",
@@ -126,16 +118,12 @@ export const CAPMARKETS_VIEWS = [
     label: "Vault",
     pos: [3.2, 4.4, 3.6],
     target: [0.1, B0 + 0.1, -0.9],
-    narration:
-      "Below the hall, behind the vault door, is the plumbing every trade depends on. On the right, the depository data hall holds investors' shares in electronic form, the business of CDSL and NSDL. On the left, registrars like CAMS and KFin Technologies keep the records of fund and share holders, with archive shelves, servers and scanning desks.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the plaza and road along the front, the asset-manager tower and fund house on the left, the distribution pavilion and parking on the right, and the market house in the middle, with its broker floor, exchange hall and vault stacked one above the other.",
   },
 ];
 

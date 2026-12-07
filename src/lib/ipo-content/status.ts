@@ -2,7 +2,7 @@
 // written once ("Opens 21 Oct") and goes stale the day after; the timeline's "Issue opens" /
 // "Issue closes" / "Listing" dates say where the issue really stands today. Pure, so the server
 // can apply it per request (the decks themselves are cached across requests). Lives here, beside
-// the content it reads; src/components/ipo/status.ts re-exports it for the UI.
+// the content it reads.
 import type { IpoStage } from "./types";
 import { sep } from "@/lib/format";
 

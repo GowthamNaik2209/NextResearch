@@ -78,8 +78,6 @@ export const HOTELS_VIEWS = [
     label: "Overview",
     pos: [8.4, 6.8, 9.4],
     target: [0, 0.8, 0],
-    narration:
-      "Welcome to the travel town. Hotels line the road, holidays and theme parks fill the east side, the airport brings travellers in on the west, and the bookings, visas and owners' money sit in the back office below the terrace. Peel it layer by layer, from the hotel row to the back office.",
   },
   {
     id: "hotels",
@@ -87,8 +85,6 @@ export const HOTELS_VIEWS = [
     label: "Hotel Row",
     pos: [5.2, 2.9, 6.8],
     target: [1.5, 0.75, 1.3],
-    narration:
-      "The hotel row. The curved tower is a luxury chain hotel, the kind Indian Hotels and ITC Hotels run, with a pool garden behind it. Next door is a midscale business hotel, like Lemon Tree's, and at the end small budget stays that sign up to franchise and booking platforms.",
   },
   {
     id: "leisure",
@@ -96,8 +92,6 @@ export const HOTELS_VIEWS = [
     label: "Leisure",
     pos: [7.8, 3.8, 2.4],
     target: [3.5, 0.6, -1.0],
-    narration:
-      "The leisure side. A tour coach waits by holiday cottages, the business of tour operators and holiday-ownership clubs like Thomas Cook and Mahindra Holidays, and a heritage train runs rail tours like IRCTC's. In front, a theme park with its Ferris wheel and coaster, the model of Wonderla.",
   },
   {
     id: "airport",
@@ -105,8 +99,6 @@ export const HOTELS_VIEWS = [
     label: "Airport",
     pos: [-1.6, 4.2, 5.4],
     target: [-2.8, 0.45, -0.5],
-    narration:
-      "Getting there. An airliner sits at the gate, the business of airlines like IndiGo. The terminal and runway belong to airport operators like GMR and Adani, and inside, the food court, lounge and duty-free shops are run by airport service companies.",
   },
   {
     id: "backoffice",
@@ -114,16 +106,12 @@ export const HOTELS_VIEWS = [
     label: "Back Office",
     pos: [3.2, 5.6, 3.6],
     target: [0.5, 0.1, -2.0],
-    narration:
-      "Under the terrace sits the back office. On the left, a booking data hall where wholesale platforms sell rooms and seats to travel agents. In the middle, a visa and forex centre. On the right, the owners' room, where funds and real-estate firms own hotels that the chains run.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the hotel row along the road with the pool garden behind it, the airport down the west side, the leisure side and theme park on the east, and the terrace at the back over the back office.",
   },
 ];
 

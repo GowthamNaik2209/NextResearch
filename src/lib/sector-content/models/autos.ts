@@ -63,8 +63,6 @@ export const AUTOS_VIEWS = [
     label: "Overview",
     pos: [5.4, 7.4, 11.0],
     target: [0, 0.6, 0.2],
-    narration:
-      "Welcome to the vehicle plant. Cars come off the assembly line in the middle, two-wheelers, trucks and tractors fill the yards in front, parts suppliers feed the line from both sides, and tyres, batteries and dealers wait at the back for the vehicles already on the road. Peel it layer by layer, from the vehicle makers to the aftermarket.",
   },
   {
     id: "makers",
@@ -72,8 +70,6 @@ export const AUTOS_VIEWS = [
     label: "Vehicle Makers",
     pos: [2.2, 5.0, 8.8],
     target: [-0.2, 0.4, 1.0],
-    narration:
-      "The vehicle makers. In the hall, bodies are welded by robots and painted cars roll off the final line, the business of carmakers like Maruti Suzuki, Mahindra and Hyundai. In the yards in front: scooters and motorcycles from makers like Hero MotoCorp and Bajaj Auto, trucks and buses like Ashok Leyland's, and tractors like Escorts'.",
   },
   {
     id: "systems",
@@ -81,8 +77,6 @@ export const AUTOS_VIEWS = [
     label: "Systems & Modules",
     pos: [-0.6, 3.8, 4.8],
     target: [-3.4, 0.45, -0.8],
-    narration:
-      "The systems suppliers along the west side. Lighting and switches from makers like Uno Minda, brakes, suspension and steering like Endurance's, and seats, interior modules and glass like Motherson's, all trucked into the hall just in time for the line.",
   },
   {
     id: "powertrain",
@@ -90,8 +84,6 @@ export const AUTOS_VIEWS = [
     label: "Engine & Driveline",
     pos: [8.4, 4.6, 3.6],
     target: [3.2, 0.4, -0.8],
-    narration:
-      "The engine and driveline shops on the east side. Pistons, rings and crankshafts from makers like Shriram Pistons and Bharat Forge, fuel injection and exhaust after-treatment like Bosch's, and gears, bearings and chains like Schaeffler's and Tube Investments'.",
   },
   {
     id: "aftermarket",
@@ -99,16 +91,12 @@ export const AUTOS_VIEWS = [
     label: "Tyres & Aftermarket",
     pos: [3.6, 4.8, 3.9],
     target: [0.4, 0.35, -2.3],
-    narration:
-      "The aftermarket row, which earns from every vehicle already on the road. A tyre plant with stacked tyres from makers like MRF and Apollo Tyres, a depot of replacement batteries and engine oil like Exide's, and a dealer showroom with a used-car lot.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the assembly hall in the middle, the vehicle yards along the road, the systems suppliers on the west, the engine and driveline shops on the east, and the aftermarket row at the back.",
   },
 ];
 

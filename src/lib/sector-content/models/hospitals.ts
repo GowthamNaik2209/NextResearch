@@ -67,8 +67,6 @@ export const HOSPITALS_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.2, 0],
-    narration:
-      "Welcome to the hospital campus. The chain runs the main tower with its wards and theatres, a pharmacy and specialty clinics sit at the front, labs and scanners fill the west wing, and insurers and digital platforms pay for and connect it all from the admin block at the back. Peel it layer by layer, from the front door to the back office.",
   },
   {
     id: "campus",
@@ -76,8 +74,6 @@ export const HOSPITALS_VIEWS = [
     label: "Front Door",
     pos: [2.4, 2.6, 6.8],
     target: [0.9, 0.3, 1.1],
-    narration:
-      "From the boulevard: the bed tower of a multi-specialty chain like Apollo, Max or Fortis, with the emergency bay and ambulances on the right. The pharmacy by the entrance is where retail chains like MedPlus and Apollo's own stores sell to patients, and the specialty clinic next door is the model of eye, fertility and cancer chains like Dr Agarwal's and HCG.",
   },
   {
     id: "wards",
@@ -85,8 +81,6 @@ export const HOSPITALS_VIEWS = [
     label: "Wards & OT",
     pos: [3.0, 3.8, 4.0],
     target: [0.25, 0.08, -0.1],
-    narration:
-      "Inside the podium: general wards on the left, two operating theatres at the back with tables, surgical lights, anaesthesia machines and a C-arm, and an ICU with ventilators at the front. The supply room holds the syringes, catheters, gloves and oxygen cylinders that makers like Poly Medicure sell to every hospital.",
   },
   {
     id: "labs",
@@ -94,8 +88,6 @@ export const HOSPITALS_VIEWS = [
     label: "Labs & Imaging",
     pos: [-0.9, 3.0, 3.0],
     target: [-3.35, 0.12, -0.7],
-    narration:
-      "The diagnostics wing. At the back, the pathology lab runs blood and urine samples through automated analysers on a conveyor, the work chains like Dr Lal PathLabs and Metropolis do at scale. At the front sit an MRI and a CT scanner, the radiology that Krsnaa and Vijaya run, often for government hospitals.",
   },
   {
     id: "payers",
@@ -103,16 +95,12 @@ export const HOSPITALS_VIEWS = [
     label: "Payer Desk",
     pos: [6.6, 3.1, 0.9],
     target: [3.6, 0.15, -1.75],
-    narration:
-      "The back office. At the insurance desk, insurers like Star Health and Niva Bupa approve cashless claims through administrators like Medi Assist. Behind it, the command centre watches beds, records and teleconsults on a video wall, the digital layer that platforms like Apollo 24/7 are building.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the bed tower and helipad in the middle, the pharmacy and emergency bay at the front, the specialty clinic to the right, the diagnostics wing to the left, and the admin and payer block at the back right, beside the car park.",
   },
 ];
 

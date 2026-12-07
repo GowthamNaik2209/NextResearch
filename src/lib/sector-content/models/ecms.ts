@@ -62,8 +62,6 @@ export const ECMS_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.05, 0.1],
-    narration:
-      "Welcome to the electronic components campus. The Electronics Component Manufacturing Scheme pays companies to make in India the parts that go inside a phone or a laptop: enclosures, camera and display modules, circuit boards, passives and the materials beneath them. Peel the campus layer by layer, from the trucks outside to the chemistry inside.",
   },
   {
     id: "lines",
@@ -71,8 +69,6 @@ export const ECMS_VIEWS = [
     label: "Module Lines",
     pos: [3.6, 3.4, 5.4],
     target: [1.2, 0.15, 1.2],
-    narration:
-      "The module hall. Two surface-mount lines print solder paste, place components and reflow them onto boards - this is what contract manufacturers like Dixon, Kaynes and Syrma do every day. Behind the glass, camera modules are assembled in a clean room, and at the front display panels are laminated into finished display modules.",
   },
   {
     id: "fab",
@@ -82,8 +78,6 @@ export const ECMS_VIEWS = [
     // HDI clean room at its east end - fits a portrait stage.
     pos: [4.25, 5.0, 3.7],
     target: [0.75, 0.15, -1.6],
-    narration:
-      "The circuit-board fab. Copper-clad cores are imaged, stacked and pressed into multi-layer boards, drilled, then copper-plated in a long line of chemical tanks. In the yellow-lit clean room, lasers drill micro-holes for high-density boards like the ones in phones.",
   },
   {
     id: "materials",
@@ -91,8 +85,6 @@ export const ECMS_VIEWS = [
     label: "Materials",
     pos: [-0.9, 3.5, 2.7],
     target: [-3.2, 0.15, -1.1],
-    narration:
-      "The innermost layer is materials and passives. A treater tower soaks glass cloth in resin and bonds it to copper foil to make laminate, the base of every board. Next door a kiln fires multi-layer ceramic capacitors, and a small line makes lithium-ion cells using electrolyte and conductive carbon made in India.",
   },
   {
     id: "board",
@@ -100,16 +92,12 @@ export const ECMS_VIEWS = [
     label: "Exploded Board",
     pos: [0.66, 1.95, 4.65],
     target: [-1.32, 0.78, 1.45],
-    narration:
-      "This is what the campus builds, taken apart. On top sit the components and modules; below them the solder mask, copper layers and the glass-and-resin laminate cores. Each slice is a different ECMS target segment.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the module hall at the front, the circuit-board fab behind it, materials and passives to the west, and the enclosure shed by the gate. On the east road a flatbed brings in a new machine tool, because ECMS also pays for capital equipment made in India.",
   },
 ];
 

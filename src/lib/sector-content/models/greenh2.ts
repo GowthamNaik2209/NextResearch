@@ -90,16 +90,12 @@ export const GREENH2_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.3, 0.05],
-    narration:
-      "Welcome to a green hydrogen hub. Sun and wind power an electrolyser plant that splits water into hydrogen; the hydrogen goes to an ammonia plant, a refinery and a steel mill at the back, or is turned into ammonia and shipped from the jetty. Peel it layer by layer, from the buyers at the edge to the tanks and pipes at the core.",
   },
   {
     id: "offtake",
     label: "Offtakers",
     pos: [0.1, 12.1, 5.6],
     target: [-0.4, 0.5, -2.2],
-    narration:
-      "The buyers. On the left, a green-ammonia plant with its tall prilling tower and urea store, the kind of offtake fertiliser makers like Chambal, Paradeep and RCF are tendering for. In the middle, refinery columns where IOC, BPCL, HPCL and Reliance swap grey hydrogen for green; on the right, a steel mill whose shaft furnace uses hydrogen instead of coal.",
   },
   {
     id: "plant",
@@ -107,8 +103,6 @@ export const GREENH2_VIEWS = [
     label: "Hydrogen Plant",
     pos: [2.6, 4.8, 6.0],
     target: [-0.25, 0.15, -0.1],
-    narration:
-      "The hydrogen plant. Inside the hall, two rows of electrolyser stacks split purified water into hydrogen and oxygen, with gas separators behind each stack and rectifiers along the wall; L&T, Ohmium and Thermax make them in India. Water treatment sits to the west, compressors to the east, and the control building belongs to a SIGHT-backed producer such as ACME, Adani or NTPC Green.",
   },
   {
     id: "power",
@@ -116,8 +110,6 @@ export const GREENH2_VIEWS = [
     label: "Renewable Power",
     pos: [0.6, 4.0, 6.6],
     target: [-2.4, 0.5, 0.85],
-    narration:
-      "Green hydrogen needs round-the-clock renewable power. A solar field and wind turbines feed the plant through a small substation; developers like NTPC Green, Adani Green, ACME and JSW Energy pair the two so the electrolysers run day and night.",
   },
   {
     id: "export",
@@ -125,16 +117,12 @@ export const GREENH2_VIEWS = [
     label: "Storage & Export",
     pos: [6.6, 3.8, 6.9],
     target: [2.6, 0.3, 1.15],
-    narration:
-      "Storage and transport. Hydrogen is held in bullets and ammonia in spheres, and a colour-coded pipe rack carries both to the offtakers. A pipeline runs out to the jetty, where loading arms fill an ammonia carrier for export through ports like Deendayal and Paradip.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the offtakers along the back, the electrolyser hall in the middle with water treatment, compressors and storage on either side, and the solar field, substation and export jetty along the front.",
   },
 ];
 

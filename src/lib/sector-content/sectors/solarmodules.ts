@@ -37,11 +37,11 @@ import { ASOF, co } from "./shared";
  shellMaxOpacity: 0.5, exoBaseOpacity: 0.55,
  defaultView: "overview",
  views: [
- {id:"overview", label:"Overview", pos:[8.5,5.5,8.5], target:[0,0.4,0], narration:"Welcome to the solar module manufacturing stack - the policy is the Approved List of Models and Manufacturers, or ALMM, and this is the physical stack of companies it runs through: raw materials, cells, modules, and the balance of system that turns a panel into a working power plant."},
- {id:"fab", label:"Fab", layer:1, pos:[-6.8,2.4,6.2], target:[-3.6,0.5,1.2], narration:"The manufacturing building - this is where polysilicon wafers become solar cells, and cells become finished modules. ALMM's core rule applies right here: only modules made in a facility like this one, on MNRE's approved list, can supply government-linked solar tenders."},
- {id:"array", label:"Panel Array", layer:2, pos:[2.5,3.2,6.5], target:[1.2,0.3,0], narration:"Rows of deployed modules on their mounting structure - the finished product of the module layer, and the visible end of the ALMM-covered supply chain."},
- {id:"power", label:"Power Yard", layer:3, pos:[7.6,3.2,-3.6], target:[4.6,0.5,-0.2], narration:"Inverters and the grid-interconnect yard - this converts the DC power the panels generate into AC power the grid can use, and it's the layer ALMM does NOT cover, so it's still mostly import-dependent."},
- {id:"top", label:"Top", pos:[0.1,11,0.1], target:[0,0.3,0], narration:"From above - the fab building, the deployed array, and the power yard that connects it all to the grid."}
+ {id:"overview", label:"Overview", pos:[8.5,5.5,8.5], target:[0,0.4,0]},
+ {id:"fab", label:"Fab", layer:1, pos:[-6.8,2.4,6.2], target:[-3.6,0.5,1.2]},
+ {id:"array", label:"Panel Array", layer:2, pos:[2.5,3.2,6.5], target:[1.2,0.3,0]},
+ {id:"power", label:"Power Yard", layer:3, pos:[7.6,3.2,-3.6], target:[4.6,0.5,-0.2]},
+ {id:"top", label:"Top", pos:[0.1,11,0.1], target:[0,0.3,0]}
  ],
  domains: [
  {id:"upstream_materials", title:"Upstream Materials", shortTitle:"Materials", description:"Polysilicon, wafers, glass, EVA and backsheet - the inputs ALMM does not yet mandate be domestic, and where China still dominates.", color:"#9C6B30", relatedDomains:["cell_module_mfg"]},

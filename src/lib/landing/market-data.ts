@@ -18,7 +18,7 @@ import { listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry"
 import { lastTradingDay } from "@/lib/baskets/ideas-data";
 import { detectOutlier } from "@/lib/baskets/outliers";
 import { PERIODS, PERIOD_SRC, benchPeriodRet, type Period } from "@/lib/baskets/periods";
-import { rankMoversByFilter, shareUp, stockPeriodReturns, type MoverFilter, type MoverInput, type MoversByPeriod, type UpShare } from "@/lib/baskets/movers";
+import { rankMoversByFilter, stockPeriodReturns, type MoverFilter, type MoverInput, type MoversByPeriod } from "@/lib/baskets/movers";
 import { storedCashDays } from "@/lib/flows/query";
 import { ensureFinancials } from "@/lib/financials/load";
 import { pulseFlowSums, type PulseFlows, type PulseIndex } from "./pulse";
@@ -130,8 +130,6 @@ export type MarketStocks = {
   asOf: string;
   /** The movers under each of the block's filters (every covered stock, industry stocks only, policy stocks only). */
   movers: Record<MoverFilter, MoversByPeriod>;
-  /** % of stocks up, by period then module slug. */
-  up: Record<Period, Record<string, UpShare>>;
   /** Every covered company's name and return per period (PERIODS order, 2 dp, null where missing): the watchlist strip reads it. */
   stocks: Record<string, { n: string; r: (number | null)[] }>;
 };
@@ -209,13 +207,9 @@ const buildStocks = unstable_cache(
     const rows: MoverInput[] = universe.map((u, i) => ({ ...u, ret: rets[i] ?? {} }));
     const movers = rankMoversByFilter(rows);
     if (!movers.all["1D"]) throw new Error("landing: too few 1D returns to rank");
-    const byTicker = Object.fromEntries(rows.map((r) => [r.ticker, r.ret]));
-    const tiles = listIndustryBaskets()
-      .filter((b) => b.category === "sector" || b.category === "policy")
-      .map((b) => ({ slug: b.slug, tickers: b.stocks.map((s) => s.ticker) }));
     const stocks: MarketStocks["stocks"] = {};
     for (const r of rows) stocks[r.ticker] = { n: r.name, r: PERIODS.map((p) => (r.ret[p] != null ? Math.round(r.ret[p]! * 100) / 100 : null)) };
-    return { asOf: day, movers, up: shareUp(tiles, byTicker), stocks };
+    return { asOf: day, movers, stocks };
   },
   ["landing-market-stocks-v3"],
   { revalidate: 24 * 60 * 60 },
@@ -224,7 +218,7 @@ const buildStocks = unstable_cache(
 // How long the page waits on the per-stock figures before showing "updating" (the build carries on).
 const STOCKS_WAIT_MS = 8_000;
 
-/** The movers, % up and watchlist figures for the latest trading day, or null while they are being worked out. Never rejects. */
+/** The movers and watchlist figures for the latest trading day, or null while they are being worked out. Never rejects. */
 export async function getMarketStocks(): Promise<MarketStocks | null> {
   const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
   if (!day) return null;

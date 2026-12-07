@@ -97,8 +97,6 @@ export const MACHINERY_VIEWS = [
     label: "Overview",
     pos: [8.2, 6.8, 9.4] as Vec3,
     target: [0, 0.9, 0] as Vec3,
-    narration:
-      "A heavy-engineering works, cut open like a technical drawing. Site machines stand in the yard, the machine hall makes parts, the test bay checks gears and bearings, and the foundry pit below casts and forges the metal everything starts from. Peel it layer by layer, from the yard down to the pit.",
   },
   {
     id: "yard",
@@ -106,8 +104,6 @@ export const MACHINERY_VIEWS = [
     label: "Yard",
     pos: [1.4, 5.6, 6.0] as Vec3,
     target: [-2.8, 1.0, -0.4] as Vec3,
-    narration:
-      "The yard. A pick-and-carry crane lifts on wire rope, like Action Construction Equipment's; pumps and valves like KSB's and Kirloskar Brothers' move the water; and a compressor and diesel genset like Elgi Equipments' and Cummins India's keep air and power on. At the back, a boiler, process column and turbine are the process plant that Thermax builds.",
   },
   {
     id: "hall",
@@ -115,8 +111,6 @@ export const MACHINERY_VIEWS = [
     label: "Machine Hall",
     pos: [3.0, 6.4, 3.2] as Vec3,
     target: [2.0, 1.0, -2.0] as Vec3,
-    narration:
-      "Inside the machine hall. The 5-axis CNC machining centre is the heart of the works, the kind Jyoti CNC builds. A robot arm, motors and drive panels like Siemens' and ABB's automate it, and the welding cell and grinder run on abrasives like Carborundum Universal's and Grindwell Norton's.",
   },
   {
     id: "testbay",
@@ -124,8 +118,6 @@ export const MACHINERY_VIEWS = [
     label: "Test Bay",
     pos: [6.7, 3.6, 5.7] as Vec3,
     target: [4.35, 1.2, 1.2] as Vec3,
-    narration:
-      "The test bay. A giant bearing, cut open to show its rollers, is the business of SKF India, Timken India and Schaeffler India. Beside it a gearbox with its cover off turns, coupled to a motor and a brake, the kind Elecon makes.",
   },
   {
     id: "foundry",
@@ -133,16 +125,12 @@ export const MACHINERY_VIEWS = [
     label: "Foundry Pit",
     pos: [0.7, 4.9, 6.0] as Vec3,
     target: [0.85, 0.25, 2.1] as Vec3,
-    narration:
-      "Down in the foundry pit. A press forges a glowing billet, like Bharat Forge's work, and mill liners and grinding balls like AIA Engineering's and Tega Industries' wear inside mining mills. The arc furnace and ladle need refractories like RHI Magnesita's and graphite electrodes like HEG's and Graphite India's.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05] as Vec3,
     target: [0, 0, 0] as Vec3,
-    narration:
-      "From above: the yard down the west side, the machine hall across the back, the test bay on the east and the open foundry pit along the front.",
   },
 ];
 

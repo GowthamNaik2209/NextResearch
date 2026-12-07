@@ -67,16 +67,12 @@ export const PHARMA_VIEWS = [
     label: "Overview",
     pos: [8.8, 6.0, 9.3],
     target: [0.4, -0.05, 0.5],
-    narration:
-      "Welcome to the pharma anatomy tour. This campus follows a medicine from molecule to patient: chemistry makes the active ingredient, the formulation plants turn it into tablets and injectables, packaging and cold chain move it out, and the pharmacy hands it over.",
   },
   {
     id: "campus",
     label: "Campus",
     pos: [3.6, 1.9, 8.2],
     target: [0.2, 0.35, 1.4],
-    narration:
-      "From the boulevard: the pharmacy at the campus edge is where branded formulations meet the patient. Behind it sit the formulation plant, and the glass R&D centre where specialty and complex generics are developed.",
   },
   {
     id: "tablets",
@@ -84,8 +80,6 @@ export const PHARMA_VIEWS = [
     label: "Tablet Line",
     pos: [1.6, 3.3, 4.6],
     target: [0.9, 0.15, 0.95],
-    narration:
-      "The oral solid dosage line: raw materials are dispensed, granulated and dried, blended, compressed into tablets on rotary presses and film-coated, then blister-packed or bottled in the packaging hall next door.",
   },
   {
     id: "sterile",
@@ -93,8 +87,6 @@ export const PHARMA_VIEWS = [
     label: "Sterile Suite",
     pos: [2.6, 3.4, 1.4],
     target: [0.55, 0.25, -1.9],
-    narration:
-      "The sterile block. On the left, stainless bioreactors grow cells for biosimilars and vaccines, followed by chromatography purification. On the right, vials are washed, depyrogenated and filled inside a glove-port isolator, then freeze-dried in the lyophiliser.",
   },
   {
     id: "reactors",
@@ -102,23 +94,18 @@ export const PHARMA_VIEWS = [
     label: "Reactor Bay",
     pos: [-0.4, 3.0, 3.6],
     target: [-3.0, 0.45, -0.4],
-    narration:
-      "API chemistry: glass-lined and stainless reactors run multi-step synthesis on a steel structure, with condensers above and centrifuges and dryers below. Solvents come from the tank farm, key starting materials from the drum store, and the CDMO suite runs custom synthesis for global innovators.",
   },
   {
     id: "logistics",
     label: "Cold Chain",
     pos: [7.4, 2.8, 1.8],
     target: [3.4, 0.3, -1.0],
-    narration:
-      "Distribution: finished packs move to the temperature-controlled warehouse and out in refrigerated trucks to stockists, hospitals and pharmacies.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration: "From above you can read the whole chain: chemistry on the left, formulation in the middle, sterile at the back, logistics and the pharmacy on the right.",
   },
 ];
 
