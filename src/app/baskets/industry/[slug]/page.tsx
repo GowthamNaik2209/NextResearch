@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PublicBasketDetail } from "@/components/baskets/PublicBasketDetail";
 import { stagingSessionUser } from "@/lib/staging-user";
-import { getIndustryBasket, listIndustryBaskets } from "@/lib/baskets/industry";
+import { getIndustryBasket } from "@/lib/baskets/industry";
 import { compareProps } from "@/lib/baskets/page-props";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
@@ -20,10 +20,11 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 // list and figures are the database snapshot. "Signed in?" is read in the browser.
 export const revalidate = 900;
 
-export async function generateStaticParams() {
-  await ensureFinancials();
-  await ensureRiskStats();
-  return listIndustryBaskets().map((b) => ({ slug: b.slug }));
+// None is built ahead: a basket page reads its stocks' price history (500 for the Nifty 500), too
+// slow for the build, which runs far from the database. Each renders on its first visit and is then
+// served from the cache like the rest.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
