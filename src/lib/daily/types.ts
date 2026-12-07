@@ -1,0 +1,151 @@
+// Shapes of the shared edition sections. Everything is plain JSON data (days are "YYYY-MM-DD" strings,
+// no Dates or Maps) because the edition is stored as a JSON column. Every section of EditionData is
+// optional: a source that fails drops its section and the edition still publishes.
+
+export type GlobalRow = {
+  key: string;
+  label: string;
+  value: number | null;
+  /** Change versus the previous session, percent (points for yields and the repo rate). */
+  change: number | null;
+  /** Day of the bar shown, "YYYY-MM-DD" (the last completed session for US rows). */
+  day: string | null;
+  unit: string;
+};
+
+export type MarketPart = {
+  nifty: number | null;
+  niftyPct: number | null;
+  sensex: number | null;
+  sensexPct: number | null;
+  vix: number | null;
+  vixPct: number | null;
+  breadth: { up: number; down: number; flat: number } | null;
+  fii: { day: number; month: number } | null;
+  dii: { day: number; month: number } | null;
+  /** Nifty closes over the past month for the lead chart. */
+  niftyMonth: { day: string; close: number }[];
+};
+
+export type Story = {
+  headline: string;
+  source: string;
+  url: string;
+  publishedAt: string;
+  ticker: string | null;
+  companyName: string | null;
+  companySlug: string | null;
+  sectorSlug: string | null;
+  /** Ranking score the builder assigned. */
+  score: number;
+};
+
+export type SizedFiling = {
+  key: string;
+  ticker: string;
+  companyName: string;
+  slug: string;
+  sectorSlug: string | null;
+  type: string;
+  subject: string;
+  summary: string;
+  url: string;
+  filedAt: string;
+  valueCr: number | null;
+  /** Size as a share of the company's revenue, percent. */
+  pctOfRevenue: number | null;
+};
+
+export type ResultRow = {
+  ticker: string;
+  companyName: string;
+  slug: string;
+  quarter: string;
+  revenue: number | null;
+  revenueYoyPct: number | null;
+  opMarginPct: number | null;
+  opMarginYoyPts: number | null;
+  netProfit: number | null;
+  netProfitYoyPct: number | null;
+  stockPct: number | null;
+  volumeMultiple: number | null;
+  /** False when Screener has not yet published the quarter ("figures not yet available"). */
+  figuresReady: boolean;
+};
+
+export type TapePart = {
+  highs: { sectorSlug: string; count: number; tickers: string[] }[];
+  lows: { sectorSlug: string; count: number; tickers: string[] }[];
+  spikes: { ticker: string; multiple: number; roundTrip: boolean }[];
+  gainers: { ticker: string; pct: number }[];
+  fallers: { ticker: string; pct: number }[];
+};
+
+export type IndustryBlock = {
+  sectorSlug: string;
+  name: string;
+  /** The industry basket's 1-day move, percent. */
+  dayPct: number | null;
+  line: string;
+  headlines: Story[];
+  filings: SizedFiling[];
+};
+
+export type FlowsPart = {
+  fii: { day: number; month: number } | null;
+  dii: { day: number; month: number } | null;
+  /** FII index-futures long share, percent. */
+  fiiFuturesLongPct: number | null;
+  /** Bulk and block deals with same-day round trips netted out. */
+  deals: { ticker: string; side: "buy" | "sell"; client: string; valueCr: number }[];
+};
+
+export type AheadItem = {
+  /** "YYYY-MM-DD" */
+  day: string;
+  kind: "ipo" | "market" | "results" | "dividend" | "record";
+  label: string;
+  ticker: string | null;
+  slug: string | null;
+};
+
+export type SpotlightPart = {
+  slug: string;
+  name: string;
+  /** The last close on or before the covered date, "YYYY-MM-DD". */
+  asOf: string;
+  returns: { period: "1W" | "1M" | "3M" | "1Y" | "3Y"; basketPct: number | null; niftyPct: number | null }[];
+  largest: { ticker: string; name: string; slug: string; marketCapCr: number | null; monthPct: number | null; revenueGrowthPct: number | null }[];
+  highsThisWeek: string[];
+  headlines: Story[];
+  filings: SizedFiling[];
+};
+
+/** One saved stock on a reader's watchlist section (built per reader, not stored in the edition). */
+export type PersonalStock = {
+  ticker: string;
+  slug: string;
+  name: string;
+  close: number;
+  dayPct: number | null;
+  monthPct: number | null;
+  sincePct: number | null;
+};
+
+export type EditionData = {
+  global?: GlobalRow[];
+  market?: MarketPart;
+  /** The "In 30 seconds" lines, built from the other sections. */
+  brief30?: string[];
+  lead?: { headline: string; dek: string };
+  stories?: Story[];
+  afterBell?: SizedFiling[];
+  late?: SizedFiling[];
+  results?: { reported: ResultRow[]; clarifications: SizedFiling[]; reportedCount: number };
+  tape?: TapePart;
+  industries?: IndustryBlock[];
+  filings?: SizedFiling[];
+  flows?: FlowsPart;
+  ahead?: AheadItem[];
+  spotlight?: SpotlightPart;
+};
