@@ -19,6 +19,8 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 // A cached page, re-rendered at most every 15 minutes like the sector and company pages: the stock
 // list and figures are the database snapshot. "Signed in?" is read in the browser.
 export const revalidate = 900;
+// A first visit on a fresh server can wait up to 25 s for the price statistics (below).
+export const maxDuration = 60;
 
 // None is built ahead: a basket page reads its stocks' price history (500 for the Nifty 500), too
 // slow for the build, which runs far from the database. Each renders on its first visit and is then
@@ -42,7 +44,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function IndustryBasketPage({ params }: { params: Promise<{ slug: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
+  // Cached for 15 minutes: waits for the day's price statistics rather than caching a copy on stand-ins.
+  await ensureRiskStats({ waitMs: 25_000 });
   // Read now: the load can finish during the awaits below, after the stocks were built on stand-ins.
   const statsLoading = riskStatsLoading();
   const { slug } = await params;
