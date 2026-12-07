@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { EditionData, MarketPart, Story } from "@/lib/daily/types";
-import { editionDateFor } from "@/lib/daily/dates";
 import { signedCr } from "@/lib/daily/format";
 import { storiesAfterLead } from "@/lib/daily/stories";
 import { NiftyChart } from "./NiftyChart";
@@ -56,7 +55,7 @@ function Stats({ m }: { m: MarketPart }) {
   );
 }
 
-/** Closed days: "Markets were closed on <day>; last close <date>: Nifty <x>, Sensex <y>", linked to that close's edition. */
+/** Closed days: "Markets were closed on <day>; last close <date>: Nifty <x>, Sensex <y>", the date linked to that close's edition when it was published. */
 function ClosedLine({ covers, closed }: { covers: string; closed: NonNullable<EditionData["closed"]> }) {
   const parts = [
     closed.nifty != null ? (
@@ -85,9 +84,13 @@ function ClosedLine({ covers, closed }: { covers: string; closed: NonNullable<Ed
   return (
     <p className="mt-4 border-y border-line py-3">
       Markets were closed on {dayMid(covers)}; last close{" "}
-      <Link href={`/daily/${editionDateFor(closed.lastClose)}`} className="font-medium text-accent hover:underline">
-        {dayShort(closed.lastClose)}
-      </Link>
+      {closed.lastEdition && /^\d{4}-\d{2}-\d{2}$/.test(closed.lastEdition) ? (
+        <Link href={`/daily/${closed.lastEdition}`} className="font-medium text-accent hover:underline">
+          {dayShort(closed.lastClose)}
+        </Link>
+      ) : (
+        dayShort(closed.lastClose)
+      )}
       {parts.length ? ": " : "."}
       {parts.map((p, i) => (
         <span key={i}>

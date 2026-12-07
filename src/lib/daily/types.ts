@@ -166,8 +166,9 @@ export type EditionData = {
   companyDates?: AheadItem[];
   spotlight?: SpotlightPart;
   /** Closed days only: the last close on or before the covered day, for "Markets closed on <day>; last close <date>: Nifty <x>, Sensex <y>"
-   *  (`lastClose` is that close's day, "YYYY-MM-DD", whose edition the line links to). */
-  closed?: { lastClose: string; nifty: number | null; niftyPct: number | null; sensex: number | null; sensexPct: number | null };
+   *  (`lastClose` is that close's day, "YYYY-MM-DD"). `lastEdition` is the date of the edition that covered it, set only when that
+   *  edition was built and published; the page and the email link the date only then, else it is plain text. */
+  closed?: { lastClose: string; lastEdition: string | null; nifty: number | null; niftyPct: number | null; sensex: number | null; sensexPct: number | null };
 };
 
 /** A stored edition as the pages read it: the row with its JSON column checked (read.ts). */

@@ -274,6 +274,14 @@ test("closed-day teaser: the market line is the last close, linked to that close
   assert.doesNotMatch(e.html, /FII|Overnight/);
 });
 
+test("closed-day teaser: the last close is plain text when its edition was never published", () => {
+  const e = teaserEmail({ ...CLOSED, data: { ...CLOSED.data, closed: { ...CLOSED.data.closed!, lastEdition: null } } }, 1, 0, [], LINKS);
+  assert.match(e.html, /Friday's close: <span style="white-space:nowrap;">Nifty 25,699<\/span>/);
+  assert.doesNotMatch(e.html, /daily\/2026-12-05/);
+  assert.match(e.text, /^Friday's close: Nifty 25,699$/m);
+  assert.doesNotMatch(e.text, /daily\/2026-12-05/);
+});
+
 test("teaser watchlist line: omitted when the section could not be read, the brief's wording for an empty watchlist", () => {
   const none = teaserEmail(OPEN, null, null, [], LINKS);
   assert.doesNotMatch(none.html, /Your watchlist/);

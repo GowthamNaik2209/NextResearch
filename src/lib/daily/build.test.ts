@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, mergeRetry, quietIndustries, usableStrip, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, lastEditionOf, mergeRetry, quietIndustries, usableStrip, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -356,8 +356,16 @@ test("closedPart: the last close's Nifty and Sensex for the closed-day line", ()
     { name: "Sensex", close: 85_100.5, change: 600, pct: 0.71 },
     { name: "Nifty 50", close: 25_921.2, change: 221, pct: 0.86 },
   ];
-  assert.deepEqual(closedPart("2026-12-04", closes), { lastClose: "2026-12-04", nifty: 25_921.2, niftyPct: 0.86, sensex: 85_100.5, sensexPct: 0.71 });
-  assert.deepEqual(closedPart("2026-12-04", []), { lastClose: "2026-12-04", nifty: null, niftyPct: null, sensex: null, sensexPct: null });
+  assert.deepEqual(closedPart("2026-12-04", closes, "2026-12-05"), { lastClose: "2026-12-04", lastEdition: "2026-12-05", nifty: 25_921.2, niftyPct: 0.86, sensex: 85_100.5, sensexPct: 0.71 });
+  assert.deepEqual(closedPart("2026-12-04", [], null), { lastClose: "2026-12-04", lastEdition: null, nifty: null, niftyPct: null, sensex: null, sensexPct: null });
+});
+
+test("lastEditionOf: the last close's edition only when its row exists and is published", () => {
+  const now = new Date("2026-12-07T17:45:00Z"); // 11:15 pm IST on Mon 7 Dec
+  const row = (editionDate: string, publishAt: Date) => ({ editionDate: new Date(`${editionDate}T00:00:00Z`), publishAt });
+  assert.equal(lastEditionOf(row("2026-12-05", publishAtFor("2026-12-05")), now), "2026-12-05");
+  assert.equal(lastEditionOf(null, now), null, "never built (first night after release, or a missed build)");
+  assert.equal(lastEditionOf(row("2026-12-05", new Date("2026-12-08T00:00:00Z")), now), null, "built but not yet published");
 });
 
 test("writeGate: the staging hook never rewrites a live edition; the cron path is unchanged", () => {

@@ -108,6 +108,12 @@ test("a closed day: no bars or market sections, the last-close line linked to th
   assert.match(html, /<span class="font-medium">Data Patterns \(India\)<\/span>/);
 });
 
+test("a closed day whose last close has no published edition names that close as plain text, not a dead link", () => {
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, closed: { ...CLOSED.data.closed!, lastEdition: null } } }, "signed-out");
+  assert.match(html, /Markets were closed on Sunday 6 Dec; last close Fri 4 Dec: /);
+  assert.ok(!html.includes('href="/daily/2026-12-05"'), "no link to an edition that was never built");
+});
+
 /** One section's own HTML, by id. */
 function section(html: string, id: string): string {
   const start = html.indexOf(`<section id="${id}"`);

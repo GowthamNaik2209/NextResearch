@@ -5,7 +5,6 @@
 import { croreShort, fmtDay, inr, signedPct } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { signedCr as dailyCr, signedPct as dailyPct } from "@/lib/daily/format";
-import { editionDateFor } from "@/lib/daily/dates";
 import type { EditionRow, GlobalRow } from "@/lib/daily/types";
 import type { MarketBrief, WatchBrief, WatchItem } from "./types";
 
@@ -292,17 +291,18 @@ export function overnightRows(us: GlobalRow[], e: EditionRow): GlobalRow[] {
   return us.filter((r) => typeof r === "object" && r !== null && str(r.label) !== "" && isNum(r.value) && isDay(r.day) && r.day >= e.covers);
 }
 
-/** Market days: "Nifty 25,921 (+0.87%) · FII +₹684 cr · DII +₹3,345 cr". Closed days: "Friday's close: Nifty 25,921", linked to that close's edition. */
+/** Market days: "Nifty 25,921 (+0.87%) · FII +₹684 cr · DII +₹3,345 cr". Closed days: "Friday's close: Nifty 25,921", linked to that close's edition when it was published. */
 function marketLine(e: EditionRow, site: string): Line | null {
   if (!e.marketDay) {
     const c = e.data.closed;
     if (!c || !isDay(c.lastClose)) return null;
-    const href = editionUrl(site, editionDateFor(c.lastClose));
+    // Linked only to an edition that was built and published (closed.lastEdition), never to a guessed date.
+    const href = isDay(c.lastEdition) ? editionUrl(site, c.lastEdition) : null;
     const label = `${weekday(c.lastClose)}'s close`;
     const nifty = isNum(c.nifty) ? `Nifty ${whole(c.nifty)}` : "";
     return {
-      html: `<a href="${esc(href)}" style="color:${C.accent};">${esc(label)}</a>${nifty ? `: ${nowrap(nifty)}` : ""}`,
-      text: `${label}${nifty ? `: ${nifty}` : ""} (${href})`,
+      html: `${href ? `<a href="${esc(href)}" style="color:${C.accent};">${esc(label)}</a>` : esc(label)}${nifty ? `: ${nowrap(nifty)}` : ""}`,
+      text: `${label}${nifty ? `: ${nifty}` : ""}${href ? ` (${href})` : ""}`,
     };
   }
   const m = e.data.market;

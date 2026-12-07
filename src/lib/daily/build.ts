@@ -153,11 +153,16 @@ export function usableStrip(rows: GlobalRow[] | null): GlobalRow[] | null {
   return rows?.some((r) => r.key !== "repo" && r.value != null) ? rows : null;
 }
 
-/** The closed-day line's figures: the last close on or before the covered day. */
-export function closedPart(lastClose: string, indices: IndexClose[]): NonNullable<EditionData["closed"]> {
+/** The closed-day line's figures: the last close on or before the covered day, and its edition when there is a published one. */
+export function closedPart(lastClose: string, indices: IndexClose[], lastEdition: string | null): NonNullable<EditionData["closed"]> {
   const nifty = indices.find((x) => x.name === BENCHMARKS.nifty50.name);
   const sensex = indices.find((x) => x.name === BENCHMARKS.sensex.name);
-  return { lastClose, nifty: finite(nifty?.close), niftyPct: finite(nifty?.pct), sensex: finite(sensex?.close), sensexPct: finite(sensex?.pct) };
+  return { lastClose, lastEdition, nifty: finite(nifty?.close), niftyPct: finite(nifty?.pct), sensex: finite(sensex?.close), sensexPct: finite(sensex?.pct) };
+}
+
+/** The edition date of the row that covered the last close, only when it exists and is published by `now` (else the line is not linked). */
+export function lastEditionOf(row: { editionDate: Date; publishAt: Date } | null, now: Date): string | null {
+  return row && isPublished(row.publishAt, now) ? isoDay(row.editionDate) : null;
 }
 
 const QUARTER_ENDS: [number, string, string][] = [
@@ -633,12 +638,16 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   // The last close on or before the covered day; unknown when the price store failed.
   const lastClose = niftyBars?.filter((b) => b.day <= covers).at(-1)?.day ?? null;
   if (!built.marketDay && lastClose) {
-    const closes = await settle(
-      Promise.all([indexClose(nifty.name, nifty.symbol, lastClose), indexClose(BENCHMARKS.sensex.name, BENCHMARKS.sensex.symbol, lastClose)]).then((xs) => xs.filter((x): x is IndexClose => x != null)),
-      null,
-      "daily last close",
-    );
-    if (closes) data = { ...data, closed: closedPart(lastClose, closes) };
+    const [closes, lastRow] = await Promise.all([
+      settle(
+        Promise.all([indexClose(nifty.name, nifty.symbol, lastClose), indexClose(BENCHMARKS.sensex.name, BENCHMARKS.sensex.symbol, lastClose)]).then((xs) => xs.filter((x): x is IndexClose => x != null)),
+        null,
+        "daily last close",
+      ),
+      // The edition that covered the last close, if one was built and published (the line links to it only then).
+      settle(prisma.dailyEdition.findUnique({ where: { covers: dayDate(lastClose) }, select: { editionDate: true, publishAt: true } }), null, "daily last close edition"),
+    ]);
+    if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, new Date())) };
     else notes.push("closed: the last close did not load from the price store");
   }
   if (built.spotlight) {
