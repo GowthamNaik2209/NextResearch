@@ -12,6 +12,7 @@
     "db:extract": "tsx prisma/extract-source-data.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:migrate": "prisma migrate dev",
+    "check:daily": "tsx scripts/check-daily-render.ts",
     "test": "tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\""
   },
   "dependencies": {
@@ -39,6 +40,7 @@
     "dotenv": "^18.0.4",
     "eslint": "^9",
     "eslint-config-next": "16.3.6",
+    "playwright": "^1.65.2",
     "prisma": "^7.10.0",
     "tsx": "^4.23.15",
     "typescript": "^5"
