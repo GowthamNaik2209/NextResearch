@@ -1,13 +1,17 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
-import { analysisProps, analysisView } from "@/lib/analysis-props";
+import { analysisProps } from "@/lib/analysis-props";
 import { ensureFinancials } from "@/lib/financials/load";
 import { themeNames, shareMeta } from "@/lib/site";
 import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { listSectors } from "@/lib/sector-content";
 import { buildDeck } from "@/lib/sector-content/reports";
 import type { Metadata } from "next";
+
+// The same page for every visitor (deep links such as ?report= are read in the browser), served
+// from the cache and rebuilt on the same clock as the cached company table (load.ts).
+export const revalidate = 900;
 
 export async function generateMetadata(): Promise<Metadata> {
   await ensureFinancials();
@@ -19,9 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function DocsPage({ searchParams }: { searchParams: Promise<{ report?: string; ipo?: string; view?: string; sector?: string }> }) {
+export default async function DocsPage() {
   await ensureFinancials();
-  const { report, ipo, view, sector } = await searchParams;
   return (
     <>
       <SiteHeader />
@@ -36,14 +39,7 @@ export default async function DocsPage({ searchParams }: { searchParams: Promise
             prospectus of each big upcoming issue.
           </p>
         </div>
-        <ReadingList
-          {...analysisProps({ report, ipo, view })}
-          initial={report}
-          initialIpo={ipo}
-          initialView={analysisView(view)}
-          initialSector={sector}
-          initialCharts={view === "charts"}
-        />
+        <ReadingList {...analysisProps()} />
         <JsonLd
           graph={[
             webPageLd({ type: "CollectionPage", path: "/docs", name: "Analysis: industries, policies and IPOs" }),

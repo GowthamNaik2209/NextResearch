@@ -29,12 +29,12 @@ import { ASOF, co } from "./shared";
  shellMaxOpacity: 0.52, exoBaseOpacity: 0.55,
  defaultView: "campus",
  views: [
- {id:"campus", label:"Campus", pos:[9.5,5.5,9.5], target:[0,0.6,0], narration:"Welcome to the data centre anatomy tour. This is a hyperscale campus - the physical buildout behind every AI and cloud workload. Let's walk through how power, cooling, compute and connectivity come together."},
- {id:"whitespace", label:"White Space", layer:2, pos:[0.2,2.4,5.5], target:[0,0.6,0], narration:"This is the white space - rows of server and GPU racks on a raised floor, wired together by structured cabling overhead. This is where the actual compute happens."},
- {id:"top", label:"Top", pos:[0.1,11.5,0.1], target:[0,0.5,0], narration:"From above, you can see the full footprint - the main building, the operations annex, and the site infrastructure surrounding it."},
- {id:"cooling_yard", label:"Cooling Yard", layer:1, pos:[6.5,3.2,-5.5], target:[3.2,0.6,-1.8], narration:"The cooling yard - chillers and cooling towers that remove the heat thousands of dense compute racks generate. Without this, none of the compute inside would stay running."},
- {id:"power_yard", label:"Power Yard", layer:1, pos:[-7.5,3.2,-3.5], target:[-3.2,0.6,0], narration:"The power yard - diesel generators and transformers that keep the facility running through grid outages, and step incoming power down to usable voltages."},
- {id:"ops", label:"Ops / NOC", pos:[7.5,2.6,4.2], target:[4.6,0.5,2.2], narration:"And finally, the operations centre - where the operator monitors and runs the facility, turning all of this physical infrastructure into a service they lease to cloud and enterprise customers."}
+ {id:"campus", label:"Campus", pos:[9.5,5.5,9.5], target:[0,0.6,0]},
+ {id:"whitespace", label:"White Space", layer:2, pos:[0.2,2.4,5.5], target:[0,0.6,0]},
+ {id:"top", label:"Top", pos:[0.1,11.5,0.1], target:[0,0.5,0]},
+ {id:"cooling_yard", label:"Cooling Yard", layer:1, pos:[6.5,3.2,-5.5], target:[3.2,0.6,-1.8]},
+ {id:"power_yard", label:"Power Yard", layer:1, pos:[-7.5,3.2,-3.5], target:[-3.2,0.6,0]},
+ {id:"ops", label:"Ops / NOC", pos:[7.5,2.6,4.2], target:[4.6,0.5,2.2]}
  ],
  // Domain A ("Demand and Workloads") from the spec has no 3D zone/company data
  // yet - deliberately left out rather than added as an empty placeholder; it's

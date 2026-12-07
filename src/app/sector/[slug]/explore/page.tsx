@@ -6,6 +6,7 @@ import { SectorExplorer } from "@/components/sector-explorer/SectorExplorer";
 import { stagingSessionUser } from "@/lib/staging-user";
 import { NOT_FOUND_METADATA, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials, financialsFor } from "@/lib/financials/load";
+import { listScenarioSections, listScenarios } from "@/lib/sector-content/scenarios";
 
 // Cached like the sector overview: the figures are the database snapshot, re-read every 15 minutes.
 // The account button fills itself in the browser, so nothing here reads the request.
@@ -59,11 +60,12 @@ export default async function SectorExplorePage({ params }: { params: Promise<{ 
   // keeps the explorer pinned to the visible screen; it scrolls its own panels.
   return (
     <div className="fixed inset-x-0 top-0 flex h-dvh flex-col overflow-hidden">
-      {/* SectorExplorer reads ?zone=/&company=/&tour= via useSearchParams for deep
-          linking and the guided tour — Next requires a Suspense boundary around any
-          client component that does, even one rendered from a static page like this. */}
+      {/* SectorExplorer reads ?zone=/&company=/&scenario= via useSearchParams for deep
+          linking — Next requires a Suspense boundary around any client component that
+          does, even one rendered from a static page like this. */}
       <Suspense fallback={<ExplorerLoading heatmap={sector.stage === "heatmap"} />}>
-        <SectorExplorer slug={slug} figures={figures} stagingUser={stagingSessionUser()} maps={maps} />
+        {/* Only this map's scenarios go to the browser (the scenario texts of every sector stay on the server). */}
+        <SectorExplorer slug={slug} figures={figures} stagingUser={stagingSessionUser()} maps={maps} scenarios={listScenarios(slug)} scenarioSections={listScenarioSections(slug)} />
       </Suspense>
     </div>
   );

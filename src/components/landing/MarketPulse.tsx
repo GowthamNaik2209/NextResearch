@@ -4,7 +4,6 @@ import { Suspense, use, useId, useMemo, useRef, useState, useSyncExternalStore, 
 import Link from "next/link";
 import { HeatGrid, HeatLegend, heatScale, shortName, type HeatCell } from "@/components/charts/Heatmap";
 import { InfoTip } from "@/components/InfoTip";
-import { LANDING_UP_PANEL_ENABLED } from "@/lib/feature-flags";
 import { StockLink } from "@/components/stock/StockLink";
 import { subscribeWatchlist, watchlistSignedIn, watchlistSnapshot } from "@/components/sector-explorer/WatchlistButton";
 import { PERIODS, PERIOD_WORDS, type Period } from "@/lib/baskets/periods";
@@ -14,8 +13,7 @@ import { pulseHeading, pulseItems } from "@/lib/landing/pulse";
 import type { IndexTile, MarketFigures, MarketStocks, MarketTile } from "@/lib/landing/market-data";
 
 // The landing page's market block, under the hero: the pulse line, your watchlist (signed in only),
-// the industry & policy heatmap, the top movers and the % of stocks up in each industry, all on one
-// period control. The tiles render at once; the figures stream in (the server passes promises) and
+// the industry & policy heatmap and the top movers, all on one period control. The tiles render at once; the figures stream in (the server passes promises) and
 // whatever isn't ready reads "updating", never a stale or made-up number.
 
 type Filter = "all" | "sector" | "policy";
@@ -76,8 +74,8 @@ export function MarketPulse({ tiles, figures, stocks }: { tiles: MarketTile[]; f
         <HeatFrom tiles={shown} figures={figures} period={period} />
       </Suspense>
 
-      <Suspense fallback={<MoversAndUp tiles={shown} data={undefined} period={period} filter={moverFilter} />}>
-        <MoversFrom tiles={shown} stocks={stocks} period={period} filter={moverFilter} />
+      <Suspense fallback={<Movers data={undefined} period={period} filter={moverFilter} />}>
+        <MoversFrom stocks={stocks} period={period} filter={moverFilter} />
       </Suspense>
     </section>
   );
@@ -348,17 +346,17 @@ function IndexHeat({ tiles, period }: { tiles: IndexTile[] | null; period: Perio
   );
 }
 
-// ---------------------------------------------------------------- movers and % up
+// ---------------------------------------------------------------- movers
 
-function MoversFrom({ tiles, stocks, period, filter }: { tiles: MarketTile[]; stocks: Promise<MarketStocks | null>; period: Period; filter: MoverTab }) {
-  return <MoversAndUp tiles={tiles} data={use(stocks)} period={period} filter={filter} />;
+function MoversFrom({ stocks, period, filter }: { stocks: Promise<MarketStocks | null>; period: Period; filter: MoverTab }) {
+  return <Movers data={use(stocks)} period={period} filter={filter} />;
 }
 
 // Which companies the movers rank under each filter (the info tip and the empty lines say it).
 const MOVER_POOL: Record<MoverTab, string> = { all: "covered companies", sector: "covered companies in an industry", policy: "covered companies in a policy" };
 
 /** `data`: undefined while it streams in, null while the day's figures are still being worked out. */
-function MoversAndUp({ tiles, data, period, filter }: { tiles: MarketTile[]; data: MarketStocks | null | undefined; period: Period; filter: MoverTab }) {
+function Movers({ data, period, filter }: { data: MarketStocks | null | undefined; period: Period; filter: MoverTab }) {
   const m = data?.movers[filter]?.[period];
   const state = data === undefined ? "loading" : !m ? "updating" : "ready";
   // One control for both lists: the top 5 each, or every row the server ranked (20).
@@ -400,7 +398,6 @@ function MoversAndUp({ tiles, data, period, filter }: { tiles: MarketTile[]; dat
           </button>
         )}
       </div>
-      {LANDING_UP_PANEL_ENABLED && <UpPanel tiles={tiles} data={data} period={period} />}
     </>
   );
 }
@@ -460,52 +457,5 @@ function Placeholder({ rows, children }: { rows: number; children: ReactNode }) 
         </li>
       ))}
     </ul>
-  );
-}
-
-function UpPanel({ tiles, data, period }: { tiles: MarketTile[]; data: MarketStocks | null | undefined; period: Period }) {
-  const shares = data?.up[period];
-  const rows = shares
-    ? tiles
-        .flatMap((t) => (shares[t.slug] ? [{ t, s: shares[t.slug], pct: (shares[t.slug].up / shares[t.slug].n) * 100 }] : []))
-        .sort((a, b) => b.pct - a.pct || b.s.n - a.s.n || a.t.name.localeCompare(b.t.name))
-    : null;
-  const ready = !!rows?.length && !!data?.movers.all?.[period];
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <h3 className="font-display text-lg font-bold text-ink sm:text-xl">% of stocks up in each industry · {period}</h3>
-        <InfoTip label="About % of stocks up">
-          The share of each industry&rsquo;s or policy&rsquo;s covered listed stocks that rose over {PERIOD_WORDS[period]}. Only stocks with prices for the whole period are counted.
-        </InfoTip>
-      </div>
-      <div className="rounded-md border border-line bg-panel">
-        {ready ? (
-          <ul className="grid gap-x-6 p-1.5 md:grid-cols-2 md:p-2">
-            {rows!.map(({ t, s, pct }) => {
-              const words = `${t.name}: ${s.up} of ${s.n} stocks up over ${PERIOD_WORDS[period]}`;
-              return (
-                <li key={t.slug} className="min-w-0">
-                  <Link
-                    href={`/sector/${t.slug}`}
-                    aria-label={words}
-                    title={words}
-                    className="flex min-h-10 items-center gap-3 rounded px-1.5 hover:bg-panel-2 focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    <span className="w-28 flex-none truncate text-xs font-semibold text-ink sm:w-40">{shortName(t.name)}</span>
-                    <span aria-hidden className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-danger/25">
-                      <span className="absolute inset-y-0 left-0 rounded-full bg-pos" style={{ width: `${pct}%` }} />
-                    </span>
-                    <span className="w-10 flex-none text-right font-mono text-xs font-semibold tabular-nums text-ink">{Math.round(pct)}%</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        ) : (
-          <Placeholder rows={4}>{data === undefined ? null : "Updating: the day’s figures are being worked out. Check back in a minute."}</Placeholder>
-        )}
-      </div>
-    </div>
   );
 }

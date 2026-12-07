@@ -37,10 +37,12 @@ export async function proxy(request: NextRequest) {
   );
 
   // Refreshes the session token if needed — required on every request per
-  // @supabase/ssr's Next.js App Router pattern, or sessions silently expire.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // @supabase/ssr's Next.js App Router pattern, or sessions silently expire. getClaims() refreshes
+  // an expired token the same way getUser() does, then checks the JWT's signature locally against
+  // the project's cached public keys (asymmetric signing keys), so a signed-in page costs no Auth
+  // round trip. With a legacy HS256 secret it falls back to getUser() by itself.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
   const path = request.nextUrl.pathname;
   if (isProtectedPath(path) && !user) {

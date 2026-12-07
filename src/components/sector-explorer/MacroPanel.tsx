@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { SectorWithSlug } from "@/lib/sector-content/core";
-import { scenarioIndexSplit, scenarioStockReadings, type Scenario, type ScenarioSection } from "@/lib/sector-content/scenarios";
+import { scenarioIndexSplit, scenarioStockReadings, type Scenario, type ScenarioSection } from "@/lib/sector-content/scenario-logic";
 import { fmtDay, pts, rankByHistory, type Combined, type Episodes } from "./macro";
 
 const SEVERITY = ["", "Low", "Medium", "High"];

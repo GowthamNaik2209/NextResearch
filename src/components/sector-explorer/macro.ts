@@ -6,7 +6,7 @@
 // index. Readings are editorial (severity x direction); the ranking is history, not a forecast.
 import { useEffect, useState } from "react";
 import { companyLinkKey, type SectorWithSlug } from "@/lib/sector-content/core";
-import { scenarioStockReadings, type Scenario, type ScenarioEpisode } from "@/lib/sector-content/scenarios";
+import { scenarioStockReadings, type Scenario, type ScenarioEpisode } from "@/lib/sector-content/scenario-logic";
 
 /** Net reading per stock (supplier key) and per zone: + tailwind, - headwind, severity summed over the picked scenarios. */
 export type Combined = { stocks: Map<string, number>; zones: Map<string, number>; /** Stocks a picked scenario names itself (a note of their own), not just through their industry. */ own: Set<string> };

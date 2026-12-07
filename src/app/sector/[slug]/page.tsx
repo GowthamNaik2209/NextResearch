@@ -17,7 +17,6 @@ import { WatchlistButton } from "@/components/sector-explorer/WatchlistButton";
 import { OpenStockCard } from "@/components/stock/OpenStockCard";
 import { OpenReportButton } from "@/components/research/OpenReport";
 import { buildDeck } from "@/lib/sector-content/reports";
-import { GUIDED_TOUR_ENABLED } from "@/lib/feature-flags";
 import { companySlug, sectorCompanies, sectorCompanyCounts } from "@/lib/sector-content/companies";
 import { NOT_FOUND_METADATA, SITE_URL, jsonLd, midSentence, shareMeta } from "@/lib/site";
 import { FaqSection } from "@/components/FaqSection";
@@ -178,12 +177,6 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                 <span className="sm:hidden">{isHeatmap ? "Explore" : "3D map"}</span>
                 <span className="hidden sm:inline">{isHeatmap ? "Explore the heatmap" : "Explore the map"}</span>
               </Link>
-              {GUIDED_TOUR_ENABLED && (
-                <Link href={`/sector/${sector.slug}/explore?tour=1`} className={actionClass(false)}>
-                  <span className="sm:hidden">Tour</span>
-                  <span className="hidden sm:inline">Start guided tour</span>
-                </Link>
-              )}
             </>
           }
         >
@@ -300,7 +293,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                 {integratorCompanies.map(({ key, zoneId, company }) => {
                   const ticker = company.listed ? tickerForSupplier(company) : null;
                   return (
-                    <OpenStockCard key={key} ticker={tickerForSupplier(company)} supplier={company} className="rounded-xl border border-line bg-panel p-4 transition hover:border-accent">
+                    <OpenStockCard key={key} ticker={tickerForSupplier(company)} sector={sector.slug} supplierKey={key} listed={company.listed} className="rounded-xl border border-line bg-panel p-4 transition hover:border-accent">
                       <div className="flex items-start justify-between gap-2">
                         <h4 className="text-sm font-semibold text-ink">
                           <NameWithHeart name={company.name} ticker={ticker} />
@@ -389,7 +382,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
               // A tap anywhere on the card opens the stock pop-up (one action for the whole card);
               // the company page is the separate, labelled link at the bottom.
               return (
-                <OpenStockCard key={key} ticker={cardTicker} supplier={company} className="flex flex-col rounded-xl border border-line bg-panel p-4 transition hover:border-accent">
+                <OpenStockCard key={key} ticker={cardTicker} sector={sector.slug} supplierKey={key} listed={company.listed} className="flex flex-col rounded-xl border border-line bg-panel p-4 transition hover:border-accent">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-sm font-semibold text-ink">
                       <NameWithHeart name={company.name} ticker={ticker} />

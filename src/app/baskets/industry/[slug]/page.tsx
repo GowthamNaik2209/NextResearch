@@ -29,7 +29,6 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
   const { slug } = await params;
   const b = getIndustryBasket(slug);
   if (!b) return NOT_FOUND_METADATA;

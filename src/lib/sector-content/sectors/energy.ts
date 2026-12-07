@@ -29,13 +29,13 @@ import { ASOF, co } from "./shared";
  shellMaxOpacity: 0.45, exoBaseOpacity: 0.55,
  defaultView: "overview",
  views: [
- {id:"overview", label:"Overview", pos:[10,6.5,10], target:[0,0.6,0], narration:"Welcome to India's energy generation platform - five generation methods, side by side: thermal, solar, wind, hydro and storage. Each has its own equipment makers and its own operators. Let's walk through each one."},
- {id:"thermal", label:"Thermal", layer:1, pos:[-6.5,3,5], target:[-4.5,1,2], narration:"Thermal - coal and gas-fired plants that still generate most of India's actual electricity and anchor grid stability, even as renewables add most of the new capacity."},
- {id:"solar", label:"Solar", layer:1, pos:[-1,2.6,6.5], target:[-1,0.3,3], narration:"Solar - the fastest-growing source of new capacity, from utility-scale farms to rooftop installations."},
- {id:"wind", label:"Wind", layer:1, pos:[3.5,3.2,6], target:[3.2,1.2,2.5], narration:"Wind - concentrated in a handful of resource-rich states, and increasingly paired with solar in hybrid projects for steadier output."},
- {id:"hydro", label:"Hydro", layer:1, pos:[5.4,2.2,0.6], target:[4.6,0.5,-2.4], narration:"Hydro - including pumped-storage plants, which act like a giant battery: pumping water uphill when power is cheap, releasing it to generate when demand peaks."},
- {id:"storage", label:"Storage", layer:2, pos:[0.2,2.6,-7.2], target:[-2.8,0.2,-4.5], narration:"Battery storage - the newest layer, stitching intermittent solar and wind into power the grid can rely on around the clock."},
- {id:"top", label:"Top", pos:[0.1,13,0.1], target:[0,0.5,0], narration:"From above - all five generation methods on one platform, connected to the same grid."}
+ {id:"overview", label:"Overview", pos:[10,6.5,10], target:[0,0.6,0]},
+ {id:"thermal", label:"Thermal", layer:1, pos:[-6.5,3,5], target:[-4.5,1,2]},
+ {id:"solar", label:"Solar", layer:1, pos:[-1,2.6,6.5], target:[-1,0.3,3]},
+ {id:"wind", label:"Wind", layer:1, pos:[3.5,3.2,6], target:[3.2,1.2,2.5]},
+ {id:"hydro", label:"Hydro", layer:1, pos:[5.4,2.2,0.6], target:[4.6,0.5,-2.4]},
+ {id:"storage", label:"Storage", layer:2, pos:[0.2,2.6,-7.2], target:[-2.8,0.2,-4.5]},
+ {id:"top", label:"Top", pos:[0.1,13,0.1], target:[0,0.5,0]}
  ],
  domains: [
  {id:"thermal_gen", title:"Thermal", shortTitle:"Thermal", description:"Coal and gas-fired generation - still the backbone of India's actual electricity supply and grid stability.", color:"#D96C2B", relatedDomains:["storage_gen"]},

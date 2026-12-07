@@ -79,8 +79,6 @@ export const FMCG_VIEWS = [
     label: "Overview",
     pos: [-1.8, 6.3, 10.2],
     target: [0.2, 0.5, -0.4],
-    narration:
-      "Welcome to FMCG, from the field to the kirana. Rice, oil, cane and milk come off the farm terrace at the back, mills and factory lines turn them into biscuits, drinks, soaps and detergents, and the road brings every pack down to the corner shop in front. Peel it layer by layer.",
   },
   {
     id: "farm",
@@ -88,8 +86,6 @@ export const FMCG_VIEWS = [
     label: "Farm & Staples",
     pos: [-0.4, 9.0, -1.55],
     target: [-0.4, 0.4, -2.2],
-    narration:
-      "The farm terrace. On the west, paddy and mustard feed a rice mill and an oil refinery's bottles and tins, the business of AWL Agri Business, Patanjali Foods and LT Foods. In the middle, cane trucks queue at a sugar mill whose chimney also feeds ethanol tanks, as at Balrampur Chini and EID Parry. On the east, a chilling silo and milk tanker, a poultry shed and shrimp ponds fed by makers like Avanti Feeds.",
   },
   {
     id: "food",
@@ -97,8 +93,6 @@ export const FMCG_VIEWS = [
     label: "Food & Drink Brands",
     pos: [0.4, 9.6, 6.4],
     target: [0.0, 0.3, 0.0],
-    narration:
-      "Food and drink. On the west, a tunnel oven bakes biscuits for makers like Britannia and Nestle. On the east, a filler bottles soft drinks into crates for bottlers like Varun Beverages, beside tea bushes and a cup of chai for Tata Consumer and CCL. On the street, the paan kiosk sells cigarettes made by ITC and Godfrey Phillips.",
   },
   {
     id: "hpc",
@@ -106,8 +100,6 @@ export const FMCG_VIEWS = [
     label: "Home & Personal Care",
     pos: [-0.8, 4.8, 9.4],
     target: [0.5, 0.6, 0.9],
-    narration:
-      "Home and personal care, and the kirana that sells it all. The FMCG majors, Hindustan Unilever, Dabur, Marico, Godrej Consumer and Colgate, fill its shelves and sachet garlands. On the west, shampoo, lipstick and razors for Emami, Honasa and Gillette; on the east, a detergent tower and pencils for home care and stationery makers like DOMS.",
   },
   {
     id: "shelf",
@@ -115,16 +107,12 @@ export const FMCG_VIEWS = [
     label: "Packs & Shelf",
     pos: [0.4, 9.2, 7.2],
     target: [0.1, 0.3, 0.6],
-    narration:
-      "Packs and shelf. On the west, vessels blend flavours and fragrances from rose and jasmine into essence oils, and contract makers fill packs for the brands. On the east, laminate film, tubes, glass and PET bottles and labels from packaging makers. In front, a distributor's mini-truck loads at a cash-and-carry, a supermarket and a delivery rider reach the buyer too.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.0, 12.5, 0.6],
     target: [0, 0, 0],
-    narration:
-      "From above: the farm terrace along the back, the biscuit, beauty and fragrance yards down the west, bottling, home care and packaging down the east, and the bazaar street with the kirana in front, all joined by one road.",
   },
 ];
 

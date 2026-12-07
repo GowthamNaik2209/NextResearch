@@ -82,16 +82,12 @@ export const REALESTATE_VIEWS = [
     label: "Overview",
     pos: [6.0, 7.0, 11.9],
     target: [0, 1.45, 0],
-    narration:
-      "One city block, end to end: finished homes, offices, a mall and a warehouse, a tower still going up, and the land and capital underneath it all.",
   },
   {
     id: "street",
     label: "Street",
     pos: [5.6, 1.15, 1.9],
     target: [-1.2, 1.9, -0.6],
-    narration:
-      "From the avenue: the metro line, the sales gallery where homes are sold off-plan, and the towers that set a micro-market's price per square foot.",
   },
   {
     id: "construction",
@@ -99,8 +95,6 @@ export const REALESTATE_VIEWS = [
     label: "Construction site",
     pos: [3.3, 4.3, 2.4],
     target: [-0.9, 1.75, -1.9],
-    narration:
-      "The construction site: a concrete core climbs ahead of the slabs, rebar and formwork go in floor by floor, and the tower crane, silo and mixer trucks keep the cycle moving.",
   },
   {
     id: "systems",
@@ -108,16 +102,12 @@ export const REALESTATE_VIEWS = [
     label: "Rooftop & systems",
     pos: [6.6, 7.2, 4.8],
     target: [-0.5, 2.4, -2.1],
-    narration:
-      "Inside and on top of the towers: chillers, ducts, lifts, pipes and cables - roughly a quarter to a third of what a building costs to finish.",
   },
   {
     id: "logistics",
     label: "Warehouse",
     pos: [-0.6, 2.0, 6.6],
     target: [-3.2, 0.9, 2.4],
-    narration:
-      "Grade-A warehousing: tall, wide-span sheds with dock levellers, leased to e-commerce, 3PL and manufacturing tenants on long contracts.",
   },
   {
     id: "foundations",
@@ -125,15 +115,12 @@ export const REALESTATE_VIEWS = [
     label: "Underground",
     pos: [7.0, 3.4, 7.6],
     target: [0.2, 0.3, -0.2],
-    narration:
-      "Below the street: piles, rafts, basements and utility trenches, on land that had to be bought, titled and approved before anything could be built.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 13, 0.05],
     target: [0, G0, 0],
-    narration: "From above, the block divides into plots - each one a separate land deal, approval and financing story.",
   },
 ];
 

@@ -57,6 +57,9 @@ export type ExplorerController = {
   enterDeepDive: () => void;
   exitDeepDive: () => void;
   cycleDeepStage: () => void;
+  // Something around the stage may have moved (the shell re-rendered: a panel opened, the rails
+  // reflowed): the sleeping loop wakes to check its labels' layout, and sleeps again if nothing moved.
+  wake: () => void;
   dispose: () => void;
 };
 
@@ -88,8 +91,38 @@ export function mountExplorer(
   // label's layout changes (bottom sheet sliding, rail reflow), and always for models that
   // animate on their own (build() returns `animated: true`, e.g. data-centre LEDs, wind turbines).
   let wake = 2; // full frames still owed (2: one to place the labels, one to draw them there)
+  // The frame loop itself sleeps too: with nothing to draw it checks the layout for a moment (a
+  // panel sliding in, a rail reflowing after a pick move the labels), then stops asking for frames
+  // until something wakes it (kick). It also stops while the tab is hidden or the stage is
+  // scrolled out of view.
+  let rafId = 0;
+  let running = false;
+  let loopStarted = false;
+  let idleFrames = 0;
+  // Idle frames spent re-checking the layout before the loop stops (about half a second).
+  const IDLE_GRACE = 30;
+  let onScreen = true;
+  const timer = new THREE.Timer();
+  function kick() {
+    idleFrames = 0;
+    if (!loopStarted || running || !onScreen || document.visibilityState !== "visible") return;
+    running = true;
+    // A sleeping loop's clock would hand the first frame back the whole pause as its time step.
+    timer.reset();
+    rafId = requestAnimationFrame(animate);
+  }
   const invalidate = () => {
     wake = Math.max(wake, 2);
+    kick();
+  };
+  // The stage's and the canvas's boxes, read once and kept until something can move them (a resize,
+  // a scroll, the shell re-rendering), rather than read again on every frame and every pointer move.
+  let stageBox: DOMRect | null = null;
+  let canvasBox: DOMRect | null = null;
+  const getStageBox = () => (stageBox ??= stage.getBoundingClientRect());
+  const forgetBoxes = () => {
+    stageBox = null;
+    canvasBox = null;
   };
 
   const scene = new THREE.Scene();
@@ -231,6 +264,7 @@ export function mountExplorer(
   }
   let fitMaxDistance = 0;
   function resize() {
+    forgetBoxes();
     const w = stage.clientWidth,
       h = stage.clientHeight;
     camera.aspect = w / Math.max(h, 1);
@@ -866,7 +900,7 @@ export function mountExplorer(
   let multiTouch = false;
 
   function setPointer(e: PointerEvent) {
-    const r = renderer.domElement.getBoundingClientRect();
+    const r = (canvasBox ??= renderer.domElement.getBoundingClientRect());
     pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     return { x: e.clientX, y: e.clientY };
@@ -920,7 +954,7 @@ export function mountExplorer(
     // Every layout read happens first, then every write. Reading a size or position after a style
     // write makes the browser lay the page out again, and that used to happen once per system per
     // frame (each tag's offsetWidth / each callout's rect read right after the previous one moved).
-    const stageRect = stage.getBoundingClientRect();
+    const stageRect = getStageBox();
     const w = stageRect.width,
       h = stageRect.height;
     const inset = measureSheetInset(stageRect);
@@ -1130,7 +1164,7 @@ export function mountExplorer(
   // writes before them), so it costs no forced layout.
   let lastLayout = "";
   function layoutChanged() {
-    const r = stage.getBoundingClientRect();
+    const r = getStageBox();
     let sig = `${r.left},${r.top},${r.width},${r.height}|${dom.sheet ? dom.sheet.getBoundingClientRect().top : ""}`;
     if (mobileTags.offsetParent !== null) {
       for (const zr of zones.values()) sig += `|${zr.tag.offsetWidth}x${zr.tag.offsetHeight}`;
@@ -1148,11 +1182,17 @@ export function mountExplorer(
     lastLayout = sig;
     return true;
   }
-  const timer = new THREE.Timer();
-  let rafId = 0;
   let frames = 0;
   function animate() {
-    rafId = requestAnimationFrame(animate);
+    rafId = 0;
+    if (!onScreen || document.visibilityState !== "visible") {
+      running = false;
+      return;
+    }
+    frame();
+    if (running) rafId = requestAnimationFrame(animate);
+  }
+  function frame() {
     timer.update();
     const dt = timer.getDelta();
     let active = wake > 0 || !!camAnim || animated;
@@ -1237,7 +1277,12 @@ export function mountExplorer(
 
     // Also drives OrbitControls' damping after a drag ends: true while the camera still drifts.
     if (controls.update()) cameraMoved = true;
-    if (!active && !cameraMoved) return;
+    if (!active && !cameraMoved) {
+      // Nothing moved: after a short grace (spent re-checking the layout above) the loop stops.
+      if (++idleFrames > IDLE_GRACE) running = false;
+      return;
+    }
+    idleFrames = 0;
     // The labels above were placed from the previous frame's camera; one more frame after the
     // camera stops brings them to its final position.
     if (cameraMoved) wake = Math.max(wake, 1);
@@ -1252,10 +1297,32 @@ export function mountExplorer(
     if (++frames === 2) callbacks.onReady?.();
   }
 
+  // Back on screen, or the tab shown again: draw (the loop stopped while it couldn't be seen).
+  const onVisibility = () => {
+    if (document.visibilityState === "visible") invalidate();
+  };
+  document.addEventListener("visibilitychange", onVisibility);
+  const viewObserver = new IntersectionObserver((entries) => {
+    onScreen = entries[entries.length - 1].isIntersecting;
+    if (onScreen) invalidate();
+  });
+  viewObserver.observe(stage);
+  // A scroll can move the stage on the screen; a panel or rail sliding (a CSS transition) moves the
+  // labels' anchors: each wakes the loop for its layout check.
+  const onScroll = () => {
+    forgetBoxes();
+    kick();
+  };
+  window.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  const shell = stage.closest(".nr-explorer") ?? stage.parentElement ?? stage;
+  const transitionEvents = ["transitionrun", "transitionend", "transitioncancel"] as const;
+  for (const t of transitionEvents) shell.addEventListener(t, kick);
+
   applyLevel(0);
   resize();
   flyTo(sector.defaultView || sector.views[0]?.id);
-  animate();
+  loopStarted = true;
+  kick();
 
   function dispose() {
     themeObserver.disconnect();
@@ -1264,6 +1331,12 @@ export function mountExplorer(
     stage.removeEventListener("touchend", onGestureEnd);
     stage.removeEventListener("touchcancel", onGestureEnd);
     cancelAnimationFrame(rafId);
+    running = false;
+    loopStarted = false;
+    document.removeEventListener("visibilitychange", onVisibility);
+    viewObserver.disconnect();
+    window.removeEventListener("scroll", onScroll, { capture: true });
+    for (const t of transitionEvents) shell.removeEventListener(t, kick);
     window.removeEventListener("resize", resize);
     stageObserver.disconnect();
     renderer.domElement.removeEventListener("pointerdown", onPointerDown);
@@ -1311,6 +1384,10 @@ export function mountExplorer(
     enterDeepDive,
     exitDeepDive,
     cycleDeepStage,
+    wake: () => {
+      forgetBoxes();
+      kick();
+    },
     dispose,
   };
 }
