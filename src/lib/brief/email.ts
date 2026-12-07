@@ -268,11 +268,20 @@ const EMPTY_WATCHLIST = "Add stocks to your watchlist to get updates on them her
 /** A line as HTML and as plain text. */
 type Line = { html: string; text: string };
 
+// The edition is stored JSON whose sections are checked only for their container types, so every
+// field read here is checked first: a missing or odd field drops its line (or part), never the email.
+const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(`${v}T00:00:00Z`));
+
 /** The edition's lead headline, then its top after-the-bell filing ("<company>: <what>"). */
 export function teaserSubject(e: EditionRow): string {
-  const lead = e.data.lead?.headline.trim() || `${SITE_NAME} Daily, ${dayShort(e.editionDate)}`;
-  const top = e.data.afterBell?.[0];
-  return top ? `${lead}; ${top.companyName || top.ticker}: ${top.subject}` : lead;
+  const lead = str(e.data.lead?.headline) || `${SITE_NAME} Daily, ${dayShort(e.editionDate)}`;
+  const top: unknown = Array.isArray(e.data.afterBell) ? e.data.afterBell[0] : undefined;
+  const f = typeof top === "object" && top !== null ? (top as Record<string, unknown>) : {};
+  const who = str(f.companyName) || str(f.ticker);
+  const what = str(f.subject);
+  return who && what ? `${lead}; ${who}: ${what}` : lead;
 }
 
 /**
@@ -280,17 +289,17 @@ export function teaserSubject(e: EditionRow): string {
  * later) was still trading when the edition went to press, so the edition could not show it.
  */
 export function overnightRows(us: GlobalRow[], e: EditionRow): GlobalRow[] {
-  return us.filter((r) => r.value != null && r.day != null && r.day >= e.covers);
+  return us.filter((r) => typeof r === "object" && r !== null && str(r.label) !== "" && isNum(r.value) && isDay(r.day) && r.day >= e.covers);
 }
 
 /** Market days: "Nifty 25,921 (+0.87%) · FII +₹684 cr · DII +₹3,345 cr". Closed days: "Friday's close: Nifty 25,921", linked to that close's edition. */
 function marketLine(e: EditionRow, site: string): Line | null {
   if (!e.marketDay) {
     const c = e.data.closed;
-    if (!c) return null;
+    if (!c || !isDay(c.lastClose)) return null;
     const href = editionUrl(site, editionDateFor(c.lastClose));
     const label = `${weekday(c.lastClose)}'s close`;
-    const nifty = c.nifty != null ? `Nifty ${whole(c.nifty)}` : "";
+    const nifty = isNum(c.nifty) ? `Nifty ${whole(c.nifty)}` : "";
     return {
       html: `<a href="${esc(href)}" style="color:${C.accent};">${esc(label)}</a>${nifty ? `: ${nowrap(nifty)}` : ""}`,
       text: `${label}${nifty ? `: ${nifty}` : ""} (${href})`,
@@ -299,9 +308,9 @@ function marketLine(e: EditionRow, site: string): Line | null {
   const m = e.data.market;
   if (!m) return null;
   const parts: string[] = [];
-  if (m.nifty != null) parts.push(`Nifty ${whole(m.nifty)}${m.niftyPct != null ? ` (${dailyPct(m.niftyPct, 2)})` : ""}`);
-  if (m.fii) parts.push(`FII ${dailyCr(m.fii.day)}`);
-  if (m.dii) parts.push(`DII ${dailyCr(m.dii.day)}`);
+  if (isNum(m.nifty)) parts.push(`Nifty ${whole(m.nifty)}${isNum(m.niftyPct) ? ` (${dailyPct(m.niftyPct, 2)})` : ""}`);
+  if (isNum(m.fii?.day)) parts.push(`FII ${dailyCr(m.fii.day)}`);
+  if (isNum(m.dii?.day)) parts.push(`DII ${dailyCr(m.dii.day)}`);
   return parts.length ? { html: parts.map(nowrap).join(" · "), text: parts.join(" · ") } : null;
 }
 
@@ -309,7 +318,7 @@ function marketLine(e: EditionRow, site: string): Line | null {
 function overnightLine(us: GlobalRow[], e: EditionRow): Line | null {
   const rows = overnightRows(us, e);
   if (!rows.length) return null;
-  const parts = rows.map((r) => `${r.label} ${whole(r.value!)}${r.change != null ? ` (${dailyPct(r.change, 2)})` : ""}`);
+  const parts = rows.map((r) => `${str(r.label)} ${whole(r.value!)}${isNum(r.change) ? ` (${dailyPct(r.change, 2)})` : ""}`);
   const day = rows.map((r) => r.day!).sort().pop()!;
   const tail = ` at ${weekday(day)}'s US close`;
   return { html: `Overnight: ${parts.map(nowrap).join(", ")}${esc(tail)}`, text: `Overnight: ${parts.join(", ")}${tail}` };
@@ -344,7 +353,7 @@ export type TeaserOptions = {
 export function teaserEmail(e: EditionRow, alerts: number | null, headlines: number | null, us: GlobalRow[], links: BriefLinks, { first = false, emptyWatchlist = false }: TeaserOptions = {}): BriefEmail {
   const site = links.site;
   const subject = teaserSubject(e);
-  const preview = `${first ? `Thank you for using ${SITE_NAME}. ` : ""}${e.data.lead?.dek.trim() || "Today's edition: the close, after-the-bell filings and your watchlist"}`;
+  const preview = `${first ? `Thank you for using ${SITE_NAME}. ` : ""}${str(e.data.lead?.dek) || "Today's edition: the close, after-the-bell filings and your watchlist"}`;
   const url = editionUrl(site, e.editionDate);
   const market = marketLine(e, site);
   const overnight = overnightLine(us, e);

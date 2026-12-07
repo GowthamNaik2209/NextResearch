@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { briefSubject, mergedDates, overnightRows, renderBriefEmail, teaserEmail, teaserSubject } from "./email";
 import { briefFlows } from "./market";
-import { briefKey, coveredCloses, isSendable, isTeaserBrief, storedEdition, teaserData, teaserEdition, watchCounts } from "./run";
+import { briefKey, coveredCloses, isSendable, isTeaserBrief, storedEdition, teaserData, teaserEdition, teaserProblem, watchCounts } from "./run";
 import { publishAtFor } from "@/lib/daily/dates";
 import type { EditionData, EditionRow, GlobalRow } from "@/lib/daily/types";
 import type { MarketBrief } from "./types";
@@ -336,4 +336,50 @@ test("an old-style brief reuses the row of an email that already covered its clo
   assert.deepEqual(coveredCloses(teaserData(OPEN, [])), ["2026-12-07"]);
   assert.deepEqual(coveredCloses(MARKET), ["2026-11-05"]);
   assert.deepEqual(coveredCloses(null), []);
+});
+
+// A section with the right container type but bad fields inside: each case costs its own line, never the email.
+const BAD = /\b(undefined|NaN)\b|Invalid Date/;
+const allOf = (m: { subject: string; preview: string; html: string; text: string }) => [m.subject, m.preview, m.html, m.text].join("\n");
+const withData = (e: EditionRow, data: Record<string, unknown>): EditionRow => ({ ...e, data: { ...e.data, ...data } as EditionData });
+
+test("malformed edition fields drop their line, not the email", () => {
+  // Lead without headline or dek: the subject falls back, the preview uses its own line.
+  const noLead = withData(OPEN, { lead: {} });
+  const a = teaserEmail(noLead, null, null, US_ROWS, LINKS, { first: true });
+  assert.doesNotMatch(allOf(a), BAD);
+  assert.equal(a.subject, "NextResearch Daily, Tue 8 Dec; Indigo Paints: Buyback at ₹1,400, ₹200 cr");
+  assert.equal(teaserProblem(noLead, US_ROWS), null);
+  // Closed day without lastClose: no market line.
+  const noClose = withData(CLOSED, { closed: { nifty: 25698.9 } });
+  const b = teaserEmail(noClose, 1, 1, [], LINKS);
+  assert.doesNotMatch(allOf(b), BAD);
+  assert.doesNotMatch(b.text, /close:/);
+  assert.equal(teaserProblem(noClose, []), null);
+  // Top after-the-bell item without a subject: the subject is the lead alone.
+  const noSubject = withData(OPEN, { afterBell: [{ companyName: "Indigo Paints" }] });
+  const c = teaserEmail(noSubject, 2, 2, US_ROWS, LINKS);
+  assert.doesNotMatch(allOf(c), BAD);
+  assert.equal(c.subject, OPEN.data.lead!.headline);
+  assert.equal(teaserProblem(noSubject, US_ROWS), null);
+  // FII without its day figure: the market line keeps the Nifty and DII.
+  const noFii = withData(OPEN, { market: { ...OPEN.data.market, fii: { month: 2568 } } });
+  const d = teaserEmail(noFii, 2, 2, US_ROWS, LINKS);
+  assert.doesNotMatch(allOf(d), BAD);
+  assert.match(d.text, /^Nifty 25,921 \(\+0\.87%\) · DII \+₹3,345 cr$/m);
+  assert.equal(teaserProblem(noFii, US_ROWS), null);
+  // Odd overnight rows (null, no value, a bad day) are left out.
+  const odd = [null, { ...US_ROWS[0], value: Number.NaN }, { ...US_ROWS[0], day: "Monday" }] as unknown as GlobalRow[];
+  assert.doesNotMatch(allOf(teaserEmail(OPEN, 0, 0, odd, LINKS)), /Overnight/);
+});
+
+test("a teaser that still can't render is rejected before it is stored, so the brief is built instead", () => {
+  // A field the line builders can't route around (the edition's own date) is caught by the trial render.
+  assert.equal(teaserProblem({ ...OPEN, editionDate: "not-a-date" }, US_ROWS), 'renders "undefined"');
+  // A headline that isn't text is routed around: the default subject, and the teaser passes.
+  const odd = withData(OPEN, { lead: { headline: { toString: null } } });
+  assert.equal(teaserProblem(odd, []), null);
+  assert.match(teaserSubject(odd), /^NextResearch Daily, Tue 8 Dec; /);
+  assert.equal(teaserProblem(OPEN, US_ROWS), null);
+  assert.equal(teaserProblem(CLOSED, []), null);
 });

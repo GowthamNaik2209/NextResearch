@@ -5,7 +5,7 @@
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildMarketBrief } from "@/lib/brief/market";
-import { briefEmail, isTeaserBrief, storedEdition, teaserBriefEmail, watchBriefs } from "@/lib/brief/run";
+import { briefEmail, isTeaserBrief, storedEdition, teaserBriefEmail, teaserProblem, watchBriefs } from "@/lib/brief/run";
 import type { BriefEmail } from "@/lib/brief/email";
 import type { MarketBrief } from "@/lib/brief/types";
 import { personalFor } from "@/lib/daily/personal";
@@ -25,13 +25,15 @@ export async function GET(request: Request) {
     });
   try {
     const stored = await prisma.morningBrief.findFirst({ orderBy: { day: "desc" }, select: { data: true } }).catch(() => null);
-    if (isTeaserBrief(stored?.data)) {
+    const teaser = isTeaserBrief(stored?.data) ? stored.data : null;
+    // A stored teaser that doesn't render is previewed as the brief the send would fall back to.
+    if (teaser && !teaserProblem(storedEdition(teaser), teaser.us)) {
       // The sample preview has no reader, so no watchlist line.
       if (user) await ensureFinancials();
-      const personal = user ? await personalFor(user.id, storedEdition(stored.data)) : null;
-      return respond(teaserBriefEmail(stored.data, personal, "preview"));
+      const personal = user ? await personalFor(user.id, storedEdition(teaser)) : null;
+      return respond(teaserBriefEmail(teaser, personal, "preview"));
     }
-    const market = (stored?.data as unknown as MarketBrief | undefined) ?? (await buildMarketBrief());
+    const market = (teaser ? null : (stored?.data as unknown as MarketBrief | undefined)) ?? (await buildMarketBrief());
     if (!market) return new Response("No market close to build a brief from yet.", { status: 503 });
     const saved = user
       ? await prisma.watchlist.findMany({ where: { userId: user.id }, select: { priceAtAdd: true, company: { select: { ticker: true, name: true } } } })

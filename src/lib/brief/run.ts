@@ -108,6 +108,34 @@ export function watchCounts(p: PersonalPart | null): { alerts: number | null; he
   return { alerts: p.alerts.length, headlines: p.news.length, empty: false };
 }
 
+/**
+ * Why the teaser for `e` can't go out, or null when it renders. It is rendered as every kind of
+ * reader gets it (first email, with counts, counts not known, empty watchlist): a throw, or
+ * "undefined" / "NaN" / "Invalid Date" in the output, is a problem. Every per-reader part beyond these depends on
+ * numbers only, so a teaser that passes renders for everyone.
+ */
+export function teaserProblem(e: EditionRow, us: GlobalRow[], site = SITE_URL): string | null {
+  const links = { site, unsubscribe: unsubscribePage("check", site) };
+  const readers: [number | null, number | null, { first?: boolean; emptyWatchlist?: boolean }][] = [
+    [null, null, { first: true }],
+    [2, 1, {}],
+    [0, 0, {}],
+    [null, null, { emptyWatchlist: true }],
+  ];
+  try {
+    for (const [alerts, headlines, opts] of readers) {
+      const m = teaserEmail(e, alerts, headlines, us, links, opts);
+      for (const part of [m.subject, m.preview, m.html, m.text]) {
+        const bad = /\b(undefined|NaN)\b|Invalid Date/.exec(part);
+        if (bad) return `renders "${bad[0]}"`;
+      }
+    }
+  } catch (err) {
+    return `throws: ${err instanceof Error ? err.message : String(err)}`;
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- the 7:30 am build
 
 export type BuildResult = { status: "built" | "already sent" | "no close"; day?: string; email?: "teaser" | "brief" };
@@ -134,6 +162,9 @@ async function storeTeaser(e: EditionRow, today: string): Promise<BuildResult> {
   const existing = await prisma.morningBrief.findUnique({ where: { day: dayDate(today) }, select: { sentAt: true } });
   if (existing?.sentAt) return { status: "already sent", day: today, email: "teaser" };
   const data = teaserData(e, await usCloses(today));
+  // Tried once before it is stored: a teaser that can't render goes no further than here (the caller logs it and builds the brief).
+  const problem = teaserProblem(storedEdition(data), data.us);
+  if (problem) throw new Error(`the teaser for edition ${e.editionDate} ${problem}`);
   await prisma.morningBrief.upsert({ where: { day: dayDate(today) }, create: { day: dayDate(today), data }, update: { data, builtAt: new Date() } });
   return { status: "built", day: today, email: "teaser" };
 }
@@ -267,21 +298,31 @@ export async function sendStored(deadline: number, site = SITE_URL): Promise<Sen
     orderBy: { day: "desc" },
   });
   if (!row || !isSendable(isoDay(row.day), row.data, sendDay())) return { status: "nothing to send", recipients: 0, sent: 0, failed: 0 };
-  if (isTeaserBrief(row.data)) return sendTeaser(row.day, row.data, deadline, site);
-  const market = row.data as unknown as MarketBrief;
-  const done = new Set((await prisma.briefSend.findMany({ where: { day: row.day }, select: { userId: true } })).map((r) => r.userId));
+  if (!isTeaserBrief(row.data)) return sendBrief(row.day, row.data as unknown as MarketBrief, deadline, site);
+  // Checked again at send time: a stored teaser that no longer renders sends the brief for this send instead (nothing is stored).
+  const problem = teaserProblem(storedEdition(row.data), row.data.us, site);
+  if (!problem) return sendTeaser(row.day, row.data, deadline, site);
+  console.error(`[brief] the stored teaser for ${isoDay(row.day)} ${problem}; sending the brief instead`);
+  const market = await buildMarketBrief();
+  if (!market) return { status: "nothing to send", recipients: 0, sent: 0, failed: 0 };
+  return sendBrief(row.day, market, deadline, site);
+}
+
+/** Sends the brief for `market` under the row `day` (BriefSend keeps who has had it). */
+async function sendBrief(day: Date, market: MarketBrief, deadline: number, site: string): Promise<SendResult> {
+  const done = new Set((await prisma.briefSend.findMany({ where: { day }, select: { userId: true } })).map((r) => r.userId));
   const todo = (await subscribers()).filter((s) => !done.has(s.userId));
   if (!mailerReady()) return { status: "dry run", day: market.day, recipients: todo.length, sent: 0, failed: 0 };
 
   const [watch, before] = await Promise.all([watchBriefs(market, todo.map((s) => s.saved)), hadBrief(todo.map((s) => s.userId))]);
-  const { sent, failed } = await sendInBatches(row.day, todo, deadline, async (batch, i) =>
+  const { sent, failed } = await sendInBatches(day, todo, deadline, async (batch, i) =>
     batch.map((s, j) => {
       const e = briefEmail(market, watch[i + j], s.token, site, !before.has(s.userId));
       return { to: s.email, subject: e.subject, html: e.html, text: e.text, unsubscribe: unsubscribeOneClick(s.token, site) };
     }),
   );
   const complete = sent === todo.length;
-  if (complete) await prisma.morningBrief.update({ where: { day: row.day }, data: { sentAt: new Date() } });
+  if (complete) await prisma.morningBrief.update({ where: { day }, data: { sentAt: new Date() } });
   return { status: complete ? "sent" : "partly sent", day: market.day, recipients: todo.length, sent, failed };
 }
 
@@ -303,7 +344,14 @@ async function sendTeaser(day: Date, t: TeaserBrief, deadline: number, site: str
     // No saved stocks: the empty section, without a read.
     const personal = await mapLimit(batch, PERSONAL_AT_ONCE, (s) => (s.saved.length ? personalFor(s.userId, edition) : Promise.resolve<PersonalPart>({ empty: true, line: EMPTY_LINE })));
     return batch.map((s, j) => {
-      const e = teaserBriefEmail(t, personal[j], s.token, site, !before.has(s.userId));
+      let e: BriefEmail;
+      try {
+        e = teaserBriefEmail(t, personal[j], s.token, site, !before.has(s.userId));
+      } catch (err) {
+        // The edition itself rendered (teaserProblem), so this reader gets it without the watchlist line.
+        console.error("[brief] teaser render failed for one reader; sent without the watchlist line", err);
+        e = teaserBriefEmail(t, null, s.token, site, !before.has(s.userId));
+      }
       return { to: s.email, subject: e.subject, html: e.html, text: e.text, unsubscribe: unsubscribeOneClick(s.token, site) };
     });
   });
