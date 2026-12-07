@@ -1,7 +1,6 @@
 // Story ranking, the lead headline, the "In 30 seconds" box and the closed-day spotlight rotation.
 // Pure: the 11:15 pm build feeds it plain data. Wording is fixed templates in the house style.
 import { NOISE_TITLE } from "@/lib/live/news";
-import { slugify } from "@/lib/slugify";
 import { signedCr, signedPct } from "./format";
 import { shortName } from "./short-names";
 import { isNewHigh, type Bar } from "./tape";
@@ -24,6 +23,10 @@ export type StoryCandidate = {
   outlets: number;
   /** The stock's move that day, percent. */
   movePct: number | null;
+  /** Filled by the build from the company table; left out (null) rather than guessed. */
+  companyName?: string | null;
+  /** The company page slug, only when /company/<slug> exists. */
+  companySlug?: string | null;
 };
 
 const MATERIAL_PCT = 10;
@@ -70,8 +73,8 @@ export function rankStories(cands: StoryCandidate[], n = 7): Story[] {
       url: c.url,
       publishedAt: new Date(c.ts).toISOString(),
       ticker: c.ticker,
-      companyName: null,
-      companySlug: slugify(c.ticker),
+      companyName: c.companyName ?? null,
+      companySlug: c.companySlug ?? null,
       sectorSlug: c.industry,
       score: sc,
     });
@@ -126,43 +129,43 @@ export function closedLead(top: Story): { headline: string; dek: string } {
 const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
   f.sizePct != null && f.sizeBasis ? `, ${f.sizePct.toFixed(1)}% of ${f.sizeBasis === "revenue" ? "revenue" : f.sizeBasis === "netProfit" ? "net profit" : "market value"}` : "";
 
-/** Exactly five lines. A closed day has no market or flows line and one spotlight line. */
-export function brief30(e: EditionData, personal?: string): string[] {
+/**
+ * Up to five lines, built only from real content (never filler). `marketDay` comes from the build (the price
+ * store has a session for the covered day). A closed day has no market or flows line and one spotlight line
+ * when there is a spotlight. A market day whose market part failed drops the market line and fills from the rest.
+ */
+export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
-  const closed = !!e.spotlight || !m;
   const stories = e.stories ?? [];
   const after = e.afterBell?.[0];
-  const afterLine = after
-    ? `After the bell: ${after.companyName}, ${after.subject}${sizeWords(after)}`
-    : "No after-the-bell filings of note";
+  const afterLine = after ? `After the bell: ${after.companyName}, ${after.subject}${sizeWords(after)}` : "";
   const highs = e.tape ? e.tape.highs.reduce((s, x) => s + x.count, 0) : null;
   const lows = e.tape ? e.tape.lows.reduce((s, x) => s + x.count, 0) : null;
   const best = [...(e.results?.reported ?? [])].filter((r) => r.netProfit != null).sort((a, b) => (b.netProfit ?? 0) - (a.netProfit ?? 0))[0];
   const resultLine = best
     ? `Biggest result: ${best.companyName}${best.netProfitYoyPct != null ? `, net profit ${signedPct(best.netProfitYoyPct, 1)} on a year ago` : ""}`
-    : "No covered company reported results";
-  const story = (i: number) => (stories[i] ? `In the news: ${stories[i].headline}` : "No further stories of note");
-  const last = personal ?? resultLine;
+    : "";
+  const story = (i: number) => (stories[i] ? `In the news: ${stories[i].headline}` : null);
+  const last = personal ?? (best ? resultLine : null);
+  const afterL = after ? afterLine : null;
 
-  if (closed) {
+  let lines: (string | null)[];
+  if (!marketDay) {
     const sp = e.spotlight;
     const month = sp?.returns.find((r) => r.period === "1M");
     const spotLine = sp
       ? `Spotlight: ${shortName(sp.slug, sp.name).bar}${month?.basketPct != null ? `, ${signedPct(month.basketPct, 1)} over a month` : ""}${month?.niftyPct != null ? ` against the Nifty's ${signedPct(month.niftyPct, 1)}` : ""}`
-      : "No industry spotlight today";
-    return [story(0), story(1), after ? afterLine : story(2), spotLine, last];
+      : null;
+    lines = [story(0), story(1), afterL ?? story(2), spotLine, last, story(3), story(4)];
+  } else {
+    const marketLine = m && m.niftyPct != null && m.nifty != null
+      ? `Nifty ${grouped0(m.nifty)}, ${signedPct(m.niftyPct, 2)}${m.sensexPct != null ? `; Sensex ${signedPct(m.sensexPct, 2)}` : ""}`
+      : null;
+    const highLine = highs != null && lows != null ? `${highs} covered ${highs === 1 ? "company" : "companies"} at 52-week highs, ${lows} at lows` : null;
+    const flowLine = m?.fii && m.dii ? `FII ${signedCr(m.fii.day)}, DII ${signedCr(m.dii.day)} in cash` : null;
+    lines = [marketLine, afterL, highLine, flowLine, last, story(0), story(1), story(2)];
   }
-
-  const marketLine = m.niftyPct != null && m.nifty != null
-    ? `Nifty ${grouped0(m.nifty)}, ${signedPct(m.niftyPct, 2)}${m.sensexPct != null ? `; Sensex ${signedPct(m.sensexPct, 2)}` : ""}`
-    : "Market figures not available";
-  const highLine = highs != null && lows != null
-    ? `${highs} covered ${highs === 1 ? "company" : "companies"} at 52-week highs, ${lows} at lows`
-    : "Highs and lows not available";
-  const flowLine = m.fii && m.dii
-    ? `FII ${signedCr(m.fii.day)}, DII ${signedCr(m.dii.day)} in cash`
-    : "FII and DII figures not published by NSE at press time";
-  return [marketLine, afterLine, highLine, flowLine, last];
+  return lines.filter((l): l is string => l != null).slice(0, 5);
 }
 
 // ---- closed-day spotlight: rotation and pure helpers (the database reads are in spotlight.ts) ----

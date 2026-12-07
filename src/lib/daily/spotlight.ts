@@ -6,7 +6,7 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { readBasketReturns } from "@/lib/baskets/basket-returns";
 import { companyFinancials, getSector, listSectors } from "@/lib/sector-content";
 import { CORE_CENTRALITY, listCompanyMetrics } from "@/lib/sector-content/insights";
-import { slugify } from "@/lib/slugify";
+import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import type { FilingType } from "@/lib/filings/classify";
 import { sizeOf } from "./sizing";
 import { highInLastSessions, largestBy, monthMovePct, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate } from "./stories";
@@ -25,6 +25,9 @@ export async function slugsWith1M(): Promise<Set<string>> {
   const all = await readBasketReturns(prisma);
   return new Set(Object.keys(all["1M"] ?? {}));
 }
+
+/** The company page slug, or null when /company/<slug> does not exist. */
+const pageSlug = (ticker: string) => (getCompanyPage(companySlug(ticker)) ? companySlug(ticker) : null);
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -66,6 +69,8 @@ export async function buildSpotlight(slug: string, asOf: string): Promise<Spotli
     sizePctOfRevenue: null,
     outlets: 1,
     movePct: null,
+    companyName: metric.get(h.ticker)?.name ?? null,
+    companySlug: pageSlug(h.ticker),
   }));
   const sized: SizedFiling[] = filings
     .filter((f) => f.type !== "other")
@@ -81,7 +86,7 @@ export async function buildSpotlight(slug: string, asOf: string): Promise<Spotli
         key: f.key,
         ticker: f.ticker,
         companyName: m?.name ?? f.ticker,
-        slug: slugify(f.ticker),
+        slug: pageSlug(f.ticker) ?? "",
         sectorSlug: slug,
         type: f.type,
         subject: f.subject,
@@ -102,7 +107,7 @@ export async function buildSpotlight(slug: string, asOf: string): Promise<Spotli
     largest: top.map((c) => ({
       ticker: c.ticker,
       name: c.name,
-      slug: slugify(c.ticker),
+      slug: pageSlug(c.ticker) ?? "",
       marketCapCr: c.mcapCr,
       monthPct: monthMovePct(byTicker.get(c.ticker) ?? [], asOf),
       revenueGrowthPct: c.revGrowthPct,

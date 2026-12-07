@@ -68,19 +68,35 @@ const base: EditionData = {
 };
 
 test("brief30 gives five lines; closed day has no market or flows line but a spotlight line", () => {
-  const open = brief30(base);
+  const open = brief30(base, true);
   assert.equal(open.length, 5);
   assert.ok(open[0].startsWith("Nifty 25,921"));
   assert.ok(open.some((l) => l.startsWith("FII")));
   const closed = brief30({
     stories: base.stories,
     spotlight: { slug: "autos", name: "Automobiles", asOf: "2026-12-05", returns: [{ period: "1M", basketPct: 4.2, niftyPct: 1.1 }], largest: [], highsThisWeek: [], headlines: [], filings: [] },
-  }, "Alert line");
+  }, false, "Alert line");
   assert.equal(closed.length, 5);
   assert.ok(!closed.some((l) => /^(Nifty|FII)/.test(l)));
   assert.equal(closed.filter((l) => l.startsWith("Spotlight:")).length, 1);
   assert.equal(closed[4], "Alert line");
-  assert.equal(brief30({}).length, 5);
+  assert.equal(brief30({}, true).length, 0);
+});
+
+test("brief30: market day with failed market part has no market line; closed day without spotlight has no filler", () => {
+  const failed = brief30({ stories: base.stories }, true);
+  assert.ok(failed.length >= 3 && failed.every((l) => !/^Nifty|^Market/.test(l)));
+  const noSpot = brief30({ stories: base.stories }, false);
+  assert.ok(noSpot.every((l) => !/pot ?light/i.test(l) && !/^No /.test(l)));
+  assert.deepEqual(noSpot, ["In the news: S1", "In the news: S2", "In the news: S3"]);
+});
+
+test("rankStories never guesses a company slug", () => {
+  const [a, b] = rankStories([cand({ ticker: "A", industry: "x" }), cand({ ticker: "B", industry: "y", companySlug: "b-co", companyName: "B Co", outlets: 0 })]);
+  const by = Object.fromEntries([a, b].map((s) => [s.ticker, s]));
+  assert.equal(by.A.companySlug, null);
+  assert.equal(by.B.companySlug, "b-co");
+  assert.equal(by.B.companyName, "B Co");
 });
 
 test("closedLead", () => {
