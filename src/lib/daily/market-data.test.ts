@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GLOBAL_SYMBOLS, lastCompleted, parseIndiaVix } from "./global";
+import { GLOBAL_SYMBOLS, lastCompleted, moveBetween, parseIndiaVix } from "./global";
 import { isNewHigh, isNewLow, tape, volumeMultiple, type Bar } from "./tape";
 
 const bar = (day: string, close: number, o: Partial<Bar> = {}): Bar => ({ day, close, high: close, low: close, volume: 1_000_000, ...o });
@@ -74,4 +74,16 @@ test("tape: highs grouped by home industry, spikes with round trips, top movers"
   assert.equal(t.gainers[0].pct, 50);
   assert.equal(t.fallers[0].ticker, "CCC");
   assert.ok(!t.gainers.some((g) => g.ticker === "EEE"), "no bar on the day, left out");
+});
+
+test("moveBetween: identical closes (a repeated stale bar) or bad numbers are missing (null), never a flat 0", () => {
+  assert.equal(moveBetween(100, 100), null);
+  assert.equal(moveBetween(4.25, 4.25, true), null);
+  assert.equal(moveBetween(100, 0), null);
+  assert.equal(moveBetween(100, NaN), null);
+  assert.ok(Math.abs(moveBetween(101, 100)! - 1) < 1e-9);
+  assert.ok(Math.abs(moveBetween(4.3, 4.25, true)! - 0.05) < 1e-9);
+  // The VIX file's change of 0 points leaves prev == close: also missing.
+  const v = parseIndiaVix("Index Name,Closing Index Value,Points Change\nIndia VIX,15.06,0\n")!;
+  assert.equal(moveBetween(v.close, v.prev), null);
 });

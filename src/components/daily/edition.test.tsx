@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { EditionData, PersonalPart } from "@/lib/daily/types";
 import { Edition, type PersonalProp } from "./Edition";
+import { pickSpikes } from "./Tape";
 
 type Fixture = { editionDate: string; covers: string; marketDay: boolean; data: EditionData; personal: PersonalPart };
 const load = (covers: string): Fixture => JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__", `edition-${covers}.json`), "utf8"));
@@ -152,4 +153,17 @@ test("late filings sit in the Filings desk under their own block, out of the day
   assert.ok(!/<tr[^>]*data-type="deals"/.test(desk), "late rows carry no data-type");
   // A day with no late arrivals has no late block in the desk.
   assert.ok(!text(section(render(OPEN, "signed-out"), "fil")).includes("Filed late"));
+});
+
+test("volume spikes: all listed up to the cap; a reader's own stock beyond the cap replaces the smallest, order kept", () => {
+  const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: `T${i}`, multiple: 10 - i, roundTrip: false }));
+  assert.equal(pickSpikes(spikes.slice(0, 8), new Set(), 8).length, 8);
+  assert.deepEqual(pickSpikes(spikes, new Set(), 8).map((s) => s.ticker), ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7"]);
+  assert.deepEqual(pickSpikes(spikes, new Set(["T8"]), 8).map((s) => s.ticker), ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T8"]);
+});
+
+test("volume spikes: when some are not listed the heading says how many are shown", () => {
+  const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: "AAA", multiple: 10 - i, roundTrip: false }));
+  const f = { ...OPEN, data: { ...OPEN.data, tape: { ...OPEN.data.tape!, spikes } } };
+  assert.match(text(render(f, null)), /Volume spikes: 9 stocks traded 3× their 20-day average \(8 of 9 shown\)/);
 });

@@ -1,8 +1,20 @@
 import type { TapePart } from "@/lib/daily/types";
 import { CompanyName, Kicker, Label, Num, Pct, Section, company, dayMid, grouped, industryName } from "./ui";
 
-/** Volume spikes listed; the count above says how many there were in all. */
-const SPIKES_SHOWN = 8;
+/** Volume spikes listed; the heading says "N of M shown" when there are more. */
+export const SPIKES_SHOWN = 8;
+
+/** The spikes to list: the biggest `cap`, but a reader's own stock that made the set always makes the list (in place of the smallest). Order stays biggest first. */
+export function pickSpikes<T extends { ticker: string }>(spikes: T[], mine: ReadonlySet<string>, cap: number = SPIKES_SHOWN): T[] {
+  if (spikes.length <= cap) return spikes;
+  const own = spikes.filter((s) => mine.has(s.ticker)).slice(0, cap);
+  const keep = new Set(own);
+  for (const s of spikes) {
+    if (keep.size >= cap) break;
+    keep.add(s);
+  }
+  return spikes.filter((s) => keep.has(s));
+}
 /** An industry with fewer new highs than this joins "Others". */
 const GROUP_MIN = 2;
 
@@ -51,11 +63,11 @@ function Highs({ highs }: { highs: TapePart["highs"] }) {
 }
 
 /** Highs, lows and volume among covered companies on the covered day; gains and falls. */
-export function Tape({ tape, covers }: { tape: TapePart; covers: string }) {
+export function Tape({ tape, covers, mine = new Set<string>() }: { tape: TapePart; covers: string; mine?: ReadonlySet<string> }) {
   const highs = tape.highs.reduce((s, h) => s + h.count, 0);
   const lows = tape.lows.reduce((s, h) => s + h.count, 0);
   const lowNames = tape.lows.flatMap((h) => h.tickers);
-  const spikes = tape.spikes.slice(0, SPIKES_SHOWN);
+  const spikes = pickSpikes(tape.spikes, mine);
   const anyRoundTrip = spikes.some((s) => s.roundTrip);
   return (
     <Section id="tape" title="Highs, lows and volume" sub={`Covered companies on ${dayMid(covers)}`}>
@@ -81,7 +93,10 @@ export function Tape({ tape, covers }: { tape: TapePart; covers: string }) {
           )}
         </div>
         <div>
-          <Kicker>Volume spikes: {plural(tape.spikes.length, "stock", "stocks")} traded 3× their 20-day average</Kicker>
+          <Kicker>
+            Volume spikes: {plural(tape.spikes.length, "stock", "stocks")} traded 3× their 20-day average
+            {spikes.length < tape.spikes.length && ` (${spikes.length} of ${tape.spikes.length} shown)`}
+          </Kicker>
           {spikes.length ? (
             spikes.map((s) => {
               const c = company(s.ticker);
@@ -92,8 +107,9 @@ export function Tape({ tape, covers }: { tape: TapePart; covers: string }) {
                     {s.roundTrip && (
                       <Label>
                         {" "}
-                        <span aria-hidden="true">↻</span>
-                        <span className="sr-only">(same-day round-trip bulk deals)</span>
+                        <span title="Same-day round-trip bulk deals" className="whitespace-nowrap">
+                          ↻ round trip
+                        </span>
                       </Label>
                     )}
                   </span>
@@ -104,7 +120,7 @@ export function Tape({ tape, covers }: { tape: TapePart; covers: string }) {
           ) : (
             <p className="text-ink-soft">No covered company traded three times its usual volume.</p>
           )}
-          {anyRoundTrip && <p className="mt-2 text-label text-ink-soft">Marked ↻: the spike came from same-day buy-and-sell bulk deals by trading firms, not new owners.</p>}
+          {anyRoundTrip && <p className="mt-2 text-label text-ink-soft">Marked "round trip": the spike came from same-day buy-and-sell bulk deals by trading firms, not new owners.</p>}
         </div>
       </div>
       {(tape.gainers.length > 0 || tape.fallers.length > 0) && (

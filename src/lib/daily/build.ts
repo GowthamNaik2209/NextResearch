@@ -28,7 +28,7 @@ import { dedupeFilings, isRoundTrip } from "./clean";
 import { buildCovers, editionDateFor, isPublished, istDay, publishAtFor } from "./dates";
 import { pickLate, storeFilings } from "./filings-store";
 import { signedPct } from "./format";
-import { fetchIndiaVix, globalStrip } from "./global";
+import { fetchIndiaVix, globalStrip, moveBetween } from "./global";
 import { isReported, resultRow } from "./results";
 import { shortName } from "./short-names";
 import { sizeLine, sizeOf } from "./sizing";
@@ -316,7 +316,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
         sensex: finite(sensex?.close),
         sensexPct: finite(sensex?.pct),
         vix: finite(i.vix?.close),
-        vixPct: i.vix && i.vix.prev > 0 ? finite((i.vix.close / i.vix.prev - 1) * 100) : null,
+        vixPct: i.vix ? finite(moveBetween(i.vix.close, i.vix.prev)) : null,
         breadth: i.breadth,
         fii,
         dii,

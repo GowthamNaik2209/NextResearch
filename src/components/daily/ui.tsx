@@ -108,11 +108,14 @@ export function company(ticker: string): { name: string; slug: string | null; ho
 /** An industry's short display name ("IT Services & GCCs"). */
 export const industryName = (slug: string) => shortName(slug, getSector(slug)?.name).bar;
 
-/** A company's name, linked to its page when it has one (an empty or missing slug is plain text). */
-export function CompanyName({ name, slug, className = "" }: { name: string; slug: string | null | undefined; className?: string }) {
+/** Phones (under 640 px): a link that stands alone on its line is a real 40 px tall box (the .tap-target size), so two never overlap. */
+export const PHONE_TAP = "max-sm:inline-flex max-sm:min-h-10 max-sm:items-center";
+
+/** A company's name, linked to its page when it has one (an empty or missing slug is plain text). `tall`: a standalone link (not inside a running sentence), 40 px tall on phones. */
+export function CompanyName({ name, slug, className = "", tall = false }: { name: string; slug: string | null | undefined; className?: string; tall?: boolean }) {
   if (!slug) return <span className={className || undefined}>{name}</span>;
   return (
-    <Link href={`/company/${slug}`} className={cx("hover:underline hover:decoration-accent", className)}>
+    <Link href={`/company/${slug}`} className={cx("hover:underline hover:decoration-accent", tall && PHONE_TAP, className)}>
       {name}
     </Link>
   );
@@ -120,7 +123,7 @@ export function CompanyName({ name, slug, className = "" }: { name: string; slug
 
 /** A small accent "go" link ("IT Services map ›"). */
 export function Go({ href, children, external = false }: { href: string; children: ReactNode; external?: boolean }) {
-  const cls = "whitespace-nowrap text-label font-medium text-accent hover:underline";
+  const cls = `whitespace-nowrap text-label font-medium text-accent hover:underline ${PHONE_TAP}`;
   return external ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>
       {children} ›

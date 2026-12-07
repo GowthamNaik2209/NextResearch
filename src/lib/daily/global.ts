@@ -27,12 +27,23 @@ export function lastCompleted(points: PricePoint[], buildDay: string, us: boolea
   return { day: last.t, close: last.c, prev: ok[ok.length - 2].c };
 }
 
+/**
+ * A move between two closes, or null when it cannot be told. Identical closes are treated as missing, never as a
+ * flat 0: a source that repeats the stale bar (a holiday, a late feed) would otherwise print a false "0.00%".
+ * `points`: the change in points (a yield), else in percent.
+ */
+export function moveBetween(close: number, prev: number, points = false): number | null {
+  if (!Number.isFinite(close) || !Number.isFinite(prev) || close === prev) return null;
+  if (points) return close - prev;
+  return prev > 0 ? (close / prev - 1) * 100 : null;
+}
+
 /** One symbol's row as of `buildDay`, fetched from Yahoo; null values when Yahoo fails or has too few bars. */
 export async function globalRow(s: (typeof GLOBAL_SYMBOLS)[number], buildDay: string): Promise<GlobalRow> {
   const h = await yahooDailyFor(s.symbol, 15).catch(() => null);
   const l = h ? lastCompleted(h.points, buildDay, !!s.us) : null;
   if (!l) return { key: s.key, label: s.label, value: null, change: null, day: null, unit: s.unit };
-  const change = s.points ? l.close - l.prev : l.prev > 0 ? (l.close / l.prev - 1) * 100 : null;
+  const change = moveBetween(l.close, l.prev, s.points);
   return { key: s.key, label: s.label, value: l.close, change, day: l.day, unit: s.unit };
 }
 

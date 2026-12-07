@@ -8,10 +8,12 @@ function FilingRow({ f }: { f: SizedFiling }) {
     <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
       <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">{timeOf(f.filedAt) ?? ""}</span>
       <div className="[overflow-wrap:anywhere]">
-        <CompanyName name={f.companyName} slug={f.slug} className="font-display font-bold" />{" "}
-        <Go href={f.url} external>
-          NSE filing
-        </Go>
+        <div className="flex flex-wrap items-baseline gap-x-2 max-sm:items-center">
+          <CompanyName name={f.companyName} slug={f.slug} className="font-display font-bold" tall />
+          <Go href={f.url} external>
+            NSE filing
+          </Go>
+        </div>
         <p>
           <Txt>{f.summary || f.subject}</Txt>
         </p>

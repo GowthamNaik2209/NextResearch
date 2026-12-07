@@ -53,7 +53,7 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
                 {p.stocks.map((s) => (
                   <tr key={s.ticker} className={stack.tr}>
                     <td className={stack.td}>
-                      <CompanyName name={s.name} slug={s.slug} className="font-medium" />
+                      <CompanyName name={s.name} slug={s.slug} className="font-medium" tall />
                     </td>
                     <td className={stack.tdR}>
                       <Label className="sm:hidden">{open ? "Close " : "Last close "}</Label>

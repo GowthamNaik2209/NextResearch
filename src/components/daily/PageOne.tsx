@@ -124,7 +124,7 @@ function StoryItem({ s }: { s: Story }) {
         {s.companyName && s.companySlug ? (
           <>
             {" · "}
-            <CompanyName name={s.companyName} slug={s.companySlug} className="text-accent" />
+            <CompanyName name={s.companyName} slug={s.companySlug} className="text-accent" tall />
           </>
         ) : null}
       </Label>

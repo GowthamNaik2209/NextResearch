@@ -41,6 +41,7 @@ function briefLines(data: EditionData, marketDay: boolean, personal: PersonalPro
 export function Edition({ meta, data, personal }: { meta: EditionMeta; data: EditionData; personal: PersonalProp }) {
   const { covers, marketDay } = meta;
   const follows = new Set(personal && typeof personal === "object" && !personal.empty ? personal.industries.map((f) => f.slug) : []);
+  const mine = new Set(personal && typeof personal === "object" && !personal.empty ? personal.stocks.map((s) => s.ticker) : []);
   const hasPageOne = !!(data.lead || data.market || data.stories?.length || data.closed);
   const chips = [
     hasPageOne && { id: "p1", label: "Page one" },
@@ -66,7 +67,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} />
       <YourWatchlist personal={personal} closed={marketDay ? null : { covers, lastClose: data.closed?.lastClose ?? null }} />
       {data.results && <Results results={data.results} covers={covers} />}
-      {data.tape && <Tape tape={data.tape} covers={covers} />}
+      {data.tape && <Tape tape={data.tape} covers={covers} mine={mine} />}
       {data.industries && data.industries.length > 0 && <Industries rows={data.industries} follows={follows} covers={covers} />}
       {data.filings && <FilingsDesk rows={data.filings} late={data.late?.filings ?? []} covers={covers} />}
       {data.flows && <MoneyFlows flows={data.flows} covers={covers} />}
