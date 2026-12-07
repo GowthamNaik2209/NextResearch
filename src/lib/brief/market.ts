@@ -23,7 +23,7 @@ const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /** An index's close on `day` and its move from the bar before, from the price store. */
-async function indexClose(name: string, key: string, day: string): Promise<IndexClose | null> {
+export async function indexClose(name: string, key: string, day: string): Promise<IndexClose | null> {
   const bars = await prisma.priceBar.findMany({ where: { key, day: { lte: dayDate(day) } }, orderBy: { day: "desc" }, take: 2, select: { day: true, close: true } });
   if (bars.length < 2 || isoDay(bars[0].day) !== day) return null;
   const [now, before] = bars;
@@ -64,7 +64,7 @@ function upcomingIpos(): { dated: boolean; ipos: BriefIpo[] } {
   };
 }
 
-const settle = <T>(p: Promise<T>, fallback: T, what: string): Promise<T> =>
+export const settle = <T>(p: Promise<T>, fallback: T, what: string): Promise<T> =>
   p.catch((e: unknown) => {
     console.warn(`[brief] ${what}:`, e instanceof Error ? e.message : e);
     return fallback;
