@@ -22,6 +22,7 @@ const story = (o: Partial<Story>): Story => ({ headline: "Alpha wins order", sou
 
 const base = (o: Partial<PersonalInput> = {}): PersonalInput => ({
   day: D,
+  marketDay: true,
   saved: [{ ticker: "AAA", slug: "aaa", name: "Alpha Ltd", priceAtAdd: 100 }],
   bars: new Map([["AAA", series(100, 100, 100)]]),
   signals: [],
@@ -127,6 +128,18 @@ test("followed industries and baskets carry their day moves", () => {
   if (p.empty) return;
   assert.deepEqual(p.industries, [{ slug: "autos", ret: 1.25 }, { slug: "itservices", ret: -0.5 }]);
   assert.deepEqual(p.baskets, [{ name: "My basket", ret: 0.8 }]);
+});
+
+test("a closed day: no day move for stocks, followed industries or baskets, so the last session's is never shown as the day's", () => {
+  // Sunday 6 Dec: the last bar is Friday 4 Dec's, a 10% move on its own day.
+  const bars = new Map([["AAA", [...series(100, 100, 100).slice(0, -2), bar("2026-12-03", 100), bar("2026-12-04", 110)]]]);
+  const p = personalPart(base({ day: "2026-12-06", marketDay: false, bars, follows: [{ slug: "autos", ret: 1.25 }], baskets: [{ name: "My basket", ret: 0.8 }] }));
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  assert.equal(p.stocks[0].close, 110, "the last close still shows");
+  assert.equal(p.stocks[0].dayPct, null);
+  assert.deepEqual(p.industries, [{ slug: "autos", ret: null }]);
+  assert.deepEqual(p.baskets, [{ name: "My basket", ret: null }]);
 });
 
 test("ahead: only saved stocks' dates, within the next 14 days, soonest first", () => {

@@ -1,5 +1,7 @@
 import type { SpotlightPart } from "@/lib/daily/types";
 import { shortName } from "@/lib/daily/short-names";
+import { getSector } from "@/lib/sector-content";
+import { sectorCompanies } from "@/lib/sector-content/companies";
 import { CompanyName, Go, Kicker, Label, Num, Out, Pct, Section, SizeTag, Txt, company, dayOfIso, dayShort, grouped, stack } from "./ui";
 
 const PERIOD: Record<SpotlightPart["returns"][number]["period"], string> = { "1W": "1 week", "1M": "1 month", "3M": "3 months", "1Y": "1 year", "3Y": "3 years" };
@@ -7,6 +9,9 @@ const PERIOD: Record<SpotlightPart["returns"][number]["period"], string> = { "1W
 /** Closed days only: one industry or policy module, with figures as of the last close on or before the covered day. */
 export function Spotlight({ s }: { s: SpotlightPart }) {
   const name = shortName(s.slug, s.name).bar;
+  // Pro tables exist for a module with any listed company (the test industryViewOptions uses).
+  const sector = getSector(s.slug);
+  const hasPro = !!sector && sectorCompanies(sector).some((c) => c.supplier.listed && c.supplier.f?.ticker);
   return (
     <Section id="spotlight" title={`Spotlight: ${name}`} sub={`Figures as of ${dayShort(s.asOf)}, the last close`}>
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
@@ -50,6 +55,7 @@ export function Spotlight({ s }: { s: SpotlightPart }) {
           )}
           <p className="mt-3 flex flex-wrap gap-x-4">
             <Go href={`/sector/${s.slug}`}>{name} map</Go>
+            {hasPro && <Go href={`/sector/${s.slug}?view=pro`}>Pro table</Go>}
             <Go href={`/baskets/industry/${s.slug}`}>Basket and past performance</Go>
           </p>
         </div>

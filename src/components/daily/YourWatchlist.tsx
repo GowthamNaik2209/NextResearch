@@ -12,9 +12,20 @@ const btn = "inline-flex min-h-10 items-center whitespace-nowrap rounded-full bo
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
+/** Set on a closed-day edition: the covered day and the last close before it. */
+export type ClosedOn = { covers: string; lastClose: string | null } | null;
+
+function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; closed: ClosedOn }) {
+  // A closed day has no day move: the Day column and the industry and basket moves go, and the closes are named as the last close's.
+  const open = !closed;
   return (
     <div className={card}>
+      {closed && (
+        <p className="mb-4 text-ink-soft">
+          Markets were closed on {dayShort(closed.covers)}
+          {closed.lastClose ? `: closes are from ${dayShort(closed.lastClose)}, so` : ", so"} there are no day moves.
+        </p>
+      )}
       {/* One column below 1024px, two from there. */}
       <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
         <div>
@@ -32,8 +43,8 @@ function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
               <thead className={stack.thead}>
                 <tr>
                   <th className={stack.th}>Stock</th>
-                  <th className={stack.thR}>Close</th>
-                  <th className={stack.thR}>Day</th>
+                  <th className={stack.thR}>{open ? "Close" : "Last close"}</th>
+                  {open && <th className={stack.thR}>Day</th>}
                   <th className={stack.thR}>1 month</th>
                   <th className={stack.thR}>Since added</th>
                 </tr>
@@ -45,13 +56,15 @@ function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
                       <CompanyName name={s.name} slug={s.slug} className="font-medium" />
                     </td>
                     <td className={stack.tdR}>
-                      <Label className="sm:hidden">Close </Label>
+                      <Label className="sm:hidden">{open ? "Close " : "Last close "}</Label>
                       <Num>{inrPrice(s.close)}</Num>
                     </td>
-                    <td className={stack.tdR}>
-                      <Label className="sm:hidden">Day </Label>
-                      <Pct v={s.dayPct} />
-                    </td>
+                    {open && (
+                      <td className={stack.tdR}>
+                        <Label className="sm:hidden">Day </Label>
+                        <Pct v={s.dayPct} />
+                      </td>
+                    )}
                     <td className={stack.tdR}>
                       <Label className="sm:hidden">1 month </Label>
                       <Pct v={s.monthPct} d={1} />
@@ -68,9 +81,9 @@ function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
           {p.baskets.map((b) => (
             <div key={b.name} className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-dashed border-line py-1.5">
               <span className="flex-[1_1_12em] [overflow-wrap:anywhere]">
-                <b className="font-display">{b.name}</b> <Label>your basket, day move</Label>
+                <b className="font-display">{b.name}</b> <Label>{open ? "your basket, day move" : "your basket"}</Label>
               </span>
-              {b.ret != null ? <Pct v={b.ret} className="ml-auto" /> : <Label className="ml-auto">not known from stored prices</Label>}
+              {!open ? null : b.ret != null ? <Pct v={b.ret} className="ml-auto" /> : <Label className="ml-auto">not known from stored prices</Label>}
             </div>
           ))}
         </div>
@@ -98,7 +111,7 @@ function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
                   <Link href={`/sector/${f.slug}`} className="flex-[1_1_12em] hover:underline [overflow-wrap:anywhere]">
                     {industryName(f.slug)}
                   </Link>
-                  <Pct v={f.ret} className="ml-auto" />
+                  {!open ? null : f.ret != null ? <Pct v={f.ret} className="ml-auto" /> : <Label className="ml-auto">not available</Label>}
                 </div>
               ))}
             </>
@@ -122,7 +135,7 @@ function Mine({ p }: { p: Extract<PersonalPart, { empty: false }> }) {
 }
 
 /** "Your watchlist": the reader's own part on the latest edition; a sign-up card when signed out; a pointer to today's edition on past ones. */
-export function YourWatchlist({ personal }: { personal: PersonalProp }) {
+export function YourWatchlist({ personal, closed = null }: { personal: PersonalProp; closed?: ClosedOn }) {
   const sub =
     personal && typeof personal === "object" && !personal.empty
       ? [plural(personal.stocks.length, "saved stock", "saved stocks"), plural(personal.industries.length, "followed industry", "followed industries"), plural(personal.baskets.length, "basket", "baskets")].join(" · ")
@@ -163,7 +176,7 @@ export function YourWatchlist({ personal }: { personal: PersonalProp }) {
           </p>
         </div>
       ) : (
-        <Mine p={personal} />
+        <Mine p={personal} closed={closed} />
       )}
     </Section>
   );

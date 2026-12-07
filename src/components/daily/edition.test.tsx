@@ -101,3 +101,43 @@ test("a closed day: no bars or market sections, the last-close line linked to th
   // The spotlight's company with an empty slug is plain text.
   assert.match(html, /<span class="font-medium">Data Patterns \(India\)<\/span>/);
 });
+
+/** One section's own HTML, by id. */
+function section(html: string, id: string): string {
+  const start = html.indexOf(`<section id="${id}"`);
+  assert.ok(start >= 0, `the ${id} section is on the page`);
+  return html.slice(start, html.indexOf("</section>", start));
+}
+
+test("a closed day's watchlist: no Day column and no day moves for industries or baskets, the last close named", () => {
+  const yours = watchlistSection(render(CLOSED, CLOSED.personal));
+  assert.ok(!/<th[^>]*>Day<\/th>/.test(yours), "no Day column header");
+  assert.ok(!/>Day </.test(yours), "no Day label on phones");
+  assert.ok(!yours.includes("your basket, day move"), "no basket day move");
+  assert.ok(!/0\.00%/.test(text(yours)), "no 0.00% for a followed industry");
+  assert.match(text(yours), /Markets were closed on Sun 6 Dec: closes are from Fri 4 Dec, so there are no day moves\./);
+  // A market day keeps the column.
+  assert.match(watchlistSection(render(OPEN, OPEN.personal)), /<th[^>]*>Day<\/th>/);
+});
+
+test("the closed day's spotlight links to the industry's Pro tables", () => {
+  const spot = section(render(CLOSED, "signed-out"), "spotlight");
+  assert.match(spot, /href="\/sector\/aerospace\?view=pro"/);
+  assert.match(spot, /Pro table/);
+});
+
+test("late filings sit in the Filings desk under their own block, out of the day's counts and chips", () => {
+  const desk = section(render(CLOSED, "signed-out"), "fil");
+  const t = text(desk);
+  assert.match(t, /2 material NSE filings from covered companies on Sunday 6 Dec/);
+  assert.match(t, /All 2/, "the All chip counts the day's filings only");
+  assert.ok(!/value="deals"/.test(desk), "no chip for a type only the late block has");
+  assert.match(t, /Filed late on Sat 5 Dec, after the last edition was built/);
+  assert.match(t, /Acquires 60% of a US healthcare-software firm/);
+  // The late rows are outside the filtered table, so a type chip never hides them.
+  const fdesk = desk.slice(desk.indexOf('class="daily-fdesk"'));
+  assert.ok(fdesk.indexOf("healthcare-software") > fdesk.indexOf("</table>"), "late rows after the day's table");
+  assert.ok(!/<tr[^>]*data-type="deals"/.test(desk), "late rows carry no data-type");
+  // A day with no late arrivals has no late block in the desk.
+  assert.ok(!text(section(render(OPEN, "signed-out"), "fil")).includes("Filed late"));
+});

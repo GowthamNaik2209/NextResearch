@@ -20,6 +20,12 @@ const ROUTES: Record<string, string> = {
   KeyW: "/watchlist",
 };
 
+// Mac only: on Windows and Linux, Alt+D is the browser's own "focus the address bar" (Chrome, Edge,
+// Firefox), so there the key is left to the browser (no navigation, no preventDefault) and the
+// tooltip names no shortcut.
+const MAC_ONLY = new Set(["D"]);
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 // UserMenu listens for this to open/close the account dropdown (⌥P).
 export const ACCOUNT_MENU_EVENT = "nr:toggle-account-menu";
 
@@ -39,6 +45,7 @@ export function KeyboardShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.repeat || isTyping(e.target)) return;
+      if (e.code.startsWith("Key") && MAC_ONLY.has(e.code.slice(3)) && !isMac()) return;
       const route = ROUTES[e.code];
       // Already on the landing page: scroll directly, since pushing the same "/#how" again
       // (after scrolling back up) is a no-op.
@@ -59,12 +66,14 @@ export function KeyboardShortcuts() {
 }
 
 const noSubscribe = () => () => {};
-const getModifier = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌥" : "Alt+");
+const getModifier = () => (isMac() ? "⌥" : "Alt+");
 
 // The hint for a tooltip, e.g. "⌥B" on a Mac or "Alt+B" elsewhere. null on the server / first
-// hydration pass (the platform is unknown there), so callers fall back to the bare label.
+// hydration pass (the platform is unknown there), so callers fall back to the bare label; null too
+// for a Mac-only key off a Mac.
 export function useShortcutHint(key: string) {
   const modifier = useSyncExternalStore(noSubscribe, getModifier, () => null);
+  if (modifier === "Alt+" && MAC_ONLY.has(key)) return null;
   return modifier && modifier + key;
 }
 

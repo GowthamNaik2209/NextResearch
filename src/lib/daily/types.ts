@@ -189,7 +189,8 @@ export type PersonalPart =
       alerts: string[];
       stocks: PersonalStock[];
       news: Story[];
-      industries: { slug: string; ret: number }[];
+      /** `ret` is the covered day's move; null on a closed day or when it is not stored. */
+      industries: { slug: string; ret: number | null }[];
       /** `ret` is null when the day move cannot be told exactly from stored prices. */
       baskets: { name: string; ret: number | null }[];
       ahead: AheadItem[];

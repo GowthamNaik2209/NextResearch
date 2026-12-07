@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import { crossedLevel } from "@/lib/brief/watchlist";
 import { basketStock } from "@/lib/baskets/industry";
 import { targetWeights } from "@/lib/baskets/rebalance";
-import { readBasketReturns } from "@/lib/baskets/basket-returns";
 import { getSector } from "@/lib/sector-content";
 import { companySlug } from "@/lib/sector-content/companies";
 import { editionDateFor } from "./dates";
@@ -27,6 +26,8 @@ const AFTER_BELL_MIN = 15 * 60 + 30;
 export type PersonalInput = {
   /** The covered day D, "YYYY-MM-DD". */
   day: string;
+  /** False on a closed day: no stock, industry or basket shows a day move (the last session's is not D's). */
+  marketDay: boolean;
   saved: { ticker: string; slug: string; name: string; priceAtAdd: number }[];
   /** Daily bars per saved ticker, oldest first, running to D (or the last session before it). */
   bars: Map<string, Bar[]>;
@@ -38,8 +39,8 @@ export type PersonalInput = {
   late: { filings: SizedFiling[]; headlines: Story[] };
   /** Stored headlines published on D; any company, filtered here. */
   headlines: Story[];
-  /** The reader's followed industries with their 1-day move (retired or missing ones already left out). */
-  follows: { slug: string; ret: number }[];
+  /** The reader's followed industries with D's move from the edition itself (null when not stored); retired ones already left out. */
+  follows: { slug: string; ret: number | null }[];
   baskets: { name: string; ret: number | null }[];
   /** Dated items for the next 14 days (market-wide and company); filtered to saved stocks here. */
   ahead: AheadItem[];
@@ -66,7 +67,8 @@ function stockRow(s: PersonalInput["saved"][number], bars: Bar[], day: string): 
       slug: s.slug,
       name: s.name,
       close: last.close,
-      dayPct: prev && prev.close > 0 ? round2(pctMove(prev.close, last.close)) : null,
+      // Only a bar on D itself has a day move: on a closed day the last bar is an earlier session's.
+      dayPct: last.day === day && prev && prev.close > 0 ? round2(pctMove(prev.close, last.close)) : null,
       monthPct: month == null ? null : round2(month),
       sincePct: known ? round2(pctMove(s.priceAtAdd, last.close)) : null,
     },
@@ -145,7 +147,10 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
     .filter((a) => a.ticker != null && byTicker.has(a.ticker) && a.day >= editionDate && a.day < end)
     .sort((a, b) => a.day.localeCompare(b.day) || a.label.localeCompare(b.label));
 
-  return { empty: false, alerts, stocks, news, industries: input.follows, baskets: input.baskets, ahead };
+  // A closed day has no day move for anything; the edition says when the last close was.
+  const industries = input.marketDay ? input.follows : input.follows.map((f) => ({ slug: f.slug, ret: null }));
+  const baskets = input.marketDay ? input.baskets : input.baskets.map((b) => ({ name: b.name, ret: null }));
+  return { empty: false, alerts, stocks, news, industries, baskets, ahead };
 }
 
 /**
@@ -228,12 +233,11 @@ async function readPersonal(userId: string, e: EditionRow): Promise<PersonalPart
   const tickers = saved.map((s) => s.ticker);
   const from = new Date(Date.parse(`${e.covers}T00:00:00Z`) - 400 * DAY_MS).toISOString().slice(0, 10);
 
-  const [bars, events, stored, follows, daily, baskets] = await Promise.all([
+  const [bars, events, stored, follows, baskets] = await Promise.all([
     readBars(tickers, from, e.covers),
     prisma.signalEvent.findMany({ where: { day: dayDate(e.covers), strategy: { userId } }, select: { ticker: true, kind: true, reason: true, strategy: { select: { name: true } } } }),
     prisma.storedHeadline.findMany({ where: { ticker: { in: tickers }, publishedAt: istWindow(e.covers) }, orderBy: { publishedAt: "desc" } }),
     prisma.industryFollow.findMany({ where: { userId }, orderBy: { followedAt: "asc" }, select: { sectorSlug: true } }),
-    readBasketReturns(prisma),
     basketMoves(userId, e.covers),
   ]);
 
@@ -249,17 +253,24 @@ async function readPersonal(userId: string, e: EditionRow): Promise<PersonalPart
     sectorSlug: h.sectorSlug,
     score: 0,
   }));
-  const ret1D = daily["1D"] ?? {};
+  // Followed industries' moves come from the edition's own bars (D's frozen 1-day move), never the live
+  // 1D return: that one moves on to the next session at its evening refresh, and on a closed day it is
+  // the last session's.
+  const dayMove = new Map((e.data.industries ?? []).map((i) => [i.sectorSlug, i.dayPct]));
   const followed = follows
     .filter((f) => {
       const s = getSector(f.sectorSlug);
-      return s && !s.muted && ret1D[f.sectorSlug] != null;
+      return s && !s.muted;
     })
-    .map((f) => ({ slug: f.sectorSlug, ret: round2(ret1D[f.sectorSlug].ret) }));
+    .map((f) => {
+      const ret = e.marketDay ? dayMove.get(f.sectorSlug) : null;
+      return { slug: f.sectorSlug, ret: ret == null ? null : round2(ret) };
+    });
 
   return personalPart(
     {
       day: e.covers,
+      marketDay: e.marketDay,
       saved,
       bars,
       signals: events.map((s) => ({ rule: s.strategy.name, ticker: s.ticker, kind: s.kind, reason: s.reason })),

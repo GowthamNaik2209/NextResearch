@@ -64,11 +64,11 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       <PageOne data={data} covers={covers} marketDay={marketDay} />
       {data.spotlight && <Spotlight s={data.spotlight} />}
       <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} />
-      <YourWatchlist personal={personal} />
+      <YourWatchlist personal={personal} closed={marketDay ? null : { covers, lastClose: data.closed?.lastClose ?? null }} />
       {data.results && <Results results={data.results} covers={covers} />}
       {data.tape && <Tape tape={data.tape} covers={covers} />}
       {data.industries && data.industries.length > 0 && <Industries rows={data.industries} follows={follows} covers={covers} />}
-      {data.filings && <FilingsDesk rows={data.filings} covers={covers} />}
+      {data.filings && <FilingsDesk rows={data.filings} late={data.late?.filings ?? []} covers={covers} />}
       {data.flows && <MoneyFlows flows={data.flows} covers={covers} />}
       {data.ahead && <WeekAhead items={data.ahead} />}
       <footer className="pb-10 pt-6 text-label text-ink-soft">
