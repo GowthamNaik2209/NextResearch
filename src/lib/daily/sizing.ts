@@ -7,7 +7,7 @@ type FilingIn = { type: FilingType; subject: string; summary: string; valueCr: n
 type CompanyIn = { revenueCr: number | null; netProfitCr: number | null; mcapCr: number | null; close: number | null; fy: number };
 export type SizeFields = Pick<SizedFiling, "sizePct" | "sizeBasis" | "premiumPct" | "relatedParty">;
 
-const AMOUNT = /(?:INR|Rs\.?|₹)\s*([\d,]+(?:\.\d+)?)\s*(crores?|cr\b|millions?|mn\b|lakhs?|lacs?|billions?|bn\b)(?!\s*per\s)/gi;
+const AMOUNT = /(?:\bINR|\bRs\.?|₹)\s*([\d,]+(?:\.\d+)?)\s*(crores?|cr\b|millions?|mn\b|lakhs?|lacs?|billions?|bn\b)(?!\s*per\s)/gi;
 const UNIT_CR: [RegExp, number][] = [
   [/^cr/, 1],
   [/^m/, 0.1],
@@ -68,6 +68,6 @@ export function sizeLine(f: FilingIn, co: CompanyIn): string | null {
   if (s.premiumPct !== null) parts.push(`${fmtPct(s.premiumPct)} ${s.premiumPct >= 0 ? "above" : "below"} the day's close`);
   if (s.sizePct !== null && s.sizeBasis) parts.push(`${fmtPct(s.sizePct)} ${BASIS_TEXT[s.sizeBasis](co.fy)}`);
   if (s.relatedParty) parts.push("related-party deal");
-  if (parts.length && f.valueCr === null) parts.unshift("Value not stated");
+  if (f.valueCr === null && (parts.length || f.type === "deals" || f.type === "orders")) parts.unshift("Value not stated");
   return parts.length ? parts.join(" · ") : null;
 }

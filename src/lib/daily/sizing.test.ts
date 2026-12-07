@@ -26,6 +26,18 @@ test("sizes compare with the company's own figures", () => {
   assert.equal(sizeLine({ type: "deals", subject: "Acquisition", summary: "acquisition of 99.20 percent of Gleneagles from promoter", valueCr: null }, { revenueCr: 9128, netProfitCr: 1064, mcapCr: 65791, close: 871, fy: 2026 }), "Value not stated · related-party deal");
 });
 
+test("currency markers need a word boundary", () => {
+  assert.equal(parseValueCr("received orders 50 crore from X"), null);
+  assert.equal(parseValueCr("received orders worth Rs 50 crore from X"), 50);
+});
+
+test("an unstated value is said so", () => {
+  const co = { revenueCr: 100, netProfitCr: 10, mcapCr: 1000, close: 10, fy: 2026 };
+  assert.equal(sizeLine({ type: "deals", subject: "Acquisition", summary: "acquisition of a subsidiary", valueCr: null }, co), "Value not stated");
+  assert.equal(sizeLine({ type: "orders", subject: "", summary: "received an order", valueCr: null }, co), "Value not stated");
+  assert.equal(sizeLine({ type: "management", subject: "", summary: "resignation", valueCr: null }, co), null);
+});
+
 test("sizeOf returns the structured fields", () => {
   const b = sizeOf(BUYBACK, BUYBACK_CO);
   assert.equal(b.sizeBasis, "marketCap");
