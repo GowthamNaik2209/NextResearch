@@ -9,10 +9,9 @@ import { CORE_CENTRALITY, listCompanyMetrics } from "@/lib/sector-content/insigh
 import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import type { FilingType } from "@/lib/filings/classify";
 import { sizeOf } from "./sizing";
-import { highInLastSessions, largestBy, monthMovePct, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate } from "./stories";
+import { highInLastSessions, largestBy, monthMovePct, rankStories, weekWindowIst, spotlightOrder, spotlightReturns, type StoryCandidate } from "./stories";
 import type { SizedFiling, SpotlightPart } from "./types";
 
-const WEEK_MS = 7 * 86_400_000;
 const FY = 2026;
 
 /** The live industry and policy modules (not index, not muted) in rotation order. */
@@ -31,11 +30,11 @@ const pageSlug = (ticker: string) => (getCompanyPage(companySlug(ticker)) ? comp
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function buildSpotlight(slug: string, asOf: string): Promise<SpotlightPart> {
+export async function buildSpotlight(slug: string, asOf: string, covers: string): Promise<SpotlightPart> {
   await ensureFinancials();
   const sector = getSector(slug);
   const asOfDate = new Date(`${asOf}T00:00:00Z`);
-  const weekAgo = new Date(asOfDate.getTime() - WEEK_MS);
+  const { from, to } = weekWindowIst(covers);
 
   const cos = listCompanyMetrics().filter((c) => c.sectorSlug === slug && c.centrality >= CORE_CENTRALITY);
   const top = largestBy(cos, 5);
@@ -53,8 +52,8 @@ export async function buildSpotlight(slug: string, asOf: string): Promise<Spotli
   for (const b of bars) (byTicker.get(b.key) ?? byTicker.set(b.key, []).get(b.key)!).push({ ...b, day: day(b.day) });
 
   const [heads, filings] = await Promise.all([
-    prisma.storedHeadline.findMany({ where: { ticker: { in: tickers }, publishedAt: { gt: weekAgo, lte: new Date(asOfDate.getTime() + 86_400_000) } } }),
-    prisma.storedFiling.findMany({ where: { ticker: { in: tickers }, filedAt: { gt: weekAgo, lte: new Date(asOfDate.getTime() + 86_400_000) } }, orderBy: { filedAt: "desc" } }),
+    prisma.storedHeadline.findMany({ where: { ticker: { in: tickers }, publishedAt: { gte: from, lt: to } } }),
+    prisma.storedFiling.findMany({ where: { ticker: { in: tickers }, filedAt: { gte: from, lt: to } }, orderBy: { filedAt: "desc" } }),
   ]);
   const metric = new Map(cos.map((c) => [c.ticker, c]));
   const cands: StoryCandidate[] = heads.map((h) => ({
@@ -113,7 +112,7 @@ export async function buildSpotlight(slug: string, asOf: string): Promise<Spotli
       revenueGrowthPct: c.revGrowthPct,
     })),
     highsThisWeek: tickers.filter((t) => highInLastSessions(byTicker.get(t) ?? [], asOf)).sort(),
-    headlines: rankStories(cands, 5),
+    headlines: rankStories(cands, 5, 5),
     filings: sized,
   };
 }

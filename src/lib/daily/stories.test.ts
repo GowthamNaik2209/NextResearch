@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { NOISE_TITLE } from "@/lib/live/news";
 import {
   brief30, closedLead, fitHeadline, highInLastSessions, largestBy, leadHeadline, monthMovePct, nextSpotlight,
-  pickLeadIndustry, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate,
+  pickLeadIndustry, weekWindowIst, pickLeadNames, rankStories, spotlightOrder, spotlightReturns, type StoryCandidate,
 } from "./stories";
 import type { EditionData } from "./types";
 
@@ -126,4 +126,19 @@ test("spotlight helpers", () => {
   const asOf = hist[204].day;
   assert.equal(highInLastSessions(hist, asOf), false);
   assert.equal(highInLastSessions([...hist.slice(0, 203), { ...hist[203], close: 120, high: 120 }, hist[204]], asOf), true);
+});
+
+test("weekWindowIst covers the seven IST days ending on D", () => {
+  const { from, to } = weekWindowIst("2026-12-06");
+  const inside = (iso: string) => Date.parse(iso) >= from.getTime() && Date.parse(iso) < to.getTime();
+  assert.ok(inside("2026-12-06T23:59:00+05:30"));
+  assert.ok(!inside("2026-12-07T00:10:00+05:30"));
+  assert.ok(inside("2026-11-30T00:00:00+05:30"));
+  assert.ok(!inside("2026-11-29T23:59:00+05:30"));
+});
+
+test("rankStories can lift the per-industry cap", () => {
+  const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t }));
+  assert.equal(rankStories(cs, 5).length, 2);
+  assert.equal(rankStories(cs, 5, 5).length, 4);
 });

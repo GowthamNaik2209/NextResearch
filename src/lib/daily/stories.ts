@@ -53,7 +53,7 @@ function score(c: StoryCandidate): number {
 }
 
 /** The day's top stories: noise headlines dropped, one per company, two per industry, best first. */
-export function rankStories(cands: StoryCandidate[], n = 7): Story[] {
+export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER_INDUSTRY): Story[] {
   const scored = cands
     .filter((c) => !(c.kind === "headline" && NOISE_TITLE.test(c.text)))
     .map((c) => ({ c, score: score(c) }))
@@ -64,7 +64,7 @@ export function rankStories(cands: StoryCandidate[], n = 7): Story[] {
   for (const { c, score: sc } of scored) {
     if (out.length >= n) break;
     if ((perCompany.get(c.ticker) ?? 0) >= PER_COMPANY) continue;
-    if ((perIndustry.get(c.industry) ?? 0) >= PER_INDUSTRY) continue;
+    if ((perIndustry.get(c.industry) ?? 0) >= perIndustryCap) continue;
     perCompany.set(c.ticker, (perCompany.get(c.ticker) ?? 0) + 1);
     perIndustry.set(c.industry, (perIndustry.get(c.industry) ?? 0) + 1);
     out.push({
@@ -166,6 +166,12 @@ export function brief30(e: EditionData, marketDay: boolean, personal?: string): 
     lines = [marketLine, afterL, highLine, flowLine, last, story(0), story(1), story(2)];
   }
   return lines.filter((l): l is string => l != null).slice(0, 5);
+}
+
+/** The spotlight's "past week": 00:00 IST on D-6 up to (not including) 00:00 IST on D+1, for covered day D ("YYYY-MM-DD"). */
+export function weekWindowIst(covers: string): { from: Date; to: Date } {
+  const shift = (days: number) => new Date(Date.parse(`${covers}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+  return { from: new Date(`${shift(-6)}T00:00:00+05:30`), to: new Date(`${shift(1)}T00:00:00+05:30`) };
 }
 
 // ---- closed-day spotlight: rotation and pure helpers (the database reads are in spotlight.ts) ----
