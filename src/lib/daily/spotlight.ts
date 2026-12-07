@@ -8,7 +8,7 @@ import { companyFinancials, getSector, listSectors } from "@/lib/sector-content"
 import { CORE_CENTRALITY, listCompanyMetrics } from "@/lib/sector-content/insights";
 import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import type { FilingType } from "@/lib/filings/classify";
-import { sizeOf } from "./sizing";
+import { sizeLine, sizeOf } from "./sizing";
 import { highInLastSessions, largestBy, monthMovePct, rankStories, weekWindowIst, spotlightOrder, spotlightReturns, type StoryCandidate } from "./stories";
 import type { SizedFiling, SpotlightPart } from "./types";
 
@@ -77,10 +77,9 @@ export async function buildSpotlight(slug: string, asOf: string, covers: string)
     .map((f) => {
       const m = metric.get(f.ticker);
       const np = companyFinancials(f.ticker)?.np?.slice(-1)[0] ?? null;
-      const size = sizeOf(
-        { type: f.type as FilingType, subject: f.subject, summary: f.summary, valueCr: f.valueCr },
-        { revenueCr: m?.revenueCr ?? null, netProfitCr: np, mcapCr: m?.mcapCr ?? null, close: null, fy: FY },
-      );
+      const fin = { type: f.type as FilingType, subject: f.subject, summary: f.summary, valueCr: f.valueCr };
+      const co = { revenueCr: m?.revenueCr ?? null, netProfitCr: np, mcapCr: m?.mcapCr ?? null, close: null, fy: FY };
+      const size = sizeOf(fin, co);
       return {
         key: f.key,
         ticker: f.ticker,
@@ -94,6 +93,7 @@ export async function buildSpotlight(slug: string, asOf: string, covers: string)
         filedAt: f.filedAt.toISOString(),
         valueCr: f.valueCr,
         ...size,
+        sizeLine: sizeLine(fin, co),
         lateOn: null,
       };
     });

@@ -1,0 +1,286 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
+import type { DealView } from "@/lib/flows/query";
+import { assembleEdition, canWrite, expectedQuarter, mergeRetry, quietIndustries, withSpotlight, type CompanyFacts, type EditionInputs } from "./build";
+import { publishAtFor } from "./dates";
+import { indexHeadline } from "./stories";
+import type { Bar } from "./tape";
+import type { SpotlightPart } from "./types";
+
+const D = "2026-12-07";
+const PREV = "2026-12-06";
+const at = (hhmm: string, day = D) => new Date(`${day}T${hhmm}:00+05:30`);
+
+const head = (o: Partial<StoredHeadline> = {}): StoredHeadline => ({
+  url: "https://news/1", ticker: "AAA", sectorSlug: "itservices", headline: "AAA signs a cloud deal with a US bank", source: "Mint",
+  publishedAt: at("10:00"), fetchedAt: at("18:00"), editionCovers: null, ...o,
+});
+const filing = (o: Partial<StoredFiling> = {}): StoredFiling => ({
+  key: "https://nse/k1.pdf", ticker: "AAA", type: "orders", subject: "Bagging/Receiving of orders/contracts",
+  summary: "AAA has received an order worth Rs 500 crore from a state utility", url: "https://nse/k1.pdf",
+  filedAt: at("16:00"), valueCr: 500, editionCovers: null, ...o,
+});
+
+const co = (name: string, home: string, mcapCr: number, o: Partial<CompanyFacts> = {}): CompanyFacts => ({
+  name, slug: name.toLowerCase(), home, revenueCr: 5000, netProfitCr: 600, mcapCr, fy: 2026, ...o,
+});
+const companies = new Map<string, CompanyFacts>([
+  ["AAA", co("Alpha Tech", "itservices", 90_000)],
+  ["BBB", co("Beta Bank", "banks", 200_000)],
+  ["CCC", co("Gamma Pharma", "pharma", 40_000)],
+]);
+const modules = ["itservices", "banks", "pharma", "autos", "defenceproc"].map((slug) => ({ slug, name: slug }));
+
+// Two sessions per stock: the Friday before and the covered Monday.
+const twoBars = (fri: number, mon: number): Bar[] => [
+  { day: "2026-12-04", close: fri, high: fri, low: fri, volume: 1000 },
+  { day: D, close: mon, high: mon, low: mon, volume: 1000 },
+];
+const niftyBars: Bar[] = [
+  { day: "2026-11-06", close: 25_400, high: null, low: null, volume: null },
+  { day: "2026-12-04", close: 25_700, high: null, low: null, volume: null },
+  { day: D, close: 25_921, high: null, low: null, volume: null },
+];
+
+const inputs = (o: Partial<EditionInputs> = {}): EditionInputs => ({
+  covers: D,
+  nifty: niftyBars,
+  indices: [
+    { name: "Nifty 50", close: 25_921, change: 221, pct: 0.86 },
+    { name: "Sensex", close: 85_100, change: 600, pct: 0.71 },
+  ],
+  flows: { day: D, fiiNetCr: -1200, diiNetCr: 2500, fiiMonthCr: -3000, diiMonthCr: 9000 },
+  breadth: { up: 1506, down: 1424, flat: 80 },
+  vix: { close: 11.2, prev: 11.5 },
+  global: [{ key: "brent", label: "Brent crude", value: 63.1, change: 0.4, day: D, unit: "$/bbl" }],
+  basket1D: { itservices: 2.5, banks: 0.27, pharma: -0.3, autos: 0.1, defenceproc: -0.37 },
+  bars: new Map([["AAA", twoBars(100, 104)], ["BBB", twoBars(200, 201)], ["CCC", twoBars(50, 49)]]),
+  headlines: [],
+  filings: [],
+  late: [],
+  lateHeadlines: [],
+  deals: [],
+  results: [],
+  ahead: [],
+  companies,
+  modules,
+  with1M: modules.map((m) => m.slug),
+  fiiFutures: null,
+  previousSpotlight: null,
+  ...o,
+});
+
+test("every market source down: news only, market sections absent, each missing source noted", () => {
+  const headlines = Array.from({ length: 20 }, (_, n) =>
+    head({ url: `https://news/${n}`, ticker: `T${n}`, sectorSlug: modules[n % modules.length].slug, headline: `Company ${n} opens a new plant`, publishedAt: at(`1${n % 10}:0${n % 6}`) }),
+  );
+  const out = assembleEdition(
+    inputs({ indices: null, flows: null, breadth: null, vix: null, global: null, basket1D: null, bars: null, deals: null, results: null, ahead: null, headlines }),
+  );
+  assert.equal(out.marketDay, true, "the price store still has a Nifty bar for the day");
+  assert.equal(out.data.market, undefined);
+  assert.equal(out.data.global, undefined);
+  assert.equal(out.data.results, undefined);
+  assert.equal(out.data.tape, undefined);
+  assert.equal(out.data.flows, undefined);
+  assert.ok(out.data.stories && out.data.stories.length > 0);
+  for (const section of ["market", "flows", "global", "results", "tape", "industries", "ahead"]) {
+    assert.ok(out.notes.some((n) => n.startsWith(`${section}: `)), `a note for ${section}`);
+  }
+  assert.ok(out.notes.some((n) => /index closes/.test(n)));
+  assert.ok(out.notes.some((n) => /VIX/.test(n)));
+  assert.ok(out.notes.some((n) => /breadth/i.test(n)));
+  assert.ok(out.notes.some((n) => /bulk and block deals/.test(n)));
+  // A market day whose market part failed leads with the top story, not a "markets were closed" line.
+  assert.equal(out.data.lead?.headline, out.data.stories![0].headline);
+  assert.doesNotMatch(out.data.lead!.dek, /closed/);
+  assert.equal(JSON.stringify(out.data).match(/NaN|undefined/), null);
+});
+
+test("a full market day has no notes and fills every market section", () => {
+  const out = assembleEdition(inputs({ headlines: [head()] }));
+  assert.deepEqual(out.notes, []);
+  assert.equal(out.marketDay, true);
+  assert.equal(out.spotlight, null);
+  assert.equal(out.data.market?.nifty, 25_921);
+  assert.equal(out.data.market?.vixPct?.toFixed(2), "-2.61");
+  assert.deepEqual(out.data.market?.fii, { day: -1200, month: -3000 });
+  assert.deepEqual(out.data.market?.niftyMonth.map((b) => b.day), ["2026-12-04", D], "a month back from the covered day");
+  assert.ok(out.data.global && out.data.tape && out.data.flows && out.data.results && out.data.ahead);
+  assert.match(out.data.lead!.headline, /^IT lifts the Nifty 0\.9% to 25,921 as Alpha Tech climbs 4%$/);
+  assert.match(out.data.lead!.dek, /1,506 stocks rose and 1,424 fell/);
+  assert.match(out.data.brief30![0], /^Nifty 25,921, \+0\.86%; Sensex \+0\.71%$/);
+});
+
+test("no Nifty bar for the day (weekday holiday): closed day, spotlight picked, market hidden", () => {
+  const holiday = niftyBars.filter((b) => b.day !== D);
+  const out = assembleEdition(inputs({ nifty: holiday, indices: [], breadth: null, vix: null, flows: null, headlines: [head()], previousSpotlight: "banks" }));
+  assert.equal(out.marketDay, false);
+  assert.equal(out.data.market, undefined);
+  assert.equal(out.data.global, undefined);
+  assert.equal(out.data.tape, undefined);
+  assert.equal(out.data.flows, undefined);
+  // Rotation by slug: autos, banks, defenceproc, itservices, pharma; the one after "banks".
+  assert.equal(out.spotlight, "defenceproc");
+  assert.deepEqual(out.notes, [], "closed-day market files are not missing sources");
+  assert.equal(out.data.lead?.headline, "AAA signs a cloud deal with a US bank");
+  assert.match(out.data.lead!.dek, /Markets were closed/);
+  assert.ok(out.data.industries!.every((b) => b.dayPct === null));
+  // A module with no 1M basket return is skipped.
+  const skip = assembleEdition(inputs({ nifty: holiday, previousSpotlight: "banks", with1M: ["autos", "banks", "itservices", "pharma"] }));
+  assert.equal(skip.spotlight, "itservices");
+});
+
+test("withSpotlight adds the section and its 30-second line", () => {
+  const out = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D), headlines: [head()] }));
+  const part: SpotlightPart = {
+    slug: "autos", name: "Automobiles", asOf: "2026-12-04",
+    returns: [{ period: "1M", basketPct: 4.2, niftyPct: 1.1 }], largest: [], highsThisWeek: [], headlines: [], filings: [],
+  };
+  const data = withSpotlight(out.data, part);
+  assert.equal(data.spotlight?.slug, "autos");
+  assert.ok(data.brief30!.some((l) => l.startsWith("Spotlight: Automobiles, +4.2% over a month")));
+});
+
+test("late filings sit in their own block and are not counted in the day's filings", () => {
+  const late = [filing({ key: "late1", url: "https://nse/late1.pdf", filedAt: at("23:50", PREV) })];
+  const today = [filing({ key: "day1", url: "https://nse/day1.pdf" })];
+  const lateHeadlines = [head({ url: "https://news/late", ticker: "BBB", headline: "Beta Bank names a new chief", publishedAt: at("23:30", PREV) })];
+  const out = assembleEdition(inputs({ filings: today, late, lateHeadlines }));
+  assert.deepEqual(out.data.late?.filings.map((f) => [f.key, f.lateOn]), [["late1", PREV]]);
+  assert.deepEqual(out.data.late?.headlines.map((h) => h.headline), ["Beta Bank names a new chief"]);
+  assert.deepEqual(out.data.filings?.map((f) => f.key), ["day1"]);
+  assert.ok(!out.data.afterBell?.some((f) => f.key === "late1"));
+  // Late filings are cleaned up like any other: a repeat is dropped.
+  const twice = assembleEdition(inputs({ late: [...late, filing({ key: "late2", url: "https://nse/late2.pdf", filedAt: at("23:55", PREV) })] }));
+  assert.equal(twice.data.late?.filings.length, 1);
+  // No late items, no late block.
+  assert.equal(assembleEdition(inputs()).data.late, undefined);
+});
+
+test("industries: a bar for every live module, a block only with news or a material filing, quiet count", () => {
+  const out = assembleEdition(
+    inputs({
+      headlines: [head()],
+      filings: [
+        filing({ key: "b1", ticker: "BBB", type: "deals", subject: "Acquisition", summary: "Beta Bank to acquire a stake in a fintech for Rs 300 crore" }),
+        filing({ key: "c1", ticker: "CCC", type: "other", subject: "Disclosure of material issue", summary: "Gamma Pharma received a tax notice" }),
+      ],
+    }),
+  );
+  const inds = out.data.industries!;
+  assert.deepEqual(inds.map((b) => b.sectorSlug).sort(), modules.map((m) => m.slug).sort());
+  assert.deepEqual(inds.map((b) => b.dayPct), [2.5, 0.27, 0.1, -0.3, -0.37], "biggest move first");
+  const blocks = inds.filter((b) => b.headlines.length || b.filings.length).map((b) => b.sectorSlug);
+  assert.deepEqual(blocks.sort(), ["banks", "itservices"]);
+  assert.equal(quietIndustries(inds), 3);
+  const it = inds.find((b) => b.sectorSlug === "itservices")!;
+  assert.equal(it.name, "IT Services & GCCs");
+  assert.equal(it.line, "Alpha Tech +4.00%.");
+  assert.equal(inds.find((b) => b.sectorSlug === "pharma")!.line, "");
+});
+
+test("after the bell: only filings after 3:30 pm IST on the day, newest first, each with its size line", () => {
+  const out = assembleEdition(
+    inputs({
+      filings: [
+        filing({ key: "a1529", url: "u1", filedAt: at("15:29"), summary: "AAA order one worth Rs 100 crore", valueCr: 100 }),
+        filing({ key: "a1530", url: "u2", filedAt: at("15:30"), summary: "AAA order two worth Rs 200 crore", valueCr: 200 }),
+        filing({ key: "a1605", url: "u3", filedAt: at("16:05"), summary: "AAA has received an order worth Rs 500 crore", valueCr: 500 }),
+        filing({ key: "b2140", url: "u4", ticker: "BBB", filedAt: at("21:40"), summary: "Beta Bank has bagged an order from a state body", valueCr: null }),
+        filing({ key: "next", url: "u5", filedAt: at("00:10", "2026-12-08"), summary: "AAA order after midnight" }),
+      ],
+    }),
+  );
+  assert.deepEqual(out.data.afterBell?.map((f) => f.key), ["b2140", "a1605"]);
+  assert.deepEqual(out.data.afterBell?.map((f) => f.sizeLine), ["Value not stated", "10% of FY26 revenue"]);
+  assert.equal(out.data.afterBell![1].sizePct, 10);
+  assert.equal(out.data.afterBell![1].sizeBasis, "revenue");
+  assert.ok(!out.data.filings!.some((f) => f.key === "next"), "nothing dated after the covered day");
+  assert.equal(out.data.filings!.length, 4);
+  assert.match(out.data.brief30!.join("\n"), /After the bell: Beta Bank/);
+});
+
+test("canWrite is false from 12:00:00 am on the edition date, so a build finishing at 12:03 am writes nothing", () => {
+  const publishAt = publishAtFor("2026-12-08");
+  assert.equal(canWrite(publishAt, new Date("2026-12-07T23:59:59.999+05:30")), true);
+  assert.equal(canWrite(publishAt, new Date("2026-12-08T00:00:00.000+05:30")), false);
+  assert.equal(canWrite(publishAt, new Date("2026-12-08T00:03:00+05:30")), false);
+});
+
+test("expectedQuarter: the latest quarter end strictly before the filing day", () => {
+  assert.equal(expectedQuarter("2026-12-07"), "Sep 2026");
+  assert.equal(expectedQuarter("2026-10-01"), "Sep 2026");
+  assert.equal(expectedQuarter("2026-09-30"), "Jun 2026");
+  assert.equal(expectedQuarter("2026-12-31"), "Sep 2026");
+  assert.equal(expectedQuarter("2027-01-01"), "Dec 2026");
+  assert.equal(expectedQuarter("2026-05-20"), "Mar 2026");
+  assert.equal(expectedQuarter("2026-01-15"), "Dec 2025");
+});
+
+test("lead: index-only headline when no industry moved the Nifty's way; no stories, no lead on a closed day", () => {
+  const out = assembleEdition(inputs({ basket1D: { itservices: -1, banks: -0.2, pharma: -0.3, autos: -0.1, defenceproc: -0.37 } }));
+  assert.equal(out.data.lead?.headline, "The Nifty climbs 0.9% to 25,921");
+  assert.equal(indexHeadline(-1.26, 25_100.4), "The Nifty falls 1.3% to 25,100");
+  assert.equal(indexHeadline(0.04, 25_921.2), "The Nifty ends flat at 25,921");
+  const closed = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D) }));
+  assert.equal(closed.data.lead, undefined);
+});
+
+test("slugs come from the company data, never from the ticker", () => {
+  const out = assembleEdition(
+    inputs({
+      ahead: [
+        { day: "2026-12-09", kind: "results", label: "Alpha Tech results", ticker: "AAA", slug: null },
+        { day: "2026-12-10", kind: "dividend", label: "Zed ex-dividend", ticker: "ZZZ", slug: null },
+        { day: "2026-12-11", kind: "ipo", label: "New Co IPO opens", ticker: null, slug: "new-co" },
+      ],
+      results: [{ ticker: "BBB", companyName: "Beta Bank", slug: "", quarter: "Sep 2026", revenue: null, revenueYoyPct: null, opMarginPct: null, opMarginYoyPts: null, netProfit: null, netProfitYoyPct: null, stockPct: null, volumeMultiple: null, lateOn: null, figuresReady: false }],
+      headlines: [head({ ticker: "ZZZ", sectorSlug: "autos", headline: "Zed widens its dealer network" })],
+    }),
+  );
+  assert.deepEqual(out.data.ahead?.map((a) => a.slug), ["alpha tech", null, "new-co"]);
+  assert.equal(out.data.results?.reported[0].slug, "beta bank");
+  assert.equal(out.data.results?.reportedCount, 1);
+  const story = out.data.stories!.find((s) => s.ticker === "ZZZ")!;
+  assert.equal(story.companySlug, null);
+  assert.equal(story.companyName, null);
+});
+
+test("money flows: a same-day round trip is netted, a one-sided deal stays", () => {
+  const deal = (o: Partial<DealView>): DealView => ({ day: new Date(`${D}T00:00:00Z`), kind: "BULK", ticker: "AAA", client: "Fund A", party: "FII", side: "BUY", quantity: 1, price: 1, valueCr: 50, ...o });
+  const out = assembleEdition(
+    inputs({
+      deals: [
+        deal({ side: "BUY", valueCr: 50 }),
+        deal({ side: "SELL", valueCr: 49.5 }),
+        deal({ ticker: "BBB", client: "Fund B", side: "SELL", valueCr: 120 }),
+        deal({ ticker: "CCC", client: "Fund C", side: "BUY", valueCr: 80 }),
+        deal({ ticker: "CCC", client: "Fund C", side: "SELL", valueCr: 30 }),
+        deal({ day: new Date("2026-12-04T00:00:00Z"), ticker: "CCC", client: "Old", valueCr: 999 }),
+      ],
+      fiiFutures: { long: 30, short: 70 },
+    }),
+  );
+  assert.deepEqual(out.data.flows?.deals, [
+    { ticker: "BBB", side: "sell", client: "Fund B", valueCr: 120 },
+    { ticker: "CCC", side: "buy", client: "Fund C", valueCr: 50 },
+  ]);
+  assert.equal(out.data.flows?.fiiFuturesLongPct, 30);
+});
+
+test("mergeRetry keeps what the first build had when the retry lost it, and its notes", () => {
+  const first = assembleEdition(inputs({ headlines: [head()] }));
+  const retry = assembleEdition(inputs({ headlines: [head(), head({ url: "https://news/2", ticker: "BBB", headline: "Beta Bank raises deposits" })], global: null, vix: null }));
+  assert.ok(retry.notes.some((n) => n.startsWith("global: ")));
+  const merged = mergeRetry(first, retry);
+  assert.deepEqual(merged.data.global, first.data.global);
+  assert.equal(merged.data.stories?.length, 2, "the retry's newer stories win");
+  assert.equal(merged.data.market?.vix, null, "a present section is the retry's own");
+  assert.ok(!merged.notes.some((n) => n.startsWith("global: ")));
+  assert.ok(merged.notes.some((n) => /VIX/.test(n)));
+  // A changed market-day call takes the retry whole.
+  const closed = assembleEdition(inputs({ nifty: niftyBars.filter((b) => b.day !== D) }));
+  assert.equal(mergeRetry(first, closed).data.market, undefined);
+});

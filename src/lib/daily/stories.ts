@@ -104,6 +104,13 @@ export function leadHeadline(m: {
   return `${head} as ${joinNames(m.names.map((x) => x.name))} ${verb} ${range}`;
 }
 
+/** The lead on a market day when no industry moved the Nifty's way: "The Nifty climbs 0.3% to 25,921". */
+export function indexHeadline(niftyPct: number, niftyClose: number): string {
+  const pct = round1(niftyPct);
+  if (Number(pct) === 0) return `The Nifty ends flat at ${grouped0(niftyClose)}`;
+  return `The Nifty ${niftyPct > 0 ? "climbs" : "falls"} ${pct}% to ${grouped0(niftyClose)}`;
+}
+
 /** The industry that moved most in the Nifty's direction on the day; null when none moved that way. */
 export function pickLeadIndustry(days: { slug: string; ret: number }[], niftyPct: number): { slug: string; ret: number } | null {
   const dir = niftyPct >= 0 ? 1 : -1;

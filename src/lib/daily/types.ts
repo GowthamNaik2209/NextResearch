@@ -60,6 +60,8 @@ export type SizedFiling = {
   premiumPct: number | null;
   /** Acquisition with a promoter counterparty, flagged as a related-party deal. */
   relatedParty: boolean;
+  /** The size as one display line (sizing.ts sizeLine), or null when there is nothing to say. */
+  sizeLine: string | null;
   /** Set on late arrivals: the covered day it was filed on, "YYYY-MM-DD". */
   lateOn: string | null;
 };

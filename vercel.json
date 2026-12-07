@@ -19,6 +19,9 @@
     { "path": "/api/daily/sweep", "schedule": "30 12 * * *" },
     { "path": "/api/daily/sweep", "schedule": "30 14 * * *" },
     { "path": "/api/daily/sweep", "schedule": "30 16 * * *" },
-    { "path": "/api/daily/sweep", "schedule": "35 17 * * *" }
+    { "path": "/api/daily/sweep", "schedule": "35 17 * * *" },
+    { "path": "/api/daily/build", "schedule": "45 17 * * *" },
+    { "path": "/api/daily/build", "schedule": "10 18 * * *" },
+    { "path": "/api/daily/check", "schedule": "25 18 * * *" }
   ]
 }
