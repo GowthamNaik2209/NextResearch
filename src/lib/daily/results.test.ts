@@ -46,10 +46,28 @@ test("growth off a loss is not a percentage, and a short history has no year-ago
   assert.equal(short.figuresReady, true);
   assert.equal(short.revenue, 120);
   assert.equal(short.revenueYoyPct, null);
-  const loss = resultRow({ quarters: ["a", "b", "c", "d", "e"], sales: [1, 1, 1, 1, 2], opm: [5, 0, 0, 0, 8], netProfit: [-4, 0, 0, 0, 3] }, "X", MOVE);
+  const loss = resultRow({ quarters: ["Sep 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Sep 2026"], sales: [1, 1, 1, 1, 2], opm: [5, 0, 0, 0, 8], netProfit: [-4, 0, 0, 0, 3] }, "X", MOVE);
   assert.equal(loss.netProfitYoyPct, null);
   assert.equal(loss.opMarginYoyPts, 3);
   assert.equal(loss.revenueYoyPct, 100);
+});
+
+test("the year-ago quarter is matched by its label, not by position: a gap in Screener's quarters is no year-ago", () => {
+  // Dec 2025 is missing, so four columns back is Jun 2025, not Sep 2025.
+  const gapped = { quarters: ["Jun 2025", "Sep 2025", "Mar 2026", "Jun 2026", "Sep 2026"], sales: [50, 100, 1, 1, 120], opm: [5, 10, 0, 0, 12], netProfit: [5, 10, 0, 0, 15] };
+  const row = resultRow(gapped, "X", { ...MOVE, expectedQuarter: "Sep 2026" });
+  assert.equal(row.revenueYoyPct, 20);
+  assert.equal(row.opMarginYoyPts, 2);
+  assert.equal(row.netProfitYoyPct, 50);
+  // Sep 2025 absent altogether: no year-ago, so no YoY, even with four columns before it.
+  const missing = resultRow({ quarters: ["Jun 2025", "Dec 2025", "Mar 2026", "Jun 2026", "Sep 2026"], sales: [50, 1, 1, 1, 120], opm: [5, 0, 0, 0, 12], netProfit: [5, 0, 0, 0, 15] }, "X", MOVE);
+  assert.equal(missing.figuresReady, true);
+  assert.equal(missing.revenue, 120);
+  assert.equal(missing.revenueYoyPct, null);
+  assert.equal(missing.opMarginYoyPts, null);
+  assert.equal(missing.netProfitYoyPct, null);
+  // A label that is not "Mon YYYY" has no year-ago either.
+  assert.equal(resultRow({ quarters: ["a", "b", "c", "d", "e"], sales: [1, 1, 1, 1, 2], opm: [1, 1, 1, 1, 1], netProfit: [1, 1, 1, 1, 2] }, "X", MOVE).revenueYoyPct, null);
 });
 
 test("clarification requests and resubmissions are not reported results", () => {

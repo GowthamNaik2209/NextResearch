@@ -26,9 +26,17 @@ export type ResultMove = {
   expectedQuarter?: string;
 };
 
+/** The column of the same quarter a year before `label` ("Sep 2026" -> "Sep 2025"), matched by label; -1 when absent. */
+export function yearAgoIndex(quarters: string[], label: string): number {
+  const m = /^([A-Za-z]{3}) (\d{4})$/.exec(label.trim());
+  if (!m) return -1;
+  const want = `${m[1]} ${Number(m[2]) - 1}`.toLowerCase();
+  return quarters.findIndex((q) => q.trim().toLowerCase() === want);
+}
+
 /**
- * The latest quarter against the same quarter a year earlier (the last column and the one four
- * before it). With no table, or a table that has not reached the filed quarter, the row carries only
+ * The latest quarter against the same quarter a year earlier, found by its label (a gap in Screener's
+ * columns must not compare the wrong quarter; with no year-ago column the changes are null). With no table, or a table that has not reached the filed quarter, the row carries only
  * the move and `figuresReady` is false.
  */
 export function resultRow(q: Quarters | null, ticker: string, move: ResultMove): ResultRow {
@@ -37,7 +45,7 @@ export function resultRow(q: Quarters | null, ticker: string, move: ResultMove):
   if (!q || last < 0 || (move.expectedQuarter && q.quarters[last] !== move.expectedQuarter)) {
     return { ...base, quarter: move.expectedQuarter ?? "", revenue: null, revenueYoyPct: null, opMarginPct: null, opMarginYoyPts: null, netProfit: null, netProfitYoyPct: null, figuresReady: false };
   }
-  const prev = last - 4;
+  const prev = yearAgoIndex(q.quarters, q.quarters[last]);
   const at = (v: (number | null)[], i: number) => (i >= 0 ? (v[i] ?? null) : null);
   const opm = at(q.opm, last);
   const opmBefore = at(q.opm, prev);
