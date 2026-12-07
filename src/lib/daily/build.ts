@@ -504,15 +504,19 @@ async function readResults(
 
 export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[] };
 
-export async function buildEdition(now: Date): Promise<BuildResult> {
+/**
+ * `options.publishAt` is the staging test hook (route: ?publishInMinutes): it replaces the edition's publish instant and
+ * lifts the 6 pm to midnight window, so the midnight flip can be tested at any hour. The cron never passes it.
+ */
+export async function buildEdition(now: Date, options: { publishAt?: Date } = {}): Promise<BuildResult> {
   const started = Date.now();
   const covers = buildCovers(now);
   const coversDate = dayDate(covers);
   const editionDate = editionDateFor(covers);
-  const publishAt = publishAtFor(editionDate);
+  const publishAt = options.publishAt ?? publishAtFor(editionDate);
   const existing = await prisma.dailyEdition.findUnique({ where: { covers: coversDate } });
   // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
-  const gate = buildGate(existing?.publishAt ?? publishAt, now);
+  const gate = options.publishAt ? (canWrite(publishAt, now) ? "ok" : "published-already") : buildGate(existing?.publishAt ?? publishAt, now);
   if (gate !== "ok") return { status: gate, covers, notes: [] };
 
   await ensureFinancials();
@@ -633,7 +637,7 @@ export async function buildEdition(now: Date): Promise<BuildResult> {
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
-  if (buildGate(publishAt, new Date()) !== "ok") return { status: "published-already", covers, notes };
+  if ((options.publishAt ? !canWrite(publishAt, new Date()) : buildGate(publishAt, new Date()) !== "ok")) return { status: "published-already", covers, notes };
   const final = existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
