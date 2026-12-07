@@ -114,20 +114,23 @@ function StoryItem({ s }: { s: Story }) {
           <Txt>{s.headline}</Txt>
         </Out>
       </h3>
-      <Label>
-        {s.source}
-        {time && (
-          <>
-            , <span className="whitespace-nowrap">{time}</span>
-          </>
-        )}
-        {s.companyName && s.companySlug ? (
-          <>
-            {" · "}
-            <CompanyName name={s.companyName} slug={s.companySlug} className="text-accent" tall />
-          </>
-        ) : null}
-      </Label>
+      {/* Phones: every byline row is at least 40 px tall, with or without a company link, so card spacing is even. */}
+      <p className="max-sm:flex max-sm:min-h-10 max-sm:items-center">
+        <Label>
+          {s.source}
+          {time && (
+            <>
+              , <span className="whitespace-nowrap">{time}</span>
+            </>
+          )}
+          {s.companyName && s.companySlug ? (
+            <>
+              {" · "}
+              <CompanyName name={s.companyName} slug={s.companySlug} className="text-accent" tall />
+            </>
+          ) : null}
+        </Label>
+      </p>
     </li>
   );
 }

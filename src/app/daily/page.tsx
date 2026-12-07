@@ -27,8 +27,16 @@ const METADATA: Metadata = {
 };
 
 // DAILY_ENABLED=0 takes the Daily off the site: this page is a 404.
+// While the edition cannot be read (the one light gate query fails) the page is its could-not-load state: the
+// head says noindex, as the page's only robots tag (the layout's index,follow is replaced, not joined).
 export async function generateMetadata(): Promise<Metadata> {
-  return dailyEnabled() ? METADATA : NOT_FOUND_METADATA;
+  if (!dailyEnabled()) return NOT_FOUND_METADATA;
+  try {
+    await latestEditionDate(new Date());
+  } catch {
+    return { ...METADATA, robots: { index: false, follow: false } };
+  }
+  return METADATA;
 }
 
 async function read(userId: string | null, now: Date): Promise<{ view: EditionView | null; personal: PersonalProp }> {
@@ -67,7 +75,7 @@ export default async function DailyPage() {
             No edition has been published yet. Each edition covers one day in Indian markets and goes live at midnight IST.
           </DailyEmpty>
         ) : (
-          <DailyEmpty noindex>Today&apos;s edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
+          <DailyEmpty>Today&apos;s edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
         )}
         <JsonLd
           graph={[

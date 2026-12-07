@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,18 +24,25 @@ const METADATA: Metadata = {
 };
 
 // DAILY_ENABLED=0 takes the Daily off the site: this page is a 404.
+// The list is read once per request (cache) for both the head and the page: when it fails the page is its
+// could-not-load state and the head says noindex.
+const editionList = cache(async () => {
+  try {
+    return await listEditions(new Date());
+  } catch (e) {
+    console.error("[daily] listing editions failed", e);
+    return null;
+  }
+});
+
 export async function generateMetadata(): Promise<Metadata> {
-  return dailyEnabled() ? METADATA : NOT_FOUND_METADATA;
+  if (!dailyEnabled()) return NOT_FOUND_METADATA;
+  return (await editionList()) ? METADATA : { ...METADATA, robots: { index: false, follow: false } };
 }
 
 export default async function EditionsPage() {
   if (!dailyEnabled()) notFound();
-  let editions: { editionDate: string; headline: string }[] | null = null;
-  try {
-    editions = await listEditions(new Date());
-  } catch (e) {
-    console.error("[daily] listing editions failed", e);
-  }
+  const editions = await editionList();
   return (
     <>
       <SiteHeader />

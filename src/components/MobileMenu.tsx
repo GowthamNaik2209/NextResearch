@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACCOUNT_MENU_EVENT } from "./KeyboardShortcuts";
@@ -13,14 +12,20 @@ import { sectionActive, sectionsFor, useAnchorInView } from "./NavPill";
 // `hideFrom` is the class that hides the menu once the page shows its own nav links: the site
 // header shows them from md (768px); the explorer header never does, so it keeps the menu longer.
 // `daily` is the Daily's switch (DAILY_ENABLED), read by the server page and passed down.
+// The one-shot click swallower outlives the open state (closing the menu re-runs the effect), so it is module state.
+let swallowing: { fn: (e: Event) => void; timer: number } | null = null;
+function clear() {
+  if (!swallowing) return;
+  document.removeEventListener("click", swallowing.fn, true);
+  window.clearTimeout(swallowing.timer);
+  swallowing = null;
+}
+
 export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: string; daily: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const anchor = useAnchorInView(pathname);
   const ref = useRef<HTMLDivElement>(null);
-  const backdrop = useRef<HTMLDivElement>(null);
-  // Just under the header that holds the menu (the site header is z-40, the explorer's z-25).
-  const [backdropZ, setBackdropZ] = useState(39);
 
   // ⌥P opens the account menu; close this one so the two dropdowns never overlap.
   useEffect(() => {
@@ -31,14 +36,21 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
 
   useEffect(() => {
     if (!open) return;
-    const header = ref.current?.closest("header");
-    const hz = header ? parseInt(getComputedStyle(header).zIndex, 10) : NaN;
-    if (Number.isFinite(hz) && hz > 0) setBackdropZ(hz - 1);
     const onDown = (e: PointerEvent) => {
-      // A tap on the page is the backdrop's (below): it closes the menu on click and swallows the tap, so it
-      // never also activates what is underneath. Anything else outside (the header) closes it here.
+      clear(); // a new gesture: an earlier tap that never produced a click must not eat this one
       const t = e.target as Node;
-      if (ref.current && !ref.current.contains(t) && t !== backdrop.current) setOpen(false);
+      if (!ref.current || ref.current.contains(t)) return;
+      setOpen(false);
+      // A tap on the page only closes the menu: the click that follows it (pointerdown, pointerup, click) is
+      // swallowed once, so it never also opens what is underneath. The header's own buttons keep their click.
+      if ((t as Element).closest?.("header")) return;
+      const fn = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        clear();
+      };
+      document.addEventListener("click", fn, true);
+      swallowing = { fn, timer: window.setTimeout(clear, 700) };
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("pointerdown", onDown);
@@ -63,13 +75,6 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
-      {open &&
-        createPortal(
-          // Transparent, over the page but under the header (which holds the menu): a tap outside closes
-          // the menu and goes no further. In the body, since the header's blur makes it the box a fixed child fills.
-          <div ref={backdrop} aria-hidden="true" onClick={() => setOpen(false)} style={{ zIndex: backdropZ }} className="fixed inset-0" />,
-          document.body,
-        )}
       {open && (
         // Below sm the ☰ sits mid-header, so a 208px dropdown right-aligned to it ran off the left
         // edge at 360px: there it spans the screen with a 12px gutter instead.

@@ -48,7 +48,7 @@ export default async function EditionPage({ params }: Props) {
       <>
         <SiteHeader />
         <main className="flex w-full min-w-0 flex-1 flex-col">
-          <DailyEmpty noindex>This edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
+          <DailyEmpty>This edition could not be loaded just now. Please try again in a minute.</DailyEmpty>
         </main>
         <SiteFooter />
       </>
