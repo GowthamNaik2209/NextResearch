@@ -16,9 +16,19 @@ const REVALIDATE_S = 15 * 60;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const MAX_AGE_DAYS = 30;
 // Not company news: price-prediction pages, "stock analysis" boilerplate, and multi-stock
-// tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice.
-export const NOISE_TITLE =
-  /\b(downgrades?|upgrades?)\b.*\b(target|rating)\b|\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i;
+// tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice. Broker
+// calls on a stock read as advice too: an upgrade or downgrade to buy/sell/hold (or the like), a
+// "buy rating", and a target price in rupees. Credit ratings (ICRA, CRISIL, CARE, Moody's...: "to
+// AA+", "outlook") and policy targets ("solar capacity target", "to 500 GW") are news and pass.
+const BROKER_CALL = "buy|sell|hold|neutral|add|reduce|accumulate|overweight|underweight|outperform|underperform|equal[- ]?weight";
+export const NOISE_TITLE = new RegExp(
+  // The call ends its clause ("to buy", "to buy, target", "to buy from hold"), so "upgrades plant to add 500 MW" passes.
+  `\\b(?:up|down)grade[sd]?\\b.*\\bto\\s+(?:an?\\s+)?['"‘“]?(?:strong\\s+)?(?:${BROKER_CALL})['"’”]?(?=\\s*(?:$|[,;:.(|]|-\\s|\\s(?:from|on|with|rating|call)\\b))|` +
+    `\\b(?:strong\\s+)?(?:${BROKER_CALL})\\s+(?:rating|call)\\b|` +
+    `\\btarget\\s+(?:price\\s+)?(?:(?:cut|raised|lowered|hiked|revised|trimmed)\\s+)?(?:to\\s+|of\\s+|at\\s+)?(?:₹|rs\\.?\\s?|inr\\s?)\\d|` +
+    /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source,
+  "i",
+);
 // Quote / profile pages that Google News indexes as articles: "Tata Motors Limited (TMCV.NS)
 // Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
 const QUOTE_PAGE =

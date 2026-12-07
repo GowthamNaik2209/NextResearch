@@ -43,9 +43,35 @@ test("rankStories: one per company, two per industry, noise dropped, material fi
   assert.equal(rankStories([cand({ ticker: "Z", industry: "z1" }), cand({ ticker: "Y", industry: "z2" })], 1).length, 1);
 });
 
-test("NOISE_TITLE catches broker rating changes", () => {
-  assert.ok(NOISE_TITLE.test("Citi downgrades Infosys, cuts target to ₹1,500"));
+test("NOISE_TITLE drops broker stock calls (target prices, buy/sell/hold ratings)", () => {
+  for (const h of [
+    "Citi downgrades Infosys, cuts target to ₹1,500",
+    "Jefferies upgrades HDFC Bank to buy, target ₹2,100",
+    "Nomura downgrades Tata Motors to reduce",
+    "Morgan Stanley upgrades Titan to overweight",
+    "CLSA retains buy rating on ITC",
+    "Nomura downgrades Tata Motors, target cut to Rs 600",
+    "Kotak upgrades Zomato to 'buy' from 'add'",
+  ]) assert.ok(NOISE_TITLE.test(h), h);
   assert.ok(!NOISE_TITLE.test("Infosys wins a large deal"));
+});
+
+test("NOISE_TITLE keeps credit-rating news and policy targets", () => {
+  for (const h of [
+    "ICRA upgrades Tata Power's rating to AA+",
+    "ICRA upgrades Tata Steel's credit rating to AA+",
+    "CRISIL upgrades Bajaj Finance to AAA",
+    "CARE Ratings downgrades Vodafone Idea bonds rating",
+    "India Ratings downgrades Vedanta's bank loans to A",
+    "Moody's downgrades Vedanta outlook",
+    "Moody's upgrades India's sovereign rating outlook to positive",
+    "Fitch upgrades Adani Ports rating",
+    "S&P upgrades India to BBB",
+    "Government upgrades solar capacity target",
+    "Government raises renewable energy target to 500 GW",
+    "Reliance upgrades its Jamnagar refinery to add 2 million tonnes",
+    "Power Grid upgrades lines to reduce transmission losses",
+  ]) assert.ok(!NOISE_TITLE.test(h), h);
 });
 
 test("fitHeadline", () => {
