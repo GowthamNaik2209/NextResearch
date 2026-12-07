@@ -24,6 +24,11 @@ const ROUTES: Record<string, string> = {
 // Firefox), so there the key is left to the browser (no navigation, no preventDefault) and the
 // tooltip names no shortcut.
 const MAC_ONLY = new Set(["D"]);
+
+/** The routes the shortcuts open: ⌥D only while the Daily is on (DAILY_ENABLED, passed down from the root layout). */
+export function routesFor(daily: boolean): Record<string, string> {
+  return daily ? ROUTES : Object.fromEntries(Object.entries(ROUTES).filter(([code]) => code !== "KeyD"));
+}
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 // UserMenu listens for this to open/close the account dropdown (⌥P).
@@ -38,7 +43,7 @@ function isTyping(target: EventTarget | null) {
   return target.isContentEditable || ["TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-export function KeyboardShortcuts() {
+export function KeyboardShortcuts({ daily }: { daily: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -46,7 +51,7 @@ export function KeyboardShortcuts() {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.repeat || isTyping(e.target)) return;
       if (e.code.startsWith("Key") && MAC_ONLY.has(e.code.slice(3)) && !isMac()) return;
-      const route = ROUTES[e.code];
+      const route = routesFor(daily)[e.code];
       // Already on the landing page: scroll directly, since pushing the same "/#how" again
       // (after scrolling back up) is a no-op.
       if (e.code === "Slash" && pathname === "/") document.getElementById("how")?.scrollIntoView({ behavior: "smooth" });
@@ -60,7 +65,7 @@ export function KeyboardShortcuts() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, pathname]);
+  }, [router, pathname, daily]);
 
   return null;
 }

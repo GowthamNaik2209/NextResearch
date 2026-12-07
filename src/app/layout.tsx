@@ -13,6 +13,7 @@ import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
 import { InlineScript } from "@/components/InlineScript";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
@@ -156,7 +157,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavTrail />
         </Suspense>
         {/* ⌥/Alt + letter top-bar shortcuts, on every page. */}
-        <KeyboardShortcuts />
+        <KeyboardShortcuts daily={dailyEnabled()} />
         <AppResume />
         <Analytics />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}

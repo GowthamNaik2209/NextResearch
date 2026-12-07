@@ -7,6 +7,7 @@ import { companyWhere, listJoin, sentence } from "@/lib/faq";
 import { ideaCatalog } from "@/lib/baskets/ideas";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { listEditions } from "@/lib/daily/read";
+import { dailyEnabled } from "@/lib/daily/enabled";
 
 /** The newest Daily editions listed here; the archive page lists every one. */
 const DAILY_LISTED = 14;
@@ -28,10 +29,14 @@ export async function GET() {
   const companies = listCompanyPages().sort((a, b) => a.name.localeCompare(b.name));
   const indices = sectors.filter((s) => s.category === "index");
   const themes = sectors.length - indices.length;
-  const editions = await listEditions(new Date()).catch((e) => {
-    console.error("[llms.txt] Daily editions could not be read", e);
-    return [] as { editionDate: string; headline: string }[];
-  });
+  // DAILY_ENABLED=0 takes the Daily off the site: no Daily section, and its editions are not read.
+  const daily = dailyEnabled();
+  const editions = daily
+    ? await listEditions(new Date()).catch((e) => {
+        console.error("[llms.txt] Daily editions could not be read", e);
+        return [] as { editionDate: string; headline: string }[];
+      })
+    : [];
   const out: string[] = [
     `# ${SITE_NAME}`,
     "",
@@ -73,7 +78,7 @@ export async function GET() {
     `- [Trend and P/E in context](${SITE_URL}/baskets/signals): a stock's past-year return ranked among covered stocks, and today's P/E against its own history and its industry's median.`,
     `- [Technical indicators guide](${SITE_URL}/signals/indicators): what each indicator in the strategy tester (moving averages, RSI, MACD and others) measures, how it is worked out and where it misleads.`,
   );
-  out.push(
+  if (daily) out.push(
     "",
     "## NextResearch Daily",
     "",

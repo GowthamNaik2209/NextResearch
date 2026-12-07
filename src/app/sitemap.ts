@@ -9,6 +9,7 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 import { ideaCatalog } from "@/lib/baskets/ideas";
 import { listEditions } from "@/lib/daily/read";
 import { publishAtFor } from "@/lib/daily/dates";
+import { dailyEnabled } from "@/lib/daily/enabled";
 
 /** Published Daily editions, newest first; none when the editions cannot be read (the rest of the map still serves). */
 async function dailyEditions(): Promise<{ editionDate: string }[]> {
@@ -30,7 +31,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // the request time taught crawlers to ignore the dates.)
   const updated = asOfDate(dataAsOf()) ?? new Date();
   const sectors = listSectors().filter((s) => !s.muted);
-  const editions = await dailyEditions();
+  // DAILY_ENABLED=0 takes the Daily off the site: no /daily entries, and its editions are not read.
+  const daily = dailyEnabled();
+  const editions = daily ? await dailyEditions() : [];
   // An edition never changes once published, so its date is its last change; /daily changes with each new one.
   const latestEdition = editions[0] ? publishAtFor(editions[0].editionDate) : updated;
   return [
@@ -48,8 +51,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/updates`, lastModified: updated, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/updates?view=filings`, lastModified: updated, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE_URL}/updates?view=flows`, lastModified: updated, changeFrequency: "daily", priority: 0.6 },
-    { url: `${SITE_URL}/daily`, lastModified: latestEdition, changeFrequency: "daily", priority: 0.7 },
-    { url: `${SITE_URL}/daily/editions`, lastModified: latestEdition, changeFrequency: "daily", priority: 0.4 },
+    ...(daily
+      ? [
+          { url: `${SITE_URL}/daily`, lastModified: latestEdition, changeFrequency: "daily" as const, priority: 0.7 },
+          { url: `${SITE_URL}/daily/editions`, lastModified: latestEdition, changeFrequency: "daily" as const, priority: 0.4 },
+        ]
+      : []),
     ...editions.map((e) => ({ url: `${SITE_URL}/daily/${e.editionDate}`, lastModified: publishAtFor(e.editionDate), changeFrequency: "never" as const, priority: 0.5 })),
     ...sectors.map((s) => ({ url: `${SITE_URL}/sector/${s.slug}`, lastModified: updated, changeFrequency: "weekly" as const, priority: 0.9 })),
     ...sectors

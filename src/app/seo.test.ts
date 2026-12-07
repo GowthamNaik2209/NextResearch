@@ -116,3 +116,11 @@ test("NextResearch Daily: /daily and each edition are indexable and listed; the 
   const robots = readFileSync(join(APP, "robots.ts"), "utf8");
   assert.ok(!robots.includes('"/daily'), "/daily must stay crawlable");
 });
+
+test("NextResearch Daily: DAILY_ENABLED=0 leaves /daily and its editions out of the sitemap and llms.txt, without reading them", () => {
+  for (const [name, src] of [["sitemap", sitemap], ["llms.txt", llms]] as const) {
+    assert.ok(/dailyEnabled\(\)/.test(src), `${name}: reads the Daily switch`);
+    assert.ok(/daily\s*\?\s*await\s+[\w.]+\(/.test(src) || /if\s*\(\s*daily\s*\)/.test(src), `${name}: lists editions only when the Daily is on`);
+  }
+  assert.ok(/\.\.\.\(daily\s*\?/.test(sitemap), "sitemap: the /daily and /daily/editions entries only when the Daily is on");
+});

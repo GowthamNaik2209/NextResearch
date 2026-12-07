@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ensureFinancials } from "@/lib/financials/load";
@@ -9,7 +10,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { editionView, latestEditionDate, type EditionView } from "@/lib/daily/page-data";
 import { personalFor } from "@/lib/daily/personal";
 import { latestPublished } from "@/lib/daily/read";
-import { shareMeta } from "@/lib/site";
+import { dailyEnabled } from "@/lib/daily/enabled";
+import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 import { DAILY_DESCRIPTION, DAILY_TITLE, editionLd } from "./meta";
 
 // The latest published edition. Dynamic, so the 12:00 am IST gate is read on every request and the
@@ -17,12 +19,17 @@ import { DAILY_DESCRIPTION, DAILY_TITLE, editionLd } from "./meta";
 // (page-data.ts).
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+const METADATA: Metadata = {
   title: { absolute: DAILY_TITLE },
   description: DAILY_DESCRIPTION,
   alternates: { canonical: "/daily" },
   ...shareMeta({ title: "NextResearch Daily", line: "Yesterday in Indian markets, in one edition, out at midnight.", path: "/daily" }),
 };
+
+// DAILY_ENABLED=0 takes the Daily off the site: this page is a 404.
+export async function generateMetadata(): Promise<Metadata> {
+  return dailyEnabled() ? METADATA : NOT_FOUND_METADATA;
+}
 
 async function read(userId: string | null, now: Date): Promise<{ view: EditionView | null; personal: PersonalProp }> {
   if (!userId) {
@@ -46,6 +53,7 @@ function Empty({ children }: { children: ReactNode }) {
 }
 
 export default async function DailyPage() {
+  if (!dailyEnabled()) notFound();
   // Company names and home industries on the page come from the company table's snapshot.
   await ensureFinancials();
   const user = await getCurrentUser();

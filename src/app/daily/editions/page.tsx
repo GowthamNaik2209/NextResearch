@@ -1,26 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd, breadcrumbLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { Txt, dayLong, dayMid } from "@/components/daily/ui";
 import { coversFor } from "@/lib/daily/dates";
 import { listEditions } from "@/lib/daily/read";
-import { shareMeta } from "@/lib/site";
+import { dailyEnabled } from "@/lib/daily/enabled";
+import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 
 // Every published edition, newest first. Dynamic: a new edition joins the list at 12:00 am IST.
 export const dynamic = "force-dynamic";
 
 const DESCRIPTION = "Every edition of NextResearch Daily, newest first: one permanent page per day in Indian markets, each published at 12:00 am IST.";
 
-export const metadata: Metadata = {
+const METADATA: Metadata = {
   title: "All editions of NextResearch Daily",
   description: DESCRIPTION,
   alternates: { canonical: "/daily/editions" },
   ...shareMeta({ title: "NextResearch Daily: all editions", line: "One edition per day in Indian markets.", path: "/daily/editions" }),
 };
 
+// DAILY_ENABLED=0 takes the Daily off the site: this page is a 404.
+export async function generateMetadata(): Promise<Metadata> {
+  return dailyEnabled() ? METADATA : NOT_FOUND_METADATA;
+}
+
 export default async function EditionsPage() {
+  if (!dailyEnabled()) notFound();
   let editions: { editionDate: string; headline: string }[] | null = null;
   try {
     editions = await listEditions(new Date());

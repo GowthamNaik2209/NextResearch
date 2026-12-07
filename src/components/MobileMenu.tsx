@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACCOUNT_MENU_EVENT } from "./KeyboardShortcuts";
-import { SECTIONS, sectionActive, useAnchorInView } from "./NavPill";
+import { sectionActive, sectionsFor, useAnchorInView } from "./NavPill";
 
 // Phone-only navigation: the header's text links are hidden below `md`, so this hamburger
 // opens the same destinations (SECTIONS) as a dropdown. Closes on a pick, outside tap or Escape.
 
 // `hideFrom` is the class that hides the menu once the page shows its own nav links: the site
 // header shows them from md (768px); the explorer header never does, so it keeps the menu longer.
-export function MobileMenu({ hideFrom = "md:hidden" }: { hideFrom?: string } = {}) {
+// `daily` is the Daily's switch (DAILY_ENABLED), read by the server page and passed down.
+export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: string; daily: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const anchor = useAnchorInView(pathname);
@@ -56,7 +57,7 @@ export function MobileMenu({ hideFrom = "md:hidden" }: { hideFrom?: string } = {
         // Below sm the ☰ sits mid-header, so a 208px dropdown right-aligned to it ran off the left
         // edge at 360px: there it spans the screen with a 12px gutter instead.
         <div role="menu" className="absolute right-0 top-11 z-50 flex w-52 flex-col rounded-xl border border-line bg-panel p-1.5 shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto">
-          {SECTIONS.map((s) => {
+          {sectionsFor(daily).map((s) => {
             const active = sectionActive(s, pathname, anchor);
             return (
               <Link

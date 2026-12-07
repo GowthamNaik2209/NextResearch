@@ -7,6 +7,7 @@ import { JsonLd, breadcrumbLd } from "@/components/JsonLd";
 import { Edition, type PersonalProp } from "@/components/daily/Edition";
 import { dayDate } from "@/components/daily/ui";
 import { getCurrentUser } from "@/lib/auth";
+import { dailyEnabled } from "@/lib/daily/enabled";
 import { editionOrNotFound, personalOn } from "@/lib/daily/page-data";
 import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
 import { editionDescription, editionHeadline, editionLd } from "../meta";
@@ -20,6 +21,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ date: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!dailyEnabled()) return NOT_FOUND_METADATA;
   const { date } = await params;
   const view = await editionOrNotFound(date, new Date());
   if (!view) return NOT_FOUND_METADATA;
@@ -34,6 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditionPage({ params }: Props) {
+  // DAILY_ENABLED=0 takes the Daily off the site.
+  if (!dailyEnabled()) notFound();
   const { date } = await params;
   const now = new Date();
   const view = await editionOrNotFound(date, now);

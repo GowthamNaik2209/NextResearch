@@ -6,6 +6,7 @@ import { SectorExplorer } from "@/components/sector-explorer/SectorExplorer";
 import { getCurrentUser } from "@/lib/auth";
 import { NOT_FOUND_METADATA, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials, financialsFor } from "@/lib/financials/load";
+import { dailyEnabled } from "@/lib/daily/enabled";
 
 export async function generateStaticParams() {
   await ensureFinancials();
@@ -62,7 +63,7 @@ export default async function SectorExplorePage({ params }: { params: Promise<{ 
           linking and the guided tour — Next requires a Suspense boundary around any
           client component that does, even one rendered from a static page like this. */}
       <Suspense fallback={<ExplorerLoading heatmap={sector.stage === "heatmap"} />}>
-        <SectorExplorer slug={slug} figures={figures} userEmail={user?.email ?? null} displayName={displayName} maps={maps} />
+        <SectorExplorer slug={slug} figures={figures} userEmail={user?.email ?? null} displayName={displayName} maps={maps} daily={dailyEnabled()} />
       </Suspense>
     </div>
   );

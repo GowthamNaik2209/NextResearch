@@ -17,6 +17,11 @@ export const SECTIONS: { href: string; shortcut: string; label: string; match: s
   { href: "/#how", shortcut: "/", label: "How it works", match: [], anchor: "how" },
 ];
 
+/** The sections to show: the Daily's only while it is on (DAILY_ENABLED, read by the server and passed down as `daily`). */
+export function sectionsFor(daily: boolean) {
+  return daily ? SECTIONS : SECTIONS.filter((s) => s.href !== "/daily");
+}
+
 export function isSectionActive(match: string[], pathname: string) {
   return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }
@@ -45,12 +50,12 @@ export function useAnchorInView(pathname: string): string | null {
 export const sectionActive = (s: (typeof SECTIONS)[number], pathname: string, anchorInView: string | null) =>
   s.anchor ? s.anchor === anchorInView : isSectionActive(s.match, pathname);
 
-export function NavPill() {
+export function NavPill({ daily }: { daily: boolean }) {
   const pathname = usePathname();
   const anchor = useAnchorInView(pathname);
   return (
     <nav aria-label="Sections" className="glass hidden items-center gap-0.5 rounded-full p-1 md:flex">
-      {SECTIONS.map((s) => {
+      {sectionsFor(daily).map((s) => {
         const active = sectionActive(s, pathname, anchor);
         // nowrap: at 768px "How it works" would otherwise break onto two lines, and with six sections the
         // links keep tight side padding below lg so the pill, logo and actions fit in 768px. Touch tablets get

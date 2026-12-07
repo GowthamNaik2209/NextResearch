@@ -56,9 +56,11 @@ type Props = {
   displayName?: string | null;
   /** Every live map for the header's map switcher (slug, name, category only; built by the explore page). */
   maps?: MapListItem[];
+  /** The Daily's switch (DAILY_ENABLED), read by the explore page, for the phone menu. */
+  daily: boolean;
 };
 
-export function SectorExplorer({ slug, figures, userEmail = null, displayName = null, maps = [] }: Props) {
+export function SectorExplorer({ slug, figures, userEmail = null, displayName = null, maps = [], daily }: Props) {
   const searchParams0 = useSearchParams();
   // Fill this sector's suppliers (`f`) before anything below reads them. Idempotent (the same
   // figures land in the same places), so running it during render is safe.
@@ -672,7 +674,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
         </div>
         <div className="user-nav">
           {/* Same phone-only site menu as the rest of the site (it hides itself from md up). */}
-          <MobileMenu hideFrom="min-[1001px]:hidden" />
+          <MobileMenu hideFrom="min-[1001px]:hidden" daily={daily} />
           <ShortcutLink
             href="/watchlist"
             shortcut="W"
