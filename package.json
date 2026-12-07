@@ -12,7 +12,7 @@
     "db:extract": "tsx prisma/extract-source-data.ts",
     "db:seed": "tsx prisma/seed.ts",
     "db:migrate": "prisma migrate dev",
-    "test": "tsx --test \"src/**/*.test.ts\""
+    "test": "tsx --test \"src/**/*.test.ts\" \"src/**/*.test.tsx\""
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.0",

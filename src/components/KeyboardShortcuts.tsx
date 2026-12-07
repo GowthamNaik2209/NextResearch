@@ -15,6 +15,7 @@ const ROUTES: Record<string, string> = {
   KeyB: "/baskets",
   KeyC: "/connections",
   KeyU: "/updates",
+  KeyD: "/daily",
   Slash: "/#how",
   KeyW: "/watchlist",
 };

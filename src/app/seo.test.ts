@@ -97,3 +97,22 @@ test("llms.txt says industry pages have Pro tables (not every page: muted ones h
   assert.ok(llms.includes("Industry pages have a Stock heatmap, Industry pools and Pro tables"), "llms.txt: Pro tables line");
   assert.ok(!llms.includes("Every industry page has"), "llms.txt: no overclaim");
 });
+
+test("NextResearch Daily: /daily and each edition are indexable and listed; the fixture page is not", () => {
+  const read = (p: string) => code(readFileSync(join(APP, ...p.split("/"), "page.tsx"), "utf8"));
+  for (const p of ["daily", "daily/[date]", "daily/editions"]) {
+    const src = read(p);
+    assert.ok(/alternates:\s*\{[^}]*canonical/.test(src), `${p}: canonical`);
+    assert.ok(/shareMeta\(/.test(src), `${p}: shareMeta`);
+    assert.ok(/<JsonLd/.test(src), `${p}: structured data`);
+    assert.ok(!/index:\s*false/.test(src.replace(/NOT_FOUND_METADATA/g, "")), `${p}: indexable`);
+  }
+  assert.ok(listed(sitemap, "/daily") && listed(sitemap, "/daily/editions"), "sitemap: /daily and /daily/editions");
+  assert.ok(listed(sitemap, "/daily/") && /listEditions\(/.test(sitemap), "sitemap: one entry per published edition, from listEditions");
+  assert.ok(listed(llms, "/daily") && listed(llms, "/daily/") && /listEditions\(/.test(llms), "llms.txt: /daily and the editions, from listEditions");
+  const fixture = read("daily/fixture");
+  assert.ok(/index:\s*false/.test(fixture) && !/canonical/.test(fixture), "/daily/fixture is noindex with no canonical");
+  assert.ok(/DAILY_FIXTURE/.test(fixture) && /notFound\(\)/.test(fixture), "/daily/fixture is 404 unless DAILY_FIXTURE=1");
+  const robots = readFileSync(join(APP, "robots.ts"), "utf8");
+  assert.ok(!robots.includes('"/daily'), "/daily must stay crawlable");
+});

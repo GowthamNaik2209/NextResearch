@@ -6,6 +6,10 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { companyWhere, listJoin, sentence } from "@/lib/faq";
 import { ideaCatalog } from "@/lib/baskets/ideas";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+import { listEditions } from "@/lib/daily/read";
+
+/** The newest Daily editions listed here; the archive page lists every one. */
+const DAILY_LISTED = 14;
 
 // /llms.txt (llmstxt.org): a plain-text map of the site for AI assistants and answer engines - what
 // NextResearch is, every industry, policy and company page with one line each, and how fresh the
@@ -24,6 +28,10 @@ export async function GET() {
   const companies = listCompanyPages().sort((a, b) => a.name.localeCompare(b.name));
   const indices = sectors.filter((s) => s.category === "index");
   const themes = sectors.length - indices.length;
+  const editions = await listEditions(new Date()).catch((e) => {
+    console.error("[llms.txt] Daily editions could not be read", e);
+    return [] as { editionDate: string; headline: string }[];
+  });
   const out: string[] = [
     `# ${SITE_NAME}`,
     "",
@@ -65,6 +73,14 @@ export async function GET() {
     `- [Trend and P/E in context](${SITE_URL}/baskets/signals): a stock's past-year return ranked among covered stocks, and today's P/E against its own history and its industry's median.`,
     `- [Technical indicators guide](${SITE_URL}/signals/indicators): what each indicator in the strategy tester (moving averages, RSI, MACD and others) measures, how it is worked out and where it misleads.`,
   );
+  out.push(
+    "",
+    "## NextResearch Daily",
+    "",
+    `- [NextResearch Daily](${SITE_URL}/daily): one edition per day on the previous day in Indian markets, published at 12:00 am IST: the Nifty and Sensex close, NSE filings from covered companies sized against their own revenue, profit or market value, results, 52-week highs and volume spikes, every industry's 1-day move, FII and DII flows and the week ahead. Days with no trading carry the news, filings and an industry spotlight.`,
+    `- [All editions](${SITE_URL}/daily/editions): every published edition, newest first; each has a permanent page that does not change once published.`,
+  );
+  for (const e of editions.slice(0, DAILY_LISTED)) out.push(`- [Edition of ${e.editionDate}](${SITE_URL}/daily/${e.editionDate}): ${sentence(e.headline)}`);
   out.push("", "## Companies", "");
   for (const c of companies) {
     const p = primaryAppearance(c);
