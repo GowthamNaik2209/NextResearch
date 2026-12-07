@@ -1022,7 +1022,7 @@ const metricsByTicker = () => new Map(listCompanyMetrics().map((c) => [c.ticker,
  * Run `fn` over `items` with at most `limit` in flight (be polite to the upstream), returning
  * whatever has finished after `budgetMs` (unfinished items are left out; they keep running).
  */
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>, budgetMs = FEED_BUDGET_MS): Promise<R[]> {
+export async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>, budgetMs = FEED_BUDGET_MS): Promise<R[]> {
   const results: (R | undefined)[] = new Array(items.length);
   let next = 0;
   const all = Promise.all(
@@ -1084,7 +1084,7 @@ const dedupe = (items: NewsItem[]) => {
   return kept;
 };
 
-async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
+export async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
   const headlines = await cached(`news:${c.ticker}`, REVALIDATE_S * 1000, () => fetchHeadlines(c.name));
   return (headlines ?? []).filter((h) => isAbout(h.headline, c)).map((h) => toItem(h, c));
 }

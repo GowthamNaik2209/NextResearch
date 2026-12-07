@@ -15,6 +15,10 @@
     { "path": "/api/brief/build", "schedule": "0 2 * * 1-5" },
     { "path": "/api/brief/send", "schedule": "30 2 * * 1-5" },
     { "path": "/api/brief/send", "schedule": "45 2 * * 1-5" },
-    { "path": "/api/signals/alerts", "schedule": "0 15 * * 1-5" }
+    { "path": "/api/signals/alerts", "schedule": "0 15 * * 1-5" },
+    { "path": "/api/daily/sweep", "schedule": "30 12 * * *" },
+    { "path": "/api/daily/sweep", "schedule": "30 14 * * *" },
+    { "path": "/api/daily/sweep", "schedule": "30 16 * * *" },
+    { "path": "/api/daily/sweep", "schedule": "35 17 * * *" }
   ]
 }
