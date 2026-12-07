@@ -98,7 +98,7 @@ test("llms.txt says industry pages have Pro tables (not every page: muted ones h
   assert.ok(!llms.includes("Every industry page has"), "llms.txt: no overclaim");
 });
 
-test("NextResearch Daily: /daily and each edition are indexable and listed; the fixture page is not", () => {
+test("NextResearch Daily: /daily and each edition are indexable and listed (noindex only while unreadable); the fixture page is not", () => {
   const read = (p: string) => code(readFileSync(join(APP, ...p.split("/"), "page.tsx"), "utf8"));
   for (const p of ["daily", "daily/[date]", "daily/editions"]) {
     const src = read(p);
@@ -106,6 +106,7 @@ test("NextResearch Daily: /daily and each edition are indexable and listed; the 
     assert.ok(/shareMeta\(/.test(src), `${p}: shareMeta`);
     assert.ok(/<JsonLd/.test(src), `${p}: structured data`);
     assert.ok(!/index:\s*false/.test(src.replace(/NOT_FOUND_METADATA/g, "")), `${p}: indexable`);
+    // The could-not-load state is noindex through the shared UNAVAILABLE_ROBOTS, so it is not matched here.
   }
   assert.ok(listed(sitemap, "/daily") && listed(sitemap, "/daily/editions"), "sitemap: /daily and /daily/editions");
   assert.ok(listed(sitemap, "/daily/") && /listEditions\(/.test(sitemap), "sitemap: one entry per published edition, from listEditions");

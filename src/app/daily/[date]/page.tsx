@@ -10,7 +10,7 @@ import { dayDate } from "@/components/daily/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { editionOrError, personalOn } from "@/lib/daily/page-data";
-import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, UNAVAILABLE_ROBOTS, shareMeta } from "@/lib/site";
 import { editionDescription, editionHeadline, editionLd } from "../meta";
 
 // One edition's permanent page. A date that is not a real "YYYY-MM-DD", one not yet published (before its
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!dailyEnabled()) return NOT_FOUND_METADATA;
   const { date } = await params;
   const view = await editionOrError(date, new Date());
-  if (view === "error") return { title: "NextResearch Daily", robots: { index: false, follow: false }, openGraph: null, twitter: null };
+  if (view === "error") return { title: "NextResearch Daily", robots: UNAVAILABLE_ROBOTS, openGraph: null, twitter: null };
   if (!view) return NOT_FOUND_METADATA;
   const title = `${editionHeadline(view)} · NextResearch Daily, ${dayDate(view.editionDate)}`;
   const line = view.data.lead?.dek || `Indian markets on ${dayDate(view.covers)}, in one edition.`;

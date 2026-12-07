@@ -11,7 +11,7 @@ import { editionView, latestEditionDate, type EditionView } from "@/lib/daily/pa
 import { personalFor } from "@/lib/daily/personal";
 import { latestPublished } from "@/lib/daily/read";
 import { dailyEnabled } from "@/lib/daily/enabled";
-import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, UNAVAILABLE_ROBOTS, shareMeta } from "@/lib/site";
 import { DAILY_DESCRIPTION, DAILY_TITLE, editionLd } from "./meta";
 
 // The latest published edition. Dynamic, so the 12:00 am IST gate is read on every request and the
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
   try {
     await latestEditionDate(new Date());
   } catch {
-    return { ...METADATA, robots: { index: false, follow: false } };
+    return { ...METADATA, robots: UNAVAILABLE_ROBOTS };
   }
   return METADATA;
 }

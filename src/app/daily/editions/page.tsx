@@ -9,7 +9,7 @@ import { Txt, dayLong, dayMid } from "@/components/daily/ui";
 import { coversFor } from "@/lib/daily/dates";
 import { listEditions } from "@/lib/daily/read";
 import { dailyEnabled } from "@/lib/daily/enabled";
-import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, UNAVAILABLE_ROBOTS, shareMeta } from "@/lib/site";
 
 // Every published edition, newest first. Dynamic: a new edition joins the list at midnight IST.
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ const editionList = cache(async () => {
 
 export async function generateMetadata(): Promise<Metadata> {
   if (!dailyEnabled()) return NOT_FOUND_METADATA;
-  return (await editionList()) ? METADATA : { ...METADATA, robots: { index: false, follow: false } };
+  return (await editionList()) ? METADATA : { ...METADATA, robots: UNAVAILABLE_ROBOTS };
 }
 
 export default async function EditionsPage() {
