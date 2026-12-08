@@ -49,3 +49,27 @@ export function timeIst(ts: number): string {
   const p = Object.fromEntries(IST_TIME.formatToParts(ts).map((x) => [x.type, x.value]));
   return `${p.hour}:${p.minute} ${String(p.dayPeriod).toLowerCase()}`;
 }
+
+// Words that end in a full stop without ending the sentence ("Rs. 1,400", "Mr. Singh", "Pvt. Ltd.").
+const NOT_AN_END = /(?:^|\s)(?:rs|mr|mrs|ms|dr|ltd|pvt|co|no|nos|inc|st|vs|viz|etc|approx|sr|jr|u\.s|i\.e|e\.g)\.$/i;
+
+/**
+ * A filing's summary cut to its first sentence and at most `max` characters (on a word, with "…"), for
+ * rows that link to the full filing. Abbreviations ("Rs.", "Mr.", "Ltd.") and decimals don't end a sentence.
+ */
+export function brief(text: string, max = 180): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  let end = t.length;
+  for (const m of t.matchAll(/\.(?=\s+[A-Z(“"‘'])/g)) {
+    const upto = t.slice(0, m.index + 1);
+    if (!NOT_AN_END.test(upto)) {
+      end = m.index + 1;
+      break;
+    }
+  }
+  const first = t.slice(0, end);
+  if (first.length <= max) return first;
+  const cut = first.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:–-]+$/, "")}…`;
+}

@@ -135,7 +135,7 @@ function StoryItem({ s }: { s: Story }) {
   );
 }
 
-/** Page one: the lead (headline, dek, Nifty chart and stats, or the closed-day line) beside the top stories. */
+/** Page one: the lead (headline, dek, Nifty chart and stats, or the closed-day line) beside the first top stories, the rest under the lead. */
 export function PageOne({ data, covers, marketDay }: { data: EditionData; covers: string; marketDay: boolean }) {
   const m = data.market;
   // A story that leads the page is not listed again under Top stories.
@@ -144,9 +144,14 @@ export function PageOne({ data, covers, marketDay }: { data: EditionData; covers
   const first = month[0];
   const last = month[month.length - 1];
   if (!data.lead && !m && !stories.length && !data.closed) return null;
+  // Beside the lead go as many stories as its height holds (the chart and figures take about five); the
+  // rest run in two columns under the lead, so the left column has no empty space below the figures.
+  const beside = month.length >= 2 ? 5 : m ? 3 : 2;
+  const side = stories.slice(0, beside);
+  const more = stories.slice(beside);
   return (
-    <div id="p1" className="scroll-mt-36 grid grid-cols-1 border-b border-line pb-6 pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-      <div className="lg:pr-7">
+    <div id="p1" className="scroll-mt-36 grid grid-cols-1 border-b border-line pb-6 pt-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="lg:col-start-1 lg:row-start-1 lg:pr-7">
         <Kicker>{marketDay ? `Markets · ${dayMid(covers)}'s close` : `The day's news · ${dayMid(covers)}`}</Kicker>
         {data.lead && (
           <>
@@ -172,15 +177,24 @@ export function PageOne({ data, covers, marketDay }: { data: EditionData; covers
         {m && <Stats m={m} />}
         {!marketDay && data.closed && <ClosedLine covers={covers} closed={data.closed} />}
       </div>
-      {stories.length > 0 && (
-        <aside aria-label="Top stories" className="mt-5 border-t border-line pt-5 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
+      {side.length > 0 && (
+        <aside aria-label="Top stories" className="mt-5 border-t border-line pt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
           <Kicker>Top stories</Kicker>
           <ul className="m-0 list-none p-0">
-            {stories.map((s) => (
+            {side.map((s) => (
               <StoryItem key={s.url} s={s} />
             ))}
           </ul>
         </aside>
+      )}
+      {more.length > 0 && (
+        <section aria-label="More top stories" className="lg:col-start-1 lg:row-start-2 lg:pr-7 lg:pt-6">
+          <ul className="m-0 grid list-none grid-cols-1 gap-x-7 p-0 sm:grid-cols-2 [&>li:first-child]:pt-3 sm:[&>li:nth-child(2)]:pt-3 lg:[&>li:first-child]:pt-0 lg:[&>li:nth-child(2)]:pt-0">
+            {more.map((s) => (
+              <StoryItem key={s.url} s={s} />
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

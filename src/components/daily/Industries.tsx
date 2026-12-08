@@ -87,21 +87,25 @@ export function Industries({ rows, follows, covers }: { rows: IndustryBlock[]; f
     : "";
   return (
     <Section id="ind" title="Industries" sub={withMove ? "1-day move of each industry and policy basket · bold ones made news" : "News and filings by industry and policy"}>
-      <div className={`grid grid-cols-1 gap-7 ${withMove ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""}`}>
-        {withMove && <Bars rows={ordered} follows={follows} />}
-        <div>
-          {blocks.length ? (
-            <div className="grid grid-cols-1 gap-x-7 sm:grid-cols-2">
-              {blocks.map((b) => (
-                <Block key={b.sectorSlug} b={b} following={follows.has(b.sectorSlug)} />
-              ))}
+      {/* One flow of cards in columns (2 from 640px, 3 from 1024px), the move chart first: cards continue
+          under the chart in its column instead of leaving it empty. Below 1024px the chart spans the row. */}
+      <div className="gap-x-7 sm:columns-2 lg:columns-3">
+        {withMove && (
+          <div className="mb-5 break-inside-avoid sm:[column-span:all] lg:[column-span:none]">
+            <Bars rows={ordered} follows={follows} />
+          </div>
+        )}
+        {blocks.length ? (
+          blocks.map((b) => (
+            <div key={b.sectorSlug} className="break-inside-avoid">
+              <Block b={b} following={follows.has(b.sectorSlug)} />
             </div>
-          ) : (
-            <p className="text-ink-soft">No industry or policy had news or a material filing on {dayMid(covers)}.</p>
-          )}
-          {quietLine && blocks.length > 0 && <p className="mt-3.5 text-label text-ink-soft">{quietLine}</p>}
-        </div>
+          ))
+        ) : (
+          <p className="text-ink-soft">No industry or policy had news or a material filing on {dayMid(covers)}.</p>
+        )}
       </div>
+      {quietLine && blocks.length > 0 && <p className="mt-3.5 text-label text-ink-soft">{quietLine}</p>}
     </Section>
   );
 }
