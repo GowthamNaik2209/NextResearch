@@ -1,5 +1,6 @@
 import type { SizedFiling, Story } from "@/lib/daily/types";
 import { istDay } from "@/lib/daily/dates";
+import { brief } from "@/lib/daily/format";
 import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, timeOf } from "./ui";
 
 /** One filing: time, company, the one line filed, and its size. */
@@ -14,8 +15,9 @@ function FilingRow({ f }: { f: SizedFiling }) {
             NSE filing
           </Go>
         </div>
-        <p>
-          <Txt>{f.summary || f.subject}</Txt>
+        {/* The first sentence, three lines at most: "NSE filing ›" opens the whole filing. */}
+        <p className="line-clamp-3">
+          <Txt>{brief(f.summary || f.subject)}</Txt>
         </p>
         {f.sizeLine && (
           <SizeTag>

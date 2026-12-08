@@ -7,11 +7,11 @@ const FADE = "linear-gradient(to right, #000 calc(100% - 32px), transparent)";
 
 /**
  * "In this edition": one chip per section on the page, lit while its section is on screen. It is the
- * only row on the page that scrolls sideways; below 1024px it sticks under the site header.
+ * only row on the page that scrolls sideways, and it sticks under the site header at every width.
  */
 export function SectionChips({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
-  // Below 1024px the row sticks right under the site header, whose height changes with the width.
+  // The row sticks right under the site header, whose height changes with the width.
   const [top, setTop] = useState(57);
   const row = useRef<HTMLElement>(null);
   // More chips to the right than fit: the row's right edge fades out as a hint that it scrolls.
@@ -69,7 +69,7 @@ export function SectionChips({ items }: { items: { id: string; label: string }[]
       aria-label="In this edition"
       onScroll={readMore}
       style={more ? { top, maskImage: FADE, WebkitMaskImage: FADE } : { top }}
-      className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-bg px-4 py-3 sm:-mx-5 sm:px-5 max-lg:sticky max-lg:z-30 lg:mx-0 lg:border-b-0 lg:px-0"
+      className="scrollbar-none sticky z-30 -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-bg px-4 py-3 sm:-mx-5 sm:px-5"
     >
       {items.map((i) => (
         <a
