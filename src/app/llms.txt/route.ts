@@ -82,7 +82,7 @@ export async function GET() {
     "",
     "## NextResearch Daily",
     "",
-    `- [NextResearch Daily](${SITE_URL}/daily): one edition per day on the previous day in Indian markets, published at midnight IST: the Nifty and Sensex close, NSE filings from covered companies sized against their own revenue, profit or market value, results, 52-week highs and volume spikes, every industry's 1-day move, FII and DII flows and the week ahead. Days with no trading carry the news, filings and an industry spotlight.`,
+    `- [NextResearch Daily](${SITE_URL}/daily): one edition per day on the previous day in Indian markets, published at midnight IST: the Nifty and Sensex close, NSE filings from covered companies sized against their own revenue, profit or market value, results, 52-week highs and volume spikes, every industry's 1-day move, FII and DII flows and the week ahead. Days with no trading carry the news, filings and an industry spotlight; the edition out on the morning trading resumes (Monday, or after a holiday) links to other publishers' outlook pieces on what to expect instead.`,
     `- [All editions](${SITE_URL}/daily/editions): every published edition, newest first; each has a permanent page that does not change once published.`,
   );
   for (const e of editions.slice(0, DAILY_LISTED)) out.push(`- [Edition of ${e.editionDate}](${SITE_URL}/daily/${e.editionDate}): ${sentence(e.headline)}`);

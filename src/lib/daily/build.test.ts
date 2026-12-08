@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, lastEditionOf, mergeRetry, quietIndustries, usableStrip, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
 import { indexHeadline } from "./stories";
 import type { Bar } from "./tape";
-import type { SpotlightPart } from "./types";
+import type { PreviewPart, SpotlightPart, Story } from "./types";
 
 const D = "2026-12-07";
 const PREV = "2026-12-06";
@@ -404,4 +404,59 @@ test("a closed day's lead story is said once: not In 30 seconds line 1, not repe
     assert.notEqual(out.data.brief30![0], `In the news: ${lead.headline}`);
     assert.ok(!out.data.brief30!.some((l) => l.includes(lead.headline)), "the lead is not an In 30 seconds line");
   }
+});
+
+test("isPreviewDay: a closed day whose edition comes out on a trading morning previews it; a closed day before another keeps the spotlight", () => {
+  assert.equal(isPreviewDay("2026-12-06", false), true, "Sunday: Monday's edition previews Monday");
+  assert.equal(isPreviewDay("2026-12-05", false), false, "Saturday: Sunday's edition is a spotlight");
+  assert.equal(isPreviewDay("2026-11-24", false), true, "a Tuesday holiday: Wednesday's edition previews Wednesday");
+  assert.equal(isPreviewDay("2026-12-25", false), false, "Christmas on a Friday: Saturday's edition is a spotlight");
+  assert.equal(isPreviewDay("2026-12-24", false), false, "the day before an NSE holiday: that morning has no trading");
+  assert.equal(isPreviewDay("2026-12-04", true), false, "a market day is never a preview");
+  // A weekday whose market files all failed reads as closed but is no closed day: no preview (no stale weekend pieces).
+  assert.equal(isPreviewDay("2026-12-08", false), false, "a Tuesday with every market source down");
+  // assembleEdition carries the flag: Sunday 6 Dec is closed and Monday 7 Dec trades; Monday 7 Dec read as closed is not a preview.
+  assert.equal(assembleEdition(inputs({ ...closedDay, covers: "2026-12-06", nifty: niftyBars.filter((b) => b.day < "2026-12-06") })).preview, true);
+  assert.equal(assembleEdition(inputs({ ...closedDay })).preview, false);
+  assert.equal(assembleEdition(inputs()).preview, false);
+  // A year without its full NSE holiday list is flagged in the notes.
+  assert.equal(holidayListNote("2026-12-07"), null);
+  assert.match(holidayListNote("2027-03-22")!, /^preview: NSE's 2027 holiday list is not in NSE_HOLIDAYS yet/);
+});
+
+const piece = (n: number): Story => ({
+  headline: `Dalal Street week ahead: piece ${n}`, source: "Moneycontrol", url: `https://mc/${n}`, publishedAt: "2026-12-06T09:00:00.000Z",
+  ticker: null, companyName: null, companySlug: null, sectorSlug: null, score: 0,
+});
+const preview: PreviewPart = { session: "2026-12-08", articles: [piece(1), piece(2)] };
+const spot: SpotlightPart = { slug: "autos", name: "Automobiles", asOf: "2026-12-04", returns: [], largest: [], highsThisWeek: [], headlines: [], filings: [] };
+
+test("withPreview adds What to expect and opens In 30 seconds with its first piece", () => {
+  const out = assembleEdition(inputs({ ...closedDay, headlines: [head(), head({ url: "https://news/2", ticker: "BBB", headline: "Beta Bank raises deposit rates" })] }));
+  const data = withPreview(out.data, preview);
+  assert.equal(data.preview?.articles.length, 2);
+  assert.equal(data.brief30![0], "What to expect: Dalal Street week ahead: piece 1 (Moneycontrol)");
+  assert.ok(data.brief30!.length <= 5);
+});
+
+test("oneFeature: a preview with pieces wins over a spotlight; without pieces the spotlight stays", () => {
+  const base = assembleEdition(inputs({ ...closedDay, headlines: [head()] })).data;
+  const both = oneFeature({ ...withSpotlight(base, spot), preview }, false);
+  assert.equal(both.spotlight, undefined);
+  assert.equal(both.preview?.articles.length, 2);
+  assert.ok(!both.brief30!.some((l) => l.startsWith("Spotlight:")));
+  const empty = oneFeature({ ...withSpotlight(base, spot), preview: { session: "2026-12-08", articles: [] } }, false);
+  assert.equal(empty.spotlight?.slug, "autos");
+  // A retry that found no pieces keeps the first build's preview; the spotlight it ran is then dropped.
+  const merged = mergeRetry({ data: withPreview(base, preview), notes: [], marketDay: false }, { data: withSpotlight(base, spot), notes: [], marketDay: false });
+  const final = oneFeature(merged.data, false);
+  assert.equal(final.preview?.articles.length, 2);
+  assert.equal(final.spotlight, undefined);
+});
+
+test("a stored preview without an articles list is a malformed edition (the page reads articles.length)", async () => {
+  const { isEditionData } = await import("./read");
+  assert.equal(isEditionData({ preview: { session: "2026-12-07", articles: [] } }), true);
+  assert.equal(isEditionData({ preview: {} }), false);
+  assert.equal(isEditionData({ preview: [] }), false);
 });

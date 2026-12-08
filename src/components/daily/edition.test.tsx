@@ -9,6 +9,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { EditionData, PersonalPart } from "@/lib/daily/types";
 import { Edition, type PersonalProp } from "./Edition";
 import { pickSpikes } from "./Tape";
+import { brief30 } from "@/lib/daily/stories";
+import type { PreviewPart } from "@/lib/daily/types";
 
 type Fixture = { editionDate: string; covers: string; marketDay: boolean; data: EditionData; personal: PersonalPart };
 const load = (covers: string): Fixture => JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__", `edition-${covers}.json`), "utf8"));
@@ -166,4 +168,26 @@ test("volume spikes: when some are not listed the heading says how many are show
   const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: "AAA", multiple: 10 - i, roundTrip: false }));
   const f = { ...OPEN, data: { ...OPEN.data, tape: { ...OPEN.data.tape!, spikes } } };
   assert.match(text(render(f, null)), /Volume spikes: 9 stocks traded 3× their 20-day average \(8 of 9 shown\)/);
+});
+
+test("a preview edition opens on What to expect: first chip and first section, links out, the week ahead pointed to, no spotlight", () => {
+  const part = JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__/preview-2026-12-07.json"), "utf8")) as PreviewPart;
+  const { spotlight: _s, ...rest } = CLOSED.data;
+  void _s;
+  const data: EditionData = { ...rest, preview: part };
+  data.brief30 = brief30(data, false);
+  const html = render({ ...CLOSED, data }, "signed-out");
+  assert.match(html, /<h2 id="expect-h"[^>]*>What to expect on Monday<\/h2>/);
+  assert.ok(html.indexOf('id="expect"') < html.indexOf('id="p1"'), "What to expect comes before page one");
+  const chips = html.slice(html.indexOf('aria-label="In this edition"'));
+  assert.ok(chips.indexOf("What to expect") < chips.indexOf("Page one"), "its chip comes first");
+  assert.ok(!html.includes('id="spotlight"'), "no spotlight beside a preview");
+  const section = html.slice(html.indexOf('id="expect"'), html.indexOf("</section>", html.indexOf('id="expect"')));
+  assert.equal((section.match(/target="_blank" rel="noopener noreferrer"/g) ?? []).length, part.articles.length, "every piece links out, safely");
+  assert.match(section, /href="#ahead"/);
+  assert.match(text(section), /not investment advice/);
+  assert.match(text(html), /What to expect: Trade Setup for December 7/);
+  // Without pieces there is no section and no chip.
+  const none = render({ ...CLOSED, data: { ...rest, preview: { session: part.session, articles: [] } } }, "signed-out");
+  assert.ok(!none.includes('id="expect"') && !none.includes(">What to expect<"));
 });

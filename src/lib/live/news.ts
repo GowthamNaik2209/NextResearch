@@ -69,8 +69,8 @@ const decode = (s: string) =>
     .trim();
 const tag = (item: string, name: string) => decode(item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? "");
 
-/** Parse a Google News RSS document into headlines (newest first, noise and bad dates dropped). */
-export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
+/** Every item of a Google News RSS document (newest first), with only bad dates dropped: no noise filter. */
+export function parseGoogleNewsItems(xml: string, now = Date.now()): Headline[] {
   const out: Headline[] = [];
   for (const [, item] of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const rawSource = tag(item, "source");
@@ -81,10 +81,20 @@ export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
     const url = tag(item, "link");
     const ts = Date.parse(tag(item, "pubDate"));
     if (!headline || !url || !Number.isFinite(ts) || ts > now + 3_600_000) continue;
-    if (NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || NOT_BUSINESS_SOURCES.has(source)) continue;
     out.push({ headline, source, url, ts });
   }
   return out.sort((a, b) => b.ts - a.ts);
+}
+
+/** Quote and profile pages that Google News indexes as articles. */
+export const isQuotePage = (headline: string) => QUOTE_PAGE.test(headline);
+
+/** Parse a Google News RSS document into headlines (newest first, noise and bad dates dropped). */
+export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
+  return parseGoogleNewsItems(xml, now).filter(
+    ({ headline, source }) =>
+      !(NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || NOT_BUSINESS_SOURCES.has(source)),
+  );
 }
 
 /**

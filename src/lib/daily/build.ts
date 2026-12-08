@@ -33,12 +33,14 @@ import { isReported, resultRow } from "./results";
 import { shortName } from "./short-names";
 import { sizeLine, sizeOf } from "./sizing";
 import { buildSpotlight, slugsWith1M } from "./spotlight";
+import { fetchOutlook } from "./outlook";
+import { NSE_HOLIDAY_YEARS, isTradingDay } from "@/lib/financials/trading-day";
 import {
   brief30, fitHeadline, indexHeadline, leadHeadline, nextSpotlight, pickLeadIndustry, pickLeadNames, rankStories,
   spotlightOrder, storyLead, type StoryCandidate,
 } from "./stories";
 import { tape, volumeMultiple, type Bar } from "./tape";
-import type { AheadItem, EditionData, FlowsPart, GlobalRow, IndustryBlock, MarketPart, ResultRow, SizedFiling, SpotlightPart, Story } from "./types";
+import type { AheadItem, EditionData, FlowsPart, GlobalRow, IndustryBlock, MarketPart, PreviewPart, ResultRow, SizedFiling, SpotlightPart, Story } from "./types";
 
 /** The company table's latest full year (its figures run FY22..FY26), as spotlight.ts uses. */
 const FY = 2026;
@@ -98,7 +100,9 @@ export type EditionInputs = {
   previousSpotlight: string | null;
 };
 
-export type Assembled = { data: EditionData; notes: string[]; marketDay: boolean; spotlight: string | null };
+/** `preview`: a closed covered day whose edition comes out on a trading morning (see isPreviewDay). `spotlight` is the
+ *  rotation's next module on any closed day; a preview edition runs it only when no outlook pieces were found. */
+export type Assembled = { data: EditionData; notes: string[]; marketDay: boolean; preview: boolean; spotlight: string | null };
 
 const shiftDay = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
@@ -146,6 +150,22 @@ export function checkCovers(now: Date): string {
 /** A market day: the price store has a Nifty session for it, or NSE published its bhavcopy or India VIX close for it. */
 export function isMarketDay(nifty: Bar[] | null, breadthPosted: boolean, vixPosted: boolean, day: string): boolean {
   return !!nifty?.some((b) => b.day === day) || breadthPosted || vixPosted;
+}
+
+/**
+ * A closed covered day whose edition is published on a trading morning (Monday after a weekend, the morning after a
+ * midweek holiday): that edition previews the session ahead. A closed day followed by another closed day (Saturday,
+ * or the first day of a long weekend) keeps the industry spotlight. Weekdays and NSE_HOLIDAYS decide the morning.
+ */
+export function isPreviewDay(covers: string, marketDay: boolean): boolean {
+  // A weekday whose market files all failed reads as closed; it is not a closed day, so it gets no preview.
+  return !marketDay && !isTradingDay(dayDate(covers)) && isTradingDay(dayDate(editionDateFor(covers)));
+}
+
+/** The preview's caveat when the edition date's year has no full NSE holiday list: an unlisted holiday would be previewed as a session. */
+export function holidayListNote(editionDate: string): string | null {
+  const y = Number(editionDate.slice(0, 4));
+  return NSE_HOLIDAY_YEARS.has(y) ? null : `preview: NSE's ${y} holiday list is not in NSE_HOLIDAYS yet, so ${editionDate} was taken as a trading day`;
 }
 
 /** The global strip, or null when Yahoo gave no row a value (the repo rate is ours, not Yahoo's). */
@@ -407,7 +427,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   // ---- the closed-day spotlight (its section is read by the build) and the 30-second box
   const spotlight = marketDay ? null : nextSpotlight(spotlightOrder(i.modules.map((x) => x.slug)), i.previousSpotlight, (s) => !i.with1M || i.with1M.includes(s)) || null;
   data.brief30 = brief30(data, marketDay);
-  return { data, notes, marketDay, spotlight };
+  return { data, notes, marketDay, preview: isPreviewDay(D, marketDay), spotlight };
 }
 
 /** Adds the closed-day spotlight section and redoes the 30-second box, which carries its line. */
@@ -415,6 +435,24 @@ export function withSpotlight(data: EditionData, part: SpotlightPart): EditionDa
   const out: EditionData = { ...data, spotlight: part };
   out.brief30 = brief30(out, false);
   return out;
+}
+
+/** Adds the preview edition's What to expect section and redoes the 30-second box, which leads with it. */
+export function withPreview(data: EditionData, part: PreviewPart): EditionData {
+  const out: EditionData = { ...data, preview: part };
+  out.brief30 = brief30(out, false);
+  return out;
+}
+
+/**
+ * One closed-day feature per edition: when a build and its retry between them produced both a preview and a
+ * spotlight (one found outlook pieces, the other did not), the preview stays and the spotlight goes.
+ */
+export function oneFeature(data: EditionData, marketDay: boolean): EditionData {
+  if (!data.preview?.articles.length || !data.spotlight) return data;
+  const { spotlight: _dropped, ...rest } = data;
+  void _dropped;
+  return { ...rest, brief30: brief30(rest, marketDay) };
 }
 
 type Built = { data: EditionData; notes: string[]; marketDay: boolean };
@@ -654,18 +692,38 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, new Date())) };
     else notes.push("closed: the last close did not load from the price store");
   }
-  if (built.spotlight) {
+  // A preview edition (out on a trading morning after a closed day) links other publishers' outlook pieces since the
+  // last close; with none found (or Google News down) it runs the spotlight like any closed day.
+  let spotlight = built.spotlight;
+  if (built.preview) {
+    const since = lastClose ? new Date(`${lastClose}T15:30:00+05:30`) : new Date(publishAt.getTime() - 4 * DAY_MS);
+    const articles = await settle(fetchOutlook(since, new Date()), null, "daily outlook");
+    if (articles?.length) {
+      data = withPreview(data, { session: editionDate, articles });
+      spotlight = null;
+    } else {
+      notes.push(`preview: ${articles ? "no outlook pieces since the last close" : "Google News did not answer for the outlook pieces"}; the spotlight runs instead`);
+    }
+  }
+  if (spotlight) {
     const asOf = lastClose ?? covers;
-    const part = await settle(buildSpotlight(built.spotlight, asOf, covers), null, "daily spotlight");
+    const part = await settle(buildSpotlight(spotlight, asOf, covers), null, "daily spotlight");
     if (part) data = withSpotlight(data, part);
     else notes.push("spotlight: the spotlight could not be built");
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
   if (writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
-  const final = existing
+  const merged = existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
+  // With a preview, the notes of the fallback it replaced (no pieces found, the spotlight not built) no longer apply.
+  const previewed = !!merged.data.preview?.articles.length;
+  const caveat = previewed ? holidayListNote(editionDate) : null;
+  const final = {
+    data: oneFeature(merged.data, built.marketDay),
+    notes: previewed ? [...merged.notes.filter((n) => !n.startsWith("preview: ") && !n.startsWith("spotlight: ")), ...(caveat ? [caveat] : [])] : merged.notes,
+  };
   const status = final.notes.length ? "partial" : "built";
   const row = {
     editionDate: dayDate(editionDate),
@@ -673,7 +731,8 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     builtAt: new Date(),
     status,
     marketDay: built.marketDay,
-    spotlight: built.spotlight,
+    // The rotation reads this column: a preview edition that ran no spotlight leaves it empty, so the module is not skipped.
+    spotlight: final.data.preview?.articles.length ? null : spotlight,
     data: final.data,
     notes: final.notes,
   };

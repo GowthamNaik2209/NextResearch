@@ -6,7 +6,7 @@ import { isPublished } from "./dates";
 import type { EditionData, EditionRow } from "./types";
 
 const ARRAY_KEYS = ["global", "brief30", "stories", "afterBell", "industries", "filings", "ahead", "companyDates"] as const;
-const OBJECT_KEYS = ["market", "lead", "late", "results", "tape", "flows", "spotlight", "closed"] as const;
+const OBJECT_KEYS = ["market", "lead", "late", "results", "tape", "flows", "spotlight", "preview", "closed"] as const;
 
 /** True for an object whose present sections have the right container type (array or object). */
 export function isEditionData(v: unknown): v is EditionData {
@@ -14,6 +14,8 @@ export function isEditionData(v: unknown): v is EditionData {
   const o = v as Record<string, unknown>;
   for (const k of ARRAY_KEYS) if (o[k] != null && !Array.isArray(o[k])) return false;
   for (const k of OBJECT_KEYS) if (o[k] != null && (typeof o[k] !== "object" || Array.isArray(o[k]))) return false;
+  // The preview's pieces are read straight off it (articles.length), so its list must be one.
+  if (o.preview != null && !Array.isArray((o.preview as Record<string, unknown>).articles)) return false;
   return true;
 }
 

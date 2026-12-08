@@ -1,6 +1,6 @@
 // Rendering test for the Daily pages. Usage: npm run check:daily [baseUrl]
 // Needs the dev server running with DAILY_FIXTURE=1 (default http://localhost:3000).
-// Opens /daily/fixture and /daily/fixture?closed=1 at 5 widths in light and dark, saves a screenshot
+// Opens /daily/fixture, /daily/fixture?closed=1 and ?closed=preview at 5 widths in light and dark, saves a screenshot
 // of each to .daily-render/, and exits 1 listing every problem.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
@@ -12,6 +12,7 @@ const THEMES = ["light", "dark"] as const;
 const PAGES = [
   { name: "open", path: "/daily/fixture", chart: true },
   { name: "closed", path: "/daily/fixture?closed=1", chart: false },
+  { name: "preview", path: "/daily/fixture?closed=preview", chart: false },
 ];
 const OUT = ".daily-render";
 
