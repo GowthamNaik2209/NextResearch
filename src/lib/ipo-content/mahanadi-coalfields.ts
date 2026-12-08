@@ -13,9 +13,10 @@ export const mahanadiCoalfields: IpoReport = {
   sectorSlug: "energy",
   tagline: "India's largest single coal producer, with 10% sold by parent Coal India at ~8.4x FY26 earnings",
   asOf: "Dec 2026",
+  ticker: "MAHACOAL",
 
   status: {
-    stage: "upcoming",
+    stage: "listed",
     label: "Listed 27 Nov",
     detail: "",
   },

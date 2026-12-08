@@ -214,6 +214,8 @@ async function main() {
 // --add: new companies (e.g. IPO peers) from Screener, with their full FY history.
 async function addEntries(table: Map<string, SupplierFinancials>) {
   const peerName = new Map(listIpos().flatMap((r) => r.peers.filter((p) => p.ticker).map((p) => [p.ticker!, p.name])));
+  // A listed IPO's own deck names it best (FOODLINK -> "Foodlink F&B Holdings").
+  const ipoName = new Map(listIpos().flatMap((r) => (r.ticker ? [[r.ticker, r.name] as const] : [])));
   // Dated like everyone else (the published date), so the new company shows at once.
   const asOf = (await readPublishedCutoff(prisma)) ?? SNAPSHOT_DATE;
   let added = 0;
@@ -230,7 +232,7 @@ async function addEntries(table: Map<string, SupplierFinancials>) {
       continue;
     }
     const sup = findSupplierByTicker(t);
-    const name = sup?.name ?? peerName.get(t) ?? s.name ?? t;
+    const name = sup?.name ?? ipoName.get(t) ?? peerName.get(t) ?? s.name ?? t;
     console.log(`${t} (${name}): ${lit(f)}`);
     if (APPLY) {
       await writeFinancials(prisma, f, asOf, newCompanyWriteOptions(s, name, sup?.role ?? ""));
