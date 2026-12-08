@@ -54,7 +54,7 @@ State: plan tasks 1–15A are done and reviewed. The final whole-branch review a
 ## Release checks (before or after each step)
 
 **Order**
-- Apply the migration (`20261208120000_daily_edition`) before pushing to staging, or set `DAILY_ENABLED=0` in Vercel first. The nav entry ships on every page.
+- Apply the migration (`20261210120000_daily_edition`) before pushing to staging, or set `DAILY_ENABLED=0` in Vercel first. The nav entry ships on every page.
 - Production needs `DAILY_ENABLED=0` until the migration is applied.
 - Until production has the migration, each weekday 7:30 build logs one "reading the Daily edition failed" line and sends the old brief. This is expected.
 

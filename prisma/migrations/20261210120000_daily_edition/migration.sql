@@ -78,3 +78,21 @@ CREATE INDEX "StoredFiling_ticker_filedAt_idx" ON "StoredFiling"("ticker", "file
 
 -- CreateIndex
 CREATE UNIQUE INDEX "DailyRun_day_kind_key" ON "DailyRun"("day", "kind");
+
+-- Row Level Security on, like every table since 20261207120000_enable_rls: the app reads and writes these
+-- through Prisma (which bypasses RLS), and Supabase's REST API gets nothing.
+ALTER TABLE "DailyEdition" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "StoredHeadline" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "StoredFiling" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "DailyRun" ENABLE ROW LEVEL SECURITY;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON TABLE public."DailyEdition" FROM anon; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON TABLE public."DailyEdition" FROM authenticated; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON TABLE public."StoredHeadline" FROM anon; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON TABLE public."StoredHeadline" FROM authenticated; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON TABLE public."StoredFiling" FROM anon; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON TABLE public."StoredFiling" FROM authenticated; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN REVOKE ALL ON TABLE public."DailyRun" FROM anon; END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN REVOKE ALL ON TABLE public."DailyRun" FROM authenticated; END IF;
+END $$;
