@@ -3,34 +3,42 @@
 // other publishers ran since the last close ("Dalal Street week ahead", "Trade setup for Monday"): headline,
 // source and link only. Stock tips, single-stock outlooks, prediction sites and foreign-market pieces are
 // left out. The filters are pure; fetchOutlook does the Google News reads.
-import { NOISE_TITLE, isQuotePage, parseGoogleNewsItems, type Headline } from "@/lib/live/news";
+import { NOISE_TITLE, isListHeadline, isQuotePage, parseGoogleNewsItems, type Headline } from "@/lib/live/news";
 import { SCRAPE_UA } from "@/lib/scrape-ua";
 import type { Story } from "./types";
 
-/** A piece about what comes next for the market (not a report of what happened). */
+/** A piece about what comes next for the market. "This week" alone is not enough: Friday's recaps say it too. */
 const OUTLOOK =
-  /\b(?:outlook|week ahead|what to expect|trade set ?up|trading set ?up|things to know|key (?:factors|triggers|events|levels|cues)|factors to (?:watch|track)|triggers to watch|cues (?:this|for the) week|(?:this|next|coming) week|before the (?:opening )?bell|pre-?opening|gift nifty)\b|\b(?:drive|shape|steer|move|guide)\s+(?:the\s+)?(?:stock\s+)?markets?\b/i;
+  /\b(?:outlook|week ahead|what to expect|trade set ?up|trading set ?up|trading plan|things to know|key (?:factors|triggers|events|levels|cues)|factors to (?:watch|track)|triggers to watch|cues (?:this|for the) week|(?:next|coming) week|before the (?:opening )?bell|pre-?opening|gift nifty)\b|\b(?:drive|shape|steer|move|guide)\s+(?:the\s+)?(?:stock\s+)?markets?\b|\b(?:to|will|may|could|likely to|set to)\b[^.;]*\bthis week\b/i;
+/** A report of what happened ("Nifty ends week higher", "what drove markets this week"), not what comes next. */
+const RECAP = /\b(?:ends?|ended|snaps?|snapped|settles?|settled|what drove|for the week|weekly (?:gain|loss|recap|wrap)|week in review)\b/i;
 
 /** About the Indian market as a whole. */
 const INDIA_MARKET = /\b(?:nifty|sensex|dalal street|d-street|indian (?:stock |equity |share )?markets?|indian equities|bank nifty)\b/i;
-/** A generic market word or a market-wide preview format, enough when the source is an Indian business outlet. */
-const ANY_MARKET = /\b(?:markets?|stocks|equities|share market|stock market|trade set ?up|trading set ?up|opening bell|things to know)\b/i;
+/** A market-wide word or preview format, enough when the source is an Indian business outlet ("stocks" alone is not: "Reliance, HDFC Bank stocks outlook"). */
+const ANY_MARKET = /\b(?:markets?|equities|share market|stock market|trade set ?up|trading set ?up|trading plan|opening bell|things to know)\b/i;
+/** About another country's market; passes only when it also names the Indian one. */
+const FOREIGN = /\b(?:wall st(?:reet)?|us stocks?|u\.s\. stocks?|s&p 500|s&p|dow jones|dow|nasdaq|nikkei|hang seng|kospi|ftse|dax|asian markets|european markets|global markets|jobs data|payrolls|apple|nvidia|tesla)\b/i;
+/** Indian business news outlets, picked first (brokers are left out: their outlooks are their own research). */
 const INDIAN_OUTLETS =
-  /^(?:moneycontrol|the economic times|economic times|business standard|mint|livemint|the financial express|financial express|the hindu businessline|businessline|cnbc ?tv18|ndtv profit|business today|zee business|upstox|outlook money|the times of india|hindustan times|india today|news18|groww|angel one|5paisa|kotak neo|etmarkets)/i;
+  /^(?:moneycontrol|the economic times|economic times|business standard|mint|livemint|the financial express|financial express|the hindu businessline|businessline|cnbc ?tv18|ndtv profit|business today|zee business|outlook money|the times of india|hindustan times|india today|news18|etmarkets)/i;
 
-/** Tips and calls the platform never links to (on top of the shared NOISE_TITLE rules). */
+/** Tips and calls the platform never links to (on top of the shared NOISE_TITLE rules): any buy/sell call, named picks, options strikes. */
 const TIPS =
-  /\b(?:top picks?|picks? for|trades? for (?:today|the day|tomorrow)|stocks? (?:to|you should) (?:buy|sell|watch|bet on)|with upside|upside potential|apply or (?:avoid|skip)|should you (?:buy|sell|apply|subscribe)|multibagger|intraday (?:picks?|stocks?|calls?)|prediction|forecast)\b/i;
+  /\b(?:buy|buying|sell|selling|recommends?|recommended|accumulate|short|bet on|bets|top picks?|picks?|trades? for (?:today|the day|tomorrow)|stocks? (?:to|you should) (?:buy|sell|watch|bet on|keep an eye on|track)|shares? to (?:buy|sell|watch)|keep an eye on|with upside|upside potential|apply or (?:avoid|skip)|should you (?:buy|sell|apply|subscribe)|multibagger|intraday|prediction|forecast|target)\b|\b\d+\s+(?:stocks|shares)\b|\b\d{3,6}\s?(?:ce|pe)\b/i;
 
 /** Republishers and social posts of other outlets' pieces. */
-const BAD_SOURCE = /linkedin|facebook|twitter|x\.com|youtube|instagram|telegram|scribd|tradingview|investing\.com/i;
+const BAD_SOURCE = /linkedin|facebook|twitter|x\.com|youtube|instagram|telegram|scribd|tradingview|investing\.com|hindi|marathi|gujarati|tamil|telugu|bangla|kannada|malayalam/i;
+/** Hindi, other Indian scripts and Arabic: pieces the English page cannot serve. */
+const NON_LATIN = /[\u0600-\u06FF\u0900-\u0DFF]/;
 
 /** One piece for the section: market-wide, about what comes next, from a real outlet, no tips. */
 export function isOutlook(h: Pick<Headline, "headline" | "source">): boolean {
   const t = h.headline;
-  if (!OUTLOOK.test(t) || TIPS.test(t) || NOISE_TITLE.test(t) || isQuotePage(t)) return false;
+  if (!OUTLOOK.test(t) || RECAP.test(t) || TIPS.test(t) || NOISE_TITLE.test(t) || isQuotePage(t) || isListHeadline(t) || NON_LATIN.test(t)) return false;
   // A source with no Latin letters is a foreign-language aggregator copying an Indian outlet's piece.
-  if (!/[a-z]/i.test(h.source) || BAD_SOURCE.test(h.source)) return false;
+  if (!/[a-z]/i.test(h.source) || NON_LATIN.test(h.source) || BAD_SOURCE.test(h.source)) return false;
+  if (FOREIGN.test(t) && !INDIA_MARKET.test(t)) return false;
   return INDIA_MARKET.test(t) || (ANY_MARKET.test(t) && INDIAN_OUTLETS.test(h.source));
 }
 

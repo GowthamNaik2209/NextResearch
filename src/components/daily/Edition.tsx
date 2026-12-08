@@ -65,7 +65,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       <SectionChips items={chips} />
       <InThirtySeconds lines={briefLines(data, marketDay, personal)} />
       {/* A preview edition opens on the session ahead; the closed day's own news follows on page one. */}
-      {data.preview && data.preview.articles.length > 0 && <WhatToExpect p={data.preview} hasAhead={!!data.ahead} />}
+      {data.preview && data.preview.articles.length > 0 && <WhatToExpect p={data.preview} hasAhead={!!data.ahead?.length} />}
       <PageOne data={data} covers={covers} marketDay={marketDay} />
       {data.spotlight && <Spotlight s={data.spotlight} />}
       <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} />

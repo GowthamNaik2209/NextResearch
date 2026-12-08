@@ -34,7 +34,7 @@ import { shortName } from "./short-names";
 import { sizeLine, sizeOf } from "./sizing";
 import { buildSpotlight, slugsWith1M } from "./spotlight";
 import { fetchOutlook } from "./outlook";
-import { isTradingDay } from "@/lib/financials/trading-day";
+import { NSE_HOLIDAY_YEARS, isTradingDay } from "@/lib/financials/trading-day";
 import {
   brief30, fitHeadline, indexHeadline, leadHeadline, nextSpotlight, pickLeadIndustry, pickLeadNames, rankStories,
   spotlightOrder, storyLead, type StoryCandidate,
@@ -158,7 +158,14 @@ export function isMarketDay(nifty: Bar[] | null, breadthPosted: boolean, vixPost
  * or the first day of a long weekend) keeps the industry spotlight. Weekdays and NSE_HOLIDAYS decide the morning.
  */
 export function isPreviewDay(covers: string, marketDay: boolean): boolean {
-  return !marketDay && isTradingDay(dayDate(editionDateFor(covers)));
+  // A weekday whose market files all failed reads as closed; it is not a closed day, so it gets no preview.
+  return !marketDay && !isTradingDay(dayDate(covers)) && isTradingDay(dayDate(editionDateFor(covers)));
+}
+
+/** The preview's caveat when the edition date's year has no full NSE holiday list: an unlisted holiday would be previewed as a session. */
+export function holidayListNote(editionDate: string): string | null {
+  const y = Number(editionDate.slice(0, 4));
+  return NSE_HOLIDAY_YEARS.has(y) ? null : `preview: NSE's ${y} holiday list is not in NSE_HOLIDAYS yet, so ${editionDate} was taken as a trading day`;
 }
 
 /** The global strip, or null when Yahoo gave no row a value (the repo rate is ours, not Yahoo's). */
@@ -710,7 +717,13 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   const merged = existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
-  const final = { data: oneFeature(merged.data, built.marketDay), notes: merged.data.preview?.articles.length ? merged.notes.filter((n) => !n.startsWith("preview: ")) : merged.notes };
+  // With a preview, the notes of the fallback it replaced (no pieces found, the spotlight not built) no longer apply.
+  const previewed = !!merged.data.preview?.articles.length;
+  const caveat = previewed ? holidayListNote(editionDate) : null;
+  const final = {
+    data: oneFeature(merged.data, built.marketDay),
+    notes: previewed ? [...merged.notes.filter((n) => !n.startsWith("preview: ") && !n.startsWith("spotlight: ")), ...(caveat ? [caveat] : [])] : merged.notes,
+  };
   const status = final.notes.length ? "partial" : "built";
   const row = {
     editionDate: dayDate(editionDate),

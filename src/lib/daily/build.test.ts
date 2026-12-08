@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, isPreviewDay, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -413,9 +413,15 @@ test("isPreviewDay: a closed day whose edition comes out on a trading morning pr
   assert.equal(isPreviewDay("2026-12-25", false), false, "Christmas on a Friday: Saturday's edition is a spotlight");
   assert.equal(isPreviewDay("2026-12-24", false), false, "the day before an NSE holiday: that morning has no trading");
   assert.equal(isPreviewDay("2026-12-04", true), false, "a market day is never a preview");
-  // assembleEdition carries the flag: D is Monday 7 Dec closed, and Tuesday 8 Dec trades.
-  assert.equal(assembleEdition(inputs({ ...closedDay })).preview, true);
+  // A weekday whose market files all failed reads as closed but is no closed day: no preview (no stale weekend pieces).
+  assert.equal(isPreviewDay("2026-12-08", false), false, "a Tuesday with every market source down");
+  // assembleEdition carries the flag: Sunday 6 Dec is closed and Monday 7 Dec trades; Monday 7 Dec read as closed is not a preview.
+  assert.equal(assembleEdition(inputs({ ...closedDay, covers: "2026-12-06", nifty: niftyBars.filter((b) => b.day < "2026-12-06") })).preview, true);
+  assert.equal(assembleEdition(inputs({ ...closedDay })).preview, false);
   assert.equal(assembleEdition(inputs()).preview, false);
+  // A year without its full NSE holiday list is flagged in the notes.
+  assert.equal(holidayListNote("2026-12-07"), null);
+  assert.match(holidayListNote("2027-03-22")!, /^preview: NSE's 2027 holiday list is not in NSE_HOLIDAYS yet/);
 });
 
 const piece = (n: number): Story => ({
@@ -446,4 +452,11 @@ test("oneFeature: a preview with pieces wins over a spotlight; without pieces th
   const final = oneFeature(merged.data, false);
   assert.equal(final.preview?.articles.length, 2);
   assert.equal(final.spotlight, undefined);
+});
+
+test("a stored preview without an articles list is a malformed edition (the page reads articles.length)", async () => {
+  const { isEditionData } = await import("./read");
+  assert.equal(isEditionData({ preview: { session: "2026-12-07", articles: [] } }), true);
+  assert.equal(isEditionData({ preview: {} }), false);
+  assert.equal(isEditionData({ preview: [] }), false);
 });
