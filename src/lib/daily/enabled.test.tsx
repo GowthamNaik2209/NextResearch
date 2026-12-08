@@ -45,10 +45,10 @@ const notFound = (e: unknown) => typeof e === "object" && e !== null && String((
 test("off: /daily, /daily/editions and /daily/[date] are 404s, before any read", async () => {
   await off(async () => {
     await assert.rejects(DailyPage(), notFound);
-    await assert.rejects(EditionsPage(), notFound);
+    await assert.rejects(EditionsPage({ searchParams: Promise.resolve({}) }), notFound);
     await assert.rejects(EditionPage({ params: Promise.resolve({ date: "2026-12-08" }) }), notFound);
     assert.deepEqual(await dailyMetadata(), NOT_FOUND_METADATA);
-    assert.deepEqual(await editionsMetadata(), NOT_FOUND_METADATA);
+    assert.deepEqual(await editionsMetadata({ searchParams: Promise.resolve({}) }), NOT_FOUND_METADATA);
     assert.deepEqual(await editionMetadata({ params: Promise.resolve({ date: "2026-12-08" }) }), NOT_FOUND_METADATA);
   });
 });
