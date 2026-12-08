@@ -4,23 +4,23 @@ export const hospitals: SectorReport = {
   slug: "hospitals",
   title: "India Hospitals & Healthcare",
   subtitle: "Beds, labs, medtech and the payers behind them - a market moving to insurance and listed chains",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive, with a regulatory overhang",
     tone: "pos",
-    line: "Demand, insurance and bed scarcity support double-digit growth for listed chains; the pending Supreme Court order on medicine mark-ups and a wave of new beds are the things to watch.",
+    line: "Fuller beds, insurance and rising revenue per bed gave large listed chains about 17-40% revenue growth in the Sep 2026 quarter; the Supreme Court order on medicine mark-ups, still pending in early Dec, and a wave of new beds are the things to watch.",
   },
   keyStats: [
     { label: "Healthcare delivery market, FY25", value: "~₹7L Cr", sub: "10-12% CAGR to FY30 (Crisil)" },
     { label: "Health insurance premium, FY26", value: "~₹1.37L Cr", sub: "up from ~₹1.17L Cr in FY25 (General Insurance Council)" },
     { label: "Beds per 10,000 people", value: "~16", sub: "~14 outside metros (Crisil, FY26)" },
-    { label: "PM-JAY hospital admissions", value: "13.25 crore", sub: "worth ₹2.03L Cr, to Aug 2026 (NHA)" },
+    { label: "Bed occupancy, large chains, Q2 FY27", value: "~67-77%", sub: "up 1-4 points at Apollo, Medanta, Aster, Fortis (company results, Nov 2026)" },
   ],
   thesis: [
     {
       title: "Scarce beds, rising acuity",
-      body: "India has about 16 beds per 10,000 people and listed chains hold only about a fifth of the market. Chains that fill beds and raise ARPOB with complex care earn 25%+ margins on mature hospitals.",
+      body: "India has about 16 beds per 10,000 people and listed chains hold only about a fifth of the market. In the Sep 2026 quarter occupancy rose at most large chains and revenue per occupied bed (ARPOB) grew about 7-15% where reported (Fortis, Yatharth, KIMS, Rainbow); mature hospitals earn 25%+ margins.",
     },
     {
       title: "Insurance is becoming the main payer",
@@ -28,11 +28,18 @@ export const hospitals: SectorReport = {
     },
     {
       title: "Supply and regulation are the tests",
-      body: "Listed chains are adding beds at a record pace, often in the same cities, while the Supreme Court weighs a cap on hospital medicine mark-ups. Occupancy, ramp-up and pricing freedom will separate winners.",
+      body: "Listed chains are adding beds at a record pace - new hospitals already pulled KIMS's occupancy to 54% and its margin down in the Sep 2026 quarter - while the Supreme Court weighs a cap on hospital medicine mark-ups. Occupancy, ramp-up and pricing freedom will separate winners.",
     },
   ],
 
   developments: [
+    {
+      date: "Nov 2026",
+      title: "Sep-quarter results: fuller beds, new-hospital drag",
+      body: "Occupancy rose at Apollo (73% from 69%), Medanta (67% from 64%), Aster (68% from 65%) and Fortis (72%), and Medanta's Noida hospital broke even within a year. Chains opening many new beds - KIMS, Rainbow, Narayana's UK arm - saw margins narrow (company results, Oct-Nov 2026).",
+      impact: "pos",
+      tag: "Results",
+    },
     {
       date: "Oct 2026",
       title: "Paras Healthcare lists",
@@ -43,7 +50,7 @@ export const hospitals: SectorReport = {
     {
       date: "Oct 2026",
       title: "Supreme Court reserves order on medicine mark-ups",
-      body: "On 27 Oct the bench criticised mark-ups of up to ten times on cancer drugs and asked why the 30% trade-margin cap on them is not wider, then reserved its order (HDFC Securities). Hospital stocks had fallen sharply on 30 Sep, the day after the court floated a uniform 16% margin.",
+      body: "On 27 Oct the bench criticised mark-ups of up to ten times on cancer drugs - one injection costing about ₹11,000 billed at ₹1.3 lakh - and asked why the 30% trade-margin cap on them is not wider, then reserved its order (Bar & Bench, Business Standard). No order had been reported by early Dec 2026.",
       impact: "neg",
       tag: "Regulation",
     },
@@ -68,20 +75,13 @@ export const hospitals: SectorReport = {
       impact: "pos",
       tag: "Consolidation",
     },
-    {
-      date: "Oct 2025",
-      title: "CGHS rates revised after ~15 years",
-      body: "The Centre revised rates for nearly 2,000 procedures from 13 Oct 2025, with a premium for super-specialty and accredited hospitals. Nuvama estimated 4-8% revenue gains for scheme-heavy chains.",
-      impact: "pos",
-      tag: "Policy",
-    },
   ],
 
   overview: {
     narrative: [
       "Crisil sizes India's healthcare delivery market at ~₹7L Cr in FY25, growing 10-12% a year to ₹11.2-12.2L Cr by FY30; inpatient care is 71-72% of the value. Listed chains hold about a fifth of it, so consolidation still has a long way to run.",
       "The chain links hospitals to specialty networks, pharmacies, labs and scanners, the medtech companies that equip them, and the insurers and government schemes that pay. Insurance and schemes now pay most private inpatient bills.",
-      "The next two years are about filling the beds being built, holding pricing as insurers and courts push back, and integrating a wave of mergers and new listings (Manipal, Aster-Quality Care, Paras, Apollo Healthtech).",
+      "The next two years are about filling the beds being built, holding pricing as insurers and courts push back, and integrating a wave of mergers and new listings (Manipal, Aster-Quality Care, Paras). In the Sep 2026 quarter mature chains filled more beds while those opening many new hospitals saw margins dip.",
     ],
     chart: {
       title: "India health insurance premium",
@@ -101,9 +101,9 @@ export const hospitals: SectorReport = {
       { label: "Delivery market growth, FY25-30 (Crisil)", value: "10-12% CAGR", tone: "pos" },
       { label: "Listed chains' share of market (Crisil)", value: "~20%", tone: "pos" },
       { label: "Hospital ARPOB growth, FY27E (ICRA)", value: "6-8%", tone: "pos" },
-      { label: "Health share of non-life premium, FY26", value: "~41%", tone: "pos" },
+      { label: "PM-JAY hospital admissions, to Aug 2026 (NHA)", value: "13.25 crore, worth ₹2.03L Cr", tone: "pos" },
       { label: "GST on individual health policies", value: "Nil since 22 Sep 2025", tone: "pos" },
-      { label: "Hospital medicine mark-up case", value: "Order reserved (27 Oct 2026)", tone: "neg" },
+      { label: "Hospital medicine mark-up case", value: "Order reserved 27 Oct 2026; pending in early Dec", tone: "neg" },
     ],
   },
 
@@ -120,7 +120,7 @@ export const hospitals: SectorReport = {
     { title: "Bed scarcity", metric: "~16 beds / 10,000", body: "Far below global norms, especially outside metros, so well-run new hospitals still fill up - the question is how fast." },
     { title: "Insurance penetration", metric: "~17% premium growth, FY26", body: "GST-free retail policies and employer cover widen the paying base and shift bills away from cash and slow schemes." },
     { title: "Government schemes", metric: "13.25 crore admissions", body: "PM-JAY (extended to everyone 70+ in Oct 2024) and the revised CGHS rates bring paying volume to private hospitals." },
-    { title: "Higher acuity", metric: "ARPOB +6-8% (ICRA)", body: "Oncology, transplants, robotic surgery and medical tourism raise revenue per bed faster than inflation." },
+    { title: "Higher acuity", metric: "ARPOB +6-8% (ICRA); 7-15% at some chains, Q2 FY27", body: "Oncology, transplants, robotic surgery and medical tourism raise revenue per bed faster than inflation." },
   ],
   mix: {
     title: "Who pays: payor mix of India's largest chain (Manipal), FY26",
@@ -139,7 +139,7 @@ export const hospitals: SectorReport = {
     ],
     economic: [
       { point: "Rising incomes and insurance shift spending to private hospitals; delivery market growing 10-12% a year.", impact: "pos" },
-      { point: "Heavy bed additions and acquisition prices raise capex and leverage; new hospitals dilute returns for years.", impact: "neutral" },
+      { point: "Heavy bed additions raise capex and leverage, new hospitals dilute returns for years, and the RBI's repo rise to 6.00% (4 Dec 2026) makes borrowing dearer.", impact: "neutral" },
     ],
     social: [
       { point: "Ageing and chronic disease (diabetes, cancer, heart disease) raise demand for complex care.", impact: "pos" },
@@ -150,7 +150,7 @@ export const hospitals: SectorReport = {
       { point: "Digital health IDs and the National Health Claims Exchange can speed cashless claims.", impact: "pos" },
     ],
     legal: [
-      { point: "Supreme Court case on hospital medicine mark-ups (Kishan Chand Jain), order reserved Oct 2026.", impact: "neg" },
+      { point: "Supreme Court case on hospital medicine mark-ups (Kishan Chand Jain), order reserved 27 Oct 2026 and pending in early Dec.", impact: "neg" },
       { point: "NPPA price caps on stents and knee implants; Clinical Establishments Act rate-setting powers.", impact: "neg" },
     ],
     environmental: [
@@ -160,7 +160,7 @@ export const hospitals: SectorReport = {
   },
 
   beneficiaries: [
-    { key: "apolloHosp", tier: "core", why: "Largest chain plus pharmacy, diagnostics and digital; HealthCo demerger targeted for Q4 FY27." },
+    { key: "apolloHosp", tier: "core", why: "Largest chain plus pharmacy, diagnostics and digital; occupancy rose to 73% in the Sep 2026 quarter." },
     { key: "maxHealth", tier: "core", why: "Highest-occupancy large chain with brownfield bed growth and rising international patients." },
     { key: "manipal", tier: "core", why: "Largest bed network (~13,000 licensed beds), with room to add capacity on existing campuses." },
     { key: "fortis", tier: "core", why: "Margin recovery, bolt-on acquisitions and a CGHS beneficiary; owns Agilus labs." },
@@ -173,17 +173,17 @@ export const hospitals: SectorReport = {
   ],
 
   companyNews: [
-    { key: "maxHealth", date: "Oct 2026", development: "Q2 FY27 gross revenue rose ~20% and network profit ~10% on higher bed occupancy, with international patient revenue up 33%.", impact: "Shows demand holding up even as new beds open.", tone: "pos" },
-    { key: "starHealth", date: "Oct 2026", development: "Q2 FY27 gross written premium grew 19% with an underwriting profit - the fifth straight quarter of improvement.", impact: "A healthier main retail insurer supports insurance-led demand for hospitals.", tone: "pos" },
-    { key: "manipal", date: "Aug 2026", development: "Listed on 5 Aug after a ₹9,275 Cr IPO; most of the fresh money repays group borrowings.", impact: "Sets a new valuation reference for hospital chains and adds the largest bed network to the listed set.", tone: "pos" },
-    { key: "asterDm", date: "Jul 2026", development: "Merger with Quality Care India took effect on 1 Jul; renamed Aster DM Quality Care.", impact: "Consolidation among large chains is accelerating with private-equity owners.", tone: "pos" },
-    { key: "fortis", date: "Dec 2025", development: "Agreed to buy People Tree Hospital, Bengaluru (125 beds, room for 300+) for ₹430 Cr.", impact: "Chains keep buying regional hospitals rather than only building new ones.", tone: "neutral" },
-    { key: "narayana", date: "Nov 2025", development: "Completed the £188.78m acquisition of the UK's Practice Plus Group Hospitals.", impact: "First large overseas buy by an Indian chain; adds sterling earnings and NHS-funded volumes.", tone: "neutral" },
+    { key: "apolloHosp", date: "Nov 2026", development: "Q2 FY27 occupancy rose to 73% from 69%, inpatient volumes grew about 14% and international patient revenue about 37% (company results, 4 Nov).", impact: "The largest chain is filling existing beds faster than it adds new ones.", tone: "pos" },
+    { key: "medanta", date: "Nov 2026", development: "Q2 FY27 inpatient volumes rose about 30% with census beds at 3,115 (from 2,658) and occupancy at 67%; the Noida hospital broke even within its first year (company results).", impact: "Shows well-placed new hospitals in under-served regions can ramp up quickly.", tone: "pos" },
+    { key: "kims", date: "Nov 2026", development: "Q2 FY27 beds rose to 5,605 from 4,560 and ARPOB about 15%, but occupancy slipped to about 54% and EBITDA margin fell to about 17% from about 20% (company results).", impact: "The cost of the bed-addition wave shows up first at the fastest builders.", tone: "neutral" },
+    { key: "manipal", date: "Nov 2026", development: "Q2 FY27 revenue rose about 37% with EBITDA margin about 26% and occupancy about 70%; profit dipped on a one-time fee for repaying debentures early with IPO money (company results, 13 Nov).", impact: "The largest bed network is deleveraging after its Aug 2026 listing.", tone: "pos" },
+    { key: "maxHealth", date: "Oct 2026", development: "Q2 FY27 gross revenue rose ~20% and network profit ~10% on higher bed occupancy (about 77%), with international patient revenue up 33% (company results).", impact: "Shows demand holding up even as new beds open.", tone: "pos" },
+    { key: "starHealth", date: "Oct 2026", development: "Q2 FY27 gross written premium grew 19% with an underwriting profit - the fifth straight quarter of improvement (company results).", impact: "A healthier main retail insurer supports insurance-led demand for hospitals.", tone: "pos" },
   ],
 
   risks: [
     { risk: "Supreme Court or NPPA cap on hospital medicine and consumable margins", mitigant: "Repricing of procedure packages; brokers expect much of the hit to be offset", severity: "high" },
-    { risk: "Too many new beds in the same metro markets", mitigant: "Brownfield additions on proven campuses; expansion into under-served states", severity: "medium" },
+    { risk: "Too many new beds in the same metro markets (KIMS occupancy 54% in Q2 FY27 as beds rose ~23%)", mitigant: "Brownfield additions on proven campuses; expansion into under-served states", severity: "medium" },
     { risk: "Insurer and government pushback on rates and slow scheme payments", mitigant: "Higher insured share; CGHS revision; NABH accreditation premiums", severity: "medium" },
     { risk: "Doctor and nurse shortages raising costs", mitigant: "Training programmes, nursing colleges and hub-and-spoke networks", severity: "medium" },
   ],

@@ -10,7 +10,7 @@ export const zepto: IpoReport = {
   icon: "ZPT",
   sectorLabel: "Quick commerce",
   tagline: "India's #2 quick-commerce app by orders, doubling revenue but still burning cash",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "approved",

@@ -9,9 +9,10 @@ export const crystalCropProtection: IpoReport = {
   sectorSlug: "chemicals",
   tagline: "A Delhi-based maker of farm chemicals and hybrid seeds that grew by buying brands from global companies, valued at ~₹4,438 Cr at its ₹272 issue price",
   asOf: "Dec 2026",
+  ticker: "CRYSTALCP",
 
   status: {
-    stage: "upcoming",
+    stage: "listed",
     label: "Listed 26 Nov",
     detail: "",
   },

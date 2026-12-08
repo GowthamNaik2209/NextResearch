@@ -4,11 +4,14 @@ import { ThemeToggle } from "./ThemeToggle";
 import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavPill } from "./NavPill";
 import { HeaderAccount } from "./AccountSlot";
+import { dailyEnabled } from "@/lib/daily/enabled";
 
 // No request-time reads here (cookies, headers): the header is on every page, and one such read would
 // make every page render per request instead of being served as a cached page. The signed-in parts (watchlist count, Sign up, account menu) are
 // filled in the browser by HeaderAccount.
 export function SiteHeader() {
+  // The Daily's switch is server config (an env var, not a request-time read), passed to the client nav.
+  const daily = dailyEnabled();
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       {/* md+: logo | centred section pill | actions. The equal 1fr side columns keep the pill on
@@ -19,12 +22,12 @@ export function SiteHeader() {
           <span className="font-display text-base font-bold tracking-tight text-ink">NextResearch</span>
         </ShortcutLink>
         {/* Analysis holds the industries (Deep dive), reports and charts; it replaced Themes. */}
-        <NavPill />
+        <NavPill daily={daily} />
         {/* Tighter spacing on phones so menu + watchlist + account (with the name chip on the
             landing page) still fit beside the logo at 375px; at md the tighter gaps keep logo + pill +
             Sign up inside 768px. */}
         <div className="flex items-center gap-2 justify-self-end sm:gap-3 md:gap-2 lg:gap-3">
-          <MobileMenu />
+          <MobileMenu daily={daily} />
           {/* Not on phones (logo + menu + heart + Sign up + account already fill 375px) nor at
               md, where the five text links take the room; the account menu still has it there. */}
           <span className="hidden sm:contents md:hidden lg:contents">

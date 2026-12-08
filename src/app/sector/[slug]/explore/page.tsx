@@ -6,6 +6,7 @@ import { SectorExplorer } from "@/components/sector-explorer/SectorExplorer";
 import { stagingSessionUser } from "@/lib/staging-user";
 import { NOT_FOUND_METADATA, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials, financialsFor } from "@/lib/financials/load";
+import { dailyEnabled } from "@/lib/daily/enabled";
 import { listScenarioSections, listScenarios } from "@/lib/sector-content/scenarios";
 
 // Cached like the sector overview: the figures are the database snapshot, re-read every 15 minutes.
@@ -65,7 +66,7 @@ export default async function SectorExplorePage({ params }: { params: Promise<{ 
           does, even one rendered from a static page like this. */}
       <Suspense fallback={<ExplorerLoading heatmap={sector.stage === "heatmap"} />}>
         {/* Only this map's scenarios go to the browser (the scenario texts of every sector stay on the server). */}
-        <SectorExplorer slug={slug} figures={figures} stagingUser={stagingSessionUser()} maps={maps} scenarios={listScenarios(slug)} scenarioSections={listScenarioSections(slug)} />
+        <SectorExplorer slug={slug} figures={figures} stagingUser={stagingSessionUser()} maps={maps} scenarios={listScenarios(slug)} scenarioSections={listScenarioSections(slug)} daily={dailyEnabled()} />
       </Suspense>
     </div>
   );

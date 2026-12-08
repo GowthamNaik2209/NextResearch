@@ -4,35 +4,42 @@ export const fmcg: SectorReport = {
   slug: "fmcg",
   title: "India FMCG",
   subtitle: "Who makes India's everyday packs and who earns on them - from edible oil, sugar and milk through food, drink, tobacco and home-care brands to the packs, distributors and apps that reach the shopper",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Volumes back, margins squeezed",
     tone: "neutral",
-    line: "Sep-quarter volumes rebounded off the low 2025 GST-switch base, but crude-linked packs, palm oil, tea and milk are costlier, cigarettes carry a new excise and sugar mills lost most ethanol diversion.",
+    line: "Sep-quarter volumes rebounded off the low 2025 GST-switch base, but crude-linked packs, palm oil and milk are costlier, retail inflation passed 6% and the RBI raised rates twice, cigarettes carry a new excise and sugar mills lost most ethanol diversion.",
   },
   keyStats: [
-    { label: "Online share of FMCG, top 8 metros", value: "about 21%", sub: "Apr-Jun 2026, led by quick commerce (NIQ)" },
+    { label: "FMCG sales to kiranas, Jul-Sep 2026", value: "+8.6%", sub: "fastest in six quarters, rural-led (Bizom distributor data)" },
     { label: "Crude palm oil basic duty", value: "5%", sub: "cut from 10% on 24 Sep 2026; about 11% with cess" },
     { label: "Cigarette tax from 1 Feb 2026", value: "40% GST + excise", sub: "excise of ₹2,050-8,500 per 1,000 sticks on top" },
-    { label: "Sugar output, 2026-27 season", value: "about 29 MT", sub: "from 31.1 MT; 1 MT of imports allowed for Aug-Dec 2026 (Crisil)" },
+    { label: "Retail inflation, Oct 2026", value: "6.09%", sub: "food 8.94%, rural 6.63% (MoSPI); repo raised to 6.00% on 4 Dec" },
   ],
   thesis: [
     {
       title: "Volumes are back, on a low base",
-      body: "NIQ found FMCG volumes down 2% and rural volumes down 5% in Apr-Jun 2026 as crude and fertiliser costs rose. Then the Sep 2026 quarter, against a base hit by the Sep 2025 GST switch, brought the fastest growth in years: HUL's underlying volume grew 7% and sales 15%, Marico's India volume 10%, Britannia's about 13%, and Varun's India cases 22.5%.",
+      body: "NIQ found FMCG volumes down 2% and rural volumes down 5% in Apr-Jun 2026 as crude and fertiliser costs rose. Then the Sep 2026 quarter, against a base hit by the Sep 2025 GST switch, brought the fastest growth in years: HUL's underlying volume grew 7% and sales 15%, Marico's India volume 10%, Britannia's about 13%, Nestle India's double digits and Varun's India cases 22.5%.",
     },
     {
       title: "Costs come from crude, palm, tea and milk",
-      body: "With Gulf shipping severely disrupted since Mar 2026, crude-linked packaging (PET, laminates) and LAB for detergents cost more, palm oil is firm, tea needed 8-10% price rises and milk rose ₹2-4 a litre in Nov 2026. Brands selling ₹5-10 packs pass costs through grammage and calibrated price rises with a lag, so EBITDA margins narrowed at HUL, Dabur, Colgate and Britannia even as sales grew. Marico, buying copra far below its peak, was the exception.",
+      body: "With Gulf shipping severely disrupted since Mar 2026, crude-linked packaging (PET, laminates) and LAB for detergents cost more, palm oil was about 21% dearer and sugar 18% in Sep 2026, and milk rose ₹2-4 a litre in Nov. Brands selling ₹5-10 packs pass costs through grammage and calibrated price rises with a lag, so EBITDA margins narrowed at HUL, Dabur, Godrej Consumer and Britannia, and collapsed at Jyothy, even as sales grew. Marico (cheap copra) and Nestle India were the exceptions.",
     },
     {
       title: "Policy runs the farm and tobacco ends",
-      body: "Edible-oil refiners live on customs duty (cut again on 24 Sep 2026), sugar mills on cane, quota and ethanol prices (diversion curbed for 2026-27), and cigarette makers on excise (40% GST plus a new excise from 1 Feb 2026, which cut ITC's cigarette net revenue 21% in the Sep 2026 quarter). These layers earn on policy calls more than on brands.",
+      body: "Edible-oil refiners live on customs duty (cut again on 24 Sep 2026), sugar mills on cane, quota and ethanol prices (diversion curbed for 2026-27), and cigarette makers on excise (40% GST plus a new excise from 1 Feb 2026, which helped cut ITC's standalone profit about 20% in the Sep 2026 quarter). These layers earn on policy calls more than on brands.",
     },
   ],
 
   developments: [
+    {
+      date: "Dec 2026",
+      title: "RBI raises the repo rate to 6.00%",
+      body: "On 4 Dec 2026 the RBI raised its policy rate by 50 bps to 6.00%, after 25 bps in October, as retail inflation reached 6.09% in October with food at 8.94% and rural inflation at 6.63% (MoSPI, 12 Nov). Higher food prices and dearer credit weigh on household budgets for everyday packs.",
+      impact: "neg",
+      tag: "Macro",
+    },
     {
       date: "Nov 2026",
       title: "Amul and Mother Dairy raise milk prices again",
@@ -43,37 +50,30 @@ export const fmcg: SectorReport = {
     {
       date: "Nov 2026",
       title: "Crisil: ethanol curbs to cut sugar mills' margins",
-      body: "On 9 Nov 2026 Crisil said sugar-based ethanol for the 2026-27 supply year is limited to C-heavy molasses, output will fall to about 29 MT, and rated mills' operating margins will drop 140-160 bps to about 6% in FY27. The cane FRP rose about 3% to ₹365 a quintal.",
+      body: "On 9 Nov 2026 Crisil said sugar-based ethanol for the 2026-27 supply year is limited to C-heavy molasses, output will fall to about 29 MT from 31.1 MT, and rated mills' operating margins will drop 140-160 bps to about 6% in FY27. The cane FRP rose about 3% to ₹365 a quintal.",
       impact: "neg",
       tag: "Sugar",
     },
     {
       date: "Oct-Nov 2026",
-      title: "Sep-quarter results: volumes up, margins down",
-      body: "HUL (underlying volume 7%), Marico (India volume 10%), Godrej Consumer (8%), Dabur (5.5%) and Honasa (31%) grew volumes faster than in years, but crude-linked inputs, palm oil and tea narrowed margins at HUL, Dabur, Colgate and Varun Beverages.",
+      title: "Sep-quarter results: volumes up, most margins down",
+      body: "HUL (underlying volume 7%), Marico (India volume 10%), Godrej Consumer (India 7%), Dabur (5.5%) and Honasa (31%) grew volumes faster than in years, and Bizom's distributor data showed sales to kiranas up 8.6%. Crude-linked inputs and palm oil narrowed margins at HUL, Dabur, Godrej Consumer and Jyothy; Nestle India's widened.",
       impact: "pos",
       tag: "Results",
     },
     {
       date: "Sep 2026",
       title: "NIQ: Apr-Jun volumes fell 2%, rural 5%",
-      body: "NIQ's report (28 Sep 2026) showed 68% of categories losing volume in Apr-Jun 2026, led by detergents, refined oils and toilet soaps, while modern trade volumes rose 17.5% and e-commerce 34.8%.",
+      body: "NIQ's report (28 Sep 2026) showed 68% of categories losing volume in Apr-Jun 2026, led by detergents, refined oils and toilet soaps, while modern trade volumes rose 17.5% and e-commerce 34.8%. Its Jul-Sep report had not been found by early Dec.",
       impact: "neg",
       tag: "Demand",
     },
     {
       date: "Sep 2026",
       title: "Edible-oil import duty cut before the festive season",
-      body: "From 24 Sep 2026 the basic duty on crude palm and soybean oil fell to 5% from 10% (about 11% effective), crude sunflower oil to nil and refined oils to 27.5%, after vegetable oil prices rose nearly 20% in a year.",
+      body: "From 24 Sep 2026 the basic duty on crude palm and soybean oil fell to 5% from 10% (about 11% effective), crude sunflower oil to nil, refined palm and soybean oil to 27.5% and refined sunflower oil to 22.5%, after vegetable oil prices rose nearly 20% in a year.",
       impact: "neutral",
       tag: "Duties",
-    },
-    {
-      date: "Feb 2026",
-      title: "Cigarettes move to 40% GST plus new excise",
-      body: "From 1 Feb 2026 the GST compensation cess ended and cigarettes paid 40% GST plus a central excise of ₹2,050-8,500 per 1,000 sticks under the Central Excise (Amendment) Act, 2025; makers raised pack prices in steps through 2026.",
-      impact: "neg",
-      tag: "Tobacco",
     },
   ],
 
@@ -82,25 +82,25 @@ export const fmcg: SectorReport = {
     narrative: [
       "India's FMCG chain has four layers: farm and commodity makers of edible oil, rice, sugar, milk and feed; food, drink and tobacco brands; the home and personal care majors that sell soap, shampoo, toothpaste and detergent; and the ingredient makers, packaging converters, distributors, supermarkets and quick-commerce apps that make and move the pack.",
       "Most volume still moves in ₹1-10 sachets and small packs through distributors to India's kiranas, so brands absorb cost changes by changing grams or taking small price rises. The GST cut to 5% on most packs (22 Sep 2025) disrupted the Sep 2025 quarter and set up the 2026 rebound.",
-      "Two forces shape 2026: costs from the Gulf shipping disruption (crude-linked packs, detergent chemicals, palm oil) and the shift of metro shopping to quick commerce, which now sells a large share of brands' online volume and is squeezing distributors.",
+      "Three forces shape late 2026: costs from the Gulf shipping disruption (crude-linked packs, detergent chemicals, palm oil); food inflation near 9% with two RBI rate rises (repo 6.00% from 4 Dec); and the shift of metro shopping to quick commerce, which sells most of brands' online volume and is squeezing distributors.",
     ],
     chart: {
       title: "Volume growth in the Sep 2026 quarter, by company (underlying or reported volume)",
       unit: "% year on year",
-      source: "Company results and coverage, Oct-Nov 2026 (Honasa, Varun Beverages India, Britannia, Marico India, Godrej Consumer, HUL, Dabur India)",
+      source: "Company results and coverage, Oct-Nov 2026 (Honasa, Varun Beverages India, Britannia, Marico India, Godrej Consumer India, HUL, Dabur India)",
       kind: "categories",
       points: [
         { label: "Honasa", value: 31.3 },
         { label: "Varun Beverages (India)", value: 22.5 },
         { label: "Britannia", value: 13 },
         { label: "Marico (India)", value: 10 },
-        { label: "Godrej Consumer", value: 8 },
+        { label: "Godrej Consumer (India)", value: 7 },
         { label: "Hindustan Unilever", value: 7 },
         { label: "Dabur (India)", value: 5.5 },
       ],
     },
     snapshot: [
-      { label: "FMCG volume, Apr-Jun 2026 (NIQ)", value: "down 2%", tone: "neg" },
+      { label: "Food inflation, Oct 2026 (MoSPI)", value: "8.94%", tone: "neg" },
       { label: "Rural FMCG volume, Apr-Jun 2026 (NIQ)", value: "down 5%", tone: "neg" },
       { label: "Quick commerce share of online sales at Dabur, Britannia, Tata Consumer (early 2026)", value: "70-75%", tone: "pos" },
       { label: "India's edible oil imported", value: "nearly two-thirds", tone: "neutral" },
@@ -119,8 +119,8 @@ export const fmcg: SectorReport = {
 
   drivers: [
     { title: "Rural recovery", metric: "Rural volume down 5% in Apr-Jun 2026 (NIQ)", body: "A weak 2026 monsoon and costly fertiliser hit farm incomes; the Sep-quarter rebound came on a low GST-switch base, so the 2027 monsoon decides whether it lasts." },
-    { title: "Input costs", metric: "Gulf disrupted since Mar 2026", body: "Crude-linked packaging and detergent chemicals, palm oil, tea and milk rose; brands pass costs through grammage and calibrated price rises with a lag." },
-    { title: "Quick commerce", metric: "About 21% of FMCG sales online in the top 8 metros", body: "Apps sell more premium packs and give brands data, but squeeze distributors and add trade spend; tier-2 cities are next." },
+    { title: "Input costs", metric: "Palm oil +21%, sugar +18% (Sep 2026, YoY)", body: "Crude-linked packaging and detergent chemicals, palm oil, sugar and milk rose with Gulf shipping disrupted since Mar 2026; brands pass costs through grammage and calibrated price rises with a lag." },
+    { title: "Quick commerce", metric: "18% of FMCG sales online in the top 8 metros (NIQ, Oct-Dec 2025)", body: "Apps sell more premium packs and give brands data, but squeeze distributors and add trade spend; tier-2 cities are next." },
     { title: "Tax and duties", metric: "GST 5% on most packs since Sep 2025", body: "The GST cut lowered pack prices; the 40% rate on sugary drinks, new cigarette excise and edible-oil duty cuts move margins in their categories." },
   ],
   mix: {
@@ -140,7 +140,7 @@ export const fmcg: SectorReport = {
     ],
     economic: [
       { point: "Volumes rebounded in the Sep 2026 quarter on a low base, with urban premium packs growing fastest.", impact: "pos" },
-      { point: "The Gulf shipping disruption keeps crude-linked packs, LAB and palm oil costly, narrowing margins.", impact: "neg" },
+      { point: "The Gulf shipping disruption keeps crude-linked packs, LAB and palm oil costly, and food inflation of about 9% plus a 6.00% repo rate squeeze household budgets.", impact: "neg" },
     ],
     social: [
       { point: "Metro shoppers move top-up buying to 10-minute apps and premium formats.", impact: "pos" },
@@ -175,11 +175,11 @@ export const fmcg: SectorReport = {
 
   companyNews: [
     { key: "hindunilvr", date: "Oct 2026", development: "Q2 FY27 underlying sales grew 15% and volume 7%, the fastest in 14 quarters; home care grew 22% while EBITDA margin narrowed about 140 bps on elevated input costs.", impact: "Majors' volumes are recovering, but costs are eating part of the gain.", tone: "pos" },
-    { key: "itc", date: "Nov 2026", development: "Q2 FY27 standalone profit fell about 20%; cigarette gross revenue rose 78% but net revenue fell 21% after the new excise, while several food categories grew over 20%.", impact: "The 2026 tax change reset cigarette margins; foods carry growth.", tone: "neg" },
-    { key: "vbl", date: "Oct 2026", development: "Jul-Sep 2026 volume rose 28.7%, with India up 22.5%; revenue rose about 33% but gross margin fell over 300 bps on packaging costs.", impact: "Weather drives volumes; crude-linked PET drives margins.", tone: "neutral" },
+    { key: "itc", date: "Nov 2026", development: "Q2 FY27 standalone profit fell about 20% and EBITDA margin to about 18% from 31% after the new cigarette excise, while FMCG categories grew over 20% with wider margins (company results, 2 Nov).", impact: "The 2026 tax change reset cigarette margins; foods carry growth.", tone: "neg" },
+    { key: "nestleind", date: "Oct 2026", development: "Q2 FY27 sales rose about 20% with double-digit volume growth across product groups, and EBITDA margin widened to about 23.8% from 21.8% (company results, 15 Oct).", impact: "Strong brands with pricing power can grow volume and margin together even in a costly year.", tone: "pos" },
     { key: "marico", date: "Nov 2026", development: "Q2 FY27 revenue rose 13% and profit 31%; India volume grew 10% and EBITDA margin widened about 200 bps on copra far below its peak.", impact: "Shows how much a cheap key input lifts an FMCG margin.", tone: "pos" },
     { key: "britannia", date: "Nov 2026", development: "Q2 FY27 sales rose about 16% with volume up about 13% and a 3.5% price rise that covered only part of input inflation; profit rose about 11%.", impact: "₹5-10 food packs are growing again, but palm, wheat, sugar and milk costs cap margins.", tone: "pos" },
-    { key: "balrampur", date: "Nov 2026", development: "Q2 FY27 sugar segment profit rose about 166% on higher prices, but distillery revenue fell about 20% with ethanol prices unrevised; its PLA bioplastic plant is due to start.", impact: "Sugar mills earn on sugar while ethanol policy holds distilleries back.", tone: "neutral" },
+    { key: "godrejcp", date: "Oct 2026", development: "Q2 FY27 consolidated sales rose about 19%; India volume grew 7%, held back by a weak household-insecticide season, and EBITDA margin narrowed about 120 bps on crude-linked inputs, with price catch-up expected over 3-4 months (company results, 29 Oct).", impact: "Home-care makers feel crude first and pass it on with a lag.", tone: "neutral" },
   ],
 
   risks: [
@@ -189,16 +189,16 @@ export const fmcg: SectorReport = {
     { risk: "Another cigarette excise rise in the Feb 2027 Budget pushes smokers to smuggled brands", mitigant: "Stepped price rises, new variants and enforcement against smuggling", severity: "medium" },
   ],
   outlook: {
-    bull: "Crude eases as Gulf shipping normalises, a normal 2027 monsoon lifts rural incomes and volume growth holds high single digits while margins recover.",
+    bull: "Crude eases as Gulf shipping normalises, food inflation cools so the RBI can pause, a normal 2027 monsoon lifts rural incomes and volume growth holds high single digits while margins recover.",
     base: "Volumes grow mid-single digits as the base normalises, calibrated price rises restore margins over FY27-28, and quick commerce keeps gaining metro share.",
-    bear: "Costs stay high through 2027, a second weak monsoon hits rural demand, and channel conflict and another tobacco tax rise squeeze margins.",
+    bear: "Costs and food inflation stay high through 2027 with more rate rises, a second weak monsoon hits rural demand, and channel conflict and another tobacco tax rise squeeze margins.",
   },
   reading: [
+    { title: "CPI for October 2026", source: "MoSPI", url: "https://www.mospi.gov.in/uploads/latestreleasesfiles/1794480048335-Press%20Release%20of%20CPI%20for%20October%202026%20.pdf", year: "2026" },
     { title: "HUL Q2 FY27 results: sales growth hits 14-quarter high, margins shrink", source: "Goodreturns", url: "https://www.goodreturns.in/news/hul-q2fy27-results-sales-growth-hits-14-quarter-high-margins-shrink-dividend-announced-1543541.html", year: "2026" },
     { title: "FMCG growth moderates in June quarter: NielsenIQ", source: "Daily Pioneer", url: "https://dailypioneer.com/news/fmcg-growth-moderates-in-june-quarter-nielseniq", year: "2026" },
     { title: "Government reduces edible oil import duty: crude palm and soybean oil cut to 5%", source: "Angel One", url: "https://www.angelone.in/news/market-updates/government-reduces-edible-oil-import-duty-crude-palm-and-soybean-oil-rate-cut-to-5", year: "2026" },
     { title: "Ethanol production curbs, higher cane costs to weigh on sugar mills' profitability", source: "KNN India (Crisil Ratings)", url: "https://knnindia.co.in/news/newsdetails/sectors/agri-food/ethanol-production-curbs-higher-cane-costs-to-weigh-on-sugar-mills-profitability-crisil-ratings", year: "2026" },
     { title: "ITC Q2 FY27 result: net profit drops 20%", source: "Upstox", url: "https://upstox.com/news/market-news/earnings/itc-q2-fy-27-result-net-profit-drops-20-yo-y-cigarette-business-sees-growth-sequentially/article-202841/", year: "2026" },
-    { title: "Quick commerce drives up to 75% of online sales for leading FMCG companies", source: "Angel One", url: "https://www.angelone.in/news/market-updates/quick-commerce-drives-up-to-75-of-online-sales-for-leading-fmcg-companies", year: "2026" },
   ],
 };

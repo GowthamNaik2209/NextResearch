@@ -11,7 +11,7 @@ export const manipalHospitals: IpoReport = {
   icon: "MHE",
   sectorLabel: "Hospitals & healthcare delivery",
   tagline: "India's largest hospital network by beds, now listed after a ₹9,275 Cr IPO",
-  asOf: "Oct 2026",
+  asOf: "Dec 2026",
   ticker: "MANIPALHOS",
 
   status: {

@@ -4,12 +4,12 @@ export const hotels: SectorReport = {
   slug: "hotels",
   title: "India Hotels & Travel",
   subtitle: "Hotel rooms, holidays, flights, airports and the networks that sell trips - a market where demand runs ahead of new rooms",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive on hotels, cautious on air",
     tone: "pos",
-    line: "Domestic demand keeps premium hotels fuller and pricier while new rooms arrive slowly; tight air capacity, weak foreign arrivals and the record signing pipeline are the things to watch.",
+    line: "Domestic demand keeps premium hotels fuller and pricier while new rooms arrive slowly; tight air capacity, weak foreign arrivals, higher borrowing costs for hotel owners and the record signing pipeline are the things to watch.",
   },
   keyStats: [
     { label: "India hotel RevPAR, CY2025", value: "₹5,400-5,600", sub: "occupancy 63-65%, ADR ₹8,500-8,700 (HVS Anarock)" },
@@ -34,9 +34,16 @@ export const hotels: SectorReport = {
 
   developments: [
     {
+      date: "4 Dec 2026",
+      title: "Strong growth, but money costs more",
+      body: "GDP grew 7.9% in Q2 FY27 (NSO) and the RBI raised its FY27 forecast to 7.5%, supporting leisure and business travel, but lifted the repo rate 50 bps to 6.00% - its second hike since October - raising borrowing costs for hotel owners building new rooms (RBI).",
+      impact: "neutral",
+      tag: "Macro",
+    },
+    {
       date: "Oct 2026",
-      title: "IHCL and ITC Hotels post strong Q2 FY27",
-      body: "IHCL's revenue rose 21% to ₹2,566 Cr with domestic same-store RevPAR up 25%, and it raised FY27 revenue guidance to 15-17% (26 Oct). ITC Hotels' revenue rose ~26% with RevPAR up 21%.",
+      title: "IHCL and ITC Hotels lift room revenue sharply",
+      body: "IHCL's domestic same-store RevPAR rose 25% in Q2 FY27 and it raised its FY27 revenue guidance (26 Oct); ITC Hotels' RevPAR rose 21% (company filings). Room rates, not new rooms, drove the gains.",
       impact: "pos",
       tag: "Results",
     },
@@ -67,13 +74,6 @@ export const hotels: SectorReport = {
       body: "Lemon Tree's board approved a scheme on 9 Jan to move owned hotels into Fleur Hotels, with Warburg Pincus investing up to ₹960 Cr; CCI approved it in Apr and the NCLT application followed in Oct. Fleur's listing is targeted for 2027.",
       impact: "neutral",
       tag: "Restructuring",
-    },
-    {
-      date: "Sep 2025",
-      title: "GST on mid-priced rooms cut to 5%",
-      body: "From 22 Sep 2025, rooms up to ₹7,500 a night carry 5% GST without input tax credit (Notification 15/2025-Central Tax (Rate)); rooms above stay at 18% with credit - a boost for midscale and budget hotels.",
-      impact: "pos",
-      tag: "Policy",
     },
   ],
 
@@ -134,8 +134,8 @@ export const hotels: SectorReport = {
       { point: "Conflict and security events (Pahalgam, West Asia) cut arrivals and close routes at short notice.", impact: "neg" },
     ],
     economic: [
-      { point: "Rising incomes and domestic leisure spending keep premium hotels full; ICRA sees 7-9% industry revenue growth in FY27.", impact: "pos" },
-      { point: "Jet fuel prices and a weaker rupee raise airfares and outbound package costs.", impact: "neg" },
+      { point: "GDP growth of 7.9% in Q2 FY27 (NSO) and domestic leisure spending keep premium hotels full; ICRA sees 7-9% industry revenue growth in FY27.", impact: "pos" },
+      { point: "Jet fuel prices and a strong US dollar raise airfares and outbound package costs; RBI's hikes to 6.00% (Oct-Dec 2026) raise owners' borrowing costs.", impact: "neg" },
     ],
     social: [
       { point: "Weddings, pilgrimages and short 'staycations' are now the core of hotel demand.", impact: "pos" },
@@ -169,9 +169,9 @@ export const hotels: SectorReport = {
   ],
 
   companyNews: [
-    { key: "indhotel", date: "Oct 2026", development: "Q2 FY27 revenue rose 21% to ₹2,566 Cr and profit 23% to ₹349 Cr; domestic same-store RevPAR up 25%; FY27 guidance raised to 15-17%.", impact: "Sets the pace for the sector and confirms rate-led growth at premium hotels.", tone: "pos" },
-    { key: "itchotels", date: "Oct 2026", development: "Q2 FY27 revenue rose ~26% to about ₹1,054 Cr and net profit ~52% to about ₹203 Cr, with RevPAR up 21%.", impact: "Luxury owner-operators are converting rate gains into profit.", tone: "pos" },
-    { key: "thomascook", date: "Nov 2026", development: "Q2 FY27 pre-exceptional profit before tax roughly flat at about ₹85 Cr while total income fell ~5%.", impact: "Outbound travel is softer than domestic hotels; forex held up.", tone: "neutral" },
+    { key: "indhotel", date: "Oct 2026", development: "Q2 FY27 domestic same-store RevPAR rose 25%, and it raised its FY27 revenue guidance by 300 bps (company, 26 Oct).", impact: "Sets the pace for the sector and confirms rate-led growth at premium hotels.", tone: "pos" },
+    { key: "itchotels", date: "Oct 2026", development: "Q2 FY27 RevPAR rose 21%, with rate gains carried through to earnings (company filing).", impact: "Luxury owner-operators are converting rate gains into profit.", tone: "pos" },
+    { key: "thomascook", date: "Nov 2026", development: "Q2 FY27 income fell from a year earlier as outbound holidays softened, while the forex business held up (company).", impact: "Outbound travel is softer than domestic hotels; forex held up.", tone: "neutral" },
     { key: "lemontree", date: "Jan 2026", development: "Board approved moving owned hotels into Fleur Hotels with Warburg Pincus investing up to ₹960 Cr; NCLT application filed Oct 2026.", impact: "Another chain separating brand fees from hotel ownership.", tone: "neutral" },
     { key: "bls", date: "Dec 2025", development: "Delhi High Court quashed the MEA's two-year tender debarment (18 Dec 2025).", impact: "Removes an overhang on India-mission contracts, though MEA may reissue a notice.", tone: "pos" },
     { key: "tbotek", date: "Oct 2025", development: "Completed the acquisition of US luxury wholesaler Classic Vacations (up to US$125m) on 2 Oct.", impact: "Indian travel platforms are buying overseas demand, not just selling to Indians.", tone: "neutral" },
@@ -181,7 +181,7 @@ export const hotels: SectorReport = {
     { risk: "The record signing pipeline opens together and caps room rates", mitigant: "Openings lag signings by years; leaders shift to fee income", severity: "medium" },
     { risk: "Air capacity stays short (groundings, SpiceJet distress, crew rules)", mitigant: "Aircraft deliveries resume; new airports add slots; drive-to tourism grows", severity: "medium" },
     { risk: "Conflict or terror events hit arrivals and routes", mitigant: "Domestic leisure and weddings dominate demand", severity: "high" },
-    { risk: "Leverage at owners and new listings' promoter stake sales", mitigant: "IPO proceeds repaid debt at most owners; strong cash flows from mature hotels", severity: "low" },
+    { risk: "Leverage at owners as rates rise (repo 6.00% from Dec 2026), and new listings' promoter stake sales", mitigant: "IPO proceeds repaid debt at most owners; strong cash flows from mature hotels", severity: "low" },
   ],
   outlook: {
     bull: "Supply keeps lagging, premium occupancy holds in the mid-70s and rates rise high single digits; airlines restore capacity and foreign arrivals recover, lifting every link of the chain.",

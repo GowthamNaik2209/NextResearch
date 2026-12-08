@@ -475,3 +475,71 @@ model IpoLive {
   data      Json
   updatedAt DateTime @updatedAt
 }
+
+// One built edition of NextResearch Daily: the whole newspaper page for one trading day, built overnight
+// and stored as JSON so reading it is a single row lookup. `covers` is the trading day it reports on;
+// `editionDate` is the day it is published under (for a closed day, the next morning's date).
+model DailyEdition {
+  covers      DateTime @id @db.Date
+  editionDate DateTime @unique @db.Date
+  publishAt   DateTime
+  builtAt     DateTime @default(now())
+  // "built" or "partial" (some sections could not be filled).
+  status      String
+  marketDay   Boolean
+  // The industry spotlighted on a closed day, if any.
+  spotlight   String?
+  data        Json
+  notes       String[] @default([])
+
+  @@index([publishAt])
+}
+
+// One news headline kept from the nightly sweep, tied to a covered company and its industry. Unique per
+// article url, so a headline seen on two nights is stored once; editionCovers marks the edition that used it.
+model StoredHeadline {
+  url           String    @id
+  ticker        String
+  sectorSlug    String
+  headline      String
+  source        String
+  publishedAt   DateTime
+  fetchedAt     DateTime  @default(now())
+  editionCovers DateTime? @db.Date
+
+  @@index([publishedAt])
+  @@index([ticker, publishedAt])
+}
+
+// One exchange filing kept from the nightly sweep. The key is the NSE sequence id, else the PDF url, so a
+// filing seen twice is stored once; editionCovers marks the edition that used it.
+model StoredFiling {
+  key           String    @id
+  ticker        String
+  type          String
+  subject       String
+  summary       String
+  url           String
+  filedAt       DateTime
+  valueCr       Float?
+  editionCovers DateTime? @db.Date
+
+  @@index([filedAt])
+  @@index([ticker, filedAt])
+}
+
+// Progress of one nightly job for one day, so a sweep split across several runs resumes where it stopped
+// and two runs never work the same slice (leaseUntil). Unique per day and kind.
+model DailyRun {
+  id         String    @id @default(cuid())
+  day        DateTime  @db.Date
+  // "sweep"
+  kind       String
+  cursor     Int       @default(0)
+  total      Int       @default(0)
+  leaseUntil DateTime?
+  finishedAt DateTime?
+  startedAt  DateTime  @default(now())
+
+  @@unique([day, kind])
+}

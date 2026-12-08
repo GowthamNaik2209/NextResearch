@@ -1,0 +1,107 @@
+import type { IndustryBlock } from "@/lib/daily/types";
+import { CompanyName, Go, Label, Out, Pct, Section, Txt, dayMid } from "./ui";
+
+const Following = () => <span className="ml-1.5 whitespace-nowrap text-label font-semibold text-accent">Following</span>;
+
+/** The diverging bar chart of every module's 1-day move; hidden when no module has a move (a closed day). */
+function Bars({ rows, follows }: { rows: IndustryBlock[]; follows: Set<string> }) {
+  const moves = rows.map((r) => r.dayPct).filter((v): v is number => v != null && Number.isFinite(v));
+  const max = Math.max(...moves.map(Math.abs), 0.01);
+  return (
+    <div role="list" aria-label="Each industry's 1-day move">
+      {rows.map((r) => {
+        const news = r.headlines.length > 0 || r.filings.length > 0;
+        const v = r.dayPct;
+        const w = v == null ? 0 : (Math.abs(v) / max) * 50;
+        return (
+          <div role="listitem" key={r.sectorSlug} className="grid grid-cols-[minmax(0,1fr)_80px_56px] items-center gap-2 py-0.5 text-label leading-snug sm:grid-cols-[minmax(0,1fr)_110px_56px]">
+            <span className={`[overflow-wrap:anywhere] ${news ? "font-semibold" : ""}`}>
+              {r.name}
+              {follows.has(r.sectorSlug) && <Following />}
+            </span>
+            <span className="relative h-3 before:absolute before:-bottom-0.5 before:-top-0.5 before:left-1/2 before:border-l before:border-ink-soft">
+              {v != null && w > 0 && (
+                <i
+                  className={`daily-grow absolute top-px h-2.5 rounded-sm ${v >= 0 ? "bg-pos" : "bg-danger"}`}
+                  style={v >= 0 ? { left: "50%", width: `${w}%`, transformOrigin: "left" } : { right: "50%", width: `${w}%`, transformOrigin: "right" }}
+                />
+              )}
+            </span>
+            {v != null ? <Pct v={v} className="text-right" /> : <Label className="text-right">n/a</Label>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function Block({ b, following }: { b: IndustryBlock; following: boolean }) {
+  return (
+    <div className="border-t border-line py-3.5">
+      <h3 className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-display text-story font-bold">
+        <span className="[overflow-wrap:anywhere]">
+          {b.name}
+          {following && <Following />}
+        </span>
+        {b.dayPct != null && <Pct v={b.dayPct} className="ml-auto font-normal" />}
+      </h3>
+      {b.line && (
+        <p className="my-1.5 text-ink-soft">
+          <Txt>{b.line}</Txt>
+        </p>
+      )}
+      {b.headlines.map((h) => (
+        <p key={h.url} className="my-1.5 [overflow-wrap:anywhere]">
+          <Out href={h.url}>
+            <Txt>{h.headline}</Txt>
+          </Out>{" "}
+          <Label>· {h.source}</Label>
+        </p>
+      ))}
+      {b.filings.map((f) => (
+        <p key={f.key} className="mt-1.5 border-l-2 border-accent pl-2.5 [overflow-wrap:anywhere]">
+          <CompanyName name={f.companyName} slug={f.slug} className="font-medium" />: <Txt>{f.subject}</Txt>
+          {f.sizeLine && (
+            <Label>
+              {" "}
+              · <Txt>{f.sizeLine}</Txt>
+            </Label>
+          )}
+        </p>
+      ))}
+      <p className="mt-1.5">
+        <Go href={`/sector/${b.sectorSlug}`}>Industry map</Go>
+      </p>
+    </div>
+  );
+}
+
+/** Every industry and policy basket's move (followed ones first), then a block for each with news or a material filing. */
+export function Industries({ rows, follows, covers }: { rows: IndustryBlock[]; follows: Set<string>; covers: string }) {
+  const ordered = [...rows].sort((a, b) => Number(follows.has(b.sectorSlug)) - Number(follows.has(a.sectorSlug)));
+  const withMove = rows.some((r) => r.dayPct != null && Number.isFinite(r.dayPct));
+  const blocks = ordered.filter((r) => r.headlines.length > 0 || r.filings.length > 0);
+  const quiet = rows.length - blocks.length;
+  const quietLine = quiet
+    ? `Quiet day for ${quiet} ${quiet === 1 ? "industry or policy" : "industries and policies"}: no news or material filings on ${dayMid(covers)}.`
+    : "";
+  return (
+    <Section id="ind" title="Industries" sub={withMove ? "1-day move of each industry and policy basket · bold ones made news" : "News and filings by industry and policy"}>
+      <div className={`grid grid-cols-1 gap-7 ${withMove ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""}`}>
+        {withMove && <Bars rows={ordered} follows={follows} />}
+        <div>
+          {blocks.length ? (
+            <div className="grid grid-cols-1 gap-x-7 sm:grid-cols-2">
+              {blocks.map((b) => (
+                <Block key={b.sectorSlug} b={b} following={follows.has(b.sectorSlug)} />
+              ))}
+            </div>
+          ) : (
+            <p className="text-ink-soft">No industry or policy had news or a material filing on {dayMid(covers)}.</p>
+          )}
+          {quietLine && blocks.length > 0 && <p className="mt-3.5 text-label text-ink-soft">{quietLine}</p>}
+        </div>
+      </div>
+    </Section>
+  );
+}

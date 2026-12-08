@@ -76,9 +76,11 @@ type Props = {
   /** This map's what-if scenarios and their headings (from the page: the bundle carries no sector's). */
   scenarios?: Scenario[];
   scenarioSections?: ScenarioSection[];
+  /** The Daily's switch (DAILY_ENABLED), read by the explore page, for the phone menu. */
+  daily: boolean;
 };
 
-export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], scenarios = [], scenarioSections = [] }: Props) {
+export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], scenarios = [], scenarioSections = [], daily }: Props) {
   const searchParams0 = useSearchParams();
   // Fill this sector's suppliers (`f`) before anything below reads them. Idempotent (the same
   // figures land in the same places), so running it during render is safe.
@@ -650,7 +652,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
         </div>
         <div className="user-nav">
           {/* Same phone-only site menu as the rest of the site (it hides itself from md up). */}
-          <MobileMenu hideFrom="min-[1001px]:hidden" />
+          <MobileMenu hideFrom="min-[1001px]:hidden" daily={daily} />
           <ShortcutLink
             href="/watchlist"
             shortcut="W"

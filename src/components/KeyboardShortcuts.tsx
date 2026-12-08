@@ -15,9 +15,21 @@ const ROUTES: Record<string, string> = {
   KeyB: "/baskets",
   KeyC: "/connections",
   KeyU: "/updates",
+  KeyD: "/daily",
   Slash: "/#how",
   KeyW: "/watchlist",
 };
+
+// Mac only: on Windows and Linux, Alt+D is the browser's own "focus the address bar" (Chrome, Edge,
+// Firefox), so there the key is left to the browser (no navigation, no preventDefault) and the
+// tooltip names no shortcut.
+const MAC_ONLY = new Set(["D"]);
+
+/** The routes the shortcuts open: ⌥D only while the Daily is on (DAILY_ENABLED, passed down from the root layout). */
+export function routesFor(daily: boolean): Record<string, string> {
+  return daily ? ROUTES : Object.fromEntries(Object.entries(ROUTES).filter(([code]) => code !== "KeyD"));
+}
+const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
 // UserMenu listens for this to open/close the account dropdown (⌥P).
 export const ACCOUNT_MENU_EVENT = "nr:toggle-account-menu";
@@ -31,14 +43,15 @@ function isTyping(target: EventTarget | null) {
   return target.isContentEditable || ["TEXTAREA", "SELECT"].includes(target.tagName);
 }
 
-export function KeyboardShortcuts() {
+export function KeyboardShortcuts({ daily }: { daily: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || e.repeat || isTyping(e.target)) return;
-      const route = ROUTES[e.code];
+      if (e.code.startsWith("Key") && MAC_ONLY.has(e.code.slice(3)) && !isMac()) return;
+      const route = routesFor(daily)[e.code];
       // Already on the landing page: scroll directly, since pushing the same "/#how" again
       // (after scrolling back up) is a no-op.
       if (e.code === "Slash" && pathname === "/") document.getElementById("how")?.scrollIntoView({ behavior: "smooth" });
@@ -52,18 +65,20 @@ export function KeyboardShortcuts() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [router, pathname]);
+  }, [router, pathname, daily]);
 
   return null;
 }
 
 const noSubscribe = () => () => {};
-const getModifier = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌥" : "Alt+");
+const getModifier = () => (isMac() ? "⌥" : "Alt+");
 
 // The hint for a tooltip, e.g. "⌥B" on a Mac or "Alt+B" elsewhere. null on the server / first
-// hydration pass (the platform is unknown there), so callers fall back to the bare label.
+// hydration pass (the platform is unknown there), so callers fall back to the bare label; null too
+// for a Mac-only key off a Mac.
 export function useShortcutHint(key: string) {
   const modifier = useSyncExternalStore(noSubscribe, getModifier, () => null);
+  if (modifier === "Alt+" && MAC_ONLY.has(key)) return null;
   return modifier && modifier + key;
 }
 

@@ -206,6 +206,36 @@ export function parsePeers(peers: string, companyId: string | null): Fundamental
   return { peerCount: Number.isFinite(count) ? count : null, median, self: selfRow ? peerMetrics(cellsOf(selfRow)) : null };
 }
 
+export type Quarters = { quarters: string[]; sales: (number | null)[]; opm: (number | null)[]; netProfit: (number | null)[] };
+
+/**
+ * Screener's quarterly table (#quarters): the quarter labels ("Sep 2026") oldest first, with sales
+ * ("Revenue" for lenders), OPM % and net profit per quarter, each as long as the labels. A row the
+ * table lacks is all null; null when there is no table or no sales row.
+ */
+export function parseQuarters(html: string): Quarters | null {
+  const table = sectionTable(html, "quarters");
+  if (!table) return null;
+  const t = parseDataTable(table);
+  const row = (re: RegExp) => t.rows.find((r) => re.test(r.label))?.values;
+  const sales = row(/^(Sales|Revenue)$/);
+  if (t.cols.length === 0 || !sales) return null;
+  const fit = (v: (number | null)[] | undefined) => t.cols.map((_, i) => v?.[i] ?? null);
+  return { quarters: t.cols, sales: fit(sales), opm: fit(row(/^OPM %$/)), netProfit: fit(row(/^Net Profit$/)) };
+}
+
+/** A company's quarterly table, read fresh (no cache: the nightly build needs a new quarter the minute it appears). */
+export async function getQuarters(slug: string): Promise<Quarters | null> {
+  try {
+    const base = `https://www.screener.in/company/${encodeURIComponent(slug)}`;
+    let html = await fetchText(`${base}/consolidated/`);
+    if (!html || !isUsablePage(html)) html = (await fetchText(`${base}/`)) ?? html;
+    return html ? parseQuarters(html) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getFundamentals(slug: string): Promise<Fundamentals | null> {
   // Key carries a shape version so a deploy never serves objects cached by older code.
   return cached(`fund:v3:${slug}`, 6 * 60 * 60 * 1000, async () => {
