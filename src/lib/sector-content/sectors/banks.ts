@@ -19,7 +19,7 @@ const banks = {
  headerSub: "How India's credit is made: from the niche lenders that meet borrowers, through the banks that hold the deposits, to the groups and state lenders behind them and the RBI rails underneath",
  whyNow: [
   "Non-food bank credit grew 19.1% a year to 30 Sep 2026, from 11.2% a year earlier (RBI).",
-  "RBI raised the repo rate 25 bps to 5.50% on 7 Oct 2026 and turned to tightening.",
+  "RBI raised the repo rate 50 bps to 6.00% on 4 Dec 2026, its second hike in a row after 25 bps in Oct.",
   "Foreign banks are buying in: MUFG took 20% of Shriram, Emirates NBD 60% of RBL (2026).",
  ],
  thesisSummary: [
@@ -27,7 +27,7 @@ const banks = {
   "NBFCs win niches (gold, vehicles, MSME) but pay more for funds and feel rate hikes first.",
   "Bad loans are at a multi-decade low (1.8%, Mar 2026); unsecured credit is the swing risk.",
  ],
- featuredSignals: ["Fortnightly bank credit and deposit growth, and the gap between them (RBI Weekly Statistical Supplement)", "Monthly sectoral deployment of bank credit: services, NBFCs, personal loans (RBI)", "MPC decisions on the repo rate after the Oct 2026 hike and turn to 'calibrated tightening'", "Gross NPA, capital ratios and stress tests in RBI's Financial Stability Report (Jun / Dec)", "Microfinance overdues and portfolio (MFIN Micrometer, quarterly)", "Quarterly net interest margin, credit cost and CASA ratio at the large banks", "IDBI Bank sale to Fairfax (RBI approval and open offer) and further foreign stakes in banks and NBFCs"],
+ featuredSignals: ["Fortnightly bank credit and deposit growth, and the gap between them (RBI Weekly Statistical Supplement)", "Monthly sectoral deployment of bank credit: services, NBFCs, personal loans (RBI)", "MPC decisions on the repo rate after the Oct and Dec 2026 hikes (6.00% since 4 Dec)", "Gross NPA, capital ratios and stress tests in RBI's Financial Stability Report (Jun / Dec)", "Microfinance overdues and portfolio (MFIN Micrometer, quarterly)", "Quarterly net interest margin, credit cost and CASA ratio at the large banks", "IDBI Bank sale to Fairfax (RBI approval and open offer) and further foreign stakes in banks and NBFCs"],
  dataStatus: "demo",
  integratorZoneId: "large_banks",
  integratorHeading: "Large banks",
@@ -206,7 +206,7 @@ const banks = {
   whyItMatters:"Every lender's growth, cost of funds and capital depend on the rules set here. One RBI decision - a rate move, a risk-weight change, an embargo on a lender - can reprice the whole chain within days. The refinancers keep credit flowing to segments banks would otherwise skip.",
   valuePoolDescription:"Most of this zone is public and unlisted. The listed exposure is through ARCs (Edelweiss), which earn management fees and recoveries on bad loans they buy at a discount - a business that grows when banks are under stress and shrinks when, as now, bad loans are at a multi-decade low.",
   bottlenecks:["Slow insolvency resolution through NCLT", "ARC capital and RBI's tighter ARC rules", "Refinance budgets set by government"],
-  keyDrivers:["RBI's rate cycle (repo 5.50% after the Oct 2026 hike)", "Risk-weight and liquidity rules", "Refinance windows for MSME, farm and housing lenders", "Bad-loan sales and IBC recoveries"],
+  keyDrivers:["RBI's rate cycle (repo 6.00% after the Oct and Dec 2026 hikes)", "Risk-weight and liquidity rules", "Refinance windows for MSME, farm and housing lenders", "Bad-loan sales and IBC recoveries"],
   keyRisks:["Sudden regulatory tightening (risk weights, embargoes)", "Policy shift to support growth over prudence", "Low bad-loan supply limiting ARC business"],
   investorMetrics:["Repo rate, stance and liquidity (RBI)", "System GNPA, capital and stress tests (FSR)", "Refinance volumes (NABARD, SIDBI, NHB)", "ARC security receipts and recoveries"],
   relatedComponents:["large_banks","psu_banks","credit_rails","infra_lenders"],
@@ -342,7 +342,7 @@ const banks = {
  ifci: {name:"IFCI", listed:true, role:"Legacy government development lender, now small; the government is consolidating its subsidiaries", dataStatus:"demo", sourceDate:D, strengths:["Government support"], risks:["Weak legacy loan book", "Shrinking core lending"], f:co("IFCI")},
 
  // --- Regulator, refinancers and resolution (mostly unlisted) ---
- rbi: {name:"Reserve Bank of India", listed:false, role:"Central bank and regulator: sets the repo rate, licenses and supervises banks and NBFCs, and sets capital and risk-weight rules", dataStatus:"demo", sourceDate:D, strengths:["Raised the repo rate to 5.50% on 7 Oct 2026 and turned to 'calibrated tightening'"], risks:["Not investable - every lender's cost and growth turn on its decisions"], notes:["Owns NHB and DICGC","Publishes the Financial Stability Report each June and December","No listed market data"]},
+ rbi: {name:"Reserve Bank of India", listed:false, role:"Central bank and regulator: sets the repo rate, licenses and supervises banks and NBFCs, and sets capital and risk-weight rules", dataStatus:"demo", sourceDate:D, strengths:["Raised the repo rate to 5.50% on 7 Oct 2026 and to 6.00% on 4 Dec 2026"], risks:["Not investable - every lender's cost and growth turn on its decisions"], notes:["Owns NHB and DICGC","Publishes the Financial Stability Report each June and December","No listed market data"]},
  nabard: {name:"NABARD", listed:false, role:"National Bank for Agriculture and Rural Development: refinances farm and rural lending by banks, co-operatives and MFIs", dataStatus:"demo", sourceDate:D, strengths:["Main refinance source for rural credit"], risks:["Unlisted, government-owned"], notes:["Wholly owned by the government","No listed market data"]},
  sidbi: {name:"SIDBI", listed:false, role:"Small Industries Development Bank of India: refinances banks, NBFCs and MFIs that lend to small businesses", dataStatus:"demo", sourceDate:D, strengths:["Key funding source for MSME-focused NBFCs and MFIs"], risks:["Unlisted, government-controlled"], notes:["Owned by the government and public-sector institutions","No listed market data"]},
  nhb: {name:"National Housing Bank", listed:false, role:"Refinances housing finance companies and runs housing schemes", dataStatus:"demo", sourceDate:D, strengths:["Cheap refinance for affordable HFCs"], risks:["Unlisted"], notes:["Wholly owned by the government since 2019 (previously RBI)","No listed market data"]},

@@ -9,9 +9,9 @@ export const BANKS_SCENARIOS: Scenario[] = [
   {
     id: "rates-keep-rising",
     title: "RBI keeps raising rates",
-    blurb: "After the Oct 2026 hike to 5.50%, the repo rate climbs toward 6% or more",
+    blurb: "After hikes to 5.50% in Oct and 6.00% in Dec 2026, the repo rate climbs further",
     story:
-      "RBI raised the repo rate 25 bps to 5.50% on 7 Oct 2026 and changed its stance to 'calibrated tightening', with inflation projected above 5% for the rest of the year. If it keeps going, banks whose loans are linked to the repo rate re-price their loans within weeks while most deposits re-price slowly, so large banks with strong current and savings deposits earn more for a few quarters. NBFCs and housing finance companies borrow from banks and bond markets at fixed or quickly resetting rates and lend at fixed rates, so their spreads narrow first. State infrastructure lenders mostly pass costs through. Higher rates also cool demand for home and vehicle loans.",
+      "RBI raised the repo rate 25 bps to 5.50% on 7 Oct 2026, changing its stance to 'calibrated tightening', and another 50 bps to 6.00% on 4 Dec. If it keeps going, banks whose loans are linked to the repo rate re-price their loans within weeks while most deposits re-price slowly, so large banks with strong current and savings deposits earn more for a few quarters. NBFCs and housing finance companies borrow from banks and bond markets at fixed or quickly resetting rates and lend at fixed rates, so their spreads narrow first. State infrastructure lenders mostly pass costs through. Higher rates also cool demand for home and vehicle loans.",
     effect: "headwind",
     impacts: [
       S("large_banks", 2, "Repo-linked loans re-price faster than deposits; spreads widen for a while", "tailwind"),

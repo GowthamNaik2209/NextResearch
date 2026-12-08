@@ -25,8 +25,8 @@ export const MARKET = {
    * The risk-free rate: the RBI's policy repo rate. It carries no sovereign default spread, which the
    * ERP's country premium already holds (the G-sec yield carries it too, so it would count twice).
    */
-  rf: 0.055,
-  rfAsOf: "7 Oct 2026",
+  rf: 0.06,
+  rfAsOf: "4 Dec 2026",
   /** Damodaran's total equity risk premium for India (mature market premium plus India's country premium). */
   erp: 0.0692,
   erpAsOf: "Jul 2026",

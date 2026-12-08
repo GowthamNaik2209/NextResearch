@@ -10,7 +10,7 @@ export const phonepe: IpoReport = {
   icon: "PPE",
   sectorLabel: "Digital payments & fintech",
   tagline: "Walmart-controlled UPI leader with ~47% of volumes; a restart of its offer-for-sale IPO is reported",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "approved",

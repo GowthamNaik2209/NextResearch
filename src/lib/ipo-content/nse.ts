@@ -7,7 +7,7 @@ export const nse: IpoReport = {
   icon: "NSE",
   sectorLabel: "Stock exchange & market infrastructure",
   tagline: "India's dominant exchange, now listed on BSE after a ₹22,563 Cr pure OFS",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
   ticker: "NSE",
 
   status: {

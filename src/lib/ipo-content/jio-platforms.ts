@@ -10,7 +10,7 @@ export const jioPlatforms: IpoReport = {
   sectorLabel: "Telecom & digital services",
   sectorSlug: "telecom5g",
   tagline: "India's largest mobile operator lists at ~₹10.3L Cr to cut telecom debt",
-  asOf: "Oct 2026",
+  asOf: "Dec 2026",
   ticker: "JPL",
 
   status: {

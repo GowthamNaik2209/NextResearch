@@ -85,7 +85,7 @@ median net margin; and two market inputs set by hand in `MARKET`:
 
 | Input | Value | Source |
 |---|---|---|
-| rf, RBI policy repo rate | 5.50% (from 7 Oct 2026) | RBI, policy rates (rbi.org.in, checked 6 Nov 2026) |
+| rf, RBI policy repo rate | 6.00% (from 4 Dec 2026) | RBI, policy rates (MPC decision of 4 Dec 2026, 50 bps hike) |
 | ERP, India's equity risk premium | 6.92% (Jul 2026) | Damodaran, country default spreads and risk premiums (July 2026 update, ctrypremJuly26.xlsx): mature market 4.20% + India's country premium 2.72% (Moody's Baa3) |
 
 Update both by hand (a code change): rf after each RBI policy change, ERP after each of Damodaran's January and July updates.

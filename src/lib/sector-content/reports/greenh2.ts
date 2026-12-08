@@ -3,13 +3,13 @@ import type { SectorReport } from "./types";
 export const greenh2: SectorReport = {
   slug: "greenh2",
   title: "India Green Hydrogen Mission",
-  subtitle: "Record-low auction prices, export deals - and plants still to be built",
-  asOf: "Nov 2026",
+  subtitle: "Record-low auction prices, export deals and the first big investment decisions - with plants still to be built",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Neutral, early and export-led",
     tone: "neutral",
-    line: "Awards, auction prices and export contracts are ahead of plan; commissioning, incentive payouts and domestic demand are far behind. 2027-2028 decides whether awards turn into tonnes.",
+    line: "Awards, auction prices, export contracts and now the first large investment decisions are ahead of plan; commissioning, incentive payouts and domestic demand are far behind. 2027-2029 decides whether awards turn into tonnes.",
   },
   keyStats: [
     { label: "Mission outlay", value: "₹19,744 Cr", sub: "to FY30; ₹17,490 Cr for SIGHT (Cabinet, Jan 2023)" },
@@ -24,7 +24,7 @@ export const greenh2: SectorReport = {
     },
     {
       title: "Exports, not India, carry the volume",
-      body: "Signed offtake reached ~5.56 lakh tonnes a year by Oct 2026, over 70% for export: Reliance-Samsung C&T, ACME-IHI, AM Green-Uniper/JERA/H2Global. Domestic demand rests on voluntary PSU tenders without a mandate.",
+      body: "Signed offtake reached ~5.56 lakh tonnes a year by Oct 2026, over 70% for export: Reliance-Samsung C&T, ACME-IHI, AM Green-Uniper/JERA/H2Global. Export contracts got ACME's $3.6bn Odisha plant to a final investment decision in Nov 2026. Domestic demand rests on SECI auctions and voluntary PSU tenders without a mandate.",
     },
     {
       title: "Listed exposure is mostly inside conglomerates",
@@ -34,9 +34,16 @@ export const greenh2: SectorReport = {
 
   developments: [
     {
+      date: "18 Nov 2026",
+      title: "ACME takes the investment decision on Odisha",
+      body: "ACME reached a final investment decision on its ~$3.6bn, 7.6 lakh t a year green ammonia plant at Gopalpur, Odisha, with Brookfield committing up to $600m. About 4 lakh t a year goes to Japan's IHI (contract-for-difference support for 25 years from Sep 2030) and 3.7 lakh t to Paradeep Phosphates, Coromandel, IFFCO and Indorama under SECI's auction; commissioning is expected by 2029 (Ammonia Energy Association, 26 Nov 2026).",
+      impact: "pos",
+      tag: "Investment",
+    },
+    {
       date: "Nov 2026",
       title: "Electrolyser factories pushed to Aug 2027",
-      body: "Tranche I electrolyser makers Reliance, Adani New Industries, Homi Hydrogen and John Cockerill Greenko have reportedly had commissioning deferred to Aug 2027 with MNRE's approval, citing slow orders (Chemindigest, 14 Nov 2026). Reliance expects first green hydrogen output at Jamnagar in 2027, ramping up by 2028 (S&P Global, 28 Sep 2026). Advait's 30 MW first-phase assembly line opened in Mar 2026.",
+      body: "Tranche I electrolyser makers Reliance, Adani New Industries, Homi Hydrogen and John Cockerill Greenko have reportedly had commissioning deferred to Aug 2027 with MNRE's approval, citing slow orders (Chemindigest, 14 Nov 2026). Reliance expects first green hydrogen output at Jamnagar in 2027, ramping up by 2028 (S&P Global, 28 Sep 2026).",
       impact: "neg",
       tag: "Execution",
     },
@@ -46,6 +53,13 @@ export const greenh2: SectorReport = {
       body: "MNRE put signed green hydrogen offtake at 5,55,610 tonnes a year (about 11% of the 2030 goal), with 18 new agreements in 2026 and over 70% of volume for export. Expected investment: over ₹90,000 Cr.",
       impact: "pos",
       tag: "Demand",
+    },
+    {
+      date: "27 Oct 2026",
+      title: "AM Green adds JERA deal and ADB loan",
+      body: "JERA signed a binding heads of agreement to buy at least 70,000 t a year of renewable ammonia for five years from AM Green's Kakinada plant (commissioning planned 2028-29), and the Asian Development Bank lent $100m to the project (Ammonia Energy Association).",
+      impact: "pos",
+      tag: "Exports",
     },
     {
       date: "30 Sep 2026",
@@ -61,20 +75,6 @@ export const greenh2: SectorReport = {
       impact: "neg",
       tag: "Execution",
     },
-    {
-      date: "Jul 2026",
-      title: "ACME-IHI ammonia deal wins Japan's CfD support",
-      body: "Japan certified ACME Cleantech's green ammonia supply from Gopalpur, Odisha to IHI (about 4 lakh tonnes a year, under a pact first signed in Jan 2024) for contract-for-difference support, making it a priced, subsidy-backed export contract.",
-      impact: "pos",
-      tag: "Exports",
-    },
-    {
-      date: "Mar 2026",
-      title: "Reliance-Samsung C&T deal; new steel-pilot call",
-      body: "Reliance signed a binding 15-year, US$3bn+ green ammonia supply deal with Samsung C&T from Jamnagar (16 Mar). MECON invited bids for a new round of green-steel pilots, after the first three (SAIL, Matrix Gas, Simplex Castings) were approved in Oct 2024 with ₹347 Cr.",
-      impact: "pos",
-      tag: "Offtake",
-    },
   ],
 
   overview: {
@@ -82,7 +82,7 @@ export const greenh2: SectorReport = {
     narrative: [
       "The National Green Hydrogen Mission was approved on 4 Jan 2023 with ₹19,744 Cr to FY30: ₹17,490 Cr for SIGHT incentives, ₹1,466 Cr for pilots, ₹400 Cr for R&D. Its goal is 5 million tonnes a year of green hydrogen by 2030, ~125 GW of linked renewables and over ₹8 lakh Cr of investment.",
       "SIGHT pays two ways: a falling per-kW incentive for electrolyser factories (Component I) and a bid per-kg incentive for the first three years of green hydrogen output (Component II). SECI also runs fixed-price green ammonia auctions for fertiliser plants (Mode 2A) and green hydrogen for refineries (Mode 2B).",
-      "Awards and prices are well ahead; delivery is not. Only ~8,000 tonnes a year was running by Feb 2026, three ports were named hydrogen hubs in Oct 2025 (no cash support), and the FY27 budget kept the mission at ₹600 Cr.",
+      "Awards and prices are well ahead; delivery is not. Only ~8,000 tonnes a year was running by Feb 2026 and the FY27 budget kept the mission at ₹600 Cr. Export-backed projects are moving first: ACME's Odisha plant reached a final investment decision in Nov 2026, and AM Green's Kakinada plant is under construction for 2028-29.",
     ],
     chart: {
       kind: "categories",
@@ -110,13 +110,13 @@ export const greenh2: SectorReport = {
     { stage: "Renewable power", zoneIds: ["power"], margin: "Utility-like returns; higher tariffs for round-the-clock supply", moat: "medium", note: "50-70% of green hydrogen's cost (World Bank). Often captive within the same group." },
     { stage: "Electrolysers & plant", zoneIds: ["electrolysers", "bop"], margin: "Not yet reported - factories ramping", moat: "medium", note: "Licensed technology, falling per-kW incentive, Chinese price pressure. BoP is steadier and already a business for Indian engineering firms." },
     { stage: "Hydrogen & ammonia production", zoneIds: ["producers"], margin: "Contracted; thin at record-low bids", moat: "medium", note: "Largest capex pool. Returns depend on electrolyser utilisation and firm power cost; incentive paid per kg for three years." },
-    { stage: "Storage, pipelines & ports", zoneIds: ["transport"], margin: "Fee-based, long-term", moat: "high", note: "Ports and terminals at Kandla, Tuticorin, Paradip, Kakinada and Mundra handle export ammonia from 2027-2029." },
+    { stage: "Storage, pipelines & ports", zoneIds: ["transport"], margin: "Fee-based, long-term", moat: "high", note: "Ports and terminals at Kandla, Tuticorin, Paradip, Gopalpur, Kakinada and Mundra handle export ammonia from 2027-2030." },
     { stage: "Offtake", zoneIds: ["ammonia", "refineries", "steel"], margin: "Buyers pay a premium for a small share of supply", moat: "low", note: "Fertiliser, refinery and steel buyers gain price certainty and lower emissions, not profit." },
   ],
 
   drivers: [
     { title: "Fixed-price domestic contracts", metric: "₹49.75-64.74/kg ammonia", body: "SECI's 10-year green ammonia contracts and 25-year refinery deals give producers bankable revenue." },
-    { title: "Subsidy-backed export buyers", metric: ">70% of offtake for export", body: "Japan's CfD scheme, Germany's H2Global and Korean buyers pay for low-carbon ammonia that India can make cheaply." },
+    { title: "Subsidy-backed export buyers", metric: ">70% of offtake for export", body: "Japan's contract-for-difference scheme (backing ACME-IHI for 25 years), Germany's H2Global, JERA and Korean buyers pay for low-carbon ammonia that India can make cheaply." },
     { title: "Cheap renewables", metric: "~125 GW needed by 2030", body: "India's low solar and wind costs, plus transmission-charge waivers, are the core cost advantage." },
     { title: "Carbon rules", metric: "CCTS from FY26; EU CBAM", body: "India's compliance carbon market and the EU's carbon border charge push refiners, fertiliser makers and steelmakers to cut emissions." },
   ],
@@ -167,7 +167,7 @@ export const greenh2: SectorReport = {
     { key: "jswEnergy", tier: "direct", why: "Runs India's largest operating green hydrogen plant for JSW Steel." },
     { key: "waaree", tier: "direct", why: "Largest Tranche II electrolyser award plus 90,000 t a year of production." },
     { key: "thermax", tier: "indirect", why: "Complete alkaline electrolyser systems (HydrogenPro licence) and balance of plant." },
-    { key: "paradeep", tier: "indirect", why: "First green ammonia buyer: fixed rupee price replaces volatile imports." },
+    { key: "paradeep", tier: "indirect", why: "Green ammonia buyer under SECI contracts, including from ACME's Odisha plant: a fixed rupee price replaces volatile imports." },
     { key: "inoxIndia", tier: "indirect", why: "Cryogenic and liquid hydrogen tanks from a plant next to the Kandla hub." },
   ],
 
@@ -176,26 +176,26 @@ export const greenh2: SectorReport = {
     { key: "ntpcGreen", date: "Mar 2026", development: "NTPC Renewable Energy signed the purchase agreement for its 70,000-tonne-a-year SECI green ammonia award (₹51.80/kg).", impact: "Turns a 2025 auction result into a signed domestic contract.", tone: "pos" },
     { key: "bpcl", date: "Feb 2026", development: "Its JV with Sembcorp, NeuEN Green Energy, won Numaligarh Refinery's 10,000-tonne-a-year green hydrogen tender at ₹279/kg.", impact: "Record-low refinery price resets expectations for every later tender.", tone: "pos" },
     { key: "jswEnergy", date: "Nov 2025", development: "Commissioned a 3,800-tonne-a-year green hydrogen plant at JSW Steel's Vijayanagar works under a 7-year offtake.", impact: "First commercial-scale green hydrogen in Indian steelmaking.", tone: "pos" },
-    { key: "adaniEnt", date: "Jun 2025", development: "Adani New Industries commissioned India's first off-grid 5 MW green hydrogen pilot in Kutch, run on solar and batteries.", impact: "Proof of concept for the planned Mundra hub; no hub start date yet.", tone: "neutral" },
+    { key: "paradeep", date: "Nov 2026", development: "Named among four fertiliser buyers (with Coromandel, IFFCO and Indorama) of 3.7 lakh t a year from ACME's Odisha green ammonia plant, which reached a final investment decision on 18 Nov (Ammonia Energy Association).", impact: "SECI's fixed-price auctions are turning into financed plants with named domestic buyers.", tone: "pos" },
     { key: "lt", date: "May 2025", development: "L&T Energy GreenTech won IOCL's 10,000-tonne-a-year Panipat green hydrogen tender at ₹397/kg (incl. GST), 25-year build-own-operate.", impact: "India's first refinery green hydrogen contract after two cancelled rounds.", tone: "pos" },
   ],
 
   risks: [
-    { risk: "Awards don't turn into plants (no SIGHT plant fully running as of Jul 2026; several electrolyser factories reportedly deferred to Aug 2027)", mitigant: "Incentives are paid only on output; binding export contracts now back the largest projects", severity: "high" },
+    { risk: "Awards don't turn into plants (no SIGHT plant fully running as of Jul 2026; several electrolyser factories reportedly deferred to Aug 2027)", mitigant: "Incentives are paid only on output; binding export contracts and the first final investment decision (ACME Odisha, Nov 2026) back the largest projects", severity: "high" },
     { risk: "Green hydrogen stays far costlier than grey, with no mandate to buy it", mitigant: "Falling auction prices; carbon market from FY26; EU CBAM", severity: "high" },
     { risk: "Chinese electrolysers undercut Indian factories", mitigant: "Manufacturing incentive and likely local-content preference in PSU tenders", severity: "medium" },
     { risk: "Licensed technology fails or licensors exit (McPhy, 2025)", mitigant: "Several technology routes (alkaline, PEM) and partners; buyers like John Cockerill take over IP", severity: "medium" },
   ],
   outlook: {
     bull: "Tranche I factories and the first export ammonia plants start in 2027, more binding Japanese and European contracts follow, and a refinery/fertiliser purchase obligation creates domestic scale.",
-    base: "A handful of large projects (Kakinada, Jamnagar, Gopalpur, Panipat) start between 2027 and 2029; most awards slip, India reaches well short of 5 million tonnes by 2030, and listed exposure stays a small part of conglomerates.",
+    base: "A handful of large projects (Kakinada, Jamnagar, Gopalpur, Panipat) start between 2027 and 2030; most awards slip, India reaches well short of 5 million tonnes by 2030, and listed exposure stays a small part of conglomerates.",
     bear: "Costs stay high, export buyers delay, and awards lapse - leaving idle electrolyser lines, unpaid incentives and a mission rebased to a far lower target.",
   },
   reading: [
     { title: "National Green Hydrogen Mission: overview and documents", source: "MNRE", url: "https://mnre.gov.in/en/national-green-hydrogen-mission/" },
     { title: "Cabinet approves the National Green Hydrogen Mission", source: "Press Information Bureau", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1888547", year: "2023" },
     { title: "SECI completes renewable ammonia auction round", source: "Ammonia Energy Association", url: "https://ammoniaenergy.org/articles/seci-completes-renewable-ammonia-auction-round/", year: "2025" },
-    { title: "SECI awards 450,000 tonnes under SIGHT Tranche II", source: "JMK Research", url: "https://jmkresearch.com/seci-awards-450000-mt-annual-capacity-under-sight-tranche-ii-for-green-hydrogen-production/", year: "2025" },
+    { title: "ACME completes FID on Odisha project", source: "Ammonia Energy Association", url: "https://ammoniaenergy.org/articles/acme-completes-fid-on-odisha-project/", year: "2026" },
     { title: "National Green Hydrogen Mission: budget, targets and SIGHT", source: "ArthDrishti", url: "https://arthdrishti.com/analysis/2026-10-18-national-green-hydrogen-mission-progress/", year: "2026" },
   ],
 };
