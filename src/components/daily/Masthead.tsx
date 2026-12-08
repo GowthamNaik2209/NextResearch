@@ -31,7 +31,8 @@ export function Masthead({ editionDate, covers, prev }: { editionDate: string; c
               Each edition covers one day in India (IST), from midnight to midnight, and goes live at midnight IST that night.
               It is built from the NextResearch price store, NSE filings and flow data, and news timestamped that day; nothing
               from the edition&apos;s own date is included. Filings are sized against each company&apos;s own figures from the
-              company table. Once published an edition does not change.
+              company table. Days with no trading carry an industry spotlight instead of the market pages; the edition out on
+              the morning trading resumes links to outlook pieces on what to expect. Once published an edition does not change.
             </InfoTip>
           </span>
         </span>

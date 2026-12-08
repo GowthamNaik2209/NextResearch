@@ -1,0 +1,93 @@
+{
+  "session": "2026-12-07",
+  "articles": [
+    {
+      "headline": "Trade Setup for December 7: Top 15 things to know before the opening bell",
+      "source": "Moneycontrol",
+      "url": "https://example.com/outlook/1",
+      "publishedAt": "2026-12-06T17:25:23.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Stock Market Cues This Week: Fed Policy Decision, US Inflation Data, Crude Oil Prices Among Key Factors To Watch",
+      "source": "Outlook Money",
+      "url": "https://example.com/outlook/2",
+      "publishedAt": "2026-12-06T11:03:09.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Dalal Street outlook: Fed's rate decision, FII flows and crude oil prices to shape stock market this week",
+      "source": "The Times of India",
+      "url": "https://example.com/outlook/3",
+      "publishedAt": "2026-12-06T09:43:00.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Dalal Street Week Ahead: US FOMC meet, crude oil prices among 10 key factors to watch",
+      "source": "Moneycontrol",
+      "url": "https://example.com/outlook/4",
+      "publishedAt": "2026-12-06T09:36:57.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Stock market outlook: US Fed meeting to FII flows - 5 factors that will dictate Sensex, Nifty next week",
+      "source": "Livemint",
+      "url": "https://example.com/outlook/5",
+      "publishedAt": "2026-12-06T05:12:56.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Week ahead: US Fed meeting, inflation data, crude oil prices and FIIs activity among key market triggers to watch",
+      "source": "Upstox",
+      "url": "https://example.com/outlook/6",
+      "publishedAt": "2026-12-06T05:10:59.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "A rally or dead-cat bounce? 5 triggers that will decide D-Street mood this week",
+      "source": "The Economic Times",
+      "url": "https://example.com/outlook/7",
+      "publishedAt": "2026-12-06T04:05:36.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    },
+    {
+      "headline": "Dalal Street week ahead: Consolidation likely as Nifty approaches key resistance",
+      "source": "The Economic Times",
+      "url": "https://example.com/outlook/8",
+      "publishedAt": "2026-12-05T10:03:22.000Z",
+      "ticker": null,
+      "companyName": null,
+      "companySlug": null,
+      "sectorSlug": null,
+      "score": 0
+    }
+  ]
+}

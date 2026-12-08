@@ -150,8 +150,8 @@ const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
 
 /**
  * Up to five lines, built only from real content (never filler). `marketDay` comes from the build (the price
- * store has a session for the covered day). A closed day has no market or flows line and one spotlight line
- * when there is a spotlight. A market day whose market part failed drops the market line and fills from the rest.
+ * store has a session for the covered day). A closed day has no market or flows line, one spotlight line
+ * when there is a spotlight, and a preview edition opens with its first outlook piece. A market day whose market part failed drops the market line and fills from the rest.
  */
 export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
@@ -176,7 +176,10 @@ export function brief30(e: EditionData, marketDay: boolean, personal?: string): 
     const spotLine = sp
       ? `Spotlight: ${shortName(sp.slug, sp.name).bar}${month?.basketPct != null ? `, ${signedPct(month.basketPct, 1)} over a month` : ""}${month?.niftyPct != null ? ` against the Nifty's ${signedPct(month.niftyPct, 1)}` : ""}`
       : null;
-    lines = [story(0), story(1), afterL ?? story(2), spotLine, last, story(3), story(4)];
+    // A preview edition leads with the first outlook piece (one line: the section has the rest).
+    const ahead = e.preview?.articles[0];
+    const expectLine = ahead ? `What to expect: ${ahead.headline} (${ahead.source})` : null;
+    lines = [expectLine, story(0), story(1), afterL ?? story(2), spotLine, last, story(3), story(4)];
   } else {
     const marketLine = m && m.niftyPct != null && m.nifty != null
       ? `Nifty ${grouped0(m.nifty)}, ${signedPct(m.niftyPct, 2)}${m.sensexPct != null ? `; Sensex ${signedPct(m.sensexPct, 2)}` : ""}`

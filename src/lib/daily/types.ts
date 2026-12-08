@@ -133,6 +133,8 @@ export type SpotlightPart = {
   filings: SizedFiling[];
 };
 
+export type PreviewPart = { session: string; articles: Story[] };
+
 /** One saved stock on a reader's watchlist section (built per reader, not stored in the edition). */
 export type PersonalStock = {
   ticker: string;
@@ -165,6 +167,10 @@ export type EditionData = {
   /** Covered companies' own dates over the next 14 days (market-wide items left out); filtered to a reader's saved stocks in the personal section. */
   companyDates?: AheadItem[];
   spotlight?: SpotlightPart;
+  /** Preview editions only (out on a trading morning after a closed day: Monday, or the morning after a midweek holiday):
+   *  other publishers' pieces on what to expect, published since the last close. `session` is the trading day it previews
+   *  (the edition date, "YYYY-MM-DD"). An edition carries a preview or a spotlight, never both. */
+  preview?: PreviewPart;
   /** Closed days only: the last close on or before the covered day, for "Markets closed on <day>; last close <date>: Nifty <x>, Sensex <y>"
    *  (`lastClose` is that close's day, "YYYY-MM-DD"). `lastEdition` is the date of the edition that covered it, set only when that
    *  edition was built and published; the page and the email link the date only then, else it is plain text. */

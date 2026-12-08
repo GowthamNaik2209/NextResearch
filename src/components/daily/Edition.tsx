@@ -16,6 +16,7 @@ import { SectionChips } from "./SectionChips";
 import { Spotlight } from "./Spotlight";
 import { Tape } from "./Tape";
 import { WeekAhead } from "./WeekAhead";
+import { WhatToExpect } from "./WhatToExpect";
 import { YourWatchlist, type PersonalProp } from "./YourWatchlist";
 import { dayLong } from "./ui";
 
@@ -44,6 +45,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
   const mine = new Set(personal && typeof personal === "object" && !personal.empty ? personal.stocks.map((s) => s.ticker) : []);
   const hasPageOne = !!(data.lead || data.market || data.stories?.length || data.closed);
   const chips = [
+    !!data.preview?.articles.length && { id: "expect", label: "What to expect" },
     hasPageOne && { id: "p1", label: "Page one" },
     data.spotlight && { id: "spotlight", label: "Spotlight" },
     (data.afterBell || data.late) && { id: "bell", label: "After the bell" },
@@ -62,6 +64,8 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       {data.global && <GlobalStrip rows={data.global} covers={covers} />}
       <SectionChips items={chips} />
       <InThirtySeconds lines={briefLines(data, marketDay, personal)} />
+      {/* A preview edition opens on the session ahead; the closed day's own news follows on page one. */}
+      {data.preview && data.preview.articles.length > 0 && <WhatToExpect p={data.preview} hasAhead={!!data.ahead} />}
       <PageOne data={data} covers={covers} marketDay={marketDay} />
       {data.spotlight && <Spotlight s={data.spotlight} />}
       <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} />
@@ -74,7 +78,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       {data.ahead && <WeekAhead items={data.ahead} />}
       <footer className="pb-10 pt-6 text-label text-ink-soft">
         Built from the NextResearch price store, NSE announcements, NSE flow data, Yahoo Finance for global markets and news timestamped{" "}
-        {dayLong(covers)} (IST). Each edition is built in the evening and published at midnight IST. Sizes
+        {dayLong(covers)} (IST){data.preview?.articles.length ? "; What to expect links other publishers' pieces since the last close" : ""}. Each edition is built in the evening and published at midnight IST. Sizes
         compare a filing with the company&apos;s latest full-year revenue, profit or market value from the company table. For information only, not
         investment advice.
       </footer>
