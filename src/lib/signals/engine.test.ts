@@ -232,7 +232,10 @@ test("figures: a steady 1% a day stock held for the range", () => {
   const c = Array.from({ length: 260 }, (_, i) => 100 * 1.001 ** i);
   const r = runSignals(metrics(bars(c)), strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 0 }] } }), 0)!;
   assert.equal(r.hold.maxDd, 0);
-  assert.ok((r.hold.cagr as number) > 20);
+  // About a year of closes: under MIN_CAGR_YEARS, so no yearly rate, only the plain return.
+  assert.equal(r.hold.cagr, null);
+  near(r.hold.ret!, (r.curve[r.curve.length - 1].price / r.curve[0].price - 1) * 100);
+  assert.ok((r.hold.ret as number) > 20);
   assert.equal(r.trades[0].entryT, r.curve[1].t);
   near(r.stats.timeIn, ((r.curve.length - 1) / r.curve.length) * 100);
 });
@@ -255,7 +258,8 @@ test("a weighted basket sizes each slot by its weight, and custom % size only th
   const up = bars([100, 101, 106, 110, 120, 130]);
   const flat = bars([100, 100, 100, 100, 100, 100]);
   const s = strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 105 }] } });
-  const w = slotWeights([{ ticker: "UP", mcapCr: 300 }, { ticker: "FLAT", mcapCr: 100 }], { scheme: "mcap" });
+  // Custom 75/25 (the user's own %, used as they are).
+  const w = slotWeights([{ ticker: "UP", mcapCr: 1 }, { ticker: "FLAT", mcapCr: 1 }], { scheme: "custom", weights: { UP: 75, FLAT: 25 } });
   const r = runBasketSignals([{ ticker: "UP", mx: metrics(up) }, { ticker: "FLAT", mx: metrics(flat) }], s, 0, up.t, up.c.map(() => 100), w ?? undefined)!;
   near(r.curve[r.curve.length - 1].rules, 0.75 * 100 * (130 / 110) + 0.25 * 100);
   near(r.curve[r.curve.length - 1].hold, 0.75 * 130 + 0.25 * 100);
@@ -263,4 +267,38 @@ test("a weighted basket sizes each slot by its weight, and custom % size only th
   near(r.stats.timeIn, (3 / 6) * 75);
   assert.deepEqual([...slotWeights([{ ticker: "UP", mcapCr: 1 }, { ticker: "FLAT", mcapCr: 1 }], { scheme: "custom", weights: { UP: 40 } })!], [["UP", 40], ["FLAT", 0]]);
   assert.equal(slotWeights([{ ticker: "UP", mcapCr: 1 }], { scheme: "equal" }), null);
+});
+
+test("market cap slots are sized by the caps on the range's first day, not today's", () => {
+  // A and B were both worth 100 on day one; A tripled, so today's caps are 300 and 100 (75/25).
+  const a = bars([100, 150, 200, 300]);
+  const b = bars([100, 100, 100, 100]);
+  const s = strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 0 }] } });
+  const w = slotWeights([{ ticker: "A", mcapCr: 300 }, { ticker: "B", mcapCr: 100 }], { scheme: "mcap" });
+  const r = runBasketSignals([{ ticker: "A", mx: metrics(a) }, { ticker: "B", mx: metrics(b) }], s, 0, a.t, a.c.map(() => 100), w ?? undefined)!;
+  near(r.weights.find((x) => x.ticker === "A")!.share, 50);
+  // Held: +100% (half the money tripled), not the +150% today's 75/25 would show.
+  near(r.curve[r.curve.length - 1].hold, 200);
+});
+
+test("market cap slots: a stock listed during the range is sized by its cap at listing", () => {
+  const old = bars([100, 100, 100, 100, 100, 100]);
+  // NEW lists on the 4th day at 50 and doubles; today's cap 200 → 100 at listing, the same as OLD's.
+  const late = bars([50, 75, 100]);
+  late.t = old.t.slice(3);
+  const s = strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 0 }] } });
+  const w = slotWeights([{ ticker: "OLD", mcapCr: 100 }, { ticker: "NEW", mcapCr: 200 }], { scheme: "mcap" });
+  const r = runBasketSignals([{ ticker: "OLD", mx: metrics(old) }, { ticker: "NEW", mx: metrics(late) }], s, 0, old.t, old.c.map(() => 100), w ?? undefined)!;
+  near(r.weights.find((x) => x.ticker === "NEW")!.share, 50);
+});
+
+test("market cap slots: equal and custom weights are untouched by the move back to the first day", () => {
+  const a = bars([100, 150, 200, 300]);
+  const b = bars([100, 100, 100, 100]);
+  const s = strat({ entry: { all: true, conds: [{ m: "close", op: "above", v: 0 }] } });
+  const run = (w?: Map<string, number>) => runBasketSignals([{ ticker: "A", mx: metrics(a) }, { ticker: "B", mx: metrics(b) }], s, 0, a.t, a.c.map(() => 100), w)!;
+  near(run(slotWeights([], { scheme: "equal" }) ?? undefined).weights[0].share, 50);
+  near(run(slotWeights([{ ticker: "A", mcapCr: 300 }, { ticker: "B", mcapCr: 100 }], { scheme: "custom", weights: { A: 75, B: 25 } })!).weights[0].share, 75);
+  // A plain map of the same figures (not TodayCaps) is taken as given.
+  near(run(new Map([["A", 300], ["B", 100]])).weights[0].share, 75);
 });

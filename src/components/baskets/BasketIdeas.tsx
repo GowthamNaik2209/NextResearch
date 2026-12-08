@@ -192,7 +192,8 @@ function IdeaCard({ idea, title, switcher }: { idea: CardIdea; title?: string; s
         {idea.ret != null && (
           <span className="flex-none text-right">
             <span className={"block font-mono text-sm font-bold tabular-nums " + (idea.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(idea.ret)}</span>
-            <span className="block text-[10px] text-ink-soft">{idea.joinAtListing ? "since listing" : `past ${idea.retLabel}`}</span>
+            {/* Today's list looked back on (the section's i says why that isn't the rule's own record). */}
+            <span className="block text-[10px] text-ink-soft">{idea.joinAtListing ? "today’s picks, since listing" : `today’s picks, past ${idea.retLabel}`}</span>
           </span>
         )}
       </div>

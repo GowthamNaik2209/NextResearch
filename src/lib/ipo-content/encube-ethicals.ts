@@ -1,9 +1,9 @@
 import type { IpoReport } from "./types";
 
 // Encube Ethicals Ltd. Figures from the draft abridged prospectus filed with the DRHP dated 1 Aug 2026 and
-// filed on 3 Aug (SEBI, restated consolidated) unless a field names another source. Status as reported to 25 Nov 2026:
-// SEBI observations on 4 Nov 2026; no RHP, price band or dates yet. One tracker lists 3-7 Dec 2026, which
-// no other source confirms, so the deck stays at "approved" until an RHP is filed.
+// filed on 3 Aug (SEBI, restated consolidated) unless a field names another source. Issue terms from the
+// RHP as reported by IPO Watch, Kotak Neo and Sushil Finance (Dec 2026): ₹625-657 band, ₹2,830.79 Cr OFS,
+// open 3-7 Dec, allotment 8 Dec, listing 10 Dec; market cap ₹19,965 Cr at ₹657 (Sushil Finance, 30.39 crore shares).
 export const encubeEthicals: IpoReport = {
   slug: "encube-ethicals",
   name: "Encube Ethicals",
@@ -11,46 +11,50 @@ export const encubeEthicals: IpoReport = {
   icon: "ENC",
   sectorLabel: "Pharma formulations & CDMO",
   sectorSlug: "pharma",
-  tagline: "A Mumbai maker of creams, gels and patches for the US and Europe, coming with a ₹3,000 Cr offer for sale",
-  asOf: "Nov 2026",
+  tagline: "A Mumbai maker of creams, gels and patches for the US and Europe, coming with a ₹2,831 Cr offer for sale",
+  asOf: "Dec 2026",
 
   status: {
-    stage: "approved",
-    label: "SEBI approved",
-    detail:
-      "SEBI issued its observation letter on 4 Nov 2026, three months after the DRHP was filed, and the approval is valid for 12 months. The company has started investor meetings, but no RHP, price band or dates have been filed; one IPO tracker lists 3-7 Dec 2026, which no other source confirms.",
+    stage: "upcoming",
+    label: "Opens 3 Dec",
+    detail: "",
   },
   timeline: [
     { date: "3 Aug 2026", event: "DRHP (dated 1 Aug) filed with SEBI for a ₹3,000 Cr offer for sale (no fresh issue)", done: true },
     { date: "4 Nov 2026", event: "SEBI observation letter issued", done: true },
-    { date: "Nov 2026", event: "Investor meetings under way; Bloomberg had flagged a late-November launch that has not come", done: true },
-    { date: "Dec 2026", event: "RHP with price band and dates awaited; a 3-7 Dec window is unconfirmed", done: false },
-    { date: "Nov 2027", event: "SEBI observation lapses if the issue has not opened", done: false },
+    { date: "Nov 2026", event: "RHP filed: price band ₹625-657, lot of 22 shares; offer for sale ₹2,830.79 Cr at the top", done: true },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "2 Dec 2026", open: "3 Dec 2026", close: "7 Dec 2026", allotment: "8 Dec 2026", listing: "10 Dec 2026" },
+    anchor: { amountCr: 846.6 },
+    subscription: { asOf: "7 Dec, 4:45 pm", final: false, overall: 78.67, qib: 217.21, nii: 62.45, retail: 7.1, employee: 5.5 },
+    note: "Anchors included SBI and Kotak mutual funds, GIC's Aranda and Norway's pension fund; employees get ₹59 off a share.",
+  },
 
   issue: {
-    size: "₹3,000 Cr (all offer for sale)",
-    totalCr: 3000,
+    size: "₹2,830.79 Cr at ₹657 (all offer for sale; 4.31 crore shares)",
+    totalCr: 2830.79,
     freshCr: 0,
-    ofsCr: 3000,
-    priceBand: null,
-    lotSize: null,
+    ofsCr: 2830.79,
+    priceBand: "₹625 - 657",
+    lotSize: "22 shares (₹14,454 at the upper band)",
     faceValue: "₹1",
-    valuation: null,
-    valuationCr: null,
-    reservation: "QIB up to 50% · NII at least 15% · Retail at least 35% (the standard split for a company that meets SEBI's profit-track-record test); employee quota",
+    valuation: "~₹19,965 Cr market cap at the ₹657 upper band (30.39 crore shares; no new shares are issued)",
+    valuationCr: 19965,
+    reservation: "QIB up to 50% · NII at least 15% · Retail at least 35% (the standard split for a company that meets SEBI's profit-track-record test); employee quota of 1.34 lakh shares at ₹59 off",
     exchanges: "BSE, NSE",
     leadManagers: ["JM Financial", "Axis Capital", "Kotak Mahindra Capital"],
     registrar: "MUFG Intime India",
   },
 
   stance: {
-    label: "Strong numbers, price still unknown",
+    label: "Strong numbers, priced at ~46x",
     tone: "neutral",
     line: "Revenue grew 30% a year over FY24-26 and the EBITDA margin widened to 36%, but the whole issue is an exit by the founder and Quadria, the US brings in two-thirds of sales, and one plant in Goa makes 85% of revenue.",
   },
   keyStats: [
-    { label: "Issue size", value: "₹3,000 Cr", sub: "All offer for sale; the company gets no money" },
+    { label: "Issue size", value: "₹2,831 Cr", sub: "All offer for sale at ₹625-657; the company gets no money" },
     { label: "Revenue, FY26", value: "₹1,849 Cr", sub: "+37.5% YoY; 30.5% CAGR over FY24-26" },
     { label: "Profit, FY26", value: "₹437 Cr", sub: "+75% YoY; 23.6% of revenue" },
     { label: "Return on net worth, FY26", value: "25.2%", sub: "ROCE 32.3%; borrowings only 0.11x net worth" },
@@ -66,7 +70,7 @@ export const encubeEthicals: IpoReport = {
     },
     {
       title: "An exit, not a capital raise",
-      body: "All ₹3,000 Cr goes to the sellers: founder Mehul Shah sells ₹2,000 Cr (his cost is ₹0.08 a share after bonuses) and Quadria Capital's Frontier Investment Holdings sells ₹1,000 Cr (cost ₹199.31). Low debt means the company does not need the money.",
+      body: "All ₹2,831 Cr goes to the sellers: founder Mehul Shah sells about ₹1,830 Cr (his cost is ₹0.08 a share after bonuses) and Quadria Capital's Frontier Investment Holdings sells ₹1,000 Cr (cost ₹199.31). Low debt means the company does not need the money.",
     },
   ],
 
@@ -151,7 +155,7 @@ export const encubeEthicals: IpoReport = {
 
   useOfProceeds: [],
   proceedsNote:
-    "The issue is a pure offer for sale: the ₹3,000 Cr goes to the two selling shareholders after their share of issue costs, and Encube receives nothing. The DRHP gives listing benefits (visibility and a market for the shares) as the only object. The share count stays at 30.39 crore after the issue.",
+    "The issue is a pure offer for sale: the ₹2,831 Cr goes to the two selling shareholders after their share of issue costs, and Encube receives nothing. The DRHP gives listing benefits (visibility and a market for the shares) as the only object. The share count stays at 30.39 crore after the issue.",
   shareholding: [
     { holder: "Mehul Madhusudan Shah (promoter)", pct: 61.15 },
     { holder: "Other promoter group (Niti Shah, Mansi Kampani, Niloni Shah and others)", pct: 19.48 },
@@ -159,7 +163,7 @@ export const encubeEthicals: IpoReport = {
     { holder: "Other shareholders and ESOPs", pct: 4.35 },
   ],
   sellers: [
-    { name: "Mehul Madhusudan Shah (promoter)", detail: "Up to ₹2,000 Cr; weighted average cost ₹0.08 a share (most shares came through bonus issues or gifts). Founder, chairman and MD since 1995." },
+    { name: "Mehul Madhusudan Shah (promoter)", detail: "About ₹1,830 Cr (₹2,000 Cr in the DRHP); weighted average cost ₹0.08 a share (most shares came through bonus issues or gifts). Founder, chairman and MD since 1995." },
     { name: "Frontier Investment Holdings (Quadria Capital)", detail: "Up to ₹1,000 Cr; weighted average cost ₹199.31 a share on a 15.02% stake; has a nominee director on the board." },
   ],
 
@@ -172,7 +176,7 @@ export const encubeEthicals: IpoReport = {
     { name: "Gland Pharma", ticker: "GLAND", note: "In the DRHP's peer set; it makes injectables rather than topicals, but like Encube's contract arm it sells mainly to other drug companies." },
   ],
   valuationNote:
-    "With no price band yet, the issue's P/E is unknown. Encube's FY26 EBITDA margin and return on equity are higher than those of the large generic makers in the DRHP's peer set (see the table for their current multiples). In the year before the DRHP the highest price paid for its shares was ₹493.33 each, adjusted for split and bonus, which works out to about ₹15,000 Cr on today's share count; that is a reference point, not the issue price.",
+    "At ₹657 Encube is valued at ~₹19,965 Cr: about 46x FY26 profit of ₹437 Cr and 10.8x FY26 revenue of ₹1,849 Cr. Its FY26 EBITDA margin and return on equity are higher than those of the large generic makers in the DRHP's peer set (see the table for their current multiples). The highest price paid for its shares in the year before the DRHP was ₹493.33 each (adjusted for split and bonus, about ₹15,000 Cr on today's share count), so the issue is priced about a third higher.",
 
   strengths: [
     { title: "Large, regulator-approved plants", body: "Filling capacity of 807 million units a year, which F&S puts at about 2.8x total US topical demand, in plants cleared by 11 regulators including the USFDA, EU GMP, Japan PMDA and Health Canada." },
@@ -185,22 +189,22 @@ export const encubeEthicals: IpoReport = {
     { risk: "One plant does most of the work: Goa made 85.1% of FY26 revenue, so a bad USFDA inspection or shutdown there would hit sales hard", mitigant: "Goa holds 11 regulatory approvals, and Indore is a second site", severity: "high" },
     { risk: "US generic prices: more competitors on a topical product can cut prices quickly, and two verticals make up 89% of revenue", mitigant: "Topicals are harder to copy than tablets, and new approvals (14 in FY26) add products", severity: "medium" },
     { risk: "Cash lags profit: operating cash flow was ₹303 Cr against ₹437 Cr of profit in FY26, with working capital at 143 days of revenue", mitigant: "Borrowings are just ₹222 Cr, and FY26 capex was covered by operating cash flow", severity: "medium" },
-    { risk: "A pure exit at an unknown price: insiders sell ₹3,000 Cr, the founder at a near-zero cost, and the company also faces 37 tax cases (about ₹113 Cr in all, with one civil case)", mitigant: "The promoter group holds 80.63% before the issue, and the RHP must set out the basis for the price", severity: "medium" },
+    { risk: "A pure exit at ~46x FY26 earnings: insiders sell ₹2,831 Cr, the founder at a near-zero cost, and the company also faces 37 tax cases (about ₹113 Cr in all, with one civil case)", mitigant: "The promoter group holds 80.63% before the issue, and anchor investors such as SBI and Kotak mutual funds and Norway's pension fund bought at ₹657", severity: "medium" },
   ],
 
   outlook: {
     bull: "US generics keep growing 30%+ as new approvals launch, the UK and Germany add a second front, CDMO demand stays strong, and the 36% margin holds, justifying a premium to generic majors.",
-    base: "Growth slows to the high teens as the US base gets bigger, margins stay in the low-to-mid 30s, and the stock trades in line with specialty pharma peers once the price is set.",
+    base: "Growth slows to the high teens as the US base gets bigger, margins stay in the low-to-mid 30s, and the stock trades in line with specialty pharma peers after listing.",
     bear: "US price erosion or a regulatory issue at Goa hits the two big verticals at once, cash conversion stays weak, and the stock de-rates toward generic-major multiples after a full IPO price.",
   },
   sources: [
     { title: "Encube Ethicals Limited - DRHP and draft abridged prospectus", source: "SEBI", url: "https://www.sebi.gov.in/filings/public-issues/aug-2026/encube-ethicals-limited-drhp_103383.html", year: "2026" },
     { title: "Encube Ethicals IPO details, dates and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/encube-ethicals-ipo/3211/", year: "2026" },
-    { title: "Encube Ethicals, MakeMyTrip (India) receive SEBI approval for IPOs", source: "Groww", url: "https://groww.in/blog/encube-ethicals-make-my-trip-india-receive-sebi-approval-for-ipos", year: "2026" },
+    { title: "Encube Ethicals IPO: issue details, anchor investors and subscription", source: "Kotak Neo", url: "https://www.kotakneo.com/ipo/encube-ethicals-ipo/", year: "2026" },
     { title: "Encube Ethicals files DRHP with SEBI; eyes ₹3,000 Cr OFS issue", source: "Business Today", url: "https://www.businesstoday.in/markets/ipo-corner/story/encube-ethicals-filed-drhp-with-sebi-to-launch-ipo-eyes-rs-3000-crore-ofs-issue-546841-2026-08-03", year: "2026" },
     { title: "Quadria Capital-backed Encube Ethicals files DRHP for ₹3,000 Cr IPO", source: "Kotak Neo", url: "https://www.kotakneo.com/news/ipos/encube-ethicals-drhp-3000-crore-ipo-quadria-capital-pharma-2026/", year: "2026" },
     { title: "Encube Ethicals IPO gets SEBI nod", source: "INDmoney", url: "https://www.indmoney.com/blog/ipo/encube-ethicals-ipo-sebi-approval", year: "2026" },
-    { title: "Encube Ethicals kicks off IPO meetings in Mumbai (Bloomberg)", source: "Finimize", url: "https://finimize.com/content/encube-ethicals-kicks-off-ipo-meetings-in-mumbai", year: "2026" },
+    { title: "Encube Ethicals IPO: dates, price band, reservation and subscription", source: "IPO Watch", url: "https://ipowatch.in/encube-ethicals-ipo-details/", year: "2026" },
     { title: "Encube Ethicals IPO review and peer comparison", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo-recommendation/encube-ethicals-ipo/3211/", year: "2026" },
   ],
 };

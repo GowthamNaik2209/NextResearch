@@ -4,27 +4,27 @@ export const autos: SectorReport = {
   slug: "autos",
   title: "India Automobiles",
   subtitle: "Two-wheelers, cars, trucks and tractors and the parts, tyre and aftermarket makers behind them - record volumes, squeezed margins",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Positive on volumes, cautious on margins",
     tone: "neutral",
-    line: "Lower GST, exports and rural demand carried FY26 to record sales in every segment; 2026's metal and rubber inflation, a softer monsoon and CAFE III costs decide how much of that reaches profit.",
+    line: "Lower GST carried car and bike sales to records through 2026, and the festive season set a new high for registrations; metal and rubber costs, higher loan rates and CAFE III decide how much of that reaches profit.",
   },
   keyStats: [
     { label: "Domestic vehicle sales, FY26", value: "2.83 crore", sub: "+10.4%, highest ever; every segment a record (SIAM)" },
-    { label: "Passenger vehicles, FY26", value: "46.43 lakh", sub: "+7.9%; exports +17.5% to 9.05 lakh (SIAM)" },
-    { label: "Two-wheelers, FY26", value: "2.17 crore", sub: "+10.7%; exports +23.4% to 51.8 lakh (SIAM)" },
-    { label: "Tractors, FY26", value: "~11.6 lakh", sub: "first year above 10 lakh, up about 23% (TMA via trade press)" },
+    { label: "Festive-season retail, 2026", value: "55.25 lakh", sub: "+2.2% on a GST-boosted 2025; 11 Oct-21 Nov (FADA)" },
+    { label: "Passenger-vehicle dispatches, Oct 2026", value: "5.19 lakh", sub: "+12.4%, best October ever; two-wheelers 25.78 lakh, +16.1% (SIAM)" },
+    { label: "EV retail, festive season 2026", value: "5.10 lakh", sub: "+52.6%, close to 1 in 10 vehicles sold (FADA)" },
   ],
   thesis: [
     {
       title: "The GST cut reset demand",
-      body: "From 22 Sep 2025 small cars, bikes up to 350cc, trucks and buses moved from 28% to 18% GST, tractors to 5% and all parts to 18%. FY26 then set records in every segment, and dispatches stayed strong into FY27 (PVs +36.5% in Aug 2026).",
+      body: "From 22 Sep 2025 small cars, bikes up to 350cc, trucks and buses moved from 28% to 18% GST, tractors to 5% and all parts to 18%. FY26 set records in every segment and 2026 kept going: car registrations rose 17% in Jan-Nov (Vahan) and FADA expects India to cross 3 crore registrations in a calendar year for the first time.",
     },
     {
       title: "Costs, not demand, are the issue",
-      body: "West Asia-linked inflation in aluminium, copper, steel and rubber hit 2026 margins: Maruti's Q2 FY27 profit fell 27% on record volumes and CEAT's margin fell about 4 points. Makers with pricing power (SUVs, premium bikes, replacement brands) hold up best.",
+      body: "West Asia-linked inflation in aluminium, copper, steel and rubber hit 2026 margins: Maruti's Jul-Sep 2026 profit fell 27% on record volumes and CEAT's margin fell about 4 points. Loan rates are now rising too (repo 6.00% from 4 Dec 2026). Makers with pricing power (SUVs, premium bikes, replacement brands) hold up best.",
     },
     {
       title: "The fleet on the road is the steadier earner",
@@ -34,25 +34,39 @@ export const autos: SectorReport = {
 
   developments: [
     {
-      date: "Nov 2026",
-      title: "October retail falls on Diwali timing; tractors and trucks hold",
-      body: "FADA: vehicle retail fell 23.8% year on year to 31.72 lakh in Oct 2026 as Dhanteras and Diwali moved to November; two-wheelers fell 28%. Tractors (79,285, +3.1%) and CVs (1.15 lakh, +2.3%) had their best-ever Octobers.",
-      impact: "neutral",
+      date: "Dec 2026",
+      title: "Car registrations up 10.5% in November",
+      body: "Vahan data for the major carmakers showed 4.62 lakh passenger vehicles registered in November 2026, up 10.5% on a year earlier (when GST cuts had lifted sales) and taking Jan-Nov to 48.8 lakh, up 17%. Maruti (+15.4%) and Tata (+16%) led; Toyota fell 18.6% (Autocar Professional, 1 Dec).",
+      impact: "pos",
       tag: "Demand",
     },
     {
       date: "Nov 2026",
-      title: "Q2 FY27: volumes up, margins squeezed",
-      body: "Maruti sold a record 6.97 lakh vehicles but its standalone profit fell 27% (27 Oct). Bajaj's profit rose 35% on exports, Mahindra's 25% on SUVs (5 Nov), and Hero's rose 41% with a one-time gain.",
-      impact: "neutral",
-      tag: "Results",
+      title: "US trade deal still not in force",
+      body: "The February interim framework promised duty-free or low-duty quotas for many Indian car parts, but by late November it had not been formalised, and on 25 Nov the US trade office proposed new Section 301 tariffs on 14 economies including India (Bloomberg; Deccan Herald). Until it takes effect, parts shipped to the US keep paying the US auto-parts tariff.",
+      impact: "neg",
+      tag: "Trade",
+    },
+    {
+      date: "Nov 2026",
+      title: "Festive season sets a record; EVs jump 53%",
+      body: "FADA: 55.25 lakh vehicles were registered in the 42 days to 21 Nov, up 2.2%. Two-wheelers rose 3.7% and trucks 7.1%, while cars fell 7.2% against last year's GST-boosted base. EVs rose 52.6% to 5.10 lakh, crossing five lakh in a festive season for the first time.",
+      impact: "pos",
+      tag: "Demand",
+    },
+    {
+      date: "Nov 2026",
+      title: "Best-ever October for factory dispatches",
+      body: "SIAM: passenger-vehicle dispatches rose 12.4% to a record 5.19 lakh in October 2026, two-wheelers 16.1% to 25.78 lakh (scooters +31.6%) and three-wheelers 25.7%; vehicle exports rose 26.1% to 6.82 lakh (13 Nov).",
+      impact: "pos",
+      tag: "Volumes",
     },
     {
       date: "Oct-Nov 2026",
-      title: "Tata Motors takes control of Iveco",
-      body: "Tata Motors (CV) settled its tender offer for Iveco Group on 30 Oct 2026 at €14.40 a share, making the European truck and bus maker a subsidiary; after the reopened window its stake reached 96.25% (excluding treasury shares, 9 Nov), and a Dutch legal squeeze-out of the remaining shares is under way.",
+      title: "Jul-Sep 2026 results: volumes up, margins squeezed",
+      body: "Maruti sold a record 6.97 lakh vehicles but its standalone profit fell 27% (27 Oct). Bajaj's profit rose 35% on exports, Mahindra's 25% on SUVs (5 Nov), and Hero's rose 41% with a one-time gain; CEAT's margin fell about 4 points on rubber costs.",
       impact: "neutral",
-      tag: "M&A",
+      tag: "Results",
     },
     {
       date: "Sep 2026",
@@ -61,46 +75,33 @@ export const autos: SectorReport = {
       impact: "neg",
       tag: "Policy",
     },
-    {
-      date: "Apr 2026",
-      title: "FY26 sets records in every segment",
-      body: "SIAM: domestic sales rose 10.4% to 2.83 crore - PVs 46.43 lakh, two-wheelers 2.17 crore, three-wheelers 8.36 lakh and CVs 10.8 lakh - the first year in seven with all segments at highs.",
-      impact: "pos",
-      tag: "Volumes",
-    },
-    {
-      date: "Feb 2026",
-      title: "US and EU trade deals open doors for parts",
-      body: "The US-India interim framework (6 Feb) promises quotas at 0-18% duty for many auto parts once put in place (not yet done by late Nov 2026, as far as reported); the India-EU FTA (27 Jan) phases out duties on car parts over 5-10 years and lets 2.5 lakh EU cars a year in at falling duties.",
-      impact: "pos",
-      tag: "Trade",
-    },
   ],
 
   overview: {
     narrative: [
-      "India sold a record 2.83 crore vehicles in FY26 (SIAM). Two-wheelers are about three-quarters of units; cars and SUVs (46.43 lakh) carry most of the value, with utility vehicles driving growth while small cars were roughly flat for the year. Exports rose fast in both PVs (+17.5%) and two-wheelers (+23.4%).",
+      "India sold a record 2.83 crore vehicles in FY26 (SIAM). Two-wheelers are about three-quarters of units; cars and SUVs (46.43 lakh) carry most of the value, with utility vehicles driving growth. Sales stayed strong into FY27: October 2026 was the best October ever for car and bike dispatches, and the 2026 festive season set a registration record (FADA).",
       "The chain runs from the vehicle makers through system suppliers (lighting, brakes, steering, modules, glass), engine and driveline makers (pistons, crankshafts, fuel injection, bearings, axles), to tyres, batteries, oils and the dealers and used-car platforms that serve the fleet on the road.",
-      "2026's question is margins: metal and rubber inflation linked to the West Asia conflict forced repeated price rises, while CAFE III (from Apr 2027) and safety rules add cost. Electric two-wheelers are growing fast (2.24 lakh registrations in Oct 2026, Vahan), led by the incumbents rather than start-ups.",
+      "The open question is margins: metal and rubber inflation linked to the West Asia conflict forced repeated price rises, loan rates are rising again, and CAFE III (from Apr 2027) and safety rules add cost. EVs are growing fast - about 7% of car registrations in November 2026 and 2.2 lakh electric two-wheelers a month (Vahan) - led by the incumbents rather than start-ups.",
     ],
     chart: {
       title: "Domestic passenger-vehicle sales, fiscal years",
       unit: "lakh units",
-      source: "SIAM (via Autocar Professional and PTI), FY22-FY26",
+      source: "SIAM (via Autocar Professional and PTI), FY22-FY26; FY27P is a NextResearch estimate from SIAM dispatches and Vahan registrations to Nov 2026",
       points: [
         { label: "FY22", value: 30.69 },
         { label: "FY23", value: 38.9 },
         { label: "FY24", value: 42.19 },
         { label: "FY25", value: 43.02 },
         { label: "FY26", value: 46.43 },
+        { label: "FY27P", value: 53, projected: true },
       ],
     },
     snapshot: [
-      { label: "Two-wheeler exports, FY26 (SIAM)", value: "51.8 lakh, +23.4%", tone: "pos" },
-      { label: "PV dispatches, Aug 2026 (SIAM)", value: "4.39 lakh, +36.5%", tone: "pos" },
-      { label: "E-2W registrations, Oct 2026 (Vahan)", value: "2.24 lakh, +48%", tone: "pos" },
-      { label: "Vehicle retail, Oct 2026 (FADA)", value: "-23.8% (Diwali in Nov)", tone: "neutral" },
-      { label: "Maruti standalone profit, Q2 FY27", value: "-27% YoY", tone: "neg" },
+      { label: "Car registrations, Nov 2026 (Vahan)", value: "4.62 lakh, +10.5%", tone: "pos" },
+      { label: "Vehicle exports, Oct 2026 (SIAM)", value: "6.82 lakh, +26.1%", tone: "pos" },
+      { label: "Festive-season car retail, 2026 (FADA)", value: "7.49 lakh, -7.2% (high GST base)", tone: "neutral" },
+      { label: "E-2W registrations, Nov 2026 (Vahan, via YourStory)", value: "about 2.24 lakh", tone: "pos" },
+      { label: "Maruti standalone profit, Jul-Sep 2026", value: "-27% YoY", tone: "neg" },
       { label: "GST on small cars, bikes ≤350cc, trucks", value: "18% since 22 Sep 2025", tone: "pos" },
     ],
   },
@@ -115,9 +116,9 @@ export const autos: SectorReport = {
 
   drivers: [
     { title: "Lower GST", metric: "18% on small cars, bikes ≤350cc, trucks", body: "The 22 Sep 2025 cut lowered on-road prices across mass segments; tractors fell to 5% and all parts to 18%." },
-    { title: "Exports", metric: "2W exports +23.4%, PV +17.5% (FY26)", body: "Bajaj, TVS, Maruti and Hyundai export to Africa, Latin America and the Middle East; parts makers ship to the US and Europe." },
-    { title: "SUVs and premium mix", metric: "Mahindra SUVs +26% in Q2 FY27", body: "Buyers trade up to SUVs and premium bikes, raising revenue and parts content per vehicle." },
-    { title: "Rural income", metric: "Tractors above 10 lakh in FY26", body: "Monsoon, crop prices and rural credit drive tractors, entry bikes and small trucks; FY27 looks flatter after weak rains." },
+    { title: "Exports", metric: "Vehicle exports +26.1% (Oct 2026, SIAM)", body: "Bajaj, TVS, Maruti and Hyundai export to Africa, Latin America and the Middle East; scooter exports rose 80% in Oct 2026. Parts makers ship to the US and Europe, where trade deals are still to take effect." },
+    { title: "SUVs and premium mix", metric: "Mahindra SUVs +26% (Jul-Sep 2026)", body: "Buyers trade up to SUVs and premium bikes, raising revenue and parts content per vehicle." },
+    { title: "Rural income", metric: "Festive tractor retail +2.2% (FADA, 2026)", body: "Monsoon, crop prices and rural credit drive tractors, entry bikes and small trucks; after FY26's record of about 11.6 lakh tractors, FY27 looks flatter following weak rains." },
   ],
   mix: {
     title: "What India's vehicle buyers bought: domestic sales by segment, FY26",
@@ -133,10 +134,10 @@ export const autos: SectorReport = {
   pestle: {
     political: [
       { point: "GST 2.0 (22 Sep 2025) cut taxes on mass vehicles, tractors and parts, lifting demand across segments.", impact: "pos" },
-      { point: "Trade deals with the US (interim, Feb 2026) and the EU (Jan 2026) await notification and ratification.", impact: "neutral" },
+      { point: "Trade deals with the US (interim, Feb 2026) and the EU (Jan 2026) are not yet in force, and the US proposed new Section 301 tariffs on India in Nov 2026.", impact: "neutral" },
     ],
     economic: [
-      { point: "Repo-rate cuts, income-tax relief and lower GST supported FY26's record demand (SIAM).", impact: "pos" },
+      { point: "The RBI raised the repo rate to 6.00% on 4 Dec 2026 (from 5.50% in Oct), lifting car and bike loan costs after the cuts that helped FY26.", impact: "neg" },
       { point: "Aluminium, copper, steel and rubber inflation in 2026 squeezed margins and forced price rises.", impact: "neg" },
     ],
     social: [
@@ -144,7 +145,7 @@ export const autos: SectorReport = {
       { point: "Rural demand depends on the monsoon; Mahindra expects a flat FY27 for tractors.", impact: "neg" },
     ],
     technological: [
-      { point: "Electric two-wheelers reached 2.24 lakh registrations in Oct 2026, led by TVS, Bajaj, Ather and Hero.", impact: "pos" },
+      { point: "Electric two-wheelers run at about 2.2 lakh registrations a month (Oct-Nov 2026, Vahan), led by TVS, Bajaj, Ather and Hero's Vida.", impact: "pos" },
       { point: "Rare-earth magnet and chip dependence on imports (China's 2025 curbs cut e-scooter output).", impact: "neg" },
     ],
     legal: [
@@ -161,7 +162,7 @@ export const autos: SectorReport = {
     { key: "mm", tier: "core", why: "SUV leader, half of India's tractors and the top pickup maker - the broadest play on the cycle." },
     { key: "maruti", tier: "core", why: "Largest carmaker and exporter; small cars gain most from 18% GST, margins the watch point." },
     { key: "tvs", tier: "core", why: "Gaining share in scooters, premium bikes and e-scooters, with strong exports." },
-    { key: "bajajauto", tier: "core", why: "Largest two-wheeler exporter and three-wheeler leader; record Q2 FY27." },
+    { key: "bajajauto", tier: "core", why: "Largest two-wheeler exporter and three-wheeler leader; record Jul-Sep 2026 quarter." },
     { key: "eichermot", tier: "direct", why: "Royal Enfield's grip on mid-size bikes plus VECV trucks." },
     { key: "tmcv", tier: "direct", why: "India's largest truck and bus maker, now with Iveco in Europe." },
     { key: "unominda", tier: "direct", why: "Content per vehicle rises with LEDs, switches and electronics on every fuel type." },
@@ -171,31 +172,30 @@ export const autos: SectorReport = {
   ],
 
   companyNews: [
-    { key: "maruti", date: "Oct 2026", development: "Q2 FY27 volumes rose 26.5% to a record 6,96,654 but standalone profit fell 26.9% to ₹2,415 Cr as material costs rose 48% and treasury income fell (27 Oct).", impact: "Shows volumes alone don't protect margins when metals spike.", tone: "neg" },
-    { key: "mm", date: "Nov 2026", development: "Q2 FY27 consolidated revenue rose 25% to ₹57,553 Cr and profit 25% to ₹4,588 Cr; SUV volumes +26%, but tractor margin fell to 17.6% and the FY27 tractor outlook was cut to flat (5 Nov).", impact: "SUVs carry the cycle while farm demand cools.", tone: "pos" },
-    { key: "bajajauto", date: "Oct 2026", development: "Q2 FY27 standalone revenue hit a record ₹20,003 Cr and profit rose 35% to ₹3,354 Cr; exports up 41% (27 Oct).", impact: "Exports are now a second engine for two-wheeler makers.", tone: "pos" },
-    { key: "heromotoco", date: "Nov 2026", development: "Q2 FY27 revenue rose 23% to ₹14,971 Cr; consolidated profit rose 41% to ₹1,861 Cr including a ₹397 Cr one-time gain, standalone profit only 4.6%.", impact: "Rural commuter bikes grow, but cost inflation caps margins.", tone: "neutral" },
+    { key: "maruti", date: "Oct 2026", development: "Jul-Sep 2026 volumes rose 26.5% to a record 6,96,654, but standalone profit fell 26.9% as material costs rose 48% and treasury income fell (27 Oct); November registrations rose 15.4% (Vahan).", impact: "Shows volumes alone don't protect margins when metals spike.", tone: "neg" },
+    { key: "mm", date: "Nov 2026", development: "Jul-Sep 2026 consolidated revenue and profit both rose 25% on SUV volumes up 26%, but the tractor margin fell to 17.6% and the FY27 tractor outlook was cut to flat (5 Nov).", impact: "SUVs carry the cycle while farm demand cools.", tone: "pos" },
+    { key: "bajajauto", date: "Oct 2026", development: "Record Jul-Sep 2026 standalone revenue; profit rose 35% with exports up 41% (27 Oct).", impact: "Exports are now a second engine for two-wheeler makers.", tone: "pos" },
+    { key: "eichermot", date: "Dec 2026", development: "Royal Enfield's November 2026 dispatches rose 10% to 1,10,769 motorcycles (Autocar Professional, 1 Dec).", impact: "Mid-size bikes, taxed at 18% up to 350cc, keep growing after the festive season.", tone: "pos" },
     { key: "tmcv", date: "Nov 2026", development: "Settled the Iveco tender offer on 30 Oct at €14.40 a share and reached 96.25% after the reopened window; a Dutch squeeze-out of the remaining shares is under way.", impact: "India's truck leader becomes a global CV group, with integration and debt to manage.", tone: "neutral" },
-    { key: "ceat", date: "Oct 2026", development: "Q2 FY27 revenue rose 26% to ₹4,762 Cr but EBITDA margin fell about 4 points to 9.5%; said a 7-8% price rise is needed.", impact: "Tyre makers are the most exposed to rubber and crude costs.", tone: "neg" },
+    { key: "ceat", date: "Oct 2026", development: "Jul-Sep 2026 revenue rose 26% but the EBITDA margin fell about 4 points to 9.5%; management said a 7-8% price rise is needed.", impact: "Tyre makers are the most exposed to rubber and crude costs.", tone: "neg" },
   ],
 
   risks: [
     { risk: "Metal and rubber prices stay high and price rises lag", mitigant: "Repeated price increases in 2026; commodity prices tend to revert", severity: "high" },
-    { risk: "Weak monsoon hits tractors, entry bikes and small trucks", mitigant: "Urban SUV and premium demand; exports", severity: "medium" },
+    { risk: "Weak monsoon and higher loan rates (repo 6.00% from Dec 2026) hit tractors, entry bikes and small trucks", mitigant: "Urban SUV and premium demand; exports; lower GST still in place", severity: "medium" },
     { risk: "CAFE III and safety rules raise costs and shift the mix away from engines", mitigant: "Hybrids, CNG and EV credits; suppliers diversifying into electronics and EV parts", severity: "medium" },
     { risk: "Tariffs and rare-earth curbs disrupt exports and EV output", mitigant: "US and EU trade deals; light rare-earth and ferrite motors", severity: "medium" },
   ],
   outlook: {
-    bull: "Commodity prices ease in 2027, the trade deals take effect and the monsoon is normal: volumes grow high single digits, margins recover and parts exporters re-rate.",
-    base: "Volumes grow mid-to-high single digits in FY27 on the GST reset and SUVs; margins recover slowly as price rises catch up, while tractors stay flat.",
-    bear: "Inflation persists, rains fail and CAFE III costs bite: entry bikes and tractors fall, margins stay squeezed and engine-part makers lose share to EVs faster than expected.",
+    bull: "Commodity prices ease in 2027, the trade deals take effect and the monsoon is normal: volumes grow high single digits in FY28 on top of a strong FY27, margins recover and parts exporters gain US and EU orders.",
+    base: "FY27 ends with double-digit growth in cars and bikes on the GST reset, slowing to mid single digits in FY28 as the high base and higher loan rates bite; margins recover slowly as price rises catch up, while tractors stay flat.",
+    bear: "Inflation persists, rates keep rising, rains fail and CAFE III costs bite: entry bikes and tractors fall, margins stay squeezed and engine-part makers lose share to EVs faster than expected.",
   },
   reading: [
     { title: "Auto industry hits 7-year peak in FY26 as all segments log record sales", source: "Autocar Professional (SIAM data)", url: "https://www.autocarpro.in/news/auto-industry-hits-7-year-peak-in-fy26-as-all-segments-log-record-sales-132106", year: "2026" },
     { title: "Government notifies CAFE III norms: EVs get 3x credit, credit trading allowed", source: "Autocar Professional", url: "https://www.autocarpro.in/news/government-notifies-cafe-iii-norms-evs-get-3x-credit-credit-trading-allowed-134984", year: "2026" },
     { title: "Maruti Suzuki Q2 net profit drops 27% to Rs 2,415 crore amid input cost inflation", source: "Autocar Professional", url: "https://www.autocarpro.in/news/maruti-suzuki-q2-net-profit-drops-27-percent-to-rs-2415-crore-amid-input-cost-inflation-135496", year: "2026" },
-    { title: "Tractor retail sales rise 3.10% to 79,285 units in October", source: "Autocar Professional (FADA data)", url: "https://www.autocarpro.in/analysis-sales/tractor-retail-sales-rise-310-percent-to-79285-units-in-october-fada-135779", year: "2026" },
-    { title: "Tata Motors sets Iveco stake at 96.25%, moves ahead with squeeze-out", source: "Autocar Professional", url: "https://www.autocarpro.in/news/tata-motors-sets-iveco-stake-at-9625-percent-moves-ahead-with-squeeze-out-135838", year: "2026" },
-    { title: "GST on small cars, motorcycles slashed to 18% from 28%", source: "Autocar Professional", url: "https://www.autocarpro.in/news/gst-cut-on-autos-farm-machinery-to-boost-demand-128419", year: "2025" },
+    { title: "Festive 2026 vehicle retail hits record 55.25 lakh units", source: "Autocar Professional (FADA data)", url: "https://www.autocarpro.in/news/festive-2026-vehicle-retail-hits-record-5525-lakh-units-fada-136083", year: "2026" },
+    { title: "India's PV retail sales rise 10.5% in November despite GST 2.0-led high base", source: "Autocar Professional (Vahan data)", url: "https://www.autocarpro.in/news/indias-pv-retail-sales-rise-105-percent-in-november-despite-gst-20-led-high-base-136264", year: "2026" },
   ],
 };

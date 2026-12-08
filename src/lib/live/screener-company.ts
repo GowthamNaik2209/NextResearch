@@ -8,8 +8,8 @@
 import { cached } from "./cache";
 import { parseTopRatios, type ScreenerKpi } from "./screener-ratios";
 import type { ShareholdingQuarter } from "@/lib/flows/types";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 
 // One row of Screener's peer table (columns: CMP, P/E, Mar Cap, Div Yld, NP Qtr,
 // Qtr Profit Var, Sales Qtr, Qtr Sales Var, ROCE). Used for the industry median
@@ -63,7 +63,7 @@ function parseDataTable(table: string) {
 }
 
 async function fetchText(url: string): Promise<string | null> {
-  const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(9000) });
+  const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(9000) });
   return res.ok ? res.text() : null;
 }
 
@@ -204,6 +204,36 @@ export function parsePeers(peers: string, companyId: string | null): Fundamental
   const count = parseInt(fc[1]?.match(/(\d+)/)?.[1] ?? "", 10);
   const selfRow = companyId ? peers.match(new RegExp(`<tr data-row-company-id="${companyId}"[^>]*>([\\s\\S]*?)</tr>`))?.[1] : undefined;
   return { peerCount: Number.isFinite(count) ? count : null, median, self: selfRow ? peerMetrics(cellsOf(selfRow)) : null };
+}
+
+export type Quarters = { quarters: string[]; sales: (number | null)[]; opm: (number | null)[]; netProfit: (number | null)[] };
+
+/**
+ * Screener's quarterly table (#quarters): the quarter labels ("Sep 2026") oldest first, with sales
+ * ("Revenue" for lenders), OPM % and net profit per quarter, each as long as the labels. A row the
+ * table lacks is all null; null when there is no table or no sales row.
+ */
+export function parseQuarters(html: string): Quarters | null {
+  const table = sectionTable(html, "quarters");
+  if (!table) return null;
+  const t = parseDataTable(table);
+  const row = (re: RegExp) => t.rows.find((r) => re.test(r.label))?.values;
+  const sales = row(/^(Sales|Revenue)$/);
+  if (t.cols.length === 0 || !sales) return null;
+  const fit = (v: (number | null)[] | undefined) => t.cols.map((_, i) => v?.[i] ?? null);
+  return { quarters: t.cols, sales: fit(sales), opm: fit(row(/^OPM %$/)), netProfit: fit(row(/^Net Profit$/)) };
+}
+
+/** A company's quarterly table, read fresh (no cache: the nightly build needs a new quarter the minute it appears). */
+export async function getQuarters(slug: string): Promise<Quarters | null> {
+  try {
+    const base = `https://www.screener.in/company/${encodeURIComponent(slug)}`;
+    let html = await fetchText(`${base}/consolidated/`);
+    if (!html || !isUsablePage(html)) html = (await fetchText(`${base}/`)) ?? html;
+    return html ? parseQuarters(html) : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function getFundamentals(slug: string): Promise<Fundamentals | null> {

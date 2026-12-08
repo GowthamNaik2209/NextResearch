@@ -35,7 +35,6 @@ const dayOf = (iso: string) => sep(new Date(iso).toLocaleDateString("en-IN", { d
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
   const { id } = await params;
   // An id that isn't a rule is a 404 straight away, without waiting on the day's lists.
   if (!ideaCatalog().some((i) => i.id === id)) return NOT_FOUND_METADATA;

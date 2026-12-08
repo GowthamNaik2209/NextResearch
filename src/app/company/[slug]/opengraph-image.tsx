@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getCompanyPage, listCompanyPages, primaryAppearance } from "@/lib/sector-content/companies";
+import { getCompanyPage, primaryAppearance } from "@/lib/sector-content/companies";
 import { getSector } from "@/lib/sector-content";
 import { chainThemes, companyWhere } from "@/lib/faq";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og";
@@ -14,9 +14,10 @@ export const alt = "Company supply-chain profile on NextResearch";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
+// Rendered on first request, then cached (as the company page): ~950 cards at build time ran past the
+// build's 60 s per-page limit on Vercel, far from the database.
 export async function generateStaticParams() {
-  await ensureFinancials();
-  return listCompanyPages().map((c) => ({ slug: c.slug }));
+  return [];
 }
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

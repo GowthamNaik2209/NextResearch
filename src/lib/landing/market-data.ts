@@ -7,18 +7,17 @@
 // for whatever isn't ready.
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { cached } from "@/lib/live/cache";
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
 import { listSectors, findSupplierByTicker } from "@/lib/sector-content";
 import { BENCHMARKS, indexSeriesFor } from "@/lib/sector-content/benchmarks";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
-import { readBasketReturns } from "@/lib/baskets/basket-returns";
+import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
+import { readBasketReturnsCached } from "@/lib/baskets/basket-returns";
 import { listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
 import { lastTradingDay } from "@/lib/baskets/ideas-data";
 import { detectOutlier } from "@/lib/baskets/outliers";
 import { PERIODS, PERIOD_SRC, benchPeriodRet, type Period } from "@/lib/baskets/periods";
-import { rankMoversByFilter, shareUp, stockPeriodReturns, type MoverFilter, type MoverInput, type MoversByPeriod, type UpShare } from "@/lib/baskets/movers";
+import { rankMoversByFilter, stockPeriodReturns, type MoverFilter, type MoverInput, type MoversByPeriod } from "@/lib/baskets/movers";
 import { storedCashDays } from "@/lib/flows/query";
 import { ensureFinancials } from "@/lib/financials/load";
 import { pulseFlowSums, type PulseFlows, type PulseIndex } from "./pulse";
@@ -83,10 +82,10 @@ const indexReturns = async (symbol: string, upTo?: string | null): Promise<Parti
   return out;
 };
 
-// The stored basket returns, read on every visit (one small query), so the tiles always show what
-// the Baskets page shows: a copy cached here would lag its rebuild each evening.
+// The stored basket returns, from the shared cache their evening rebuild expires
+// (baskets/basket-returns.ts BASKET_RETURNS_TAG), so the tiles show what the Baskets page shows.
 async function storedReturns(): Promise<Partial<Record<Period, Record<string, number>>>> {
-  const stored = await readBasketReturns(prisma);
+  const stored = await readBasketReturnsCached();
   const out: Partial<Record<Period, Record<string, number>>> = {};
   for (const [p, bySlug] of Object.entries(stored) as [Period, Record<string, { ret: number }>][])
     out[p] = Object.fromEntries(Object.entries(bySlug).map(([slug, f]) => [slug, f.ret]));
@@ -130,8 +129,6 @@ export type MarketStocks = {
   asOf: string;
   /** The movers under each of the block's filters (every covered stock, industry stocks only, policy stocks only). */
   movers: Record<MoverFilter, MoversByPeriod>;
-  /** % of stocks up, by period then module slug. */
-  up: Record<Period, Record<string, UpShare>>;
   /** Every covered company's name and return per period (PERIODS order, 2 dp, null where missing): the watchlist strip reads it. */
   stocks: Record<string, { n: string; r: (number | null)[] }>;
 };
@@ -148,12 +145,16 @@ const benchCharts = (day: string) =>
     return out;
   });
 
+// Each stock's closes per range as basketChart answers them; a new day's misses are read in batches
+// per range (prices/store.ts batchedBasketCharts), not a query per stock and range.
+const rangeCharts = new Map(RANGES.map((r) => [r, batchedBasketCharts(r)]));
+
 /** One stock's returns for the trading day, kept per stock in the shared cache (a cut-short build keeps what it finished). */
 const dayReturns = unstable_cache(
   async (ticker: string, day: string): Promise<Partial<Record<Period, number>>> => {
     const bench = await benchCharts(day);
     const charts: Partial<Record<ChartRange, PricePoint[] | null>> = {};
-    for (const r of RANGES) charts[r] = (await basketChart(ticker, r).catch(() => null))?.points ?? null;
+    await Promise.all(RANGES.map(async (r) => (charts[r] = (await rangeCharts.get(r)!(ticker).catch(() => null))?.points ?? null)));
     return stockPeriodReturns(charts, bench);
   },
   ["landing-stock-returns-v3"],
@@ -209,13 +210,9 @@ const buildStocks = unstable_cache(
     const rows: MoverInput[] = universe.map((u, i) => ({ ...u, ret: rets[i] ?? {} }));
     const movers = rankMoversByFilter(rows);
     if (!movers.all["1D"]) throw new Error("landing: too few 1D returns to rank");
-    const byTicker = Object.fromEntries(rows.map((r) => [r.ticker, r.ret]));
-    const tiles = listIndustryBaskets()
-      .filter((b) => b.category === "sector" || b.category === "policy")
-      .map((b) => ({ slug: b.slug, tickers: b.stocks.map((s) => s.ticker) }));
     const stocks: MarketStocks["stocks"] = {};
     for (const r of rows) stocks[r.ticker] = { n: r.name, r: PERIODS.map((p) => (r.ret[p] != null ? Math.round(r.ret[p]! * 100) / 100 : null)) };
-    return { asOf: day, movers, up: shareUp(tiles, byTicker), stocks };
+    return { asOf: day, movers, stocks };
   },
   ["landing-market-stocks-v3"],
   { revalidate: 24 * 60 * 60 },
@@ -224,7 +221,7 @@ const buildStocks = unstable_cache(
 // How long the page waits on the per-stock figures before showing "updating" (the build carries on).
 const STOCKS_WAIT_MS = 8_000;
 
-/** The movers, % up and watchlist figures for the latest trading day, or null while they are being worked out. Never rejects. */
+/** The movers and watchlist figures for the latest trading day, or null while they are being worked out. Never rejects. */
 export async function getMarketStocks(): Promise<MarketStocks | null> {
   const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
   if (!day) return null;

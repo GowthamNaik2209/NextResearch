@@ -449,13 +449,3 @@ export function classifyTone(headline: string): ToneResult {
   return GENERAL;
 }
 
-/** Every reason string classifyTone can return, for UI legends and tests (plus "" for the plain amber fallback). */
-export const TONE_REASONS: readonly string[] = [
-  ...new Set([
-    "Clarification", "Margin pressure", "Costs up", "Yet to pay off", "Headwinds", "Mixed results", "Returns to profit", "Loss narrows", "Loss widens", "Net loss",
-    "Results beat", "Results miss", "Strong results", "Weak results", "Results preview",
-    ...Object.values(REASON).flat(),
-    "Senior exit", "Board change", "Sell rating", "Buy rating", "Neutral rating", "Target unchanged", "Upside seen", "Downside seen", "Shares rise", "Shares fall",
-    ...[RELIEF, TROUBLE, INDEX, GUIDANCE, STAKE, ORDERS, RATINGS, TARGETS, APPROVALS, CORPORATE, OPERATIONS, PRICE_LEVELS, ROUTINE].flat().map(([, , reason]) => reason),
-  ]),
-];

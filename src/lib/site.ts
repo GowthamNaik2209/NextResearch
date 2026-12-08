@@ -82,6 +82,8 @@ export function jsonLd(data: unknown): string {
 // notFound(), but the head comes from generateMetadata, so `{}` would leave the home page title.
 // openGraph/twitter null: the layout's share tags would otherwise give a 404 the home page's og:url.
 export const NOT_FOUND_METADATA = { title: "Page not found", robots: { index: false }, openGraph: null, twitter: null } as const;
+// A page that exists but could not be read just now (a database blip): keep it out of search until it loads.
+export const UNAVAILABLE_ROBOTS = { index: false, follow: false } as const;
 
 // Title Case names ("Vehicle OEMs & Assembly", "Semiconductors (Fab + ATMP)") used mid-sentence:
 // only plain capitalised words drop to lower case, so acronyms (OEMs, DC, REIT, EPC, ATMP) and

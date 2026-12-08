@@ -33,8 +33,9 @@ export function listSectors(): SectorWithSlug[] {
 
 export function getSector(slug: string): SectorWithSlug | null {
   assertFiguresLoaded();
-  const sector = PRODUCTS[slug];
-  return sector ? { slug, ...sector } : null;
+  // Own keys only: "constructor" / "__proto__" are not industries.
+  if (!Object.hasOwn(PRODUCTS, slug)) return null;
+  return { slug, ...PRODUCTS[slug] };
 }
 
 export type Home = { slug: string; key: string; weight: number };

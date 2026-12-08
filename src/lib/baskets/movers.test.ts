@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOVERS_N, MOVERS_SHOWN, rankMovers, rankMoversByFilter, shareUp, stockPeriodReturns, type MoverInput } from "./movers";
+import { MOVERS_N, MOVERS_SHOWN, rankMovers, rankMoversByFilter, stockPeriodReturns, type MoverInput } from "./movers";
 import { PERIODS } from "./periods";
 
 const row = (ticker: string, d1: number | null | undefined, extra: Partial<MoverInput> = {}): MoverInput => ({
@@ -156,23 +156,4 @@ test("a recent listing doesn't count for a period its history doesn't cover", ()
   const r = stockPeriodReturns({ "1M": listed }, { "1M": bench });
   assert.equal(r["1M"], undefined);
   assert.ok(r["1D"] != null);
-});
-
-// ---- % of stocks up in each industry
-
-test("% up counts rises over the stocks with a figure, per module and period", () => {
-  const returns = { A: { "1D": 2, "1W": -1 }, B: { "1D": -3, "1W": 4 }, C: { "1D": 0 }, D: {}, E: { "1D": Number.NaN } };
-  const up = shareUp(
-    [
-      { slug: "rail", tickers: ["A", "B", "C", "D", "A"] },
-      { slug: "empty", tickers: ["D", "E", "Z"] },
-    ],
-    returns,
-  );
-  // A up, B down, C flat (not up), D no figure; A listed twice counts once.
-  assert.deepEqual(up["1D"].rail, { up: 1, n: 3, m: 4 });
-  assert.deepEqual(up["1W"].rail, { up: 1, n: 2, m: 4 });
-  // No figures at all (or only NaN, or an unknown ticker): the module sits the period out.
-  assert.equal(up["1D"].empty, undefined);
-  assert.deepEqual(Object.keys(up["3Y"]), []);
 });

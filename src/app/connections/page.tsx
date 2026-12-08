@@ -90,7 +90,7 @@ export default async function ConnectionsPage() {
             return (
               <li key={c.ticker} id={connectionRowId(c.ticker)} className="scroll-mt-24 rounded-2xl border border-line bg-panel p-4">
                 {supplier ? (
-                  <OpenStockCard ticker={c.ticker} supplier={supplier} className="flex w-full items-center gap-3 text-left">
+                  <OpenStockCard ticker={c.ticker} className="flex w-full items-center gap-3 text-left">
                     {head}
                   </OpenStockCard>
                 ) : (

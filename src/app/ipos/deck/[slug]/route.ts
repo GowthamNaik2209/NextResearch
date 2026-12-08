@@ -8,6 +8,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const deck = getIpoDeck(slug);
   if (!deck) return NextResponse.json({ error: "unknown IPO" }, { status: 404 });
-  // Short cache: the status chip rolls over with the date (components/ipo/status.ts).
+  // Short cache: the status chip rolls over with the date (lib/ipo-content/status.ts).
   return NextResponse.json(deck, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } });
 }

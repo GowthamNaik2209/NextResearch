@@ -180,17 +180,6 @@
  animation:nr-spin .8s linear infinite;
  }
  @media (prefers-reduced-motion: reduce){ .stage-loading .spinner{ animation-duration:2.4s } }
- .toolbar{
- position:absolute; bottom:14px; left:50%; transform:translateX(-50%); z-index:5;
- display:flex; align-items:center; gap:8px; background:var(--callout-bg-strong); border:1px solid var(--line);
- border-radius:14px; padding:8px 10px; backdrop-filter:blur(8px); box-shadow:var(--shadow); flex-wrap:wrap; max-width:94vw; justify-content:center;
- }
- .tour-caption{
- position:absolute; bottom:70px; left:50%; transform:translateX(-50%); z-index:6;
- max-width:min(560px,90vw); background:var(--callout-bg-strong); border:1px solid var(--accent); border-radius:12px;
- padding:10px 16px; font-size:13px; line-height:1.5; color:var(--ink); text-align:center; backdrop-filter:blur(8px);
- box-shadow:var(--shadow);
- }
  .tbtn{
  background:var(--chip); border:1px solid var(--line); border-radius:9px; color:var(--ink-soft);
  font-family:inherit; font-size:12px; font-weight:600; padding:8px 12px; cursor:pointer; white-space:nowrap;
@@ -476,12 +465,6 @@
  }
  .view-btn{ flex:none; white-space:nowrap; padding:6px 8px; font-size:10.5px }
  .stage{ flex:1; min-height:0 }
- .toolbar{
- bottom:60px; left:8px; right:8px; transform:none; max-width:none; justify-content:center;
- flex-wrap:wrap; row-gap:6px;
- }
- .toolbar .tbtn{ font-size:11px; padding:7px 9px }
- .tour-caption{ bottom:128px; left:8px; right:8px; max-width:none; transform:none }
  .panel-wrap{
  position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; height:auto; max-height:72vh;
  border-left:none; border-top:1px solid var(--line); border-radius:16px 16px 0 0; z-index:20;

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NextResearch Daily mockup</title>
+<meta name="claude:search" content="A mockup of a daily market newspaper page for an Indian equity research platform. It shows a 30-second summary, the previous trading day's index moves with a Nifty chart, global markets, filings made after the close sized against each company's revenue, results, 52-week highs and volume spikes, a personal watchlist section, industry-by-industry news, money flows and the week ahead. It looks like a financial broadsheet in the platform's own colours and works on phones and desktops.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a broadsheet's market pages, terse and exact, for people who read numbers first.
+   IDEA: the morning paper, front page to back page, built from NextResearch's own data.
+   PICTURE: the lead story's Nifty chart plus the industries' diverging bar "map of the day".
+   COLOUR and TYPE: the site's own tokens; Space Grotesk heads, Plex Sans text, Plex Mono numbers. Six sizes only.
+   LAYOUT: phone <640 one column; 640-1023 two where noted; >=1024 page one 2:1 with column rules. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f8f4ea,#0c1110);--panel:light-dark(#efe9d9,#121a17);--panel2:light-dark(#e5dec9,#18231f);
+--ink:light-dark(#14201a,#eef2ea);--soft:light-dark(#536157,#93a399);--line:light-dark(#d4cab0,#25342d);
+--accent:light-dark(#0f5c4a,#f0b53f);--onacc:light-dark(#f8f4ea,#0c1110);--pos:light-dark(#187043,#5fcf8e);--neg:light-dark(#ac3628,#e8705e);
+--fii:light-dark(#2a78d6,#3987e5);--dii:light-dark(#4a3aa7,#9085e9);
+/* the six sizes (phone values; desktop below) */
+--f-mast:40px;--f-lead:28px;--f-sec:22px;--f-story:17px;--f-body:15px;--f-label:13px}
+@media(min-width:1024px){:root{--f-mast:56px;--f-lead:40px;--f-sec:28px;--f-story:18px;--f-body:16px}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--f-body)/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-decoration-color:var(--accent)}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;margin:0;text-wrap:balance;line-height:1.1;overflow-wrap:anywhere}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--pos)}.dn{color:var(--neg)}.soft{color:var(--soft)}.lab{font-size:var(--f-label);color:var(--soft)}
+.kicker{font:600 var(--f-label)/1.3 "IBM Plex Sans",sans-serif;color:var(--accent);margin-bottom:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:1px solid var(--accent);border-radius:999px;font:500 var(--f-label) "IBM Plex Sans",sans-serif;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn.on{background:var(--accent);color:var(--onacc)}
+.ibtn{width:28px;height:28px;min-height:0;padding:0;justify-content:center;font:600 var(--f-label)/1 "Space Grotesk",sans-serif;flex:none}
+.go{font-size:var(--f-label);color:var(--accent);white-space:nowrap}
+.mock{background:var(--panel2);font-size:var(--f-label);border-bottom:1px solid var(--line)}
+.mock .wrap{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding-block:8px}
+.hdr{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.logo{display:flex;align-items:center;gap:8px;font:700 16px "Space Grotesk",sans-serif}
+.logo b{width:28px;height:28px;border-radius:6px;background:var(--accent);color:var(--onacc);display:grid;place-items:center;font-size:14px}
+.pill{display:flex;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.pill a{padding:6px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+.pill a.on{background:var(--accent);color:var(--onacc);font-weight:600}
+.phonenav{display:none}
+.mast{padding:22px 0 0;text-align:center}
+.mast h1{font-size:var(--f-mast);letter-spacing:-.02em;line-height:1.05}
+.rule{border:0;border-top:3px double var(--ink);margin:14px 0 0}
+.dateline{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px 0;border-bottom:1px solid var(--ink);font-size:var(--f-label);text-align:left}
+.dateline .acts{display:flex;gap:8px;flex-wrap:wrap}
+.secnav{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.secnav a{flex:none}
+/* global strip */
+.glob{text-align:left;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.glob div{padding:10px 10px 10px 0}.glob div+div{padding-left:10px;border-left:1px solid var(--line)}
+.glob strong{display:block;font:500 var(--f-body) "IBM Plex Mono",monospace;white-space:nowrap}
+.glob .num{font-size:var(--f-label)}
+/* 30 seconds */
+.brief{margin:20px 0 4px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.brief ol{margin:0;padding-left:20px}.brief li{padding:3px 0}
+/* page one */
+.p1{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);border-bottom:1px solid var(--line);padding:20px 0 26px}
+.p1>div{padding-right:28px}.p1>aside{padding-left:28px;border-left:1px solid var(--line)}
+.lead h2{font-size:var(--f-lead);margin:0 0 10px}
+.dek{color:var(--soft);max-width:66ch;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 0}
+.stats div{padding:10px 10px 10px 0}.stats div+div{padding-left:10px;border-left:1px solid var(--line)}
+.stats div:nth-child(4){border-left:0;padding-left:0}.stats div:nth-child(-n+3){border-bottom:1px solid var(--line)}
+.stats strong{font:500 var(--f-story) "IBM Plex Mono",monospace;display:block;white-space:nowrap}
+.stats .num{font-size:var(--f-label)}
+.fig{position:relative;height:260px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stories{list-style:none;margin:0;padding:0}
+.stories li{padding:12px 0;border-bottom:1px solid var(--line)}.stories li:first-child{padding-top:0}
+.stories h3{font-size:var(--f-story);line-height:1.3;font-weight:500;margin:2px 0}
+/* sections */
+section{padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:120px}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:16px}.sh h2{font-size:var(--f-sec)}
+.sh p{font-size:var(--f-label);color:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.row{display:grid;grid-template-columns:68px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .t{white-space:nowrap;font:500 var(--f-label) "IBM Plex Mono",monospace;color:var(--soft);padding-top:2px}
+.row b{font-family:"Space Grotesk",sans-serif;font-weight:700}
+.size{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--panel2);font-size:var(--f-label)}
+table{width:100%;border-collapse:collapse}
+th{font:500 var(--f-label) "IBM Plex Sans",sans-serif;color:var(--soft);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+.yours{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.alert{display:flex;gap:10px;padding:10px 12px;border:1px solid var(--accent);border-radius:10px;margin-bottom:10px}
+.alert b{font-family:"Space Grotesk",sans-serif}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;margin-top:9px}
+.signout{display:none}body.out .signin{display:none}body.out .signout{display:block}
+.mini{list-style:none;margin:0;padding:0}.mini li{padding:8px 0;border-bottom:1px solid var(--line)}
+.mv{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mv>span:first-child{flex:1 1 12em;overflow-wrap:anywhere}.mv>span:last-child{margin-left:auto}
+.hi{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hi span{padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:var(--f-label)}
+/* industries */
+.ind{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 110px 52px;align-items:center;gap:8px;padding:3px 0;font-size:var(--f-label);line-height:1.3}
+.track{position:relative;height:12px}.track::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--soft)}
+.track i{position:absolute;top:1px;height:10px;border-radius:2px}
+.bar.has span:first-child{font-weight:600}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.blk{padding:14px 0;border-top:1px solid var(--line)}
+.blk h3{font-size:var(--f-story);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px}.blk h3 .num{margin-left:auto}
+.blk p{margin:6px 0}
+.fl{margin:6px 0 0;padding-left:10px;border-left:2px solid var(--accent)}
+.fol{font:600 var(--f-label) "IBM Plex Sans",sans-serif;color:var(--accent);margin-left:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.flows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.fb{display:grid;grid-template-columns:40px minmax(0,1fr) 72px;gap:8px;align-items:center;margin:6px 0}
+.fb .t{height:14px;background:var(--panel2);border-radius:3px;position:relative}.fb .t i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.ahead{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.ahead div{padding:10px 14px 10px 0}.ahead div+div{border-left:1px solid var(--line);padding-left:14px}
+.ahead strong{font:700 var(--f-story)/1.25 "Space Grotesk",sans-serif;display:block;margin:2px 0}
+.mail{max-width:440px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px}
+.mail .bt{display:inline-block;margin-top:10px;padding:8px 14px;background:var(--accent);color:var(--onacc);border-radius:8px;font-weight:600}
+footer{padding:22px 0 40px;font-size:var(--f-label);color:var(--soft)}
+@media(max-width:1023px){.pill{display:none}.phonenav{display:inline-flex}
+ .p1{grid-template-columns:1fr}.p1>div{padding-right:0}.p1>aside{padding-left:0;border-left:0;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+ .glob{grid-template-columns:repeat(4,minmax(0,1fr))}.glob div:nth-child(5){border-left:0;padding-left:0}.glob div:nth-child(-n+4){border-bottom:1px solid var(--line)}
+ .ind{grid-template-columns:1fr}.flows{grid-template-columns:1fr}.ahead{grid-template-columns:repeat(3,minmax(0,1fr))}.ahead div:nth-child(4){border-left:0;padding-left:0}
+ .yours .two{grid-template-columns:1fr}
+ .secnav{position:sticky;top:57px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}}
+@media(max-width:639px){
+ .glob{grid-template-columns:repeat(2,minmax(0,1fr))}.glob div{border-left:0!important;padding-left:0!important;border-bottom:1px solid var(--line)}.glob div:nth-child(even){padding-left:12px!important;border-left:1px solid var(--line)!important}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div{border-left:0!important;padding-left:0!important;border-bottom:1px solid var(--line)}.stats div:nth-child(even){padding-left:12px!important;border-left:1px solid var(--line)!important}.stats div:nth-last-child(-n+2){border-bottom:0}
+ .two,.blocks{grid-template-columns:1fr}.ahead{grid-template-columns:1fr 1fr}.ahead div{border-left:0!important;padding-left:0!important;border-bottom:1px solid var(--line)}.ahead div:nth-child(even){padding-left:12px!important;border-left:1px solid var(--line)!important}
+ .bar{grid-template-columns:minmax(0,1fr) 80px 52px}.fig{height:200px}.yours{padding:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0;text-align:left}}
+@media(prefers-reduced-motion:no-preference){.track i,.fb .t i{animation:grow .7s ease-out both}@keyframes grow{from{transform:scaleX(0)}}}
+</style>
+</head>
+<body>
+<div class="mock"><div class="wrap"><span><b>Mockup</b>: the edition that would go live at 12:00 am IST on Tue 8 Dec 2026. Market figures, news and filings are real data from Mon 7 Dec; your watchlist, follows and basket are samples.</span>
+<span style="display:flex;gap:6px;margin-left:auto"><button class="btn on" id="bIn">Signed in</button><button class="btn" id="bOut">Signed out</button></span></div></div>
+
+<header class="hdr"><div class="wrap">
+<a class="logo" href="#"><b>N</b>NextResearch</a>
+<nav class="pill" aria-label="Sections"><a href="#">Analysis</a><a href="#">Baskets</a><a href="#">Connections</a><a href="#">Updates</a><a class="on" href="#">Daily</a><a href="#">How it works</a></nav>
+<span style="display:flex;gap:8px;align-items:center"><button class="btn phonenav">Menu</button><span class="btn ibtn" title="Watchlist">♥</span></span>
+</div></header>
+
+<main class="wrap">
+<div class="mast">
+<h1>NextResearch Daily</h1>
+<hr class="rule">
+<div class="dateline">
+<span><b>Tuesday, 8 December 2026</b> <span class="soft">· Covers Monday 7 Dec · Out at 12:00 am IST</span></span>
+<span class="acts"><a class="btn" href="#">‹ Mon 7 Dec</a><a class="btn" href="#">All editions</a><button class="btn ibtn" title="Built from the NextResearch price store, NSE filings, exchange flows and news timestamped 7 Dec (IST). Nothing from 8 Dec is included." aria-label="About this edition">i</button></span>
+</div>
+<div class="glob" id="glob"></div>
+<p class="lab" style="text-align:left;padding:6px 0 0">Commodities and rupee at 11:30 pm IST. US markets show Friday's close: Monday's session is still open when this edition is built; the 8 am email adds it.</p>
+<nav class="secnav" aria-label="In this edition"><a class="btn on" href="#p1">Page one</a><a class="btn" href="#bell">After the bell</a><a class="btn" href="#yours">Your watchlist</a><a class="btn" href="#res">Results</a><a class="btn" href="#tape">Highs &amp; volume</a><a class="btn" href="#ind">Industries</a><a class="btn" href="#fil">Filings</a><a class="btn" href="#flows">Money flows</a><a class="btn" href="#ahead">Week ahead</a></nav>
+</div>
+
+<div class="brief" id="p1">
+<div class="kicker">In 30 seconds</div>
+<ol>
+<li>IT lifted the Nifty <span class="num up">+0.87%</span> to 25,921; TCS, Infosys and HCL Tech rose 4–5%.</li>
+<li>After the close, Indigo Paints approved a ₹200 cr buyback at ₹1,400, <b>27% above</b> Monday's price.</li>
+<li>Pharma made 8 of the 25 new 52-week highs among covered companies; only 2 stocks hit new lows.</li>
+<li>Both FIIs (<span class="num up">+₹684 cr</span>) and DIIs (<span class="num up">+₹3,345 cr</span>) bought.</li>
+<li>Your watchlist: Tech Mahindra hit a 52-week high; Fortis filed an acquisition after the close.</li>
+</ol>
+</div>
+
+<div class="p1">
+<div class="lead">
+<div class="kicker">Markets · Monday's close</div>
+<h2>IT lifts the Nifty 0.9% to 25,921 as TCS, Infosys and HCL Tech climb 4–5%</h2>
+<p class="dek">IT Services &amp; GCCs was the best industry on NextResearch at +2.5%, a session after the Nasdaq fell 2.4% on Friday. Rises and falls were close to even: 1,506 stocks up, 1,424 down. <a class="go" href="#">IT Services map ›</a></p>
+<div class="fig" role="img" aria-label="Nifty 50 closes, 3 Nov to 7 Dec 2026, rising from 23,811 to 25,921"><svg id="nsvg"></svg></div>
+<p class="lab" style="margin-top:6px">Nifty 50, daily closes over the past month. Source: NextResearch price store.</p>
+<div class="stats">
+<div><span class="lab">Nifty 50</span><strong>25,921</strong><span class="num up">+222 · +0.87%</span></div>
+<div><span class="lab">Sensex</span><strong>84,200</strong><span class="num up">+403 · +0.48%</span></div>
+<div><span class="lab">India VIX</span><strong>15.06</strong><span class="num soft">0.00%</span></div>
+<div><span class="lab">NSE breadth</span><strong>1,506 : 1,424</strong><span class="lab">up : down</span></div>
+<div><span class="lab">FII net, cash</span><strong class="up">+₹684 cr</strong><span class="lab">Dec +₹2,568 cr</span></div>
+<div><span class="lab">DII net, cash</span><strong class="up">+₹3,345 cr</strong><span class="lab">Dec +₹6,519 cr</span></div>
+</div>
+</div>
+<aside>
+<div class="kicker">Top stories</div>
+<ul class="stories" id="stories"></ul>
+</aside>
+</div>
+
+<section id="bell">
+<div class="sh"><h2>After the bell</h2><p>Filed after 3:30 pm on Monday, so not yet in the share price</p></div>
+<div class="two"><div id="bellA"></div><div id="bellB"></div></div>
+</section>
+
+<section id="yours">
+<div class="sh"><h2>Your watchlist</h2><p>6 saved stocks · 2 followed industries · 1 basket (samples)</p></div>
+<div class="yours signin">
+<div class="two">
+<div>
+<div class="alert"><span class="dot"></span><span><b>Tech Mahindra closed at a 52-week high</b>, ₹963.05, up 5.4% on the day. The previous high was ₹952.50.</span></div>
+<div class="alert"><span class="dot"></span><span><b>Fortis Healthcare filed an acquisition at 4:10 pm</b>, after the close: about 99.2% of Gleneagles Healthcare India, bought from its promoter. <a class="go" href="#">NSE filing ›</a></span></div>
+<p class="lab" style="margin:4px 0 12px">Signals: none of your 2 saved rules (TCS, Reliance) was met at Monday's close.</p>
+<table class="stack"><thead><tr><th>Stock</th><th class="r">Close</th><th class="r">Day</th><th class="r">1 month</th></tr></thead><tbody id="wl"></tbody></table>
+<div class="mv" style="margin-top:12px;border-bottom:0"><span><b>IT leaders</b> <span class="lab">your basket · 4 stocks, equal weight</span></span><span class="num up">+4.86%</span></div>
+</div>
+<div>
+<div class="kicker">News on your stocks</div>
+<ul class="mini">
+<li><a href="#">Bajaj Finance raises FY27 AUM growth guidance to 26–28% on rising demand</a> <span class="lab">· Business Standard</span></li>
+<li><a href="#">Tech Mahindra launches forward-deployed AI unit, plans over 2,000 specialists</a> <span class="lab">· Business Standard</span></li>
+<li class="soft">Ola Electric fell 5.4% with no news or filing on 7 Dec.</li>
+</ul>
+<div class="kicker" style="margin-top:16px">Your industries</div>
+<div class="mv"><span>IT Services &amp; GCCs</span><span class="num up">+2.50%</span></div>
+<div class="mv"><span>Aerospace Components &amp; MRO</span><span class="num up">+0.17%</span></div>
+<div class="kicker" style="margin-top:16px">Coming up for your stocks</div>
+<p>No results or ex-dividend dates in the next 14 days.</p>
+</div>
+</div>
+</div>
+<div class="yours signout">
+<h3 style="font-size:var(--f-sec)">Your stocks, in every edition</h3>
+<p style="max-width:60ch;margin:8px 0 12px">Save stocks and follow industries, and this section shows each one's move, the news and filings on it, levels crossed and your signal rules that were met, every night at midnight.</p>
+<a class="btn on" href="#">Sign up free</a>
+</div>
+</section>
+
+<section id="res">
+<div class="sh"><h2>Results</h2><p>Results season is nearly over: 1 covered company reported on 7 Dec</p></div>
+<table class="stack"><thead><tr><th>Company</th><th class="r">Revenue</th><th class="r">Operating margin</th><th class="r">Net profit</th><th class="r">Stock on the day</th></tr></thead>
+<tbody><tr><td><b>Intellect Design Arena</b><br><span class="lab">Q2 FY27, filed 1:07 pm · IT Services</span></td><td class="r"><span class="num">₹847 cr</span><br><span class="num up">+12% YoY</span></td><td class="r"><span class="num">20%</span><br><span class="lab">flat YoY</span></td><td class="r"><span class="num">₹104 cr</span><br><span class="num up">+2% YoY</span></td><td class="r"><span class="num up">+11.17%</span><br><span class="lab">volume 25× normal</span></td></tr></tbody></table>
+<p style="margin-top:12px">NSE asked 7 covered companies to clarify their Q2 filings: Dr. Reddy's, CreditAccess Grameen, Clean Science, Gravita, GNA Axles, Steel Strips Wheels and Unicommerce. <span class="lab">Usually a format or disclosure gap, not a restatement.</span></p>
+</section>
+
+<section id="tape">
+<div class="sh"><h2>Highs, lows and volume</h2><p>935 covered companies traded on 7 Dec</p></div>
+<div class="two">
+<div><div class="kicker">25 new 52-week highs, 2 new lows</div>
+<div id="hiGroups"></div>
+<p class="lab" style="margin-top:10px">New lows: Piccadily Agro <span class="num dn">−2.3%</span>, Inox Wind <span class="num dn">−1.3%</span>.</p></div>
+<div><div class="kicker">Volume spikes: 43 stocks traded 3× their 20-day average</div><div id="spikes"></div>
+<p class="lab" style="margin-top:8px">Marked ↻: the spike came from same-day buy-and-sell bulk deals by trading firms, not new owners.</p></div>
+</div>
+<div class="two" style="margin-top:22px">
+<div><div class="kicker">Biggest gains in covered companies</div><div id="gain"></div></div>
+<div><div class="kicker">Biggest falls in covered companies</div><div id="loss"></div></div>
+</div>
+</section>
+
+<section id="ind">
+<div class="sh"><h2>Industries</h2><p>1-day move of each industry and policy basket · bold ones made news · your follows first</p></div>
+<div class="ind">
+<div id="bars"></div>
+<div><div class="blocks" id="blocks"></div>
+<p class="lab" style="margin-top:14px">Quiet day for 11 industries and policies: no news or filings on 7 Dec. Routine filings from the rest are in the Filings desk.</p></div>
+</div>
+</section>
+
+<section id="fil">
+<div class="sh"><h2>Filings desk</h2><p>45 material NSE filings from covered companies on 7 Dec, repeats removed</p></div>
+<div class="chips" id="fchips"></div>
+<table class="stack"><thead><tr><th>Time</th><th>Type</th><th>Company</th><th>What was filed</th><th class="r">Size</th></tr></thead><tbody id="ftab"></tbody></table>
+</section>
+
+<section id="flows">
+<div class="sh"><h2>Money flows</h2><p>NSE provisional figures for 7 Dec</p></div>
+<div class="flows">
+<div><div class="kicker">Cash market, ₹ crore</div>
+<div class="fb"><span>FII</span><span class="t"><i style="width:20.4%;background:var(--fii)"></i></span><span class="num up" style="text-align:right">+684</span></div>
+<div class="fb"><span>DII</span><span class="t"><i style="width:100%;background:var(--dii)"></i></span><span class="num up" style="text-align:right">+3,345</span></div>
+<p class="lab">Both bought. December so far: FII +₹2,568 cr, DII +₹6,519 cr.</p></div>
+<div><div class="kicker">FII index futures</div>
+<p><span class="num" style="font-size:var(--f-lead)">24%</span> <span class="soft">long</span></p>
+<div class="fb" style="grid-template-columns:minmax(0,1fr)"><span class="t"><i style="width:24.2%;background:var(--fii)"></i></span></div>
+<p class="lab">41,633 long against 130,451 short contracts: still heavily short.</p></div>
+<div><div class="kicker">Bulk and block deals</div>
+<p>159 deals on NSE; 12 in covered companies, all same-day round trips by trading firms (Graviton Research in Tata Elxsi and KPIT, QE Securities in Parag Milk and Sula).</p>
+<p class="lab" style="margin-top:6px">No net stake change in a covered company.</p></div>
+</div>
+</section>
+
+<section id="ahead">
+<div class="sh"><h2>Week ahead</h2><p>No covered company has a confirmed results date this week</p></div>
+<div class="ahead">
+<div><span class="lab">Tue 8 Dec</span><strong>Matangi Rubber lists</strong><span class="lab">IPO, ₹125 cr</span></div>
+<div><span class="lab">Wed 9 Dec</span><strong>Monomark Engineering lists</strong><span class="lab">IPO, ₹176 cr</span></div>
+<div><span class="lab">Thu 10 Dec</span><strong>US Fed rate decision</strong><span class="lab">Global</span></div>
+<div><span class="lab">Fri 11 Dec</span><strong>Patanjali Foods ex-dividend</strong><span class="lab">FMCG</span></div>
+<div><span class="lab">Sat 12 Dec</span><strong>India CPI, November</strong><span class="lab">Inflation</span></div>
+</div>
+</section>
+
+<section>
+<div class="sh"><h2>The 8 am email is a teaser</h2></div>
+<div class="mail">
+<div class="lab">NextResearch · 8:00 am</div>
+<b style="font-family:'Space Grotesk';font-size:var(--f-story)">IT lifts the Nifty 0.9%; Indigo Paints buyback at a 27% premium</b>
+<p style="margin:8px 0">Nifty 25,921 (+0.87%) · FII +₹684 cr · DII +₹3,345 cr<br><span class="lab">Overnight: the US close, added at 7:30 am</span></p>
+<p>Your watchlist: <b>2 alerts</b>, 2 headlines</p>
+<a class="bt" href="#p1">Read today's edition ›</a>
+</div>
+</section>
+
+<footer>Built from the NextResearch price store, NSE announcements, NSE and NSDL flow data, Yahoo Finance for global markets and news timestamped Monday 7 Dec 2026 (IST). Edition built at 11:30 pm IST and published at 12:00 am. Sizes compare a filing with the company's FY26 revenue, profit or market value. For information only, not investment advice.</footer>
+</main>
+
+<script>
+{
+const N=[["11-03",23810.8],["11-04",23960.6],["11-05",24536.6],["11-06",25030.3],["11-09",25044.7],["11-11",25255.1],["11-12",25299.3],["11-13",25144.3],["11-16",25291.1],["11-17",25387.4],["11-18",25227.9],["11-19",25514.3],["11-20",25800.6],["11-23",25349.7],["11-25",25819.2],["11-26",25884.5],["11-27",25607.2],["11-30",26150.6],["12-01",25893.2],["12-02",25670],["12-03",25648.5],["12-04",25698.9],["12-07",25921.2]];
+const GL=[["Brent crude","$90.61","−1.1%","dn"],["USD/INR","₹92.71","rupee −0.5%","dn"],["Gold","$3,786","+0.1%","up"],["US 10-year","5.02%","−5 bp, Fri","soft"],["S&P 500","7,297","−1.5%, Fri","dn"],["Nasdaq","24,187","−2.4%, Fri","dn"],["FTSE 100","10,977","0.0%","soft"],["RBI repo","5.50%","unchanged","soft"]];
+const FOLLOW=["IT Services & GCCs","Aerospace Components & MRO"];
+const TH=[["IT Services & GCCs",2.5,1],["Electronic Components (ECMS)",2.39],["Semicon 2.0 + Phones (MPMS)",1.44],["Pharmaceuticals",1.35,1],["Semiconductors",1.12],["Battery Storage (PLI-ACC)",1.05],["Chemicals & Agrochem",1.05,1],["Electric 4-Wheeler",0.96],["FMCG",0.76,1],["Green Hydrogen",0.62],["Hospitals & Healthcare",0.44,1],["Steel & Metals",0.43,1],["Critical Minerals",0.32],["Banks & NBFCs",0.27,1],["Consumer Internet",0.22,1],["Retail & Consumer Brands",0.18,1],["Aerospace Components & MRO",0.17,1],["Railways & Metro",0.12],["Industrial Machinery",0.07,1],["Automobiles",-0.05,1],["Hotels & Travel",-0.1,1],["5G/6G Telecom",-0.11],["Insurance",-0.16,1],["Solar Modules (ALMM)",-0.19,1],["Power Transmission",-0.19],["Capital Markets",-0.21,1],["Energy Generation",-0.26,1],["Real Estate",-0.33,1],["Defence Procurement (DAC)",-0.37],["Data Center & AI",-0.48,1],["Naval Shipbuilding",-0.56,1]];
+const ST=[["IT Services & GCCs","Tech Mahindra launches forward-deployed AI unit, plans to deploy over 2,000 AI specialists","Business Standard"],["Banks & NBFCs","Bajaj Finance raises FY27 AUM growth guidance to 26–28% on rising demand","Business Standard"],["Real Estate","Indigo Paints board approves ₹200 cr buyback at ₹1,400 a share, 27% above Monday's close","NSE filing, 9:07 pm"],["Hospitals & Healthcare","Fortis to buy 99.2% of Gleneagles Healthcare India from its promoter","NSE filing, 4:10 pm"],["Capital Markets","NSE becomes world's fifth-largest listed exchange by market cap, overtaking Nasdaq and HKEX","DD News"],["Aerospace Components & MRO","Apollo Micro Systems wins ₹440 cr of orders, about half a year's revenue","NSE filing, 8:56 am"],["Pharmaceuticals","Zydus buys worldwide rights to RGB-17 from Gedeon Richter","NSE filing"]];
+const BELL=[["9:07 pm","Indigo Paints","Buyback of up to 14.3 lakh shares at ₹1,400, ₹200 cr in all.","27% above Monday's close of ₹1,104.60 · 3.8% of market value"],["8:20 pm","Endurance Technologies","₹242 cr greenfield plant for braking systems and brake discs.","About a quarter of FY26 net profit (₹952 cr)"],["7:35 pm","United Spirits","CFO Pradeep Jain to step down on 31 Jan 2027.",""],["6:37 pm","Centum Electronics","Joint venture with Rafael Advanced Defense Systems of Israel; CRISIL upgraded its bank ratings the same evening.",""],["5:23 pm","Park Hotels","Letter of award from Meghalaya Tourism to develop a five-star hotel at Umsawli.","Value not stated in the filing"],["4:43 pm","Chemplast Sanmar","Board approves a strategic reorganisation, subject to approvals. The stock had already risen 9.8% in the session.",""],["4:10 pm","Fortis Healthcare","Board approves buying about 99.2% of Gleneagles Healthcare India from promoter Northern TK Venture.","A related-party deal; value not in the filing summary"]];
+const GA=[["Black Box","IT Services",15.02],["Intellect Design Arena","IT Services",11.17],["NACL Industries","Chemicals",11.09],["Chemplast Sanmar","Chemicals",9.82],["Sasken Technologies","IT Services",9.58]];
+const LO=[["Blue Jet Healthcare","Pharma",-5.41],["Ola Electric Mobility","Battery Storage",-5.39],["SpiceJet","Hotels & Travel",-4.96],["TechEra Engineering","Aerospace",-4.92],["Sterlite Technologies","Telecom",-4.85]];
+const HI=[["Pharmaceuticals",["Dr. Reddy's","Aurobindo Pharma","Laurus Labs","Sai Life Sciences","Wockhardt","Anthem Biosciences","Acutaas Chemicals","Akums Drugs"]],["Chemicals & Agrochem",["GAIL","Navin Fluorine","Gujarat Fluorochemicals","Fine Organic","Privi Speciality"]],["IT Services & GCCs",["Tech Mahindra","Coforge","Cyient"]],["FMCG",["Parag Milk Foods","Cupid","Dalmia Bharat Sugar"]],["Others",["Bosch","Sona BLW","Jyoti CNC","Raymond","Metropolis","Indo Count"]]];
+const SP=[["Sula Vineyards",84,3.6,1],["NACL Industries",32,11.09],["Shoppers Stop",32,2.1],["Intellect Design Arena",25,11.17],["KPIT Technologies",17,7.14,1],["Tata Elxsi",14,6.85,1],["Saatvik Green Energy",12,3.4],["Black Box",10,15.02]];
+const WL=[["Tech Mahindra",963.05,5.38,8.0],["Tata Consultancy Services",2664.6,4.66,9.4],["Bajaj Finance",1087.9,2.58,9.4],["Fortis Healthcare",871,1.22,10.2],["Reliance Industries",1339,-0.19,2.1],["Ola Electric Mobility",32.27,-5.39,-7.9]];
+const BL=[["IT Services & GCCs",2.5,"TCS +4.7%, Infosys +4.3%, HCL Tech +5.1%; Tech Mahindra +5.4% to a 52-week high.",["Indian IT rally carried to the US: Infosys and Wipro ADRs up to 4%","Tech Mahindra unveils forward-deployed AI engineering unit"],["Results: Intellect Design Arena, revenue +12% YoY; stock +11.2%"]],
+["Aerospace Components & MRO",0.17,"Order wins and a rating upgrade for smaller defence suppliers.",[],["Orders: Apollo Micro Systems, ₹440 cr, 49% of FY26 revenue; stock −1.3%","Deals: Centum Electronics JV with Rafael, filed after the close","Ratings: India Ratings assigns Sigma Advanced Systems A−"]],
+["Banks & NBFCs",0.27,"Bajaj Finance +2.6% after raising guidance; Kotak Mahindra Bank slipped.",["Bajaj Finance raises FY27 AUM growth guidance to 26–28%","Fitch rates Union Bank's $2 bn note programme BBB−"],["Ratings: CRISIL reaffirms M&M Financial at A1+"]],
+["Pharmaceuticals",1.35,"8 new 52-week highs, led by Dr. Reddy's and Laurus Labs; Blue Jet Healthcare fell 5.4%.",["Zydus buys worldwide rights to RGB-17 from Gedeon Richter"],["Results: NSE seeks clarification on Dr. Reddy's Q2 filing"]],
+["Hospitals & Healthcare",0.44,"Fortis +1.2% before its acquisition filing.",[],["Deals: Fortis to buy 99.2% of Gleneagles Healthcare India from its promoter"]],
+["Capital Markets",-0.21,"Groww fell 2% to end an 8-day winning streak.",["NSE overtakes Nasdaq and HKEX by market cap","Groww adds about 96,000 active clients in November"],[]],
+["Automobiles",-0.05,"Flat day; Bosch +4.3% to a 52-week high.",["Eicher Motors names Frederic Petit Titelion EV CTO"],["Orders: Endurance approves ₹242 cr braking-systems plant"]],
+["Energy Generation",-0.26,"ONGC +1.7% on its new chairman; Inox Wind at a 52-week low.",["ONGC appoints Sunil Kumar chairman"],["Deals: JSW Energy at 15,311 MW installed, 1,858 MW added since April"]]];
+const FC=[["All",45],["Results",10],["Orders",5],["Deals & stakes",9],["Payouts",3],["Ratings",5],["Management",13]];
+const FT=[["9:07 pm","Payouts","Indigo Paints","Buyback at ₹1,400, ₹200 cr","3.8% of m-cap"],["8:20 pm","Orders","Endurance Technologies","₹242 cr greenfield braking plant","25% of FY26 profit"],["7:35 pm","Management","United Spirits","CFO Pradeep Jain to step down on 31 Jan 2027","—"],["6:37 pm","Deals & stakes","Centum Electronics","Joint venture with Rafael Advanced Defense Systems","—"],["6:16 pm","Ratings","Canara HSBC Life Insurance","CARE assigns AA+","—"],["5:23 pm","Orders","Park Hotels","Letter of award, five-star hotel in Meghalaya","—"],["4:10 pm","Deals & stakes","Fortis Healthcare","Buys ~99.2% of Gleneagles Healthcare India from promoter","—"],["3:02 pm","Orders","Ahluwalia Contracts","Shell-and-core civil works for Sparkle Two Mall","—"],["1:07 pm","Results","Intellect Design Arena","Q2 FY27 results approved","—"],["12:00 pm","Deals & stakes","Zydus Lifesciences","Asset purchase from Gedeon Richter: worldwide rights to RGB-17","—"],["8:56 am","Orders","Apollo Micro Systems","Orders from DRDO, defence PSUs and private companies, ₹440 cr","49% of FY26 revenue"]];
+const pc=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d)+"%",cl=v=>v>0?"up":v<0?"dn":"soft";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+$("glob").innerHTML=GL.map(([n,v,c,k])=>`<div><span class="lab">${esc(n)}</span><strong>${esc(v)}</strong><span class="num ${k}">${esc(c)}</span></div>`).join("");
+$("stories").innerHTML=ST.map(([t,h,s])=>`<li><a class="go" href="#">${esc(t)} ›</a><h3><a href="#">${esc(h)}</a></h3><span class="lab">${esc(s)}</span></li>`).join("");
+const bell=b=>b.map(([t,c,w,s])=>`<div class="row"><span class="t">${esc(t)}</span><div><b>${esc(c)}</b> <a class="go" href="#">Company ›</a><p>${esc(w)}</p>${s?`<span class="size">${esc(s)}</span>`:""}</div></div>`).join("");
+$("bellA").innerHTML=bell(BELL.slice(0,4));$("bellB").innerHTML=bell(BELL.slice(4));
+const mv=a=>a.map(([n,s,v])=>`<div class="mv"><span>${esc(n)} <span class="lab">· ${esc(s)}</span></span><span class="num ${cl(v)}">${pc(v)}</span></div>`).join("");
+$("gain").innerHTML=mv(GA);$("loss").innerHTML=mv(LO);
+$("hiGroups").innerHTML=HI.map(([s,l])=>`<p style="margin-top:10px"><b>${esc(s)}</b> <span class="num soft">${l.length}</span></p><div class="hi">${l.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`).join("");
+$("spikes").innerHTML=SP.map(([n,x,v,r])=>`<div class="mv"><span>${esc(n)}${r?' <span class="lab" title="Same-day round-trip bulk deals">↻</span>':""}</span><span><span class="num soft">${x}×</span> <span class="num ${cl(v)}">${pc(v)}</span></span></div>`).join("");
+$("wl").innerHTML=WL.map(([n,c,d,m])=>`<tr><td><a href="#">${esc(n)}</a></td><td class="r num">₹${c.toLocaleString("en-IN",{minimumFractionDigits:2})}</td><td class="r num ${cl(d)}">${pc(d)}</td><td class="r num ${cl(m)}">${pc(m,1)}</td></tr>`).join("");
+const ord=[...TH].sort((a,b)=>(FOLLOW.includes(b[0])-FOLLOW.includes(a[0])));
+const mx=2.6;
+$("bars").innerHTML=ord.map(([n,v,h])=>{const w=Math.abs(v)/mx*50;return `<div class="bar${h?" has":""}"><span>${esc(n)}${FOLLOW.includes(n)?'<span class="fol">Following</span>':""}</span><span class="track"><i style="${v>=0?"left:50%;transform-origin:left":"right:50%;transform-origin:right"};width:${w}%;background:var(${v>=0?"--pos":"--neg"})"></i></span><span class="num ${cl(v)}" style="text-align:right">${pc(v)}</span></div>`}).join("");
+$("blocks").innerHTML=BL.map(([n,v,l,news,fil])=>`<div class="blk"><h3><span>${esc(n)}${FOLLOW.includes(n)?'<span class="fol">Following</span>':""}</span><span class="num ${cl(v)}">${pc(v)}</span></h3><p class="soft">${esc(l)}</p>${news.map(x=>`<p><a href="#">${esc(x)}</a></p>`).join("")}${fil.map(x=>`<p class="fl">${esc(x)}</p>`).join("")}<p><a class="go" href="#">Industry map ›</a></p></div>`).join("");
+$("fchips").innerHTML=FC.map(([t,n],i)=>`<button class="btn${i===0?" on":""}">${esc(t)} <span class="num">${n}</span></button>`).join("");
+$("ftab").innerHTML=FT.map(([tm,t,c,w,s])=>`<tr><td class="num soft">${esc(tm)}</td><td class="soft">${esc(t)}</td><td><b>${esc(c)}</b></td><td>${esc(w)}</td><td class="r">${s==="—"?'<span class="soft">—</span>':`<span class="size">${esc(s)}</span>`}</td></tr>`).join("");
+const s=$("nsvg"),draw=()=>{const W=s.clientWidth,H=s.clientHeight,p={l:8,r:58,t:14,b:24},lo=23700,hi=26300;
+const x=i=>p.l+i*(W-p.l-p.r)/(N.length-1),y=v=>p.t+(hi-v)*(H-p.t-p.b)/(hi-lo);
+const pts=N.map((d,i)=>`${x(i).toFixed(1)},${y(d[1]).toFixed(1)}`).join(" ");
+const grid=[24000,25000,26000].map(g=>`<line x1="${p.l}" x2="${W-p.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${W-p.r+6}" y="${y(g)+4}" font-size="12" fill="var(--soft)" font-family="IBM Plex Mono">${g.toLocaleString("en-IN")}</text>`).join("");
+const step=W<520?11:5,ticks=N.map((d,i)=>i%step===0?`<text x="${x(i)}" y="${H-6}" font-size="12" fill="var(--soft)" text-anchor="${i===0?"start":"middle"}">${+d[0].slice(3)} ${d[0].startsWith("11")?"Nov":"Dec"}</text>`:"").join("");
+const L=N.length-1;
+s.innerHTML=`${grid}${ticks}<polygon points="${x(0)},${H-p.b} ${pts} ${x(L)},${H-p.b}" fill="var(--accent)" opacity=".10"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${x(L)}" cy="${y(N[L][1])}" r="4.5" fill="var(--accent)"/><text x="${x(L)-8}" y="${y(N[L][1])+18}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)" font-family="IBM Plex Mono">25,921</text>`};
+const ro=new ResizeObserver(draw);ro.observe(s);
+const setOut=o=>{document.body.classList.toggle("out",o);$("bIn").classList.toggle("on",!o);$("bOut").classList.toggle("on",o)};
+$("bIn").onclick=()=>setOut(false);$("bOut").onclick=()=>setOut(true);
+}
+</script>
+</body>
+</html>

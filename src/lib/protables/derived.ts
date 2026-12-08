@@ -1,6 +1,8 @@
-// Pro tables: figures worked out from the company table's own yearly revenue and profit (FY22 to FY26)
-// and its price, P/E and dividend yield. Pure: no second source, so every figure agrees with the
-// company table's snapshot (one snapshot date). Each returns null when its inputs aren't all there.
+// Pro tables: figures worked out from the company table's own yearly revenue and profit (its
+// fiscal-year columns) and its price, P/E and dividend yield. Pure: no second source, so every
+// figure agrees with the company table's snapshot (one snapshot date). Each returns null when its
+// inputs aren't all there.
+import { cagrOf } from "@/lib/math";
 
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 type Series = readonly (number | null | undefined)[];
@@ -12,11 +14,11 @@ export function lastIndex(rev: Series): number {
   return i;
 }
 
-/** The yearly rate (%) over `years` back from index `last`; both ends must be positive. */
-export function cagrOf(series: Series, last: number, years: number): number | null {
+/** The yearly rate (%) over `years` back from index `last` (lib/math.ts cagrOf); both ends must be positive. */
+export function growthOver(series: Series, last: number, years: number): number | null {
   if (last < years) return null;
-  const a = series[last - years], b = series[last];
-  return fin(a) && fin(b) && a > 0 && b > 0 ? ((b / a) ** (1 / years) - 1) * 100 : null;
+  const g = cagrOf(series[last - years], series[last], years);
+  return g == null ? null : g * 100;
 }
 
 /** All five years from `last` back are figures. */

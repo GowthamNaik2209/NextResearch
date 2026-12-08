@@ -2,6 +2,8 @@
 // Yahoo loader and the client chart can use them, and they can be unit-tested).
 import type { Quote } from "@/lib/live/yahoo";
 import { isFreshQuote } from "@/lib/live/freshness";
+import { median } from "@/lib/math";
+import { istIsoDate } from "@/lib/ist";
 
 export type BarInterval = "1d" | "1wk" | "1mo";
 /** One price bar. t = YYYY-MM-DD (IST), the start of its day/week/month. v = shares traded (null when Yahoo has none). */
@@ -26,8 +28,8 @@ export function sharedInterval(series: { t: string }[][]): BarInterval {
   let step = 0;
   for (const s of series) {
     if (s.length < 2) continue;
-    const gaps = s.slice(1).map((p, i) => (Date.parse(p.t) - Date.parse(s[i].t)) / 86_400_000).sort((a, b) => a - b);
-    step = Math.max(step, gaps[gaps.length >> 1]);
+    const gaps = s.slice(1).map((p, i) => (Date.parse(p.t) - Date.parse(s[i].t)) / 86_400_000);
+    step = Math.max(step, median(gaps)!);
   }
   return step >= 20 ? "1mo" : step >= 5 ? "1wk" : "1d";
 }
@@ -57,7 +59,7 @@ export function samePeriod(a: string, b: string, interval: BarInterval): boolean
   return periodStart(a, interval) === periodStart(b, interval);
 }
 
-const quoteDay = (asOf: string) => new Date(new Date(asOf).getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+const quoteDay = (asOf: string) => istIsoDate(new Date(asOf).getTime());
 
 /**
  * The bars with today's live quote folded in, like withLiveQuote does for closes: the bar that

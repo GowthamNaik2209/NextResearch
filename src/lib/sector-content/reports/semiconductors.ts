@@ -4,39 +4,53 @@ export const semiconductors: SectorReport = {
   slug: "semiconductors",
   title: "India Semiconductors",
   subtitle: "From a pure chip importer to a first wave of fabs and OSAT plants",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Early build-out",
     tone: "pos",
-    line: "Chip output is still tiny; near-term value accrues to OSAT, materials, utilities and design-services suppliers getting qualified first.",
+    line: "Five packaging plants produce but listed ramps are slow; through 2027 the surer money is in gases, chemicals, utilities and design services, while Semicon 2.0 applications decide the next wave.",
   },
   keyStats: [
     { label: "India chip demand, 2024", value: "~$45-50 bn", sub: "approx. (IESA / Counterpoint)" },
-    { label: "ISM first-phase outlay", value: "₹76,000 Cr", sub: "approved Dec 2021" },
-    { label: "Approved fab/OSAT projects", value: "12", sub: ">₹1.64L Cr; 5 producing (ISM)" },
+    { label: "Approved fab/OSAT projects", value: "12", sub: ">₹1.64L Cr; 5 producing (ISM / PIB, Nov 2026)" },
+    { label: "Semicon 2.0 outlay", value: "₹1.27L Cr", sub: "Cabinet, Jul 2026; portal open Nov 2026" },
     { label: "Chips imported", value: ">90%", sub: "first local packaging ramping" },
   ],
   thesis: [
     {
       title: "Packaging comes before wafers",
-      body: "Eleven of the 12 approved projects are OSAT/ATMP, compound-semiconductor or display units that ramp in 2-3 years, while the Tata-PSMC Dholera fab is guided to mid-2028.",
+      body: "Eleven of the 12 approved projects are packaging (OSAT/ATMP), compound-semiconductor or display units. Five now produce; the Tata-PSMC Dholera fab is guided to 2028, so wafers made in India are still two years away.",
     },
     {
-      title: "Incentives de-risk the capex",
-      body: "Under Semicon 1.0 the Centre funded 50% of project cost and states added 20-25%, so promoters carried only a fraction of capex. Semicon 2.0 (Jul 2026) pays 25-40% by plant type, so newer projects carry more of their own cost.",
+      title: "Incentives de-risk the capex, less than before",
+      body: "Under Semicon 1.0 the Centre funded 50% of project cost and states added 20-25%. Semicon 2.0 pays 25-40% by plant type, so the next wave of promoters carries more of its own cost - and needs real customers before it builds.",
     },
     {
-      title: "Picks and shovels earn first",
-      body: "Gases, ultra-pure chemicals and water, cleanroom HVAC and design services get paid during construction and qualification, years before fab utilisation matters.",
+      title: "Ramp-up is slower than the ribbon-cutting",
+      body: "Listed OSAT owners report long qualification cycles: CG Power guides its second Sanand plant to commercial output around FY28-FY29, and Kaynes' first OSAT billings were guided to Oct-Dec 2026. Gases, chemicals, water and cleanroom suppliers get paid during construction regardless.",
     },
   ],
 
   developments: [
     {
+      date: "Nov 2026",
+      title: "Semicon 2.0 application portal opens",
+      body: "MeitY opened the Semicon 2.0 web portal for three pillars - machines and materials, new fabs, and packaging (ATMP/OSAT). The Chips to Startup programme has trained about 70,000 students and given design tools to 332 institutions and 105 start-ups (PIB, via Drishti IAS, 11 Nov 2026).",
+      impact: "pos",
+      tag: "Policy",
+    },
+    {
+      date: "Oct-Nov 2026",
+      title: "Listed chip plants ramp slowly",
+      body: "In Sep-quarter results, CG Power said its second Sanand packaging plant (G2) would reach commercial output around end-FY28 or FY29 after 2-3 quarters of customer qualification (call, 23 Oct). Kaynes added Vishay as an OSAT customer and said its pipeline tops 2 billion components (CRN Asia, Nov 2026), with first OSAT billings guided to Q3 FY27.",
+      impact: "neutral",
+      tag: "Results",
+    },
+    {
       date: "Oct 2026",
-      title: "Tata's Assam chip plant starts pilot production",
-      body: "Tata Electronics completed its first cleanroom at Jagiroad and began pilot runs at partial capacity; commercial production is expected around Dec 2026-Jan 2027 (Assam Tribune). Planned output is 48 million chips a day.",
+      title: "Tata's Assam chip plant in pilot production",
+      body: "Tata Electronics' ₹27,000 Cr Jagiroad plant began pilot runs after its first cleanroom came up; commercial production is expected around Dec 2026-Jan 2027, not yet confirmed as of early Dec (Assam Tribune / The Federal). Planned output is 48 million chips a day.",
       impact: "pos",
       tag: "OSAT",
     },
@@ -48,30 +62,16 @@ export const semiconductors: SectorReport = {
       tag: "Milestone",
     },
     {
-      date: "Jul 2026",
-      title: "CG Semi plant opens; Semicon 2.0 approved",
-      body: "The Prime Minister inaugurated CG Semi's ₹7,600 Cr chip-packaging plant at Sanand on 4 Jul. On 15 Jul the Cabinet approved Semicon 2.0 (₹1.27L Cr) to fund fabs, packaging, equipment, materials and design, at 25-40% of capex against 50% under Semicon 1.0.",
+      date: "Aug-Sep 2026",
+      title: "Semicon 2.0 notified",
+      body: "The scheme was notified on 31 Aug with guidelines on 16 Sep, covering six pillars: design, machines and materials, fabs, packaging, R&D and talent. Support runs at 40% of capex for silicon fabs down to 25% for legacy packaging (ISM).",
       impact: "pos",
       tag: "Policy",
     },
     {
-      date: "Mar 2026",
-      title: "Kaynes Semicon starts commercial production",
-      body: "Kaynes' Sanand OSAT became India's second operating chip-packaging plant after Micron, making power modules for autos and industry.",
-      impact: "pos",
-      tag: "Capacity",
-    },
-    {
-      date: "Sep 2025",
-      title: "First India-made chips at Semicon India",
-      body: "Pilot-line packaged chips from Sanand and ISRO-SCL's Vikram processor were showcased, marking the move from announcements to output.",
-      impact: "pos",
-      tag: "Milestone",
-    },
-    {
-      date: "Aug 2025",
-      title: "Approvals reach ten projects",
-      body: "After India Chip's (HCL-Foxconn) ~₹3,700 Cr display-driver OSAT at Jewar in May, Cabinet cleared ~₹4,600 Cr of units incl. SiCSem's silicon-carbide fab in Odisha and OSATs in Punjab and Andhra Pradesh, taking the tally to ten.",
+      date: "Jul 2026",
+      title: "CG Semi plant opens; Semicon 2.0 approved",
+      body: "The Prime Minister inaugurated CG Semi's ₹7,600 Cr chip-packaging plant at Sanand on 4 Jul. On 15 Jul the Cabinet approved Semicon 2.0 with ₹1,27,500 Cr to fund fabs, packaging, equipment, materials and design (PIB).",
       impact: "pos",
       tag: "Policy",
     },
@@ -80,8 +80,8 @@ export const semiconductors: SectorReport = {
   overview: {
     narrative: [
       "India consumes roughly $45-50 bn of chips a year, almost all imported and mostly inside phones, PCs and consumer electronics assembled locally.",
-      "The India Semiconductor Mission funds fabs, OSAT/ATMP, compound semiconductors and design (DLI scheme); Micron's Sanand ATMP was the anchor project in 2023.",
-      "Binding constraints are ecosystem depth - equipment, specialty materials, reliable power and water - and the decade it takes to build process know-how.",
+      "The India Semiconductor Mission's first phase approved 12 plants worth over ₹1.64L Cr; five packaging plants (Micron, Kaynes, CG Semi, CDIL, Suchi) produce today. Semicon 2.0 (₹1.27L Cr) now takes applications for more fabs, packaging, tools and materials.",
+      "Binding constraints are ecosystem depth - equipment, specialty materials, reliable power and water - and the time it takes new plants to qualify customers and build process know-how.",
     ],
     chart: {
       title: "Semiconductor consumption in India",
@@ -100,10 +100,10 @@ export const semiconductors: SectorReport = {
     snapshot: [
       { label: "Demand growth, 2024-30P", value: "~12% CAGR", tone: "pos" },
       { label: "Central support, Semicon 1.0 / Semicon 2.0", value: "50% / 25-40% of capex", tone: "pos" },
-      { label: "Commercial fabs operating", value: "0 (Dholera guided mid-2028)", tone: "neg" },
+      { label: "Plants producing / approved (Semicon 1.0)", value: "5 / 12, all packaging", tone: "neutral" },
+      { label: "Commercial fabs operating", value: "0 (Dholera guided 2028)", tone: "neg" },
       { label: "Share of global chip designers", value: "~20%", tone: "pos" },
       { label: "Chip import dependence", value: ">90%", tone: "neg" },
-      { label: "ISM outlay committed", value: "Nearly all", tone: "neutral" },
     ],
   },
 
@@ -117,10 +117,10 @@ export const semiconductors: SectorReport = {
   ],
 
   drivers: [
-    { title: "Fiscal incentives", metric: "25-50% central", body: "Semicon 1.0 paid 50% pari-passu (states added 20-25%); Semicon 2.0 pays 40% for silicon fabs down to 25% for legacy packaging (notified Aug 2026). State top-ups still make India a cheap place to build a fab or OSAT." },
-    { title: "Local electronics demand", metric: "~₹11L Cr", body: "Electronics production (FY25, approx.) led by phones creates a captive buyer base for packaged chips." },
+    { title: "Fiscal incentives", metric: "25-50% central", body: "Semicon 1.0 paid 50% pari-passu (states added 20-25%); Semicon 2.0 pays 40% for silicon fabs down to 25% for legacy packaging, with applications open on the ISM portal since Nov 2026. State top-ups still make India a cheap place to build a fab or OSAT." },
+    { title: "Local electronics demand", metric: "~₹11L Cr", body: "Electronics production (FY25, approx., MeitY) led by phones creates a captive buyer base for packaged chips; the component scheme (ECMS, 118 projects by Nov 2026) adds boards and modules that sit next to them." },
     { title: "China+1 supply chains", metric: "Mature nodes", body: "Auto, industrial and power customers want non-China capacity for legacy and power chips." },
-    { title: "Design talent", metric: "~20% of designers", body: "Global chip firms already run large design centres in India, feeding fabless and services growth." },
+    { title: "Design talent", metric: "~20% of designers", body: "Global chip firms already run large design centres in India; the Chips to Startup programme has trained ~70,000 students (PIB, Nov 2026), feeding fabless and services growth." },
   ],
   mix: {
     title: "India chip demand by end-use, 2024 (approx.)",
@@ -141,7 +141,7 @@ export const semiconductors: SectorReport = {
     ],
     economic: [
       { point: "Subsidised capex and low labour cost help OSAT economics versus Southeast Asia.", impact: "pos" },
-      { point: "Global chip cycles and pricing set utilisation; a downturn hurts sub-scale new entrants first.", impact: "neg" },
+      { point: "New plants carry start-up losses for several quarters while customers qualify; a chip downturn would hurt sub-scale entrants first.", impact: "neg" },
     ],
     social: [
       { point: "Large engineering talent pool and design workforce support the ecosystem.", impact: "pos" },
@@ -152,7 +152,7 @@ export const semiconductors: SectorReport = {
       { point: "Partners like PSMC, Renesas and Micron own the process know-how; tech transfer is gradual.", impact: "neutral" },
     ],
     legal: [
-      { point: "Project-specific approvals with milestone-linked disbursement enforce execution discipline.", impact: "neutral" },
+      { point: "Semicon 2.0 applications stay open for three years and support is paid over six, tied to milestones - discipline, but slower cash for promoters.", impact: "neutral" },
       { point: "Foreign tech licences and export-control rules can restrict tool and IP access.", impact: "neg" },
     ],
     environmental: [
@@ -163,7 +163,7 @@ export const semiconductors: SectorReport = {
 
   beneficiaries: [
     { key: "kaynes", tier: "core", why: "₹3,300 Cr Sanand OSAT with ISM support plus in-house EMS demand for its chips." },
-    { key: "cgpower", tier: "core", why: "Sanand OSAT JV with Renesas and Stars; main plant inaugurated Jul 2026." },
+    { key: "cgpower", tier: "core", why: "Sanand OSAT JV with Renesas and Stars; first plant inaugurated Jul 2026, second (G2) guided to FY28-FY29." },
     { key: "spelsemi", tier: "direct", why: "India's only listed legacy pure-play OSAT; small but a direct capacity proxy." },
     { key: "moschip", tier: "direct", why: "Fabless ASIC/SoC design services; benefits from DLI scheme and global outsourcing." },
     { key: "linde", tier: "direct", why: "Bulk and specialty gases - every fab and OSAT needs on-site supply." },
@@ -175,23 +175,24 @@ export const semiconductors: SectorReport = {
   ],
 
   companyNews: [
+    { key: "kaynes", date: "Nov 2026", development: "Sep-quarter update: Vishay joined Alpha & Omega, Infineon and L&T Semiconductor as Kaynes Semicon customers; the OSAT pipeline tops 2 billion components and first billings were guided to Oct-Dec 2026 (CRN Asia).", impact: "Customer wins are arriving; the test is how fast they turn into paid volume.", tone: "pos" },
+    { key: "cgpower", date: "23 Oct 2026", development: "CG Power said its second Sanand OSAT (G2) needs 2-3 quarters of qualification from mid-FY28, with commercial output towards end-FY28 or FY29; about ₹2,000 Cr of a ₹7,500 Cr chip outlay is deployed (earnings call).", impact: "Shows how long packaging plants take to turn from construction into revenue.", tone: "neutral" },
     { key: "cgpower", date: "Jul 2026", development: "The Prime Minister inaugurated CG Semi's ₹7,600 Cr Sanand chip-packaging plant on 4 Jul, a year after its pilot line.", impact: "A listed company now runs an operating Indian chip plant; ramp-up losses are the near-term cost.", tone: "pos" },
-    { key: "kaynes", date: "Mar 2026", development: "Kaynes Semicon began commercial production at its ₹3,307 Cr Sanand OSAT (approved Sep 2024).", impact: "Gives listed investors a second operating OSAT, integrated with EMS; the test now is utilisation.", tone: "pos" },
-    { key: "dixon", date: "2025-26", development: "Expanded into display and camera modules via JVs under component incentives.", impact: "Deepens local component demand that future Indian chips can serve.", tone: "pos" },
-    { key: "moschip", date: "2025-26", development: "Grew design-services revenue strongly with larger ASIC and embedded programmes.", impact: "Shows India's design layer monetising ahead of manufacturing.", tone: "pos" },
-    { key: "spelsemi", date: "2025-26", development: "Revenue stayed small and losses persisted as large new OSATs came up.", impact: "Scale and customer qualification matter more than being first.", tone: "neg" },
+    { key: "kaynes", date: "Mar 2026", development: "Kaynes Semicon began commercial production at its ₹3,307 Cr Sanand OSAT (approved Sep 2024).", impact: "Gave listed investors a second operating OSAT, integrated with EMS; the test now is utilisation.", tone: "pos" },
+    { key: "moschip", date: "2025-26", development: "Grew design-services work with larger ASIC and embedded programmes.", impact: "Shows India's design layer monetising ahead of manufacturing.", tone: "pos" },
+    { key: "spelsemi", date: "2025-26", development: "Stayed small and loss-making as large new OSATs came up.", impact: "Scale and customer qualification matter more than being first.", tone: "neg" },
   ],
 
   risks: [
     { risk: "Fab execution and yield delays", mitigant: "Experienced partners (PSMC, Renesas); milestone-linked subsidy", severity: "high" },
-    { risk: "Global chip downcycle hits new-plant utilisation", mitigant: "Mature-node and auto/industrial focus; captive local demand", severity: "medium" },
+    { risk: "Slow customer qualification keeps new OSATs under-used and loss-making", mitigant: "Global anchor customers (Renesas, Infineon, Vishay); captive EMS demand", severity: "medium" },
     { risk: "Water, power and materials gaps at clusters", mitigant: "State-built utilities; local gas and chemical capacity", severity: "medium" },
-    { risk: "Semicon 2.0 support is slower or smaller than hoped", mitigant: "₹1.27L Cr Semicon 2.0 approved Jul 2026; strong state-level competition", severity: "medium" },
+    { risk: "Semicon 2.0 draws fewer or smaller applications at 25-40% support", mitigant: "Portal open from Nov 2026 for three years; state top-ups; strong state-level competition", severity: "medium" },
   ],
   outlook: {
-    bull: "Dholera fab ramps on time, OSATs fill up with global customers and India meets ~15-20% of its chip demand locally by 2030.",
-    base: "OSATs ramp through FY27-28 and the first fab starts around 2028; local supply stays under 10% of demand by 2030.",
-    bear: "Fab delays and a chip downcycle leave plants under-utilised; India remains mainly an importer and packager.",
+    bull: "Tata Assam and the Sanand OSATs fill with global customers through 2027, Dholera ramps on time in 2028 and Semicon 2.0 lands a second fab; India meets ~15-20% of its chip demand locally by 2030.",
+    base: "OSATs ramp through FY27-FY29 with start-up losses, the first fab starts around 2028 and local supply stays under 10% of demand by 2030.",
+    bear: "Fab delays and slow qualification leave plants under-used; India remains mainly an importer and packager.",
   },
   reading: [
     { title: "India Semiconductor Mission", source: "Ministry of Electronics & IT", url: "https://ism.gov.in/" },

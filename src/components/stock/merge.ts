@@ -4,6 +4,7 @@ import type { PricePoint, Quote } from "@/lib/live/yahoo";
 import { isFreshQuote } from "@/lib/live/freshness";
 import { FISCAL_YEARS } from "@/lib/financials/rows";
 import { NA, pct, signedPct } from "@/lib/format";
+import { istIsoDate } from "@/lib/ist";
 
 export type Stats = {
   /** The live quote when fresh, else the snapshot price. The only figure here live data may change. */
@@ -123,7 +124,7 @@ export function pctTone(v: number | null | undefined, digits = 1): string {
 export function withLiveQuote(points: PricePoint[], quote: Quote | null | undefined): PricePoint[] {
   const last = points[points.length - 1];
   if (!last || !quote || !isFreshQuote(quote.asOf) || !Number.isFinite(quote.price) || quote.price <= 0) return points;
-  const t = new Date(new Date(quote.asOf).getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  const t = istIsoDate(new Date(quote.asOf).getTime());
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t) || t < last.t) return points;
   return t === last.t ? [...points.slice(0, -1), { t, c: quote.price }] : [...points, { t, c: quote.price }];
 }

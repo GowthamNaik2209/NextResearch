@@ -4,7 +4,7 @@ export const chemicals: SectorReport = {
   slug: "chemicals",
   title: "India Chemicals & Agrochem",
   subtitle: "Who makes India's chemicals and farm inputs, and who earns on them - from refiners and terminals through commodity and specialty chemistry to crop protection, fertilisers and seeds",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Split cycle: shortage winners, farm-input losers",
@@ -12,10 +12,10 @@ export const chemicals: SectorReport = {
     line: "The Gulf shipping disruption has lifted Indian makers with their own feedstock chains (phenol, fluorine, pyridine) while squeezing fertiliser margins, and a weak monsoon plus global destocking keep agrochem under pressure.",
   },
   keyStats: [
-    { label: "Strait of Hormuz", value: "Severely disrupted since Mar 2026", sub: "traffic about two-thirds below normal in mid-Nov 2026 (UK maritime trade office, UKMTO)" },
+    { label: "Strait of Hormuz", value: "Severely disrupted since Mar 2026", sub: "traffic about 65% below pre-war in mid-Nov; 17 tankers struck 1-26 Nov (UKMTO, JMIC)" },
     { label: "P&K subsidy, rabi 2026-27", value: "₹62,370 Cr", sub: "about 64% above rabi 2025-26 (Cabinet, 11 Nov 2026)" },
     { label: "2026 monsoon rainfall", value: "12.6% below normal", sub: "weakest since 2015 (IMD, Jun-Sep)" },
-    { label: "Fertiliser subsidy, FY27 budget", value: "₹1.71L Cr", sub: "₹1.86L Cr revised for FY26; budgeted before the Gulf disruption" },
+    { label: "Rabi area sown, 27 Nov 2026", value: "~377 lakh ha", sub: "about 8.6% below a year earlier (Agriculture Ministry data, via press)" },
   ],
   thesis: [
     {
@@ -28,11 +28,25 @@ export const chemicals: SectorReport = {
     },
     {
       title: "Agrochem is still in a down-cycle",
-      body: "Global crop-protection companies are destocking while patents expire and Chinese generics cut prices, and the 2026 monsoon was the weakest since 2015. PI Industries' agchem exports fell 18% and Sumitomo Chemical India's 23% in the Sep 2026 quarter. Recovery needs both a normal monsoon and innovators restocking.",
+      body: "Global crop-protection companies are destocking while patents expire and Chinese generics cut prices, and the 2026 monsoon was the weakest since 2015. PI Industries' agchem exports fell 18% in the Sep 2026 quarter and rabi sowing trailed last year into late November. Recovery needs both a normal monsoon and innovators restocking.",
     },
   ],
 
   developments: [
+    {
+      date: "Nov 2026",
+      title: "Duties on Chinese chemicals widen",
+      body: "From 30 Nov 2026 the anti-dumping duty on glufosinate (a herbicide) from China rose to US$5,004 a tonne from US$2,998 (CBIC notifications 29-30/2026), after a duty on Chinese titanium dioxide in Oct. DGTR opened five new probes in Oct, including persulphates and clavulanic acid from China.",
+      impact: "pos",
+      tag: "Trade",
+    },
+    {
+      date: "Nov 2026",
+      title: "Hormuz attacks intensify",
+      body: "UKMTO counted traffic through the Strait of Hormuz about 65% below pre-war levels in mid-Nov, and the joint maritime centre (JMIC) reported 17 tankers struck between 1 and 26 Nov, keeping Gulf LNG, naphtha, urea and sulphur supply tight. Asian LNG spot prices eased from a four-year high of about US$31/MMBtu in Oct to the mid-US$26s by late Nov (Platts, JOGMEC).",
+      impact: "neg",
+      tag: "Feedstock",
+    },
     {
       date: "Nov 2026",
       title: "Cabinet raises the rabi fertiliser subsidy",
@@ -61,27 +75,13 @@ export const chemicals: SectorReport = {
       impact: "neutral",
       tag: "Trade",
     },
-    {
-      date: "May 2026",
-      title: "Gas to urea plants restored, imports stepped up",
-      body: "By 2 May the petroleum ministry had raised gas allocations to fertiliser plants to about 98% of their six-month average, after March cuts. India tendered for about 1.7 MT of urea in late May to cover the kharif shortfall.",
-      impact: "neutral",
-      tag: "Fertilisers",
-    },
-    {
-      date: "Mar 2026",
-      title: "Hormuz disruption cuts gas, naphtha and urea",
-      body: "After the 28 Feb strikes on Iran, shipping through the Strait of Hormuz stopped. GAIL, IOC and BPCL cut gas to fertiliser units on Qatar contracts, urea output fell by about 30% in March (FAO), and Asian crackers short of Gulf naphtha cut runs. DGTR also opened an anti-dumping case on phenol imports on 20 Mar 2026.",
-      impact: "neg",
-      tag: "Feedstock",
-    },
   ],
 
   overview: {
     headline: "Fertiliser subsidy was budgeted at ₹1.71L Cr for FY27 - before the Gulf disruption raised import costs",
     narrative: [
       "India's chemical chain has four layers: refiners, gas companies and terminals that supply and move the base molecules; commodity makers of soda ash, caustic soda, polymers and nitrates; specialty makers of intermediates, fluorochemicals, pigments, adhesives and contract molecules; and the crop-protection, fertiliser and seed companies that sell to farmers.",
-      "Two shocks hit in 2026. Shipping through the Strait of Hormuz was severely disrupted from March - still about 65% below pre-war levels in mid-Nov (UKMTO) - cutting Gulf LNG, naphtha, LPG, urea and sulphur, which helped Indian specialty makers with their own chains but raised fertiliser costs. Then the monsoon ended 12.6% short, the weakest since 2015, hurting crop-protection and seed sales.",
+      "Two shocks hit in 2026. Shipping through the Strait of Hormuz was severely disrupted from March - still about 65% below pre-war levels in mid-Nov, with tanker attacks rising later in the month (UKMTO, JMIC) - cutting Gulf LNG, naphtha, LPG, urea and sulphur, which helped Indian specialty makers with their own chains but raised fertiliser costs. Then the monsoon ended 12.6% short, the weakest since 2015, hurting crop-protection and seed sales.",
       "The government absorbs much of the farm-input shock through the fertiliser subsidy, so its size each season decides fertiliser makers' margins; elsewhere, spreads against Chinese prices decide who earns.",
     ],
     chart: {
@@ -99,10 +99,10 @@ export const chemicals: SectorReport = {
       ],
     },
     snapshot: [
-      { label: "Urea made in India, share of consumption (Outlook Business, May 2026)", value: "about 75%", tone: "neutral" },
+      { label: "Asian LNG spot price (JKM), late Nov 2026 (JOGMEC)", value: "about US$26-27/MMBtu, from ~US$31 in Oct", tone: "neutral" },
       { label: "Fertiliser plants' LNG from West Asia (Outlook Business, May 2026)", value: "about 86%", tone: "neg" },
       { label: "Urea output lost in Mar 2026 (FAO)", value: "about 0.8 MT, nearly 30%", tone: "neg" },
-      { label: "Kharif area sown by early Sep 2026 (DSIJ)", value: "about 98% of normal", tone: "pos" },
+      { label: "Rabi area sown, 27 Nov 2026 (Agriculture Ministry, via press)", value: "about 377 lakh ha, 8.6% below last year", tone: "neg" },
       { label: "Reservoir storage, late Sep 2026 (DSIJ)", value: "about 70%, vs 79% a year earlier", tone: "neg" },
       { label: "HFC production freeze under the Kigali Amendment", value: "2028, on a 2024-26 baseline", tone: "neutral" },
     ],
@@ -118,8 +118,8 @@ export const chemicals: SectorReport = {
 
   drivers: [
     { title: "Gulf feedstock shock", metric: "Hormuz disrupted since Mar 2026", body: "Gulf LNG, naphtha, LPG, urea and sulphur are short; Asian rivals cut output, Indian integrated makers gained share and fertiliser costs rose." },
-    { title: "Monsoon and farm demand", metric: "12.6% rainfall deficit", body: "The weakest monsoon since 2015 cut crop-protection volumes and raised channel stock; rabi depends on reservoirs that are below last year." },
-    { title: "China's export pricing", metric: "DGTR phenol case, Mar 2026", body: "Chinese overcapacity set Indian spreads in 2023-25; anti-dumping duties and the 2026 supply squeeze have lifted them for now." },
+    { title: "Monsoon and farm demand", metric: "12.6% rainfall deficit; rabi sowing -8.6%", body: "The weakest monsoon since 2015 cut crop-protection volumes and raised channel stock; rabi sowing trailed last year into late November with reservoirs below normal." },
+    { title: "China's export pricing", metric: "Glufosinate duty raised to US$5,004/t (30 Nov 2026)", body: "Chinese overcapacity set Indian spreads in 2023-25; anti-dumping duties on Chinese chemicals (glufosinate, titanium dioxide) and the 2026 supply squeeze have lifted them for now." },
     { title: "Fertiliser subsidy", metric: "₹62,370 Cr for rabi 2026-27", body: "The nutrient-based subsidy decides whether phosphate makers' margins recover from the Sep 2026 squeeze; urea makers earn a regulated return." },
   ],
   mix: {
@@ -149,7 +149,7 @@ export const chemicals: SectorReport = {
       { point: "Fluorine, nitration and chlorination are hazardous; plant accidents still happen.", impact: "neg" },
     ],
     legal: [
-      { point: "DGTR anti-dumping duties protect phenol, PVC and other chains against cheap imports.", impact: "pos" },
+      { point: "Anti-dumping duties on Chinese glufosinate (raised 30 Nov 2026) and titanium dioxide (Oct 2026) protect domestic makers; a phenol probe is open until about Mar 2027.", impact: "pos" },
       { point: "Pesticide bans, EU PFAS rules and the 2028 HFC freeze constrain some products.", impact: "neutral" },
     ],
     environmental: [
@@ -172,12 +172,12 @@ export const chemicals: SectorReport = {
   ],
 
   companyNews: [
-    { key: "deepakNitrite", date: "Oct 2026", development: "Q2 FY27 profit rose 235% to about ₹398 Cr on revenue of ₹3,076 Cr, with EBITDA margin at 21% from 12%, led by phenolics.", impact: "Shows how much Indian phenol makers gain while Asian supply is short.", tone: "pos" },
-    { key: "navinfluor", date: "Nov 2026", development: "Q2 FY27 profit rose about 82% to ₹269 Cr on firm HFC prices; HFC capacity equal to 15,000 t a year of R-32 is due in Q3 FY27.", impact: "Indian fluorine makers are adding refrigerant capacity before the 2028 Kigali freeze.", tone: "pos" },
-    { key: "piind", date: "Nov 2026", development: "Q2 FY27 revenue fell 9% to ₹1,702 Cr and adjusted profit about 70% to ₹122 Cr; agchem exports fell 18% while domestic agri and pharma grew 19-20%.", impact: "Custom synthesis for global innovators is still in a down-cycle.", tone: "neg" },
-    { key: "coromandel", date: "Oct 2026", development: "Q2 FY27 revenue rose 6% to ₹10,348 Cr but profit fell about 34% to ₹523 Cr as raw-material costs outran subsidies; phosphatic market share rose to 19%.", impact: "Phosphate makers' margins hinge on subsidy rates keeping pace with costs.", tone: "neg" },
-    { key: "upl", date: "Nov 2026", development: "Q2 FY27 revenue slipped 1% to ₹11,860 Cr while EBITDA rose 5%; Advanta agreed to buy Egypt's Misr Hytech Seed for about $110 mn and FY27 guidance was kept.", impact: "Seeds are carrying the group while crop protection is weak.", tone: "neutral" },
-    { key: "tataChem", date: "Oct 2026", development: "India revenue rose 8% in Q2 FY27, but weak overseas soda ash prices pushed the consolidated result to a loss.", impact: "Global soda ash oversupply is the main drag on commodity chemicals.", tone: "neg" },
+    { key: "deepakNitrite", date: "Oct 2026", development: "Q2 FY27 profit rose about 235% and EBITDA margin reached about 21% from 12%, led by phenolics; profit included government incentive income (company results).", impact: "Shows how much Indian phenol makers gain while Asian supply is short.", tone: "pos" },
+    { key: "navinfluor", date: "Nov 2026", development: "Q2 FY27 profit rose about 82% on firm HFC prices; HFC capacity equal to 15,000 t a year of R-32 is due in Q3 FY27 (company results).", impact: "Indian fluorine makers are adding refrigerant capacity before the 2028 Kigali freeze.", tone: "pos" },
+    { key: "srf", date: "Oct 2026", development: "Q2 FY27 revenue rose about 35% and profit about 31%; chemicals revenue grew about 25% and the 15-20% chemicals growth guidance was kept (company results, 21 Oct).", impact: "Fluorochemicals and specialty chemistry are carrying diversified makers.", tone: "pos" },
+    { key: "piind", date: "Nov 2026", development: "Q2 FY27 revenue fell 9% and adjusted profit about 70%; agchem exports fell 18% while domestic agri and pharma grew 19-20% (company results).", impact: "Custom synthesis for global innovators is still in a down-cycle.", tone: "neg" },
+    { key: "coromandel", date: "Oct 2026", development: "Q2 FY27 revenue rose 6% but profit fell about 34% as raw-material costs outran subsidies; management put industry NPK volumes about 40% lower in the quarter, while its phosphatic share rose to 19% (company results).", impact: "Phosphate makers' margins hinge on subsidy rates keeping pace with costs.", tone: "neg" },
+    { key: "upl", date: "Nov 2026", development: "Q2 FY27 revenue slipped 1% while EBITDA rose 5% and reported profit fell about 26%; Advanta agreed to buy Egypt's Misr Hytech Seed for about US$110 mn, closing by 31 Jan 2027 (company release, 2 Nov).", impact: "Seeds are carrying the group while crop protection is weak.", tone: "neutral" },
   ],
 
   risks: [
@@ -197,6 +197,6 @@ export const chemicals: SectorReport = {
     { title: "India's 2026 monsoon ends 12.6% deficient, weakest since 2015", source: "DSIJ", url: "https://insights.dsij.in/dsijarticledetail/indias-2026-monsoon-ends-126-deficient-weakest-since-2015-59820", year: "2026" },
     { title: "Here's breaking down the Section 301 tariffs", source: "Business Today", url: "https://www.businesstoday.in/india/story/heres-breaking-down-the-section-301-tariffs-545110-2026-07-24", year: "2026" },
     { title: "Gulf oil exports recover as Hormuz shipping struggles", source: "gCaptain", url: "https://gcaptain.com/gulf-oil-exports-recover-as-hormuz-shipping-struggles/", year: "2026" },
-    { title: "2026 Iran war fuel crisis", source: "Wikipedia", url: "https://en.wikipedia.org/wiki/2026_Iran_war_fuel_crisis", year: "2026" },
+    { title: "Strait of Hormuz shipping 65% below pre-war as tanker attacks rise", source: "Marine Insight (UKMTO data)", url: "https://www.marineinsight.com/strait-hormuz-shipping-65-below-tanker-attacks/", year: "2026" },
   ],
 };

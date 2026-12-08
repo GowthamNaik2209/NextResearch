@@ -29,8 +29,32 @@ const unlisted = (e: SearchEntry) => (e.kind === "company" && e.sub.startsWith("
 /** Results shown before "Show all": enough to scan, short enough to fit under the box on a phone. */
 const FIRST = 8;
 
-export function HeroSearch({ index }: { index: SearchEntry[] }) {
+// The index (~1,000 entries) is fetched the first time the box is touched or focused, not built
+// into the page: one request per visit, shared by every box on the page.
+let indexReq: Promise<SearchEntry[] | null> | null = null;
+function loadIndex(): Promise<SearchEntry[] | null> {
+  indexReq ??= fetch("/docs/search-index")
+    .then((r) => (r.ok ? (r.json() as Promise<SearchEntry[]>) : null))
+    .catch(() => null)
+    .then((x) => {
+      // A failed load is tried again on the next focus.
+      if (!x) indexReq = null;
+      return x;
+    });
+  return indexReq;
+}
+
+export function HeroSearch() {
   const router = useRouter();
+  const [index, setIndex] = useState<SearchEntry[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const warm = () => {
+    if (index) return;
+    void loadIndex().then((x) => {
+      setFailed(!x);
+      if (x) setIndex(x);
+    });
+  };
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -41,7 +65,7 @@ export function HeroSearch({ index }: { index: SearchEntry[] }) {
 
   const term = q.trim().toLowerCase();
   const matches = useMemo(() => {
-    if (term.length < 2) return [];
+    if (term.length < 2 || !index) return [];
     return index
       .map((e) => ({ e, score: score(e, term) }))
       .filter((x) => x.score < 9)
@@ -114,7 +138,11 @@ export function HeroSearch({ index }: { index: SearchEntry[] }) {
             setActive(-1);
             setAll(false);
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            warm();
+            setOpen(true);
+          }}
+          onPointerDown={warm}
           onKeyDown={onKeyDown}
           type="search"
           enterKeyHint="go"
@@ -134,7 +162,11 @@ export function HeroSearch({ index }: { index: SearchEntry[] }) {
         <ul id={listId} role="listbox" aria-label="Search results" className="max-h-[min(60vh,32rem)] overflow-y-auto overscroll-contain">
           {results.length === 0 && (
             <li role="presentation" className="px-4 py-3 text-sm text-ink-soft">
-              No match — try a sector name, a ticker or part of a company name.
+              {index
+                ? "No match — try a sector name, a ticker or part of a company name."
+                : failed
+                  ? "Search couldn’t load. Check your connection and tap the box again."
+                  : "Loading…"}
             </li>
           )}
           {results.map((r, i) => (

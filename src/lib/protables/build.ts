@@ -111,7 +111,9 @@ const ABOVE: [string, string, string][] = [
 ];
 /** Every column the stock's own prices fill (near52High stays the company table's, ruling R1). */
 const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y", "maxFall3y", "retYtd"];
-const RET_IDS: Partial<Record<Period, string>> = { "1D": "ret1d", "1W": "ret1w", "1M": "ret1m", "3M": "ret3m", "6M": "ret6m", "1Y": "ret1y" };
+// 1D to 6M from the landing's per-stock returns; 1Y stays the company table's (./companies.ts), the
+// one 1Y vs Nifty 50, Sharpe 1Y and Trend read.
+const RET_IDS: Partial<Record<Period, string>> = { "1D": "ret1d", "1W": "ret1w", "1M": "ret1m", "3M": "ret3m", "6M": "ret6m" };
 // "Largest fall 1Y": the last year of the closes already loaded (the store's 1Y range, prices/shape.ts).
 const YEAR_DAYS = 366;
 // "Largest fall 3Y": the 5 years of closes loaded; a stock with under 3 years of them has none.
@@ -346,7 +348,7 @@ export type Filled = {
 };
 
 /**
- * Adds the returns 1D to 1Y (the landing's per-stock returns), the deepest fall over a year, the
+ * Adds the returns 1D to 6M (the landing's per-stock returns), the deepest fall over a year, the
  * technical filters and readings, and the shareholding to rows from proTableCompanies. Returns new
  * rows (the ones passed in are left as they are), the stocks whose prices are still loading, the
  * as-of days, and what was still loading or down (the industry comparison, the market returns, the
@@ -374,7 +376,7 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
       }
     };
 
-    // Returns 1D to 1Y
+    // Returns 1D to 6M
     const rets = market?.stocks[r.ticker]?.r;
     PERIODS.forEach((p, i) => {
       const id = RET_IDS[p];

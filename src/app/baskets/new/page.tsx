@@ -5,10 +5,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { BasketDetail } from "@/components/baskets/BasketDetail";
 import { getCurrentUser } from "@/lib/auth";
 import { getIdea } from "@/lib/baskets/ideas-data";
-import { MAX_BASKET_STOCKS, basketStock, dominantIndustry, getIndustryBasket, listBasketUniverse, type BasketStock } from "@/lib/baskets/industry";
+import { MAX_BASKET_STOCKS, basketStock, dominantIndustry, getIndustryBasket, type BasketStock } from "@/lib/baskets/industry";
 import { getVisibleBasket } from "@/lib/baskets/store";
 import { parseWeights } from "@/lib/baskets/strategy";
-import { compareProps, pickerProps } from "@/lib/baskets/page-props";
+import { compareProps, pickerProps, pickerUniverse } from "@/lib/baskets/page-props";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { ProjectionStatsPending } from "@/components/baskets/ProjectionStatsPending";
@@ -49,7 +49,7 @@ export default async function NewBasketPage({ searchParams }: { searchParams: Pr
     console.error("[baskets/new] loading the watchlist failed", e);
     return null;
   });
-  const universe = picker?.universe ?? listBasketUniverse();
+  const universe = picker?.universe ?? pickerUniverse();
   const watchlist = picker?.watchlist ?? [];
   const listed = (tickers: string[]) => tickers.map((t) => basketStock(t)).filter((s): s is BasketStock => s !== null);
 

@@ -72,8 +72,6 @@ export const PLIACC_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.05, 0.1],
-    narration:
-      "Welcome to the battery gigafactory campus. The PLI scheme for advanced chemistry cells pays companies like Ola Electric, Reliance and Amara Raja to make battery cells in India instead of importing them. Out front are the buyers - grid battery yards, pack assemblers and EV makers - and inside the factory, the cell is built from foils and chemicals up.",
   },
   {
     id: "demand",
@@ -81,8 +79,6 @@ export const PLIACC_VIEWS = [
     label: "Storage & EVs",
     pos: [0.6, 5.9, 10.4],
     target: [-0.3, 0.1, 1.3],
-    narration:
-      "The demand side. On the left, white containers full of battery racks store solar power for the grid - developers like Tata Power and JSW Energy are building these. In the middle, EVs and scooters from Tata, Mahindra, Ola and TVS are loaded up, and on the right, in the open shed, cells are packed into battery packs with their control electronics - the work of Exide and Amara Raja.",
   },
   {
     id: "cellhall",
@@ -90,8 +86,6 @@ export const PLIACC_VIEWS = [
     label: "Cell Line",
     pos: [5.9, 4.3, 3.4],
     target: [2.0, 0.15, -1.25],
-    narration:
-      "The cell hall. In the glass dry room, where the air is drier than a desert, electrode sheets are stacked or wound with separator film and filled with electrolyte. Then each cell is charged for the first time on the green-lit formation racks and aged for weeks before it is graded and shipped.",
   },
   {
     id: "electrode",
@@ -99,8 +93,6 @@ export const PLIACC_VIEWS = [
     label: "Electrode Lines",
     pos: [2.1, 4.7, 3.1],
     target: [-0.65, 0.15, -1.45],
-    narration:
-      "The electrode hall. Mixers stir cathode powder (LFP or NMC) and anode graphite into a thick black slurry. A coater spreads it thinly on metal foil, a long oven dries it, and the steel rolls of the calender press it to an exact thickness - cathode on the back line, anode on the front.",
   },
   {
     id: "materials",
@@ -108,16 +100,12 @@ export const PLIACC_VIEWS = [
     label: "Foils & Chemicals",
     pos: [-0.9, 3.4, 2.4],
     target: [-3.35, 0.15, -1.25],
-    narration:
-      "The innermost layer is what a cell is made of. Copper foil carries the anode and aluminium foil the cathode; white separator film keeps them apart. In the tank farm, electrolyte made from lithium salts and solvents waits to be piped to the cell hall - chemical makers like Neogen and Gujarat Fluorochemicals are building this supply in India.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the gigafactory runs west to east in the order a cell is made - materials store, electrode hall, cell hall. Along the front are the customers for its cells: the grid battery yard, the EV loading bay and the pack shed.",
   },
 ];
 

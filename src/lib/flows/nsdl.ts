@@ -18,7 +18,7 @@
 //
 // Dates: NSDL's "reporting date" carries the trades confirmed since the previous report, normally the
 // trading day before. We store a report under the previous REPORTING day in NSDL's own list, which
-// follows NSE's calendar for every year (our NSE_HOLIDAYS lists 2026 only). The first day of a list, or
+// follows NSE's calendar for every year (our NSE_HOLIDAYS starts at 2026). The first day of a list, or
 // one after a gap of more than a week, falls back to the previous NSE trading day by our calendar.
 // Checked: SEBI's mutual-fund figures, dated by trade date, match NSDL's DII mutual-fund row one
 // reporting day later, day after day; NSDL's 30-Oct-2026 report is the 29-Oct trade day.
@@ -29,8 +29,8 @@
 // next report, stored under the Friday before.
 import { isTradingDay } from "@/lib/financials/trading-day";
 import type { FortnightLink, SectorFlowRow, SectorFortnight } from "./types";
+import { EXCHANGE_UA } from "@/lib/scrape-ua";
 
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 const TIMEOUT_MS = 60_000; // a report is ~330 KB from a slow server
 const BASE = "https://www.fpi.nsdl.co.in/web/";
 export const FORTNIGHT_LIST_URL = `${BASE}Reports/FPI_Fortnightly_Selection.aspx`;
@@ -139,7 +139,7 @@ export function parseSectorReport(html: string): SectorFortnight | null {
 
 async function fetchText(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const res = await fetch(url, { headers: { "User-Agent": EXCHANGE_UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     return res.ok ? await res.text() : null;
   } catch {
     return null;
@@ -248,7 +248,7 @@ export function tradeDatesFor(reportDays: Date[]): Map<number, Date> {
 /** GET an ASP.NET page for its cookie and form state, then POST the form with hdnDate; null on failure. */
 async function postback(url: string, hdnDate: string): Promise<string | null> {
   try {
-    const page = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const page = await fetch(url, { headers: { "User-Agent": EXCHANGE_UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     if (!page.ok) return null;
     const html = await page.text();
     const cookie = (page.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
@@ -264,7 +264,7 @@ async function postback(url: string, hdnDate: string): Promise<string | null> {
     });
     const res = await fetch(url, {
       method: "POST",
-      headers: { "User-Agent": UA, Accept: "text/html,*/*", "Content-Type": "application/x-www-form-urlencoded", Referer: url, ...(cookie ? { Cookie: cookie } : {}) },
+      headers: { "User-Agent": EXCHANGE_UA, Accept: "text/html,*/*", "Content-Type": "application/x-www-form-urlencoded", Referer: url, ...(cookie ? { Cookie: cookie } : {}) },
       body: form,
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",

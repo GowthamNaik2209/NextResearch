@@ -1,0 +1,758 @@
+{
+  "editionDate": "2026-12-07",
+  "covers": "2026-12-06",
+  "marketDay": false,
+  "data": {
+    "lead": {
+      "headline": "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
+      "dek": "The day's biggest story, reported by Business Standard.",
+      "storyUrl": "https://example.com/news/hal-and-safran-sign-a-pa"
+    },
+    "stories": [
+      {
+        "headline": "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
+        "source": "Business Standard",
+        "url": "https://example.com/news/hal-and-safran-sign-a-pa",
+        "publishedAt": "2026-12-06T05:50:00.000Z",
+        "ticker": "HAL",
+        "companyName": "Hindustan Aeronautics",
+        "companySlug": "hal",
+        "sectorSlug": "aerospace",
+        "score": 8
+      },
+      {
+        "headline": "Maruti Suzuki to raise prices across models from January",
+        "source": "Mint",
+        "url": "https://example.com/news/maruti-suzuki-to-raise-p",
+        "publishedAt": "2026-12-06T07:35:00.000Z",
+        "ticker": "MARUTI",
+        "companyName": "Maruti Suzuki",
+        "companySlug": "maruti",
+        "sectorSlug": "autos",
+        "score": 7
+      },
+      {
+        "headline": "Adani Green commissions 1.2 GW of solar capacity in Khavda",
+        "source": "Economic Times",
+        "url": "https://example.com/news/adani-green-commissions-",
+        "publishedAt": "2026-12-06T11:10:00.000Z",
+        "ticker": "ADANIGREEN",
+        "companyName": "Adani Green Energy",
+        "companySlug": "adanigreen",
+        "sectorSlug": "energy",
+        "score": 6
+      },
+      {
+        "headline": "Indian Hotels signs three new properties in the North East",
+        "source": "Hindu BusinessLine",
+        "url": "https://example.com/news/indian-hotels-signs-thre",
+        "publishedAt": "2026-12-06T12:45:00.000Z",
+        "ticker": "INDHOTEL",
+        "companyName": "Indian Hotels",
+        "companySlug": "indhotel",
+        "sectorSlug": "hotels",
+        "score": 5
+      },
+      {
+        "headline": "SEBI board to meet on 18 Dec to review rules for small and mid-sized REITs",
+        "source": "Moneycontrol",
+        "url": "https://example.com/news/sebi-board-to-meet-on-18",
+        "publishedAt": "2026-12-06T15:00:00.000Z",
+        "ticker": null,
+        "companyName": null,
+        "companySlug": null,
+        "sectorSlug": "capmarkets",
+        "score": 4
+      }
+    ],
+    "afterBell": [
+      {
+        "key": "BEL-orders-2026-12-06-7:12 pm",
+        "summary": "Orders worth ₹572 cr since the last disclosure, for radars and communication equipment.",
+        "url": "https://example.com/nse/bel",
+        "filedAt": "2026-12-06T13:42:00.000Z",
+        "valueCr": 572,
+        "sizePct": 2.4,
+        "sizeBasis": "revenue",
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "2.4% of FY26 revenue",
+        "lateOn": null,
+        "time": "7:12 pm",
+        "ticker": "BEL",
+        "companyName": "Bharat Electronics",
+        "slug": "bel",
+        "sectorSlug": "defenceproc",
+        "type": "orders",
+        "subject": "Orders worth ₹572 cr since the last disclosure"
+      },
+      {
+        "key": "SPICEJET-management-2026-12-06-5:48 pm",
+        "summary": "Chief operating officer resigns with effect from 31 Dec.",
+        "url": "https://example.com/nse/spicejet",
+        "filedAt": "2026-12-06T12:18:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "5:48 pm",
+        "ticker": "SPICEJET",
+        "companyName": "SpiceJet",
+        "slug": "",
+        "sectorSlug": "hotels",
+        "type": "management",
+        "subject": "Chief operating officer resigns"
+      }
+    ],
+    "late": {
+      "filings": [
+        {
+          "key": "COFORGE-deals-2026-12-05-11:52 pm",
+          "summary": "Acquires 60% of a US healthcare-software firm for $46 mn.",
+          "url": "https://example.com/nse/coforge",
+          "filedAt": "2026-12-05T18:22:00.000Z",
+          "valueCr": 390,
+          "sizePct": 2.9,
+          "sizeBasis": "revenue",
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": "2.9% of FY26 revenue",
+          "lateOn": "2026-12-05",
+          "time": "11:52 pm",
+          "ticker": "COFORGE",
+          "companyName": "Coforge",
+          "slug": "coforge",
+          "sectorSlug": "itservices",
+          "type": "deals",
+          "subject": "Acquires 60% of a US healthcare-software firm"
+        }
+      ],
+      "headlines": [
+        {
+          "headline": "Coforge to buy a majority stake in a US healthcare-software firm",
+          "source": "Mint",
+          "url": "https://example.com/news/coforge-to-buy-a-majorit",
+          "publishedAt": "2026-12-05T18:18:00.000Z",
+          "ticker": "COFORGE",
+          "companyName": "Coforge",
+          "companySlug": "coforge",
+          "sectorSlug": "itservices",
+          "score": 1
+        }
+      ]
+    },
+    "results": {
+      "reported": [],
+      "clarifications": [],
+      "reportedCount": 0
+    },
+    "industries": [
+      {
+        "sectorSlug": "telecom5g",
+        "name": "5G/6G Telecom",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "aerospace",
+        "name": "Aerospace Components & MRO",
+        "dayPct": null,
+        "line": "1 headline.",
+        "headlines": [
+          {
+            "headline": "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
+            "source": "Business Standard",
+            "url": "https://example.com/news/hal-and-safran-sign-a-pa",
+            "publishedAt": "2026-12-06T05:50:00.000Z",
+            "ticker": "HAL",
+            "companyName": "Hindustan Aeronautics",
+            "companySlug": "hal",
+            "sectorSlug": "aerospace",
+            "score": 8
+          }
+        ],
+        "filings": []
+      },
+      {
+        "sectorSlug": "autos",
+        "name": "Automobiles",
+        "dayPct": null,
+        "line": "1 headline.",
+        "headlines": [
+          {
+            "headline": "Maruti Suzuki to raise prices across models from January",
+            "source": "Mint",
+            "url": "https://example.com/news/maruti-suzuki-to-raise-p",
+            "publishedAt": "2026-12-06T07:35:00.000Z",
+            "ticker": "MARUTI",
+            "companyName": "Maruti Suzuki",
+            "companySlug": "maruti",
+            "sectorSlug": "autos",
+            "score": 7
+          }
+        ],
+        "filings": []
+      },
+      {
+        "sectorSlug": "banks",
+        "name": "Banks & NBFCs",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "pliacc",
+        "name": "Battery Storage (PLI-ACC)",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "capmarkets",
+        "name": "Capital Markets",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "chemicals",
+        "name": "Chemicals & Agrochem",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "consumerinternet",
+        "name": "Consumer Internet",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "rareearth",
+        "name": "Critical Minerals",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "datacenter",
+        "name": "Data Center & AI",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "defenceproc",
+        "name": "Defence Procurement (DAC)",
+        "dayPct": null,
+        "line": "1 material filing.",
+        "headlines": [],
+        "filings": [
+          {
+            "key": "BEL-orders-2026-12-06-7:12 pm",
+            "summary": "Orders worth ₹572 cr since the last disclosure, for radars and communication equipment.",
+            "url": "https://example.com/nse/bel",
+            "filedAt": "2026-12-06T13:42:00.000Z",
+            "valueCr": 572,
+            "sizePct": 2.4,
+            "sizeBasis": "revenue",
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": "2.4% of FY26 revenue",
+            "lateOn": null,
+            "time": "7:12 pm",
+            "ticker": "BEL",
+            "companyName": "Bharat Electronics",
+            "slug": "bel",
+            "sectorSlug": "defenceproc",
+            "type": "orders",
+            "subject": "Orders worth ₹572 cr since the last disclosure"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "ev4w",
+        "name": "Electric 4-Wheeler",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "ecms",
+        "name": "Electronic Components (ECMS)",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "energy",
+        "name": "Energy Generation",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "fmcg",
+        "name": "FMCG",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "greenh2",
+        "name": "Green Hydrogen",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "hospitals",
+        "name": "Hospitals & Healthcare",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "hotels",
+        "name": "Hotels & Travel",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "machinery",
+        "name": "Industrial Machinery",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "insurance",
+        "name": "Insurance",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "itservices",
+        "name": "IT Services & GCCs",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "naval",
+        "name": "Naval Shipbuilding",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "pharma",
+        "name": "Pharmaceuticals",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "transmission",
+        "name": "Power Transmission",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "railways",
+        "name": "Railways & Metro",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "realestate",
+        "name": "Real Estate",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "consumerbrands",
+        "name": "Retail & Consumer Brands",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "semicon2",
+        "name": "Semicon 2.0 + Phones (MPMS)",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "semiconductors",
+        "name": "Semiconductors",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "solarmodules",
+        "name": "Solar Modules (ALMM)",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "metals",
+        "name": "Steel & Metals",
+        "dayPct": null,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      }
+    ],
+    "filings": [
+      {
+        "key": "BEL-orders-2026-12-06-7:12 pm",
+        "summary": "Orders worth ₹572 cr since the last disclosure, for radars and communication equipment.",
+        "url": "https://example.com/nse/bel",
+        "filedAt": "2026-12-06T13:42:00.000Z",
+        "valueCr": 572,
+        "sizePct": 2.4,
+        "sizeBasis": "revenue",
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "2.4% of FY26 revenue",
+        "lateOn": null,
+        "time": "7:12 pm",
+        "ticker": "BEL",
+        "companyName": "Bharat Electronics",
+        "slug": "bel",
+        "sectorSlug": "defenceproc",
+        "type": "orders",
+        "subject": "Orders worth ₹572 cr since the last disclosure"
+      },
+      {
+        "key": "SPICEJET-management-2026-12-06-5:48 pm",
+        "summary": "Chief operating officer resigns with effect from 31 Dec.",
+        "url": "https://example.com/nse/spicejet",
+        "filedAt": "2026-12-06T12:18:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "5:48 pm",
+        "ticker": "SPICEJET",
+        "companyName": "SpiceJet",
+        "slug": "",
+        "sectorSlug": "hotels",
+        "type": "management",
+        "subject": "Chief operating officer resigns"
+      }
+    ],
+    "ahead": [
+      {
+        "day": "2026-12-07",
+        "kind": "results",
+        "label": "Intellect Design Arena results",
+        "ticker": "INTELLECT",
+        "slug": "intellect"
+      },
+      {
+        "day": "2026-12-08",
+        "kind": "ipo",
+        "label": "Matangi Rubber IPO lists",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-09",
+        "kind": "ipo",
+        "label": "Monomark Engineering IPO lists",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-10",
+        "kind": "market",
+        "label": "US Fed rate decision",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-11",
+        "kind": "dividend",
+        "label": "Patanjali Foods ex-dividend",
+        "ticker": "PATANJALI",
+        "slug": "patanjali"
+      },
+      {
+        "day": "2026-12-12",
+        "kind": "market",
+        "label": "India CPI, November",
+        "ticker": null,
+        "slug": null
+      }
+    ],
+    "companyDates": [],
+    "spotlight": {
+      "slug": "aerospace",
+      "name": "Aerospace Components & MRO",
+      "asOf": "2026-12-04",
+      "returns": [
+        {
+          "period": "1W",
+          "basketPct": 1.8,
+          "niftyPct": 0.4
+        },
+        {
+          "period": "1M",
+          "basketPct": 6.2,
+          "niftyPct": 7.9
+        },
+        {
+          "period": "3M",
+          "basketPct": 14.6,
+          "niftyPct": 9.1
+        },
+        {
+          "period": "1Y",
+          "basketPct": 38.4,
+          "niftyPct": 14.2
+        },
+        {
+          "period": "3Y",
+          "basketPct": null,
+          "niftyPct": 41
+        }
+      ],
+      "largest": [
+        {
+          "ticker": "HAL",
+          "name": "Hindustan Aeronautics",
+          "slug": "hal",
+          "marketCapCr": 312450,
+          "monthPct": 4.1,
+          "revenueGrowthPct": 11.6
+        },
+        {
+          "ticker": "BEL",
+          "name": "Bharat Electronics",
+          "slug": "bel",
+          "marketCapCr": 289310,
+          "monthPct": 2.7,
+          "revenueGrowthPct": 16.2
+        },
+        {
+          "ticker": "SOLARINDS",
+          "name": "Solar Industries India",
+          "slug": "solarinds",
+          "marketCapCr": 128900,
+          "monthPct": -1.4,
+          "revenueGrowthPct": 29.5
+        },
+        {
+          "ticker": "DATAPATTNS",
+          "name": "Data Patterns (India)",
+          "slug": "",
+          "marketCapCr": 16120,
+          "monthPct": 9.8,
+          "revenueGrowthPct": null
+        },
+        {
+          "ticker": "APOLLO",
+          "name": "Apollo Micro Systems",
+          "slug": "apollo",
+          "marketCapCr": null,
+          "monthPct": null,
+          "revenueGrowthPct": 42
+        }
+      ],
+      "highsThisWeek": [
+        "HAL",
+        "CENTUM"
+      ],
+      "headlines": [
+        {
+          "headline": "HAL and Safran sign a pact to make LEAP engine parts in Bengaluru",
+          "source": "Business Standard",
+          "url": "https://example.com/news/hal-and-safran-sign-a-pa",
+          "publishedAt": "2026-12-06T05:50:00.000Z",
+          "ticker": "HAL",
+          "companyName": "Hindustan Aeronautics",
+          "companySlug": "hal",
+          "sectorSlug": "aerospace",
+          "score": 8
+        },
+        {
+          "headline": "Apollo Micro Systems wins ₹440 cr of orders",
+          "source": "Business Standard",
+          "url": "https://example.com/news/apollo-micro-systems-win",
+          "publishedAt": "2026-12-01T03:40:00.000Z",
+          "ticker": "APOLLO",
+          "companyName": "Apollo Micro Systems",
+          "companySlug": "apollo",
+          "sectorSlug": "aerospace",
+          "score": 1
+        }
+      ],
+      "filings": [
+        {
+          "key": "CENTUM-deals-2026-12-07-6:37 pm",
+          "summary": "Joint venture with Rafael Advanced Defense Systems of Israel; CRISIL upgraded its bank ratings the same evening.",
+          "url": "https://example.com/nse/centum",
+          "filedAt": "2026-12-04T13:07:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "6:37 pm",
+          "ticker": "CENTUM",
+          "companyName": "Centum Electronics",
+          "slug": "centum",
+          "sectorSlug": "aerospace",
+          "type": "deals",
+          "subject": "Joint venture with Rafael Advanced Defense Systems"
+        }
+      ]
+    },
+    "closed": {
+      "lastClose": "2026-12-04",
+      "lastEdition": "2026-12-05",
+      "nifty": 25698.9,
+      "niftyPct": 0.2,
+      "sensex": 83797.1,
+      "sensexPct": 0.31
+    },
+    "brief30": [
+      "In the news: Maruti Suzuki to raise prices across models from January",
+      "In the news: Adani Green commissions 1.2 GW of solar capacity in Khavda",
+      "After the bell: Bharat Electronics, Orders worth ₹572 cr since the last disclosure, 2.4% of revenue",
+      "Spotlight: Aerospace Components & MRO, +6.2% over a month against the Nifty's +7.9%",
+      "In the news: SEBI board to meet on 18 Dec to review rules for small and mid-sized REITs"
+    ]
+  },
+  "personal": {
+    "empty": false,
+    "alerts": [
+      "Coforge filed late on Sat 5 Dec, after the last edition was built: Acquires 60% of a US healthcare-software firm (2.9% of FY26 revenue)"
+    ],
+    "stocks": [
+      {
+        "ticker": "TECHM",
+        "slug": "techm",
+        "name": "Tech Mahindra",
+        "close": 963.05,
+        "dayPct": null,
+        "monthPct": 8,
+        "sincePct": 12.4
+      },
+      {
+        "ticker": "TCS",
+        "slug": "tcs",
+        "name": "Tata Consultancy Services",
+        "close": 2664.6,
+        "dayPct": null,
+        "monthPct": 9.4,
+        "sincePct": -3.1
+      },
+      {
+        "ticker": "BAJFINANCE",
+        "slug": "bajfinance",
+        "name": "Bajaj Finance",
+        "close": 1087.9,
+        "dayPct": null,
+        "monthPct": 9.4,
+        "sincePct": 6.2
+      },
+      {
+        "ticker": "FORTIS",
+        "slug": "fortis",
+        "name": "Fortis Healthcare",
+        "close": 871,
+        "dayPct": null,
+        "monthPct": 10.2,
+        "sincePct": null
+      },
+      {
+        "ticker": "RELIANCE",
+        "slug": "reliance",
+        "name": "Reliance Industries",
+        "close": 1339,
+        "dayPct": null,
+        "monthPct": 2.1,
+        "sincePct": 0
+      },
+      {
+        "ticker": "OLAELEC",
+        "slug": "olaelec",
+        "name": "Ola Electric Mobility",
+        "close": 32.27,
+        "dayPct": null,
+        "monthPct": -7.9,
+        "sincePct": -41.3
+      }
+    ],
+    "news": [],
+    "industries": [
+      {
+        "slug": "itservices",
+        "ret": null
+      }
+    ],
+    "baskets": [
+      {
+        "name": "IT leaders",
+        "ret": null
+      }
+    ],
+    "ahead": [
+      {
+        "day": "2026-12-11",
+        "kind": "dividend",
+        "label": "Patanjali Foods ex-dividend",
+        "ticker": "PATANJALI",
+        "slug": "patanjali"
+      }
+    ]
+  }
+}

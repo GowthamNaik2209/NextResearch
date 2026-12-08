@@ -100,8 +100,6 @@ export const METALS_VIEWS = [
     label: "Overview",
     pos: [3.6, 8.4, 10.6] as Vec3,
     target: [0, 0.8, -0.1] as Vec3,
-    narration:
-      "A metals valley, read from the ore hill down to the river. Ore and coal come in on the back terrace, steel is made on the valley floor, aluminium, zinc and copper are smelted on the side terraces, and pipes, coils and bars leave from the yard at the front, next to the scrap wharf.",
   },
   {
     id: "yard",
@@ -109,8 +107,6 @@ export const METALS_VIEWS = [
     label: "Finishing Yard",
     pos: [1.0, 7.2, 7.8] as Vec3,
     target: [0.5, 0.2, 2.1] as Vec3,
-    narration:
-      "The finishing yard. A spiral mill rolls steel strip into large line pipe, the business of makers like Welspun Corp. Beside it the colour-coating line turns out coils, next to stacks of hollow sections and TMT bars, the kind APL Apollo and JSW Steel sell.",
   },
   {
     id: "mills",
@@ -118,8 +114,6 @@ export const METALS_VIEWS = [
     label: "Steel Mills",
     pos: [-3.31, 9.6, 5.39] as Vec3,
     target: [0.59, 0.9, -0.61] as Vec3,
-    narration:
-      "The hot end. The blast furnace turns ore and coke into hot metal and the converter blows it into steel, as at Tata Steel, JSW Steel and SAIL. A rotary kiln makes sponge iron for induction furnaces, like Jindal Steel's, and an AOD converter refines stainless steel, like Jindal Stainless.",
   },
   {
     id: "smelters",
@@ -127,8 +121,6 @@ export const METALS_VIEWS = [
     label: "Smelters",
     pos: [0.3, 10.6, 9.6] as Vec3,
     target: [0.1, 0.6, 0.4] as Vec3,
-    narration:
-      "The non-ferrous smelters on the side terraces. The long potline makes aluminium, like Hindalco's, NALCO's and Vedanta's. Across the valley zinc is stripped from cathodes, like Hindustan Zinc's, and copper is cast into anodes on a turning wheel, like Hindustan Copper's.",
   },
   {
     id: "ores",
@@ -136,16 +128,12 @@ export const METALS_VIEWS = [
     label: "Ores & Scrap",
     pos: [1.8, 11.4, 9.0] as Vec3,
     target: [0.3, 0.6, -0.3] as Vec3,
-    narration:
-      "The raw materials. Iron ore leaves the open pit and is rolled into pellets, like NMDC's and Lloyds Metals'. Coal from miners like Coal India is baked into coke, a three-electrode furnace makes ferro alloys, and on the wharf a magnet crane sorts scrap for recyclers like Gravita.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0, 12.5, 0.5] as Vec3,
     target: [0, 0, 0] as Vec3,
-    narration:
-      "From above: the pit, pellet plant, ferro furnace and coke ovens across the back, the mills down the middle, the smelters on the side terraces, and the finishing yard and scrap wharf by the river.",
   },
 ];
 

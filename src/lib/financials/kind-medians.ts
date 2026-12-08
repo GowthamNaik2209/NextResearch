@@ -5,18 +5,12 @@
 import type { SupplierFinancials } from "@/lib/sector-content";
 import { keyRatios } from "./key-ratios";
 import { companyKind } from "./kinds";
+import { median } from "@/lib/math";
 
 export type KindMedians = { kind: "lender" | "insurer"; /** Covered companies of that kind with a P/B or an ROE (the stock route sets it to the peer set's size, the P/E in context count). */ n: number; pb: number | null; roe: number | null;
   /** The P/E median of the same peers as "P/E in context" (valuation/pe-data.ts), so the pop-up shows one number. */ pe?: number | null };
 
 const fin = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
-
-function median(xs: number[]): number | null {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
 
 export function kindMedians(fs: SupplierFinancials[], kind: "lender" | "insurer"): KindMedians {
   const rows = fs

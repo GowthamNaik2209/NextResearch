@@ -4,6 +4,7 @@
 import type { IpoDeck } from "@/lib/ipo-content";
 import { countWord, growthLine, lcFirst } from "@/components/research/headlines";
 import { croreShort } from "@/lib/format";
+import { cagrOf } from "@/lib/math";
 
 /** Rupee crore in the site's one style: "₹8,420 Cr", "₹1.13L Cr" (src/lib/format.ts). */
 export const fmtCr = (n: number | null | undefined) => croreShort(n);
@@ -16,8 +17,9 @@ export function revenueGrowth(d: IpoDeck) {
   if (ys.length < 2) return null;
   const a = ys[0];
   const b = ys[ys.length - 1];
-  const n = ys.length - 1;
-  return { a, b, cagr: (Math.pow(b.revenue / a.revenue, 1 / n) - 1) * 100 };
+  // Null only for a non-positive revenue, which the deck checks (ipo-content/validate.ts) refuse.
+  const rate = cagrOf(a.revenue, b.revenue, ys.length - 1);
+  return rate == null ? null : { a, b, cagr: rate * 100 };
 }
 
 export function issueTitle(d: IpoDeck) {

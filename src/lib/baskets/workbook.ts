@@ -12,6 +12,8 @@ import { rebalanceLabel, weightingLabel, type Strategy } from "./strategy";
 import { BLUME_WEIGHT, GROWTH_FADE, HORIZONS, IC, LONG_RUN_GROWTH, MARGIN_SHIFT_A_YEAR, MARKET, MIN_YEARS, SCENARIOS, VOL_FLOOR, Z80, Z_MAX, caseReturn } from "./projection";
 import { projectBasket, type ProjectionSettings, type Simulation } from "./projection-basket";
 import type { Cell, Sheet } from "@/lib/xlsx";
+import { cagrOf } from "@/lib/math";
+import { slugify } from "@/lib/slugify";
 
 export type WorkbookInput = {
   name: string;
@@ -193,7 +195,7 @@ export function basketWorkbook(x: WorkbookInput): Sheet[] {
       ["Drawdown peak", s?.ddPeak?.slice(0, 10) ?? null],
       ["Drawdown trough", s?.ddTrough?.slice(0, 10) ?? null],
       ["Recovered", s?.ddRecovered?.slice(0, 10) ?? (s?.ddPeak ? "not yet" : null)],
-      ["Sortino", r2(s?.sortino), "target 0%"],
+      ["Sortino", r2(s?.sortino), `target: the RBI repo rate, ${(MARKET.rf * 100).toFixed(2)}% a year`],
       [`Beta vs ${x.benchName}`, r2(r?.beta)],
       ["Up capture %", r2(r?.upCapture)],
       ["Down capture %", r2(r?.downCapture)],
@@ -254,7 +256,7 @@ export function basketWorkbook(x: WorkbookInput): Sheet[] {
       for (const h of HORIZONS) {
         const out = SCENARIOS.map((sc) => projectBasket(list, { h, scenario: sc }).ret);
         const base = out[1];
-        rows.push([`Next ${h} year${h === 1 ? "" : "s"}`, pct(out[0]), pct(out[1]), pct(out[2]), base == null ? null : pct(Math.pow(1 + base, 1 / h) - 1)]);
+        rows.push([`Next ${h} year${h === 1 ? "" : "s"}`, pct(out[0]), pct(out[1]), pct(out[2]), base == null ? null : pct(cagrOf(1, 1 + base, h))]);
       }
       rows.push([]);
     };
@@ -339,6 +341,5 @@ export function basketWorkbook(x: WorkbookInput): Sheet[] {
 
 /** "ev-4w-basket-1Y.xlsx" from the basket's name and period. */
 export function workbookFileName(name: string, range: string, extra?: string) {
-  const slugOf = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `${slugOf(name) || "basket"}-${range}${extra ? `-${slugOf(extra)}` : ""}.xlsx`;
+  return `${slugify(name) || "basket"}-${range}${extra ? `-${slugify(extra)}` : ""}.xlsx`;
 }

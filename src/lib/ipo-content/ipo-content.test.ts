@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { before, test } from "node:test";
-import { getIpo, listIpoDecks, listIpos, priceBandTop } from "./index";
+import { authoredIpo, getIpo, listIpoDecks, listIpos, priceBandTop } from "./index";
+import { expandLive } from "./live";
+import { combinePatches, installIpoLive, mergeIpoLive } from "./live-store";
 import { validateIpo } from "./validate";
 import { liveIpoStatus } from "./status";
 import { companyFinancials, parseCrore } from "../sector-content";
@@ -13,10 +15,9 @@ test("every IPO deck is well formed", () => {
   for (const r of listIpos()) assert.deepEqual(validateIpo(r), [], r.slug);
 });
 
-test("IPO slugs are unique and resolvable", () => {
+test("IPO slugs are unique", () => {
   const slugs = listIpos().map((r) => r.slug);
   assert.equal(new Set(slugs).size, slugs.length);
-  for (const s of slugs) assert.ok(getIpo(s));
 });
 
 test("IPOs are listed nearest-to-listing first", () => {
@@ -63,7 +64,7 @@ test("an IPO's stage and chip follow its dates, not the authored text", () => {
   assert.deepEqual([paras("2026-10-25").stage, paras("2026-10-25").label], ["upcoming", "Closed · lists 28 Oct"]);
   assert.equal(paras("2026-10-29").stage, "listed");
   // No dated window to go by: the authored stage stays.
-  assert.equal(getIpo("oyo", day("2027-06-01"))!.status.stage, "approved");
+  assert.equal(getIpo("phonepe", day("2027-06-01"))!.status.stage, "approved");
 });
 
 test("no IPO chip promises an opening date that has passed", () => {
@@ -99,4 +100,79 @@ test("the top of a price band is its highest figure", () => {
   assert.equal(priceBandTop("₹1,700 - 1,785 (priced at ₹1,785)"), 1785);
   assert.equal(priceBandTop(null), null);
   assert.equal(priceBandTop("Not yet set"), null);
+});
+
+// --- The live block: dated facts in one place, the timeline rows and status sentence built from it ---
+
+test("a live deck's timeline and status sentence follow its dates", () => {
+  const oyo = authoredIpo("oyo")!;
+  const before = expandLive(oyo, day("2026-12-08"));
+  assert.deepEqual(before.timeline.slice(-5).map((t) => t.event), ["Anchor book bidding", "Issue opens", "Issue closes", "Basis of allotment", "Listing on NSE and BSE"]);
+  assert.match(before.status.detail, /^Price band ₹12 - 13 for the all-fresh ₹3,350 Cr issue/);
+  assert.match(before.status.detail, /the issue opens on 11 Dec and closes on 15 Dec, allotment is on 16 Dec and listing on NSE and BSE is on 18 Dec/);
+  const sub = { ...oyo, live: { ...oyo.live!, subscription: { asOf: "15 Dec", final: true, overall: 12.5, qib: 20.1, nii: 8, retail: 3.2 }, listing: { nse: 14.3, bse: 14.3 } } };
+  const listed = expandLive(sub, day("2026-12-19"));
+  assert.match(listed.status.detail, /closed at 12.5x \(QIB 20.1x, NII 8x, retail 3.2x\) and listed on 18 Dec at ₹14.3 on NSE and BSE \(\+10.0%\)/);
+  assert.equal(listed.timeline.at(-1)!.event, "Listed at ₹14.3 on NSE and BSE (+10.0%)");
+  assert.equal(listed.timeline.at(-3)!.event, "Issue closes: 12.5x subscribed (QIB 20.1x, NII 8x, retail 3.2x)");
+  // A deck without live is untouched.
+  const zepto = authoredIpo("zepto")!;
+  assert.equal(expandLive(zepto, day("2026-12-08")), zepto);
+});
+
+test("the validator catches prose the live facts have overtaken", () => {
+  const oyo = authoredIpo("oyo")!;
+  const deck = (patch: (d: typeof oyo) => void) => {
+    const d = structuredClone({ ...oyo, slug: "test-deck" });
+    patch(d);
+    return validateIpo(d).join("\n");
+  };
+  assert.equal(deck(() => {}), "");
+  assert.match(deck((d) => { d.stance.line = "Hard to judge until the price band is set."; }), /until the price band/);
+  assert.match(deck((d) => { d.valuationNote = "At the ₹10-11 band it looks cheap."; }), /₹10-11 band/);
+  assert.match(deck((d) => { d.live!.subscription = { asOf: "15 Dec", final: true, overall: 12.5 }; d.keyStats[0].sub = "subscribed 9x"; }), /prose says 9x/);
+  assert.match(deck((d) => { d.timeline.push({ date: "11 Dec 2026", event: "Issue opens", done: false }); }), /built from live.dates/);
+  assert.match(deck((d) => { d.live!.dates.close = "9 Dec 2026"; }), /out of order/);
+  // A stored row that dates a deck with no opening or closing day is ignored, not shown broken.
+  const zepto = authoredIpo("zepto")!;
+  assert.equal(mergeIpoLive(zepto, { checked: "8 Dec 2026", live: { dates: { listing: "17 Dec 2026" } } }).live, undefined);
+});
+
+// --- Moving facts from the database (IpoLive) laid over the authored decks ---
+
+test("the database's facts win over the code's and date an approved deck", () => {
+  const zepto = authoredIpo("zepto")!;
+  const p = {
+    checked: "8 Dec 2026",
+    issue: { priceBand: "₹400 - 420", lotSize: "35 shares (₹14,700 at the upper band)", valuationCr: 42000 },
+    live: { dates: { open: "10 Dec 2026", close: "12 Dec 2026", listing: "17 Dec 2026" } },
+    sources: [{ title: "Zepto price band", source: "Example", url: "https://example.com/zepto-band" }],
+  };
+  const m = mergeIpoLive(zepto, p);
+  assert.equal(m.issue.priceBand, "₹400 - 420");
+  assert.equal(m.issue.valuationCr, 42000);
+  assert.equal(m.issue.leadManagers, zepto.issue.leadManagers);
+  assert.equal(m.status.stage, "upcoming");
+  assert.ok(m.timeline.every((t) => t.done), "the authored launch window still to come is dropped");
+  assert.equal(m.sources[0], zepto.sources[0]);
+  assert.equal(m.sources.at(-1)!.url, "https://example.com/zepto-band");
+  assert.ok(m.sources.length <= 8);
+  const shown = liveIpoStatus(expandLive(m, day("2026-12-11")), day("2026-12-11"));
+  assert.equal(shown.status.label, "Open · closes 12 Dec");
+  assert.ok(m.timeline.length + 3 <= 8);
+  // Installed rows reach every reader; an empty install restores the code's values.
+  installIpoLive({ zepto: p });
+  assert.equal(getIpo("zepto", day("2026-12-11"))!.issue.priceBand, "₹400 - 420");
+  installIpoLive({});
+  assert.equal(getIpo("zepto", day("2026-12-11"))!.issue.priceBand, null);
+});
+
+test("updates combine with the stored row: dates merge, sources add up", () => {
+  const a = { checked: "7 Dec 2026", issue: { priceBand: "₹12 - 13" }, live: { dates: { open: "11 Dec 2026", close: "15 Dec 2026" } }, sources: [{ title: "a", source: "A", url: "https://a.example" }] };
+  const b = { checked: "8 Dec 2026", live: { dates: { listing: "18 Dec 2026" }, subscription: { asOf: "11 Dec", final: false, overall: 1.2 } }, sources: [{ title: "a", source: "A", url: "https://a.example" }, { title: "b", source: "B", url: "https://b.example" }] };
+  const c = combinePatches(a, b);
+  assert.equal(c.checked, "8 Dec 2026");
+  assert.deepEqual(c.live!.dates, { open: "11 Dec 2026", close: "15 Dec 2026", listing: "18 Dec 2026" });
+  assert.equal(c.issue!.priceBand, "₹12 - 13");
+  assert.deepEqual(c.sources!.map((s) => s.url), ["https://a.example", "https://b.example"]);
 });

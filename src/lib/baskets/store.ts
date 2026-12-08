@@ -1,5 +1,6 @@
 // Saved baskets: loading with access checks, and the shape the pages and API share.
 import { cache } from "react";
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getQuote } from "@/lib/live/yahoo";
 import { basketStock, MAX_BASKET_STOCKS } from "./industry";
@@ -83,14 +84,26 @@ export function cleanWeights(input: unknown, tickers: string[]): Record<string, 
 
 export const cleanName = (v: unknown, fallback: string) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 60) : fallback);
 
-/** Record each new stock's live price, so the basket can show its move since it was added. */
+/**
+ * Record each new stock's live price, so the basket can show its move since it was added: the
+ * quotes eight at a time, then every price in one UPDATE (addPricesUpdate), only where none is set yet.
+ */
 export async function fillAddPrices(basketId: string, tickers: string[]) {
+  const prices: { ticker: string; price: number }[] = [];
   for (let i = 0; i < tickers.length; i += 8) {
-    await Promise.all(
-      tickers.slice(i, i + 8).map(async (ticker) => {
-        const q = await getQuote(ticker).catch(() => null);
-        if (q) await prisma.basketItem.updateMany({ where: { basketId, ticker, priceAtAdd: null }, data: { priceAtAdd: q.price } });
-      }),
-    );
+    const got = await Promise.all(tickers.slice(i, i + 8).map(async (ticker) => ({ ticker, q: await getQuote(ticker).catch(() => null) })));
+    for (const { ticker, q } of got) if (q && Number.isFinite(q.price)) prices.push({ ticker, price: q.price });
   }
+  if (prices.length) await prisma.$executeRaw(addPricesUpdate(basketId, prices));
+}
+
+/**
+ * One UPDATE for a basket's new prices (UPDATE ... FROM unnest). Prices go as text and are cast to
+ * numeric, so the stored decimal is the number as written, as Prisma's own Decimal conversion stores it.
+ */
+export function addPricesUpdate(basketId: string, prices: { ticker: string; price: number }[]) {
+  return Prisma.sql`
+    UPDATE "BasketItem" AS i SET "priceAtAdd" = v.price
+    FROM unnest(${prices.map((p) => p.ticker)}::text[], ${prices.map((p) => String(p.price))}::numeric[]) AS v(ticker, price)
+    WHERE i."basketId" = ${basketId} AND i."ticker" = v.ticker AND i."priceAtAdd" IS NULL`;
 }

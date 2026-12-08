@@ -125,6 +125,61 @@
   --font-display: var(--font-space-grotesk);
   --font-sans: var(--font-ibm-plex-sans);
   --font-mono: var(--font-ibm-plex-mono);
+  /* NextResearch Daily's six text sizes (text-mast ... text-label); phone values, desktop below. */
+  --text-mast: var(--daily-mast);
+  --text-mast--line-height: 1.05;
+  --text-lead: var(--daily-lead);
+  --text-lead--line-height: 1.12;
+  --text-sec: var(--daily-sec);
+  --text-sec--line-height: 1.15;
+  --text-story: var(--daily-story);
+  --text-story--line-height: 1.3;
+  --text-body: var(--daily-body);
+  --text-body--line-height: 1.55;
+  --text-label: var(--daily-label);
+  --text-label--line-height: 1.4;
+}
+
+/* The Daily's type scale: masthead 40/56, lead headline 28/40, section 22/28, story 17/18, body 15/16,
+   labels 13 (phone / from 1024px). Chart axis labels are the only 12px text. */
+:root {
+  --daily-mast: 40px;
+  --daily-lead: 28px;
+  --daily-sec: 22px;
+  --daily-story: 17px;
+  --daily-body: 15px;
+  --daily-label: 13px;
+}
+@media (width >= 1024px) {
+  :root {
+    --daily-mast: 56px;
+    --daily-lead: 40px;
+    --daily-sec: 28px;
+    --daily-story: 18px;
+    --daily-body: 16px;
+  }
+}
+
+/* The Daily's Filings desk type chips filter the table without script: each chip is the label of a
+   radio, and the table shows only the rows of the checked type ("all" shows every row). */
+.daily-fdesk:has(input[value="results"]:checked) tr[data-type]:not([data-type="results"]),
+.daily-fdesk:has(input[value="orders"]:checked) tr[data-type]:not([data-type="orders"]),
+.daily-fdesk:has(input[value="deals"]:checked) tr[data-type]:not([data-type="deals"]),
+.daily-fdesk:has(input[value="payouts"]:checked) tr[data-type]:not([data-type="payouts"]),
+.daily-fdesk:has(input[value="ratings"]:checked) tr[data-type]:not([data-type="ratings"]),
+.daily-fdesk:has(input[value="management"]:checked) tr[data-type]:not([data-type="management"]),
+.daily-fdesk:has(input[value="other"]:checked) tr[data-type]:not([data-type="other"]) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .daily-grow {
+    animation: daily-grow 0.7s ease-out both;
+  }
+  @keyframes daily-grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
 }
 
 body {

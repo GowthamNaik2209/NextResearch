@@ -39,7 +39,7 @@ new feature or page as well, module or not. The how-to for each step is in
 
 - One anchor per zone, on a part visible at that zone's layer; 3-4 callouts per rail, no crossings
   (rails follow the content's zone order - the lead reorders zones if the model asks).
-- 5-7 views (`overview` first, `top` last) with narration; layers crossfade.
+- 5-7 views (`overview` first, `top` last); layers crossfade.
 - Green when: every layer and view checked light and dark at 375 px and 1440 px (headless Chrome),
   `node scripts/check-crossings.mjs <slug>` reports 0 crossings in every view at both sizes, and
   `tsc` and eslint are clean.

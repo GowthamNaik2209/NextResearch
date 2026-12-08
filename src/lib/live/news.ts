@@ -11,14 +11,25 @@ import { formatNewsDate } from "./news-date";
 export { formatNewsDate };
 import { CORE_CENTRALITY, listCompanyMetrics, listNews, sectorCompanyMetrics, newsForTickers, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { companyLinkExposure, companyLinkKey, listSectors, tickerForSupplier } from "@/lib/sector-content";
+import { SCRAPE_UA } from "@/lib/scrape-ua";
 
 const REVALIDATE_S = 15 * 60;
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36";
 const MAX_AGE_DAYS = 30;
 // Not company news: price-prediction pages, "stock analysis" boilerplate, and multi-stock
-// tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice.
-const NOISE_TITLE =
-  /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i;
+// tip lists ("Stocks to watch", "top 3 stocks to buy") - the latter also read as advice. Broker
+// calls on a stock read as advice too: an upgrade or downgrade to buy/sell/hold (or the like), a
+// "buy rating", and a target price in rupees. Credit ratings (ICRA, CRISIL, CARE, Moody's...: "to
+// AA+", "outlook"), policy targets ("to 500 GW", "₹11 lakh crore") and company goals are news and pass.
+const BROKER_CALL = "buy|sell|hold|neutral|add|reduce|accumulate|overweight|underweight|outperform|underperform|equal[- ]?weight";
+export const NOISE_TITLE = new RegExp(
+  // The call ends its clause ("to buy", "to buy, target", "to buy from hold"), so "upgrades plant to add 500 MW" passes.
+  `\\b(?:up|down)grade[sd]?\\b.*\\bto\\s+(?:an?\\s+)?['"‘“]?(?:strong\\s+)?(?:${BROKER_CALL})['"’”]?(?=\\s*(?:$|[,;:.(|]|-\\s|\\s(?:from|on|with|rating|call)\\b))|` +
+    `(?<!\\bon\\s)\\b(?:strong\\s+)?(?:${BROKER_CALL})\\s+(?:rating|call)\\b|` +
+    // A per-share price, so "target of ₹47,000 crore" / "₹11 lakh crore" / "$5 billion" (policy and company goals) pass.
+    `\\btarget\\s+(?:price\\s+)?(?:(?:cut|raised|lowered|hiked|revised|trimmed)\\s+)?(?:to\\s+|of\\s+|at\\s+)?(?:₹|rs\\.?\\s?|inr\\s?)\\d[\\d,.]*(?![\\d,.])(?!\\s*(?:lakh|lac|crore|cr\\b|k\\b|mn|million|bn|billion|trillion|tn\\b))|` +
+    /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source,
+  "i",
+);
 // Quote / profile pages that Google News indexes as articles: "Tata Motors Limited (TMCV.NS)
 // Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
 const QUOTE_PAGE =
@@ -58,8 +69,8 @@ const decode = (s: string) =>
     .trim();
 const tag = (item: string, name: string) => decode(item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`))?.[1] ?? "");
 
-/** Parse a Google News RSS document into headlines (newest first, noise and bad dates dropped). */
-export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
+/** Every item of a Google News RSS document (newest first), with only bad dates dropped: no noise filter. */
+export function parseGoogleNewsItems(xml: string, now = Date.now()): Headline[] {
   const out: Headline[] = [];
   for (const [, item] of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
     const rawSource = tag(item, "source");
@@ -70,10 +81,20 @@ export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
     const url = tag(item, "link");
     const ts = Date.parse(tag(item, "pubDate"));
     if (!headline || !url || !Number.isFinite(ts) || ts > now + 3_600_000) continue;
-    if (NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || NOT_BUSINESS_SOURCES.has(source)) continue;
     out.push({ headline, source, url, ts });
   }
   return out.sort((a, b) => b.ts - a.ts);
+}
+
+/** Quote and profile pages that Google News indexes as articles. */
+export const isQuotePage = (headline: string) => QUOTE_PAGE.test(headline);
+
+/** Parse a Google News RSS document into headlines (newest first, noise and bad dates dropped). */
+export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
+  return parseGoogleNewsItems(xml, now).filter(
+    ({ headline, source }) =>
+      !(NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || NOT_BUSINESS_SOURCES.has(source)),
+  );
 }
 
 /**
@@ -100,7 +121,7 @@ async function fetchHeadlines(companyName: string): Promise<Headline[] | null> {
   // The abort signal covers the request; the race also covers reading the body and Next's data
   // cache (a /updates request once hung for 50+ minutes), so one stuck upstream can't hold a feed.
   const load = (async () => {
-    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), next: { revalidate: REVALIDATE_S } });
+    const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), next: { revalidate: REVALIDATE_S } });
     return res.ok ? parseGoogleNewsRss(await res.text()) : null;
   })().catch(() => null);
   return withDeadline(load, FETCH_TIMEOUT_MS + 1000, null);
@@ -1022,7 +1043,7 @@ const metricsByTicker = () => new Map(listCompanyMetrics().map((c) => [c.ticker,
  * Run `fn` over `items` with at most `limit` in flight (be polite to the upstream), returning
  * whatever has finished after `budgetMs` (unfinished items are left out; they keep running).
  */
-async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>, budgetMs = FEED_BUDGET_MS): Promise<R[]> {
+export async function mapPool<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>, budgetMs = FEED_BUDGET_MS): Promise<R[]> {
   const results: (R | undefined)[] = new Array(items.length);
   let next = 0;
   const all = Promise.all(
@@ -1084,7 +1105,7 @@ const dedupe = (items: NewsItem[]) => {
   return kept;
 };
 
-async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
+export async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
   const headlines = await cached(`news:${c.ticker}`, REVALIDATE_S * 1000, () => fetchHeadlines(c.name));
   return (headlines ?? []).filter((h) => isAbout(h.headline, c)).map((h) => toItem(h, c));
 }

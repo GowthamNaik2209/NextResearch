@@ -13,8 +13,10 @@ import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
 import { InlineScript } from "@/components/InlineScript";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
 import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
 import "./globals.css";
 
@@ -142,6 +144,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Runs once, synchronously, during the server HTML's parse; InlineScript flips its
             type to text/plain on the client so React never renders a live <script>. */}
         <InlineScript html={THEME_INIT_SCRIPT} />
+        {/* Pages are cached for everyone, so the header's signed-in parts are filled in the browser;
+            this marks <html data-auth="in"> when a session cookie exists, before the first paint,
+            so a signed-in visitor never sees "Sign up" flash first. */}
+        <InlineScript html={AUTH_HINT_SCRIPT} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(SITE_JSON_LD) }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink">
@@ -156,7 +162,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <NavTrail />
         </Suspense>
         {/* ⌥/Alt + letter top-bar shortcuts, on every page. */}
-        <KeyboardShortcuts />
+        <KeyboardShortcuts daily={dailyEnabled()} />
         <AppResume />
         <Analytics />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}

@@ -1,0 +1,193 @@
+// The edition page from the fixture editions (7 Dec 2026, a market day, and 6 Dec, a closed Sunday):
+// what each kind of reader gets in "Your watchlist", nothing personal for signed-out readers, and the
+// page's fixed rules (one <h1>, one i button, no NaN/undefined, no link built from an empty slug).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { EditionData, PersonalPart } from "@/lib/daily/types";
+import { Edition, type PersonalProp } from "./Edition";
+import { pickSpikes } from "./Tape";
+import { brief30 } from "@/lib/daily/stories";
+import type { PreviewPart } from "@/lib/daily/types";
+
+type Fixture = { editionDate: string; covers: string; marketDay: boolean; data: EditionData; personal: PersonalPart };
+const load = (covers: string): Fixture => JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__", `edition-${covers}.json`), "utf8"));
+const OPEN = load("2026-12-07");
+const CLOSED = load("2026-12-06");
+
+const render = (f: Fixture, personal: PersonalProp) =>
+  renderToStaticMarkup(<Edition meta={{ editionDate: f.editionDate, covers: f.covers, marketDay: f.marketDay, prev: null }} data={f.data} personal={personal} />);
+
+/** The page's text, tags out. */
+const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+/** The "Your watchlist" section's own HTML. */
+function watchlistSection(html: string): string {
+  const start = html.indexOf('<section id="yours"');
+  assert.ok(start >= 0, "the watchlist section is on the page");
+  return html.slice(start, html.indexOf("</section>", start));
+}
+
+const stockNames = (p: PersonalPart) => (p.empty ? [] : p.stocks.map((s) => s.name));
+
+test("signed out: the watchlist section is the sign-up card, with none of a reader's stocks", () => {
+  for (const f of [OPEN, CLOSED]) {
+    const html = render(f, "signed-out");
+    const yours = watchlistSection(html);
+    assert.match(yours, /Sign up free/);
+    for (const name of stockNames(f.personal)) assert.ok(!yours.includes(name), `${name} must not be in a signed-out watchlist section`);
+    assert.ok(!html.includes("Your watchlist:"), "no personal line in the 30-second box");
+    assert.ok(!html.includes("Following"), "no followed industries marked");
+  }
+});
+
+test("a past edition points to today's edition instead of a reader's stocks", () => {
+  const yours = watchlistSection(render(OPEN, "archive"));
+  assert.match(yours, /Your watchlist is in today&#x27;s edition/);
+  assert.match(yours, /href="\/daily"/);
+  for (const name of stockNames(OPEN.personal)) assert.ok(!yours.includes(name), name);
+  assert.ok(!yours.includes("Sign up free"));
+});
+
+test("signed in on the latest edition: the reader's alerts, stocks, industries and baskets", () => {
+  const html = render(OPEN, OPEN.personal);
+  const yours = watchlistSection(html);
+  for (const name of stockNames(OPEN.personal)) assert.ok(yours.includes(name), name);
+  assert.match(yours, /closed at a 52-week high/);
+  assert.match(yours, /IT leaders/);
+  assert.match(text(yours), /6 saved stocks · 2 followed industries · 2 baskets/);
+  assert.match(text(html), /Your watchlist: Tech Mahindra closed at a 52-week high\./, "the top alert takes the 30-second box's last line");
+  assert.match(html, /Following/);
+});
+
+test("a watchlist that could not be loaded says so; an empty one says how to fill it", () => {
+  assert.match(watchlistSection(render(OPEN, null)), /could not be loaded just now/);
+  assert.match(watchlistSection(render(OPEN, { empty: true, line: "Add stocks to your watchlist and they show up here each morning." })), /Add stocks to your watchlist/);
+});
+
+test("one <h1>, one i button (in the masthead), no NaN or undefined, no link from an empty slug", () => {
+  for (const f of [OPEN, CLOSED]) {
+    for (const personal of ["signed-out", "archive", null, f.personal] as PersonalProp[]) {
+      const html = render(f, personal);
+      assert.equal(html.match(/<h1[\s>]/g)?.length, 1, "one <h1>");
+      assert.match(html, /<h1[^>]*>NextResearch Daily<\/h1>/);
+      assert.equal(html.match(/aria-label="About this edition"/g)?.length, 1, "one i button");
+      assert.ok(!/\bNaN\b/.test(html), "no NaN");
+      assert.ok(!/\bundefined\b/.test(html), "no undefined");
+      assert.ok(!/href="\/company\/"/.test(html), "no company link from an empty slug");
+      assert.ok(!html.includes("…"), "no ellipsis truncation");
+      assert.match(html, /For information only, not investment advice\./);
+      assert.ok(!/our companies/i.test(html), "covered companies, never our companies");
+    }
+  }
+});
+
+test("a market day: the lead's stats, the industry bars and the market sections", () => {
+  const html = render(OPEN, "signed-out");
+  assert.match(html, /aria-label="Each industry&#x27;s 1-day move"/);
+  assert.match(html, /25,921/);
+  for (const id of ["p1", "bell", "yours", "res", "tape", "ind", "fil", "flows", "ahead"]) assert.match(html, new RegExp(`id="${id}"`), id);
+  assert.ok(!html.includes('id="spotlight"'));
+  assert.ok(!html.includes("Markets were closed"));
+});
+
+test("a closed day: no bars or market sections, the last-close line linked to that close's edition, the spotlight and the late block", () => {
+  const html = render(CLOSED, "signed-out");
+  assert.ok(!html.includes("Each industry&#x27;s 1-day move"), "no diverging bars when every move is null");
+  for (const id of ["tape", "flows"]) assert.ok(!html.includes(`id="${id}"`), id);
+  assert.match(html, /Markets were closed on Sunday 6 Dec; last close <a [^>]*href="\/daily\/2026-12-05"[^>]*>Fri 4 Dec<\/a>/);
+  assert.match(html, /id="spotlight"/);
+  assert.match(html, /Spotlight: Aerospace Components &amp; MRO/);
+  assert.match(html, /Filed late on Sat 5 Dec, after the last edition was built/);
+  // The lead story is said once on page one, and "Markets were closed" once.
+  const p1 = html.slice(html.indexOf('id="p1"'), html.indexOf("</aside>", html.indexOf('id="p1"')));
+  const lead = CLOSED.data.lead!.headline;
+  assert.equal(text(p1).split(lead).length - 1, 1, "the lead headline once on page one (not again in Top stories)");
+  assert.equal(text(p1).split("Markets were closed").length - 1, 1, "\"Markets were closed\" once on page one");
+  assert.ok(!CLOSED.data.brief30!.some((l) => l.includes(lead)), "the lead is not an In 30 seconds line");
+  // The spotlight's company with an empty slug is plain text.
+  assert.match(html, /<span class="font-medium">Data Patterns \(India\)<\/span>/);
+});
+
+test("a closed day whose last close has no published edition names that close as plain text, not a dead link", () => {
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, closed: { ...CLOSED.data.closed!, lastEdition: null } } }, "signed-out");
+  assert.match(html, /Markets were closed on Sunday 6 Dec; last close Fri 4 Dec: /);
+  assert.ok(!html.includes('href="/daily/2026-12-05"'), "no link to an edition that was never built");
+});
+
+/** One section's own HTML, by id. */
+function section(html: string, id: string): string {
+  const start = html.indexOf(`<section id="${id}"`);
+  assert.ok(start >= 0, `the ${id} section is on the page`);
+  return html.slice(start, html.indexOf("</section>", start));
+}
+
+test("a closed day's watchlist: no Day column and no day moves for industries or baskets, the last close named", () => {
+  const yours = watchlistSection(render(CLOSED, CLOSED.personal));
+  assert.ok(!/<th[^>]*>Day<\/th>/.test(yours), "no Day column header");
+  assert.ok(!/>Day </.test(yours), "no Day label on phones");
+  assert.ok(!yours.includes("your basket, day move"), "no basket day move");
+  assert.ok(!/0\.00%/.test(text(yours)), "no 0.00% for a followed industry");
+  assert.match(text(yours), /Markets were closed on Sun 6 Dec: closes are from Fri 4 Dec, so there are no day moves\./);
+  // A market day keeps the column.
+  assert.match(watchlistSection(render(OPEN, OPEN.personal)), /<th[^>]*>Day<\/th>/);
+});
+
+test("the closed day's spotlight links to the industry's Pro tables", () => {
+  const spot = section(render(CLOSED, "signed-out"), "spotlight");
+  assert.match(spot, /href="\/sector\/aerospace\?view=pro"/);
+  assert.match(spot, /Pro table/);
+});
+
+test("late filings sit in the Filings desk under their own block, out of the day's counts and chips", () => {
+  const desk = section(render(CLOSED, "signed-out"), "fil");
+  const t = text(desk);
+  assert.match(t, /2 material NSE filings from covered companies on Sunday 6 Dec/);
+  assert.match(t, /All 2/, "the All chip counts the day's filings only");
+  assert.ok(!/value="deals"/.test(desk), "no chip for a type only the late block has");
+  assert.match(t, /Filed late on Sat 5 Dec, after the last edition was built/);
+  assert.match(t, /Acquires 60% of a US healthcare-software firm/);
+  // The late rows are outside the filtered table, so a type chip never hides them.
+  const fdesk = desk.slice(desk.indexOf('class="daily-fdesk"'));
+  assert.ok(fdesk.indexOf("healthcare-software") > fdesk.indexOf("</table>"), "late rows after the day's table");
+  assert.ok(!/<tr[^>]*data-type="deals"/.test(desk), "late rows carry no data-type");
+  // A day with no late arrivals has no late block in the desk.
+  assert.ok(!text(section(render(OPEN, "signed-out"), "fil")).includes("Filed late"));
+});
+
+test("volume spikes: all listed up to the cap; a reader's own stock beyond the cap replaces the smallest, order kept", () => {
+  const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: `T${i}`, multiple: 10 - i, roundTrip: false }));
+  assert.equal(pickSpikes(spikes.slice(0, 8), new Set(), 8).length, 8);
+  assert.deepEqual(pickSpikes(spikes, new Set(), 8).map((s) => s.ticker), ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T7"]);
+  assert.deepEqual(pickSpikes(spikes, new Set(["T8"]), 8).map((s) => s.ticker), ["T0", "T1", "T2", "T3", "T4", "T5", "T6", "T8"]);
+});
+
+test("volume spikes: when some are not listed the heading says how many are shown", () => {
+  const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: "AAA", multiple: 10 - i, roundTrip: false }));
+  const f = { ...OPEN, data: { ...OPEN.data, tape: { ...OPEN.data.tape!, spikes } } };
+  assert.match(text(render(f, null)), /Volume spikes: 9 stocks traded 3× their 20-day average \(8 of 9 shown\)/);
+});
+
+test("a preview edition opens on What to expect: first chip and first section, links out, the week ahead pointed to, no spotlight", () => {
+  const part = JSON.parse(readFileSync(join(process.cwd(), "src/lib/daily/__fixtures__/preview-2026-12-07.json"), "utf8")) as PreviewPart;
+  const { spotlight: _s, ...rest } = CLOSED.data;
+  void _s;
+  const data: EditionData = { ...rest, preview: part };
+  data.brief30 = brief30(data, false);
+  const html = render({ ...CLOSED, data }, "signed-out");
+  assert.match(html, /<h2 id="expect-h"[^>]*>What to expect on Monday<\/h2>/);
+  assert.ok(html.indexOf('id="expect"') < html.indexOf('id="p1"'), "What to expect comes before page one");
+  const chips = html.slice(html.indexOf('aria-label="In this edition"'));
+  assert.ok(chips.indexOf("What to expect") < chips.indexOf("Page one"), "its chip comes first");
+  assert.ok(!html.includes('id="spotlight"'), "no spotlight beside a preview");
+  const section = html.slice(html.indexOf('id="expect"'), html.indexOf("</section>", html.indexOf('id="expect"')));
+  assert.equal((section.match(/target="_blank" rel="noopener noreferrer"/g) ?? []).length, part.articles.length, "every piece links out, safely");
+  assert.match(section, /href="#ahead"/);
+  assert.match(text(section), /not investment advice/);
+  assert.match(text(html), /What to expect: Trade Setup for December 7/);
+  // Without pieces there is no section and no chip.
+  const none = render({ ...CLOSED, data: { ...rest, preview: { session: part.session, articles: [] } } }, "signed-out");
+  assert.ok(!none.includes('id="expect"') && !none.includes(">What to expect<"));
+});

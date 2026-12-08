@@ -7,6 +7,8 @@
 import { figures, runSignals, SPLIT_AT, splitPart, tradeStats, type ExitReason, type Figures, type SignalResult, type Trade } from "./engine";
 import type { Metrics } from "./compute";
 import type { Strategy } from "./strategy";
+import { TodayCaps } from "./weighting";
+import { capOn } from "@/lib/baskets/backtest";
 
 export type BasketTrade = Trade & { ticker: string };
 
@@ -64,12 +66,20 @@ export function runBasketSignals(
   rf: number,
   days: string[],
   nifty: (number | null)[],
-  /** Each stock's share of the basket (any scale; missing or none: equal). */
+  /** Each stock's share of the basket (any scale; missing or none: equal). TodayCaps: today's market caps, moved back to each slot's start. */
   weights?: Map<string, number>,
 ): BasketResult | null {
   const runs = stocks.map((x) => ({ ticker: x.ticker, r: runSignals(x.mx, s, rf) })).filter((x): x is { ticker: string; r: SignalResult } => x.r != null);
   if (!runs.length || days.length < 3) return null;
-  const raw = runs.map((x) => Math.max(0, weights?.get(x.ticker) ?? (weights ? 0 : 1)));
+  // Market cap: each slot is sized by the stock's cap on its first day in the range (its listing,
+  // for one listed later), not today's: today's cap × that close ÷ the latest close (capOn). The
+  // held curve runs 100 × close ÷ that first close, so its last value gives the ratio.
+  const sizeOf = (x: (typeof runs)[number], w: number) => {
+    if (!(weights instanceof TodayCaps)) return w;
+    const last = x.r.curve[x.r.curve.length - 1]?.hold;
+    return last != null && last > 0 ? capOn(w, 100, last) : w;
+  };
+  const raw = runs.map((x) => Math.max(0, sizeOf(x, weights?.get(x.ticker) ?? (weights ? 0 : 1))));
   const total = raw.reduce((a, b) => a + b, 0);
   const share = total > 0 ? raw.map((v) => v / total) : runs.map(() => 1 / runs.length);
   const from = days[0];

@@ -1,11 +1,10 @@
 // The morning brief's market part for the latest trading day's close: the Nifty 50 and Sensex from
 // the price store, FII / DII from the stored cash days (the /updates view's), the best themes from
-// the stored 1D basket returns, breadth from NSE's bhavcopy, the morning's market headlines, the IPO
+// the stored 1D basket returns that run to that close, breadth from NSE's bhavcopy, the morning's market headlines, the IPO
 // decks still to list and the market-wide dates ahead. Every source is read on its own and a failed
 // one leaves its section out; the brief goes out with what there is.
 import { prisma } from "@/lib/prisma";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
-import { readBasketReturns } from "@/lib/baskets/basket-returns";
 import { listIndustryBaskets } from "@/lib/baskets/industry";
 import { lastTradingDay } from "@/lib/baskets/ideas-data";
 import { storedCashDays, type CashDay } from "@/lib/flows/query";
@@ -23,7 +22,7 @@ const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /** An index's close on `day` and its move from the bar before, from the price store. */
-async function indexClose(name: string, key: string, day: string): Promise<IndexClose | null> {
+export async function indexClose(name: string, key: string, day: string): Promise<IndexClose | null> {
   const bars = await prisma.priceBar.findMany({ where: { key, day: { lte: dayDate(day) } }, orderBy: { day: "desc" }, take: 2, select: { day: true, close: true } });
   if (bars.length < 2 || isoDay(bars[0].day) !== day) return null;
   const [now, before] = bars;
@@ -41,15 +40,27 @@ export function briefFlows(days: CashDay[]): BriefFlows | null {
   return { day: isoDay(last.day), fiiNetCr: last.fiiNetCr, diiNetCr: last.diiNetCr, fiiMonthCr, diiMonthCr };
 }
 
-/** The industry and policy baskets that did best over 1D, best first (only ones that rose). */
-async function bestThemes(n = 3): Promise<Theme[]> {
-  const oneDay = (await readBasketReturns(prisma))["1D"] ?? {};
-  return listIndustryBaskets()
-    .filter((b) => (b.category === "sector" || b.category === "policy") && oneDay[b.slug] != null)
-    .map((b): Theme => ({ slug: b.slug, name: b.name, kind: b.category === "policy" ? "Policy" : "Industry", ret: oneDay[b.slug].ret }))
+type BasketLike = { slug: string; name: string; category: string };
+
+/**
+ * The industry and policy baskets that did best over 1D on `day`, best first (only ones that rose).
+ * Only figures that run to `day` count: a basket whose stored 1D figure is from an earlier close (the
+ * evening's rebuild missed it) is left out, as the flows are, rather than shown under the wrong date.
+ */
+export function pickThemes(rows: readonly { slug: string; ret: number; asOf: Date }[], baskets: readonly BasketLike[], day: string, n = 3): Theme[] {
+  const oneDay = new Map(rows.filter((r) => isoDay(r.asOf) === day).map((r) => [r.slug, r.ret]));
+  return baskets
+    .filter((b) => (b.category === "sector" || b.category === "policy") && oneDay.has(b.slug))
+    .map((b): Theme => ({ slug: b.slug, name: b.name, kind: b.category === "policy" ? "Policy" : "Industry", ret: oneDay.get(b.slug)! }))
     .filter((t) => t.ret > 0)
     .sort((a, b) => b.ret - a.ret)
     .slice(0, n);
+}
+
+/** The best themes of `day`'s close, from the stored 1D basket figures (src/lib/baskets/basket-returns.ts). */
+async function bestThemes(day: string, n = 3): Promise<Theme[]> {
+  const rows = await prisma.basketReturn.findMany({ where: { period: "1D", asOf: dayDate(day) }, select: { slug: true, ret: true, asOf: true } });
+  return pickThemes(rows, listIndustryBaskets(), day, n);
 }
 
 /** IPO decks open now or dated to open; with none, the SEBI-approved ones (`dated` says which). At most three. */
@@ -64,7 +75,7 @@ function upcomingIpos(): { dated: boolean; ipos: BriefIpo[] } {
   };
 }
 
-const settle = <T>(p: Promise<T>, fallback: T, what: string): Promise<T> =>
+export const settle = <T>(p: Promise<T>, fallback: T, what: string): Promise<T> =>
   p.catch((e: unknown) => {
     console.warn(`[brief] ${what}:`, e instanceof Error ? e.message : e);
     return fallback;
@@ -79,7 +90,7 @@ export async function buildMarketBrief(): Promise<MarketBrief | null> {
     settle(indexClose(BENCHMARKS.nifty50.name, BENCHMARKS.nifty50.symbol, day), null, "nifty"),
     settle(indexClose(BENCHMARKS.sensex.name, BENCHMARKS.sensex.symbol, day), null, "sensex"),
     settle(storedCashDays(), null, "flows"),
-    settle(bestThemes(), [], "themes"),
+    settle(bestThemes(day), [], "themes"),
     fetchBhavcopy(day),
     fetchMarketHeadlines(),
   ]);

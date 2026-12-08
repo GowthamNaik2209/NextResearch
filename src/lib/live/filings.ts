@@ -12,6 +12,7 @@
 import { cached } from "./cache";
 import { fetchText } from "@/lib/flows/nse";
 import { parseAnnouncements, type Filing, type FilingType } from "@/lib/filings/classify";
+import { istDayUtc } from "@/lib/ist";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 
 export type FilingItem = Filing & { sectorSlug: string; sectorName: string };
@@ -27,8 +28,7 @@ const ddmmyyyy = (d: Date) => `${pad2(d.getUTCDate())}-${pad2(d.getUTCMonth() + 
 
 /** The last `days` days, today in India included, as NSE's from_date / to_date (DD-MM-YYYY). */
 export function nseRange(days: number, now = new Date()): { from: string; to: string } {
-  const ist = new Date(now.getTime() + 330 * 60_000);
-  const to = new Date(Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate()));
+  const to = new Date(istDayUtc(now.getTime()));
   const from = new Date(to.getTime() - (days - 1) * 86_400_000);
   return { from: ddmmyyyy(from), to: ddmmyyyy(to) };
 }
@@ -102,6 +102,15 @@ export async function getLatestFilings({ sectorSlug, type, limit = 30 }: { secto
     .slice(0, limit)
     .map((f) => tag(f, companies.get(f.ticker)!));
   return { items, live: true, counts };
+}
+
+/** Covered companies' filings for one IST day ("YYYY-MM-DD"), uncached; null when NSE didn't answer. For the nightly Daily build. */
+export async function getFilingsForDay(day: string): Promise<FilingItem[] | null> {
+  const [y, m, d] = day.split("-");
+  const got = await load(`${API}&from_date=${d}-${m}-${y}&to_date=${d}-${m}-${y}`);
+  if (!got) return null;
+  const home = new Map(listCompanyMetrics().map((c) => [c.ticker, c]));
+  return got.filter((f) => home.has(f.ticker)).map((f) => tag(f, home.get(f.ticker)!));
 }
 
 /** The last 30 days' filings for specific stocks (a watchlist), newest first. */

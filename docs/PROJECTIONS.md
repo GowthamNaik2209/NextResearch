@@ -85,7 +85,7 @@ median net margin; and two market inputs set by hand in `MARKET`:
 
 | Input | Value | Source |
 |---|---|---|
-| rf, RBI policy repo rate | 5.50% (from 7 Oct 2026) | RBI, policy rates (rbi.org.in, checked 6 Nov 2026) |
+| rf, RBI policy repo rate | 6.00% (from 4 Dec 2026) | RBI, policy rates (MPC decision of 4 Dec 2026, 50 bps hike) |
 | ERP, India's equity risk premium | 6.92% (Jul 2026) | Damodaran, country default spreads and risk premiums (July 2026 update, ctrypremJuly26.xlsx): mature market 4.20% + India's country premium 2.72% (Moody's Baa3) |
 
 Update both by hand (a code change): rf after each RBI policy change, ERP after each of Damodaran's January and July updates.
@@ -95,7 +95,8 @@ it: the repo rate, rather than the G-sec yield, which carries the default spread
 1. **Beta.** The slope of the stock's weekly returns on the Nifty 50's over the last 2 years
    (52+ weeks needed), pulled a third of the way to 1 (Blume: 0.67 β + 0.33), since measured betas
    overshoot. No price history: 1.
-2. **Volatility σ.** Realised over the last year: √(250 × mean squared daily log return), never
+2. **Volatility σ.** Realised over the last year: the sample standard deviation of daily returns
+   × √252 (`src/lib/math.ts`, the basket stats grid's volatility), never
    below 20% a year. Until a stock's price statistics are loaded (the first visits after the cache
    is cleared), σ is estimated from the 52-week range, ln(high ÷ low) ÷ √(8/π), and beta is 1; the
    Assumptions table says so. While a server instance has no statistics at all yet, basket pages
@@ -128,7 +129,7 @@ it: the repo rate, rather than the G-sec yield, which carries the default spread
 
 Rules for which stocks are projected are as in section 3. Out of sample over three 1-year periods
 (Oct 2024 – Oct 2026; [PROJECTIONS-V2-PROTOTYPE.md](./PROJECTIONS-V2-PROTOTYPE.md), "Built v2" rows of
-`scripts/validate-projections-v2.ts`), this model's Bear–Bull held 91%, 90% and 81% of actual
+`scripts/validate-projections-v2.ts`, archived at git tag `archive/research-prototypes-2026-12-07`), this model's Bear–Bull held 91%, 90% and 81% of actual
 outcomes (the first model's: 47%, 48%, 33%); Base's rank correlation with outcomes was +0.01, +0.01
 and −0.11: it describes risk and the market's pricing, it does not pick stocks. (Those figures had Base as the
 average outcome. The rolling check on the method page, every covered stock as it stood 1 and 2 years

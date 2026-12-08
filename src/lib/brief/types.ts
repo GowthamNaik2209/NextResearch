@@ -1,6 +1,7 @@
 // The 8 am morning brief email: the market part (built once per trading day's close by
 // src/lib/brief/market.ts and stored in MorningBrief.data as JSON) and the per-user watchlist part
 // (src/lib/brief/watchlist.ts). Plain data only, so it survives the trip through the database.
+import type { EditionRow, GlobalRow } from "@/lib/daily/types";
 
 export type IndexClose = { name: string; close: number; change: number; pct: number };
 
@@ -67,4 +68,17 @@ export type WatchBrief = {
   deals: WatchDeal[];
   /** The saved stocks' dates ahead: results, ex-dividend. */
   events: KeyDate[];
+};
+
+/**
+ * The 8 am email when it teases that morning's Daily edition (MorningBrief.data, keyed on the send
+ * day). A copy of the edition is kept so the send needs no Daily table, and the US closes fetched at
+ * 7:30 am give the "Overnight:" line. Old briefs (MarketBrief) have no `kind`.
+ */
+export type TeaserBrief = {
+  kind: "teaser";
+  /** The edition as stored JSON: `publishAt` is an ISO string. */
+  edition: Omit<EditionRow, "publishAt"> & { publishAt: string };
+  /** US index closes as of 7:30 am IST (only those after the edition was built are shown). */
+  us: GlobalRow[];
 };

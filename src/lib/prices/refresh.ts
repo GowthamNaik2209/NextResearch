@@ -7,6 +7,9 @@
 // A day's top-up is one PriceRun row: each chunk claims its lease (one chunk at a time across every
 // instance), works through the series not yet checked for that day for up to `budgetMs`, and gives
 // the lease back. Each series is written as it is fetched, and readers use the bars straight away.
+// The benchmarks go first, the Nifty 50 ahead of all: the morning brief, the landing page and the
+// basket figures date "the latest close" by its last bar. Until the Nifty 50 has the day's bar it
+// is tried again by every chunk, even after the run is marked finished.
 //
 // A series with no bars yet is fetched whole (five years of daily bars). After that only the last
 // couple of weeks are fetched; when those disagree with what is stored on a day both have (a split
@@ -44,6 +47,8 @@ export const DEEP_INDICES = new Set(["nifty50", "nifty500"]);
 // Benchmarks that are deep without being in the set above (their stocks are covered by the Nifty 500).
 const DEEP_BENCHMARKS = new Set(["niftymidcap150", "niftysmallcap250"]);
 const NIFTY500_SYMBOLS = new Set(NIFTY500.map((c) => c.symbol));
+/** The series whose last bar dates the latest close everywhere (lastTradingDay in baskets/ideas-data.ts). */
+export const INDEX_KEY = BENCHMARKS.nifty50.symbol;
 /** Bars older than this day come from NSE's own file (scripts/import-index-history.ts); no refresh deletes them. */
 export const KEEP_BEFORE: Record<string, string> = { "NIFTYMIDCAP150.NS": "2019-01-14" };
 
@@ -80,6 +85,16 @@ export function storeKeys(): { key: string; benchmark: boolean; deep: boolean }[
   for (const p of listCompanyPages()) if (hasQuote(p.ticker)) out.set(p.ticker, { benchmark: false, deep: p.appearances.some((a) => DEEP_INDICES.has(a.sectorSlug)) || NIFTY500_SYMBOLS.has(p.ticker) });
   for (const [id, b] of Object.entries(BENCHMARKS)) out.set(b.symbol, { benchmark: true, deep: DEEP_INDICES.has(id) || DEEP_BENCHMARKS.has(id) });
   return [...out].map(([key, k]) => ({ key, ...k }));
+}
+
+/**
+ * The order a chunk works through its series: the Nifty 50, then the other benchmarks, then the
+ * stocks; least recently checked first within each (never fetched before all), so a chunk that runs
+ * out of time leaves different stocks behind each day rather than the same ones.
+ */
+export function topUpOrder<T extends { key: string; benchmark: boolean }>(keys: readonly T[], checkedAt: (key: string) => number): T[] {
+  const rank = (k: T) => (k.key === INDEX_KEY ? 0 : k.benchmark ? 1 : 2);
+  return [...keys].sort((a, b) => rank(a) - rank(b) || checkedAt(a.key) - checkedAt(b.key));
 }
 
 type Series = { key: string; source: string; firstDay: Date | null; lastDay: Date | null; checkedDay: Date | null; fullAt: Date | null };
@@ -261,27 +276,38 @@ export async function runPriceChunk(prisma: PrismaClient, opts: PriceChunkOption
 
   const keys = storeKeys().filter((k) => !opts.only || opts.only.includes(k.key));
   const series = new Map((await prisma.priceSeries.findMany({ select: { key: true, source: true, firstDay: true, lastDay: true, checkedDay: true, fullAt: true } })).map((s) => [s.key, s]));
+  // The Nifty 50 without the day's bar (Yahoo late, or a failed fetch) stays due, so each chunk and
+  // each later cron slot asks again.
+  const indexLast = series.get(INDEX_KEY)?.lastDay;
+  const indexBehind = !indexLast || indexLast.getTime() < target.getTime();
   const due = (k: string) => {
     if (opts.only && opts.refetch) return true;
+    if (k === INDEX_KEY && indexBehind) return true;
     const c = series.get(k)?.checkedDay;
     return !c || c.getTime() < target.getTime();
   };
-  // Done for the day: every series checked, or the run went through them all (the misses wait for tomorrow).
+  // Done for the day: every series checked, or the run went through them all (the misses wait for
+  // tomorrow), and the Nifty 50 has the day's bar.
   const finishedRun = await prisma.priceRun.findUnique({ where: { day: target }, select: { finishedAt: true } });
-  if ((finishedRun?.finishedAt && !opts.only) || !keys.some((k) => due(k.key))) return { status: "up-to-date", day };
+  const anyDue = keys.some((k) => due(k.key));
+  if (!anyDue && !opts.only && !finishedRun?.finishedAt) {
+    // Every series checked by other means (the script's runs): the day is finished all the same, so
+    // the jobs that wait on finishedAt (./run-status.ts) don't wait for nothing.
+    await prisma.priceRun.upsert({ where: { day: target }, create: { day: target, finishedAt: new Date() }, update: {} });
+    await prisma.priceRun.updateMany({ where: { day: target, finishedAt: null }, data: { finishedAt: new Date() } });
+  }
+  if ((finishedRun?.finishedAt && !opts.only && !indexBehind) || !anyDue) return { status: "up-to-date", day };
 
   const leaseSeconds = Math.ceil(opts.budgetMs / 1000) + 120;
   const run = await claimPriceRun(prisma, target, leaseSeconds);
   if (!run) return { status: "busy", day };
 
   // A series that failed this day isn't retried by later chunks (tomorrow's top-up tries again),
-  // unless named by hand (the script's --only).
-  const failedToday = new Set(opts.only ? [] : run.failed);
+  // unless named by hand (the script's --only), or it is the Nifty 50.
+  const failedToday = new Set(opts.only ? [] : run.failed.filter((k) => k !== INDEX_KEY));
   if (opts.only) run.failed = run.failed.filter((k) => !opts.only!.includes(k));
-  // Least recently checked first (never fetched before all), so a chunk that runs out of time
-  // leaves different series behind each day rather than the same ones.
   const checkedAt = (k: string) => series.get(k)?.checkedDay?.getTime() ?? 0;
-  const todo = keys.filter((k) => due(k.key) && !failedToday.has(k.key)).sort((a, b) => checkedAt(a.key) - checkedAt(b.key));
+  const todo = topUpOrder(keys.filter((k) => due(k.key) && !failedToday.has(k.key)), checkedAt);
   run.total = keys.length;
   let whole = 0;
   let toppedUp = 0;
@@ -313,7 +339,7 @@ export async function runPriceChunk(prisma: PrismaClient, opts: PriceChunkOption
               log(`${FAILS_IN_A_ROW} series failed in a row (Yahoo down or refusing us); stopping this chunk`);
             }
           } else {
-            run.failed = [...run.failed, k.key];
+            if (!run.failed.includes(k.key)) run.failed = [...run.failed, k.key];
             if (++inARow >= FAILS_IN_A_ROW && !stopped) {
               stopped = true;
               log(`${FAILS_IN_A_ROW} series failed in a row (Yahoo down or refusing us); stopping this chunk`);

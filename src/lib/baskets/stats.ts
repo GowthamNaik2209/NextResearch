@@ -1,16 +1,21 @@
 // Risk and return statistics for a value line (a basket's backtest, a stock, an index), computed
 // from its own bars: daily on 1M-2Y, weekly on 3Y/5Y, so the bar frequency is read from the dates
-// and every annualised figure scales by it. Price change only, like the backtest itself.
-// Pure (no fetching), so it is unit-tested on its own.
+// and every annualised figure scales by it. Price change only, like the backtest itself. The
+// arithmetic (volatility, beta, Sortino, CAGR) is lib/math.ts's, the site's one definition of each:
+// simple bar returns, sample standard deviation annualised by √(bars a year), Sortino against the
+// RBI repo rate (MARKET.rf). Pure (no fetching), so it is unit-tested on its own.
 import type { PricePoint } from "./backtest";
 import { shownPct } from "./fmt";
 import { CAPTURE_MIN_MONTHS, monthlyCapture } from "./analysis";
+import { MARKET } from "./projection";
+import { MIN_CAGR_YEARS, annualVol, barReturns, cagrOf, median, slope, sortino as sortinoOf, yearsBetween } from "@/lib/math";
 
 export type SeriesStats = {
   /** Total change over the series, %. */
   ret: number;
-  /** Compound annual growth, %; null over a year or less (annualising a few months misleads, and
-   * over one year it is the return itself, only re-scaled by a calendar that differs by a few days). */
+  /** Compound annual growth, %; null under MIN_CAGR_YEARS (lib/math.ts: annualising a few months
+   * misleads, and over one year it is the return itself, only re-scaled by a calendar that differs
+   * by a few days). */
   cagr: number | null;
   /** Annualised standard deviation of bar returns, %; null under minReturns() bar returns. */
   vol: number | null;
@@ -20,8 +25,8 @@ export type SeriesStats = {
   ddTrough: string | null;
   /** First bar back at the old high, or null when it hasn't recovered yet. */
   ddRecovered: string | null;
-  /** Annualised mean bar return over annualised downside deviation (target 0); null with no down
-   *  bars or under minReturns() bar returns. */
+  /** Annualised mean bar return above the repo rate over the downside deviation below it (lib/math.ts
+   *  sortino); null with no bar below the repo rate or under minReturns() bar returns. */
   sortino: number | null;
   /** Calendar-month returns, % (a month counts from the previous month's last close; the first from
    *  the series' first close); null under MIN_STAT_MONTHS months or minReturns() bar returns. */
@@ -51,13 +56,10 @@ const DAY = 86_400_000;
 /** Bars per year, from the median gap between dates (robust to holidays and a missing week). */
 export function periodsPerYear(points: PricePoint[]): number {
   if (points.length < 3) return 252;
-  const gaps = points
-    .slice(1)
-    .map((p, i) => (Date.parse(p.t) - Date.parse(points[i].t)) / DAY)
-    .sort((a, b) => a - b);
-  const median = gaps[Math.floor(gaps.length / 2)];
-  if (median >= 25) return 12;
-  if (median >= 5) return 52;
+  const gaps = points.slice(1).map((p, i) => (Date.parse(p.t) - Date.parse(points[i].t)) / DAY);
+  const gap = median(gaps)!;
+  if (gap >= 25) return 12;
+  if (gap >= 5) return 52;
   return 252;
 }
 
@@ -78,27 +80,35 @@ export const MIN_STAT_MONTHS = 2;
 /** Bar returns a dispersion figure (volatility, Sortino, beta) needs at this bar frequency. */
 export const minReturns = (ppy: number) => (ppy >= 252 ? MIN_DAILY_RETURNS : MIN_WEEKLY_RETURNS);
 
-const returns = (points: PricePoint[]) => points.slice(1).map((p, i) => p.c / points[i].c - 1);
-const mean = (xs: number[]) => xs.reduce((n, x) => n + x, 0) / xs.length;
+const returns = (points: PricePoint[]) => barReturns(points.map((p) => p.c));
 
-export function seriesStats(points: PricePoint[]): SeriesStats | null {
+/**
+ * Annualised volatility (a fraction) of a line's bar returns, the bar frequency read from its dates
+ * (periodsPerYear): the one volatility every page shows (the stats grid, the projection's "Volatility
+ * used", each stock's projection and its Pro tables column). Null under two returns.
+ */
+export function volOf(points: PricePoint[]): number | null {
+  return annualVol(returns(points), periodsPerYear(points));
+}
+
+/** `rf`: the yearly risk-free rate Sortino is measured against (a fraction; the repo rate by default). */
+export function seriesStats(points: PricePoint[], rf: number = MARKET.rf): SeriesStats | null {
   if (points.length < 2 || points.some((p) => !(p.c > 0))) return null;
   const ppy = periodsPerYear(points);
   const first = points[0];
   const last = points[points.length - 1];
   const ret = (last.c / first.c - 1) * 100;
-  const years = (Date.parse(last.t) - Date.parse(first.t)) / (365.25 * DAY);
+  const years = yearsBetween(first.t, last.t);
   // Only past about a year: a 1-year backtest spans 360-368 calendar days, so its CAGR would be the
   // return re-scaled by that odd day count (-8.9% beside a -8.8% return), saying nothing new.
-  const cagr = years >= 1.1 ? (Math.pow(last.c / first.c, 1 / years) - 1) * 100 : null;
+  const growth = years >= MIN_CAGR_YEARS ? cagrOf(first.c, last.c, years) : null;
+  const cagr = growth == null ? null : growth * 100;
 
   const r = returns(points);
-  const m = mean(r);
   const enough = r.length >= minReturns(ppy);
-  const vol = enough ? Math.sqrt(r.reduce((n, x) => n + (x - m) ** 2, 0) / (r.length - 1)) * Math.sqrt(ppy) * 100 : null;
-  const downs = r.filter((x) => x < 0);
-  const downDev = Math.sqrt(r.reduce((n, x) => n + Math.min(x, 0) ** 2, 0) / r.length) * Math.sqrt(ppy);
-  const sortino = enough && downs.length && downDev > 0 ? (m * ppy) / downDev : null;
+  const v = enough ? annualVol(r, ppy) : null;
+  const vol = v == null ? null : v * 100;
+  const sortino = enough ? sortinoOf(r, ppy, rf) : null;
 
   // Max drawdown: the deepest fall below the running high, and the bar it was first regained.
   let peak = first;
@@ -188,15 +198,7 @@ export function relativeStats(points: PricePoint[], bench: PricePoint[]): Relati
   const ra = aligned.slice(1).map((x, i) => x.a / aligned[i].a - 1);
   const rb = aligned.slice(1).map((x, i) => x.b / aligned[i].b - 1);
 
-  const ma = mean(ra);
-  const mb = mean(rb);
-  let cov = 0;
-  let varB = 0;
-  for (let i = 0; i < ra.length; i++) {
-    cov += (ra[i] - ma) * (rb[i] - mb);
-    varB += (rb[i] - mb) ** 2;
-  }
-  const beta = ra.length >= minReturns(ppy) && varB > 0 ? cov / varB : null;
+  const beta = ra.length >= minReturns(ppy) ? slope(ra, rb) : null;
 
   // Capture on calendar months, the usual measure and the same figures as the Capture panel
   // (daily bars read close to 100% for anything that tracks the index). Under ten months: none.

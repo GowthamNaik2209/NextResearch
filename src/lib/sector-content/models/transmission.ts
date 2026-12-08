@@ -75,8 +75,6 @@ export const TRANSMISSION_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.05, 0.1],
-    narration:
-      "Welcome to the power grid. Electricity made at a power station travels on tall lattice towers to a substation, where transformers change its voltage, then through underground cables and local lines to homes with smart meters. Peel the model layer by layer: the lines outside, the substation, the factories that make the equipment, and the operators and markets that run it all.",
   },
   {
     id: "lines",
@@ -84,8 +82,6 @@ export const TRANSMISSION_VIEWS = [
     label: "Lines & Towers",
     pos: [0.6, 3.6, 2.6],
     target: [-2.75, 0.5, -1.6],
-    narration:
-      "A 400 kilovolt line on steel lattice towers, built by tower contractors like KEC and Kalpataru. Each tower carries two circuits of twin aluminium conductors hanging from glass insulator strings. At the foot of the second tower a crew is stringing new conductor off a drum - the wire made by companies like Apar.",
   },
   {
     id: "substation",
@@ -93,8 +89,6 @@ export const TRANSMISSION_VIEWS = [
     label: "Substation",
     pos: [3.7, 3.3, 4.3],
     target: [0.4, 0.2, -0.25],
-    narration:
-      "The substation. Big power transformers step the voltage up or down, gas-insulated switchgear in the hall protects the circuits, and the tall valve hall converts AC to high-voltage DC for long-distance links. Hitachi Energy, Siemens Energy, GE Vernova T&D and Transformers & Rectifiers make this equipment.",
   },
   {
     id: "factory",
@@ -102,8 +96,6 @@ export const TRANSMISSION_VIEWS = [
     label: "Factory",
     pos: [5.6, 3.1, 1.7],
     target: [3.3, 0.15, -1.7],
-    narration:
-      "Inside a transformer factory. Coils of grain-oriented electrical steel are cut and stacked into the core, copper is wound into coils around it, and aluminium goes into conductors. These metals, from companies like Hindalco and Hindustan Copper, are a large share of what a transformer costs.",
   },
   {
     id: "control",
@@ -111,8 +103,6 @@ export const TRANSMISSION_VIEWS = [
     label: "Control Room",
     pos: [-0.8, 2.6, 4.7],
     target: [-3.15, 0.2, 1.45],
-    narration:
-      "The grid control room. Operators watch the national grid on the video wall and balance supply and demand minute by minute for the transmission utilities, led by Power Grid. On the side screen, the power exchange sets each hour's price - IEX runs India's largest one.",
   },
   {
     id: "homes",
@@ -120,16 +110,12 @@ export const TRANSMISSION_VIEWS = [
     label: "Cables & Meters",
     pos: [4.5, 3.5, 5.5],
     target: [1.85, 0.0, 1.95],
-    narration:
-      "The last mile. In cities the power runs underground in thick insulated cables laid in trenches, made by KEI and Polycab. A small substation feeds the street line, and each home has a smart meter that reports usage to the utility - companies like Genus Power install them.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the tower line coming in from the north-west, the substation and its valve hall in the middle, the cable trench and homes at the front, the transformer factory at the back right and the grid control centre at the front left.",
   },
 ];
 

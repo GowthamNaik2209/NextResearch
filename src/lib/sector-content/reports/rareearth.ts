@@ -4,7 +4,7 @@ export const rareearth: SectorReport = {
   slug: "rareearth",
   title: "India Critical Minerals & Rare Earths",
   subtitle: "The ₹16,300 Cr Critical Mineral Mission and the ₹7,280 Cr magnet scheme: auctions, lithium, copper, recycling and magnets",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Early: base metals pay now, the rest is optionality",
@@ -28,15 +28,15 @@ export const rareearth: SectorReport = {
     },
     {
       title: "The bottleneck is processing, not ore",
-      body: "India can find and buy minerals, but lacks refining: IREL's 500 tonnes of oxide for the magnet scheme supports only about 1,500 of its 6,000 tonnes, and there is no lithium refinery at scale. Recycling (Gravita, Attero, Lohum) is the quickest new source of refined supply.",
+      body: "India can find and buy minerals, but lacks refining: IREL's 500 tonnes of oxide for the magnet scheme supports only about 1,500 of its 6,000 tonnes, and there is no lithium refinery at scale. A reported ₹2,814 Cr capex scheme for lithium and nickel processing (Nov 2026) is the first step; recycling (Gravita, Attero, Lohum) is the quickest new source of refined supply.",
     },
   ],
 
   developments: [
     {
       date: "Nov 2026",
-      title: "China extends its pause; ninth auction tranche opens",
-      body: "On 9 Nov China's commerce ministry extended the suspension of its export controls by two months, to 10 Jan 2027 (The Star, 9 Nov 2026); the April 2025 licensing stays. On 5 Nov the Ministry of Mines launched a ninth tranche of 20 critical-mineral blocks across eight states, saying 64 of the 100 blocks offered in eight tranches have been auctioned. Rules notified on 16 Oct cut the minimum number of technically qualified bidders in a second-round auction from three to two.",
+      title: "Processing support; China extends its pause; ninth tranche",
+      body: "On 4 Nov the Union Cabinet was reported to have approved ₹2,814 Cr of capital support for two lithium and two nickel processing plants (Mercom, 4 Nov 2026) - India's first money aimed at refining rather than mining. On 9 Nov China's commerce ministry extended the suspension of its export controls by two months, to 10 Jan 2027 (The Star, 9 Nov 2026); the April 2025 licensing stays. On 5 Nov the Ministry of Mines launched a ninth tranche of 20 critical-mineral blocks across eight states, saying 64 of the 100 blocks offered in eight tranches have been auctioned. Rules notified on 16 Oct cut the minimum number of technically qualified bidders in a second-round auction from three to two.",
       impact: "pos",
       tag: "Auctions",
     },
@@ -81,25 +81,26 @@ export const rareearth: SectorReport = {
     headline: "NCMM carries most of the policy money: ₹16,300 Cr of government outlay plus ~₹18,000 Cr of expected PSU spend, against ₹7,280 Cr for REPM magnets",
     narrative: [
       "Critical minerals - lithium, cobalt, nickel, graphite, copper, rare earths, tungsten and others - go into batteries, motors, grids, electronics and weapons. China refines most of them and makes about 94% of the world's sintered rare-earth magnets (IEA). Its 2025 export licences cut Indian e-scooter output within weeks, turning supply security into policy.",
-      "India's answer is a stack. The National Critical Mineral Mission (Jan 2025) funds exploration, auctions of critical-mineral blocks (64 of 100 offered sold in eight tranches), overseas assets through KABIL, Coal India and NMDC, a stockpile, and a ₹1,500 Cr recycling incentive. The ₹7,280 Cr REPM scheme pays five makers to build 6,000 tonnes a year of magnets from oxide.",
+      "India's answer is a stack. The National Critical Mineral Mission (Jan 2025) funds exploration, auctions of critical-mineral blocks (64 of 100 offered sold in eight tranches), overseas assets through KABIL, Coal India and NMDC, a stockpile, and a ₹1,500 Cr recycling incentive; a reported ₹2,814 Cr capex scheme (Nov 2026) backs lithium and nickel refining. The ₹7,280 Cr REPM scheme pays five makers to build 6,000 tonnes a year of magnets from oxide.",
       "For investors, the listed routes are mostly big miners and metal makers for whom critical minerals are a small new line - the exceptions being copper, which earns today, and a few small caps whose story hinges on one bid or plant.",
     ],
     chart: {
       kind: "categories",
       title: "Policy money behind India's critical-minerals push",
       unit: "₹ Cr",
-      source: "Cabinet approvals: NCMM 29 Jan 2025 (govt outlay + expected PSU spend), recycling 3 Sep 2025 (part of NCMM), REPM 26 Nov 2025; KABIL Argentina budget ~US$24m (reported)",
+      source: "Cabinet approvals: NCMM 29 Jan 2025 (govt outlay + expected PSU spend), recycling 3 Sep 2025 (part of NCMM), REPM 26 Nov 2025; lithium & nickel processing capex, Nov 2026 (Mercom); KABIL Argentina budget ~US$24m (reported)",
       points: [
         { label: "NCMM: PSU spend (expected)", value: 18000 },
         { label: "NCMM: govt outlay", value: 16300 },
         { label: "REPM magnet scheme", value: 7280 },
+        { label: "Lithium & nickel processing", value: 2814 },
         { label: "Recycling (within NCMM)", value: 1500 },
         { label: "KABIL Argentina lithium", value: 200 },
       ],
     },
     snapshot: [
       { label: "Critical-mineral blocks auctioned (eight tranches)", value: "64 of 100", tone: "pos" },
-      { label: "Reasi lithium auctions (2024)", value: "Annulled twice", tone: "neg" },
+      { label: "Lithium & nickel processing support (Nov 2026)", value: "₹2,814 Cr, 4 plants", tone: "pos" },
       { label: "IREL NdPr oxide for magnet winners", value: "500 t/yr", tone: "neg" },
       { label: "China share of sintered magnets (IEA)", value: "~94%", tone: "neg" },
       { label: "LME copper record (8 Sep 2026)", value: "~US$14,694/t", tone: "pos" },
@@ -118,7 +119,7 @@ export const rareearth: SectorReport = {
   drivers: [
     { title: "Supply risk from China", metric: "Pause to 10 Jan 2027", body: "April 2025 licensing is still in force and the tougher October 2025 controls are only suspended - on 9 Nov 2026 for just two more months; every new curb strengthens the case for Indian and allied supply." },
     { title: "Electrification demand", metric: "Copper at a record", body: "EVs, grids, storage and data centres pull on copper, lithium, nickel and magnets; the government expects India's magnet use to double from 2025 to 2030." },
-    { title: "A full policy stack", metric: "₹41,500 Cr+", body: "NCMM (₹16,300 Cr of government money, the ₹1,500 Cr recycling incentive among it, plus ~₹18,000 Cr expected from PSUs) and REPM (₹7,280 Cr) fund mining, processing, magnets and recycling together." },
+    { title: "A full policy stack", metric: "₹41,500 Cr+", body: "NCMM (₹16,300 Cr of government money, the ₹1,500 Cr recycling incentive among it, plus ~₹18,000 Cr expected from PSUs), REPM (₹7,280 Cr) and a reported ₹2,814 Cr lithium and nickel processing scheme fund mining, refining, magnets and recycling together." },
     { title: "Auctions and overseas assets", metric: "64 blocks; 5 in Argentina", body: "Eight auction tranches have sold 64 of 100 blocks offered at home, with a ninth of 20 open since Nov 2026, and KABIL holds five lithium brine blocks in Catamarca, Argentina; Coal India is pursuing lithium in Chile." },
   ],
   mix: {
@@ -182,7 +183,7 @@ export const rareearth: SectorReport = {
 
   risks: [
     { risk: "Auction wins and overseas assets take years to produce - or never do (Reasi lithium drew no successful bid twice)", mitigant: "NCMM exploration funding, exploration licences for deep minerals, and PSU balance sheets that can wait", severity: "high" },
-    { risk: "Processing gap: IREL's 500 t of oxide covers only about 1,500 of 6,000 t of magnets, and there is no lithium refinery at scale", mitigant: "Recycling incentives, Rare Earth Corridors, new hard-rock sources (GMDC) and imports from allied suppliers", severity: "high" },
+    { risk: "Processing gap: IREL's 500 t of oxide covers only about 1,500 of 6,000 t of magnets, and there is no lithium refinery at scale", mitigant: "Lithium and nickel processing support (Nov 2026), recycling incentives, Rare Earth Corridors, new hard-rock sources (GMDC) and imports from allied suppliers", severity: "high" },
     { risk: "Chinese price cuts (rare earths, lithium) make new Indian capacity uneconomic", mitigant: "Five-year magnet incentives; buyers paying a premium for non-China supply; allied defence rules", severity: "medium" },
     { risk: "A copper price fall hits Hindustan Copper, while scarce concentrate keeps smelter fees thin", mitigant: "Long-run electrification demand; smelters' by-product credits and recycling feed", severity: "medium" },
   ],
@@ -197,6 +198,6 @@ export const rareearth: SectorReport = {
     { title: "Cabinet approves Rs 7,280 crore scheme for sintered rare-earth permanent magnets", source: "PIB, 26 Nov 2025", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2194687" },
     { title: "MHI receives 20 bids for integrated sintered NdFeB magnet plants", source: "PIB, 13 Aug 2026", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2299078" },
     { title: "Govt launches 9th round of critical mineral auctions, 20 blocks across 8 states", source: "Devdiscourse, 6 Nov 2026", url: "https://www.devdiscourse.com/article/business/4002526-govt-launches-9th-round-of-critical-mineral-auctions-20-blocks-across-8-states-put-up-for-bidding" },
-    { title: "India's REE strategy: turning resources into capacity", source: "Observer Research Foundation", url: "https://www.orfonline.org/research/india-s-ree-strategy-turning-resources-into-capacity" },
+    { title: "Government approves ₹28 billion program for lithium and nickel processing", source: "Mercom India, 4 Nov 2026", url: "https://www.mercomindia.com/government-approves-%E2%82%B928-billion-program-for-lithium-and-nickel-processing", year: "2026" },
   ],
 };

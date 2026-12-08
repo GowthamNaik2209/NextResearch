@@ -1,0 +1,1822 @@
+{
+  "editionDate": "2026-12-08",
+  "covers": "2026-12-07",
+  "marketDay": true,
+  "data": {
+    "global": [
+      {
+        "key": "brent",
+        "label": "Brent crude",
+        "value": 90.61,
+        "change": -1.1,
+        "day": "2026-12-07",
+        "unit": "$/bbl"
+      },
+      {
+        "key": "usdinr",
+        "label": "USD/INR",
+        "value": 92.71,
+        "change": 0.5,
+        "day": "2026-12-07",
+        "unit": "₹"
+      },
+      {
+        "key": "gold",
+        "label": "Gold",
+        "value": 3786,
+        "change": 0.1,
+        "day": "2026-12-07",
+        "unit": "$/oz"
+      },
+      {
+        "key": "us10y",
+        "label": "US 10-year yield",
+        "value": 5.02,
+        "change": -0.05,
+        "day": "2026-12-04",
+        "unit": "%"
+      },
+      {
+        "key": "sp500",
+        "label": "S&P 500",
+        "value": 7297,
+        "change": -1.5,
+        "day": "2026-12-04",
+        "unit": ""
+      },
+      {
+        "key": "nasdaq",
+        "label": "Nasdaq",
+        "value": 24187,
+        "change": -2.4,
+        "day": "2026-12-04",
+        "unit": ""
+      },
+      {
+        "key": "ftse",
+        "label": "FTSE 100",
+        "value": 10977,
+        "change": 0.3,
+        "day": "2026-12-07",
+        "unit": ""
+      },
+      {
+        "key": "repo",
+        "label": "RBI repo rate",
+        "value": 5.5,
+        "change": null,
+        "day": null,
+        "unit": "%"
+      }
+    ],
+    "market": {
+      "nifty": 25921.2,
+      "niftyPct": 0.87,
+      "sensex": 84200.3,
+      "sensexPct": 0.48,
+      "vix": 15.06,
+      "vixPct": -1.2,
+      "breadth": {
+        "up": 1506,
+        "down": 1424,
+        "flat": 82
+      },
+      "fii": {
+        "day": 684,
+        "month": 2568
+      },
+      "dii": {
+        "day": 3345,
+        "month": 6519
+      },
+      "niftyMonth": [
+        {
+          "day": "2026-11-03",
+          "close": 23810.8
+        },
+        {
+          "day": "2026-11-04",
+          "close": 23960.6
+        },
+        {
+          "day": "2026-11-05",
+          "close": 24536.6
+        },
+        {
+          "day": "2026-11-06",
+          "close": 25030.3
+        },
+        {
+          "day": "2026-11-09",
+          "close": 25044.7
+        },
+        {
+          "day": "2026-11-11",
+          "close": 25255.1
+        },
+        {
+          "day": "2026-11-12",
+          "close": 25299.3
+        },
+        {
+          "day": "2026-11-13",
+          "close": 25144.3
+        },
+        {
+          "day": "2026-11-16",
+          "close": 25291.1
+        },
+        {
+          "day": "2026-11-17",
+          "close": 25387.4
+        },
+        {
+          "day": "2026-11-18",
+          "close": 25227.9
+        },
+        {
+          "day": "2026-11-19",
+          "close": 25514.3
+        },
+        {
+          "day": "2026-11-20",
+          "close": 25800.6
+        },
+        {
+          "day": "2026-11-23",
+          "close": 25349.7
+        },
+        {
+          "day": "2026-11-25",
+          "close": 25819.2
+        },
+        {
+          "day": "2026-11-26",
+          "close": 25884.5
+        },
+        {
+          "day": "2026-11-27",
+          "close": 25607.2
+        },
+        {
+          "day": "2026-11-30",
+          "close": 26150.6
+        },
+        {
+          "day": "2026-12-01",
+          "close": 25893.2
+        },
+        {
+          "day": "2026-12-02",
+          "close": 25670
+        },
+        {
+          "day": "2026-12-03",
+          "close": 25648.5
+        },
+        {
+          "day": "2026-12-04",
+          "close": 25698.9
+        },
+        {
+          "day": "2026-12-07",
+          "close": 25921.2
+        }
+      ]
+    },
+    "lead": {
+      "headline": "IT lifts the Nifty 0.9% to 25,921 as TCS, Infosys and HCL Technologies climb 4–5%",
+      "dek": "IT Services & GCCs led at +2.50%, a session after the Nasdaq fell 2.4% on Friday. 1,506 stocks rose and 1,424 fell."
+    },
+    "stories": [
+      {
+        "headline": "Tech Mahindra launches forward-deployed AI unit, plans to deploy over 2,000 AI specialists",
+        "source": "Business Standard",
+        "url": "https://example.com/news/tech-mahindra-launches-f",
+        "publishedAt": "2026-12-07T06:12:00.000Z",
+        "ticker": "TECHM",
+        "companyName": "Tech Mahindra",
+        "companySlug": "techm",
+        "sectorSlug": "itservices",
+        "score": 9
+      },
+      {
+        "headline": "Bajaj Finance raises FY27 AUM growth guidance to 26–28% on rising demand",
+        "source": "Business Standard",
+        "url": "https://example.com/news/bajaj-finance-raises-fy2",
+        "publishedAt": "2026-12-07T08:45:00.000Z",
+        "ticker": "BAJFINANCE",
+        "companyName": "Bajaj Finance",
+        "companySlug": "bajfinance",
+        "sectorSlug": "banks",
+        "score": 8
+      },
+      {
+        "headline": "Indigo Paints board approves ₹200 cr buyback at ₹1,400 a share, 27% above Monday's close",
+        "source": "NSE filing",
+        "url": "https://example.com/news/indigo-paints-board-appr",
+        "publishedAt": "2026-12-07T15:37:00.000Z",
+        "ticker": "INDIGOPNTS",
+        "companyName": "Indigo Paints",
+        "companySlug": "indigopnts",
+        "sectorSlug": "realestate",
+        "score": 8
+      },
+      {
+        "headline": "Fortis to buy 99.2% of Gleneagles Healthcare India from its promoter",
+        "source": "NSE filing",
+        "url": "https://example.com/news/fortis-to-buy-99-2-of-g",
+        "publishedAt": "2026-12-07T10:40:00.000Z",
+        "ticker": "FORTIS",
+        "companyName": "Fortis Healthcare",
+        "companySlug": "fortis",
+        "sectorSlug": "hospitals",
+        "score": 7
+      },
+      {
+        "headline": "NSE becomes world's fifth-largest listed exchange by market cap, overtaking Nasdaq and HKEX",
+        "source": "DD News",
+        "url": "https://example.com/news/nse-becomes-world-s-fift",
+        "publishedAt": "2026-12-07T12:35:00.000Z",
+        "ticker": null,
+        "companyName": null,
+        "companySlug": "",
+        "sectorSlug": "capmarkets",
+        "score": 6
+      },
+      {
+        "headline": "Apollo Micro Systems wins ₹440 cr of orders, about half a year's revenue",
+        "source": "NSE filing",
+        "url": "https://example.com/news/apollo-micro-systems-win",
+        "publishedAt": "2026-12-07T03:26:00.000Z",
+        "ticker": "APOLLO",
+        "companyName": "Apollo Micro Systems",
+        "companySlug": "apollo",
+        "sectorSlug": "aerospace",
+        "score": 6
+      },
+      {
+        "headline": "Zydus buys worldwide rights to RGB-17 from Gedeon Richter",
+        "source": "NSE filing",
+        "url": "https://example.com/news/zydus-buys-worldwide-rig",
+        "publishedAt": "2026-12-07T06:30:00.000Z",
+        "ticker": "ZYDUSLIFE",
+        "companyName": "Zydus Lifesciences",
+        "companySlug": "zyduslife",
+        "sectorSlug": "pharma",
+        "score": 5
+      }
+    ],
+    "afterBell": [
+      {
+        "key": "INDIGOPNTS-payouts-2026-12-07-9:07 pm",
+        "summary": "Buyback of up to 14.3 lakh shares at ₹1,400, ₹200 cr in all.",
+        "url": "https://example.com/nse/indigopnts",
+        "filedAt": "2026-12-07T15:37:00.000Z",
+        "valueCr": 200,
+        "sizePct": 3.8,
+        "sizeBasis": "marketCap",
+        "premiumPct": 27,
+        "relatedParty": false,
+        "sizeLine": "27% above Monday's close of ₹1,104.60 · 3.8% of market value",
+        "lateOn": null,
+        "time": "9:07 pm",
+        "ticker": "INDIGOPNTS",
+        "companyName": "Indigo Paints",
+        "slug": "indigopnts",
+        "sectorSlug": "realestate",
+        "type": "payouts",
+        "subject": "Buyback at ₹1,400, ₹200 cr"
+      },
+      {
+        "key": "ENDURANCE-orders-2026-12-07-8:20 pm",
+        "summary": "₹242 cr greenfield plant for braking systems and brake discs.",
+        "url": "https://example.com/nse/endurance",
+        "filedAt": "2026-12-07T14:50:00.000Z",
+        "valueCr": 242,
+        "sizePct": 25.4,
+        "sizeBasis": "netProfit",
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "About a quarter of FY26 net profit (₹952 cr)",
+        "lateOn": null,
+        "time": "8:20 pm",
+        "ticker": "ENDURANCE",
+        "companyName": "Endurance Technologies",
+        "slug": "endurance",
+        "sectorSlug": "autos",
+        "type": "orders",
+        "subject": "₹242 cr greenfield braking plant"
+      },
+      {
+        "key": "UNITDSPR-management-2026-12-07-7:35 pm",
+        "summary": "CFO Pradeep Jain to step down on 31 Jan 2027.",
+        "url": "https://example.com/nse/unitdspr",
+        "filedAt": "2026-12-07T14:05:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "7:35 pm",
+        "ticker": "UNITDSPR",
+        "companyName": "United Spirits",
+        "slug": "unitdspr",
+        "sectorSlug": "consumerbrands",
+        "type": "management",
+        "subject": "CFO Pradeep Jain to step down on 31 Jan 2027"
+      },
+      {
+        "key": "CENTUM-deals-2026-12-07-6:37 pm",
+        "summary": "Joint venture with Rafael Advanced Defense Systems of Israel; CRISIL upgraded its bank ratings the same evening.",
+        "url": "https://example.com/nse/centum",
+        "filedAt": "2026-12-07T13:07:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "6:37 pm",
+        "ticker": "CENTUM",
+        "companyName": "Centum Electronics",
+        "slug": "centum",
+        "sectorSlug": "aerospace",
+        "type": "deals",
+        "subject": "Joint venture with Rafael Advanced Defense Systems"
+      },
+      {
+        "key": "CANHLIFE-ratings-2026-12-07-6:16 pm",
+        "summary": "CARE assigns AA+ to its subordinated debt.",
+        "url": "https://example.com/nse/canhlife",
+        "filedAt": "2026-12-07T12:46:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "6:16 pm",
+        "ticker": "CANHLIFE",
+        "companyName": "Canara HSBC Life Insurance",
+        "slug": "canhlife",
+        "sectorSlug": "insurance",
+        "type": "ratings",
+        "subject": "CARE assigns AA+"
+      },
+      {
+        "key": "PARKHOTELS-orders-2026-12-07-5:23 pm",
+        "summary": "Letter of award from Meghalaya Tourism to develop a five-star hotel at Umsawli.",
+        "url": "https://example.com/nse/parkhotels",
+        "filedAt": "2026-12-07T11:53:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "Value not stated in the filing",
+        "lateOn": null,
+        "time": "5:23 pm",
+        "ticker": "PARKHOTELS",
+        "companyName": "Park Hotels",
+        "slug": "parkhotels",
+        "sectorSlug": "hotels",
+        "type": "orders",
+        "subject": "Letter of award, five-star hotel in Meghalaya"
+      },
+      {
+        "key": "CHEMPLASTS-deals-2026-12-07-4:43 pm",
+        "summary": "Board approves a strategic reorganisation, subject to approvals. The stock had already risen 9.8% in the session.",
+        "url": "https://example.com/nse/chemplasts",
+        "filedAt": "2026-12-07T11:13:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "4:43 pm",
+        "ticker": "CHEMPLASTS",
+        "companyName": "Chemplast Sanmar",
+        "slug": "chemplasts",
+        "sectorSlug": "chemicals",
+        "type": "deals",
+        "subject": "Strategic reorganisation approved"
+      },
+      {
+        "key": "FORTIS-deals-2026-12-07-4:10 pm",
+        "summary": "Board approves buying about 99.2% of Gleneagles Healthcare India from promoter Northern TK Venture.",
+        "url": "https://example.com/nse/fortis",
+        "filedAt": "2026-12-07T10:40:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": true,
+        "sizeLine": "A related-party deal; value not in the filing summary",
+        "lateOn": null,
+        "time": "4:10 pm",
+        "ticker": "FORTIS",
+        "companyName": "Fortis Healthcare",
+        "slug": "fortis",
+        "sectorSlug": "hospitals",
+        "type": "deals",
+        "subject": "Buys ~99.2% of Gleneagles Healthcare India from promoter"
+      }
+    ],
+    "results": {
+      "reported": [
+        {
+          "ticker": "INTELLECT",
+          "companyName": "Intellect Design Arena",
+          "slug": "intellect",
+          "quarter": "Sep 2026",
+          "revenue": 847,
+          "revenueYoyPct": 12,
+          "opMarginPct": 20,
+          "opMarginYoyPts": 0,
+          "netProfit": 104,
+          "netProfitYoyPct": 2,
+          "stockPct": 11.17,
+          "volumeMultiple": 25,
+          "lateOn": null,
+          "figuresReady": true
+        }
+      ],
+      "clarifications": [
+        {
+          "key": "DRREDDY-results-2026-12-07-10:10 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/drreddy",
+          "filedAt": "2026-12-07T04:40:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "10:10 am",
+          "ticker": "DRREDDY",
+          "companyName": "Dr. Reddy's Laboratories",
+          "slug": "drreddy",
+          "sectorSlug": "pharma",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "CREDITACC-results-2026-12-07-11:15 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/creditacc",
+          "filedAt": "2026-12-07T05:45:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "11:15 am",
+          "ticker": "CREDITACC",
+          "companyName": "CreditAccess Grameen",
+          "slug": "creditacc",
+          "sectorSlug": "banks",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "CLEAN-results-2026-12-07-10:20 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/clean",
+          "filedAt": "2026-12-07T04:50:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "10:20 am",
+          "ticker": "CLEAN",
+          "companyName": "Clean Science and Technology",
+          "slug": "clean",
+          "sectorSlug": "chemicals",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "GRAVITA-results-2026-12-07-11:25 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/gravita",
+          "filedAt": "2026-12-07T05:55:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "11:25 am",
+          "ticker": "GRAVITA",
+          "companyName": "Gravita India",
+          "slug": "gravita",
+          "sectorSlug": "metals",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "GNA-results-2026-12-07-10:30 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/gna",
+          "filedAt": "2026-12-07T05:00:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "10:30 am",
+          "ticker": "GNA",
+          "companyName": "GNA Axles",
+          "slug": "gna",
+          "sectorSlug": "autos",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "SSWL-results-2026-12-07-11:35 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/sswl",
+          "filedAt": "2026-12-07T06:05:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "11:35 am",
+          "ticker": "SSWL",
+          "companyName": "Steel Strips Wheels",
+          "slug": "sswl",
+          "sectorSlug": "autos",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        },
+        {
+          "key": "UNIECOM-results-2026-12-07-10:40 am",
+          "summary": "Clarification sought by NSE on Q2 FY27 results",
+          "url": "https://example.com/nse/uniecom",
+          "filedAt": "2026-12-07T05:10:00.000Z",
+          "valueCr": null,
+          "sizePct": null,
+          "sizeBasis": null,
+          "premiumPct": null,
+          "relatedParty": false,
+          "sizeLine": null,
+          "lateOn": null,
+          "time": "10:40 am",
+          "ticker": "UNIECOM",
+          "companyName": "Unicommerce eSolutions",
+          "slug": "uniecom",
+          "sectorSlug": "consumerinternet",
+          "type": "results",
+          "subject": "Clarification sought by NSE on Q2 FY27 results"
+        }
+      ],
+      "reportedCount": 1
+    },
+    "tape": {
+      "highs": [
+        {
+          "sectorSlug": "pharma",
+          "count": 8,
+          "tickers": [
+            "DRREDDY",
+            "AUROPHARMA",
+            "LAURUSLABS",
+            "SAILIFE",
+            "WOCKPHARMA",
+            "ANTHEM",
+            "ACUTAAS",
+            "AKUMS"
+          ]
+        },
+        {
+          "sectorSlug": "chemicals",
+          "count": 5,
+          "tickers": [
+            "GAIL",
+            "NAVINFLUOR",
+            "FLUOROCHEM",
+            "FINEORG",
+            "PRIVISCL"
+          ]
+        },
+        {
+          "sectorSlug": "itservices",
+          "count": 3,
+          "tickers": [
+            "TECHM",
+            "COFORGE",
+            "CYIENT"
+          ]
+        },
+        {
+          "sectorSlug": "fmcg",
+          "count": 3,
+          "tickers": [
+            "PARAGMILK",
+            "CUPID",
+            "DALMIASUG"
+          ]
+        },
+        {
+          "sectorSlug": "consumerbrands",
+          "count": 2,
+          "tickers": [
+            "RAYMONDLSL",
+            "ICIL"
+          ]
+        },
+        {
+          "sectorSlug": "autos",
+          "count": 1,
+          "tickers": [
+            "BOSCHLTD"
+          ]
+        },
+        {
+          "sectorSlug": "ev4w",
+          "count": 1,
+          "tickers": [
+            "SONACOMS"
+          ]
+        },
+        {
+          "sectorSlug": "machinery",
+          "count": 1,
+          "tickers": [
+            "JYOTICNC"
+          ]
+        },
+        {
+          "sectorSlug": "hospitals",
+          "count": 1,
+          "tickers": [
+            "METROPOLIS"
+          ]
+        }
+      ],
+      "lows": [
+        {
+          "sectorSlug": "consumerbrands",
+          "count": 1,
+          "tickers": [
+            "PICCADIL"
+          ]
+        },
+        {
+          "sectorSlug": "energy",
+          "count": 1,
+          "tickers": [
+            "INOXWIND"
+          ]
+        }
+      ],
+      "spikes": [
+        {
+          "ticker": "SULA",
+          "multiple": 84,
+          "roundTrip": true
+        },
+        {
+          "ticker": "NACLIND",
+          "multiple": 32,
+          "roundTrip": false
+        },
+        {
+          "ticker": "SHOPERSTOP",
+          "multiple": 32,
+          "roundTrip": false
+        },
+        {
+          "ticker": "INTELLECT",
+          "multiple": 25,
+          "roundTrip": false
+        },
+        {
+          "ticker": "KPITTECH",
+          "multiple": 17,
+          "roundTrip": true
+        },
+        {
+          "ticker": "TATAELXSI",
+          "multiple": 14,
+          "roundTrip": true
+        },
+        {
+          "ticker": "SAATVIKGL",
+          "multiple": 12,
+          "roundTrip": false
+        },
+        {
+          "ticker": "BBOX",
+          "multiple": 10,
+          "roundTrip": false
+        },
+        {
+          "ticker": "TECHM",
+          "multiple": 4.2,
+          "roundTrip": false
+        }
+      ],
+      "gainers": [
+        {
+          "ticker": "BBOX",
+          "pct": 15.02
+        },
+        {
+          "ticker": "INTELLECT",
+          "pct": 11.17
+        },
+        {
+          "ticker": "NACLIND",
+          "pct": 11.09
+        },
+        {
+          "ticker": "CHEMPLASTS",
+          "pct": 9.82
+        },
+        {
+          "ticker": "SASKEN",
+          "pct": 9.58
+        }
+      ],
+      "fallers": [
+        {
+          "ticker": "BLUEJET",
+          "pct": -5.41
+        },
+        {
+          "ticker": "OLAELEC",
+          "pct": -5.39
+        },
+        {
+          "ticker": "SPICEJET",
+          "pct": -4.96
+        },
+        {
+          "ticker": "TECHERA",
+          "pct": -4.92
+        },
+        {
+          "ticker": "STLTECH",
+          "pct": -4.85
+        }
+      ]
+    },
+    "industries": [
+      {
+        "sectorSlug": "itservices",
+        "name": "IT Services & GCCs",
+        "dayPct": 2.5,
+        "line": "TCS +4.66%, Infosys +4.31%, HCL Technologies +5.12%; Tech Mahindra at a 52-week high.",
+        "headlines": [
+          {
+            "headline": "Indian IT rally carried to the US: Infosys and Wipro ADRs up to 4%",
+            "source": "Mint",
+            "url": "https://example.com/news/indian-it-rally-carried-",
+            "publishedAt": "2026-12-07T14:10:00.000Z",
+            "ticker": "INFY",
+            "companyName": "Infosys",
+            "companySlug": "infy",
+            "sectorSlug": "itservices",
+            "score": 1
+          },
+          {
+            "headline": "Tech Mahindra unveils forward-deployed AI engineering unit",
+            "source": "Business Standard",
+            "url": "https://example.com/news/tech-mahindra-unveils-fo",
+            "publishedAt": "2026-12-07T06:12:00.000Z",
+            "ticker": "TECHM",
+            "companyName": "Tech Mahindra",
+            "companySlug": "techm",
+            "sectorSlug": "itservices",
+            "score": 1
+          }
+        ],
+        "filings": [
+          {
+            "key": "INTELLECT-results-2026-12-07-1:07 pm",
+            "summary": "Q2 FY27 results approved",
+            "url": "https://example.com/nse/intellect",
+            "filedAt": "2026-12-07T07:37:00.000Z",
+            "valueCr": null,
+            "sizePct": null,
+            "sizeBasis": null,
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": null,
+            "lateOn": null,
+            "time": "1:07 pm",
+            "ticker": "INTELLECT",
+            "companyName": "Intellect Design Arena",
+            "slug": "intellect",
+            "sectorSlug": "itservices",
+            "type": "results",
+            "subject": "Q2 FY27 results approved"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "ecms",
+        "name": "Electronic Components (ECMS)",
+        "dayPct": 2.39,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "semicon2",
+        "name": "Semicon 2.0 + Phones (MPMS)",
+        "dayPct": 1.44,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "pharma",
+        "name": "Pharmaceuticals",
+        "dayPct": 1.35,
+        "line": "Sun Pharmaceutical Industries +1.10%, Cipla +0.84%, Divi's Laboratories +1.92%; Dr. Reddy's Laboratories and Laurus Labs at 52-week highs.",
+        "headlines": [
+          {
+            "headline": "Zydus buys worldwide rights to RGB-17 from Gedeon Richter",
+            "source": "Economic Times",
+            "url": "https://example.com/news/zydus-buys-worldwide-rig",
+            "publishedAt": "2026-12-07T07:00:00.000Z",
+            "ticker": "ZYDUSLIFE",
+            "companyName": "Zydus Lifesciences",
+            "companySlug": "zyduslife",
+            "sectorSlug": "pharma",
+            "score": 1
+          }
+        ],
+        "filings": [
+          {
+            "key": "ZYDUSLIFE-deals-2026-12-07-12:00 pm",
+            "summary": "Asset purchase from Gedeon Richter: worldwide rights to RGB-17",
+            "url": "https://example.com/nse/zyduslife",
+            "filedAt": "2026-12-07T06:30:00.000Z",
+            "valueCr": null,
+            "sizePct": null,
+            "sizeBasis": null,
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": "Value not stated",
+            "lateOn": null,
+            "time": "12:00 pm",
+            "ticker": "ZYDUSLIFE",
+            "companyName": "Zydus Lifesciences",
+            "slug": "zyduslife",
+            "sectorSlug": "pharma",
+            "type": "deals",
+            "subject": "Asset purchase from Gedeon Richter: worldwide rights to RGB-17"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "semiconductors",
+        "name": "Semiconductors",
+        "dayPct": 1.12,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "pliacc",
+        "name": "Battery Storage (PLI-ACC)",
+        "dayPct": 1.05,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "chemicals",
+        "name": "Chemicals & Agrochem",
+        "dayPct": 1.05,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "ev4w",
+        "name": "Electric 4-Wheeler",
+        "dayPct": 0.96,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "fmcg",
+        "name": "FMCG",
+        "dayPct": 0.76,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "greenh2",
+        "name": "Green Hydrogen",
+        "dayPct": 0.62,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "hospitals",
+        "name": "Hospitals & Healthcare",
+        "dayPct": 0.44,
+        "line": "1 material filing.",
+        "headlines": [],
+        "filings": [
+          {
+            "key": "FORTIS-deals-2026-12-07-4:10 pm",
+            "summary": "Board approves buying about 99.2% of Gleneagles Healthcare India from promoter Northern TK Venture.",
+            "url": "https://example.com/nse/fortis",
+            "filedAt": "2026-12-07T10:40:00.000Z",
+            "valueCr": null,
+            "sizePct": null,
+            "sizeBasis": null,
+            "premiumPct": null,
+            "relatedParty": true,
+            "sizeLine": "A related-party deal; value not in the filing summary",
+            "lateOn": null,
+            "time": "4:10 pm",
+            "ticker": "FORTIS",
+            "companyName": "Fortis Healthcare",
+            "slug": "fortis",
+            "sectorSlug": "hospitals",
+            "type": "deals",
+            "subject": "Buys ~99.2% of Gleneagles Healthcare India from promoter"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "metals",
+        "name": "Steel & Metals",
+        "dayPct": 0.43,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "rareearth",
+        "name": "Critical Minerals",
+        "dayPct": 0.32,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "banks",
+        "name": "Banks & NBFCs",
+        "dayPct": 0.27,
+        "line": "Bajaj Finance +2.58%, Kotak Mahindra Bank −0.62%, HDFC Bank +0.11%.",
+        "headlines": [
+          {
+            "headline": "Bajaj Finance raises FY27 AUM growth guidance to 26–28%",
+            "source": "Business Standard",
+            "url": "https://example.com/news/bajaj-finance-raises-fy2",
+            "publishedAt": "2026-12-07T08:45:00.000Z",
+            "ticker": "BAJFINANCE",
+            "companyName": "Bajaj Finance",
+            "companySlug": "bajfinance",
+            "sectorSlug": "banks",
+            "score": 1
+          },
+          {
+            "headline": "Fitch rates Union Bank's $2 bn note programme BBB−",
+            "source": "Reuters",
+            "url": "https://example.com/news/fitch-rates-union-bank-s",
+            "publishedAt": "2026-12-07T12:20:00.000Z",
+            "ticker": "UNIONBANK",
+            "companyName": "Union Bank of India",
+            "companySlug": "unionbank",
+            "sectorSlug": "banks",
+            "score": 1
+          }
+        ],
+        "filings": []
+      },
+      {
+        "sectorSlug": "consumerinternet",
+        "name": "Consumer Internet",
+        "dayPct": 0.22,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "consumerbrands",
+        "name": "Retail & Consumer Brands",
+        "dayPct": 0.18,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "aerospace",
+        "name": "Aerospace Components & MRO",
+        "dayPct": 0.17,
+        "line": "Order wins and a rating upgrade for smaller defence suppliers.",
+        "headlines": [],
+        "filings": [
+          {
+            "key": "APOLLO-orders-2026-12-07-8:56 am",
+            "summary": "Orders from DRDO, defence PSUs and private companies, ₹440 cr",
+            "url": "https://example.com/nse/apollo",
+            "filedAt": "2026-12-07T03:26:00.000Z",
+            "valueCr": 440,
+            "sizePct": 49,
+            "sizeBasis": "revenue",
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": "49% of FY26 revenue",
+            "lateOn": null,
+            "time": "8:56 am",
+            "ticker": "APOLLO",
+            "companyName": "Apollo Micro Systems",
+            "slug": "apollo",
+            "sectorSlug": "aerospace",
+            "type": "orders",
+            "subject": "Orders from DRDO, defence PSUs and private companies, ₹440 cr"
+          },
+          {
+            "key": "CENTUM-deals-2026-12-07-6:37 pm",
+            "summary": "Joint venture with Rafael Advanced Defense Systems of Israel; CRISIL upgraded its bank ratings the same evening.",
+            "url": "https://example.com/nse/centum",
+            "filedAt": "2026-12-07T13:07:00.000Z",
+            "valueCr": null,
+            "sizePct": null,
+            "sizeBasis": null,
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": null,
+            "lateOn": null,
+            "time": "6:37 pm",
+            "ticker": "CENTUM",
+            "companyName": "Centum Electronics",
+            "slug": "centum",
+            "sectorSlug": "aerospace",
+            "type": "deals",
+            "subject": "Joint venture with Rafael Advanced Defense Systems"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "railways",
+        "name": "Railways & Metro",
+        "dayPct": 0.12,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "machinery",
+        "name": "Industrial Machinery",
+        "dayPct": 0.07,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "autos",
+        "name": "Automobiles",
+        "dayPct": -0.05,
+        "line": "Flat day; Bosch +4.30% to a 52-week high.",
+        "headlines": [
+          {
+            "headline": "Eicher Motors names Frederic Petit Titelion EV CTO",
+            "source": "Autocar Professional",
+            "url": "https://example.com/news/eicher-motors-names-fred",
+            "publishedAt": "2026-12-07T07:40:00.000Z",
+            "ticker": "EICHERMOT",
+            "companyName": "Eicher Motors",
+            "companySlug": "eichermot",
+            "sectorSlug": "autos",
+            "score": 1
+          }
+        ],
+        "filings": [
+          {
+            "key": "ENDURANCE-orders-2026-12-07-8:20 pm",
+            "summary": "₹242 cr greenfield plant for braking systems and brake discs.",
+            "url": "https://example.com/nse/endurance",
+            "filedAt": "2026-12-07T14:50:00.000Z",
+            "valueCr": 242,
+            "sizePct": 25.4,
+            "sizeBasis": "netProfit",
+            "premiumPct": null,
+            "relatedParty": false,
+            "sizeLine": "About a quarter of FY26 net profit (₹952 cr)",
+            "lateOn": null,
+            "time": "8:20 pm",
+            "ticker": "ENDURANCE",
+            "companyName": "Endurance Technologies",
+            "slug": "endurance",
+            "sectorSlug": "autos",
+            "type": "orders",
+            "subject": "₹242 cr greenfield braking plant"
+          }
+        ]
+      },
+      {
+        "sectorSlug": "hotels",
+        "name": "Hotels & Travel",
+        "dayPct": -0.1,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "telecom5g",
+        "name": "5G/6G Telecom",
+        "dayPct": -0.11,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "insurance",
+        "name": "Insurance",
+        "dayPct": -0.16,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "solarmodules",
+        "name": "Solar Modules (ALMM)",
+        "dayPct": -0.19,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "transmission",
+        "name": "Power Transmission",
+        "dayPct": -0.19,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "capmarkets",
+        "name": "Capital Markets",
+        "dayPct": -0.21,
+        "line": "2 headlines.",
+        "headlines": [
+          {
+            "headline": "NSE overtakes Nasdaq and HKEX by market cap",
+            "source": "DD News",
+            "url": "https://example.com/news/nse-overtakes-nasdaq-and",
+            "publishedAt": "2026-12-07T12:35:00.000Z",
+            "ticker": null,
+            "companyName": null,
+            "companySlug": null,
+            "sectorSlug": "capmarkets",
+            "score": 1
+          },
+          {
+            "headline": "Groww adds about 96,000 active clients in November",
+            "source": "Moneycontrol",
+            "url": "https://example.com/news/groww-adds-about-96-000-",
+            "publishedAt": "2026-12-07T09:50:00.000Z",
+            "ticker": "GROWW",
+            "companyName": "Groww (Billionbrains Garage Ventures)",
+            "companySlug": "groww",
+            "sectorSlug": "capmarkets",
+            "score": 1
+          }
+        ],
+        "filings": []
+      },
+      {
+        "sectorSlug": "energy",
+        "name": "Energy Generation",
+        "dayPct": -0.26,
+        "line": "JSW Energy +0.40%, NTPC Green −0.30%; Inox Wind at a 52-week low.",
+        "headlines": [
+          {
+            "headline": "JSW Energy at 15,311 MW installed, 1,858 MW added since April",
+            "source": "Business Standard",
+            "url": "https://example.com/news/jsw-energy-at-15-311-mw-",
+            "publishedAt": "2026-12-07T04:35:00.000Z",
+            "ticker": "JSWENERGY",
+            "companyName": "JSW Energy",
+            "companySlug": "jswenergy",
+            "sectorSlug": "energy",
+            "score": 1
+          }
+        ],
+        "filings": []
+      },
+      {
+        "sectorSlug": "realestate",
+        "name": "Real Estate",
+        "dayPct": -0.33,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "defenceproc",
+        "name": "Defence Procurement (DAC)",
+        "dayPct": -0.37,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "datacenter",
+        "name": "Data Center & AI",
+        "dayPct": -0.48,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      },
+      {
+        "sectorSlug": "naval",
+        "name": "Naval Shipbuilding",
+        "dayPct": -0.56,
+        "line": "",
+        "headlines": [],
+        "filings": []
+      }
+    ],
+    "filings": [
+      {
+        "key": "INDIGOPNTS-payouts-2026-12-07-9:07 pm",
+        "summary": "Buyback of up to 14.3 lakh shares at ₹1,400, ₹200 cr in all.",
+        "url": "https://example.com/nse/indigopnts",
+        "filedAt": "2026-12-07T15:37:00.000Z",
+        "valueCr": 200,
+        "sizePct": 3.8,
+        "sizeBasis": "marketCap",
+        "premiumPct": 27,
+        "relatedParty": false,
+        "sizeLine": "27% above Monday's close of ₹1,104.60 · 3.8% of market value",
+        "lateOn": null,
+        "time": "9:07 pm",
+        "ticker": "INDIGOPNTS",
+        "companyName": "Indigo Paints",
+        "slug": "indigopnts",
+        "sectorSlug": "realestate",
+        "type": "payouts",
+        "subject": "Buyback at ₹1,400, ₹200 cr"
+      },
+      {
+        "key": "ENDURANCE-orders-2026-12-07-8:20 pm",
+        "summary": "₹242 cr greenfield plant for braking systems and brake discs.",
+        "url": "https://example.com/nse/endurance",
+        "filedAt": "2026-12-07T14:50:00.000Z",
+        "valueCr": 242,
+        "sizePct": 25.4,
+        "sizeBasis": "netProfit",
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "About a quarter of FY26 net profit (₹952 cr)",
+        "lateOn": null,
+        "time": "8:20 pm",
+        "ticker": "ENDURANCE",
+        "companyName": "Endurance Technologies",
+        "slug": "endurance",
+        "sectorSlug": "autos",
+        "type": "orders",
+        "subject": "₹242 cr greenfield braking plant"
+      },
+      {
+        "key": "UNITDSPR-management-2026-12-07-7:35 pm",
+        "summary": "CFO Pradeep Jain to step down on 31 Jan 2027.",
+        "url": "https://example.com/nse/unitdspr",
+        "filedAt": "2026-12-07T14:05:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "7:35 pm",
+        "ticker": "UNITDSPR",
+        "companyName": "United Spirits",
+        "slug": "unitdspr",
+        "sectorSlug": "consumerbrands",
+        "type": "management",
+        "subject": "CFO Pradeep Jain to step down on 31 Jan 2027"
+      },
+      {
+        "key": "CENTUM-deals-2026-12-07-6:37 pm",
+        "summary": "Joint venture with Rafael Advanced Defense Systems of Israel; CRISIL upgraded its bank ratings the same evening.",
+        "url": "https://example.com/nse/centum",
+        "filedAt": "2026-12-07T13:07:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "6:37 pm",
+        "ticker": "CENTUM",
+        "companyName": "Centum Electronics",
+        "slug": "centum",
+        "sectorSlug": "aerospace",
+        "type": "deals",
+        "subject": "Joint venture with Rafael Advanced Defense Systems"
+      },
+      {
+        "key": "CANHLIFE-ratings-2026-12-07-6:16 pm",
+        "summary": "CARE assigns AA+ to its subordinated debt.",
+        "url": "https://example.com/nse/canhlife",
+        "filedAt": "2026-12-07T12:46:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "6:16 pm",
+        "ticker": "CANHLIFE",
+        "companyName": "Canara HSBC Life Insurance",
+        "slug": "canhlife",
+        "sectorSlug": "insurance",
+        "type": "ratings",
+        "subject": "CARE assigns AA+"
+      },
+      {
+        "key": "PARKHOTELS-orders-2026-12-07-5:23 pm",
+        "summary": "Letter of award from Meghalaya Tourism to develop a five-star hotel at Umsawli.",
+        "url": "https://example.com/nse/parkhotels",
+        "filedAt": "2026-12-07T11:53:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "Value not stated in the filing",
+        "lateOn": null,
+        "time": "5:23 pm",
+        "ticker": "PARKHOTELS",
+        "companyName": "Park Hotels",
+        "slug": "parkhotels",
+        "sectorSlug": "hotels",
+        "type": "orders",
+        "subject": "Letter of award, five-star hotel in Meghalaya"
+      },
+      {
+        "key": "CHEMPLASTS-deals-2026-12-07-4:43 pm",
+        "summary": "Board approves a strategic reorganisation, subject to approvals. The stock had already risen 9.8% in the session.",
+        "url": "https://example.com/nse/chemplasts",
+        "filedAt": "2026-12-07T11:13:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "4:43 pm",
+        "ticker": "CHEMPLASTS",
+        "companyName": "Chemplast Sanmar",
+        "slug": "chemplasts",
+        "sectorSlug": "chemicals",
+        "type": "deals",
+        "subject": "Strategic reorganisation approved"
+      },
+      {
+        "key": "FORTIS-deals-2026-12-07-4:10 pm",
+        "summary": "Board approves buying about 99.2% of Gleneagles Healthcare India from promoter Northern TK Venture.",
+        "url": "https://example.com/nse/fortis",
+        "filedAt": "2026-12-07T10:40:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": true,
+        "sizeLine": "A related-party deal; value not in the filing summary",
+        "lateOn": null,
+        "time": "4:10 pm",
+        "ticker": "FORTIS",
+        "companyName": "Fortis Healthcare",
+        "slug": "fortis",
+        "sectorSlug": "hospitals",
+        "type": "deals",
+        "subject": "Buys ~99.2% of Gleneagles Healthcare India from promoter"
+      },
+      {
+        "key": "AHLUCONT-orders-2026-12-07-3:02 pm",
+        "summary": "Shell-and-core civil works for Sparkle Two Mall",
+        "url": "https://example.com/nse/ahlucont",
+        "filedAt": "2026-12-07T09:32:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "Value not stated",
+        "lateOn": null,
+        "time": "3:02 pm",
+        "ticker": "AHLUCONT",
+        "companyName": "Ahluwalia Contracts",
+        "slug": "ahlucont",
+        "sectorSlug": "realestate",
+        "type": "orders",
+        "subject": "Shell-and-core civil works for Sparkle Two Mall"
+      },
+      {
+        "key": "INTELLECT-results-2026-12-07-1:07 pm",
+        "summary": "Q2 FY27 results approved",
+        "url": "https://example.com/nse/intellect",
+        "filedAt": "2026-12-07T07:37:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "1:07 pm",
+        "ticker": "INTELLECT",
+        "companyName": "Intellect Design Arena",
+        "slug": "intellect",
+        "sectorSlug": "itservices",
+        "type": "results",
+        "subject": "Q2 FY27 results approved"
+      },
+      {
+        "key": "ZYDUSLIFE-deals-2026-12-07-12:00 pm",
+        "summary": "Asset purchase from Gedeon Richter: worldwide rights to RGB-17",
+        "url": "https://example.com/nse/zyduslife",
+        "filedAt": "2026-12-07T06:30:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "Value not stated",
+        "lateOn": null,
+        "time": "12:00 pm",
+        "ticker": "ZYDUSLIFE",
+        "companyName": "Zydus Lifesciences",
+        "slug": "zyduslife",
+        "sectorSlug": "pharma",
+        "type": "deals",
+        "subject": "Asset purchase from Gedeon Richter: worldwide rights to RGB-17"
+      },
+      {
+        "key": "SSWL-results-2026-12-07-11:35 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/sswl",
+        "filedAt": "2026-12-07T06:05:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "11:35 am",
+        "ticker": "SSWL",
+        "companyName": "Steel Strips Wheels",
+        "slug": "sswl",
+        "sectorSlug": "autos",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "GRAVITA-results-2026-12-07-11:25 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/gravita",
+        "filedAt": "2026-12-07T05:55:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "11:25 am",
+        "ticker": "GRAVITA",
+        "companyName": "Gravita India",
+        "slug": "gravita",
+        "sectorSlug": "metals",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "CREDITACC-results-2026-12-07-11:15 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/creditacc",
+        "filedAt": "2026-12-07T05:45:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "11:15 am",
+        "ticker": "CREDITACC",
+        "companyName": "CreditAccess Grameen",
+        "slug": "creditacc",
+        "sectorSlug": "banks",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "UNIECOM-results-2026-12-07-10:40 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/uniecom",
+        "filedAt": "2026-12-07T05:10:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "10:40 am",
+        "ticker": "UNIECOM",
+        "companyName": "Unicommerce eSolutions",
+        "slug": "uniecom",
+        "sectorSlug": "consumerinternet",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "GNA-results-2026-12-07-10:30 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/gna",
+        "filedAt": "2026-12-07T05:00:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "10:30 am",
+        "ticker": "GNA",
+        "companyName": "GNA Axles",
+        "slug": "gna",
+        "sectorSlug": "autos",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "CLEAN-results-2026-12-07-10:20 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/clean",
+        "filedAt": "2026-12-07T04:50:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "10:20 am",
+        "ticker": "CLEAN",
+        "companyName": "Clean Science and Technology",
+        "slug": "clean",
+        "sectorSlug": "chemicals",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "DRREDDY-results-2026-12-07-10:10 am",
+        "summary": "Clarification sought by NSE on Q2 FY27 results",
+        "url": "https://example.com/nse/drreddy",
+        "filedAt": "2026-12-07T04:40:00.000Z",
+        "valueCr": null,
+        "sizePct": null,
+        "sizeBasis": null,
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": null,
+        "lateOn": null,
+        "time": "10:10 am",
+        "ticker": "DRREDDY",
+        "companyName": "Dr. Reddy's Laboratories",
+        "slug": "drreddy",
+        "sectorSlug": "pharma",
+        "type": "results",
+        "subject": "Clarification sought by NSE on Q2 FY27 results"
+      },
+      {
+        "key": "APOLLO-orders-2026-12-07-8:56 am",
+        "summary": "Orders from DRDO, defence PSUs and private companies, ₹440 cr",
+        "url": "https://example.com/nse/apollo",
+        "filedAt": "2026-12-07T03:26:00.000Z",
+        "valueCr": 440,
+        "sizePct": 49,
+        "sizeBasis": "revenue",
+        "premiumPct": null,
+        "relatedParty": false,
+        "sizeLine": "49% of FY26 revenue",
+        "lateOn": null,
+        "time": "8:56 am",
+        "ticker": "APOLLO",
+        "companyName": "Apollo Micro Systems",
+        "slug": "apollo",
+        "sectorSlug": "aerospace",
+        "type": "orders",
+        "subject": "Orders from DRDO, defence PSUs and private companies, ₹440 cr"
+      }
+    ],
+    "flows": {
+      "fii": {
+        "day": 684,
+        "month": 2568
+      },
+      "dii": {
+        "day": 3345,
+        "month": 6519
+      },
+      "fiiFuturesLongPct": 24.2,
+      "deals": []
+    },
+    "ahead": [
+      {
+        "day": "2026-12-08",
+        "kind": "ipo",
+        "label": "Matangi Rubber IPO lists",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-09",
+        "kind": "ipo",
+        "label": "Monomark Engineering IPO lists",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-10",
+        "kind": "market",
+        "label": "US Fed rate decision",
+        "ticker": null,
+        "slug": null
+      },
+      {
+        "day": "2026-12-11",
+        "kind": "dividend",
+        "label": "Patanjali Foods ex-dividend",
+        "ticker": "PATANJALI",
+        "slug": "patanjali"
+      },
+      {
+        "day": "2026-12-12",
+        "kind": "market",
+        "label": "India CPI, November",
+        "ticker": null,
+        "slug": null
+      }
+    ],
+    "companyDates": [
+      {
+        "day": "2026-12-11",
+        "kind": "dividend",
+        "label": "Patanjali Foods ex-dividend",
+        "ticker": "PATANJALI",
+        "slug": "patanjali"
+      }
+    ],
+    "brief30": [
+      "Nifty 25,921, +0.87%; Sensex +0.48%",
+      "After the bell: Indigo Paints, Buyback at ₹1,400, ₹200 cr, 3.8% of market value",
+      "25 covered companies at 52-week highs, 2 at lows",
+      "FII +₹684 cr, DII +₹3,345 cr in cash",
+      "Biggest result: Intellect Design Arena, net profit +2.0% on a year ago"
+    ]
+  },
+  "personal": {
+    "empty": false,
+    "alerts": [
+      "Tech Mahindra closed at a 52-week high",
+      "Fortis Healthcare filed: Buys ~99.2% of Gleneagles Healthcare India from promoter (related-party deal), after the bell at 4:10 pm",
+      "Ola Electric Mobility fell 5.4% with no news or filing on Mon 7 Dec"
+    ],
+    "stocks": [
+      {
+        "ticker": "TECHM",
+        "slug": "techm",
+        "name": "Tech Mahindra",
+        "close": 963.05,
+        "dayPct": 5.38,
+        "monthPct": 8,
+        "sincePct": 12.4
+      },
+      {
+        "ticker": "TCS",
+        "slug": "tcs",
+        "name": "Tata Consultancy Services",
+        "close": 2664.6,
+        "dayPct": 4.66,
+        "monthPct": 9.4,
+        "sincePct": -3.1
+      },
+      {
+        "ticker": "BAJFINANCE",
+        "slug": "bajfinance",
+        "name": "Bajaj Finance",
+        "close": 1087.9,
+        "dayPct": 2.58,
+        "monthPct": 9.4,
+        "sincePct": 6.2
+      },
+      {
+        "ticker": "FORTIS",
+        "slug": "fortis",
+        "name": "Fortis Healthcare",
+        "close": 871,
+        "dayPct": 1.22,
+        "monthPct": 10.2,
+        "sincePct": null
+      },
+      {
+        "ticker": "RELIANCE",
+        "slug": "reliance",
+        "name": "Reliance Industries",
+        "close": 1339,
+        "dayPct": -0.19,
+        "monthPct": 2.1,
+        "sincePct": 0
+      },
+      {
+        "ticker": "OLAELEC",
+        "slug": "olaelec",
+        "name": "Ola Electric Mobility",
+        "close": 32.27,
+        "dayPct": -5.39,
+        "monthPct": -7.9,
+        "sincePct": -41.3
+      }
+    ],
+    "news": [
+      {
+        "headline": "Bajaj Finance raises FY27 AUM growth guidance to 26–28% on rising demand",
+        "source": "Business Standard",
+        "url": "https://example.com/news/bajaj-finance-raises-fy2",
+        "publishedAt": "2026-12-07T08:45:00.000Z",
+        "ticker": "BAJFINANCE",
+        "companyName": "Bajaj Finance",
+        "companySlug": "bajfinance",
+        "sectorSlug": "banks",
+        "score": 8
+      },
+      {
+        "headline": "Tech Mahindra launches forward-deployed AI unit, plans to deploy over 2,000 AI specialists",
+        "source": "Business Standard",
+        "url": "https://example.com/news/tech-mahindra-launches-f",
+        "publishedAt": "2026-12-07T06:12:00.000Z",
+        "ticker": "TECHM",
+        "companyName": "Tech Mahindra",
+        "companySlug": "techm",
+        "sectorSlug": "itservices",
+        "score": 9
+      }
+    ],
+    "industries": [
+      {
+        "slug": "itservices",
+        "ret": 2.5
+      },
+      {
+        "slug": "aerospace",
+        "ret": 0.17
+      }
+    ],
+    "baskets": [
+      {
+        "name": "IT leaders",
+        "ret": 4.86
+      },
+      {
+        "name": "Defence picks",
+        "ret": null
+      }
+    ],
+    "ahead": []
+  }
+}

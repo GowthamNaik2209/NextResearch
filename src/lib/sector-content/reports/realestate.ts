@@ -4,18 +4,18 @@ export const realestate: SectorReport = {
   slug: "realestate",
   title: "India Real Estate",
   subtitle: "Housing is cooling after a long upcycle while offices, malls and REITs keep growing",
-  asOf: "Oct 2026",
+  asOf: "Dec 2026",
 
   stance: {
     label: "Mixed: rent-yielding up, housing cooling",
     tone: "neutral",
-    line: "GCC-led office demand and mall spending support REITs and landlords. Housing volumes are flat to down, unsold stock is rising and rates have turned up, so the strongest listed developers keep winning share from the rest.",
+    line: "GCC-led office demand and mall spending support REITs and landlords. Housing volumes are flat to down, unsold stock is rising and RBI has raised the repo rate 75 bps since October, so the strongest listed developers keep winning share from the rest.",
   },
   keyStats: [
     { label: "Home sales, top 7 cities, 2025", value: "~3.96 lakh", sub: "-14% YoY in units, +6% in value (ANAROCK)" },
     { label: "Office leasing, Jan-Sep 2026", value: "66.4 msf", sub: "record; GCCs ~42% (CBRE)" },
     { label: "Unsold homes, Q3 2026", value: "~6.3 lakh", sub: "+12% YoY, top 7 cities (ANAROCK)" },
-    { label: "RBI repo rate", value: "5.50%", sub: "hiked 25 bp on 7 Oct 2026, first hike since 2023" },
+    { label: "RBI repo rate", value: "6.00%", sub: "raised 50 bps on 4 Dec 2026, after 25 bps on 7 Oct (RBI MPC)" },
   ],
   thesis: [
     {
@@ -24,7 +24,7 @@ export const realestate: SectorReport = {
     },
     {
       title: "Offices and malls are the steadier profit pool",
-      body: "GCCs keep office leasing at records, so REIT occupancy and rents are rising. Six listed REITs paid ₹3,136 Cr in Q1 FY27 (Indian REITs Association), and SEBI now treats REIT units as equity, which widens the buyer base.",
+      body: "GCCs keep office leasing at records, so REIT occupancy and rents are rising. Six listed REITs held over ₹3.3L Cr of assets at Sep 2026 valuations with more than 5.2 lakh unitholders (Indian REITs Association), and SEBI now treats REIT units as equity, which widens the buyer base.",
     },
     {
       title: "Building materials follow handovers, not bookings",
@@ -34,9 +34,9 @@ export const realestate: SectorReport = {
 
   developments: [
     {
-      date: "7 Oct 2026",
-      title: "RBI hikes repo rate to 5.50%",
-      body: "Its first hike since February 2023, driven by high crude prices and a weak rupee; the stance moved to 'calibrated tightening'. Repo-linked home-loan rates will rise.",
+      date: "4 Dec 2026",
+      title: "RBI raises the repo rate again, to 6.00%",
+      body: "A 50 bps hike, after 25 bps on 7 Oct, as October inflation reached 6.1%; RBI kept its 'calibrated tightening' stance and projects inflation above 6% through Q4 FY27. Repo-linked home-loan rates rise within a quarter, hitting sub-₹1 Cr buyers most (RBI).",
       impact: "neg",
       tag: "Rates",
     },
@@ -46,6 +46,13 @@ export const realestate: SectorReport = {
       body: "CBRE counted 66.4 msf of office leasing in Jan-Sep 2026, up 8% YoY, with GCCs taking about 42%. Leasing by third-party IT services firms fell sharply (Knight Frank).",
       impact: "pos",
       tag: "Office",
+    },
+    {
+      date: "7 Oct 2026",
+      title: "RBI's first hike since 2023",
+      body: "The repo rate rose 25 bps to 5.50% and the stance moved to 'calibrated tightening', ending the easing cycle that had taken the rate to 5.25% (RBI).",
+      impact: "neg",
+      tag: "Rates",
     },
     {
       date: "Sep 2026",
@@ -67,13 +74,6 @@ export const realestate: SectorReport = {
       body: "A Bengaluru office REIT listed, becoming India's sixth listed REIT. It followed Knowledge Realty Trust (listed August 2025), which is India's largest office REIT by asset value.",
       impact: "pos",
       tag: "REITs",
-    },
-    {
-      date: "Sep 2025",
-      title: "GST on cement cut from 28% to 18%",
-      body: "GST 2.0 lowered the tax on cement from 22 September 2025. ANAROCK estimates construction costs fall by up to 3-5%; GST on homes themselves is unchanged.",
-      impact: "pos",
-      tag: "Tax",
     },
   ],
 
@@ -119,8 +119,8 @@ export const realestate: SectorReport = {
   drivers: [
     { title: "Premium housing", metric: "₹2-5 Cr sales +19%", body: "Knight Frank counted 19% more sales in the ₹2-5 Cr range in Jan-Sep 2026 while sub-₹50 lakh sales fell 14%. Listed developers focused on premium projects benefit most." },
     { title: "GCC office demand", metric: "~42% of leasing", body: "Global capability centres took about 42% of 9M 2026 office leasing (CBRE) and 81% of Embassy REIT's Q1 FY27 leasing, keeping vacancy falling in Bengaluru, Hyderabad and Pune." },
-    { title: "REIT growth", metric: "₹3.17L Cr AUM", body: "Six listed REITs held over ₹3.17L Cr of assets in Q1 FY27 (Indian REITs Association). Equity classification and index eligibility widen the buyer base for new listings." },
-    { title: "Home loans", metric: "~₹37L Cr", body: "Individual housing loans outstanding reached ~₹37L Cr by Sep 2025 (NHB). Affordable HFC loan books grew 17% in FY26 (ICRA), but rising rates now slow the pace." },
+    { title: "REIT growth", metric: "₹3.3L Cr+ assets", body: "Six listed REITs held over ₹3.3L Cr of assets at Sep 2026 valuations and have more than 5.2 lakh unitholders (Indian REITs Association). Equity classification and index eligibility widen the buyer base for new listings." },
+    { title: "Home loans", metric: "~₹37L Cr", body: "Individual housing loans outstanding reached ~₹37L Cr by Sep 2025 (NHB). Affordable HFC loan books grew 17% in FY26 (ICRA), but bank housing-loan growth slowed in 2026 (RBI sectoral data) and the repo rate is up 75 bps since October." },
   ],
   mix: {
     title: "Housing sales by city, Q3 2026 (top 7 cities, ~1.0 lakh units)",
@@ -140,8 +140,8 @@ export const realestate: SectorReport = {
       { point: "Approvals depend on state governments, and changes in state policy can stall projects for years.", impact: "neg" },
     ],
     economic: [
-      { point: "GDP growth near 7% and GCC hiring support office demand and premium housing.", impact: "pos" },
-      { point: "Repo hiked to 5.50% with oil above $100 and a weak rupee; EMIs rise and land costs stay high.", impact: "neg" },
+      { point: "GDP grew 7.9% in Q2 FY27 and RBI projects 7.5% for the year; GCC hiring supports office demand and premium housing.", impact: "pos" },
+      { point: "Repo raised to 6.00% by Dec 2026 as inflation crossed 6%; EMIs rise and land costs stay high.", impact: "neg" },
     ],
     social: [
       { point: "Urbanisation, nuclear families and rising incomes keep long-run housing demand high.", impact: "pos" },
@@ -176,21 +176,21 @@ export const realestate: SectorReport = {
 
   companyNews: [
     { key: "dlf", date: "Jul 2026", development: "Q1 FY27 bookings fell to about ₹657 Cr as launches were deferred; FY27 guidance kept at ₹20,000 Cr.", impact: "Bookings are lumpy and depend on launches; even the largest developers are timing launches carefully in a slower market.", tone: "neg" },
-    { key: "embassyReit", date: "Jul 2026", development: "Q1 FY27 NOI rose 17% to ₹1,020 Cr; occupancy 93% by value; DPU ₹6.31, up 9%.", impact: "Shows GCC demand reaching REIT rents and payouts.", tone: "pos" },
+    { key: "embassyReit", date: "Jul 2026", development: "Q1 FY27 occupancy 93% by value; distribution per unit ₹6.31, up 9%; GCCs took 81% of its leasing (company).", impact: "Shows GCC demand reaching REIT rents and payouts.", tone: "pos" },
     { key: "phoenix", date: "Jul 2026", development: "Mall consumption rose 32% YoY to ₹4,727 Cr in Q1 FY27; Mall of Asia, Bengaluru nearly doubled.", impact: "Spending at Grade A malls is growing well ahead of overall retail.", tone: "pos" },
-    { key: "godrejProp", date: "May 2026", development: "Record FY26 bookings of ₹34,171 Cr (+16%) and ₹7,830 Cr operating cash flow; FY27 guidance of ₹39,000 Cr.", impact: "Share keeps moving to large listed developers despite a weaker market.", tone: "pos" },
+    { key: "godrejProp", date: "May 2026", development: "Record FY26 bookings of ₹34,171 Cr (up 16%); FY27 bookings guidance of ₹39,000 Cr (company).", impact: "Share keeps moving to large listed developers despite a weaker market.", tone: "pos" },
     { key: "lodha", date: "Apr 2026", development: "FY26 pre-sales rose 16% to ₹20,530 Cr, slightly below its ₹21,000 Cr target after March sales were deferred.", impact: "Even leaders missed targets; management shifted its focus to free cash flow.", tone: "neutral" },
-    { key: "ultratech", date: "Jul 2026", development: "Q1 FY27 domestic cement volume rose 13% with EBITDA of ₹1,214 a tonne; guided to higher fuel costs in Q2.", impact: "Construction volumes are strong, but fuel costs from the West Asia conflict cap margins.", tone: "neutral" },
+    { key: "ultratech", date: "Jul 2026", development: "Q1 FY27 domestic cement volume rose 13%; the company guided to higher fuel costs in Q2.", impact: "Construction volumes are strong, but fuel costs from the West Asia conflict cap margins.", tone: "neutral" },
   ],
 
   risks: [
-    { risk: "Rising rates hit housing affordability", mitigant: "Premium buyers depend less on loans; developers can offer payment plans", severity: "high" },
+    { risk: "Rising rates hit housing affordability (repo up 75 bps to 6.00% since Oct 2026)", mitigant: "Premium buyers depend less on loans; developers can offer payment plans", severity: "high" },
     { risk: "Launches outrun sales and unsold stock rises", mitigant: "Listed leaders sell faster and have low debt; RERA limits fund diversion", severity: "medium" },
     { risk: "Weaker IT services hiring hurts office and housing demand", mitigant: "GCC and BFSI demand has replaced IT services as the main source of leasing", severity: "medium" },
-    { risk: "Fuel and commodity price spike squeezes builders and cement makers", mitigant: "Escalation clauses, pass-through pricing and GST cut on cement", severity: "medium" },
+    { risk: "Fuel and commodity price spike squeezes builders and cement makers", mitigant: "Escalation clauses, pass-through pricing and the Sep 2025 GST cut on cement (28% to 18%)", severity: "medium" },
   ],
   outlook: {
-    bull: "Inflation eases and rates are cut again in 2027; housing volumes recover to 2024 levels, GCC leasing stays above 80 msf a year and new REIT listings follow.",
+    bull: "Inflation eases in 2027 and RBI stops at 6.00%, then cuts; housing volumes recover to 2024 levels, GCC leasing stays above 80 msf a year and new REIT listings follow.",
     base: "Housing volumes stay flat while value grows high single digits on premium mix; listed developers grow bookings 10-15% and REIT payouts grow ~8-10% a year.",
     bear: "Further rate hikes and a global slowdown cut housing sales 15-20%; unsold stock pushes discounts, and office demand slows as global firms hold back hiring.",
   },

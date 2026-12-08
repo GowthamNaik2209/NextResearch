@@ -2,9 +2,10 @@
 // written once ("Opens 21 Oct") and goes stale the day after; the timeline's "Issue opens" /
 // "Issue closes" / "Listing" dates say where the issue really stands today. Pure, so the server
 // can apply it per request (the decks themselves are cached across requests). Lives here, beside
-// the content it reads; src/components/ipo/status.ts re-exports it for the UI.
+// the content it reads.
 import type { IpoStage } from "./types";
 import { sep } from "@/lib/format";
+import { istDayUtc } from "@/lib/ist";
 
 type WithStatus = {
   status: { stage: IpoStage; label: string; detail: string };
@@ -23,8 +24,7 @@ export function parseDay(s: string): number | null {
 
 /** Today in India (issues open and close on IST dates), as UTC midnight. */
 export function istToday(now = Date.now()): number {
-  const d = new Date(now + 5.5 * 3600_000);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return istDayUtc(now);
 }
 
 const short = (t: number) => sep(new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" }));

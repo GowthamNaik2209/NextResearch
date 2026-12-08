@@ -12,7 +12,7 @@
 // placeholder that src/lib/financials/store.ts fills from the company table in the database. Add
 // or refresh a company's figures with scripts/refresh-financials.ts, never in these files.
 // NEWS here is unused by the app (curated headlines are read from
-// prisma/seed-source/extracted.json by ./insights.ts) and kept for the extract script.
+// prisma/seed-source/news.json by ./insights.ts) and kept for the extract script.
 import nifty50 from "./sectors/nifty50";
 import nifty500 from "./sectors/nifty500";
 import niftymidcap150 from "./sectors/niftymidcap150";
@@ -53,7 +53,7 @@ import { ASOF, SRC } from "./sectors/shared";
  // ======================================================================
  // NEWS COVERAGE
  // Curated: 2-3 dated headlines with source + link for a set of flagship listed
- // names, keyed by ticker (f.ticker). Read by the site from extracted.json (see the
+ // names, keyed by ticker (f.ticker). Read by the site from news.json (see the
  // header); the live news feed (src/lib/live/news.ts) covers every other company.
  // ======================================================================
  // When these headlines were last curated - deliberately separate from ASOF (the

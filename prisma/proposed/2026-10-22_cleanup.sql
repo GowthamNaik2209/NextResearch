@@ -63,6 +63,8 @@ ALTER TABLE "Company" ALTER COLUMN "role" SET DEFAULT '';
 
 -- ---------------------------------------------------------------------------------------------
 -- 4. Lock the public schema to the app's own connection (Row Level Security)
+-- SUPERSEDED 7 Dec 2026: the API roles already had no grants on the live database; RLS on every
+-- table is now migration prisma/migrations/20261207120000_enable_rls. Kept for the record.
 -- Supabase exposes the public schema through its REST/GraphQL API to the `anon` and `authenticated`
 -- roles (the anon key is in the browser bundle). The app never reads data that way: every query goes
 -- through Prisma as the `postgres` role, which owns these tables and so bypasses RLS. Enabling RLS
@@ -106,29 +108,28 @@ CREATE INDEX CONCURRENTLY IF NOT EXISTS "Watchlist_companyId_idx" ON "Watchlist"
 
 -- ---------------------------------------------------------------------------------------------
 -- 6. KpiSnapshot retention
--- Every refresh run adds one snapshot per company; the app reads only the latest. This keeps, per
--- company, the latest snapshot plus the last snapshot of each calendar month (a monthly history),
--- and deletes the rest.
--- Prerequisites: nothing reads older snapshots (true on 22 Oct 2026: src/lib/financials/query.ts
--- reads the latest only); run it after a refresh has completed, not during one. Preview with the
--- SELECT first. Take a backup first.
+-- Every refresh run adds one snapshot per company. What reads older snapshots: the table reads the
+-- snapshot dated at the published run's cutoff (financials/query.ts), lenders' figures look back
+-- LENDER_LOOKBACK_DAYS = 92 days (financials/blocks.ts), and the pre-publish check compares with the
+-- previous published run (financials/sanity.ts). So every snapshot from the last 120 days stays;
+-- older ones keep, per company, the last snapshot of each calendar month (a monthly history).
+-- Run it after a refresh has completed, not during one. Preview with the SELECT first (0 rows on
+-- 7 Dec 2026: the oldest snapshot was 25 Sep 2026). Take a backup first.
 -- ---------------------------------------------------------------------------------------------
 -- Preview: how many rows would go.
 -- WITH ranked AS (
---   SELECT "id",
---          row_number() OVER (PARTITION BY "companyId" ORDER BY "asOf" DESC) AS latest_rank,
+--   SELECT "id", "asOf",
 --          row_number() OVER (PARTITION BY "companyId", date_trunc('month', "asOf") ORDER BY "asOf" DESC) AS month_rank
 --   FROM "KpiSnapshot"
 -- )
--- SELECT count(*) FROM ranked WHERE latest_rank > 1 AND month_rank > 1;
+-- SELECT count(*) FROM ranked WHERE "asOf" < now() - interval '120 days' AND month_rank > 1;
 BEGIN;
 WITH ranked AS (
-  SELECT "id",
-         row_number() OVER (PARTITION BY "companyId" ORDER BY "asOf" DESC) AS latest_rank,
+  SELECT "id", "asOf",
          row_number() OVER (PARTITION BY "companyId", date_trunc('month', "asOf") ORDER BY "asOf" DESC) AS month_rank
   FROM "KpiSnapshot"
 )
 DELETE FROM "KpiSnapshot" k
 USING ranked r
-WHERE k."id" = r."id" AND r.latest_rank > 1 AND r.month_rank > 1;
+WHERE k."id" = r."id" AND r."asOf" < now() - interval '120 days' AND r.month_rank > 1;
 COMMIT;

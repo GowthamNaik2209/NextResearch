@@ -4,6 +4,7 @@
 // otherwise ("1 flags a risk", "4 tailwinds against 5 headwinds ... balanced").
 import type { Deck, DeckCompany } from "@/lib/sector-content/reports";
 import type { PestleKey, SeriesPoint } from "@/lib/sector-content/reports/types";
+import { cagrOf } from "@/lib/math";
 
 // Lower-cases a leading capital for mid-sentence use, but leaves acronyms and proper nouns
 // that carry further capitals ("AI workloads", "PLI-ACC", "Vodafone Idea") alone.
@@ -40,9 +41,10 @@ export function growthLine(points: SeriesPoint[]) {
   const ya = yearOf(a.label);
   const yb = yearOf(b.label);
   const years = ya != null && yb != null && yb > ya ? yb - ya : Math.max(1, actual.length - 1);
-  const cagr = (Math.pow(b.value / a.value, 1 / years) - 1) * 100;
+  const rate = cagrOf(a.value, b.value, years);
+  if (rate == null) return null;
   const end = proj[proj.length - 1];
-  return { a, b, cagr, end, multiple: b.value / a.value };
+  return { a, b, cagr: rate * 100, end, multiple: b.value / a.value };
 }
 
 export function developmentsTitle(deck: Deck) {

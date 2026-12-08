@@ -83,8 +83,6 @@ export const BANKS_VIEWS = [
     label: "Overview",
     pos: [8.4, 6.6, 9.4],
     target: [0, 0.8, 0],
-    narration:
-      "Welcome to the credit street. Specialist lenders work the side lanes, banks face the road, finance groups and state lenders sit at the back, and the central bank's vault and the payment rails run underneath. Peel it layer by layer, from the lanes to the vault.",
   },
   {
     id: "lanes",
@@ -92,8 +90,6 @@ export const BANKS_VIEWS = [
     label: "Side Lanes",
     pos: [0.2, 7.8, 7.8],
     target: [0, 0.4, -0.4],
-    narration:
-      "The side lanes are where non-bank lenders meet borrowers. On the left: phone EMIs and credit cards, a vehicle-finance yard and a gold-loan shop. On the right: a microfinance group meeting, a workshop borrowing against the owner's house, and small homes being built on affordable home loans.",
   },
   {
     id: "bankrow",
@@ -101,8 +97,6 @@ export const BANKS_VIEWS = [
     label: "Bank Row",
     pos: [1.0, 2.5, 7.8],
     target: [0.2, 0.9, 1.2],
-    narration:
-      "The bank row faces the road. The glass tower is a large private bank, the columned hall a public-sector bank, the teal office a mid-size private bank and the small branch a small finance bank. Each takes in deposits and lends them on, including to the lenders in the lanes.",
   },
   {
     id: "backrow",
@@ -110,8 +104,6 @@ export const BANKS_VIEWS = [
     label: "Groups & State",
     pos: [3.6, 5.2, 5.0],
     target: [0, 0.6, -2.0],
-    narration:
-      "At the back sit the bigger balance sheets: a finance group's headquarters with lending, insurance and fund arms, a housing-finance office with its show house, and a state lender that funds power lines, solar farms and railways at near-government rates.",
   },
   {
     id: "vault",
@@ -119,16 +111,12 @@ export const BANKS_VIEWS = [
     label: "Vault & Rails",
     pos: [5.6, 8.4, 7.4],
     target: [0.3, 0.1, 0.7],
-    narration:
-      "Under the bank row run the rules and the rails. On the left, the central bank's vault and refinance desks set and fund the system. On the right, the switch room carries card and UPI payments, credit-bureau scores and the software every loan runs on.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the bank row along the road, the lenders' lanes down both sides, the courtyard in the middle and the groups and state lenders along the back, with the vault and switch room under the bank row.",
   },
 ];
 

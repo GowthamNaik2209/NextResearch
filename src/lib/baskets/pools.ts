@@ -1,5 +1,5 @@
 // Industry pools: how an industry's revenue, profit and market value split across its layers and
-// companies, from the covered companies' latest-year figures. Pure and dependency-free, so the
+// companies, from the covered companies' latest-year figures. Pure (no fetching), so the
 // server builder (./pools-data.ts) and the panel (src/components/charts/IndustryPools.tsx) share one
 // definition; pools.test.ts pins it.
 //
@@ -7,6 +7,9 @@
 // the industry's total. Margin, growth, P/E and ROCE are rates, worked out per layer from the same
 // companies (margin = the layer's profit over its revenue, not an average of margins; ROCE, which
 // has no capital figure to add up, is the median, as are P/B, ROE and the lender and insurer figures).
+// A company's P/E is the company table's (trailing twelve months), the one every page shows; a
+// layer's is its market cap over the earnings those P/Es imply (each company's market cap ÷ its
+// P/E), so the market-cap-weighted way a layer's P/E has always been added up.
 //
 // Two kinds of company are handled apart:
 //  - Low exposure: the figures are company-wide, not segment revenue, so a group that earns most of
@@ -25,6 +28,7 @@
 // insurers, solvency to every insurer; P/B and ROE apply to every company.
 
 import { isLifeInsurer, type CompanyKind } from "@/lib/financials/kinds";
+import { median } from "@/lib/math";
 
 export type PoolCompany = {
   ticker: string;
@@ -34,6 +38,8 @@ export type PoolCompany = {
   rev: [number | null, number | null];
   np: [number | null, number | null];
   mcapCr: number | null;
+  /** The company table's P/E (trailing twelve months, kpi[0]), as the rest of the site shows it; at or below zero, a loss. */
+  pe?: number | null;
   /** Return on capital employed, %. */
   roce: number | null;
   /** Why its profit is left out (a one-off year), when it is. */
@@ -57,7 +63,8 @@ export type PoolCompany = {
   insurerFresh?: "fresh" | "stale";
 };
 
-export type PoolLayer = { name: string; color: string };
+/** `zone`: the 3D map's zone id for the layer (Pro tables of that layer open on it). */
+export type PoolLayer = { name: string; color: string; zone?: string };
 
 export type IndustryPools = {
   slug: string;
@@ -168,12 +175,8 @@ const marginOk = (c: PoolCompany) => profitOk(c) && kindOf(c) === "operating";
 const MEDIAN_RATES = new Set<PoolMetricId>(["roce", "pb", "roe", "roa", "gnpa", "nnpa", "vnb", "combined", "solvency"]);
 const own = (v: number | null | undefined) => (num(v) ? v : null);
 
-function median(xs: number[]): number | null {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = s.length >> 1;
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
+/** The earnings a company's table P/E implies, ₹ Cr: market cap ÷ P/E; null without a positive P/E (or a one-off year). */
+const peEarnings = (c: PoolCompany) => (profitOk(c) && num(c.pe) && c.pe > 0 && num(c.mcapCr) ? c.mcapCr / c.pe : null);
 
 /** One company's value on a metric, or null when it has none (no figure, a loss for P/E, a one-off year for profit). */
 export function companyValue(c: PoolCompany, id: PoolMetricId): number | null {
@@ -191,7 +194,7 @@ export function companyValue(c: PoolCompany, id: PoolMetricId): number | null {
     case "growth":
       return num(r0) && num(r1) && r0 > 0 ? r1 / r0 - 1 : null;
     case "pe":
-      return profitOk(c) && num(p1) && p1 > 0 && num(c.mcapCr) ? c.mcapCr / p1 : null;
+      return peEarnings(c) != null ? c.pe! : null;
     case "roce":
       return kindOf(c) === "operating" && num(c.roce) ? c.roce : null;
     case "pb":
@@ -230,8 +233,8 @@ export function groupValue(cs: PoolCompany[], id: PoolMetricId): number | null {
     const r = both((c) => c.rev[1], (c) => c.rev[0]);
     return r && r[1] > 0 ? r[0] / r[1] - 1 : null;
   }
-  // P/E: the layer's market cap over its profit.
-  const r = both((c) => c.mcapCr, (c) => (profitOk(c) ? c.np[1] : null));
+  // P/E: the layer's market cap over the earnings its companies' table P/Es imply.
+  const r = both((c) => (peEarnings(c) != null ? c.mcapCr : null), peEarnings);
   return r && r[1] > 0 ? r[0] / r[1] : null;
 }
 
