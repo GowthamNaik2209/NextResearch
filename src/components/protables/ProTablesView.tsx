@@ -16,14 +16,18 @@ import { ProMetricPicker } from "./ProMetricPicker";
 // Pro tables: every listed covered company in one industry, with the figures the visitor picks as
 // columns (docs/superpowers/specs/2026-12-05-pro-tables-design.md). The data comes from
 // /api/industry/<slug>/pro, kept per industry for the page visit. A cold industry answers before every
-// stock's prices are read (`partial`): the rows show at once and the view asks again every 10 s for
-// as long as each answer brings more, stopping after three asks in a row with nothing new. Chips and
+// stock's prices are read (`partial`): the rows show at once and the view asks again every 10 s while
+// each answer brings more; after three asks in a row with nothing new (the day's market returns can
+// still be in the works for a few minutes) it keeps asking once a minute, for up to 15 minutes. Chips and
 // sort are the visitor's one set (pref-store), so switching industry keeps them. With `layer` (the 3D
 // map's Compare companies) the table holds only that layer's companies, with their exposure there.
 
 const cache = new Map<string, ProTableData>();
 const RETRY_MS = 10_000;
 const MAX_FLAT = 3;
+// Past MAX_FLAT asks with nothing new: once a minute, up to 15 more asks.
+const SLOW_RETRY_MS = 60_000;
+const MAX_SLOW = 15;
 
 type Fail = "missing" | "failed";
 type Got = { slug: string; reload: number; data: ProTableData | null; fail: Fail | null; asking: boolean };
@@ -70,9 +74,9 @@ function useProTable(slug: string, reload: number): Got {
           last = p;
         }
         const data = cache.get(slug)!;
-        const asking = data.partial && flat < MAX_FLAT;
+        const asking = data.partial && flat < MAX_FLAT + MAX_SLOW;
         setGot({ slug, reload, data, fail: null, asking });
-        if (asking) timer = setTimeout(() => ask(attempt + 1), RETRY_MS);
+        if (asking) timer = setTimeout(() => ask(attempt + 1), flat < MAX_FLAT ? RETRY_MS : SLOW_RETRY_MS);
       });
     };
     ask(cached ? 1 : 0);

@@ -13,14 +13,13 @@ import { getSector } from "@/lib/sector-content";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
 import { isoDay } from "@/lib/financials/rows";
-import { latestDueTradingDay } from "@/lib/financials/trading-day";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { byDeadline } from "@/lib/baskets/run";
 import { PERIODS, type Period } from "@/lib/baskets/periods";
 import { seriesStats } from "@/lib/baskets/stats";
 import { sinceDays } from "@/lib/prices/bars";
 import { getMarketStocks } from "@/lib/landing/market-data";
-import { PRICES_TAG } from "@/lib/prices/store";
+import { lastTradingDay } from "@/lib/baskets/ideas-data";
 import { peekCached } from "@/lib/live/cache";
 import { loadBasket, PanelPending, type BasketData } from "@/lib/signals/data";
 import { readingsNow, type Reading } from "@/lib/signals/readings";
@@ -55,7 +54,6 @@ export type StoredSeries = "none" | "short" | "unread";
 const PRICES_BUDGET_MS = 8_000;
 // Stocks read at once (the store's own gate lets two database reads through at a time).
 const CONCURRENCY = 8;
-const REVALIDATE_SECONDS = 3_600;
 
 const LOADING = "Prices loading";
 const NO_PRICES = "No price history";
@@ -464,36 +462,61 @@ async function assemble(slug: string): Promise<ProTableData | null> {
 // Outside a Next server (a script) unstable_cache has no cache and throws: build without it.
 const noNextCache = (e: unknown) => e instanceof Error && e.message.includes("incrementalCache missing");
 
+// The finished tables, kept in the shared data cache. The table is never BUILT inside unstable_cache:
+// an unstable_cache called inside another one skips the shared cache (Next's isNestedUnstableCache),
+// so the market returns, the price store's series and the risk statistics the build reads would each
+// be worked out again from the database, lose their time budgets, and leave the table blank and
+// partial on every ask. So the build runs outside, and this cache only stores what it hands over:
+// its callback answers the table being stored (`handing`) and throws NotKept otherwise, which makes a
+// lookup a plain read that stores nothing. The key holds the price store's last close (the Nifty 50's,
+// the day the market returns and readings run to) and the company table's date, so the evening's
+// price top-up or a newly published run is a new entry; with no clock and no tag an entry never goes
+// stale, so Next never re-runs the callback in the background (it would only throw NotKept).
+class NotKept extends Error {}
+const handing = new Map<string, ProTableData>();
+const handKey = (slug: string, day: string, figures: string) => `${slug}|${day}|${figures}`;
+const keptTable = unstable_cache(
+  async (slug: string, day: string, figures: string): Promise<ProTableData> => {
+    const data = handing.get(handKey(slug, day, figures));
+    if (!data) throw new NotKept();
+    return data;
+  },
+  ["pro-table-v4"],
+  { revalidate: false },
+);
+
 /**
  * An industry's (or index's) Pro table, null for an unknown or muted one. Kept in the shared data cache
- * per trading day (the daily price top-up expires PRICES_TAG) only when complete (not `partial`): a
- * partial answer goes out as it is and the next ask builds again.
+ * per last close and company-table date only when complete (not `partial`): a partial answer goes out
+ * as it is and the next ask builds again.
  */
 export async function buildProTable(slug: string): Promise<ProTableData | null> {
   // An unknown or muted slug answers null before any cache entry is made, so junk addresses add none.
   await ensureFinancials();
   const sector = getSector(slug);
   if (!sector || sector.muted) return null;
-  const day = latestDueTradingDay(new Date()).toISOString().slice(0, 10);
-  const partial: { data: ProTableData | null } = { data: null };
-  const kept = unstable_cache(
-    async () => {
-      const data = await assemble(slug);
-      if (data?.partial) {
-        partial.data = data;
-        // Thrown so it is not kept; buildProTable answers with it below.
-        throw new Error(`pro tables: ${slug} not complete yet (${data.pending.length} stocks still loading)`);
-      }
-      return data;
-    },
-    ["pro-table-v3", slug, day],
-    { revalidate: REVALIDATE_SECONDS, tags: [PRICES_TAG] },
-  );
+  const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
+  // No last close (the store and Yahoo both down): build, but keep nothing under an unknown day.
+  if (!day) return assemble(slug);
+  const figures = dataAsOf();
   try {
-    return await kept();
+    return await keptTable(slug, day, figures);
   } catch (e) {
-    if (partial.data) return partial.data;
     if (noNextCache(e)) return assemble(slug);
-    throw e;
+    if (!(e instanceof NotKept)) throw e;
   }
+  const data = await assemble(slug);
+  if (data && !data.partial) {
+    const key = handKey(slug, day, figures);
+    handing.set(key, data);
+    try {
+      await keptTable(slug, day, figures);
+    } catch (e) {
+      // Not stored (the data cache refused it): the answer still goes out; the next ask builds again.
+      console.warn(`pro tables: ${slug} built but not kept`, e instanceof Error ? e.message : e);
+    } finally {
+      handing.delete(key);
+    }
+  }
+  return data;
 }
