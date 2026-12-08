@@ -4,10 +4,16 @@
 // last five years. Past prices don't change, so an answer is kept for a day. A broad index with no
 // stored closes through a window (not imported yet, or a window before its stored history) is read
 // from Yahoo's daily history instead, as the charts fall back to it.
+//
+// Only the windows the content defines are read (scenarioWindows: each scenario's "last time this
+// happened"), one after another through the price store's read gate, and each is two index seeks
+// per stock on PriceBar's (key, day) primary key rather than a scan of every bar in the window.
 import { prisma } from "@/lib/prisma";
 import { cached } from "@/lib/live/cache";
 import { HISTORY_FROM, yahooDailyFor } from "@/lib/live/yahoo";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
+import { listScenarios } from "@/lib/sector-content/scenarios";
+import { gatedStoreRead } from "./store";
 
 const DAY = 86_400_000;
 // A stock whose first stored close is more than this after the window opens wasn't trading yet.
@@ -58,14 +64,56 @@ const yahooIndexHistory = (symbol: string) =>
  */
 export const yahooFallbackFor = (indexSymbol: string) => indexSymbol !== BENCHMARKS.nifty50.symbol;
 
+/** `from:to` of every episode the page's scenarios define: the only windows /api/episodes reads. */
+export function scenarioWindows(slug: string): Set<string> {
+  const out = new Set<string>();
+  for (const sc of listScenarios(slug)) if (sc.episode) out.add(`${sc.episode.from}:${sc.episode.to}`);
+  return out;
+}
+
+/**
+ * The `w` parameter's windows (`from:to,from:to`), each one the page's scenarios define, without
+ * repeats; or why it is refused. An answer is only ever for windows the content has, so neither the
+ * database nor the cache can be handed made-up ones.
+ */
+export function parseWindows(param: string, allowed: ReadonlySet<string>): { windows: EpisodeWindow[] } | { error: string } {
+  const parts = [...new Set(param.split(",").filter(Boolean))];
+  if (!parts.length) return { error: "no windows" };
+  if (parts.length > allowed.size) return { error: "too many windows" };
+  const windows: EpisodeWindow[] = [];
+  for (const part of parts) {
+    if (!allowed.has(part)) return { error: "unknown window" };
+    const [from, to] = part.split(":");
+    windows.push({ from, to });
+  }
+  return { windows };
+}
+
+type Ends = { key: string; fday: Date; fclose: number; lday: Date; lclose: number };
+
+// Each key's first and last close inside the window: two seeks on the (key, day) primary key per key,
+// not a scan of every bar in it (a deep-history window over the Nifty 500 is millions of rows).
 async function readWindow(keys: string[], w: EpisodeWindow): Promise<Map<string, number>> {
-  const from = new Date(`${w.from}T00:00:00Z`);
-  const to = new Date(`${w.to}T00:00:00Z`);
-  const [firsts, lasts] = await Promise.all([
-    prisma.$queryRaw<Close[]>`SELECT DISTINCT ON ("key") "key", "day", "close" FROM "PriceBar" WHERE "key" = ANY(${keys}) AND "day" >= ${from} AND "day" <= ${to} ORDER BY "key", "day" ASC`,
-    prisma.$queryRaw<Close[]>`SELECT DISTINCT ON ("key") "key", "day", "close" FROM "PriceBar" WHERE "key" = ANY(${keys}) AND "day" >= ${from} AND "day" <= ${to} ORDER BY "key", "day" DESC`,
-  ]);
-  return windowMoves(firsts, lasts, w);
+  const rows = await gatedStoreRead(
+    () => prisma.$queryRaw<Ends[]>`
+      SELECT k."key", f."day" AS "fday", f."close" AS "fclose", l."day" AS "lday", l."close" AS "lclose"
+      FROM unnest(${keys}::text[]) AS k("key")
+      CROSS JOIN LATERAL (
+        SELECT b."day", b."close" FROM "PriceBar" b
+        WHERE b."key" = k."key" AND b."day" >= ${w.from}::date AND b."day" <= ${w.to}::date
+        ORDER BY b."day" ASC LIMIT 1
+      ) f
+      CROSS JOIN LATERAL (
+        SELECT b."day", b."close" FROM "PriceBar" b
+        WHERE b."key" = k."key" AND b."day" >= ${w.from}::date AND b."day" <= ${w.to}::date
+        ORDER BY b."day" DESC LIMIT 1
+      ) l`,
+  );
+  return windowMoves(
+    rows.map((r) => ({ key: r.key, day: r.fday, close: r.fclose })),
+    rows.map((r) => ({ key: r.key, day: r.lday, close: r.lclose })),
+    w,
+  );
 }
 
 /** Every given stock's move, and the index's (default the Nifty 50), over each window. */
@@ -74,9 +122,11 @@ export async function episodeMoves(tickers: string[], windows: EpisodeWindow[], 
   const keys = [...new Set([...tickers, index])].sort();
   // Answers whose index move is missing only because Yahoo couldn't be read: held 10 s, not a day.
   const partial = new WeakSet<EpisodeResult>();
-  return Promise.all(
-    windows.map((w) =>
-      cached(
+  // One window at a time: each read waits its turn at the gate rather than queueing them all at once.
+  const out: EpisodeResult[] = [];
+  for (const w of windows) {
+    out.push(
+      await cached(
         `episode2:${index}:${w.from}:${w.to}:${keys.join(",")}`,
         DAY,
         async () => {
@@ -99,6 +149,7 @@ export async function episodeMoves(tickers: string[], windows: EpisodeWindow[], 
         },
         (r) => partial.has(r),
       ),
-    ),
-  );
+    );
+  }
+  return out;
 }

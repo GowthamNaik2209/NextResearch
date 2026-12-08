@@ -13,12 +13,16 @@
 //   npx tsx scripts/refresh-financials.ts --add=MAXHEALTH,BSE [--apply]   add companies we don't cover
 //       yet (IPO peers, a new industry's suppliers): full history and ratios from Screener
 //
-// Writes go to DATABASE_URL (.env); the run prints which database first. --apply claims today's
-// FinancialsRun (today in IST; it waits if an automatic chunk holds the lease), writes a KpiSnapshot
-// dated today for every company it could read, then publishes the run, so the whole site moves to
-// today's date together; one that could not be read keeps its older snapshot and date. The site picks
-// it up within about half an hour (src/lib/financials/load.ts), no deploy. Run during market hours it
-// publishes intraday prices under today's date, and the automatic refresh then skips today.
+// Writes go to DATABASE_URL (.env); the run prints which database first. --apply claims the
+// FinancialsRun of the latest trading day whose figures are due (latestDueTradingDay: today from
+// 18:30 IST on a trading day, else the trading day before; it waits if an automatic chunk holds the
+// lease), writes a KpiSnapshot dated that day for every company it could read, then publishes the
+// run, so the whole site moves to that date together; one that could not be read keeps its older
+// snapshot and date. The site picks it up within about half an hour (src/lib/financials/load.ts), no
+// deploy. Screener's pages carry the live price, so between 09:00 and 18:30 IST on a trading day
+// --apply would date intraday prices as the last close: it refuses then unless --force is given.
+// Before publishing it runs the same check as the automatic run (src/lib/financials/sanity.ts: key
+// ratios blank or jumping against the last published run) and refuses when it fails, unless --force.
 // Revenue and profit history is NOT overwritten (it is curated, with basis notes); instead the run
 // reports any company whose authored years differ from Screener's by more than 3% (written to
 // scripts/.refresh-financials-report.json) for a person to check, and --fix-history replaces the ones
@@ -35,7 +39,9 @@ import { hasQuote } from "../src/lib/financials/no-quote";
 import { formatAsOf } from "../src/lib/financials/rows";
 import { readCompanyTable, readPublishedCutoff } from "../src/lib/financials/query";
 import { claimRun, fetchSnapshot, fiscalColumns, isStandalone, listingBound, noteAfterHistoryFix, listedIposToAdd, newCompanyFigures, newCompanyWriteOptions, publishRun, releaseRun, ScreenerBlocked, withSnapshot, type Run, type Snap } from "../src/lib/financials/refresh";
-import { istDay } from "../src/lib/financials/trading-day";
+import { istDay, isTradingDay, latestDueTradingDay } from "../src/lib/financials/trading-day";
+import { istMinutes } from "../src/lib/ist";
+import { checkRunSanity } from "../src/lib/financials/sanity";
 import { writeFinancials } from "../src/lib/financials/write";
 import { databaseLabel, scriptPrisma } from "./db";
 
@@ -43,12 +49,15 @@ const ROOT = path.resolve(__dirname, "..");
 
 const args = process.argv.slice(2);
 const APPLY = args.includes("--apply");
+const FORCE = args.includes("--force");
 const FIX_HISTORY = new Set(args.find((a) => a.startsWith("--fix-history="))?.split("=")[1]?.split(",") ?? []);
 const REPORT = path.join(ROOT, "scripts/.refresh-financials-report.json");
 const ADD = args.find((a) => a.startsWith("--add="))?.split("=")[1]?.split(",") ?? null;
 const ONLY = args.find((a) => a.startsWith("--only"))?.split("=")[1]?.split(",") ?? (args.includes("--only") ? args[args.indexOf("--only") + 1].split(",") : null);
-// Today in IST at UTC midnight: one snapshot per company per day (re-running the same day updates it).
-const SNAPSHOT_DATE = istDay(new Date());
+// The latest trading day whose figures are due, at UTC midnight: one snapshot per company per day
+// (re-running the same day updates it).
+const NOW = new Date();
+const SNAPSHOT_DATE = latestDueTradingDay(NOW);
 const SNAPSHOT = formatAsOf(SNAPSHOT_DATE);
 // Long enough for a full run; released (or published) at the end, and it lapses if the script dies.
 const LEASE_SECONDS = 60 * 60;
@@ -80,8 +89,17 @@ async function claimToday(): Promise<Run> {
   throw new Error("Could not claim the refresh run (another refresh holds it); try again in a few minutes");
 }
 
+/** Between 09:00 and 18:30 IST on a trading day: Screener shows the session's live prices, not a close. */
+function duringSession(now: Date): boolean {
+  const minutes = istMinutes(now.getTime());
+  return isTradingDay(istDay(now)) && minutes >= 9 * 60 && minutes < 18 * 60 + 30;
+}
+
 async function main() {
   console.log(`company table: ${databaseLabel()}`);
+  if (APPLY && !ADD && duringSession(NOW) && !FORCE) {
+    throw new Error(`It is market hours (IST): Screener's prices are live, and --apply would date them ${SNAPSHOT} (the last close). Run after 18:30 IST, or add --force.`);
+  }
   const table = new Map(Object.entries(await readCompanyTable(prisma)));
   if (ADD) return addEntries(table);
   if (ONLY && APPLY) throw new Error("--apply with --only would leave other companies on an older date; refresh everything");
@@ -92,6 +110,9 @@ async function main() {
   if (ipos.length) console.log(`newly listed IPOs to add: ${ipos.map((i) => i.ticker).join(", ")}`);
   console.log(`${todo.length} companies, snapshot ${SNAPSHOT}${APPLY ? "" : " (dry run)"}`);
   const run = APPLY ? await claimToday() : null;
+  // A re-run of a day already published shows its writes at once; a new day's stay hidden until published.
+  const wasPublished = run?.status === "PUBLISHED";
+  let publishedHere = false;
 
   try {
     const results = new Map<string, Snap | null>();
@@ -163,7 +184,22 @@ async function main() {
     if (!run) return;
     for (const u of updates) await writeFinancials(prisma, u.f, SNAPSHOT_DATE, { identity: { name: u.name ?? u.f.ticker, listed: true, role: "" }, history: u.history, lender: u.lender });
     Object.assign(run, { done: updates.length, total: todo.length, failed });
+    const sanity = await checkRunSanity(prisma, SNAPSHOT_DATE);
+    if (!sanity.ok) {
+      console.log(`\nThe figures look broken next to the last published run: ${sanity.reasons.join("; ")}`);
+      if (!FORCE) {
+        console.log(
+          wasPublished
+            ? "This day was already published, so the new snapshots show now. Check them, then re-run (with --force if they are right)."
+            : "Not published (the snapshots are written but hidden). Check them, then re-run with --force to publish.",
+        );
+        process.exitCode = 1;
+        return;
+      }
+      console.log("--force: publishing anyway");
+    }
     await publishRun(prisma, run);
+    publishedHere = true;
     console.log(`wrote ${updates.length} snapshots dated ${SNAPSHOT} and published them`);
     if (failed.length) {
       console.log("\nNot refreshed (kept their older snapshot and date) - fix by hand or re-run:");
@@ -171,7 +207,7 @@ async function main() {
       process.exitCode = 1;
     }
   } finally {
-    if (run && run.status !== "PUBLISHED") await releaseRun(prisma, run).catch(() => {});
+    if (run && !publishedHere) await releaseRun(prisma, run).catch(() => {});
   }
 }
 

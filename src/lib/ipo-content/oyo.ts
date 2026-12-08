@@ -2,8 +2,8 @@ import type { IpoReport } from "./types";
 
 // PRISM (formerly Oravel Stays, OYO's parent): confidential pre-filing Dec 2025, SEBI observations
 // Jun 2026, UDRHP-I filed 30 Jun 2026; an addendum dated 21 Oct 2026 halved the fresh issue to
-// ₹3,350 Cr and dropped the pre-IPO placement. No RHP, price band or dates as of late Nov 2026;
-// ET (23 Nov 2026) reports a Jan-Mar 2027 launch at ₹20,000-22,000 Cr, not a company figure.
+// ₹3,350 Cr and dropped the pre-IPO placement. On 7 Dec 2026 it set a ₹12-13 price band: anchor
+// bids 10 Dec, issue open 11-15 Dec, allotment 16 Dec, listing expected 18 Dec (Kotak Neo, Inc42).
 // FY23-FY25 and 9M FY26 figures are from the UDRHP-I (as reported); FY26 is from the company's
 // annual report as reported by Inc42 (Aug 2026), not yet from an offer document.
 export const oyo: IpoReport = {
@@ -13,36 +13,35 @@ export const oyo: IpoReport = {
   icon: "OYO",
   sectorLabel: "Travel tech & hospitality platforms",
   tagline: "Asset-light hotel and homes platform, now profitable, raising ₹3,350 Cr to cut debt",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
-    stage: "approved",
-    label: "SEBI approved",
-    detail:
-      "SEBI cleared the confidential filing in early June 2026 (reported 2 Jun; one report cites a 5 Jun observation letter) and the UDRHP-I was filed on 30 Jun. A 21 Oct 2026 addendum halved the fresh issue to ₹3,350 Cr and dropped the pre-IPO placement. No RHP, price band or issue dates have been announced; The Economic Times reported on 23 Nov 2026 that the issue may launch in Jan-Mar 2027 at a ₹20,000-22,000 Cr valuation, which the company has not confirmed.",
+    stage: "upcoming",
+    label: "Opens 11 Dec",
+    detail: "",
   },
   timeline: [
-    { date: "20 Dec 2025", event: "Shareholders approve ₹6,650 Cr fresh issue", done: true },
-    { date: "Dec 2025", event: "Confidential pre-filing of DRHP with SEBI", done: true },
     { date: "2 Jun 2026", event: "SEBI observations received (reported)", done: true },
-    { date: "30 Jun 2026", event: "UDRHP-I filed publicly; 21-day comment period", done: true },
-    { date: "Jul 2026", event: "Institutional roadshow begins", done: true },
-    { date: "Aug 2026", event: "FY26 results: PAT ₹994 Cr in annual report", done: true },
+    { date: "30 Jun 2026", event: "UDRHP-I filed publicly with a ₹6,650 Cr fresh issue", done: true },
     { date: "21 Oct 2026", event: "Addendum: fresh issue halved to ₹3,350 Cr; pre-IPO placement dropped", done: true },
-    { date: "Jan-Mar 2027", event: "RHP, price band and issue dates (launch window reported by ET, unconfirmed)", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "10 Dec 2026", open: "11 Dec 2026", close: "15 Dec 2026", allotment: "16 Dec 2026", listing: "18 Dec 2026" },
+    note: "Employees get ₹1 off a share.",
+  },
 
   issue: {
-    size: "Up to ₹3,350 Cr (fresh issue; cut from ₹6,650 Cr)",
+    size: "₹3,350 Cr (fresh issue; cut from ₹6,650 Cr)",
     totalCr: 3350,
     freshCr: 3350,
     ofsCr: 0,
-    priceBand: null,
-    lotSize: null,
-    faceValue: null,
-    valuation: "Reported ₹20,000-22,000 Cr (~US$2.1-2.3bn) expected valuation, roughly flat on its last private round (The Economic Times, 23 Nov 2026); not a company figure. Earlier reports of US$7-8bn (Dec 2025) are no longer current",
-    valuationCr: null,
-    reservation: null,
+    priceBand: "₹12 - 13",
+    lotSize: "1,153 shares (₹14,989 at the upper band)",
+    faceValue: "₹1",
+    valuation: "~₹22,957 Cr (~US$2.47bn) market cap at the upper band, against US$7-8bn reported in Dec 2025",
+    valuationCr: 22957,
+    reservation: "QIB at least 75% · NII up to 15% · Retail up to 10% · employee quota at ₹1 off",
     exchanges: "NSE, BSE",
     leadManagers: [
       "Axis Capital",
@@ -58,15 +57,15 @@ export const oyo: IpoReport = {
   },
 
   stance: {
-    label: "Turnaround, priced later",
+    label: "Turnaround at a reset price",
     tone: "neutral",
-    line: "The business is now profitable and far more global, but profit quality (tax credits), US concentration and legal overhangs need weighing once a price band is set.",
+    line: "The business is now profitable and far more global, but profit quality (tax credits), US concentration and legal overhangs weigh against a price about a third of earlier hopes.",
   },
   keyStats: [
     { label: "Fresh issue", value: "₹3,350 Cr", sub: "halved in Oct 2026; no OFS, no pre-IPO placement" },
     { label: "Revenue, FY26", value: "₹9,358 Cr", sub: "+50% YoY (annual report, via Inc42)" },
     { label: "Gross booking value, FY26", value: "₹30,683 Cr", sub: "+88.5%, G6 full year" },
-    { label: "Global storefronts", value: "2.94 lakh", sub: "Dec 2025 (UDRHP-I)" },
+    { label: "Market cap at ₹13", value: "₹22,957 Cr", sub: "~2.5x FY26 revenue; ~23x FY26 PAT" },
   ],
   thesis: [
     {
@@ -185,7 +184,7 @@ export const oyo: IpoReport = {
     { name: "Yatra Online", ticker: "YATRA", note: "Online travel agency; closest listed platform peer in India" },
   ],
   valuationNote:
-    "At the reported ₹20,000-22,000 Cr (ET, 23 Nov 2026; not a company figure, and not stated as pre- or post-issue), PRISM would be priced at about 2.1-2.4x FY26 revenue of ₹9,358 Cr and ~20-22x FY26 reported PAT of ₹994 Cr. Excluding the ₹595-678 Cr deferred-tax credit, the multiple of profit (P/E) would be ~50-70x. Compare these multiples with the listed hotel owners in the peer table below; they own their hotels, so they are only a partial comparison.",
+    "At the ₹13 upper band PRISM is valued at ~₹22,957 Cr: about 2.5x FY26 revenue of ₹9,358 Cr and ~23x FY26 reported PAT of ₹994 Cr. Excluding the ₹595-678 Cr deferred-tax credit, the multiple of profit (P/E) is ~58-73x. Compare these multiples with the listed hotel owners in the peer table below; they own their hotels, so they are only a partial comparison.",
 
   strengths: [
     { title: "Global scale with an asset-light model", body: "About 2.94 lakh storefronts in 35+ countries without owning real estate, so growth needs little capital beyond technology and sales." },
@@ -202,9 +201,9 @@ export const oyo: IpoReport = {
   ],
 
   outlook: {
-    bull: "Debt repayment and G6 margin gains push FY27 operating profit well above FY26, premium India hotels keep growing 30%+, and the market re-rates PRISM above the reported ₹20,000-22,000 Cr as a global hospitality platform.",
-    base: "The IPO launches in Jan-Mar 2027 near the reported ₹20,000-22,000 Cr, GBV growth slows to ~20% as G6 laps its first full year, and reported profit rises mainly from lower interest, though the smaller issue retires less debt.",
-    bear: "US travel softens, litigation or the Zostel matter dents equity, and without tax credits earnings look thin even at ₹20,000-22,000 Cr, delaying the issue again or forcing a price below the reported range.",
+    bull: "Debt repayment and G6 margin gains push FY27 operating profit well above FY26, premium India hotels keep growing 30%+, and the market re-rates PRISM well above its ~₹22,957 Cr issue value as a global hospitality platform.",
+    base: "The issue lists near its ~₹22,957 Cr value, GBV growth slows to ~20% as G6 laps its first full year, and reported profit rises mainly from lower interest, though the smaller issue retires less debt.",
+    bear: "US travel softens, litigation or the Zostel matter dents equity, and without tax credits earnings look thin even at ~₹23,000 Cr, so the shares trade below the ₹13 issue price.",
   },
 
   sources: [
@@ -213,8 +212,8 @@ export const oyo: IpoReport = {
     { title: "OYO parent Prism files updated DRHP, seeks Rs 6,650 crore via fresh issue", source: "Upstox News", url: "https://upstox.com/news/market-news/ipo/oyo-parent-prism-files-updated-drhp-for-ipo-seeks-6-650-crore-via-fresh-issue/article-196091/", year: "2026" },
     { title: "OYO parent PRISM receives SEBI approval for IPO", source: "Entrackr", url: "https://entrackr.com/news/oyo-parent-prism-receives-sebi-approval-for-ipo-11900579", year: "2026" },
     { title: "OYO parent PRISM's FY26 profit rises 4x to Rs 994 Cr", source: "Inc42", url: "https://inc42.com/buzz/oyo-parent-prisms-fy26-profit-skyrockets-4x-yoy-to-%e2%82%b9994-cr/", year: "2026" },
-    { title: "OYO's third stab at IPO", source: "Inc42", url: "https://inc42.com/buzz/oyos-third-stab-at-ipo-funding-slips-in-h1-2026-more/", year: "2026" },
     { title: "PRISM (OYO) IPO: Oct 2026 addendum, issue size, share count and valuation", source: "Priveq (reading the 21 Oct 2026 addendum)", url: "https://priveq.in/blog/prism-oyo-ipo-drhp-decode-issue-share-count-and-valuation", year: "2026" },
-    { title: "OYO may launch IPO in Jan-Mar quarter at flat valuation: report", source: "Inshorts (The Economic Times report, 23 Nov 2026)", url: "https://inshorts.com/en/news/oyo-may-launch-ipo-in-jan-mar-quarter-at-flat-valuation--report-1795433494782", year: "2026" },
+    { title: "OYO parent PRISM sets IPO price band at ₹12-13 for ₹3,350 Cr offer opening 11 December", source: "Kotak Neo", url: "https://www.kotakneo.com/news/ipos/oyo-parent-prism-sets-ipo-price-band-rs-3350-crore-offer-opens-11-december/", year: "2026" },
+    { title: "OYO parent PRISM sets ₹12-13 IPO price band, eyes ₹23,000 Cr valuation", source: "Inc42", url: "https://inc42.com/buzz/oyo-parent-prism-sets-%E2%82%B912-13-ipo-price-band-eyes-%E2%82%B923000-cr-valuation/", year: "2026" },
   ],
 };

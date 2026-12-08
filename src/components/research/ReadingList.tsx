@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import type { Deck } from "@/lib/sector-content/reports";
 import type { IpoDeck } from "@/lib/ipo-content";
@@ -33,42 +34,51 @@ type View = (typeof VIEWS)[number]["id"];
 // dive card's Charts button opens a pop-up with one stock's price chart, picked by industry, layer
 // and stock (`?view=charts&sector=<slug>`, shareable); basket backtests live in Baskets. The left
 // tabs filter both views; the IPOs tab holds the IPO decks (`?ipo=<slug>` lands on it with that deck open).
+//
+// The deep-link parameters are read in the browser (DeepLink, below), so the pages that show this
+// block are the same for every visitor and can be served from the cache (ISR). A deep-linked deck,
+// or the Charts pop-up's stock lists, load when opened, as they do from a card.
+type Link = { report?: string; ipo?: string; view?: string; sector?: string };
+
 export function ReadingList({
   decks,
-  initialDeck,
   ipos,
-  initialIpoDeck,
   sectorCards,
+  initialDeck,
+  initialIpoDeck,
   chartIndustries,
-  initial,
-  initialIpo,
-  initialView = "deep",
-  initialSector,
-  initialCharts = false,
 }: {
   decks: DeckCard[];
-  /** The deck a ?report= link opens, built with the page; any other deck loads when opened. */
-  initialDeck?: Deck;
   ipos: IpoCard[];
-  /** The IPO deck a ?ipo= link opens, built with the page. */
-  initialIpoDeck?: IpoDeck;
   sectorCards: SectorCard[];
-  /** Every industry's layers and stocks for the Charts pop-up: in the page on a ?view=charts link, else fetched on first use. */
+  /** The decks a ?report= / ?ipo= link opens, when the page has them; else they load when opened. */
+  initialDeck?: Deck;
+  initialIpoDeck?: IpoDeck;
+  /** Every industry's layers and stocks for the Charts pop-up, when the page has them; else fetched on first use. */
   chartIndustries?: ChartPickerIndustry[];
-  initial?: string;
-  initialIpo?: string;
-  initialView?: View;
-  initialSector?: string;
-  /** `?view=charts`: open the Charts pop-up on `initialSector` (or the first industry). */
-  initialCharts?: boolean;
 }) {
-  const [view, setView] = useState<View>(initialView);
+  const [view, setView] = useState<View>("deep");
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("all");
   // The industry the Charts pop-up is open on (null when closed): a card's Charts button, or a ?view=charts link.
-  const [chartSlug, setChartSlug] = useState<string | null>(initialCharts ? (initialSector ?? "") : null);
+  const [chartSlug, setChartSlug] = useState<string | null>(null);
   // A ?view=charts link opens the pop-up over the top of the page; closing it brings the Analysis
   // block into view (on the landing page it is a screen or more down).
   const blockRef = useRef<HTMLDivElement>(null);
-  const fromLink = useRef(initialCharts);
+  const fromLink = useRef(false);
+  // The page's deep link, once read (null until then: the effects below leave the URL alone so they
+  // can't strip a parameter before it is applied).
+  const [link, setLink] = useState<Link | null>(null);
+  const initial = link?.report;
+  const initialIpo = link?.ipo;
+  const onLink = useCallback((l: Link) => {
+    setLink(l);
+    if (l.view === "reports") setView("reports");
+    if (l.ipo) setTab("ipo");
+    if (l.view === "charts") {
+      fromLink.current = true;
+      setChartSlug(l.sector ?? "");
+    }
+  }, []);
   const closeCharts = useCallback(() => {
     setChartSlug(null);
     if (fromLink.current) blockRef.current?.scrollIntoView({ block: "start" });
@@ -82,17 +92,16 @@ export function ReadingList({
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
   }, []);
   useEffect(() => {
-    if (chartSlug !== null) return;
+    if (chartSlug !== null || !link) return;
     const url = new URL(window.location.href);
     if (url.searchParams.get("view") !== "charts") return;
     url.searchParams.delete("view");
     url.searchParams.delete("sector");
     url.searchParams.delete("bview");
     window.history.replaceState(window.history.state, "", url);
-  }, [chartSlug]);
+  }, [chartSlug, link]);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const closeDeck = useCallback(() => setOpenSlug(null), []);
-  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>(initialIpo ? "ipo" : "all");
   const open = decks.find((d) => d.slug === openSlug) ?? null;
   const shown = decks.filter((d) => tab === "all" || d.category === tab);
 
@@ -130,6 +139,7 @@ export function ReadingList({
   }, []);
 
   useEffect(() => {
+    if (!link) return;
     const url = new URL(window.location.href);
     // Deep dive is the default, so it needs no parameter. The Charts pop-up keeps its own ?view=charts.
     if (view === "reports") url.searchParams.set("view", "reports");
@@ -138,10 +148,13 @@ export function ReadingList({
     // reaches Next's router before it has initialised ("Router action dispatched before
     // initialization" and a state update before mount, seen on the landing page).
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, "", url);
-  }, [view]);
+  }, [view, link]);
 
   return (
     <>
+      <Suspense fallback={null}>
+        <DeepLink onLink={onLink} />
+      </Suspense>
       <div ref={blockRef} className="flex scroll-mt-20 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
       <div role="tablist" aria-label="Report type" className="flex gap-1 self-start rounded-full border border-btn bg-panel p-1">
@@ -245,4 +258,18 @@ function ReportCard({ deck, onOpen }: { deck: DeckCard; onOpen: () => void }) {
       </span>
     </button>
   );
+}
+
+// Reads the page's deep link (?report=, ?ipo=, ?view=, ?sector=) once, in the browser. Its own
+// Suspense boundary keeps the rest of the block in the cached HTML.
+function DeepLink({ onLink }: { onLink: (l: Link) => void }) {
+  const q = useSearchParams();
+  const read = useRef(false);
+  useEffect(() => {
+    if (read.current) return;
+    read.current = true;
+    const get = (k: string) => q.get(k) ?? undefined;
+    onLink({ report: get("report"), ipo: get("ipo"), view: get("view"), sector: get("sector") });
+  }, [q, onLink]);
+  return null;
 }

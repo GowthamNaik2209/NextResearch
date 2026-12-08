@@ -6,30 +6,27 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { ensureProfile } from "@/lib/profile";
 import { safeNext } from "@/lib/safe-next";
+import { SITE_URL } from "@/lib/site";
+import { authErrorCode, cleanDisplayName, resolveAuthOrigin } from "./helpers";
 
-// Used to build the absolute redirect URLs Supabase needs for OAuth and
-// email-confirmation links (signUp's emailRedirectTo, signInWithOAuth's
-// redirectTo). NEXT_PUBLIC_SITE_URL is the source of truth when it's set,
-// but if it's missing or wasn't picked up by a given deployment (e.g. it was
-// added to Vercel after the last build — NEXT_PUBLIC_* vars are inlined at
-// build time, so a dashboard-only change needs a fresh deploy to take
-// effect), silently falling back to "http://localhost:3000" sends mobile
-// users to a dead address once they leave this tab (Google consent screen,
-// or their email app). Derive the real deployed origin from the incoming
-// request's headers instead, and only fall back to localhost when neither
-// source is available (i.e. truly local dev with no request context).
+// The origin for the absolute redirect URLs Supabase needs (signUp's emailRedirectTo,
+// signInWithOAuth's redirectTo); see resolveAuthOrigin for the order. NEXT_PUBLIC_* vars are
+// inlined at build time, so one added in the Vercel dashboard needs a fresh deploy. In production
+// a missing NEXT_PUBLIC_SITE_URL is logged as an error and the canonical SITE_URL is used, so the
+// link never depends on the request's Host header there.
 async function siteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) return configured;
-
   const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  if (host) {
-    const proto = h.get("x-forwarded-proto") ?? "https";
-    return `${proto}://${host}`;
+  const { origin, missingInProduction } = resolveAuthOrigin({
+    configured: process.env.NEXT_PUBLIC_SITE_URL,
+    vercelEnv: process.env.VERCEL_ENV,
+    canonical: SITE_URL,
+    host: h.get("x-forwarded-host") ?? h.get("host"),
+    proto: h.get("x-forwarded-proto"),
+  });
+  if (missingInProduction) {
+    console.error(`auth: NEXT_PUBLIC_SITE_URL is not set in production; auth links use ${origin}. Set it in Vercel and redeploy.`);
   }
-
-  return "http://localhost:3000";
+  return origin;
 }
 
 export async function login(formData: FormData) {
@@ -41,7 +38,7 @@ export async function login(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}&next=${encodeURIComponent(next)}`);
+    redirect(`/login?error=${authErrorCode(error, "login_failed")}&next=${encodeURIComponent(next)}`);
   }
   if (data.user?.email) await ensureProfile(data.user.id, data.user.email);
 
@@ -65,7 +62,7 @@ export async function signup(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/signup?error=${encodeURIComponent(error.message)}${next === "/" ? "" : `&next=${encodeURIComponent(next)}`}`);
+    redirect(`/signup?error=${authErrorCode(error, "signup_failed")}${next === "/" ? "" : `&next=${encodeURIComponent(next)}`}`);
   }
 
   if (data.user?.email && data.session) {
@@ -89,7 +86,8 @@ export async function loginWithGoogle(formData: FormData) {
   });
 
   if (error || !data.url) {
-    redirect(`/login?error=${encodeURIComponent(error?.message ?? "Google sign-in failed")}&next=${encodeURIComponent(next)}`);
+    if (error) console.error("auth: signInWithOAuth failed", error.message);
+    redirect(`/login?error=google_failed&next=${encodeURIComponent(next)}`);
   }
   redirect(data.url);
 }
@@ -103,8 +101,9 @@ export async function logout() {
 
 // Stored in Supabase's own user_metadata rather than a new Profile column —
 // avoids another schema migration for what's just a cosmetic, editable label.
+// Trimmed and capped at 60 characters here, whatever the form allows.
 export async function updateDisplayName(formData: FormData) {
-  const name = String(formData.get("name") ?? "").trim();
+  const name = cleanDisplayName(formData.get("name"));
   if (!name) return;
 
   const supabase = await createClient();

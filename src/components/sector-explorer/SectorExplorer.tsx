@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   companyLinkExposure,
@@ -15,9 +15,8 @@ import {
 import { loadSector } from "@/lib/sector-content/sectors/load";
 import { installFinancials } from "@/lib/financials/store";
 import { indexSeriesFor } from "@/lib/sector-content/benchmarks";
-import { listScenarioSections, listScenarios, scenarioCompanies, scenarioZoneImpacts } from "@/lib/sector-content/scenarios";
-import { mountExplorer, type ExplorerController, type ExplorerDom, type ImpactMap } from "./engine";
-import { GUIDED_TOUR_ENABLED } from "@/lib/feature-flags";
+import { scenarioCompanies, scenarioZoneImpacts, type Scenario, type ScenarioSection } from "@/lib/sector-content/scenario-logic";
+import type { ExplorerController, ExplorerDom, ImpactMap } from "./engine";
 import { track } from "@/lib/analytics";
 import { SupplierDetail } from "./SupplierDetail";
 import { HeatmapStage } from "./HeatmapStage";
@@ -26,41 +25,62 @@ import { combineScenarios, useEpisodes } from "./macro";
 import { CompanyComparison } from "./CompanyComparison";
 import { WatchlistButton } from "./WatchlistButton";
 import { MapSwitcher, type MapListItem } from "./MapSwitcher";
-import { UserMenu } from "@/components/UserMenu";
+import { AccountMenu } from "@/components/AccountSlot";
+import type { SessionUser } from "@/lib/auth-session";
 import { MobileMenu } from "@/components/MobileMenu";
 import { ShortcutLink } from "@/components/KeyboardShortcuts";
 import { BackLink } from "@/components/BackLink";
 import "./explorer.css";
 
-const TOUR_STEP_MS = 3400;
+// The 3D engine (three.js) is its own chunk, fetched only by a 3D map: a heatmap explorer never
+// downloads it, and the panels, lists and rails render while it is on its way. One promise for the
+// visit, so moving between maps doesn't fetch it again.
+let engineLoad: Promise<typeof import("./engine")> | null = null;
+function loadEngine() {
+  if (!engineLoad) {
+    engineLoad = import("./engine");
+    // A failed chunk load (flaky network) shouldn't stick: the next mount tries again.
+    engineLoad.catch(() => (engineLoad = null));
+  }
+  return engineLoad;
+}
 
-const noopSubscribe = () => () => {};
-// Whether the Web Speech API exists — differs between server (always "no") and
-// client, so it's read through useSyncExternalStore (React's sanctioned way to
-// pull in a value that can only be known client-side) rather than written via
-// setState in an effect, which would just be a same-shaped hydration workaround
-// with an extra render instead of none.
-function useSpeechSupported(): boolean {
-  return useSyncExternalStore(
-    noopSubscribe,
-    () => "speechSynthesis" in window,
-    () => false
-  );
+// A controller with no model behind it (the heatmap, a device without WebGL): picking still opens
+// the panel; camera and layer calls do nothing.
+function modelFree(onZoneChange: (zoneId: string | null, reset?: boolean) => void, setHover: (zoneId: string | null) => void): ExplorerController {
+  const noop = () => {};
+  return {
+    selectZone: (id) => onZoneChange(id, !id),
+    setHover,
+    setImpact: noop,
+    flyTo: noop,
+    setTargetLevel: noop,
+    setLevelImmediate: noop,
+    enterDeepDive: noop,
+    exitDeepDive: noop,
+    cycleDeepStage: noop,
+    wake: noop,
+    dispose: noop,
+  };
 }
 
 type Props = {
   slug: string;
   // This sector's company figures by ticker, from the database (the explore page loads them).
   figures: Record<string, SupplierFinancials>;
-  userEmail?: string | null;
-  displayName?: string | null;
+  /** Staging's skip-login test user (src/lib/staging-user.ts); null elsewhere, where the account
+   * button reads the session in the browser. */
+  stagingUser?: SessionUser | null;
   /** Every live map for the header's map switcher (slug, name, category only; built by the explore page). */
   maps?: MapListItem[];
+  /** This map's what-if scenarios and their headings (from the page: the bundle carries no sector's). */
+  scenarios?: Scenario[];
+  scenarioSections?: ScenarioSection[];
   /** The Daily's switch (DAILY_ENABLED), read by the explore page, for the phone menu. */
   daily: boolean;
 };
 
-export function SectorExplorer({ slug, figures, userEmail = null, displayName = null, maps = [], daily }: Props) {
+export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], scenarios = [], scenarioSections = [], daily }: Props) {
   const searchParams0 = useSearchParams();
   // Fill this sector's suppliers (`f`) before anything below reads them. Idempotent (the same
   // figures land in the same places), so running it during render is safe.
@@ -75,6 +95,8 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // A heatmap sector (an index page) keeps every panel, list and pop-up of the 3D maps; only the
   // stage differs (HeatmapStage instead of the three.js model, no layers or camera views).
   const isHeatmap = sector.stage === "heatmap";
+  // A 3D map starts fetching its engine at once, in parallel with the first render.
+  if (!isHeatmap && typeof window !== "undefined") void loadEngine();
   const [hoverZoneId, setHoverZoneId] = useState<string | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -103,7 +125,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // Open from the start for a deep link (?zone= or ?scenario=), rather than once the mount effect runs.
   const [isPanelOpen, setIsPanelOpen] = useState(() => {
     const picked = (searchParams0.get("scenario") ?? "").split(",");
-    return !!linkedZone0 || listScenarios(slug).some((x) => picked.includes(x.id));
+    return !!linkedZone0 || scenarios.some((x) => picked.includes(x.id));
   });
   // Phones/tablets: the open sheet starts at a "peek" height so the picked part stays in
   // view above it; it expands to full height on a tap/drag of the handle, on scrolling
@@ -121,6 +143,8 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // model can take seconds on a phone, and the stage was a blank canvas meanwhile.
   const [isSceneReady, setIsSceneReady] = useState(false);
   const [noWebGL, setNoWebGL] = useState(false);
+  // The engine's chunk couldn't be fetched (a dropped connection).
+  const [engineFailed, setEngineFailed] = useState(false);
   const zoneListRef = useRef<HTMLDivElement>(null);
   // Phone/tablet controls overlay: a tap anywhere outside it closes it (not just its own
   // button). When that tap lands on the 3D stage or the bottom sheet it is used up by the
@@ -166,10 +190,8 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
       window.removeEventListener("keydown", onKey);
     };
   }, [isControlsOpen]);
-  const scenarios = listScenarios(slug);
   // Grouped scenarios (an index page's macro drivers) can be picked several at a time and combine;
   // a 3D map's scenarios are one at a time.
-  const scenarioSections = listScenarioSections(slug);
   const multiScenario = isHeatmap && scenarioSections.length > 0;
   // Deep link: ?scenario=<id>[,<id>...]; unknown ids are ignored.
   const [scenarioIds, setScenarioIds] = useState<string[]>(() => {
@@ -178,14 +200,6 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   });
   const scenarioId = scenarioIds[0] ?? null;
   const scenarioKey = scenarioIds.join(",");
-  const [isTouring, setIsTouring] = useState(false);
-  const [isMuted, setIsMutedState] = useState(false);
-  const [tourCaption, setTourCaption] = useState<string | null>(null);
-  const tourTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  // Mirrors `isMuted` for the tour's setTimeout loop (see startTour below) — a
-  // plain state read inside that closure would stay stuck at whatever `isMuted`
-  // was when the loop started, since the closure isn't re-created per render.
-  const isMutedRef = useRef(false);
 
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -193,58 +207,8 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const deepDive = (sector as any).deepDive as { buttonLabel: string } | undefined;
 
-  const speechSupported = useSpeechSupported();
-
-  const setIsMuted = useCallback((muted: boolean) => {
-    isMutedRef.current = muted;
-    setIsMutedState(muted);
-    if (muted && speechSupported) window.speechSynthesis.cancel();
-  }, [speechSupported]);
-
-  const stopTour = useCallback(() => {
-    if (tourTimerRef.current) {
-      clearTimeout(tourTimerRef.current);
-      tourTimerRef.current = null;
-    }
-    if (speechSupported) window.speechSynthesis.cancel();
-    setIsTouring(false);
-    setTourCaption(null);
-  }, [speechSupported]);
-
-  // Cycles the camera through every authored view for this sector, pausing at
-  // each one — reuses the same flyTo() the view-grid buttons call manually, just
-  // driven by a timer instead of a click. Stops itself if the sector has no views
-  // (shouldn't happen — every sector defines at least one) rather than looping forever.
-  // Each step also narrates: speaks the view's authored `narration` line via the
-  // Web Speech API when unmuted, or shows it as an on-screen caption when muted —
-  // same script either way, just two different ways to consume it.
-  const startTour = useCallback(() => {
-    if (sector.views.length === 0) return;
-    controllerRef.current?.selectZone(null);
-    setIsTouring(true);
-    let i = 0;
-    const step = () => {
-      const view = sector.views[i % sector.views.length];
-      controllerRef.current?.flyTo(view.id);
-      setActiveView(view.id);
-      const line = view.narration ?? `Now viewing the ${view.label} view of ${sector.name}.`;
-      setTourCaption(line);
-      let stepDuration = TOUR_STEP_MS;
-      if (speechSupported) {
-        window.speechSynthesis.cancel();
-        if (!isMutedRef.current) {
-          const utterance = new SpeechSynthesisUtterance(line);
-          window.speechSynthesis.speak(utterance);
-          // Give slower/longer lines enough time to finish before the camera
-          // moves on, rather than always waiting a fixed, speech-length-agnostic beat.
-          stepDuration = Math.min(9000, Math.max(TOUR_STEP_MS, line.length * 65));
-        }
-      }
-      i += 1;
-      tourTimerRef.current = setTimeout(step, stepDuration);
-    };
-    step();
-  }, [sector.views, sector.name, speechSupported]);
+  // The scenario overlay last pushed to the model, for a model that is built after it was picked.
+  const impactRef = useRef<ImpactMap | null>(null);
 
   useEffect(() => {
     if (
@@ -275,22 +239,10 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     if (isHeatmap) {
       // No scene: picking an industry is plain React state (HeatmapStage reads it), so the rest of
       // the explorer drives the heatmap through the same controller calls it makes on a model.
-      const noop = () => {};
-      controller = {
-        selectZone: (id) => {
-          setHoverZoneId(null);
-          onZoneChange(id, !id);
-        },
-        setHover: setHoverZoneId,
-        setImpact: noop,
-        flyTo: noop,
-        setTargetLevel: noop,
-        setLevelImmediate: noop,
-        enterDeepDive: noop,
-        exitDeepDive: noop,
-        cycleDeepStage: noop,
-        dispose: noop,
-      };
+      controller = modelFree((id, reset) => {
+        setHoverZoneId(null);
+        onZoneChange(id, reset);
+      }, setHoverZoneId);
     } else {
       const dom: ExplorerDom = {
         stage: stageRef.current!,
@@ -305,31 +257,69 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
         slider: sliderRef.current,
         sheet: sheetRef.current,
       };
-      try {
-        controller = mountExplorer(dom, sector, {
-          onZoneChange,
-          onDeepDiveStageChange: setDeepStage,
-          onReady: () => setIsSceneReady(true),
-        });
-      } catch (e) {
-        // No WebGL (iOS Lockdown Mode, a blocked or lost GPU): no 3D model, but the systems list and
-        // its panels still work, so the page says so instead of crashing.
-        console.error("[explorer] 3D model unavailable", e);
-        queueMicrotask(() => setNoWebGL(true));
-        const noop = () => {};
-        controller = {
-          selectZone: (id) => onZoneChange(id, !id),
-          setHover: setHoverZoneId,
-          setImpact: noop,
-          flyTo: noop,
-          setTargetLevel: noop,
-          setLevelImmediate: noop,
-          enterDeepDive: noop,
-          exitDeepDive: noop,
-          cycleDeepStage: noop,
-          dispose: noop,
-        };
-      }
+      // The engine's chunk may still be on its way. Until the model is built, a pick (a deep link,
+      // the Systems list) opens its panel as on a stage without a model, and the model takes up
+      // the open system, the scenario, the layer and the camera view once it is there.
+      let model: ExplorerController | null = null;
+      let disposed = false;
+      let early: { zone?: string | null; view?: string; level?: number } = {};
+      // The model's own report of a pick React already shows isn't passed on again (it would close
+      // a company picked meanwhile).
+      let replaying = false;
+      const stand = modelFree(onZoneChange, () => {});
+      controller = {
+        selectZone: (id) => {
+          if (model) return model.selectZone(id);
+          early.zone = id;
+          stand.selectZone(id);
+        },
+        setHover: (id) => model?.setHover(id),
+        setImpact: (m) => model?.setImpact(m),
+        flyTo: (id) => (model ? model.flyTo(id) : void (early.view = id)),
+        setTargetLevel: (n) => (model ? model.setTargetLevel(n) : void (early.level = n)),
+        setLevelImmediate: (n) => (model ? model.setLevelImmediate(n) : void (early.level = n)),
+        enterDeepDive: () => model?.enterDeepDive(),
+        exitDeepDive: () => model?.exitDeepDive(),
+        cycleDeepStage: () => model?.cycleDeepStage(),
+        wake: () => model?.wake(),
+        dispose: () => {
+          disposed = true;
+          model?.dispose();
+          model = null;
+        },
+      };
+      loadEngine().then(
+        ({ mountExplorer }) => {
+          if (disposed) return;
+          try {
+            model = mountExplorer(dom, sector, {
+              onZoneChange: (id, reset) => {
+                if (!replaying) onZoneChange(id, reset);
+              },
+              onDeepDiveStageChange: setDeepStage,
+              onReady: () => setIsSceneReady(true),
+            });
+          } catch (e) {
+            // No WebGL (iOS Lockdown Mode, a blocked or lost GPU): no 3D model, but the systems list and
+            // its panels still work (the stand-in above stays), so the page says so instead of crashing.
+            console.error("[explorer] 3D model unavailable", e);
+            setNoWebGL(true);
+            return;
+          }
+          replaying = true;
+          if (impactRef.current) model.setImpact(impactRef.current);
+          if (early.level != null) model.setTargetLevel(early.level);
+          if (early.zone) model.selectZone(early.zone);
+          if (early.view) model.flyTo(early.view);
+          replaying = false;
+          early = {};
+        },
+        (e) => {
+          if (disposed) return;
+          console.error("[explorer] 3D engine failed to load", e);
+          setEngineFailed(true);
+        },
+      );
     }
     controllerRef.current = controller;
     setDeepStage(null);
@@ -350,21 +340,14 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     setCurrentSupplier(validCompany);
     // A ?scenario= link opens on the scenario's sheet, as a ?zone= link opens on the system's.
     const linked = (searchParams.get("scenario") ?? "").split(",");
-    setIsPanelOpen(!!validZone || listScenarios(sector.slug).some((x) => linked.includes(x.id)));
+    const linkedScenario = scenarios.some((x) => linked.includes(x.id));
+    setIsPanelOpen(!!validZone || linkedScenario);
     setIsSheetFull(!!validCompany);
 
     // Funnel: the map opened, and on what a shared link pointed it at (a post's ?scenario= link).
-    track("open_map", { sector: sector.slug, entry: validCompany ? "company" : validZone ? "zone" : listScenarios(sector.slug).some((x) => linked.includes(x.id)) ? "scenario" : "none" });
-
-    // ?tour=1 (from the overview page's "Start guided tour" action) auto-starts
-    // the camera cycle once the scene has had a moment to settle into its default
-    // view — muted for now (see GUIDED_TOUR_ENABLED) along with the rest of the tour.
-    if (GUIDED_TOUR_ENABLED && searchParams.get("tour") === "1") {
-      tourTimerRef.current = setTimeout(startTour, 700);
-    }
+    track("open_map", { sector: sector.slug, entry: validCompany ? "company" : validZone ? "zone" : linkedScenario ? "scenario" : "none" });
 
     return () => {
-      stopTour();
       controller.dispose();
       controllerRef.current = null;
     };
@@ -375,6 +358,13 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     // effect below makes (that would just remount the whole scene in a loop).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sector.slug]);
+
+  // Any re-render can move what the model's labels line up with (the panel opening, the rails
+  // reflowing): the engine looks at its layout again, then goes back to sleep when nothing moves.
+  useEffect(() => {
+    controllerRef.current?.wake();
+  });
+
 
   const scenario = scenarioId ? scenarios.find((x) => x.id === scenarioId) ?? null : null;
   const scenarioZones = scenario ? scenarioZoneImpacts(sector, scenario) : [];
@@ -391,32 +381,31 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     const map: ImpactMap | null = scenario
       ? Object.fromEntries(scenarioZones.map((z) => [z.zone, { severity: z.severity, effect: z.effect }]))
       : null;
+    impactRef.current = map;
     controllerRef.current?.setImpact(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scenarioId, sector.slug]);
 
   const handlePickScenario = useCallback(
     (id: string | null) => {
-      stopTour();
       controllerRef.current?.selectZone(null);
       setScenarioIds(id ? [id] : []);
       setIsPanelOpen(!!id);
       setIsSheetFull(false);
     },
-    [stopTour]
+    []
   );
 
   // Grouped scenarios: a pick adds to (or takes away from) the ones already picked.
   const handleToggleScenario = useCallback(
     (id: string) => {
-      stopTour();
       controllerRef.current?.selectZone(null);
       const next = scenarioIds.includes(id) ? scenarioIds.filter((x) => x !== id) : [...scenarioIds, id];
       setScenarioIds(next);
       setIsPanelOpen(next.length > 0);
       setIsSheetFull(false);
     },
-    [stopTour, scenarioIds]
+    [scenarioIds]
   );
 
   // One-way sync: selection state -> URL. Never reads searchParams back into state
@@ -436,6 +425,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     else params.delete("company");
     if (scenarioKey) params.set("scenario", scenarioKey);
     else params.delete("scenario");
+    // A ?tour=1 link from before the guided tour was taken out.
     params.delete("tour");
     const query = params.toString();
     const url = query ? `${pathname}?${query}` : pathname;
@@ -505,40 +495,34 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     return () => cancelAnimationFrame(raf);
   }, [isZoneMenuOpen]);
 
-  // Manual interaction anywhere in the explorer cancels an in-progress guided
-  // tour — the tour is a suggestion, not a lock, so any deliberate click wins.
   const handleFlyTo = useCallback(
     (viewId: string) => {
-      stopTour();
       controllerRef.current?.flyTo(viewId);
       setActiveView(viewId);
     },
-    [stopTour]
+    []
   );
 
   // Back to the sector's opening camera: for anyone who has orbited or zoomed deep into the model.
   const handleResetView = useCallback(() => {
-    stopTour();
     const id = sector.defaultView || sector.views[0]?.id;
     controllerRef.current?.flyTo(id);
     setActiveView(id);
-  }, [stopTour, sector.defaultView, sector.views]);
+  }, [sector.defaultView, sector.views]);
 
   const handleLayerClick = useCallback(
     (level: number) => {
-      stopTour();
       controllerRef.current?.exitDeepDive();
       controllerRef.current?.setTargetLevel(level);
     },
-    [stopTour]
+    []
   );
 
   const handleSliderChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      stopTour();
       controllerRef.current?.setLevelImmediate(parseFloat(e.target.value));
     },
-    [stopTour]
+    []
   );
   // On release the slider settles on the nearest layer, so a layer is always named and lit
   // (dragging still scrubs smoothly through the crossfade in between).
@@ -549,10 +533,9 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
 
   const handleSelectZone = useCallback(
     (id: string | null) => {
-      stopTour();
       controllerRef.current?.selectZone(id);
     },
-    [stopTour]
+    []
   );
 
   // A company pick (chip, prev/next arrows, scenario list) opens the sheet fully; the
@@ -609,11 +592,6 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
     },
     [isPanelOpen, isSheetFull, closePanel]
   );
-
-  const handleToggleTour = useCallback(() => {
-    if (isTouring) stopTour();
-    else startTour();
-  }, [isTouring, startTour, stopTour]);
 
   // Esc steps back one thing at a time, topmost first: the Compare table, then the picked
   // company's card, then the open system (back to the whole model), then the scenario, then an
@@ -686,7 +664,7 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
               <path d="M12 21s-7.5-4.6-10.2-9.3C.1 8.9 1 5.3 4.3 4.1c2.3-.8 4.6.1 5.9 2 .5.7 1.4 1.9 1.8 2.5.4-.6 1.3-1.8 1.8-2.5 1.3-1.9 3.6-2.8 5.9-2 3.3 1.2 4.2 4.8 2.5 7.6C19.5 16.4 12 21 12 21z" />
             </svg>
           </ShortcutLink>
-          <UserMenu key={`${userEmail ?? "anon"}-${displayName}`} email={userEmail} displayName={displayName} />
+          <AccountMenu staging={stagingUser} />
         </div>
       </header>
 
@@ -960,10 +938,15 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
               </button>
             )}
             <div className="stage-grid-overlay" />
-            {!isSceneReady && !noWebGL && (
+            {!isSceneReady && !noWebGL && !engineFailed && (
               <div className="stage-loading" role="status">
                 <span className="spinner" aria-hidden />
                 Loading the 3D model…
+              </div>
+            )}
+            {engineFailed && (
+              <div className="stage-loading" role="status">
+                The 3D model couldn&rsquo;t load. Check your connection and reload the page; the systems list still works meanwhile.
               </div>
             )}
             {noWebGL && (
@@ -989,27 +972,6 @@ export function SectorExplorer({ slug, figures, userEmail = null, displayName = 
                 <button className="tbtn danger active" onClick={() => controllerRef.current?.exitDeepDive()}>
                   Back to product
                 </button>
-              </div>
-            )}
-
-            {GUIDED_TOUR_ENABLED && isTouring && tourCaption && isMuted && (
-              <div className="tour-caption">{tourCaption}</div>
-            )}
-
-            {GUIDED_TOUR_ENABLED && (
-              <div className="toolbar">
-                <button className={"tbtn" + (isTouring ? " active" : "")} onClick={handleToggleTour}>
-                  {isTouring ? "■ Stop tour" : "▶ Guided tour"}
-                </button>
-                {speechSupported && (
-                  <button
-                    className="tbtn"
-                    title={isMuted ? "Unmute narration" : "Mute narration (shows subtitles instead)"}
-                    onClick={() => setIsMuted(!isMuted)}
-                  >
-                    {isMuted ? "🔇 Subtitles on" : "🔊 Narration on"}
-                  </button>
-                )}
               </div>
             )}
           </div>

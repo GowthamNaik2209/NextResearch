@@ -7,7 +7,7 @@
 // projected with a beta of 1 and a volatility from its 52-week range (shown as such).
 import { after } from "next/server";
 import { unstable_cache } from "next/cache";
-import { basketChart, basketSymbolChart } from "@/lib/prices/store";
+import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { listCompanyPages } from "@/lib/sector-content/companies";
 import { invalidateDerived } from "@/lib/financials/store";
@@ -37,15 +37,19 @@ const cachedIndex = unstable_cache(
   { revalidate: DAY_SECONDS },
 );
 
+// Each stock's 2-year closes as basketChart answers them; when the cached statistics expire together,
+// the workers' misses are read in batches (prices/store.ts batchedBasketCharts), not a query per stock.
+const riskChart = batchedBasketCharts("2Y");
+
 const cachedRisk = unstable_cache(
   async (ticker: string): Promise<RiskStats> => {
-    const [chart, index] = await Promise.all([basketChart(ticker, "2Y"), cachedIndex()]);
+    const [chart, index] = await Promise.all([riskChart(ticker), cachedIndex()]);
     const pts = chart?.points;
     // An error is never cached: the next visit tries again.
     if (!pts || pts.length < 2) throw new Error(`no price history for ${ticker}`);
     return { ...riskOf(pts, index), asOf: pts[pts.length - 1].t };
   },
-  ["projection-risk-2y-v1"],
+  ["projection-risk-2y-v2"],
   { revalidate: DAY_SECONDS },
 );
 
@@ -71,7 +75,12 @@ export function riskStatsLoading(): boolean {
 }
 
 /** Loads every basket stock's price statistics (from the shared cache where it has them) and installs them. */
-export async function ensureRiskStats(): Promise<void> {
+/**
+ * `waitMs`: how long an instance with no statistics yet waits for its first load. Pages kept in the
+ * cache for 15 minutes pass a longer wait, so the copy they cache isn't one on stand-ins (a refresh
+ * there would only fetch the same copy again).
+ */
+export async function ensureRiskStats(opts: { waitMs?: number } = {}): Promise<void> {
   if (!loading && Date.now() - checkedAt < RECHECK_MS) return;
   if (!loading) {
     checkedAt = Date.now();
@@ -95,8 +104,10 @@ export async function ensureRiskStats(): Promise<void> {
   // The hourly re-check with statistics already installed runs in the background: only an
   // instance with none yet waits, and only once per load (a basket page calls this up to three
   // times per view, and every view during a slow load would otherwise wait again).
-  const wait = stats.size === 0 && waitedOn !== work;
-  const done = wait && (await Promise.race([work.then(() => true), new Promise<false>((r) => setTimeout(() => r(false), WAIT_MS))]));
+  const long = opts.waitMs != null && opts.waitMs > WAIT_MS;
+  const wait = stats.size === 0 && (long || waitedOn !== work);
+  const waitMs = long ? opts.waitMs! : WAIT_MS;
+  const done = wait && (await Promise.race([work.then(() => true), new Promise<false>((r) => setTimeout(() => r(false), waitMs))]));
   if (wait && !done) waitedOn = work;
   if (!done)
     try {

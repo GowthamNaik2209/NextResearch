@@ -68,16 +68,12 @@ export const SEMICON2_VIEWS = [
     // fills a portrait phone stage as well as the desktop one.
     pos: [5.36, 7.89, 10.34],
     target: [0.23, -0.05, 0.7],
-    narration:
-      "Welcome to the chip-to-phone campus. Two government schemes meet here: Semicon 2.0 pays part of the cost of the wafer fab and the chip packaging plant at the back, and the Mobile Phone Manufacturing Scheme pays phone makers a share of their sales from the assembly plant in front - with a bonus when the parts inside are made in India.",
   },
   {
     id: "campus",
     label: "Campus",
     pos: [3.2, 2.0, 8.6],
     target: [-0.2, 0.35, 1.2],
-    narration:
-      "From the boulevard: the phone store and its billboard are where demand starts. The glass building on the left is the chip-design centre; behind it, the cooling towers and water plant keep the fab running. Containers at the phone plant's dock are mostly bound for export.",
   },
   {
     id: "assembly",
@@ -85,8 +81,6 @@ export const SEMICON2_VIEWS = [
     label: "Assembly Line",
     pos: [3.9, 3.9, 5.5],
     target: [1.45, 0.05, 0.6],
-    narration:
-      "The phone plant. On the left, surface-mount lines print solder, place chips and bake circuit boards, next to racks of batteries, chargers and casings. On the right, workers assemble, test and box the phones - the sales this line produces are what the Mobile Phone Manufacturing Scheme rewards.",
   },
   {
     id: "packaging",
@@ -94,8 +88,6 @@ export const SEMICON2_VIEWS = [
     label: "Packaging & Test",
     pos: [1.6, 4.5, 1.35],
     target: [0.6, 0.1, -1.95],
-    narration:
-      "Chip packaging and test, or OSAT. Wafers are sawn into dies, bonded to a substrate with fine gold or copper wires, sealed in plastic and tested. This is where India's first chip plants started production in 2026. The walled suite on the right is for silicon-carbide and glass-substrate packaging.",
   },
   {
     id: "fab",
@@ -103,15 +95,12 @@ export const SEMICON2_VIEWS = [
     label: "Wafer Fab",
     pos: [-1.0, 4.6, 2.3],
     target: [-3.25, 0.2, -1.3],
-    narration:
-      "The wafer fab: inside a cleanroom, lithography scanners print circuit patterns, then etch and deposition tools build them up layer by layer, with wafers riding an overhead track in sealed pods. The yard on the left supplies ultra-pure gases and chemicals. Semicon 2.0 pays forty per cent of a large silicon fab's capital cost.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration: "From above you can read the chain: wafer fab and gas yard on the left, chip packaging at the back, phone assembly in the middle, and the warehouse, store and design centre around them.",
   },
 ];
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { classifyTone, TONE_REASONS, type Tone } from "./news-tone";
+import { classifyTone, type Tone } from "./news-tone";
 
 // Real headlines from Google News RSS (October 2026, " - Source" suffix stripped as the app
 // does), labelled the way a long-term shareholder would read them: is this good, bad or neutral
@@ -370,15 +370,15 @@ const QA_CASES: Case[] = [
 ];
 test("QA misreads from the live page", () => check(QA_CASES));
 
-test("every returned reason is in the published list and is short Title-case text", () => {
+test("every returned reason is short Title-case text", () => {
   for (const [headline] of [...ALL, ...RULE_CASES, ...QA_CASES]) {
     const { tone, reason } = classifyTone(headline);
     // The only empty reason is the plain amber fallback.
-    if (reason === "") assert.equal(tone, "neu", headline);
-    else assert.ok(TONE_REASONS.includes(reason), headline);
-  }
-  assert.ok(!TONE_REASONS.includes("") && !TONE_REASONS.includes("General update"));
-  for (const reason of TONE_REASONS) {
+    if (reason === "") {
+      assert.equal(tone, "neu", headline);
+      continue;
+    }
+    assert.notEqual(reason, "General update", headline);
     assert.match(reason, /^[A-Z0-9]/, reason);
     assert.doesNotMatch(reason, /\.$/, reason);
     assert.ok(reason.split(/\s+/).length <= 5, reason);

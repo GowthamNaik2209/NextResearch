@@ -130,8 +130,8 @@ the backstop. Nothing shows until every company has been tried: then the run is 
 whole site moves to the new date at once. Companies Screener can't read keep their older snapshot
 and date; too many misses and the run isn't published at all (the site stays on yesterday). IPOs
 whose deck has gone `listed` with a `ticker` set are added in the same run. Needs `CRON_SECRET` in
-Vercel (Production + Preview); the visit trigger is off locally (`FINANCIALS_AUTO_REFRESH=1` to
-force it - it writes to the shared database). Progress: the `FinancialsRun` table.
+Vercel (Production + Preview); the visit trigger runs on production only, off on staging,
+previews and locally (`FINANCIALS_AUTO_REFRESH=1` to force it - it writes to the shared database). Progress: the `FinancialsRun` table.
 Details: ARCHITECTURE "Company figures".
 
 **By hand** (checks, fixes, or when a run is stuck): `npx tsx scripts/refresh-financials.ts`

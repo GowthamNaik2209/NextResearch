@@ -6,7 +6,7 @@ import { backtestBasket, pricesPending } from "@/lib/baskets/run";
 import { parseStrategy, shortHash } from "@/lib/baskets/strategy";
 import { cleanTickers, getVisibleBasket } from "@/lib/baskets/store";
 import { ensureFinancials } from "@/lib/financials/load";
-import { ensureRiskStats } from "@/lib/baskets/projection-risk-data";
+import { backtestCacheControl, type BacktestKind } from "@/lib/baskets/backtest-cache";
 
 // A cold industry basket fetches up to ~57 price histories (8 at a time).
 export const maxDuration = 60;
@@ -21,13 +21,15 @@ export const maxDuration = 60;
 // left out (the Recent listings rule-based basket backtests each stock from its listing).
 export async function GET(req: Request) {
   await ensureFinancials();
-  await ensureRiskStats();
   const q = new URL(req.url).searchParams;
   const range = q.get("range");
   if (!isChartRange(range)) return NextResponse.json({ error: "bad range" }, { status: 400 });
   let strategy = parseStrategy(q);
   let tickers: string[] = [];
-  let shared = true;
+  // What the response may be cached as (backtestCacheControl): an industry basket or a list of
+  // tickers is the same for everyone; a saved basket depends on who asks and on its current
+  // public/private setting.
+  let kind: BacktestKind = "open";
 
   const sector = q.get("sector");
   const id = q.get("id");
@@ -51,7 +53,7 @@ export async function GET(req: Request) {
     if (!q.get("w")) strategy = parseStrategy(q, b.weighting);
     // Custom weights only for the stocks in it now (a removed stock's kept % never counts).
     if (strategy.weighting === "custom" && !strategy.weights && b.weights) strategy = { ...strategy, weights: Object.fromEntries(Object.entries(b.weights).filter(([t]) => tickers.includes(t))) };
-    shared = b.isPublic;
+    kind = b.isPublic ? "saved-public" : "saved-private";
   } else {
     tickers = cleanTickers((q.get("tickers") ?? "").split(","));
   }
@@ -59,9 +61,5 @@ export async function GET(req: Request) {
 
   const data = await backtestBasket(tickers, range, strategy, { joinLate: q.get("join") === "listing" });
   if (!data.points.length) return NextResponse.json({ error: "unavailable" }, { status: 502 });
-  // A private basket's response must not sit in a shared CDN cache.
-  // One with a stock's prices still loading (Yahoo slow) is held a short while, so a reload soon fills it in.
-  const brief = pricesPending(data);
-  const cache = shared ? (brief ? "public, s-maxage=30" : "public, s-maxage=300, stale-while-revalidate=900") : brief ? "private, max-age=10" : "private, max-age=60";
-  return NextResponse.json({ ...data, source: "basket" }, { headers: { "Cache-Control": cache } });
+  return NextResponse.json({ ...data, source: "basket" }, { headers: { "Cache-Control": backtestCacheControl(kind, pricesPending(data)) } });
 }

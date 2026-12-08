@@ -65,8 +65,6 @@ export const CONSUMERINTERNET_VIEWS = [
     label: "Overview",
     pos: [8.6, 6.3, 9.0],
     target: [0, 0.4, -0.1],
-    narration:
-      "Welcome to the app city. Every tap on a food, shopping or travel app sets off a chain of real-world work: a storefront takes the order, a dark store or sorting hub fulfils it, a payment clears, and servers decide which ad or message you see next. Peel the block layer by layer, from the apps on the street to the tech at its core.",
   },
   {
     id: "apps",
@@ -74,8 +72,6 @@ export const CONSUMERINTERNET_VIEWS = [
     label: "Storefronts",
     pos: [2.0, 4.3, 9.8],
     target: [0, 0.5, 1.1],
-    narration:
-      "The front street is what users see. The restaurant stands for food delivery apps like Zomato and Swiggy, the shop for marketplaces like Nykaa and Meesho, the travel agency for booking apps like ixigo and Yatra, and the office under the billboard for classifieds and jobs like Naukri and Just Dial. The giant phone behind shows the same tiles, with a gaming arcade in the corner.",
   },
   {
     id: "delivery",
@@ -83,8 +79,6 @@ export const CONSUMERINTERNET_VIEWS = [
     label: "Delivery",
     pos: [1.6, 7.8, 7.8],
     target: [0, 0, -0.3],
-    narration:
-      "Behind the shops, the roofs lift off. On the left a dark store keeps thousands of items in totes on racks so a rider can leave within minutes - the quick-commerce model of Blinkit and Instamart. On the right a sorting hub routes parcels along a conveyor into cages and vans, the job of logistics firms like Delhivery.",
   },
   {
     id: "payments",
@@ -92,8 +86,6 @@ export const CONSUMERINTERNET_VIEWS = [
     label: "Payments",
     pos: [2.5, 2.9, 4.3],
     target: [0, 0.25, -0.05],
-    narration:
-      "In the plaza sits the payments switch. Glowing rails carry every order's payment from the shops into the glass room, where racks clear transactions in real time. Out front, the scan-to-pay QR totem and card terminal stand for wallets and payment apps like Paytm and MobiKwik.",
   },
   {
     id: "core",
@@ -101,16 +93,12 @@ export const CONSUMERINTERNET_VIEWS = [
     label: "Ad & Messaging Core",
     pos: [2.6, 2.7, 1.1],
     target: [0, 0.35, -2.2],
-    narration:
-      "At the core, the phone stands on a data centre. Rows of server racks run the ad networks, messaging and travel software behind the apps - the business of Affle, Tanla, Route Mobile and RateGain. Signal towers on either side send the texts, alerts and ads back out to millions of phones.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: storefronts along the road, the dark store and sorting hub behind them, the payments switch in the central plaza, and the phone on its data-centre podium at the back, flanked by signal towers.",
   },
 ];
 

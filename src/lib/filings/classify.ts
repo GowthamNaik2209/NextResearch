@@ -5,6 +5,8 @@
 // is routine paperwork (call schedules, newspaper copies, trading-window dates...) and is left out.
 // Pure functions, so the tests run them on a saved response.
 
+import { IST_OFFSET_MS } from "../ist";
+
 export type FilingType = "results" | "orders" | "deals" | "payouts" | "ratings" | "management" | "other";
 
 /** The chips, in display order (after "All"). */
@@ -145,7 +147,7 @@ const str = (v: unknown) => (typeof v === "string" && v.trim() && v.trim().toLow
 export function istToMs(s: string): number {
   const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
   if (!m) return NaN;
-  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - 330 * 60_000;
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - IST_OFFSET_MS;
 }
 
 /** NSE's announcements JSON to material filings, newest first. Anything unexpected gives []. */

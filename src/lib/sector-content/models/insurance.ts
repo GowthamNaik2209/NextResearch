@@ -90,8 +90,6 @@ export const INSURANCE_VIEWS = [
     label: "Overview",
     pos: [8.4, 6.8, 9.4],
     target: [0, 0.9, 0],
-    narration:
-      "Welcome to the insurance square. Banks and brokers sell policies on the street, insurers write them in the tower, claims are paid and risk is passed on to reinsurers in the hall below, and the owners and the regulator sit in the basement. Peel it layer by layer, from the street to the basement.",
   },
   {
     id: "street",
@@ -99,8 +97,6 @@ export const INSURANCE_VIEWS = [
     label: "Street",
     pos: [5.2, 3.0, 8.8],
     target: [0.2, 0.6, 1.4],
-    narration:
-      "Most policies are sold, not bought. Left of the plaza, a bank branch sells its partner insurer's plans at the counter, the way SBI and HDFC Bank do. On the right, an online marketplace lets you compare plans on your phone, the business of PB Fintech's PolicyBazaar.",
   },
   {
     id: "tower",
@@ -108,8 +104,6 @@ export const INSURANCE_VIEWS = [
     label: "Insurer Tower",
     pos: [6.6, 4.4, 4.0],
     target: [1.2, 1.25, -0.9],
-    narration:
-      "Each floor of the tower is a kind of insurer. At the top, life insurers owned by banks, like HDFC Life and SBI Life. Below, LIC-style insurers with large agent forces. Then general insurers covering cars, homes and cargo, like ICICI Lombard, and at the bottom the standalone health insurers, like Star Health.",
   },
   {
     id: "claims",
@@ -117,8 +111,6 @@ export const INSURANCE_VIEWS = [
     label: "Claims Hall",
     pos: [1.6, 4.6, 5.4],
     target: [-1.5, 0.45, -0.2],
-    narration:
-      "The podium hall is where promises are kept. At the front, claims desks and third-party administrators like Medi Assist check hospital bills and survey damaged cars. At the back, insurers pass part of their risk to reinsurers, led in India by GIC Re.",
   },
   {
     id: "capital",
@@ -126,16 +118,12 @@ export const INSURANCE_VIEWS = [
     label: "Capital Vault",
     pos: [2.0, 5.0, 3.8],
     target: [-1.1, 0.1, -1.6],
-    narration:
-      "Under the back of the podium: the owners and the rules. On the left, the boardroom of the holding companies and promoters that fund insurers with capital. On the right, the regulator's bench and the public data hub that links policies and hospital claims.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the street and plaza along the front, the bank branch on the left and the broker pavilion on the right, and the podium in the middle with the insurer tower on its east half and the basement under its back-west corner.",
   },
 ];
 

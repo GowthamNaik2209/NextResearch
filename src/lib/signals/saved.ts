@@ -3,6 +3,7 @@
 // Rules are re-read through parseStrategy, so a row saved by older code still loads.
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { lockUserCap } from "@/lib/user-cap-lock";
 import { parseStrategy, type Strategy } from "./strategy";
 import type { Scope } from "./targets";
 
@@ -20,31 +21,36 @@ function toSaved(r: Row): SavedSignal | null {
   return { id: r.id, scope: r.scope, target: r.target, name: r.name, strategy: p.strategy, alerts: r.alerts, updatedAt: r.updatedAt.toISOString() };
 }
 
-export async function getSaved(userId: string, scope: Scope, target: string): Promise<SavedSignal | null> {
-  const r = await prisma.signalStrategy.findUnique({ where: { userId_scope_target: { userId, scope, target } }, select: SELECT });
-  return r ? toSaved(r) : null;
-}
-
 /** Newest first. */
 export async function listSaved(userId: string): Promise<SavedSignal[]> {
   const rows = await prisma.signalStrategy.findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, select: SELECT });
   return rows.map(toSaved).filter((x): x is SavedSignal => x != null);
 }
 
-/** Saves (or replaces) the rules for one stock or basket. Null when the account is at MAX_SAVED and this is a new one. */
+/**
+ * Saves (or replaces) the rules for one stock or basket. Null when the account is at MAX_SAVED and
+ * this is a new one. The check and the write run in one transaction under a per-user lock, so
+ * parallel saves queue and the cap can't be overshot.
+ */
 export async function saveSignal(userId: string, scope: Scope, target: string, name: string, strategy: Strategy, alerts: boolean): Promise<SavedSignal | null> {
   const where = { userId_scope_target: { userId, scope, target } };
-  const exists = await prisma.signalStrategy.findUnique({ where, select: { id: true } });
-  if (!exists && (await prisma.signalStrategy.count({ where: { userId } })) >= MAX_SAVED) return null;
-  // New rules start their checks afresh: the next nightly check reads them from that close on.
-  const r = await prisma.signalStrategy.upsert({
-    where,
-    // The unsubscribe link's secret: random, not the guessable default id.
-    create: { userId, scope, target, name, rules: strategy, alerts, token: randomBytes(24).toString("base64url") },
-    update: { name, rules: strategy, alerts, checkedDay: null },
-    select: SELECT,
-  });
-  return toSaved(r);
+  const r = await prisma.$transaction(
+    async (tx) => {
+      await lockUserCap(tx, "signals", userId);
+      const exists = await tx.signalStrategy.findUnique({ where, select: { id: true } });
+      if (!exists && (await tx.signalStrategy.count({ where: { userId } })) >= MAX_SAVED) return null;
+      // New rules start their checks afresh: the next nightly check reads them from that close on.
+      return tx.signalStrategy.upsert({
+        where,
+        // The unsubscribe link's secret: random, not the guessable default id.
+        create: { userId, scope, target, name, rules: strategy, alerts, token: randomBytes(24).toString("base64url") },
+        update: { name, rules: strategy, alerts, checkedDay: null },
+        select: SELECT,
+      });
+    },
+    { maxWait: 10_000, timeout: 15_000 },
+  );
+  return r ? toSaved(r) : null;
 }
 
 /** Email on or off. Raw SQL so `updatedAt` stays as it was: it orders "reopen where you left off" by the last save. */

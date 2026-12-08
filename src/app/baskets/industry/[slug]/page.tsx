@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BasketDetail } from "@/components/baskets/BasketDetail";
-import { getCurrentUser } from "@/lib/auth";
-import { getIndustryBasket, listIndustryBaskets } from "@/lib/baskets/industry";
+import { PublicBasketDetail } from "@/components/baskets/PublicBasketDetail";
+import { stagingSessionUser } from "@/lib/staging-user";
+import { getIndustryBasket } from "@/lib/baskets/industry";
 import { compareProps } from "@/lib/baskets/page-props";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
@@ -16,15 +16,21 @@ import { companySlug } from "@/lib/sector-content/companies";
 import { isoDay } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
 
-export async function generateStaticParams() {
-  await ensureFinancials();
-  await ensureRiskStats();
-  return listIndustryBaskets().map((b) => ({ slug: b.slug }));
+// A cached page, re-rendered at most every 15 minutes like the sector and company pages: the stock
+// list and figures are the database snapshot. "Signed in?" is read in the browser.
+export const revalidate = 900;
+// A first visit on a fresh server can wait up to 25 s for the price statistics (below).
+export const maxDuration = 60;
+
+// None is built ahead: a basket page reads its stocks' price history (500 for the Nifty 500), too
+// slow for the build, which runs far from the database. Each renders on its first visit and is then
+// served from the cache like the rest.
+export function generateStaticParams() {
+  return [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
   const { slug } = await params;
   const b = getIndustryBasket(slug);
   if (!b) return NOT_FOUND_METADATA;
@@ -38,13 +44,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function IndustryBasketPage({ params }: { params: Promise<{ slug: string }> }) {
   await ensureFinancials();
-  await ensureRiskStats();
+  // Cached for 15 minutes: waits for the day's price statistics rather than caching a copy on stand-ins.
+  await ensureRiskStats({ waitMs: 25_000 });
   // Read now: the load can finish during the awaits below, after the stocks were built on stand-ins.
   const statsLoading = riskStatsLoading();
   const { slug } = await params;
   const b = getIndustryBasket(slug);
   if (!b) notFound();
-  const user = await getCurrentUser();
 
   return (
     <>
@@ -60,7 +66,7 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
             All baskets
           </Link>
         </nav>
-        <BasketDetail
+        <PublicBasketDetail
           mode="industry"
           id={b.slug}
           name={b.category === "index" ? `${b.name} basket` : `${b.name} ${categoryWord(b.category)} basket`}
@@ -74,7 +80,7 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
           weighting="equal"
           isOwner={false}
           isPublic
-          signedIn={!!user}
+          staging={stagingSessionUser()}
           universe={null}
           watchlist={[]}
           {...compareProps(b.slug)}

@@ -9,6 +9,7 @@
 // email already covered is skipped, so the morning after a holiday sends nothing new, and Monday's
 // brief covers Friday).
 import { prisma } from "@/lib/prisma";
+import { isTestEmail } from "@/lib/ops/test-email";
 import { SITE_URL } from "@/lib/site";
 import { storedDeals } from "@/lib/flows/query";
 import { istToday } from "@/lib/ipo-content/status";
@@ -18,15 +19,19 @@ import { EMPTY_LINE, personalFor } from "@/lib/daily/personal";
 import { GLOBAL_SYMBOLS, globalRow } from "@/lib/daily/global";
 import type { EditionRow, GlobalRow, PersonalPart } from "@/lib/daily/types";
 import { buildMarketBrief } from "./market";
+import { newUnsubscribeToken } from "./token";
 import { closesOn, watchBrief, type Saved } from "./watchlist";
 import { calendarsFor, stockEvents } from "./events";
 import { renderBriefEmail, teaserEmail, type BriefEmail } from "./email";
-import { BATCH_MAX, mailerReady, sendBatch, type OutMail } from "./mailer";
+import { BATCH_MAX, deliverBatch, mailerReady, type OutMail } from "./mailer";
 import type { MarketBrief, TeaserBrief, WatchBrief } from "./types";
 
 const DAY_MS = 86_400_000;
 // A stored brief older than this isn't sent (a send that kept failing for days is stale news).
 const SEND_WITHIN_DAYS = 4;
+// No batch starts with less than this left before the deadline: claim, render and one Resend call
+// (30 s timeout) must finish inside the function's time, or the claimed users are never mailed.
+const BATCH_RESERVE_MS = 45_000;
 
 const dayDate = (day: string) => new Date(`${day}T00:00:00Z`);
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
@@ -196,16 +201,29 @@ export async function buildAndStore(): Promise<BuildResult> {
 
 type Subscriber = { userId: string; email: string; token: string; saved: Saved[] };
 
-// Test accounts (the staging tester, "@example.com" style addresses) never get the brief.
-const TEST_EMAIL = /@(nextresearch\.test|example\.(com|org|net)|test\.com)$/i;
+
+/** The ids among `ids` whose Supabase account has a confirmed email (auth.users, read-only). */
+async function confirmedUserIds(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id::text AS id FROM auth.users WHERE email_confirmed_at IS NOT NULL AND id::text = ANY(${ids}::text[])`;
+  return new Set(rows.map((r) => r.id));
+}
 
 /**
- * Every signed-up user who hasn't turned the brief off (no EmailPref row counts as on). Each gets
- * an EmailPref row first if they have none, so their email carries an unsubscribe token.
+ * Every signed-up user with a confirmed email who hasn't turned the brief off (no EmailPref row
+ * counts as on). Each gets an EmailPref row first if they have none, so their email carries an
+ * unsubscribe token. An unconfirmed sign-up (an address typed by someone who may not own it) is
+ * never mailed.
  */
 async function subscribers(): Promise<Subscriber[]> {
   const missing = await prisma.profile.findMany({ where: { emailPref: null }, select: { id: true } });
-  if (missing.length) await prisma.emailPref.createMany({ data: missing.map((p) => ({ userId: p.id, morningBrief: true })), skipDuplicates: true });
+  if (missing.length) {
+    await prisma.emailPref.createMany({
+      data: missing.map((p) => ({ userId: p.id, morningBrief: true, token: newUnsubscribeToken() })),
+      skipDuplicates: true,
+    });
+  }
   const rows = await prisma.emailPref.findMany({
     where: { morningBrief: true },
     select: {
@@ -214,8 +232,11 @@ async function subscribers(): Promise<Subscriber[]> {
       user: { select: { email: true, watchlist: { select: { priceAtAdd: true, company: { select: { ticker: true, name: true } } } } } },
     },
   });
-  return rows
-    .filter((r) => !TEST_EMAIL.test(r.user.email))
+  // Test accounts (the staging tester, "@example.com" style addresses) never get the brief.
+  const candidates = rows.filter((r) => !isTestEmail(r.user.email));
+  const confirmed = await confirmedUserIds(candidates.map((r) => r.userId));
+  return candidates
+    .filter((r) => confirmed.has(r.userId))
     .map((r) => ({
       userId: r.userId,
       email: r.user.email,
@@ -262,33 +283,73 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
   return out;
 }
 
-export type SendResult = { status: "nothing to send" | "dry run" | "sent" | "partly sent"; day?: string; recipients: number; sent: number; failed: number };
+export type SendResult = {
+  status: "nothing to send" | "dry run" | "sent" | "partly sent";
+  day?: string;
+  recipients: number;
+  sent: number;
+  failed: number;
+  /** Batches with no clear answer from Resend (possibly delivered): kept as claimed, never re-sent. */
+  unconfirmed?: number;
+};
 
 /**
- * Sends `todo` in batches until `deadline`, logging each one in BriefSend under `day`. `mailsFor`
- * makes a batch's emails (`from`: the batch's index in `todo`) before the batch is claimed.
+ * Claims (userId, day) rows for a batch and returns the ids this run claimed. A row another run (or
+ * an earlier batch) already holds is skipped, so two overlapping runs never mail the same person.
  */
-async function sendInBatches(day: Date, todo: Subscriber[], deadline: number, mailsFor: (batch: Subscriber[], from: number) => Promise<OutMail[]>): Promise<{ sent: number; failed: number }> {
+export async function claimBriefSends(day: string, ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set();
+  const rows = await prisma.$queryRaw<{ userId: string }[]>`
+    INSERT INTO "BriefSend" ("userId", "day", "sentAt")
+    SELECT u, ${day}::date, (now() AT TIME ZONE 'UTC') FROM unnest(${[...ids].sort()}::text[]) AS u
+    ON CONFLICT DO NOTHING
+    RETURNING "userId"`;
+  return new Set(rows.map((r) => r.userId));
+}
+
+/** Subscribers not yet sent `day`'s email, in userId order so overlapping runs claim rows in the same order (no deadlock between them). */
+async function unsentFor(day: Date): Promise<Subscriber[]> {
+  const done = new Set((await prisma.briefSend.findMany({ where: { day }, select: { userId: true } })).map((r) => r.userId));
+  return (await subscribers()).filter((s) => !done.has(s.userId)).sort((a, b) => (a.userId < b.userId ? -1 : a.userId > b.userId ? 1 : 0));
+}
+
+/**
+ * Sends `todo` in batches until `deadline`, logging each one in BriefSend under `day`. Each batch is
+ * claimed first and only the rows this run claimed are mailed: a run that dies mid-batch never sends
+ * these again (a missed email beats a doubled one). `mailsFor` makes the claimed readers' emails
+ * (`k`: the reader's index in `todo`).
+ */
+async function sendInBatches(
+  day: Date,
+  todo: Subscriber[],
+  deadline: number,
+  mailsFor: (batch: { s: Subscriber; k: number }[]) => Promise<OutMail[]>,
+): Promise<{ sent: number; failed: number; unconfirmed: number }> {
+  const dayIso = isoDay(day);
   let sent = 0;
   let failed = 0;
-  for (let i = 0; i < todo.length && Date.now() < deadline; i += BATCH_MAX) {
-    const batch = todo.slice(i, i + BATCH_MAX);
-    const ids = batch.map((s) => s.userId);
-    const mails = await mailsFor(batch, i);
-    // Making them ran out the time: leave the batch unclaimed for the next run.
-    if (Date.now() >= deadline) break;
-    // Claimed before sending: a run that dies mid-batch never sends these again (a missed email beats a doubled one).
-    await prisma.briefSend.createMany({ data: ids.map((userId) => ({ userId, day })), skipDuplicates: true });
-    if (await sendBatch(mails)) {
+  let unconfirmed = 0;
+  for (let i = 0; i < todo.length && Date.now() + BATCH_RESERVE_MS < deadline; i += BATCH_MAX) {
+    const claimed = await claimBriefSends(dayIso, todo.slice(i, i + BATCH_MAX).map((s) => s.userId));
+    const batch = todo.map((s, k) => ({ s, k })).slice(i, i + BATCH_MAX).filter(({ s }) => claimed.has(s.userId));
+    if (!batch.length) continue;
+    const ids = batch.map(({ s }) => s.userId);
+    const mails = await mailsFor(batch);
+    const outcome = await deliverBatch(mails, { purpose: `brief/${dayIso}`, retryUntil: deadline });
+    if (outcome === "sent") {
       await prisma.briefSend.updateMany({ where: { day, userId: { in: ids } }, data: { ok: true } });
       sent += batch.length;
-    } else {
-      // Refused whole: let the next run try them again.
+    } else if (outcome === "refused") {
+      // Refused whole, so nothing went out: let the next run try them again.
       await prisma.briefSend.deleteMany({ where: { day, userId: { in: ids }, ok: false } });
       failed += batch.length;
+    } else {
+      // Still unclear after the retries, possibly delivered: the claims stay, so no later run mails them again.
+      console.error(`[brief] ${batch.length} emails for ${dayIso} unconfirmed; not re-sent`);
+      unconfirmed += batch.length;
     }
   }
-  return { sent, failed };
+  return { sent, failed, unconfirmed };
 }
 
 /** Sends the latest unsent email to everyone subscribed who hasn't had it yet. `site` is the links' origin. */
@@ -310,20 +371,20 @@ export async function sendStored(deadline: number, site = SITE_URL): Promise<Sen
 
 /** Sends the brief for `market` under the row `day` (BriefSend keeps who has had it). */
 async function sendBrief(day: Date, market: MarketBrief, deadline: number, site: string): Promise<SendResult> {
-  const done = new Set((await prisma.briefSend.findMany({ where: { day }, select: { userId: true } })).map((r) => r.userId));
-  const todo = (await subscribers()).filter((s) => !done.has(s.userId));
+  const todo = await unsentFor(day);
   if (!mailerReady()) return { status: "dry run", day: market.day, recipients: todo.length, sent: 0, failed: 0 };
 
   const [watch, before] = await Promise.all([watchBriefs(market, todo.map((s) => s.saved)), hadBrief(todo.map((s) => s.userId))]);
-  const { sent, failed } = await sendInBatches(day, todo, deadline, async (batch, i) =>
-    batch.map((s, j) => {
-      const e = briefEmail(market, watch[i + j], s.token, site, !before.has(s.userId));
+  const { sent, failed, unconfirmed } = await sendInBatches(day, todo, deadline, async (batch) =>
+    batch.map(({ s, k }) => {
+      const e = briefEmail(market, watch[k], s.token, site, !before.has(s.userId));
       return { to: s.email, subject: e.subject, html: e.html, text: e.text, unsubscribe: unsubscribeOneClick(s.token, site) };
     }),
   );
+  // Rows another run claimed count as not sent here: the next run finds nobody left and marks the email sent.
   const complete = sent === todo.length;
   if (complete) await prisma.morningBrief.update({ where: { day }, data: { sentAt: new Date() } });
-  return { status: complete ? "sent" : "partly sent", day: market.day, recipients: todo.length, sent, failed };
+  return { status: complete ? "sent" : "partly sent", day: market.day, recipients: todo.length, sent, failed, unconfirmed };
 }
 
 /**
@@ -332,15 +393,15 @@ async function sendBrief(day: Date, market: MarketBrief, deadline: number, site:
  * reader whose section can't be read gets the email without the line.
  */
 async function sendTeaser(day: Date, t: TeaserBrief, deadline: number, site: string): Promise<SendResult> {
-  const done = new Set((await prisma.briefSend.findMany({ where: { day }, select: { userId: true } })).map((r) => r.userId));
-  const todo = (await subscribers()).filter((s) => !done.has(s.userId));
+  const todo = await unsentFor(day);
   if (!mailerReady()) return { status: "dry run", day: isoDay(day), recipients: todo.length, sent: 0, failed: 0 };
 
   const edition = storedEdition(t);
   // The sections' basket weights read the company table; without it a section reads as unknown, never a lost email.
   await ensureFinancials().catch((e: unknown) => console.error("[brief] company table not loaded for the teaser's watchlist counts", e));
   const before = await hadBrief(todo.map((s) => s.userId));
-  const { sent, failed } = await sendInBatches(day, todo, deadline, async (batch) => {
+  const { sent, failed, unconfirmed } = await sendInBatches(day, todo, deadline, async (claimed) => {
+    const batch = claimed.map(({ s }) => s);
     // No saved stocks: the empty section, without a read.
     const personal = await mapLimit(batch, PERSONAL_AT_ONCE, (s) => (s.saved.length ? personalFor(s.userId, edition) : Promise.resolve<PersonalPart>({ empty: true, line: EMPTY_LINE })));
     return batch.map((s, j) => {
@@ -357,5 +418,5 @@ async function sendTeaser(day: Date, t: TeaserBrief, deadline: number, site: str
   });
   const complete = sent === todo.length;
   if (complete) await prisma.morningBrief.update({ where: { day }, data: { sentAt: new Date() } });
-  return { status: complete ? "sent" : "partly sent", day: isoDay(day), recipients: todo.length, sent, failed };
+  return { status: complete ? "sent" : "partly sent", day: isoDay(day), recipients: todo.length, sent, failed, unconfirmed };
 }

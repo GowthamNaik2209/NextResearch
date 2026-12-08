@@ -26,7 +26,6 @@ export type MoversByPeriod = Record<Period, PeriodMovers | null>;
 
 /** The landing page's All / Industries / Policies filter: which companies the movers rank. */
 export type MoverFilter = "all" | "sector" | "policy";
-export const MOVER_FILTERS: MoverFilter[] = ["all", "sector", "policy"];
 
 /** Ranked per list on the server; the landing page shows the first MOVERS_SHOWN and "Show more" the rest. */
 export const MOVERS_N = 20;
@@ -105,27 +104,6 @@ export function stockPeriodReturns(
     const first = line[0].c;
     const last = line[line.length - 1].c;
     if (first > 0 && Number.isFinite(last)) out[p] = (last / first - 1) * 100;
-  }
-  return out;
-}
-
-/** A module's stocks that rose over a period: `up` of the `n` with a figure, of `m` listed in all. */
-export type UpShare = { up: number; n: number; m: number };
-
-/**
- * Per period and module (industry or policy), how many of its covered listed stocks rose: a return
- * above zero, counted over the stocks with a figure for that period only (a flat 0% isn't up). A
- * module with no stock figures for a period is left out of that period.
- */
-export function shareUp(modules: { slug: string; tickers: string[] }[], returns: Record<string, Partial<Record<Period, number | null>>>): Record<Period, Record<string, UpShare>> {
-  const out = {} as Record<Period, Record<string, UpShare>>;
-  for (const p of PERIODS) {
-    out[p] = {};
-    for (const mod of modules) {
-      const tickers = [...new Set(mod.tickers)];
-      const vals = tickers.map((t) => returns[t]?.[p]).filter(finite);
-      if (vals.length) out[p][mod.slug] = { up: vals.filter((v) => v > 0).length, n: vals.length, m: tickers.length };
-    }
   }
   return out;
 }

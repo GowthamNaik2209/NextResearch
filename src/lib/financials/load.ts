@@ -12,6 +12,7 @@
 //
 // Each call also checks, in memory, whether the published date is behind the latest NSE trading
 // day and if so schedules a refresh chunk after the response (./auto.ts); it never blocks or throws.
+// `{ scheduleRefresh: false }` (or a cron route's withoutVisitRefresh) loads the table without that.
 //
 // A request mid-render when a new table is installed can show a mix of old and new figures; that
 // only happens at the switch, and the next view is consistent.
@@ -22,6 +23,7 @@ import { FINANCIALS_TAG, maybeScheduleRefresh } from "./auto";
 import { readPublishedTable } from "./query";
 import { forDisplay } from "./kinds";
 import { installFinancials, missingTickers } from "./store";
+import { ensureIpoLive } from "@/lib/ipo-content/live-load";
 
 export const FINANCIALS_REVALIDATE_SECONDS = 900;
 
@@ -50,8 +52,14 @@ const RECHECK_MS = 60_000;
  * fails but a table is already installed, keeps serving that one; only a cold server with no table
  * at all fails the request.
  */
-export async function ensureFinancials(): Promise<void> {
-  if (installedAt !== null) maybeScheduleRefresh(installedPublished);
+export async function ensureFinancials(opts: { scheduleRefresh?: boolean } = {}): Promise<void> {
+  // The IPO decks' moving facts load alongside (they never throw), so every surface sees both.
+  await Promise.all([ensureCompanyTable(opts), ensureIpoLive()]);
+}
+
+async function ensureCompanyTable(opts: { scheduleRefresh?: boolean }): Promise<void> {
+  const schedule = opts.scheduleRefresh !== false;
+  if (installedAt !== null && schedule) maybeScheduleRefresh(installedPublished);
   if (installedAt !== null && Date.now() - checkedAt < RECHECK_MS) return;
   let table: Table;
   try {
@@ -70,7 +78,7 @@ export async function ensureFinancials(): Promise<void> {
   const first = installedAt === null;
   installedAt = table.loadedAt;
   installedPublished = table.published ? new Date(table.published) : null;
-  if (first) maybeScheduleRefresh(installedPublished);
+  if (first && schedule) maybeScheduleRefresh(installedPublished);
 }
 
 /** The figures for some tickers, for a client component that reads them from the store (the 3D explorer). */

@@ -3,6 +3,7 @@
 // bought the basket that day would hold now. Price change only: dividends are not added back.
 // Pure (no fetching), so it is unit-tested on its own.
 import { basketStart, isLate, walkShares, walkStart } from "./walk";
+import { median } from "@/lib/math";
 
 export type PricePoint = { t: string; c: number };
 
@@ -57,8 +58,25 @@ export type HeldInput = { ticker: string; weight: number; points: PricePoint[]; 
  * exactly its target share times that return (the points still sum to the basket's return).
  * `calendar`: the range's trading days (the Nifty 50's), so the basket begins with the range and
  * every line, chart and statistic beside it is measured from the same first day.
+ * `capWeights`: the weights are today's market caps (basketWeights "mcap"). Each is moved back to
+ * the stock's first bar (capOn: the basket's first day, or the day a late stock joins), so the
+ * basket is bought at the caps of that day rather than today's, and a rebalance resets each stock
+ * to its cap on the rebalance day (walkShares).
  */
-export type JoinOptions = { joinLate?: boolean; calendar?: string[] };
+export type JoinOptions = { joinLate?: boolean; calendar?: string[]; capWeights?: boolean };
+
+const usable = (x: number | null | undefined): x is number => x != null && Number.isFinite(x) && x > 0;
+
+/**
+ * A market cap on an earlier day from today's: today's cap × that day's close ÷ the latest close,
+ * the share count held constant (splits and new issues ignored), as pe-context.ts works out past
+ * P/Es. Weighting a backtest by today's caps would look ahead: a stock that tripled would be bought
+ * on day one at the size it only reached later. Without a usable close on either day, today's cap
+ * stands.
+ */
+export function capOn(capToday: number, closeThen: number | null | undefined, closeLatest: number | null | undefined): number {
+  return usable(closeThen) && usable(closeLatest) ? (capToday * closeThen) / closeLatest : capToday;
+}
 
 /**
  * The stocks a backtest holds, and the rest with the reason: no price data, or a history that
@@ -80,6 +98,10 @@ export function splitHeld(input: BacktestInput[], slackDays: number, opts: JoinO
     if (out) excluded.push({ ticker: s.ticker, reason: "late", from: s.points[0].t, ret: (s.points[s.points.length - 1].c / s.points[0].c - 1) * 100 });
     return !out;
   });
+  // Market cap: each stock's cap on its own first bar (its closes are trimmed to its start date
+  // above), so a stock bought on day one is sized by that day's cap and a late one by its cap when
+  // it joins.
+  if (opts.capWeights) return { held: held.map((s) => ({ ...s, weight: capOn(s.weight, s.points[0].c, s.points[s.points.length - 1].c) })), excluded };
   return { held, excluded };
 }
 
@@ -142,10 +164,24 @@ export function runBacktest(input: BacktestInput[], slackDays: number, opts: Joi
   return { points, holdings, excluded };
 }
 
-/** Weights for a basket: equal, or by market cap (a stock with no figure gets the median cap). */
+/**
+ * Today's market caps as weights (any scale), the one market-cap weighting the baskets, their
+ * rebalanced backtests (rebalance.ts targetWeights) and the signal baskets (signals/weighting.ts
+ * slotWeights) share. A stock without a cap stands in at the median of the others' (lib/math.ts);
+ * with none known, every stock weighs the same. A backtest moves each back to the day it is bought
+ * (capOn), so this is never a look-ahead.
+ */
+export function todayCapWeights(stocks: { ticker: string; mcapCr: number | null }[]): Map<string, number> {
+  const stand = median(stocks.map((s) => s.mcapCr).filter((v): v is number => v != null && v > 0)) ?? 1;
+  return new Map(stocks.map((s) => [s.ticker, s.mcapCr && s.mcapCr > 0 ? s.mcapCr : stand]));
+}
+
+/**
+ * Weights for a basket: equal, or by today's market cap (todayCapWeights).
+ * Today's caps are right for what is held from today (projections, the custom weights' "Reset to
+ * market cap"); a backtest passes them with `capWeights` so they are moved back to its first day.
+ */
 export function basketWeights(stocks: { ticker: string; mcapCr: number | null }[], scheme: "equal" | "mcap"): Map<string, number> {
   if (scheme === "equal") return new Map(stocks.map((s) => [s.ticker, 1]));
-  const known = stocks.map((s) => s.mcapCr).filter((v): v is number => v != null && v > 0).sort((a, b) => a - b);
-  const median = known.length ? known[Math.floor(known.length / 2)] : 1;
-  return new Map(stocks.map((s) => [s.ticker, s.mcapCr && s.mcapCr > 0 ? s.mcapCr : median]));
+  return todayCapWeights(stocks);
 }

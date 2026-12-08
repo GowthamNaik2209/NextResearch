@@ -1,10 +1,9 @@
 // Populates the database from prisma/seed-source/extracted.json (produced by
 // `npx tsx prisma/extract-source-data.ts` from src/lib/sector-content/products.ts).
-// Only company identity (ticker, name, listed, role) is written here. The curated news in
-// extracted.json is read by the app straight from the file (src/lib/sector-content/insights.ts),
-// not from the database. Company figures are not written here either: they live only in the
-// database and are written by scripts/refresh-financials.ts (first copied in by
-// scripts/migrate-financials-to-db.ts).
+// Only company identity (ticker, name, listed, role) is written here. The curated news
+// (seed-source/news.json) is read by the app straight from the file
+// (src/lib/sector-content/insights.ts), not from the database. Company figures are not written
+// here either: they live only in the database and are written by scripts/refresh-financials.ts.
 // Sector/zone/3D geometry is static content in products.ts (see the comment atop
 // prisma/schema.prisma for why).
 // Run with: npm run db:seed

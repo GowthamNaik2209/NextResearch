@@ -129,16 +129,28 @@ export function sinceRange(first: string, now: number): ChartRange {
 export const SINCE_LISTING_NOTE =
   "Each stock is counted from its first trading day: its equal share of the money is set aside on the first day and waits in cash until it lists, so it adds its share times its return since listing.";
 
+/** What the ROCE rule reads: the company table's ROCE, P/E, book value per share, yearly net profit (fiscal-year columns) and kind. */
+export type RoceInput = {
+  roce: number | null | undefined;
+  pe?: number | null;
+  book?: number | null;
+  np?: readonly (number | null)[] | null;
+  kind?: IdeaStockInfo["kind"];
+};
+
 /**
  * ROCE means something only for a company that earns a profit on positive equity: on negative or
  * near-zero equity (a loss-making company that owes more than it owns) the ratio can read as 50%+
- * while the business loses money. So Highest ROCE needs a positive P/E, a profit in the latest year
- * and a book value that isn't negative. And an operating company: a lender's or an insurer's ROCE
- * means nothing (financials/kinds.ts; the company table empties it for them anyway).
+ * while the business loses money. So it needs a positive P/E, a profit in the latest year and a
+ * book value that isn't negative. And an operating company: a lender's or an insurer's ROCE means
+ * nothing (financials/kinds.ts; the company table empties it for them anyway). The one rule for
+ * every ROCE the site ranks or shows: Highest ROCE here, the landing's stock screens and sector
+ * medians (sector-content/insights.ts), and the Pro tables column.
  */
-export function roceMeaningful(s: Pick<IdeaStockInfo, "roce" | "pe" | "np" | "book" | "kind">): boolean {
-  const np = s.np?.[4];
-  // The latest year must be there too: a company with no FY26 figures (a new listing, a year-end change) can't show its profit is real.
+export function roceMeaningful(s: RoceInput): boolean {
+  // The latest column must be there too: a company with no figures for the latest fiscal year (a new
+  // listing, a year-end change) can't show its profit is real.
+  const np = s.np?.length ? s.np[s.np.length - 1] : null;
   return (s.kind ?? "operating") === "operating" && s.roce != null && s.pe != null && s.pe > 0 && np != null && np > 0 && !(s.book != null && s.book <= 0);
 }
 

@@ -1,6 +1,8 @@
 // Pure date label for headlines, shared by the server (news.ts) and the browser (NewsTime) -
 // separate from news.ts so client code doesn't bundle the sector content it imports.
 
+import { IST_OFFSET_MS } from "../ist";
+
 const HOUR = 3_600_000;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -20,7 +22,7 @@ export function formatNewsDate(ts: number, now = Date.now()): string {
   if (hours < 24) return `${Math.floor(hours)}h ago`;
   // Fixed month names: newer ICU builds abbreviate September as "Sept", which the rest of the
   // site writes "Sep". The calendar date is IST's (+5:30).
-  const ist = new Date(ts + 5.5 * HOUR);
+  const ist = new Date(ts + IST_OFFSET_MS);
   return `${ist.getUTCDate()} ${MONTHS[ist.getUTCMonth()]} ${ist.getUTCFullYear()}`;
 }
 

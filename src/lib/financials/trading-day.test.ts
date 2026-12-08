@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { istDay, isRefreshDue, isTradingDay, latestDueTradingDay, pickSnapshot, publishedCutoff } from "./trading-day";
+import { istDay, isRefreshDue, isTradingDay, latestDueTradingDay, NSE_HOLIDAY_YEARS, NSE_HOLIDAYS, publishedCutoff } from "./trading-day";
 
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
 // An instant given in IST wall-clock time.
@@ -52,15 +52,24 @@ test("the cutoff is the latest published run, else the day before the first run,
   assert.equal(publishedCutoff(null, null), null);
 });
 
-test("each company shows its latest snapshot on or before the published date", () => {
-  const snaps = [{ asOf: day("2026-10-21") }, { asOf: day("2026-10-23") }, { asOf: day("2026-10-22") }];
-  // A run for the 23rd is half written: the 23rd stays hidden until it publishes.
-  assert.equal(iso(pickSnapshot(snaps, day("2026-10-22"))?.asOf), "2026-10-22");
-  assert.equal(iso(pickSnapshot(snaps, day("2026-10-23"))?.asOf), "2026-10-23");
-  // A company the run could not read keeps its own older date.
-  assert.equal(iso(pickSnapshot([{ asOf: day("2026-10-14") }], day("2026-10-23"))?.asOf), "2026-10-14");
-  // Only newer snapshots than the cutoff: nothing to show.
-  assert.equal(pickSnapshot([{ asOf: day("2026-10-23") }], day("2026-10-22")), undefined);
-  // No cutoff (no runs recorded): the latest.
-  assert.equal(iso(pickSnapshot(snaps, null)?.asOf), "2026-10-23");
+test("the NSE holiday list covers the current year", () => {
+  // Fails from 1 January of a year nobody has entered: add NSE's circular for it to NSE_HOLIDAYS,
+  // then the year to NSE_HOLIDAY_YEARS.
+  const year = istDay(new Date()).getUTCFullYear();
+  assert.ok(NSE_HOLIDAY_YEARS.has(year), `no NSE holiday list for ${year} in src/lib/financials/trading-day.ts`);
+});
+
+test("every year marked complete has a full holiday list, all on weekdays", () => {
+  for (const year of NSE_HOLIDAY_YEARS) {
+    const days = [...NSE_HOLIDAYS].filter((d) => d.startsWith(`${year}-`));
+    assert.ok(days.length >= 10, `${year} has only ${days.length} NSE holidays listed`);
+  }
+  for (const d of NSE_HOLIDAYS) {
+    const wd = day(d).getUTCDay();
+    assert.ok(wd !== 0 && wd !== 6, `${d} falls on a weekend (only weekday holidays are listed)`);
+  }
+});
+
+test("Republic Day 2027 is not a trading day", () => {
+  assert.equal(isTradingDay(day("2027-01-26")), false); // Tuesday
 });

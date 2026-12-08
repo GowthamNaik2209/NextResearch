@@ -6,20 +6,21 @@ import { MAX_BASKETS_PER_USER, MAX_BASKET_STOCKS, getIndustryBasket } from "@/li
 import { cleanName, cleanTickers, cleanWeights, fillAddPrices, getVisibleBasket, toSaved } from "@/lib/baskets/store";
 import { uniqueName } from "@/lib/baskets/names";
 import { ensureFinancials } from "@/lib/financials/load";
-import { ensureRiskStats } from "@/lib/baskets/projection-risk-data";
 import { cleanPickedFrom } from "@/lib/baskets/picked-from";
 import { toPercents } from "@/lib/baskets/strategy";
+import { lockUserCap } from "@/lib/user-cap-lock";
 
 export const maxDuration = 60;
 
 // GET: the signed-in user's baskets, newest first.
 export async function GET() {
   await ensureFinancials();
-  await ensureRiskStats();
   const user = await getCurrentUser();
-  if (!user) return NextResponse.json({ baskets: [], signedIn: false });
+  // The caller's own baskets: never kept in a shared cache.
+  const headers = { "Cache-Control": "private, no-store" };
+  if (!user) return NextResponse.json({ baskets: [], signedIn: false }, { headers });
   const rows = await prisma.basket.findMany({ where: { userId: user.id }, include: { items: { orderBy: { addedAt: "asc" } } }, orderBy: { createdAt: "desc" } });
-  return NextResponse.json({ baskets: rows.map((r) => toSaved(r, user.id)), signedIn: true });
+  return NextResponse.json({ baskets: rows.map((r) => toSaved(r, user.id)), signedIn: true }, { headers });
 }
 
 // POST { name?, tickers? (+ sourceSector?, pickedFrom?) | sector? | copyFrom?, weighting?, weights? } - a new
@@ -29,7 +30,6 @@ export async function GET() {
 // kept so its layer label survives a reload; a copy keeps the original's.
 export async function POST(request: Request) {
   await ensureFinancials();
-  await ensureRiskStats();
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "not authenticated" }, { status: 401 });
   const body = await request.json().catch(() => ({}));
@@ -68,27 +68,34 @@ export async function POST(request: Request) {
     sourceSector = getIndustryBasket(body.sourceSector)?.slug ?? null;
   }
 
-  // A cap per person, so one account can't fill the shared database with baskets. Their basket
-  // names (which give the count and keep the new name unique) and the profile check run
-  // together: each is a round trip to the database.
-  const [mine] = await Promise.all([prisma.basket.findMany({ where: { userId: user.id }, select: { name: true } }), user.email ? ensureProfile(user.id, user.email) : null]);
-  if (mine.length >= MAX_BASKETS_PER_USER) {
-    return NextResponse.json({ error: "limit", max: MAX_BASKETS_PER_USER }, { status: 409 });
-  }
+  // A cap per person, so one account can't fill the shared database with baskets. The count, the
+  // unique name and the insert run in one transaction under a per-user lock, so parallel requests
+  // queue and each counts the baskets the earlier ones added: the cap can't be overshot.
+  if (user.email) await ensureProfile(user.id, user.email);
   // A copy of a custom basket whose dropped stocks leave it short is scaled back up to 100%.
   const weights = custom ? (cleanWeights(wanted, tickers) ?? cleanWeights(rescale(wanted, tickers), tickers)) : null;
   const pickedFrom = cleanPickedFrom(pickedFromIn, tickers);
-  const row = await prisma.basket.create({
-    data: {
-      userId: user.id,
-      name: uniqueName(name, mine.map((b) => b.name)),
-      description,
-      sourceSector,
-      weighting,
-      customWeighting: !!weights,
-      items: { create: tickers.map((ticker) => ({ ticker, weight: weights?.[ticker] ?? null, pickedFrom: pickedFrom[ticker] ?? null })) },
+  const row = await prisma.$transaction(
+    async (tx) => {
+      await lockUserCap(tx, "baskets", user.id);
+      const mine = await tx.basket.findMany({ where: { userId: user.id }, select: { name: true } });
+      if (mine.length >= MAX_BASKETS_PER_USER) return null;
+      return tx.basket.create({
+        data: {
+          userId: user.id,
+          name: uniqueName(name, mine.map((b) => b.name)),
+          description,
+          sourceSector,
+          weighting,
+          customWeighting: !!weights,
+          items: { create: tickers.map((ticker) => ({ ticker, weight: weights?.[ticker] ?? null, pickedFrom: pickedFrom[ticker] ?? null })) },
+        },
+        select: { id: true },
+      });
     },
-  });
+    { maxWait: 10_000, timeout: 15_000 },
+  );
+  if (!row) return NextResponse.json({ error: "limit", max: MAX_BASKETS_PER_USER }, { status: 409 });
   // Live prices take a few seconds for a big basket; the page doesn't wait for them.
   after(() => fillAddPrices(row.id, tickers));
   return NextResponse.json({ id: row.id });

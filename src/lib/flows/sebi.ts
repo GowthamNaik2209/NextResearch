@@ -9,7 +9,8 @@
 // says "Trading Date"; checked against NSDL's DII mutual-fund row, which matches one reporting day
 // later), so they are stored as they come. A GET of the form page hands out the session cookie the
 // search needs. Fetchers return null on failure and never throw; the parser is pure.
-const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+import { EXCHANGE_UA } from "@/lib/scrape-ua";
+
 const TIMEOUT_MS = 30_000;
 const FORM_URL = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doMfdTrends=yes";
 const SEARCH_URL = "https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doMfdTrendsSearch=yes";
@@ -72,13 +73,13 @@ export function parseMfTrends(html: string): MfDay[] {
  */
 export async function fetchMfMonth(asOf: Date): Promise<MfDay[] | null> {
   try {
-    const page = await fetch(FORM_URL, { headers: { "User-Agent": UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    const page = await fetch(FORM_URL, { headers: { "User-Agent": EXCHANGE_UA, Accept: "text/html,*/*" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     if (!page.ok) return null;
     await page.text();
     const cookie = (page.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0]).join("; ");
     const res = await fetch(SEARCH_URL, {
       method: "POST",
-      headers: { "User-Agent": UA, Accept: "text/html,*/*", "Content-Type": "application/x-www-form-urlencoded", Referer: FORM_URL, ...(cookie ? { Cookie: cookie } : {}) },
+      headers: { "User-Agent": EXCHANGE_UA, Accept: "text/html,*/*", "Content-Type": "application/x-www-form-urlencoded", Referer: FORM_URL, ...(cookie ? { Cookie: cookie } : {}) },
       body: new URLSearchParams({ date: sebiDate(asOf) }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",

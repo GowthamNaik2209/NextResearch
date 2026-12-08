@@ -2,7 +2,7 @@
 // stylesheets and most layout CSS, so the HTML is tables with inline styles, one column (it reads
 // the same on a phone), in the site's light palette: many mail apps invert or repaint dark emails.
 // Pure, so the tests and the preview route render exactly what goes out.
-import { croreShort, fmtDay, inr, signedPct } from "@/lib/format";
+import { croreShort, fmtDay, inr, signedCroreShort, signedPct } from "@/lib/format";
 import { SITE_NAME } from "@/lib/site";
 import { signedCr as dailyCr, signedPct as dailyPct } from "@/lib/daily/format";
 import type { EditionRow, GlobalRow } from "@/lib/daily/types";
@@ -22,7 +22,6 @@ const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.05 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /** "Thu 5 Nov" */
 const dayShort = (day: string) => `${WEEKDAYS[new Date(`${day}T00:00:00Z`).getUTCDay()]} ${fmtDay(day).replace(/ \d{4}$/, "")}`;
-const signedCr = (cr: number) => `${cr > 0 ? "+" : ""}${croreShort(cr)}`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 // ---------------------------------------------------------------- pieces
@@ -73,9 +72,9 @@ function closeSection(m: MarketBrief): string {
   if (m.flows) {
     const f = m.flows;
     // The day's net, then the month to date as "Nov −₹60,528 Cr": anything longer is cut off on a 320px phone.
-    const mtd = (cr: number) => `${MONTHS[Number(f.day.slice(5, 7)) - 1]} ${signedCr(cr)}`;
-    tiles.push(tile("FII net (cash)", signedCr(f.fiiNetCr), tone(f.fiiNetCr), f.fiiMonthCr != null ? mtd(f.fiiMonthCr) : ""));
-    tiles.push(tile("DII net (cash)", signedCr(f.diiNetCr), tone(f.diiNetCr), mtd(f.diiMonthCr)));
+    const mtd = (cr: number) => `${MONTHS[Number(f.day.slice(5, 7)) - 1]} ${signedCroreShort(cr)}`;
+    tiles.push(tile("FII net (cash)", signedCroreShort(f.fiiNetCr), tone(f.fiiNetCr), f.fiiMonthCr != null ? mtd(f.fiiMonthCr) : ""));
+    tiles.push(tile("DII net (cash)", signedCroreShort(f.diiNetCr), tone(f.diiNetCr), mtd(f.diiMonthCr)));
   }
   if (!tiles.length) return "";
   const rows: string[] = [];
@@ -230,8 +229,8 @@ function renderText(m: MarketBrief, w: WatchBrief | null, links: BriefLinks, sen
   for (const i of m.indices) out.push(`${i.name}: ${inr(i.close, 1)} (${signedPct(i.pct, 2)})`);
   if (m.flows) {
     const f = m.flows;
-    const mtd = (cr: number | undefined) => (cr != null ? ` (${MONTHS[Number(f.day.slice(5, 7)) - 1]} month to date ${signedCr(cr)})` : "");
-    out.push(`FII net (cash): ${signedCr(f.fiiNetCr)}${mtd(f.fiiMonthCr)}`, `DII net (cash): ${signedCr(f.diiNetCr)}${mtd(f.diiMonthCr)}`);
+    const mtd = (cr: number | undefined) => (cr != null ? ` (${MONTHS[Number(f.day.slice(5, 7)) - 1]} month to date ${signedCroreShort(cr)})` : "");
+    out.push(`FII net (cash): ${signedCroreShort(f.fiiNetCr)}${mtd(f.fiiMonthCr)}`, `DII net (cash): ${signedCroreShort(f.diiNetCr)}${mtd(f.diiMonthCr)}`);
   }
   if (m.summary || m.headlines.length) out.push("", "MARKET HIGHLIGHTS", ...(m.summary ? [m.summary] : []), ...m.headlines.map((h) => `- ${h.headline} (${h.source}) ${h.url}`));
   if (m.themes.length) out.push("", `BEST-PERFORMING THEMES ON ${SITE_NAME.toUpperCase()}`, ...m.themes.map((t) => `${t.name} (${t.kind}): ${signedPct(t.ret)}`));

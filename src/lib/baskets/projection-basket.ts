@@ -5,6 +5,8 @@
 // Pure, so the page and the server (compared industry baskets) share it, and it is unit-tested.
 import type { BacktestHolding, PricePoint } from "./backtest";
 import { caseReturn, type Horizon, type Scenario, type StockProjection } from "./projection";
+import { volOf } from "./stats";
+import { cagrOf } from "@/lib/math";
 
 export type ProjectionSettings = { h: Horizon; scenario: Scenario };
 export type LeftOut = { ticker: string; reason: string; /** Its share of the basket (or picks) before spreading, 0-1. */ share: number };
@@ -42,7 +44,7 @@ export function projectBasket(items: { ticker: string; weight: number; proj: Sto
     const w = k.w / keptTotal;
     return { ticker: k.ticker, weight: w, endWeight: (w * (1 + k.r)) / (1 + ret), ret: k.r * 100, contribution: w * k.r * 100 };
   });
-  return { holdings, leftOut, spread: leftOut.reduce((a, l) => a + l.share, 0), ret, cagr: Math.pow(1 + ret, 1 / s.h) - 1 };
+  return { holdings, leftOut, spread: leftOut.reduce((a, l) => a + l.share, 0), ret, cagr: cagrOf(1, 1 + ret, s.h) };
 }
 
 /** One point a week from `start` (an ISO date) for h years: 52 or 104 steps after it. */
@@ -61,18 +63,14 @@ export function basketPath(holdings: BacktestHolding[], steps: number): number[]
   return Array.from({ length: steps + 1 }, (_, k) => (holdings.reduce((a, h) => a + h.weight * Math.pow(1 + h.ret / 100, k / steps), 0) - 1) * 100);
 }
 
-/** Annualised volatility (a fraction) of a price line's bar returns, using its bar spacing. */
+/**
+ * Annualised volatility (a fraction) of a price line's bar returns, using its bar spacing: the stats
+ * grid's own figure (./stats.ts volOf), so the projection's "Volatility used" and the stats grid read
+ * the same for the same basket and year. Null under ten closes.
+ */
 export function annualVol(points: PricePoint[]): number | null {
   const pts = points.filter((p) => p.c > 0);
-  if (pts.length < 10) return null;
-  const r: number[] = [];
-  for (let i = 1; i < pts.length; i++) r.push(Math.log(pts[i].c / pts[i - 1].c));
-  const mean = r.reduce((a, b) => a + b, 0) / r.length;
-  const v = r.reduce((a, b) => a + (b - mean) ** 2, 0) / (r.length - 1);
-  const gaps = pts.slice(1).map((p, i) => (Date.parse(p.t) - Date.parse(pts[i].t)) / 86_400_000).sort((a, b) => a - b);
-  const gap = gaps[Math.floor(gaps.length / 2)];
-  const perYear = gap >= 25 ? 12 : gap >= 5 ? 52 : 252;
-  return Math.sqrt(v * perYear);
+  return pts.length < 10 ? null : volOf(pts);
 }
 
 /** A small seeded generator (mulberry32), so the same settings always draw the same paths. */

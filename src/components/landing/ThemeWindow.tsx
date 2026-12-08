@@ -31,21 +31,6 @@ const CHIP = {
 } as const;
 
 const scrollToThemes = () => document.getElementById("themes")?.scrollIntoView({ behavior: "smooth" });
-// "Browse deep dives" always lands on every industry and policy, whatever tab the window is on.
-const browseDeepDives = () => {
-  window.dispatchEvent(new CustomEvent<ThemeTab | "all">(THEME_TAB_EVENT, { detail: "all" }));
-  scrollToThemes();
-};
-
-// The hero's "Browse deep dives": scrolls to the Analysis block (#themes) every time (a bare
-// #themes link does nothing once the URL already ends in #themes). It follows the window's tab.
-export function BrowseThemesButton({ className }: { className: string }) {
-  return (
-    <button type="button" onClick={browseDeepDives} className={className}>
-      Browse deep dives
-    </button>
-  );
-}
 
 // The hero's window onto the three themes: a few rows per tab and "Explore more", which scrolls
 // to the Analysis block's Deep dive on the same tab. Picking a tab here also switches it, so the

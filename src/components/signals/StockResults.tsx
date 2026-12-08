@@ -14,6 +14,9 @@ import { SignalChart, type ChartLine, type ChartMark } from "./SignalChart";
 import { REASON, Tile, fmtValue, num, tone, type StockAnswer } from "./ui";
 import { ResultHeader } from "./ResultHeader";
 
+// A range under MIN_CAGR_YEARS has no yearly figure: the tile shows the plain return over the range.
+const rangeReturn = (f: { cagr: number | null; ret?: number | null }) => f.cagr ?? f.ret ?? null;
+
 // One stock's results: the tiles, the price chart with the rules' lines and trades (a click on a
 // trade explains it), the growth of ₹100 with the early/late split, and the trade list.
 
@@ -137,7 +140,12 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
     <div className={"flex min-w-0 flex-col gap-3 " + (busy ? "opacity-60" : "")} aria-busy={busy}>
       <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
       <div className="grid grid-cols-2 overflow-hidden rounded-md border border-line bg-panel sm:grid-cols-4">
-        <Tile label="Rules · CAGR" value={signedPct(r.rules.cagr, 1)} valueClass={tone(r.rules.cagr)} sub={`held ${signedPct(r.hold.cagr, 1)} · Nifty 50 ${signedPct(r.nifty.cagr, 1)}`} />
+        <Tile
+          label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
+          value={signedPct(rangeReturn(r.rules), 1)}
+          valueClass={tone(rangeReturn(r.rules))}
+          sub={`held ${signedPct(rangeReturn(r.hold), 1)} · Nifty 50 ${signedPct(rangeReturn(r.nifty), 1)}`}
+        />
         <Tile label="Largest fall" value={`${num(r.rules.maxDd)}%`} sub={`held ${num(r.hold.maxDd)}%`} />
         <Tile label="Trades" value={String(r.stats.closed)} sub={r.stats.avgDays != null ? `avg ${Math.round(r.stats.avgDays)} days held` : undefined} />
         <Tile label="Win rate" value={r.stats.winRate != null ? `${Math.round(r.stats.winRate)}%` : NA} sub={r.stats.payoff != null ? `payoff ${r.stats.payoff.toFixed(1)}×` : undefined} />

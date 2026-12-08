@@ -10,6 +10,8 @@
 // left out, with the reason. A lender's or an insurer's net margin means nothing (financials/kinds.ts):
 // its margin factor is left neutral, so its score is growth alone.
 import type { CompanyKind } from "@/lib/financials/kinds";
+import { cagrOf, median } from "@/lib/math";
+import { fyLabel } from "@/lib/fiscal-years";
 
 export type Scenario = "bear" | "base" | "bull";
 export type Horizon = 1 | 2;
@@ -51,14 +53,14 @@ export const MARGIN_YEARS = 3;
 /** The margin moves at most this share of today's in a year (a thin margin can't double in the model). */
 export const MARGIN_SHIFT_A_YEAR = 0.15;
 /** A 52-week range (high / low) spans about this many volatilities in a year (Parkinson: sqrt(8/pi)). */
-const RANGE_TO_VOL = Math.sqrt(8 / Math.PI);
+export const RANGE_TO_VOL = Math.sqrt(8 / Math.PI);
 
 /** A case's return, as a fraction (0.12 is +12%), by horizon: [bear, base, bull]. */
 export type CaseReturns = Record<`${Horizon}`, [number, number, number]>;
 
 /** Price statistics from the stock's history (./projection-risk.ts); null fields where there are too few prices. */
 export type RiskInput = {
-  /** Beta to the Nifty 50 from 2 years of weekly returns, as measured (before Blume). */
+  /** Beta to the Nifty 50 from 2 years of weekly returns, as measured (before Blume, see blume()). */
   beta: number | null;
   /** Realised volatility over the last year, annualised, before the floor. */
   vol: number | null;
@@ -68,7 +70,7 @@ export type RiskInput = {
 export type ScoreScale = { median: number; sd: number; n: number };
 
 export type ProjectionInput = {
-  /** Five fiscal years FY22..FY26, Rs Cr; null where not reported. */
+  /** The fiscal-year columns (financials/rows.ts FISCAL_YEARS), Rs Cr; null where not reported. */
   rev: (number | null)[];
   np: (number | null)[];
   price: number | null;
@@ -179,14 +181,9 @@ export type StockProjection =
 
 const ok = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-export function median(xs: number[]): number | null {
-  if (!xs.length) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-}
-const FIRST_FY = 2022;
-const fy = (i: number) => `FY${(FIRST_FY + i) % 100}`;
+/** The site's one median (lib/math.ts), re-exported for the scripts that read it from here. */
+export { median };
+const fy = (i: number) => fyLabel(i);
 
 /** The latest run of consecutive years with both revenue and profit: [first index, last index], or null. */
 export function latestRun(rev: (number | null)[], np: (number | null)[]): [number, number] | null {
@@ -215,16 +212,25 @@ export function yearsOfResults(rev: (number | null)[], np: (number | null)[]): n
  * whose sales just fell isn't projected on its past.
  */
 export function usualGrowth(revs: number[]): { hist: number; growth: number } {
+  const g = growthCandidates(revs);
+  return { hist: g.hist, growth: g.growth };
+}
+
+/**
+ * usualGrowth's working, for the method page: the year-on-year rates, the three candidates (median
+ * year, CAGR over the run, the median and the latest year averaged), the lowest of them (`hist`) and
+ * that faded toward the long-run rate (`faded`, before the limits; `growth`, within them).
+ */
+export function growthCandidates(revs: number[]): { yoy: number[]; mid: number | null; cagr: number | null; recent: number | null; hist: number; faded: number; growth: number } {
   const yoy: number[] = [];
   for (let i = 1; i < revs.length; i++) if (revs[i - 1] > 0) yoy.push(revs[i] / revs[i - 1] - 1);
-  const first = revs[0];
-  const last = revs[revs.length - 1];
-  const cagr = first > 0 && last > 0 ? Math.pow(last / first, 1 / (revs.length - 1)) - 1 : null;
+  const cagr = cagrOf(revs[0], revs[revs.length - 1], revs.length - 1);
   const mid = median(yoy);
   const latest = yoy.length ? yoy[yoy.length - 1] : null;
   const recent = mid != null && latest != null ? (mid + latest) / 2 : null;
   const hist = Math.min(...[mid, cagr, recent].filter((v): v is number => v != null), ...(mid == null && cagr == null ? [0] : []));
-  return { hist, growth: clamp(hist + (LONG_RUN_GROWTH - hist) * GROWTH_FADE, GROWTH_MIN, GROWTH_MAX) };
+  const faded = hist + (LONG_RUN_GROWTH - hist) * GROWTH_FADE;
+  return { yoy, mid, cagr, recent, hist, faded, growth: clamp(faded, GROWTH_MIN, GROWTH_MAX) };
 }
 
 /** A beta as used: Blume-adjusted, or 1 when there isn't one. */

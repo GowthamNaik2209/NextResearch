@@ -61,8 +61,6 @@ export const ITSERVICES_VIEWS = [
     label: "Overview",
     pos: [5.4, 7.4, 11.0],
     target: [0, 0.6, 0.2],
-    narration:
-      "Welcome to the tech park. The services firms line the road, engineering labs and software studios sit behind them, operations centres and global capability centres fill the sides, and the hiring hall, flexible offices and academy at the back feed people into all of it. Peel it layer by layer, from the services firms to the talent behind them.",
   },
   {
     id: "services",
@@ -70,8 +68,6 @@ export const ITSERVICES_VIEWS = [
     label: "Services Firms",
     pos: [1.3, 4.6, 9.5],
     target: [-0.6, 0.7, 1.0],
-    narration:
-      "The services row. The twin towers are a large IT services campus, the kind TCS, Infosys, HCLTech and Wipro run, building and running software for global clients. Next door, a mid-tier firm like Persistent or Coforge, then a data and AI pavilion. At the back on the right, a network operations centre runs clients' networks and data centres.",
   },
   {
     id: "engineering",
@@ -79,8 +75,6 @@ export const ITSERVICES_VIEWS = [
     label: "Engineering & Products",
     pos: [0.4, 9.6, 8.6],
     target: [0, 0.2, -0.9],
-    narration:
-      "Engineering and products. On the left, an engineering R&D lab tests a car, a drone and a robot arm for carmakers, aircraft and device makers, the work of L&T Technology Services, Tata Technologies and KPIT. On the right, a software studio sells its own products as licences and subscriptions.",
   },
   {
     id: "operations",
@@ -88,8 +82,6 @@ export const ITSERVICES_VIEWS = [
     label: "Operations & GCCs",
     pos: [0.2, 8.8, 11.0],
     target: [0, 0.2, 0.6],
-    narration:
-      "Operations and capability centres. On the left, a BPM centre handles customer care and finance work, and a claims office codes and bills for US hospitals. On the right, global companies run their own capability centres in India, both rivals and customers of the listed firms.",
   },
   {
     id: "talent",
@@ -97,16 +89,12 @@ export const ITSERVICES_VIEWS = [
     label: "Talent & Workspace",
     pos: [3.6, 5.0, 4.6],
     target: [0.3, 0.3, -2.2],
-    narration:
-      "The talent row. A hiring pavilion where staffing firms and job platforms match people to roles, a flexible office building that operators fit out and lease to GCCs and services firms, and an academy whose graduates walk across the green to the towers.",
   },
   {
     id: "top",
     label: "Top",
     pos: [0.05, 12.5, 0.05],
     target: [0, 0, 0],
-    narration:
-      "From above: the services row along the road, the R&D lab, BPM centre and claims office down the west side, the network centre, software studio and GCC blocks down the east, and the talent row across the back.",
   },
 ];
 

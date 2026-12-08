@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deleteWhere, KEEP_BEFORE, needsWholeHistory, storeKeys } from "./refresh";
+import { deleteWhere, INDEX_KEY, KEEP_BEFORE, needsWholeHistory, storeKeys, topUpOrder } from "./refresh";
 
 const FIRST = new Date("2026-11-20T00:00:00Z");
 const CUTOFF = new Date("2000-01-01T00:00:00Z");
@@ -39,4 +39,20 @@ test("needsWholeHistory: refetch forces whole history for a series at the five-y
   assert.equal(needsWholeHistory({ atCut: true, fullAt: new Date("2026-10-01T00:00:00Z"), stale: false, refetch: false }), true);
   assert.equal(needsWholeHistory({ atCut: true, fullAt: recent, stale: true, refetch: false }), true);
   assert.equal(needsWholeHistory({ atCut: false, fullAt: recent, stale: true, refetch: true }), false);
+});
+
+test("topUpOrder: the Nifty 50 first, then the other benchmarks, then stocks, least recently checked first", () => {
+  const keys = [
+    { key: "LT", benchmark: false },
+    { key: "TCS", benchmark: false },
+    { key: "^BSESN", benchmark: true },
+    { key: INDEX_KEY, benchmark: true },
+    { key: "^CNXIT", benchmark: true },
+  ];
+  const checked: Record<string, number> = { LT: 5, TCS: 1, "^BSESN": 9, [INDEX_KEY]: 9, "^CNXIT": 2 };
+  assert.deepEqual(
+    topUpOrder(keys, (k) => checked[k]).map((k) => k.key),
+    [INDEX_KEY, "^CNXIT", "^BSESN", "TCS", "LT"],
+  );
+  assert.equal(INDEX_KEY, "^NSEI");
 });

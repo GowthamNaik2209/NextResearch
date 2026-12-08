@@ -1,7 +1,8 @@
 # Basket strategies: what users could build
 
-Today a basket backtest is **bought once and held** (src/lib/baskets/backtest.ts). A strategy adds
-rules on top of a basket: *when* to rebalance, *which* stocks to hold, *how much* of each, and
+A basket backtest is either **held** (bought once at equal, market-cap or custom weights) or
+**rebalanced** back to those weights monthly, quarterly or when a stock drifts past a band
+(src/lib/baskets/strategy.ts, src/lib/baskets/rebalance.ts). A strategy adds rules on top of a basket: *when* to rebalance, *which* stocks to hold, *how much* of each, and
 *when* to step out. This note lists the ideas, the building blocks they share, and what each
 one needs from data, so they can be built in order.
 

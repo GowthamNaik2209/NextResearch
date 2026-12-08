@@ -1,7 +1,7 @@
 // The landing page's "Market pulse" line: the Nifty 50 and the Sensex over the chosen period and the
 // FII / DII net cash flows summed over the same period. Pure (tested in pulse.test.ts), so the
 // server's figures and the browser's period switch read the same words.
-import { croreShort, fmtDay, signedPct, NA } from "@/lib/format";
+import { fmtDay, signedCroreShort, signedPct } from "@/lib/format";
 import { periodStart } from "@/lib/flows/periods";
 import { PERIODS, PERIOD_WORDS, type Period } from "@/lib/baskets/periods";
 
@@ -64,13 +64,6 @@ export function pulseFlowSums(days: PulseCashDay[], periods: readonly Period[] =
 const tone = (shown: string, v: number | null | undefined): PulseItem["tone"] =>
   v == null || !Number.isFinite(v) ? "none" : shown.startsWith("+") ? "pos" : shown.startsWith("−") ? "neg" : "flat";
 
-/** A signed short crore figure: "+₹6,837 Cr", "−₹1.23L Cr", "₹0 Cr" (the sign before the rupee, as the percentages carry theirs). */
-export function signedCrShort(v: number | null | undefined): string {
-  if (v == null || !Number.isFinite(v)) return NA;
-  const s = croreShort(v);
-  return s.startsWith("−") || s === "₹0 Cr" ? s : `+${s}`;
-}
-
 /** "Market pulse · 3 Nov 2026" (the date of the latest close), or just the words without one. */
 export function pulseHeading(asOf: string | null): string {
   return asOf ? `Market pulse · ${fmtDay(asOf)}` : "Market pulse";
@@ -96,7 +89,7 @@ export function pulseItems(indices: PulseIndex[], flows: PulseFlows | null, peri
       ["FII", f?.fii ?? null, "Foreign institutions"],
       ["DII", f?.dii ?? null, "Domestic institutions"],
     ] as const) {
-      const value = signedCrShort(sum?.netCr);
+      const value = signedCroreShort(sum?.netCr);
       const label = sum?.since ? `${who} net · since ${fmtDay(sum.since)}${behind}` : `${who} net · ${period}${behind}`;
       const why = !sum?.since
         ? ""

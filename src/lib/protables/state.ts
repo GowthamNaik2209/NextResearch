@@ -1,6 +1,6 @@
 // Pro tables: the visitor's chip set, sort and the table they produce. Pure (no server imports) so the
 // browser, the API and the tests share it.
-import { sortRows } from "@/components/charts/pool-table";
+import { sortRows } from "@/lib/sort-rows";
 import { PRO_METRIC_BY_ID, type ProMetric, type ProValue } from "./catalogue";
 
 export type ProChip = { id: string; on: boolean };

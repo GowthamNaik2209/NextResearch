@@ -12,23 +12,25 @@ export const mahanadiCoalfields: IpoReport = {
   sectorLabel: "Coal mining & energy",
   sectorSlug: "energy",
   tagline: "India's largest single coal producer, with 10% sold by parent Coal India at ~8.4x FY26 earnings",
-  asOf: "Nov 2026",
+  asOf: "Dec 2026",
 
   status: {
     stage: "upcoming",
-    label: "Closed · lists 27 Nov",
-    detail:
-      "Bidding closed on 23 Nov with the book covered 1.52x (QIB 4.95x, NII 0.66x, retail 0.48x, employees 0.22x, Coal India shareholders 0.56x) after a ₹2,295 Cr anchor book at ₹136; institutions carried the issue while the retail and shareholder quotas were not filled. Allotment is due on 25 Nov and the shares are set to list on NSE and BSE on 27 Nov 2026.",
+    label: "Listed 27 Nov",
+    detail: "",
   },
   timeline: [
     { date: "1 Sep 2026", event: "DRHP filed with SEBI, NSE and BSE: OFS of up to 66.18 crore shares by Coal India", done: true },
     { date: "13 Nov 2026", event: "RHP filed; price band of ₹129-136 announced days later", done: true },
-    { date: "18 Nov 2026", event: "Anchor book: ₹2,295 Cr at ₹136 from 53 investors (mutual funds ~53%)", done: true },
-    { date: "19 Nov 2026", event: "Issue opens", done: true },
-    { date: "23 Nov 2026", event: "Issue closes: 1.52x overall, QIB 4.95x, NII 0.66x, retail 0.48x", done: true },
-    { date: "25 Nov 2026", event: "Basis of allotment", done: false },
-    { date: "27 Nov 2026", event: "Listing on NSE and BSE", done: false },
   ],
+  live: {
+    checked: "7 Dec 2026",
+    dates: { anchor: "18 Nov 2026", open: "19 Nov 2026", close: "23 Nov 2026", allotment: "25 Nov 2026", listing: "27 Nov 2026" },
+    anchor: { amountCr: 2295, investors: 53 },
+    subscription: { asOf: "23 Nov, 5:54 pm", final: true, overall: 1.52, qib: 4.95, nii: 0.66, retail: 0.48, employee: 0.22 },
+    listing: { nse: 134, bse: 133.15 },
+    note: "Institutions carried the issue; the retail quota and the Coal India shareholders' quota (0.56x) were not filled.",
+  },
 
   issue: {
     size: "₹8,981 Cr at the ₹136 upper band (all offer for sale)",
@@ -36,6 +38,7 @@ export const mahanadiCoalfields: IpoReport = {
     freshCr: 0,
     ofsCr: 8981,
     ofsShares: "66.18 crore shares (661,836,300), 10% of the company",
+    issuePrice: 136,
     priceBand: "₹129 - 136",
     lotSize: "110 shares (₹14,960 at ₹136)",
     faceValue: "₹2",
@@ -205,7 +208,7 @@ export const mahanadiCoalfields: IpoReport = {
     { title: "Mahanadi Coalfields Limited - RHP and abridged prospectus (13 Nov 2026)", source: "SEBI", url: "https://www.sebi.gov.in/filings/public-issues/nov-2026/mahanadi-coalfields-limited-rhp_105777.html", year: "2026" },
     { title: "Mahanadi Coalfields IPO dates, price, subscription and financials", source: "Chittorgarh", url: "https://www.chittorgarh.com/ipo/mahanadi-coalfields-ipo/3247/", year: "2026" },
     { title: "Mahanadi Coalfields IPO subscription status (QIB, NII, retail and quotas)", source: "InCred Money", url: "https://www.incredmoney.com/blog/?p=15648", year: "2026" },
-    { title: "Mahanadi Coalfields IPO raises ₹2,295 crore from anchor investors", source: "Goodreturns", url: "https://www.goodreturns.in/news/mahanadi-coalfields-ipo-raises-rs-2295-crore-anchor-investors-011-1548073.html", year: "2026" },
+    { title: "Mahanadi Coalfields IPO listing: Coal India subsidiary makes disappointing debut on NSE, BSE", source: "Goodreturns", url: "https://www.goodreturns.in/news/mahanadi-coalfields-ipo-listing-coal-india-subsidiary-makes-disappointing-debut-on-on-nse-bse-1550043.html", year: "2026" },
     { title: "Mahanadi Coalfields IPO review", source: "IndMoney", url: "https://www.indmoney.com/blog/ipo/mahanadi-coalfields-ipo-review", year: "2026" },
     { title: "Monthly Coal Statistics, March 2026 (provisional): FY26 all-India production", source: "Ministry of Coal", url: "https://coal.gov.in/sites/default/files/2026-04/msg-march26.pdf", year: "2026" },
     { title: "Annual Report 2025-26, chapter 2: the year at a glance", source: "Ministry of Coal", url: "https://www.coal.nic.in/sites/default/files/2026-02/chap2AnnualReport2026en.pdf", year: "2026" },
