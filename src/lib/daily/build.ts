@@ -471,11 +471,15 @@ function companyFacts(modules: Set<string>): Map<string, CompanyFacts> {
 }
 
 /** Daily bars from the price store for `keys` over [from, to], oldest first, in chunks of 200 keys. */
+const BARS_PER_QUERY = 50;
+
 export async function readBars(keys: string[], from: string, to: string): Promise<Map<string, Bar[]>> {
   const out = new Map<string, Bar[]>();
-  for (let k = 0; k < keys.length; k += 200) {
+  // 50 companies a query (about 13k rows for a 400-day window): one 200-company query returned ~53k rows and
+  // the pooler dropped the connection mid-transfer, which emptied every price-based section of the edition.
+  for (let k = 0; k < keys.length; k += BARS_PER_QUERY) {
     const rows = await prisma.priceBar.findMany({
-      where: { key: { in: keys.slice(k, k + 200) }, day: { gte: dayDate(from), lte: dayDate(to) } },
+      where: { key: { in: keys.slice(k, k + BARS_PER_QUERY) }, day: { gte: dayDate(from), lte: dayDate(to) } },
       orderBy: [{ key: "asc" }, { day: "asc" }],
       select: { key: true, day: true, close: true, high: true, low: true, volume: true },
     });
@@ -677,7 +681,8 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     prisma.dailyEdition.upsert({ where: { covers: coversDate }, create: { covers: coversDate, ...row }, update: row }),
     prisma.storedHeadline.updateMany({ where: { url: { in: [...headlines, ...lateHeadlines].map((h) => h.url) } }, data: { editionCovers: coversDate } }),
     prisma.storedFiling.updateMany({ where: { key: { in: [...(dayFilings ?? []), ...late].map((f) => f.key) } }, data: { editionCovers: coversDate } }),
-  ]);
+    // Prisma's 5 s default is too tight for the edition's JSON plus two marks over a slow link: a timeout rolls the whole edition back.
+  ], { maxWait: 10_000, timeout: 30_000 });
   return { status, covers, notes: final.notes };
 }
 
