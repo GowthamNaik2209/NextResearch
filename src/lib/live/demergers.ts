@@ -26,6 +26,30 @@ export const DEMERGERS: Record<string, Demerger[]> = {
   TRIVENI: [{ exDate: "2026-07-22", factor: 0.603 }],
   // Ex-date 7 Sep 2026: Screener scales earlier closes by 0.3661 (0.3645-0.3661).
   HEGAM: [{ exDate: "2026-09-07", factor: 0.3661 }],
+  // Found by comparing every stock's 1Y/3Y/5Y with Screener's (9 Dec 2026). Each factor is Screener's
+  // close ÷ the stored close, steady week to week before the ex-date and exactly 1 after it; the
+  // stored move on the ex-date is within 6% of it.
+  // Lifestyle brands demerged into Aditya Birla Lifestyle Brands (ABLBL), ex-date 22 May 2025.
+  ABFRL: [{ exDate: "2025-05-22", factor: 0.3543 }],
+  // Digitide Solutions and Bluspring Enterprise demerged, ex-date 15 Apr 2025.
+  QUESS: [{ exDate: "2025-04-15", factor: 0.489 }],
+  // OneSource Specialty Pharma demerged, ex-date 6 Dec 2024.
+  STAR: [{ exDate: "2024-12-06", factor: 0.4686 }],
+  // NIIT Learning Systems demerged, ex-date 8 Jun 2023.
+  NIITLTD: [{ exDate: "2023-06-08", factor: 0.2435 }],
+  // Raymond Lifestyle demerged (ex-date 11 Jul 2024, 0.2146 / 0.3473 Screener's two steps), then
+  // Raymond Realty (14 May 2025).
+  RAYMOND: [{ exDate: "2024-07-11", factor: 0.6179 }, { exDate: "2025-05-14", factor: 0.3473 }],
+  // 10 Jul 2024: Screener's step 0.5233 -> 0.9239. (A smaller 0.9239 step in mid-Aug 2026 has no single
+  // ex-date in the stored closes and is left out.)
+  JAYKAY: [{ exDate: "2024-07-10", factor: 0.5664 }],
+  // 2 Feb 2026: Screener scales earlier closes by 0.8502 (0.8476-0.8502).
+  STALLION: [{ exDate: "2026-02-02", factor: 0.8502 }],
+  // Not demergers: a split/bonus the deep-history import (closes before 2024) left unadjusted, where
+  // Yahoo's own later bars start adjusted (1 Jan 2024). Yahoo's charts have no drop there, so the
+  // tolerance check leaves them alone; only the store's imported years are scaled.
+  CGCL: [{ exDate: "2024-01-01", factor: 0.25 }],
+  GPIL: [{ exDate: "2024-01-01", factor: 0.2 }],
 };
 
 // Bar-to-bar move across the ex-date, against the factor: within this the drop is still in the
