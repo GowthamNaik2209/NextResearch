@@ -15,7 +15,7 @@ import { isoDay } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
 import { FISCAL_YEARS } from "@/lib/financials/rows";
-import { croreShort, inr, NA, pct } from "@/lib/format";
+import { croreShort, fmtDay, inr, NA, pct } from "@/lib/format";
 import { fmtPrice, fmtYield, mergeStats, pctTone, REIT_NOTE } from "@/components/stock/merge";
 import { KEY_STATS_NOTE, isCalendarReporter, missingRatioReason } from "@/lib/financials/key-ratios";
 import { ratioTiles } from "@/components/stock/ratio-tiles";
@@ -102,7 +102,10 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
 
   const stats = [
     { label: "Market cap", value: s0.marketCapCr != null ? croreShort(s0.marketCapCr) : undefined },
-    { label: "Price", value: s0.snapshotPrice != null ? fmtPrice(s0.snapshotPrice) : undefined },
+    // The last close in the price store (the day the returns, trend and 1Y vs Nifty run to), not
+    // Screener's price string: that one is only the basis of P/E and market cap. Before the first
+    // stored figures there is none, and the tile says it is updating.
+    { label: "Price", value: s0.close != null ? fmtPrice(s0.close) : undefined },
     // REITs: P/E, ROE and dividend yield aren't meaningful for a trust; "n/m" as in the pop-up (REIT_NOTE).
     { label: "P/E", value: s0.reit ? "n/m" : s0.pe != null ? `${s0.pe.toFixed(1)}x` : undefined },
     { label: "ROCE", value: s0.roce != null ? pct(s0.roce) : undefined },
@@ -118,11 +121,19 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         ? missingRatioReason(f, "roe")
         : label === "ROCE"
           ? missingRatioReason(f, "roce")
-          : s0.snapshotPrice == null && (label === "Market cap" || label === "Price" || label === "Dividend yield")
-            ? missingRatioReason(f, "price")
-            : undefined;
+          : label === "Price"
+            ? s0.snapshotPrice == null
+              ? missingRatioReason(f, "price")
+              : "Last close updating"
+            : s0.snapshotPrice == null && (label === "Market cap" || label === "Dividend yield")
+              ? missingRatioReason(f, "price")
+              : undefined;
+  // The price tile's line under it names the close's day, as the live card's tag does.
+  const priceSub = s0.close != null && s0.closeDay ? `Close, ${fmtDay(s0.closeDay)}` : undefined;
   const tiles = stats.map((s) =>
-    kindNote && s.label === "ROCE" ? { label: s.label, value: kindNote, muted: true } : { label: s.label, value: s.value ?? NA, muted: false, sub: s.value ? undefined : why(s.label) },
+    kindNote && s.label === "ROCE"
+      ? { label: s.label, value: kindNote, muted: true }
+      : { label: s.label, value: s.value ?? NA, muted: false, sub: s.value ? (s.label === "Price" ? priceSub : undefined) : why(s.label) },
   );
   // The ratios worked out from the same table, as in the pop-up; kept out of `stats`, which feeds the FAQ.
   const ratios = ratioTiles(f, s0.reit);
@@ -229,13 +240,14 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                     <p className={"mt-1 text-base font-semibold sm:text-lg " + (s0.trend == null ? "text-ink-soft" : "text-ink")}>{trendLabel(s0.trend)}</p>
                   </div>
                 </div>
-                {/* These are the seed snapshot, not live - say so, since the live card one click below will differ. */}
+                {/* These are dated figures, not live - say so, since the live card one click below will differ. */}
                 {s0.reit && <p className="mt-2 text-[11px] leading-snug text-ink-soft">n/m = not meaningful for a REIT. {REIT_NOTE}</p>}
                 <p className="mt-2 text-xs text-ink-soft">
                   <span className="mr-1 inline-flex align-middle">
                     <InfoTip label="About these figures">{KEY_STATS_NOTE}</InfoTip>
                   </span>
-                  Snapshot as of {asOf}; the live card updates price and chart only.
+                  Fundamentals and valuation: snapshot as of {asOf}.
+                  {s0.pricesAsOf ? ` Price, trend and 1Y vs Nifty: stored daily closes to ${fmtDay(s0.pricesAsOf)}.` : ""} The live card adds a live price.
                 </p>
                 {f && kind === "lender" && <LenderBlock f={f} compact className="mt-5 rounded-xl border border-line bg-panel p-4" />}
                 {f && kind === "insurer" && <InsurerBlock f={f} compact className="mt-5 rounded-xl border border-line bg-panel p-4" />}

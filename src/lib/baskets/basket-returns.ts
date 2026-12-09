@@ -38,12 +38,19 @@ export async function refreshBasketReturns(
 ): Promise<BasketReturnsResult> {
   const log = opts.log ?? (() => {});
   const baskets = listIndustryBaskets().filter((b) => b.stocks.length);
-  const bench = new Map<ChartRange, PricePoint[] | null>();
-  for (const r of RANGES) bench.set(r, (await basketSymbolChart(BENCHMARKS.nifty50.symbol, r).catch(() => null))?.points ?? null);
+  // The Nifty 50's closes are every figure's lead (vs) and every backtest's calendar. Without them (no
+  // series, or the store couldn't be read just now) nothing is written: the run fails and is tried
+  // again, rather than storing a day of figures with no lead over the Nifty.
+  const bench = new Map<ChartRange, PricePoint[]>();
+  for (const r of RANGES) {
+    const pts = (await basketSymbolChart(BENCHMARKS.nifty50.symbol, r))?.points;
+    if (!pts || pts.length < 2) throw new Error(`basket returns: no Nifty 50 ${r} closes in the price store; nothing written`);
+    bench.set(r, pts);
+  }
 
   const rows: { slug: string; period: Period; ret: number; maxDd: number; vs: number | null; asOf: Date }[] = [];
-  // One backtest per basket and range. A stock's prices still loading (a slow store read or Yahoo)
-  // skips that backtest; skipped ones are tried again, with the prices fetched so far now cached.
+  // One backtest per basket and range. A stock's prices still loading (a slow store read, or the
+  // store unreadable just now) skips that backtest; skipped ones are tried again, with the prices fetched so far now cached.
   let todo = baskets.flatMap((b) => RANGES.map((range) => ({ b, range })));
   for (let pass = 0; pass < PASSES && todo.length; pass++) {
     const queue = [...todo];

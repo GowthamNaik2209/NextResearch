@@ -5,15 +5,20 @@
 // fundamentals, so the Pro tables, the pop-up, the landing movers and the trend percentile all read
 // the same numbers on the same date. Pure (no I/O), so it is unit-tested.
 //
-// How each figure is measured, for every stock and the Nifty alike:
+// How each figure is measured, for every stock and the Nifty alike. Each period runs over the same
+// days as the site's charts and the Baskets page's periods (src/lib/baskets/periods.ts, the store's
+// ranges in ./bars.ts), so a stock's "1Y" here is its 1Y chart line's change and the Nifty's is the
+// landing page's and the heatmap's:
 // - the end is the stock's last close on or before the day (a stock that last traded more than
 //   MAX_QUOTE_AGE_DAYS before it has no figures at all: its series has stopped);
-// - each return starts at the last close on or before the same date a period earlier (a calendar
-//   week, month(s) or year(s); YTD: the last day of the year before; 1D: the Nifty's close before
-//   the day), and is blank when that close is more than MAX_GAP_DAYS older than the start date (a
-//   stock listed since then has no figure for the period, rather than its return since listing);
-// - 3Y and 5Y are yearly rates (CAGR) over exactly 3 and 5 years;
-// - the 52-week range is the lowest low and highest high of the year to the day (closes for a
+// - each period starts on one of the Nifty's trading days (periodStarts): 1M, 6M, 1Y, 3Y and 5Y on
+//   the first one inside the chart range (31, 183, 366, 1100 and 1830 days back); 1W and 3M on the
+//   last one on or before 7 and 91 days back; YTD on the year's last before this year; 1D the one
+//   before the day. A stock's return starts at its last close on or before that day, and is blank
+//   when that close is more than MAX_GAP_DAYS older (a stock listed since then has no figure for the
+//   period, rather than its return since listing);
+// - 3Y and 5Y are yearly rates (CAGR) over 3 and 5 years;
+// - the 52-week range is the lowest low and highest high inside the 1Y range (closes for a
 //   closes-only series).
 // Before any of it, demergers are scaled out and a history cut where it starts again (as charts are).
 import { MAX_QUOTE_AGE_DAYS } from "@/lib/live/freshness";
@@ -41,34 +46,45 @@ export type PriceFigures = {
 
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** `day` (YYYY-MM-DD) moved back `months` calendar months, kept within the month (31 Mar less 1 = 28/29 Feb). */
-export function monthsBack(day: string, months: number): string {
-  const [y, m, d] = day.split("-").map(Number);
-  const total = y * 12 + (m - 1) - months;
-  const ty = Math.floor(total / 12);
-  const tm = total - ty * 12;
-  const last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
-  return `${ty}-${String(tm + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
-}
+// Each period's span back from the day, as the chart ranges (./bars.ts RANGES) and the Baskets page's
+// cuts (periods.ts PERIOD_SRC) measure it: "first" = the first trading day inside the span,
+// "onOrBefore" = the last trading day on or before its start.
+const SPANS: Record<Exclude<FigurePeriod, "1D" | "YTD">, { days: number; pick: "first" | "onOrBefore" }> = {
+  "1W": { days: 7, pick: "onOrBefore" },
+  "1M": { days: 31, pick: "first" },
+  "3M": { days: 91, pick: "onOrBefore" },
+  "6M": { days: 183, pick: "first" },
+  "1Y": { days: 366, pick: "first" },
+  "3Y": { days: 1100, pick: "first" },
+  "5Y": { days: 1830, pick: "first" },
+};
+/** The 52-week range covers the 1Y range's days. */
+export const YEAR_DAYS = SPANS["1Y"].days;
 
-/** The start date of each period ending on `asOf`; 1D comes from the Nifty's closes (the trading day before). */
+/** The day `days` before `asOf` (YYYY-MM-DD). */
+export const daysBack = (asOf: string, days: number) => iso(Date.parse(`${asOf}T00:00:00Z`) - days * DAY);
+
+/**
+ * The trading day each period ending on `asOf` starts on, from the Nifty 50's trading days (oldest
+ * first, up to `asOf`): null where its closes don't reach that far.
+ */
 export function periodStarts(asOf: string, niftyDays: string[]): Record<FigurePeriod, string | null> {
-  let prev: string | null = null;
-  for (const t of niftyDays) {
-    if (t >= asOf) break;
-    prev = t;
-  }
-  return {
-    "1D": prev,
-    "1W": iso(Date.parse(`${asOf}T00:00:00Z`) - 7 * DAY),
-    "1M": monthsBack(asOf, 1),
-    "3M": monthsBack(asOf, 3),
-    "6M": monthsBack(asOf, 6),
-    YTD: `${Number(asOf.slice(0, 4)) - 1}-12-31`,
-    "1Y": monthsBack(asOf, 12),
-    "3Y": monthsBack(asOf, 36),
-    "5Y": monthsBack(asOf, 60),
+  const days = niftyDays.filter((t) => t <= asOf);
+  const onOrBefore = (day: string) => {
+    const i = lastOnOrBefore(days.map((t) => ({ t })), day);
+    return i >= 0 ? days[i] : null;
   };
+  const first = (day: string) => days.find((t) => t >= day) ?? null;
+  const out = {
+    "1D": days.length >= 2 && days[days.length - 1] === asOf ? days[days.length - 2] : onOrBefore(daysBack(asOf, 1)),
+    YTD: onOrBefore(`${Number(asOf.slice(0, 4)) - 1}-12-31`),
+  } as Record<FigurePeriod, string | null>;
+  for (const [p, { days: n, pick }] of Object.entries(SPANS) as [keyof typeof SPANS, (typeof SPANS)[keyof typeof SPANS]][]) {
+    const from = daysBack(asOf, n);
+    // A "first" start needs closes from before the span (else the series only starts inside it).
+    out[p] = pick === "first" ? (days.length && days[0] < from ? first(from) : null) : onOrBefore(from);
+  }
+  return out;
 }
 
 /** Index of the last bar on or before `day` (bars oldest first), or -1. */
@@ -109,14 +125,16 @@ export function priceFigures(bars: StoredBar[], asOf: string, starts: Record<Fig
       continue;
     }
     const growth = end.c / base!.c;
+    // A yearly rate over 3 or 5 years (as Screener states it; the ranges run a few days longer), so the
+    // total return is ((1 + rate)^years - 1) again (the landing movers' 3Y, baskets/movers.ts totalFromCagr).
     const years = p === "3Y" ? 3 : p === "5Y" ? 5 : 1;
     ret[p] = (Math.pow(growth, 1 / years) - 1) * 100;
   }
-  // The 52 weeks: after the same date a year before, to the day.
-  const yearAgo = monthsBack(asOf, 12);
+  // The 52 weeks: the 1Y range's days, to the day.
+  const yearFrom = daysBack(asOf, YEAR_DAYS);
   let low: number | null = null;
   let high: number | null = null;
-  for (let i = endAt; i >= 0 && bars[i].t > yearAgo; i--) {
+  for (let i = endAt; i >= 0 && bars[i].t >= yearFrom; i--) {
     const b = bars[i];
     const lo = b.l != null && b.l > 0 ? b.l : b.c;
     const hi = b.h != null && b.h > 0 ? b.h : b.c;

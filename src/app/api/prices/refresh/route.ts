@@ -7,8 +7,10 @@
 // years of every series) is scripts/refresh-prices.ts, by hand.
 //
 // Once the day's bars are all in, the same call writes every series' price figures to that day
-// (src/lib/prices/figures-refresh.ts), which every page's returns and 52-week ranges read; a later slot
-// finding the day done writes them if an earlier one ran out of time.
+// (src/lib/prices/figures-refresh.ts), which every page's returns and 52-week ranges read. Two more
+// slots, 19:56 and 20:35 IST, find the day's bars done and spend their whole time on the figures: a
+// day finished late in the 19:50 slot has too little time left to write them there, and without them
+// every figure would stay on the day before until the next trading evening.
 //
 // Answers 503 (same JSON) when Yahoo refused us, when the figures couldn't be written, when the Nifty 50 still lacks the day's bar, or when
 // the day is still not done after the last slot (src/lib/ops/cron-status.ts); the jobs after it

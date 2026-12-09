@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MOVERS_N, MOVERS_SHOWN, rankMovers, rankMoversByFilter, stockPeriodReturns, type MoverInput } from "./movers";
+import { MOVERS_N, MOVERS_SHOWN, moverReturnsFromFigures, rankMovers, rankMoversByFilter, totalFromCagr, type MoverInput } from "./movers";
 import { PERIODS } from "./periods";
 
 const row = (ticker: string, d1: number | null | undefined, extra: Partial<MoverInput> = {}): MoverInput => ({
@@ -127,33 +127,37 @@ test("the filter decides who is ranked: industry stocks, policy stocks, or every
   assert.equal(rankMoversByFilter([row("IND", 3, { sector: "Railways" })]).policy["1D"], null);
 });
 
-// ---- per-stock returns from the store's closes
+// ---- per-stock returns from the price figures (f.priceRet)
 
-const days = (n: number, from = "2026-10-01") => Array.from({ length: n }, (_, i) => new Date(Date.parse(from) + i * 86_400_000).toISOString().slice(0, 10));
+const near = (a: number | null | undefined, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
-test("1D is the last close against the one before; 1M runs over the Nifty's window", () => {
-  const d = days(31);
-  const bench = d.map((t, i) => ({ t, c: 100 + i }));
-  const stock = d.map((t, i) => ({ t, c: i === 30 ? 110 : 100 }));
-  const r = stockPeriodReturns({ "1M": stock }, { "1M": bench });
-  assert.ok(Math.abs(r["1D"]! - 10) < 1e-9);
-  assert.ok(Math.abs(r["1M"]! - 10) < 1e-9);
-  // No 6M / 1Y / 3Y closes: those periods are missing, not zero.
-  assert.equal(r["6M"], undefined);
-  assert.equal(r["3Y"], undefined);
+test("totalFromCagr turns a yearly rate back into the change over the years", () => {
+  near(totalFromCagr(10, 3), 33.1); // 1.1^3 = 1.331
+  near(totalFromCagr(-20, 3), -48.8); // 0.8^3 = 0.512
+  near(totalFromCagr(0, 5), 0);
+  assert.equal(totalFromCagr(null, 3), null);
+  assert.equal(totalFromCagr(undefined, 3), null);
+  assert.equal(totalFromCagr(Number.NaN, 3), null);
 });
 
-test("a stock that missed the latest day reads flat for 1D, not yesterday's move", () => {
-  const d = days(10);
-  const bench = d.map((t, i) => ({ t, c: 100 + i }));
-  const stock = d.slice(0, 9).map((t, i) => ({ t, c: 50 + i * 5 }));
-  assert.equal(stockPeriodReturns({ "1M": stock }, { "1M": bench })["1D"], 0);
+test("moverReturnsFromFigures: 1D to 1Y as the figures carry them, 3Y from the yearly rate to a total", () => {
+  const r = moverReturnsFromFigures({ "1D": 1.5, "1W": -2, "1M": 3, "3M": 4, "6M": 5, YTD: 6, "1Y": 7, "3Y": 10, "5Y": 12 });
+  assert.deepEqual(Object.keys(r), [...PERIODS]);
+  assert.deepEqual([r["1D"], r["1W"], r["1M"], r["3M"], r["6M"], r["1Y"]], [1.5, -2, 3, 4, 5, 7]);
+  near(r["3Y"], 33.1);
+  // YTD and 5Y aren't on the menu.
+  assert.ok(!("YTD" in r) && !("5Y" in r));
 });
 
-test("a recent listing doesn't count for a period its history doesn't cover", () => {
-  const bench = days(31).map((t) => ({ t, c: 100 }));
-  const listed = days(5, "2026-10-27").map((t, i) => ({ t, c: 10 + i }));
-  const r = stockPeriodReturns({ "1M": listed }, { "1M": bench });
-  assert.equal(r["1M"], undefined);
-  assert.ok(r["1D"] != null);
+test("moverReturnsFromFigures: a blank figure is missing (the period sits out), and no figures at all give nothing", () => {
+  const r = moverReturnsFromFigures({ "1D": 0.4, "1Y": null, "3Y": null });
+  assert.deepEqual(r, { "1D": 0.4 });
+  assert.deepEqual(moverReturnsFromFigures(null), {});
+  assert.deepEqual(moverReturnsFromFigures(undefined), {});
+});
+
+test("before the first figures run every period reads updating, not a figure from elsewhere", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ ...row(`T${i}`, null), ret: moverReturnsFromFigures(null) }));
+  const by = rankMoversByFilter(rows);
+  for (const p of PERIODS) assert.equal(by.all[p], null, p);
 });

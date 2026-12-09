@@ -1,20 +1,12 @@
-import { NextResponse, after } from "next/server";
+import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureProfile } from "@/lib/profile";
 import { ensureFinancials } from "@/lib/financials/load";
 import { findSupplierByTicker } from "@/lib/sector-content";
-import { getQuote } from "@/lib/live/yahoo";
 
 // Per user, and changes the moment they tap a heart: never cached anywhere.
 const NO_STORE = { "Cache-Control": "private, no-store" };
-// priceAtAdd is always a live price, filled after the response (see fillPriceAtAdd): waits
-// before each try at the quote. Under load getQuote can time out, so it is retried a few times.
-const QUOTE_RETRY_DELAYS_MS = [0, 5_000, 20_000];
-// Only rows saved this recently are filled, so an old row whose price was never known doesn't
-// get today's price (which would make its "since added" meaningless).
-const FILL_WINDOW_MS = 2 * 60_000;
-
 const fail = (where: string, e: unknown) => {
   console.error(`watchlist ${where} failed`, e);
   return NextResponse.json({ error: "watchlist unavailable, try again" }, { status: 500, headers: NO_STORE });
@@ -39,30 +31,10 @@ export async function GET() {
   }
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/**
- * Records the live quote as the row's priceAtAdd. It used to fall back to the company table's
- * snapshot price when the quote was slow, so stocks saved from different places had different
- * bases (a stock "lost 4.5%" the moment it was saved). No live price = it stays 0 (unknown), and
- * the watchlist page shows "—" for the move rather than a figure against the wrong base.
- */
-async function fillPriceAtAdd(userId: string, companyId: string, ticker: string) {
-  for (const wait of QUOTE_RETRY_DELAYS_MS) {
-    if (wait) await sleep(wait);
-    const q = await getQuote(ticker).catch(() => null);
-    if (q && q.price > 0) {
-      await prisma.watchlist.updateMany({
-        where: { userId, companyId, priceAtAdd: 0, addedAt: { gte: new Date(Date.now() - FILL_WINDOW_MS - wait) } },
-        data: { priceAtAdd: q.price },
-      });
-      return;
-    }
-  }
-}
-
-// POST { ticker } — add to watchlist and answer at once; the live price at the time of saving
-// (priceAtAdd, for /watchlist's "since added") is filled in just after the response. Only tickers the content lists as listed companies (the same
+// POST { ticker } — add to watchlist. priceAtAdd (for /watchlist's "since added") is the last stored
+// close at the time of saving (the company table's f.close, from the price store), the same close the
+// watchlist page measures from, so a stock saved anywhere starts at 0% rather than live price against
+// close. With no stored close yet it stays 0 ("unknown": the page shows "—"). Only tickers the content lists as listed companies (the same
 // allowlist the stock pop-up uses), so an unlisted name or a made-up ticker is a 400. Upsert:
 // re-liking an already-saved ticker is a no-op, not a duplicate row or a reset priceAtAdd.
 export async function POST(request: Request) {
@@ -84,14 +56,14 @@ export async function POST(request: Request) {
       user.email ? ensureProfile(user.id, user.email) : null,
     ]);
     if (!company) return NextResponse.json({ error: "company not found" }, { status: 404, headers: NO_STORE });
+    const close = supplier.f?.close != null && supplier.f.close > 0 ? supplier.f.close : 0;
 
     await prisma.watchlist.upsert({
       where: { userId_companyId: { userId: user.id, companyId: company.id } },
       // The column is NOT NULL: 0 stands for "price unknown" (the watchlist page shows no move for it).
-      create: { userId: user.id, companyId: company.id, priceAtAdd: 0 },
+      create: { userId: user.id, companyId: company.id, priceAtAdd: close },
       update: {},
     });
-    after(() => fillPriceAtAdd(user.id, company.id, ticker).catch((e) => console.error("watchlist priceAtAdd fill failed", e)));
     return NextResponse.json({ ok: true }, { headers: NO_STORE });
   } catch (e) {
     return fail("add", e);

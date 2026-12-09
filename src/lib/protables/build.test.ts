@@ -4,13 +4,12 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import type { Metrics } from "@/lib/signals/compute";
 import { PanelPending, type BasketData } from "@/lib/signals/data";
-import type { MarketStocks } from "@/lib/landing/market-data";
 import { PRO_METRIC_BY_ID } from "./catalogue";
 import type { ProRow } from "./state";
 import { cached } from "@/lib/live/cache";
 import { storedDailyBars } from "@/lib/prices/store";
 import { prisma } from "@/lib/prisma";
-import { fallOver, fillMarket, isPartial, storedSeriesOf, yearFall, ytdReturn, type ProDeps } from "./build";
+import { fallOver, fillMarket, isPartial, storedSeriesOf, yearFall, type ProDeps } from "./build";
 import { pickLatestQuarters, previousQuarterEnd, yearBeforeQuarterEnd, type Holding } from "./holdings";
 
 const DAY = "2026-12-04";
@@ -67,8 +66,6 @@ function deps(stocks: Record<string, Stock>, over: Partial<ProDeps> = {}): ProDe
       }
       return out;
     },
-    marketStocks: async () =>
-      ({ asOf: DAY, movers: {}, up: {}, stocks: Object.fromEntries(Object.keys(stocks).map((t) => [t, { n: t, r: [1, 2, 3, 4, 5, 6, 7] }])) }) as unknown as MarketStocks,
     holdings: async () => new Map<string, Holding>(),
     // The store answered "no series" for every stock the fake lists as missing.
     storedSeries: () => "none",
@@ -219,32 +216,17 @@ test("storedSeriesOf reads the price store's held answer: none held, a held 'no 
   assert.equal(storedSeriesOf("PT-FAILED"), "unread", "a failed read is not held");
 });
 
-test("ret1d…ret6m come from the market returns in PERIODS order; 1Y and 3Y stay the company table's", async () => {
-  const { rows } = await fillMarket([row("AAA", { ret1y: 9 })], deps({ AAA: fakeMx(FULL) }));
+test("the returns and 52-week columns are the company table's price figures: the bars don't touch them", async () => {
+  const figures = { ret1d: 1, ret1w: 2, ret1m: 3, ret3m: 4, ret6m: 5, retYtd: 6, ret1y: 9 };
+  const { rows } = await fillMarket([row("AAA", figures)], deps({ AAA: fakeMx(FULL, { closes: YEAR }) }));
   const v = rows[0].values;
-  assert.deepEqual([v.ret1d, v.ret1w, v.ret1m, v.ret3m, v.ret6m], [1, 2, 3, 4, 5]);
-  // The 1-year return is the one 1Y vs Nifty 50, Sharpe 1Y and Trend are worked out from, not the market returns' 6.
-  assert.equal(v.ret1y, 9);
-  assert.equal(v.ret3y, 12);
-});
-
-test("market returns down (null or failing): 'Returns not available right now', nobody pending", async () => {
-  for (const marketStocks of [async () => null, async () => Promise.reject(new Error("landing build"))]) {
-    const { rows, pending } = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks }));
-    assert.equal(rows[0].values.ret1d, null);
-    assert.equal(rows[0].why.ret6m, "Returns not available right now");
-    assert.deepEqual(pending, []);
-    assert.equal(rows[0].values.rsi14, 72);
-  }
-});
-
-test("a stock the market returns don't carry, or a period it has no return for", async () => {
-  const ms = async () => ({ asOf: DAY, movers: {}, up: {}, stocks: { AAA: { n: "A", r: [1, null, 3, 4, 5, null, 7] } } }) as unknown as MarketStocks;
-  const { rows } = await fillMarket([row("AAA"), row("BBB")], deps({ AAA: fakeMx(FULL), BBB: fakeMx(FULL) }, { marketStocks: ms }));
-  assert.equal(rows[0].values.ret1w, null);
-  assert.equal(rows[0].why.ret1w, "Not enough price history yet");
-  assert.equal(rows[1].values.ret1d, null);
-  assert.equal(rows[1].why.ret1d, "Returns not available right now");
+  assert.deepEqual([v.ret1d, v.ret1w, v.ret1m, v.ret3m, v.ret6m, v.retYtd, v.ret1y, v.ret3y], [1, 2, 3, 4, 5, 6, 9, 12]);
+  assert.equal(v.fromHigh52, -3);
+  assert.equal(v.near52High, -3);
+  // A stock whose bars are still loading keeps them too.
+  const slow = await fillMarket([row("SLOW", figures)], deps({ SLOW: "hang" }));
+  assert.equal(slow.rows[0].values.retYtd, 6);
+  assert.equal(slow.rows[0].values.ret1d, 1);
 });
 
 test("largest fall 1Y is the deepest drop over the last year of the bars already loaded (one read per stock)", async () => {
@@ -403,27 +385,15 @@ test("a cold list keeps reading after the ask (one pass at a time): asks while i
   assert.deepEqual(four.pending, [], "after the pass, an ask has every stock");
 });
 
-test("market returns down: the table is partial (not kept), so it is asked again", async () => {
-  for (const marketStocks of [async () => null, async () => Promise.reject(new Error("landing build"))]) {
-    const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { marketStocks }));
-    assert.equal(f.marketDown, true);
-    assert.equal(f.holdingsDown, false);
-    assert.deepEqual(f.pending, []);
-    assert.equal(isPartial(f, false), true);
-  }
-});
-
 test("shareholding down: the table is partial (not kept), so it is asked again", async () => {
   const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }, { holdings: async () => Promise.reject(new Error("pooler")) }));
   assert.equal(f.holdingsDown, true);
-  assert.equal(f.marketDown, false);
   assert.deepEqual(f.pending, []);
   assert.equal(isPartial(f, false), true);
 });
 
-test("market and shareholding both read and nothing pending: complete (kept); any other gap stays partial", async () => {
+test("shareholding read and nothing pending: complete (kept); any other gap stays partial", async () => {
   const f = await fillMarket([row("AAA")], deps({ AAA: fakeMx(FULL) }));
-  assert.equal(f.marketDown, false);
   assert.equal(f.holdingsDown, false);
   assert.equal(f.panelLoading, false);
   assert.deepEqual(f.pending, []);
@@ -484,13 +454,6 @@ test("fallOver: the 3-year fall needs closes covering the 3 years; a younger ser
   const young = fakeMx({ close: 120 }, { closes: closes.slice(2) });
   assert.equal(fallOver(young, 3 * 365 + 1, true), null);
 });
-
-test("ytdReturn: from the last close of the year before; none with no close that old", () => {
-  const ytd = ytdReturn(fakeMx({ close: 110 }, { closes: [{ t: "2025-12-30", c: 90 }, { t: "2025-12-31", c: 100 }, { t: "2026-03-01", c: 105 }] }));
-  assert.ok(ytd != null && Math.abs(ytd - 10) < 1e-9);
-  assert.equal(ytdReturn(fakeMx({ close: 110 }, { closes: [{ t: "2026-02-01", c: 100 }] })), null);
-});
-
 
 test("pickLatestQuarters: 1-year changes against the same quarter a year before", () => {
   const q = (day: string, promoters: number, fii: number, shareholders: number) => ({ ticker: "AAA", quarter: new Date(day + "T00:00:00Z"), promoters, fii, dii: 5, public: 20, shareholders });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chartBars, monthsBack, periodStarts, priceFigures } from "./figures";
+import { chartBars, daysBack, periodStarts, priceFigures } from "./figures";
 import type { StoredBar } from "./bars";
 
 const bar = (t: string, c: number, h?: number, l?: number): StoredBar => ({ t, o: null, h: h ?? null, l: l ?? null, c, v: null });
@@ -19,20 +19,21 @@ function weekdays(from: string, to: string, c0: number, step = 0): StoredBar[] {
   return out;
 }
 
-test("monthsBack keeps within the month", () => {
-  assert.equal(monthsBack("2026-03-31", 1), "2026-02-28");
-  assert.equal(monthsBack("2024-03-31", 1), "2024-02-29");
-  assert.equal(monthsBack("2026-12-08", 12), "2025-12-08");
-  assert.equal(monthsBack("2026-01-15", 3), "2025-10-15");
-  assert.equal(monthsBack("2026-12-08", 60), "2021-12-08");
-});
-
-test("period starts: calendar dates back from the day, 1D the trading day before, YTD the last day of last year", () => {
-  const s = periodStarts("2026-12-08", ["2026-12-04", "2026-12-07", "2026-12-08"]);
-  assert.deepEqual(s, {
-    "1D": "2026-12-07", "1W": "2026-12-01", "1M": "2026-11-08", "3M": "2026-09-08", "6M": "2026-06-08",
-    YTD: "2025-12-31", "1Y": "2025-12-08", "3Y": "2023-12-08", "5Y": "2021-12-08",
-  });
+test("period starts: the Nifty's trading days the chart ranges and basket periods start on", () => {
+  const nifty = weekdays("2021-01-01", "2026-12-08", 1).map((b) => b.t);
+  const s = periodStarts("2026-12-08", nifty);
+  // 1M: first trading day on or after 7 Nov 2026 (a Saturday) is Monday 9 Nov.
+  assert.equal(s["1M"], "2026-11-09");
+  // 1W: last on or before 1 Dec 2026; 3M: on or before 8 Sep 2026.
+  assert.equal(s["1W"], "2026-12-01");
+  assert.equal(s["3M"], "2026-09-08");
+  // 1Y: first on or after 7 Dec 2025 (a Sunday) is Monday 8 Dec 2025, as the 1Y chart starts.
+  assert.equal(s["1Y"], "2025-12-08");
+  assert.equal(s.YTD, "2025-12-31");
+  assert.equal(s["1D"], "2026-12-07");
+  assert.equal(s["5Y"], nifty.find((t) => t >= daysBack("2026-12-08", 1830)));
+  // Closes that start inside a span give no start for it.
+  assert.equal(periodStarts("2026-12-08", nifty.filter((t) => t >= "2026-01-01"))["1Y"], null);
 });
 
 test("returns from the last close on or before each start; 3Y and 5Y as yearly rates", () => {
@@ -45,12 +46,11 @@ test("returns from the last close on or before each start; 3Y and 5Y as yearly r
   assert.equal(f.close, end);
   assert.equal(f.closeDay, asOf);
   assert.ok(near(f.ret["1D"], (end / at("2026-12-07") - 1) * 100));
-  // 8 Nov 2026 is a Sunday: the Friday before.
-  assert.ok(near(f.ret["1M"], (end / at("2026-11-06") - 1) * 100));
+  assert.ok(near(f.ret["1M"], (end / at("2026-11-09") - 1) * 100));
   assert.ok(near(f.ret.YTD, (end / at("2025-12-31") - 1) * 100));
   assert.ok(near(f.ret["1Y"], (end / at("2025-12-08") - 1) * 100));
-  assert.ok(near(f.ret["3Y"], (Math.pow(end / at("2023-12-08"), 1 / 3) - 1) * 100));
-  assert.ok(near(f.ret["5Y"], (Math.pow(end / at("2021-12-08"), 1 / 5) - 1) * 100));
+  assert.ok(near(f.ret["3Y"], (Math.pow(end / at(starts["3Y"]!), 1 / 3) - 1) * 100));
+  assert.ok(near(f.ret["5Y"], (Math.pow(end / at(starts["5Y"]!), 1 / 5) - 1) * 100));
 });
 
 test("a stock listed within a period has no figure for it (not its return since listing)", () => {
@@ -75,9 +75,10 @@ test("a stopped series (last close over 6 days before the day) has no figures; a
   assert.equal(f.ret["1D"], null);
 });
 
-test("52-week range: lowest low and highest high after the same date a year before", () => {
+test("52-week range: lowest low and highest high inside the 1Y range", () => {
   const asOf = "2026-12-08";
-  const bars = [bar("2025-12-08", 10, 999, 1), bar("2025-12-09", 100, 120, 90), bar("2026-06-01", 150, 160, 140), bar(asOf, 130)];
+  // The 1Y range starts 7 Dec 2025: the bar of 6 Dec 2025 is outside it.
+  const bars = [bar("2025-12-06", 10, 999, 1), bar("2025-12-08", 100, 120, 90), bar("2026-06-01", 150, 160, 140), bar(asOf, 130)];
   const f = priceFigures(bars, asOf, periodStarts(asOf, bars.map((b) => b.t)))!;
   assert.equal(f.low52, 90);
   assert.equal(f.high52, 160);

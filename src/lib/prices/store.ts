@@ -1,13 +1,25 @@
 // Reading the price store (prisma/schema.prisma PriceSeries/PriceBar, filled by ./refresh.ts): a
-// stock's or benchmark's chart for a range, in the shape the Yahoo loaders return, so callers can
-// use either. Null when the store can't serve it (no series yet, a range it doesn't keep, or bars
-// so old the daily top-up must have stopped), and the caller then fetches Yahoo as before.
+// stock's or benchmark's chart for a range, in the shape the Yahoo loaders return. The store is the
+// one source of every past price the site shows: the stocks' period figures (./figures.ts) are worked
+// from the same bars, to the same last close, so a chart, a backtest and a figure beside them never
+// disagree. Every reader here therefore answers from the store alone, in one of three ways:
+// - a chart: the store's bars for the range;
+// - null: the store has nothing to chart (no series, too few bars, a series whose top-up stopped
+//   more than MAX_QUOTE_AGE_DAYS ago, or a range the store doesn't keep);
+// - a throw (StoreUnreadable): the store couldn't be read just now (a failed or slow query, the gate
+//   pausing after one, the tables not there yet). Nothing is filled in from Yahoo, whose closes run
+//   to another day (today's session included) and would mix two days in one figure. So a caller must
+//   not keep a throw as an answer: it leaves the stock as still loading, or fails the request, and
+//   asks again later.
 //
-// Which callers read the store first: the baskets (backtests, industry figures, the rule-based
-// lists and the projections' price statistics). The stock pop-up's charts still fetch Yahoo first,
-// for the day's live moves, and fall back to the store. A basket's backtest reads all its stocks
-// together first (startStoredChartsBatch); loaders that ask stock by stock for hundreds of stocks
-// gather their asks into batches (batchedBasketCharts). Cutting a range from the bars is ./shape.ts.
+// Who reads what: the baskets (backtests, industry figures, the rule-based lists, the projections'
+// price statistics), the landing page's returns, the signal backtests and the stock pop-up's charts
+// all read the store for every range it keeps (1M to 5Y, ./bars.ts storedRange). Yahoo is left only
+// for what the store doesn't keep: the pop-up's "All" range (popupChart, popupOhlc, popupSymbolChart)
+// and its live price tag, which the browser lays over the last close and labels as live. A basket's
+// backtest reads all its stocks together first (startStoredChartsBatch); loaders that ask stock by
+// stock for hundreds of stocks gather their asks into batches (batchedBasketCharts). Cutting a range
+// from the bars is ./shape.ts.
 import { unstable_cache } from "next/cache";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -46,9 +58,10 @@ const SHARED_REVALIDATE_SECONDS = 24 * 60 * 60;
 // each query really ends: background work (the projections' statistics, a rule-based list build)
 // reads hundreds of series, and must leave the rest of the instance's small database pool
 // (src/lib/prisma.ts, 5) to page queries. A read takes milliseconds, so they queue briefly.
-// A query slower than READ_TIMEOUT_MS gives up and the caller fetches Yahoo (as slow a deadline as
-// Yahoo's own); the deadline times the query, not the wait for a turn. After such a miss the store
-// is skipped for PAUSE_MS on this instance, so a slow database isn't handed more reads to choke on.
+// A query slower than READ_TIMEOUT_MS gives up and the read throws (the caller asks again later); the
+// deadline times the query, not the wait for a turn. After such a miss the database is left alone for
+// PAUSE_MS on this instance, so a slow database isn't handed more reads to choke on: series already
+// held in memory or Next's shared cache still answer, the rest throw until the pause ends.
 const READS_AT_ONCE = 2;
 const READ_TIMEOUT_MS = 8000;
 const PAUSE_MS = 60_000;
@@ -56,7 +69,7 @@ const gate = createReadGate({ atOnce: READS_AT_ONCE, timeoutMs: READ_TIMEOUT_MS,
 const oneRead = gate.run;
 /** One database read through this instance's price-store gate (other readers of the bars, as ./episodes.ts). */
 export const gatedStoreRead = gate.run;
-/** This instance is skipping the store after a slow read, so price histories it fetches now may be Yahoo's. */
+/** This instance is leaving the store's database alone after a slow read: reads the caches can't answer throw for now. */
 export const priceStorePaused = () => gate.paused();
 
 type SeriesRow = {
@@ -124,33 +137,49 @@ function load(key: string, candles: boolean): Promise<Loaded | null> {
         if (e instanceof NoSeries) return null;
         throw e;
       });
-    // Stale: the top-up has stopped for this series (or altogether); Yahoo is the better answer.
+    // Stale: the top-up has stopped for this series (a suspended or delisted stock, or the top-up
+    // altogether). Its last close is no longer the day the rest run to, so it charts nothing rather
+    // than an old price shown as the latest.
     if (!got || Date.now() - new Date(got.lastDay).getTime() > MAX_QUOTE_AGE_DAYS * DAY) return null;
     return { source: got.source, exchange: got.exchange, bars: got.bars };
   });
 }
 
-// The tables don't exist yet (code deployed before its migration): skip the store for a while
+// The tables don't exist yet (code deployed before its migration): skip the database for a while
 // instead of failing, and logging, every read.
 let absentUntil = 0;
 
-// A store read that failed: the caller fetches Yahoo instead. One line per slow read (at most
-// READS_AT_ONCE per pause), none for the skipped ones.
-function readFailed(what: string, e: unknown): null {
-  if ((e as { code?: string })?.code === "P2021") absentUntil = Date.now() + 10 * 60_000;
-  else if (e instanceof ReadTimedOut) console.warn(`price store: reading ${what} took over ${READ_TIMEOUT_MS / 1000}s; using Yahoo on this instance for ${PAUSE_MS / 1000}s`);
-  else if (!(e instanceof StorePaused)) console.error(`price store: reading ${what} failed`, e);
-  return null;
+/**
+ * The store couldn't be read just now: a failed or slow query, the gate pausing after one, or the
+ * tables not there yet. Not "no prices": the caller keeps nothing and asks again later.
+ */
+export class StoreUnreadable extends Error {
+  constructor(what: string, cause?: unknown) {
+    super(`price store: ${what} couldn't be read just now`, { cause });
+  }
 }
 
+// A store read that failed. One line per slow read (at most READS_AT_ONCE per pause), none for the
+// skipped ones.
+function noteFailure(what: string, e: unknown): void {
+  if ((e as { code?: string })?.code === "P2021") absentUntil = Date.now() + 10 * 60_000;
+  else if (e instanceof ReadTimedOut) console.warn(`price store: reading ${what} took over ${READ_TIMEOUT_MS / 1000}s; leaving the database alone on this instance for ${PAUSE_MS / 1000}s`);
+  else if (!(e instanceof StorePaused)) console.error(`price store: reading ${what} failed`, e);
+}
+
+/** A range's bars from the store; null when it has none to chart; throws StoreUnreadable when it couldn't be read. */
 async function storedBars(key: string, range: ChartRange, candles: boolean, dailyOnly = false): Promise<Shaped | null> {
+  if (!storedRange(range)) return null;
+  if (Date.now() < absentUntil) throw new StoreUnreadable(key, "price store tables missing");
   // A pause (gate) only skips database reads: series already held in memory or the shared cache still answer.
-  if (!storedRange(range) || Date.now() < absentUntil) return null;
-  const got = await load(key, candles).catch((e: unknown) => readFailed(key, e));
+  const got = await load(key, candles).catch((e: unknown) => {
+    noteFailure(key, e);
+    throw new StoreUnreadable(key, e);
+  });
   return got ? shapeStored(key, range, got, dailyOnly) : null;
 }
 
-/** A stock's or benchmark's closes for a range from the store, or null. */
+/** A stock's or benchmark's closes for a range from the store, or null; throws StoreUnreadable when it couldn't be read. */
 export async function storedChart(key: string, range: ChartRange): Promise<ChartData | null> {
   const s = await storedBars(key, range, false);
   return s ? chartOf(range, s) : null;
@@ -202,7 +231,7 @@ const batchDeps: BatchDeps = {
     ),
   failed: (keys, e) => {
     if (e instanceof ReadTimedOut) console.warn(`price store: reading ${keys.length} series together took over ${BATCH_CHUNK_TIMEOUT_MS / 1000}s; reading them one by one`);
-    else readFailed(`${keys.length} series`, e);
+    else noteFailure(`${keys.length} series`, e);
   },
   rows: BATCH_ROWS,
   maxKeys: BATCH_KEYS,
@@ -233,13 +262,14 @@ const GATHER_MS = 25;
  * time are read as one batch (./batch.ts batchReader), a chunk query per few series instead of a
  * query per stock. The chunks aren't kept in the shared cache: the callers keep each stock's result
  * themselves. Each chart is the one basketChart(ticker, range) answers: a stock the batch has no
- * chart for is read the single-stock way (the store, then Yahoo).
+ * chart for (none stored, or a chunk that failed) is read the single-stock way, which throws
+ * StoreUnreadable when the store still can't be read, so the caller keeps nothing for that stock.
  */
 export function batchedBasketCharts(range: ChartRange): (ticker: string) => Promise<ChartData | null> {
   return batchReader((keys) => startStoredChartsBatch(keys, range, { shared: false }), (t) => basketChart(t, range), { waitMs: GATHER_MS });
 }
 
-/** A stock's candles for a range from the store, or null (also for a closes-only series). */
+/** A stock's candles for a range from the store, or null (also for a closes-only series); throws StoreUnreadable when it couldn't be read. */
 export async function storedOhlc(key: string, range: ChartRange): Promise<OhlcData | null> {
   const s = await storedBars(key, range, true);
   const candles = s && s.source !== "screener" ? toCandles(s.bars) : null;
@@ -249,7 +279,7 @@ export async function storedOhlc(key: string, range: ChartRange): Promise<OhlcDa
 
 // ---------------------------------------------------------------- the callers' loaders
 
-/** A stock's or benchmark's daily closes over a range from the store (no weekly roll-up), or null. */
+/** A stock's or benchmark's daily closes over a range from the store (no weekly roll-up), or null; throws StoreUnreadable when it couldn't be read. */
 export async function storedDailyChart(key: string, range: ChartRange): Promise<{ t: string; c: number }[] | null> {
   const s = await storedBars(key, range, false, true);
   return s ? withLastDay(toPoints(s.bars), s.lastDay) : null;
@@ -257,32 +287,44 @@ export async function storedDailyChart(key: string, range: ChartRange): Promise<
 
 /**
  * A stock's daily bars over a range from the store, with open/high/low/volume where its source has
- * them (a Screener series has closes and volumes only), or null. The signal backtests read these.
+ * them (a Screener series has closes and volumes only), or null; throws StoreUnreadable when it
+ * couldn't be read. The signal backtests read these.
  */
 export async function storedDailyBars(key: string, range: ChartRange): Promise<{ source: string; bars: StoredBar[] } | null> {
   const s = await storedBars(key, range, true, true);
   return s ? { source: s.source, bars: s.bars } : null;
 }
 
-/** Baskets: the store first, then Yahoo (and Screener) as before. */
+/**
+ * Baskets and every figure worked from past closes (backtests, industry figures, the landing page's
+ * returns, P/E history): the store alone. Null for a range it doesn't keep ("All") or a stock it has
+ * no series for; throws StoreUnreadable when it couldn't be read.
+ */
 export async function basketChart(ticker: string, range: ChartRange): Promise<ChartData | null> {
-  return (await storedChart(ticker, range)) ?? getChartWithFallback(ticker, range);
+  return storedChart(ticker, range);
 }
 
-/** Baskets' benchmark lines (the Nifty 50): the store first, then Yahoo. */
+/** Baskets' benchmark lines (the Nifty 50 and the other indices): the store alone, as basketChart. */
 export async function basketSymbolChart(symbol: string, range: ChartRange): Promise<ChartData | null> {
-  return (await storedChart(symbol, range)) ?? getSymbolChart(symbol, range);
+  return storedChart(symbol, range);
 }
 
-/** The stock pop-up: Yahoo first (today's moves), the store when Yahoo has nothing. */
-export async function liveChart(ticker: string, range: ChartRange): Promise<ChartData | null> {
-  return (await getChartWithFallback(ticker, range)) ?? storedChart(ticker, range);
+// The stock pop-up's charts (src/app/api/stock/[ticker]/chart and /ohlc, src/app/api/benchmark/[id]/chart).
+// Every range the store keeps (1M to 5Y) is the store's, ending on the last close like every figure
+// beside it; the browser adds the live price tag on top (components/stock/merge.ts withLiveQuote),
+// labelled as live. Only "All", which the store doesn't keep (it holds about five years), is Yahoo's.
+
+/** A stock's line for the pop-up: the store for its ranges (null or a throw as storedChart), Yahoo for "All". */
+export async function popupChart(ticker: string, range: ChartRange): Promise<ChartData | null> {
+  return storedRange(range) ? storedChart(ticker, range) : getChartWithFallback(ticker, range);
 }
 
-export async function liveOhlc(ticker: string, range: ChartRange): Promise<OhlcData | null> {
-  return (await getOhlcChart(ticker, range)) ?? storedOhlc(ticker, range);
+/** A stock's candles for the pop-up: the store for its ranges (null for a closes-only series), Yahoo for "All". */
+export async function popupOhlc(ticker: string, range: ChartRange): Promise<OhlcData | null> {
+  return storedRange(range) ? storedOhlc(ticker, range) : getOhlcChart(ticker, range);
 }
 
-export async function liveSymbolChart(symbol: string, range: ChartRange): Promise<ChartData | null> {
-  return (await getSymbolChart(symbol, range)) ?? storedChart(symbol, range);
+/** An index's line for the pop-up and the comparison charts: the store for its ranges, Yahoo for "All". */
+export async function popupSymbolChart(symbol: string, range: ChartRange): Promise<ChartData | null> {
+  return storedRange(range) ? storedChart(symbol, range) : getSymbolChart(symbol, range);
 }

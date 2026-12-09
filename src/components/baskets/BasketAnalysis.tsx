@@ -32,7 +32,9 @@ export function BasketAnalysis({
   range,
   period,
   basketKey,
-  benchKey = "b:nifty50",
+  // The stored Nifty 50 ("B:", series.ts), as the stats grid and the comparison chart above it read
+  // it: the same last close as the basket, so the analysis measures both over the same days.
+  benchKey = "B:nifty50",
   benchName = "Nifty 50",
   heading = "h2",
   reload = 0,

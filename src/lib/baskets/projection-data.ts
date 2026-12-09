@@ -75,11 +75,17 @@ export function projectionInputFor(ticker: string, homeSlug: string | null): Pro
   return {
     rev: f.rev ?? [],
     np: f.np ?? [],
-    price: parseCrore(f.price),
+    // The starting price is the price store's last close, the day the 1Y/3Y/5Y returns, the 52-week
+    // range and the price statistics run to. The model only asks that there is one: a stock with no
+    // stored close is not projected. Until the first stored figures are laid over the table
+    // (pricesAsOf unset) the table's own price stands in, so baskets keep their projections; it is
+    // Screener's, never a live quote. P/E and market cap stay Screener's, at Screener's price.
+    price: num(f.close) ?? (f.pricesAsOf ? null : parseCrore(f.price)),
     mcapCr: parseCrore(f.mcap),
     pe: pe != null && pe > 0 ? pe : null,
     cagr: f.cagr ?? null,
     divYield: num(f.kpi?.[2]),
+    // The price store's 52-week range (financials/price-overlay.ts), the volatility's stand-in while the statistics load.
     range: f.range ?? null,
     asOf: f.asOf,
     oneOffIndex: oneOff >= 0 ? oneOff : null,

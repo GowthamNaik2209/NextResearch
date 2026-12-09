@@ -96,7 +96,8 @@ function buildSectorMetrics(s: SectorWithSlug): CompanyMetrics[] {
     const ticker = tickerForSupplier(sup);
     if (seen.has(ticker)) continue;
     seen.add(ticker);
-    const price = parseCrore(f.price);
+    // The last stored close against the store's 52-week high: both from the price figures, one day.
+    const price = num(f.close);
     const hi = num(f.range?.[1]);
     const rev = f.rev ?? [];
     const last = rev[rev.length - 1];

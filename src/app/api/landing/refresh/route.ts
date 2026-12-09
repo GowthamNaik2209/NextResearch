@@ -1,11 +1,12 @@
 // The landing page's per-stock figures (movers, the watchlist strip;
 // src/lib/landing/market-data.ts): Vercel Cron calls this each weekday evening (vercel.json, 20:15
-// IST, after the price store's top-up and the basket figures) so the day's figures are already in the
-// shared cache when the first visitor arrives, instead of being worked out over the first visits.
+// IST, after the price store's top-up and its price figures) to check the day's figures are in and
+// rebuild the cached landing page with them. The figures themselves come with the company table (its
+// price figures, f.priceRet), so this ranks them in memory: nothing is read per stock.
 //
 // Same guard as the other crons (CRON_SECRET; refused without it, so local dev never runs it).
 // It first waits (up to a minute) while a price top-up chunk is still running, then goes ahead either
-// way; unfinished prices or figures not built in time answer 503 with the same JSON
+// way; unfinished prices or no 1D figures to rank answer 503 with the same JSON
 // (src/lib/ops/cron-status.ts).
 //
 // LANDING_AUTO_REFRESH=0 turns it off. Crons run on production deployments only.
@@ -18,8 +19,7 @@ import { waitForPrices } from "@/lib/prices/run-status";
 import { cronJson, landingDegraded } from "@/lib/ops/cron-status";
 
 export const maxDuration = 300;
-const BUDGET_MS = 270_000;
-// Longest wait for a running price top-up (out of the build's budget).
+// Longest wait for a running price top-up.
 const PRICES_WAIT_MS = 60_000;
 
 // The work runs with the financials visit trigger off (src/lib/financials/auto.ts withoutVisitRefresh):
@@ -35,9 +35,9 @@ async function handle(request: Request) {
   try {
     const start = Date.now();
     const prices = await waitForPrices(prisma, start + PRICES_WAIT_MS);
-    const warm = await warmMarketStocks(start + BUDGET_MS);
-    // The landing page is cached for 15 minutes: one rebuilt while the figures were being worked out
-    // would keep reading "updating" until then, so the next visit rebuilds it with the day's figures.
+    const warm = await warmMarketStocks();
+    // The landing page is cached for 15 minutes: one rebuilt before the day's figures were in would
+    // keep yesterday's movers (or "updating") until then, so the next visit rebuilds it with them.
     if (warm.done) revalidatePath("/");
     return cronJson({ ...warm, prices }, landingDegraded(prices, warm));
   } catch (e) {

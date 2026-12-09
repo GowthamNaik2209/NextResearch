@@ -4,6 +4,7 @@ import { basketStock } from "@/lib/baskets/industry";
 import { MARKET } from "@/lib/baskets/projection";
 import { ensureFinancials } from "@/lib/financials/load";
 import { PanelPending, loadBasket, loadStock } from "@/lib/signals/data";
+import { StoreUnreadable } from "@/lib/prices/store";
 import { METRIC_BY_ID } from "@/lib/signals/metrics";
 import { rangeStart, runSignals } from "@/lib/signals/engine";
 import { runBasketSignals } from "@/lib/signals/basket";
@@ -77,6 +78,8 @@ export async function POST(req: Request) {
     );
   } catch (e) {
     if (e instanceof PanelPending) return fail(503, "Trend percentile and RS vs industry rank every covered stock, and that comparison is still loading. Run again in a minute.");
+    // The price store couldn't be read just now (a slow query, or a minute's pause after one).
+    if (e instanceof StoreUnreadable) return fail(503, "Prices couldn't load right now. Try again shortly.");
     console.error(`signals: ${scope} ${raw} failed`, e);
     return fail(500, "The backtest couldn't run right now. Try again shortly.");
   }

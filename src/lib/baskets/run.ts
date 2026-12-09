@@ -4,7 +4,7 @@
 import { after } from "next/server";
 import { cached } from "@/lib/live/cache";
 import type { ChartData, ChartRange } from "@/lib/live/yahoo";
-import { basketChart, basketSymbolChart, startStoredChartsBatch } from "@/lib/prices/store";
+import { basketChart, basketSymbolChart, startStoredChartsBatch, StoreUnreadable } from "@/lib/prices/store";
 import type { BatchHandle } from "@/lib/prices/batch";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { basketWeights, runBacktest, slackDaysFor, splitHeld, type BacktestExcluded, type BacktestHolding, type JoinOptions, type PricePoint } from "./backtest";
@@ -27,8 +27,8 @@ export type BasketBacktest = {
   last: Record<string, number>;
   /** 1M only (daily closes): each stock's move on `dayOf`, % (the Nifty 50 heatmap's 1D). */
   day?: Record<string, number>;
-  /** The trading day `day` is for: the latest one most stocks have (stored closes end on the last
-   * close, a stock fetched live from Yahoo also has today's), so every tile is the same day. */
+  /** The trading day `day` is for: the latest one most stocks have (while the evening top-up is half
+   * done some stocks already have the new close and some don't), so every tile is the same day. */
   dayOf?: string;
   /** Rebalancing: total one-way turnover (% of the basket), trades, and each rebalance. 0 and [] when held. */
   turnover: number;
@@ -38,13 +38,13 @@ export type BasketBacktest = {
   pending?: string[];
 };
 
-// Upstream calls in flight at once: a 57-stock industry would otherwise fire 57 Yahoo requests together.
+// Store reads in flight at once (each waits its turn at the store's database gate anyway).
 const CONCURRENCY = 8;
-// How long a backtest waits for its stocks' prices. When Yahoo is slow or rate-limiting, a stock can
-// take tens of seconds (a timeout, then Screener's fallback), and a big basket would run past the
-// function's 60s limit and fail outright (504). Past this, a stock still loading counts as having no
-// prices; its fetch carries on and fills the price cache, and the answer is kept only briefly, so
-// a reload a moment later has it.
+// How long a backtest waits for its stocks' prices. On a cold instance with a slow link to the
+// database a big basket's reads can take tens of seconds, and would run past the function's limit
+// and fail outright (504). Past this, a stock still loading is left out and named as pending; its read
+// carries on and fills the price cache, and the answer is kept only briefly, so a reload a moment
+// later has it.
 const PRICES_BUDGET_MS = 25_000;
 
 /**
@@ -92,12 +92,15 @@ export const readsInBatch = (stocks: number) => stocks > BATCH_MIN_STOCKS;
 
 /**
  * Each stock's closes by the deadline, in `tickers` order, and the stocks still loading then.
- * With no `batch` (readsInBatch), each is fetched on its own (`single`: the store, else Yahoo or
- * Screener). With one, every stock's stored closes come from it first (a few queries; one read per
- * stock took minutes for a 500-stock index on a cold instance), and a stock the batch is done with
+ * With no `batch` (readsInBatch), each is read on its own (`single`: the price store). With one,
+ * every stock's stored closes come from it first (a few queries; one read per stock took minutes
+ * for a 500-stock index on a cold instance), and a stock the batch is done with
  * but has no chart for is fetched on its own. At the deadline the charts the batch has landed are
  * used and the rest count as still loading: the batch carries on after the response and holds what
  * it reads, so the page's next ask (10 s later) has them, and no single-stock reads are started behind it.
+ * A read that throws StoreUnreadable (the store couldn't be read just now) also counts as still
+ * loading, not as a stock with no prices: there is no other source to stand in, and "no prices"
+ * would be kept with the backtest for an hour.
  */
 export async function gatherCharts(
   tickers: string[],
@@ -106,8 +109,19 @@ export async function gatherCharts(
   single: (ticker: string) => Promise<ChartData | null>,
 ): Promise<{ charts: (ChartData | null)[]; pending: string[] }> {
   const pending: string[] = [];
+  const loading = (t: string) => void (pending.includes(t) || pending.push(t));
+  const read = (t: string) =>
+    byDeadline(
+      single(t).catch((e: unknown) => {
+        if (e instanceof StoreUnreadable) loading(t);
+        else console.error(`basket backtest: reading ${t} failed`, e);
+        return null;
+      }),
+      deadline,
+      () => loading(t),
+    );
   if (!batch) {
-    const charts = await mapLimit(tickers, CONCURRENCY, (t) => byDeadline(single(t).catch(() => null), deadline, () => pending.push(t)));
+    const charts = await mapLimit(tickers, CONCURRENCY, read);
     return { charts, pending };
   }
   let late = false;
@@ -115,17 +129,17 @@ export async function gatherCharts(
   const charts = await mapLimit(tickers, CONCURRENCY, (t) => {
     const hit = batch.charts.get(t);
     if (hit) return Promise.resolve(hit);
-    if (late && !batch.settled.has(t)) return (pending.push(t), Promise.resolve(null));
-    return byDeadline(single(t).catch(() => null), deadline, () => pending.push(t));
+    if (late && !batch.settled.has(t)) return (loading(t), Promise.resolve(null));
+    return read(t);
   });
   return { charts, pending };
 }
 
 /**
  * Each stock's move on one shared day, against its close before: the latest day at least 80% of
- * them have. Stored closes end on the last close and a stock fetched live from Yahoo also has
- * today's, so going by each stock's own last day mixed two days, and going by the most common last
- * day left the rest blank while a top-up was half done.
+ * them have. While the evening top-up is half done some stocks already have the new close and some
+ * don't, so going by each stock's own last day would mix two days, and going by the most common last
+ * day would leave the rest blank.
  */
 export function dayMoves(list: { ticker: string; points: PricePoint[] | null }[]): { day: Record<string, number>; dayOf: string } | null {
   const withPrices = list.filter((x) => x.points?.length);
@@ -145,9 +159,9 @@ export function dayMoves(list: { ticker: string; points: PricePoint[] | null }[]
 /**
  * A stock's closes on the range's window: the stored Nifty 50's first to last close (periods.ts
  * benchWindow), so every basket in a range starts and ends on the same days as the index it is
- * compared with. Without it, a stock read live from Yahoo (not in the store yet) carried today's
- * tick while the stored ones ended on the last close, mixing two days in one basket and ending
- * the basket a day after the Nifty 50 it was measured against. Before the window's first day only
+ * compared with: a stock whose series already has a newer close (the evening top-up writes the
+ * stocks a chunk at a time) is cut at the Nifty's last close, so a basket never mixes two days or
+ * ends a day after the index it is measured against. Before the window's first day only
  * the last close before it is kept, dated that day (the day-one price); MAX keeps every close (the index's
  * full history can start after a stock's).
  */
@@ -180,8 +194,10 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
   const ttl = range === "3Y" || range === "5Y" || range === "MAX" ? 60 * 60 * 1000 : 5 * 60 * 1000;
   return cached(key, ttl, async () => {
     const deadline = Date.now() + PRICES_BUDGET_MS;
-    // The range's trading days: the stored Nifty 50's, the line every basket is compared with.
-    const niftyP = basketSymbolChart(BENCHMARKS.nifty50.symbol, range).catch(() => null);
+    // The range's trading days: the stored Nifty 50's, the line every basket is compared with. A read
+    // that throws (the store couldn't be read just now) fails the backtest, kept nowhere: without the
+    // Nifty's days the stocks' windows can't be lined up. A range the store doesn't keep has none (null).
+    const niftyP = basketSymbolChart(BENCHMARKS.nifty50.symbol, range);
     const symbols = stocks.map((s) => s.ticker);
     const [{ charts: raw, pending }, nifty] = await Promise.all([
       gatherCharts(symbols, deadline, readsInBatch(symbols.length) ? startStoredChartsBatch(symbols, range) : null, (t) => basketChart(t, range)),
@@ -228,6 +244,6 @@ export async function backtestBasket(tickers: string[], range: ChartRange, strat
     });
     const daily = range === "1M" ? dayMoves(stocks.map((s, i) => ({ ticker: s.ticker, points: series[i]?.points ?? null }))) : null;
     return { range, weighting: strategy.weighting, strategy, ...result, last, ...(daily ?? {}), ...(pending.length ? { pending } : {}) };
-    // A stock's prices still loading (Yahoo slow): kept 10 s, not the full TTL (the page asks again).
+    // A stock's prices still loading (a slow store read): kept 10 s, not the full TTL (the page asks again).
   }, pricesPending);
 }

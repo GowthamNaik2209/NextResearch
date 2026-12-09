@@ -9,29 +9,55 @@ const NOW = Date.parse("2026-10-19T12:00:00Z");
 const ago = (d: number) => new Date(NOW - d * DAY).toISOString().slice(0, 10);
 const near = (a: number | undefined, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 
-test("priceStat measures each lookback from the last close on or before its start", () => {
+test("priceStat: 6M and 1Y are the price figures as they are; 3Y and 5Y their yearly rates as totals", () => {
+  const s = priceStat(null, NOW, { "1D": 1, "6M": 12, "1Y": 50, "3Y": 10, "5Y": -20 })!;
+  near(s.ret["6M"], 12);
+  near(s.ret["1Y"], 50);
+  near(s.ret["3Y"], 33.1); // 1.1^3
+  near(s.ret["5Y"], -67.232); // 0.8^5
+  // No closes read: no 2-year return and no listing day, but the figures still rank.
+  assert.equal(s.ret["2Y"], undefined);
+  assert.equal(s.first, null);
+  assert.equal(s.sinceFirst, null);
+});
+
+test("priceStat never works a figure out again from the closes: a blank figure stays blank", () => {
   const pts = [
+    { t: ago(800), c: 40 },
     { t: ago(400), c: 50 },
-    { t: ago(370), c: 80 }, // last close before the 1Y start
-    { t: ago(360), c: 90 },
-    { t: ago(100), c: 100 },
     { t: ago(0), c: 120 },
   ];
-  const s = priceStat(pts, NOW)!;
-  near(s.ret["1Y"], 50); // 80 -> 120
-  near(s.ret["6M"], 33.33333333333333); // 90 -> 120
-  assert.equal(s.ret["2Y"], undefined); // history starts 400 days ago
-  near(s.sinceFirst, 140);
-  assert.equal(s.first, ago(400));
+  const s = priceStat(pts, NOW, { "1Y": null, "6M": null })!;
+  assert.equal(s.ret["1Y"], undefined);
+  assert.equal(s.ret["6M"], undefined);
+  assert.equal(priceStat(pts, NOW)!.ret["1Y"], undefined, "no figures at all: nothing from the closes either");
 });
 
-test("priceStat accepts a history starting a few days after a lookback's start", () => {
-  const s = priceStat([{ t: ago(1820), c: 10 }, { t: ago(0), c: 30 }], NOW)!;
-  near(s.ret["5Y"], 200);
+test("priceStat measures 2Y on the closes from the last close on or before its start, to the day", () => {
+  const pts = [
+    { t: ago(800), c: 50 },
+    { t: ago(740), c: 80 }, // last close before the 2Y start
+    { t: ago(700), c: 90 },
+    { t: ago(0), c: 120 },
+    // After the figures' day (the store topped up, the figures not yet): left out.
+    { t: new Date(NOW + DAY).toISOString().slice(0, 10), c: 999 },
+  ];
+  const s = priceStat(pts, NOW, {})!;
+  near(s.ret["2Y"], 50); // 80 -> 120
+  near(s.sinceFirst ?? undefined, 140); // 50 -> 120
+  assert.equal(s.first, ago(800));
 });
 
-test("priceStat needs two closes", () => {
+test("priceStat accepts a history starting a few days after the 2Y start", () => {
+  const s = priceStat([{ t: ago(725), c: 10 }, { t: ago(0), c: 30 }], NOW)!;
+  near(s.ret["2Y"], 200);
+  assert.equal(priceStat([{ t: ago(600), c: 10 }, { t: ago(0), c: 30 }], NOW)!.ret["2Y"], undefined, "a younger listing has none");
+});
+
+test("priceStat needs two closes or a figure", () => {
   assert.equal(priceStat([{ t: ago(1), c: 10 }], NOW), null);
+  assert.equal(priceStat(null, NOW, null), null);
+  assert.equal(priceStat([{ t: ago(1), c: 10 }], NOW, { "1Y": 5 })!.first, null);
 });
 
 /** A profit in every year, the latest included. */
@@ -163,8 +189,7 @@ test("the company-figure screens join the ideas, past-year backtested", () => {
   assert.equal(ideas.find((i) => i.id === "turnarounds"), undefined);
 });
 
-test("a card's figure is its page's backtest, not the snapshot's average", () => {
-  // The snapshot ranks on weekly closes; the page backtests daily closes from the range's first day.
+test("a card's basket figure is its page's backtest; each top row keeps its price figure, the one it was ranked on", () => {
   const ideas = buildIdeas([info("A", { industries: 3 }), info("B", { industries: 4 })], snap({ A: st(10), B: st(40) }), NOW);
   const daily = {
     A: [{ t: ago(366), c: 100 }, { t: ago(200), c: 150 }, { t: ago(0), c: 130 }],
@@ -183,10 +208,10 @@ test("a card's figure is its page's backtest, not the snapshot's average", () =>
   assert.equal(cross.retLabel, "1Y");
   const top = out.find((i) => i.id === "top-1y")!;
   near(top.ret!, 75);
-  // Rows show the backtest's own return per stock, highest first.
+  // Rows show each stock's 1Y price figure (the stock pop-up's), in the order ranked on it.
   assert.deepEqual(top.stocks, [
-    { ticker: "B", stat: "+120%" },
-    { ticker: "A", stat: "+30.0%" },
+    { ticker: "B", stat: "+40.0%" },
+    { ticker: "A", stat: "+10.0%" },
   ]);
 });
 

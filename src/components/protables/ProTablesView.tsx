@@ -17,8 +17,8 @@ import { ProMetricPicker } from "./ProMetricPicker";
 // columns (docs/superpowers/specs/2026-12-05-pro-tables-design.md). The data comes from
 // /api/industry/<slug>/pro, kept per industry for the page visit. A cold industry answers before every
 // stock's prices are read (`partial`): the rows show at once and the view asks again every 10 s while
-// each answer brings more; after three asks in a row with nothing new (the day's market returns can
-// still be in the works for a few minutes) it keeps asking once a minute, for up to 15 minutes. Chips and
+// each answer brings more; after three asks in a row with nothing new (the industry comparison or the
+// price statistics can still be in the works for a few minutes) it keeps asking once a minute, for up to 15 minutes. Chips and
 // sort are the visitor's one set (pref-store), so switching industry keeps them. With `layer` (the 3D
 // map's Compare companies) the table holds only that layer's companies, with their exposure there.
 

@@ -1,11 +1,11 @@
 // Server side of the projection check (./projection-check.ts) for the method page: projections made
 // 1 and 2 years ago from the inputs as they stood then, against what each stock did since. One stock
-// for the worked example, and every covered stock (kept in Next's shared data cache for a day) for
-// how often each case was right. Market inputs (rf, ERP) and dividend yields are today's: their
+// for the worked example, and every covered stock (kept in Next's shared data cache per Nifty 50
+// last close) for how often each case was right. Prices are the price store's daily closes only. Market inputs (rf, ERP) and dividend yields are today's: their
 // history isn't stored. Callers await ensureFinancials() first.
 import { after } from "next/server";
 import { unstable_cache } from "next/cache";
-import { storedDailyChart } from "@/lib/prices/store";
+import { PRICES_TAG, storedDailyChart } from "@/lib/prices/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { companyFinancials, listSectors, tickerForSupplier } from "@/lib/sector-content";
 import { listCompanyPages } from "@/lib/sector-content/companies";
@@ -18,7 +18,6 @@ import { median } from "@/lib/math";
 import { homeIndustryOf } from "./projection-data";
 import type { PricePoint } from "./backtest";
 
-const DAY_SECONDS = 86_400;
 const CONCURRENCY = 8;
 /** How far back the store keeps prices (bars.ts STORE_DAYS for 5Y). */
 const STORE_SPAN_DAYS = 1830;
@@ -193,17 +192,53 @@ export async function computeAllChecks(index: PricePoint[]): Promise<AllChecks |
   return { last: s.last, nifty, summaries, read: tickers.length - missing, of: tickers.length };
 }
 
-const cachedAll = unstable_cache(
+// The summary, kept in the shared data cache. It is never WORKED OUT inside unstable_cache: an
+// unstable_cache called inside another one skips the shared cache (Next's isNestedUnstableCache), and
+// every price read here (the index and each stock's 5 years of closes) goes through the price store's
+// own shared cache. So the work runs outside, and this cache only stores what it is handed (the
+// pattern in protables/build.ts): its callback answers the summary being stored (`handing`) and throws
+// NotKept otherwise, so a lookup is a plain read that stores nothing. The key is the Nifty 50's last
+// stored close, so the evening's top-up is a new entry; with no clock and no tag an entry never goes
+// stale, so Next never re-runs the callback in the background.
+class NotKept extends Error {}
+const handing = new Map<string, AllChecks>();
+const keptAll = unstable_cache(
   async (last: string): Promise<AllChecks> => {
-    const got = await computeAllChecks((await loadIndex()) ?? []);
-    // An error is never cached: the next visit tries again.
-    if (!got || got.last !== last) throw new Error("projection check: no Nifty 50 series");
-    if (got.read < got.of * (1 - MAX_MISSING)) throw new Error(`projection check: prices for only ${got.read} of ${got.of} stocks`);
+    const got = handing.get(last);
+    if (!got) throw new NotKept();
     return got;
   },
-  ["projection-check-all-v4"],
-  { revalidate: DAY_SECONDS },
+  ["projection-check-all-v5"],
+  // Tagged with the price store's tag: the evening top-up expires it after every chunk it writes, so a
+  // figure worked out while the day's closes were still arriving (keyed on the Nifty's day, which is
+  // written first) is dropped and worked out again on the finished day.
+  { revalidate: false, tags: [PRICES_TAG] },
 );
+
+/** The summary to the index's last close `last`: the kept copy, else worked out (and kept when whole). Throws when it can't be. */
+async function summaryFor(last: string, index: PricePoint[]): Promise<AllChecks> {
+  let cache = true;
+  try {
+    return await keptAll(last);
+  } catch (e) {
+    // No data cache (a script) or one that failed: work it out only.
+    if (!(e instanceof NotKept)) cache = false;
+  }
+  const got = await computeAllChecks(index);
+  if (!got || got.last !== last) throw new Error("projection check: no Nifty 50 series");
+  // The store or its connection failed partway: not kept (nor installed), the next visit tries again.
+  if (got.read < got.of * (1 - MAX_MISSING)) throw new Error(`projection check: prices for only ${got.read} of ${got.of} stocks`);
+  if (!cache) return got;
+  handing.set(last, got);
+  try {
+    await keptAll(last);
+  } catch {
+    // Not stored (the data cache refused it): this instance still has it; another works it out again.
+  } finally {
+    handing.delete(last);
+  }
+  return got;
+}
 
 // The latest summary this instance has, and the load working one out (a cold one reads every
 // stock's prices: minutes, so it runs after the response and the page says it is being worked out).
@@ -220,7 +255,7 @@ export async function allChecks(): Promise<AllChecks | null> {
   const last = index?.[index.length - 1]?.t;
   if (!last) return latest;
   if (latest?.last === last) return latest;
-  loading ??= cachedAll(last)
+  loading ??= summaryFor(last, index!)
     .then((r) => {
       latest = r;
     })

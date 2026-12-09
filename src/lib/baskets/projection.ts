@@ -73,11 +73,12 @@ export type ProjectionInput = {
   /** The fiscal-year columns (financials/rows.ts FISCAL_YEARS), Rs Cr; null where not reported. */
   rev: (number | null)[];
   np: (number | null)[];
+  /** The starting price: the last stored close (./projection-data.ts); the model only needs that there is one. */
   price: number | null;
   mcapCr: number | null;
   /** Today's P/E (positive only; null for a loss or none reported). */
   pe: number | null;
-  /** Price CAGR over [1, 3, 5] years, %. */
+  /** Price return over [1, 3, 5] years (3 and 5 yearly), %, from the price store's figures. */
   cagr: (number | null)[] | null;
   /** Dividend yield, % (kpi[2]). */
   divYield?: number | null;

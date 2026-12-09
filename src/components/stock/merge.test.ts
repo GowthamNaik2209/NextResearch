@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SupplierFinancials } from "@/lib/sector-content";
-import { croreFromLabel, fmtPrice, fmtSigned, isReit, mergeStats, revenueSeries, withLiveQuote } from "./merge";
+import { croreFromLabel, fmtPrice, fmtSigned, isReit, mergeStats, rangePlace, revenueSeries, withLiveQuote } from "./merge";
 import type { StockApi } from "./types";
 
 const seed: SupplierFinancials = {
@@ -14,17 +14,35 @@ const seed: SupplierFinancials = {
   range: [800, 1200],
   asOf: "20 Oct 2026",
 };
+// The site's copy of the row once the price store's figures are laid over it (financials/price-overlay.ts).
+const stored: SupplierFinancials = { ...seed, close: 950, closeDay: "2026-12-08", priceRet: { "1D": -1.25, "1Y": 5 }, pricesAsOf: "2026-12-08" };
 
-test("mergeStats shows the company-table snapshot when no live data is available", () => {
-  const s = mergeStats(seed, null);
-  assert.equal(s.price, 1000);
-  assert.equal(s.snapshotPrice, 1000);
+test("mergeStats: without a live quote the price is the last stored close, never Screener's price", () => {
+  const s = mergeStats(stored, null);
+  assert.equal(s.price, 950);
+  assert.equal(s.close, 950);
+  assert.equal(s.closeDay, "2026-12-08");
+  assert.equal(s.close1d, -1.25);
+  assert.equal(s.pricesAsOf, "2026-12-08");
+  assert.equal(s.snapshotPrice, 1000, "Screener's price stays only as the valuation basis");
   assert.equal(s.marketCapCr, 5000);
   assert.equal(s.pe, 30);
   assert.equal(s.roce, 15);
   assert.equal(s.cagr3y, 10);
   assert.equal(s.asOf, "20 Oct 2026");
   assert.equal(s.liveQuote, false);
+});
+
+test("before the first stored figures there is no close: the price is blank, not Screener's or a stale quote's", () => {
+  const s = mergeStats(seed, null);
+  assert.equal(s.price, null);
+  assert.equal(s.close, null);
+  assert.equal(s.closeDay, null);
+  assert.equal(s.close1d, null);
+  assert.equal(s.pricesAsOf, null);
+  assert.equal(s.snapshotPrice, 1000);
+  // A close of 0 (no trade) is no close either.
+  assert.equal(mergeStats({ ...stored, close: 0 }, null).close, null);
 });
 
 test("live data changes only the price: market cap, P/E, ratios and CAGR stay the snapshot", () => {
@@ -47,10 +65,12 @@ test("live data changes only the price: market cap, P/E, ratios and CAGR stay th
       fetchedAt: "",
     },
   } as StockApi;
-  const s = mergeStats(seed, api);
-  assert.equal(s.price, 1100, "the live quote sets the price");
+  const s = mergeStats(stored, api);
+  assert.equal(s.price, 1100, "the live quote sets the price tag");
   assert.equal(s.liveQuote, true);
   assert.equal(s.snapshotPrice, 1000);
+  assert.equal(s.close, 950, "the last stored close is not replaced by the live price");
+  assert.equal(s.closeDay, "2026-12-08");
   assert.equal(s.marketCapCr, 5000, "market cap is the snapshot, not Screener's live figure");
   assert.equal(s.pe, 30);
   assert.equal(s.roce, 15);
@@ -95,9 +115,28 @@ test("withLiveQuote closes the series on the live price so chart and header agre
 
 test("a stale quote (e.g. Yahoo's frozen REIT symbol) is never presented as live", () => {
   const api = { ticker: "TEST", quote: quoteAt("2024-07-23T20:00:00.000Z", 369.92), fundamentals: null, news: [], newsLive: false, footprint: null } as StockApi;
-  const s = mergeStats(seed, api);
+  const s = mergeStats(stored, api);
   assert.equal(s.liveQuote, false);
-  assert.equal(s.price, 1000, "falls back to the snapshot price");
+  assert.equal(s.price, 950, "falls back to the last stored close");
+  assert.equal(mergeStats(seed, api).price, null, "and to nothing before the first stored figures");
+});
+
+test("rangePlace: the last close in the 52-week range, and how far below the high", () => {
+  const r = rangePlace(950, 800, 1200)!;
+  assert.equal(r.pos, 150 / 400);
+  assert.ok(Math.abs(r.belowHigh - (1 - 950 / 1200) * 100) < 1e-9);
+  assert.deepEqual(rangePlace(1200, 800, 1200), { pos: 1, belowHigh: 0 });
+  // A close outside the range (a range a day older, a corporate action) sits at its end.
+  assert.equal(rangePlace(1300, 800, 1200)!.pos, 1);
+  assert.equal(rangePlace(1300, 800, 1200)!.belowHigh, 0);
+  assert.equal(rangePlace(700, 800, 1200)!.pos, 0);
+  // A flat range: the middle.
+  assert.equal(rangePlace(800, 800, 800)!.pos, 0.5);
+  // Any figure missing: nothing, so no live price is ever set against the stored range.
+  assert.equal(rangePlace(null, 800, 1200), null);
+  assert.equal(rangePlace(950, null, 1200), null);
+  assert.equal(rangePlace(950, 800, null), null);
+  assert.equal(rangePlace(950, 1200, 800), null);
 });
 
 test("REITs are recognised by ticker or by Screener's industry", () => {
