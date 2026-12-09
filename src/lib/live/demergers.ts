@@ -18,6 +18,14 @@ export const DEMERGERS: Record<string, Demerger[]> = {
   // ex-date 30 Apr 2026. Screener scales every earlier close by 0.3618 (its ratio to Yahoo's close,
   // 0.36178-0.36179 from Dec 2025 to Apr 2026).
   VEDL: [{ exDate: "2026-04-30", factor: 0.3618 }],
+  // The three below: Screener's weekly close ÷ the stored close is steady before the ex-date (the
+  // factor) and exactly 1 from it on; the stored drop on the ex-date is within 3% of the factor.
+  // Ex-date 15 Oct 2025: Screener scales earlier closes by 0.4664 (0.4664-0.4671 week to week).
+  SKFINDIA: [{ exDate: "2025-10-15", factor: 0.4664 }],
+  // Ex-date 22 Jul 2026: Screener scales earlier closes by 0.6030 (0.6030-0.6080).
+  TRIVENI: [{ exDate: "2026-07-22", factor: 0.603 }],
+  // Ex-date 7 Sep 2026: Screener scales earlier closes by 0.3661 (0.3645-0.3661).
+  HEGAM: [{ exDate: "2026-09-07", factor: 0.3661 }],
 };
 
 // Bar-to-bar move across the ex-date, against the factor: within this the drop is still in the

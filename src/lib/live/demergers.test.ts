@@ -59,3 +59,20 @@ test("Vedanta: closes before the 30 Apr 2026 ex-date scaled to Screener's adjust
   assert.ok(Math.abs(out[0].c - 279.87) < 0.1, String(out[0].c)); // Screener's adjusted close that day
   assert.equal(out[1].c, 271.55);
 });
+
+test("SKF India, Triveni, HEG: the stored drop on each ex-date is scaled out, later closes as sent", () => {
+  // Stored closes the day before and on each ex-date (price store, 8 Dec 2026).
+  const cases = [
+    { key: "SKFINDIA", raw: [{ t: "2025-10-14", c: 5008.4 }, { t: "2025-10-15", c: 2266.1 }] },
+    { key: "TRIVENI", raw: [{ t: "2026-07-21", c: 471.5 }, { t: "2026-07-22", c: 275.5 }] },
+    { key: "HEGAM", raw: [{ t: "2026-09-04", c: 728.25 }, { t: "2026-09-07", c: 272.2 }] },
+  ];
+  for (const { key, raw } of cases) {
+    const out = adjustDemergers(key, raw, "1d");
+    const f = DEMERGERS[key][0].factor;
+    assert.ok(close(out[0].c, raw[0].c * f), key);
+    assert.equal(out[1].c, raw[1].c, key);
+    // Adjusted, the ex-date move is an ordinary day's (within 4%), not a 40-65% fall.
+    assert.ok(Math.abs(out[1].c / out[0].c - 1) < 0.04, `${key} ${out[1].c / out[0].c}`);
+  }
+});
