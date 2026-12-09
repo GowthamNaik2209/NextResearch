@@ -195,9 +195,22 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
         </div>
 
         {/* From desktop width: the story on the left, the numbers and the live card in a side
-            column that stays in view. Phones keep one column, numbers first. */}
+            column that stays in view. Phones keep one column, the live card and numbers first. */}
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
           <aside className="flex flex-col gap-10 lg:sticky lg:top-20 lg:col-start-2 lg:row-start-1 lg:gap-4 lg:self-start">
+            {/* The live card first: the way into the live price, chart and statements, before the snapshot. */}
+            <OpenStockCard
+              ticker={c.ticker}
+              supplier={supplier}
+              className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel-2 p-5 transition hover:border-accent lg:flex-col lg:items-stretch"
+            >
+              <div>
+                <p className="text-sm font-semibold text-ink">Live price, chart and full financials</p>
+                <p className="mt-1 text-xs text-ink-soft">Opens the company card with the live price, chart, news and statements.</p>
+              </div>
+              <span className="flex-none rounded-lg bg-accent px-4 py-2 text-center text-sm font-semibold text-bg">Open</span>
+            </OpenStockCard>
+
             {tiles.length > 0 && (
               <section>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2">
@@ -240,7 +253,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                     <p className={"mt-1 text-base font-semibold sm:text-lg " + (s0.trend == null ? "text-ink-soft" : "text-ink")}>{trendLabel(s0.trend)}</p>
                   </div>
                 </div>
-                {/* These are dated figures, not live - say so, since the live card one click below will differ. */}
+                {/* These are dated figures, not live - say so, since the live card above will differ. */}
                 {s0.reit && <p className="mt-2 text-[11px] leading-snug text-ink-soft">n/m = not meaningful for a REIT. {REIT_NOTE}</p>}
                 <p className="mt-2 text-xs text-ink-soft">
                   <span className="mr-1 inline-flex align-middle">
@@ -254,18 +267,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ slug: 
                 {pe && <PeContextView ctx={pe} ticker={c.ticker} className="mt-5 rounded-xl border border-line bg-panel p-4" />}
               </section>
             )}
-
-            <OpenStockCard
-              ticker={c.ticker}
-              supplier={supplier}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel-2 p-5 transition hover:border-accent lg:flex-col lg:items-stretch"
-            >
-              <div>
-                <p className="text-sm font-semibold text-ink">Live price, chart and full financials</p>
-                <p className="mt-1 text-xs text-ink-soft">Opens the company card with the live price, chart, news and statements.</p>
-              </div>
-              <span className="flex-none rounded-lg bg-accent px-4 py-2 text-center text-sm font-semibold text-bg">Open</span>
-            </OpenStockCard>
           </aside>
 
           <div className="flex min-w-0 flex-col gap-10 lg:col-start-1 lg:row-start-1">
