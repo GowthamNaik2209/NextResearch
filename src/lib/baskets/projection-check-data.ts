@@ -12,7 +12,7 @@ import { listCompanyPages } from "@/lib/sector-content/companies";
 import { memoByFinancials } from "@/lib/financials/store";
 import { companyKind } from "@/lib/financials/kinds";
 import { FISCAL_YEARS } from "@/lib/financials/rows";
-import { addDays, checkCase, closeOn, figuresTo, fyIndexOn, inputOn, summarise, type Check, type CheckSummary } from "./projection-check";
+import { CHECK_YEAR_DAYS, addDays, checkCase, closeOn, figuresTo, fyIndexOn, inputOn, summarise, type Check, type CheckSummary } from "./projection-check";
 import { explainStock, fundamentalScore, scoreScale, type Horizon, type ProjectionContext, type ScoreScale } from "./projection";
 import { median } from "@/lib/math";
 import { homeIndustryOf } from "./projection-data";
@@ -83,15 +83,20 @@ const scaleAt = memoByFinancials(() => {
   };
 });
 
-/** The days the projections are made from: a year and two years before the Nifty 50's last close. */
+/**
+ * The days the projections are made from: a year and two years before the Nifty 50's last close, each
+ * the Nifty's first trading day inside the span, as the 1Y chart range and the 1Y figures start, so a
+ * check from a year ago measures the same days as every page's 1Y.
+ */
 function startsFrom(index: PricePoint[]): { last: string; starts: { from: string; hs: Horizon[] }[] } | null {
   const last = index[index.length - 1]?.t;
   if (!last) return null;
+  const firstFrom = (day: string) => index.find((p) => p.t >= day)?.t ?? day;
   return {
     last,
     starts: [
-      { from: addDays(last, -365), hs: [1] },
-      { from: addDays(last, -730), hs: [1, 2] },
+      { from: firstFrom(addDays(last, -CHECK_YEAR_DAYS)), hs: [1] },
+      { from: firstFrom(addDays(last, -2 * CHECK_YEAR_DAYS)), hs: [1, 2] },
     ],
   };
 }
@@ -185,7 +190,7 @@ export async function computeAllChecks(index: PricePoint[]): Promise<AllChecks |
   const nifty = s.starts.flatMap(({ from, hs }) =>
     hs.map((h) => {
       const a = closeOn(index, from),
-        b = closeOn(index, addDays(from, 365 * h));
+        b = closeOn(index, addDays(from, CHECK_YEAR_DAYS * h));
       return { from: a?.t ?? from, h, ret: a && b ? b.c / a.c - 1 : null };
     }),
   );
@@ -208,7 +213,7 @@ const keptAll = unstable_cache(
     if (!got) throw new NotKept();
     return got;
   },
-  ["projection-check-all-v5"],
+  ["projection-check-all-v6"],
   // Tagged with the price store's tag: the evening top-up expires it after every chunk it writes, so a
   // figure worked out while the day's closes were still arriving (keyed on the Nifty's day, which is
   // written first) is dropped and worked out again on the finished day.

@@ -15,7 +15,7 @@ export const PRO_GROUPS: { id: ProGroupId; name: string; question: string }[] = 
   { id: "ind", name: "Industry", question: "Where the company sits in this industry" },
 ];
 
-export type ProFormat = "signedPct" | "pct" | "pct2" | "multiple" | "crore" | "num" | "num2" | "int" | "ordinal" | "text" | "yesNo";
+export type ProFormat = "signedPct" | "signedPts" | "pct" | "pct2" | "multiple" | "crore" | "num" | "num2" | "int" | "ordinal" | "text" | "yesNo";
 export type ProValue = number | boolean | string | null;
 
 export type ProMetric = {
@@ -76,7 +76,7 @@ export const PRO_METRICS: ProMetric[] = [
   m("retYtd", "ret", "Return YTD", "signedPct", "Change since the last close of last year."),
   m("ret3y", "ret", "Return 3Y (yearly)", "signedPct", "Yearly rate (CAGR) over 3 years."),
   m("ret5y", "ret", "Return 5Y (yearly)", "signedPct", "Yearly rate (CAGR) over 5 years."),
-  m("vsNifty", "ret", "1Y vs Nifty 50", "signedPct", "1-year return less the Nifty 50's, in percentage points."),
+  m("vsNifty", "ret", "1Y vs Nifty 50", "signedPts", "1-year return less the Nifty 50's, in percentage points."),
   m("fromHigh52", "ret", "From 52W high", "signedPct", "How far the close is below the 52-week high."),
   m("fromLow52", "ret", "Above 52W low", "signedPct", "How far the close is above the 52-week low."),
   m("maxFall1y", "ret", "Largest fall 1Y", "signedPct", "Deepest peak-to-trough drop in the last year."),

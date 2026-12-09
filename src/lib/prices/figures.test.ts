@@ -31,7 +31,9 @@ test("period starts: the Nifty's trading days the chart ranges and basket period
   assert.equal(s["1Y"], "2025-12-08");
   assert.equal(s.YTD, "2025-12-31");
   assert.equal(s["1D"], "2026-12-07");
-  assert.equal(s["5Y"], nifty.find((t) => t >= daysBack("2026-12-08", 1830)));
+  // 3Y: the range starts Mon 4 Dec 2023; the weekly chart's first close is that week's Friday, 8 Dec.
+  assert.equal(s["3Y"], "2023-12-08");
+  assert.ok(s["5Y"]! >= daysBack("2026-12-08", 1830) && new Date(`${s["5Y"]}T00:00:00Z`).getUTCDay() === 5);
   // Closes that start inside a span give no start for it.
   assert.equal(periodStarts("2026-12-08", nifty.filter((t) => t >= "2026-01-01"))["1Y"], null);
 });

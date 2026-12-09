@@ -11,8 +11,9 @@
 // landing page's and the heatmap's:
 // - the end is the stock's last close on or before the day (a stock that last traded more than
 //   MAX_QUOTE_AGE_DAYS before it has no figures at all: its series has stopped);
-// - each period starts on one of the Nifty's trading days (periodStarts): 1M, 6M, 1Y, 3Y and 5Y on
-//   the first one inside the chart range (31, 183, 366, 1100 and 1830 days back); 1W and 3M on the
+// - each period starts on one of the Nifty's trading days (periodStarts): 1M, 6M and 1Y on the first
+//   one inside the chart range (31, 183 and 366 days back); 3Y and 5Y, drawn on weekly bars, on the
+//   last one of the week the range (1100 and 1830 days back) starts in; 1W and 3M on the
 //   last one on or before 7 and 91 days back; YTD on the year's last before this year; 1D the one
 //   before the day. A stock's return starts at its last close on or before that day, and is blank
 //   when that close is more than MAX_GAP_DAYS older (a stock listed since then has no figure for the
@@ -61,6 +62,13 @@ const SPANS: Record<Exclude<FigurePeriod, "1D" | "YTD">, { days: number; pick: "
 /** The 52-week range covers the 1Y range's days. */
 export const YEAR_DAYS = SPANS["1Y"].days;
 
+/** The Sunday ending `day`'s Monday-to-Sunday week (YYYY-MM-DD), as the weekly bars group days. */
+function weekEnd(day: string): string {
+  const t = Date.parse(`${day}T00:00:00Z`);
+  const dow = new Date(t).getUTCDay(); // 0 = Sunday
+  return iso(t + ((7 - dow) % 7) * DAY);
+}
+
 /** The day `days` before `asOf` (YYYY-MM-DD). */
 export const daysBack = (asOf: string, days: number) => iso(Date.parse(`${asOf}T00:00:00Z`) - days * DAY);
 
@@ -83,6 +91,12 @@ export function periodStarts(asOf: string, niftyDays: string[]): Record<FigurePe
     const from = daysBack(asOf, n);
     // A "first" start needs closes from before the span (else the series only starts inside it).
     out[p] = pick === "first" ? (days.length && days[0] < from ? first(from) : null) : onOrBefore(from);
+  }
+  // The 3Y and 5Y charts (and the Baskets page's 3Y) are drawn on weekly bars: their first close is the
+  // last trading day of the week the range starts in (bars.ts rollUp), so these periods start there.
+  for (const p of ["3Y", "5Y"] as const) {
+    const d = out[p];
+    if (d) out[p] = onOrBefore(weekEnd(d));
   }
   return out;
 }
