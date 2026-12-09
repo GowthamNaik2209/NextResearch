@@ -3,6 +3,8 @@
 // latest dated on or before the published date (./trading-day.ts publishedCutoff), so a refresh run
 // that is still writing (./refresh.ts) never shows: every company switches together when it publishes.
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import { readPriceFigures } from "@/lib/prices/figures-read";
+import { withPriceFigures } from "./price-overlay";
 import type { SupplierFinancials } from "@/lib/sector-content";
 import { FISCAL_YEARS, rowToFinancials, type CompanyFinRow } from "./rows";
 import { readInsurerRows, readLenderFigures } from "./blocks";
@@ -191,12 +193,18 @@ async function stockCloses(prisma: PrismaClient, tickers: string[], ends: string
 }
 
 /** The table as the site shows it, with the published date it is held to. */
+// Every price-based figure on it (returns, 52-week range, trend, 1Y vs Nifty) from the price store's
+// figures to one day (./price-overlay.ts); Screener's fundamentals and valuation as stored.
 export async function readPublishedTable(prisma: PrismaClient): Promise<{ byTicker: Record<string, SupplierFinancials>; published: Date | null }> {
   const published = await readPublishedCutoff(prisma);
-  return { byTicker: await readCompanyTableAt(prisma, published), published };
+  const [table, figures] = await Promise.all([readCompanyTableAt(prisma, published), readPriceFigures(prisma)]);
+  return { byTicker: withPriceFigures(table, figures), published };
 }
 
-/** The table as the site shows it. */
+/**
+ * The published table with Screener's own figures, not the price store's: what the company refresh
+ * reads to write a company's next snapshot from its last one, so only Screener's figures go back in.
+ */
 export async function readCompanyTable(prisma: PrismaClient): Promise<Record<string, SupplierFinancials>> {
-  return (await readPublishedTable(prisma)).byTicker;
+  return readCompanyTableAt(prisma, await readPublishedCutoff(prisma));
 }

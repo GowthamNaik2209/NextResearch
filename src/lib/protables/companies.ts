@@ -1,7 +1,9 @@
-// Pro tables, the synchronous half of each row: everything that comes from the company table, the
-// risk statistics, the projections and the sector content. Prices, technical readings and
-// shareholding are added by the async builder (Task 3), so those metric ids are absent here.
-// Needs `await ensureFinancials()` and `await ensureRiskStats()` first (the caller's job).
+// Pro tables, the synchronous half of each row: everything that comes from the company table (its
+// fundamentals, and the price figures laid over it: returns 1D to 5Y and YTD, the 52-week range and
+// the last close, all to one day), the risk statistics, the projections and the sector content. The
+// technical readings, the largest falls and shareholding are added by the async builder (./build.ts),
+// so those metric ids are absent here. Needs `await ensureFinancials()` and `await ensureRiskStats()`
+// first (the caller's job).
 import { EXPOSURE_STRENGTH_LABEL, EXPOSURE_TYPE_LABEL, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
 import { sectorCompanies } from "@/lib/sector-content/companies";
 import { companyRoceMeaningful } from "@/lib/sector-content/insights";
@@ -35,6 +37,42 @@ const indexByTicker = memoByFinancials(() => {
 const fin = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 const NO_HISTORY = "Not enough price history yet";
 const NO_FIGURE = "None stored yet";
+const FIGURES_PENDING = "Price figures not worked out yet";
+const NO_PRICES = "No price history";
+
+/** The returns read straight from the price figures (f.priceRet), by column. 1Y, 3Y and 5Y come through f.cagr. */
+const FIGURE_RETURNS = [
+  ["ret1d", "1D"],
+  ["ret1w", "1W"],
+  ["ret1m", "1M"],
+  ["ret3m", "3M"],
+  ["ret6m", "6M"],
+  ["retYtd", "YTD"],
+] as const;
+
+/**
+ * Why a price figure is blank: none worked out yet at all (the figures' first run hasn't happened,
+ * f.pricesAsOf absent), none for this stock (no price series), or the stock's history doesn't reach
+ * back over the period (a recent listing).
+ */
+export function figureWhy(f: Pick<SupplierFinancials, "pricesAsOf" | "priceRet">): string {
+  if (!f.pricesAsOf) return FIGURES_PENDING;
+  return f.priceRet ? NO_HISTORY : NO_PRICES;
+}
+
+/**
+ * The close against its 52-week high and low, %: the price figures' last close (f.close) against the
+ * range worked out to the same day (f.range), never Screener's price. Null without both.
+ */
+export function fromRange52(f: Pick<SupplierFinancials, "close" | "range">): { high: number | null; low: number | null } {
+  const close = f.close;
+  const [low, high] = f.range ?? [];
+  const ok = fin(close) && close > 0;
+  return {
+    high: ok && fin(high) && high > 0 ? (close / high - 1) * 100 : null,
+    low: ok && fin(low) && low > 0 ? (close / low - 1) * 100 : null,
+  };
+}
 
 type Cell = { v: number | null; why: string };
 
@@ -185,16 +223,21 @@ function buildRow(c: ReturnType<typeof sectorCompanies>[number], f: SupplierFina
   if (isReit(t)) blankTrustFigures(values, why);
   for (const id of Object.keys(flag)) if (values[id] == null) delete flag[id];
 
-  // Returns and risk. The 1-year return is the company table's (the stock pop-up's "1Y price
-  // return"), the one 1Y vs Nifty 50, Sharpe 1Y and the Trend percentile are worked out from, so the
-  // row's 1-year figures share one return and one date.
+  // Returns and risk, all from the price figures the company table carries (the price store's, to one
+  // last close: the stock pop-up's and the landing movers' numbers). 1D to 6M and YTD as the figures
+  // have them; 1Y, 3Y and 5Y through f.cagr (the same figures), the 1-year one being what 1Y vs Nifty
+  // 50, Sharpe 1Y and the Trend percentile are worked out from, so the row's 1-year figures share one
+  // return and one date.
+  const blankWhy = figureWhy(f);
+  for (const [id, p] of FIGURE_RETURNS) set(id, f.priceRet?.[p], blankWhy);
   set("ret1y", f.cagr?.[0], k.vsNiftyNote ?? "Listed under a year");
   set("ret3y", f.cagr?.[1], "Not enough history");
   set("ret5y", f.cagr?.[2], "Not enough history");
   set("vsNifty", k.vsNifty, k.vsNiftyNote ?? "No reading");
-  const [low, high] = f.range ?? [];
-  set("fromHigh52", price != null && fin(high) && high > 0 ? (price / high - 1) * 100 : null, "No 52-week range");
-  set("fromLow52", price != null && fin(low) && low > 0 ? (price / low - 1) * 100 : null, "No 52-week range");
+  const r52 = fromRange52(f);
+  const rangeWhy = !f.pricesAsOf ? FIGURES_PENDING : fin(f.close) ? "No 52-week range" : NO_PRICES;
+  set("fromHigh52", r52.high, rangeWhy);
+  set("fromLow52", r52.low, rangeWhy);
   values.near52High = values.fromHigh52;
   if (why.fromHigh52) why.near52High = why.fromHigh52;
   set("trendPct", f.trend, "Not enough history");

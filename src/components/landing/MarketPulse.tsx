@@ -31,12 +31,13 @@ const toneText = (v: number | null | undefined) => {
   return s.startsWith("+") ? "text-pos" : s.startsWith("−") ? "text-danger" : "text-ink-soft";
 };
 
-// Waits between asks while the day's movers are still being worked out (about five minutes in all).
+// Waits between asks while the movers couldn't be read (about five minutes in all).
 const STOCKS_RETRY_MS = [10_000, 15_000, 20_000, 30_000, 45_000, 60_000, 90_000];
 
 /**
- * The movers and watchlist figures: the server's, or, when the page (rebuilt from a cache every 15
- * minutes) came without them, the latest from /api/landing/stocks, asked again until they are ready.
+ * The movers and watchlist figures (each covered company's price figures, read with the company
+ * table): the server's, or, when the page (rebuilt from a cache every 15 minutes) came without them
+ * because the table couldn't be read, the latest from /api/landing/stocks, asked again until it answers.
  */
 function useStocks(fromPage: Promise<MarketStocks | null>): Promise<MarketStocks | null> {
   const [late, setLate] = useState<Promise<MarketStocks | null> | null>(null);
@@ -389,7 +390,7 @@ function MoversFrom({ stocks, period, filter }: { stocks: Promise<MarketStocks |
 // Which companies the movers rank under each filter (the info tip and the empty lines say it).
 const MOVER_POOL: Record<MoverTab, string> = { all: "covered companies", sector: "covered companies in an industry", policy: "covered companies in a policy" };
 
-/** `data`: undefined while it streams in, null while the day's figures are still being worked out. */
+/** `data`: undefined while it streams in, null while it couldn't be read; a period with too few figures (none before the price figures' first run) is null inside it. */
 function Movers({ data, period, filter }: { data: MarketStocks | null | undefined; period: Period; filter: MoverTab }) {
   const m = data?.movers[filter]?.[period];
   const state = data === undefined ? "loading" : !m ? "updating" : "ready";

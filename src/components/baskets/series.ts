@@ -5,8 +5,8 @@ import { shortHash, type Strategy } from "@/lib/baskets/strategy";
 
 // One client-side loader for every line a basket page draws, keyed like the Analysis charts:
 // "s:TICKER" a stock, "b:id" an index, "x:<query>" a basket backtest (?sector=, ?id= or ?tickers=).
-// "S:TICKER" and "B:id" are the same lines read from the price store first (Yahoo only for what it
-// lacks), as basket backtests are: for past returns, where today's live tick doesn't matter.
+// "S:TICKER" and "B:id" are the same lines with the API's store=1; every range the price store keeps
+// (1M to 5Y) is read from the store either way (src/lib/prices/store.ts), as basket backtests are.
 /** An index's line, either way ("b:" or "B:"). */
 export const isBenchKey = (key: string) => /^[bB]:/.test(key);
 // Loaded series survive switching views and ranges; a request still running is shared. A failed

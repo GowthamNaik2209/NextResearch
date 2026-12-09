@@ -297,7 +297,15 @@ const getYahooSeries = (ticker: string, range: ChartRange) =>
 
 // Tata Motors' demerger (14 Oct 2025) split off the commercial-vehicle arm; the listed
 // passenger-vehicle company (TMPV) is not comparable with the pre-demerger stock.
-export const HISTORY_FROM: Record<string, string> = { TMPV: "2025-10-14" };
+export const HISTORY_FROM: Record<string, string> = {
+  TMPV: "2025-10-14",
+  // Relisted after insolvency: the stored closes before are the old shares' (DIACABS ~100x Screener's,
+  // MICEL a third of its relisting price), so returns over longer periods would be meaningless.
+  DIACABS: "2023-09-18",
+  MICEL: "2021-12-21",
+  // The stored closes before 6 Mar 2023 don't follow Screener's at all (ratio drifting 3.5-9.6x).
+  POCL: "2023-03-06",
+};
 
 export async function getChart(ticker: string, range: ChartRange, screenerCompanyId?: string | null): Promise<ChartData | null> {
   const data = await getRawChart(ticker, range, screenerCompanyId);

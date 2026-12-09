@@ -1,7 +1,7 @@
 // The Key stats ratios worked out from the company table itself, so the pop-up and the company page
 // show the same figures on the same date: P/B, the latest reported year's revenue and profit growth
-// and net margin, and the 1Y price return against the Nifty 50's over the same year (the index's
-// 1Y return to the snapshot date comes from the price store, ./query.ts withNifty). A lender's or
+// and net margin, and the 1Y price return against the Nifty 50's over the same year (both returns
+// from the price store's figures to its last close, ./price-overlay.ts). A lender's or
 // an insurer's net margin and ROCE mean nothing (./kinds.ts), so they are marked not meaningful;
 // a lender gets its own ratios instead (lenderRatios). Pure: no server-only imports.
 import type { SupplierFinancials } from "@/lib/sector-content";
@@ -27,11 +27,11 @@ export type KeyRatios = {
   profitNote: ProfitNote | null;
   /** Net profit ÷ revenue in that year, %. */
   netMargin: number | null;
-  /** The Nifty 50's 1Y return to the snapshot date, %. */
+  /** The Nifty 50's 1Y return to the same day as the stock's, %. */
   nifty1y: number | null;
   /** The stock's 1Y price return minus the Nifty 50's, percentage points. */
   vsNifty: number | null;
-  /** The day both 1Y returns run to when it is not the snapshot day ("18 Nov"): the Nifty's close for the snapshot day wasn't stored yet. */
+  /** The day both 1Y returns run to when the row names one ("18 Nov"): the price store's last close (./price-overlay.ts sets it on every row). */
   vsNiftyDay: string | null;
   /** Why there is no "1Y vs Nifty" figure, when there isn't. */
   vsNiftyNote: string | null;
@@ -141,7 +141,7 @@ export function keyRatios(f: SupplierFinancials | undefined): KeyRatios {
   const p = i >= 0 ? np[i] : null;
   const p0 = i > 0 ? np[i - 1] : null;
   const both = fin(p) && fin(p0);
-  // Run to an earlier stored day (nifty1yDay): the stock's return to that same day, from the price store.
+  // Run to a named stored day (nifty1yDay, set by the price overlay): the stock's return to that same day, from the price store.
   const matched = !!f?.nifty1yDay;
   const ret1y = matched ? f?.ret1yMatched : f?.cagr?.[0];
   const nifty = f?.nifty1y;

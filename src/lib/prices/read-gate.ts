@@ -4,8 +4,9 @@
 // A read that misses its deadline isn't cancelled (Prisma can't abort a query): it keeps its database
 // connection until Postgres answers. So its turn is handed on only when the query really ends, or
 // the gate would start new reads on a pool already full of slow ones and every read queued behind
-// them would miss its deadline too. After a miss the store is left alone for a while (the callers
-// fetch Yahoo instead), and the reads already waiting for a turn give up at once.
+// them would miss its deadline too. After a miss the store is left alone for a while (callers get
+// StoreUnreadable and try again later; nothing falls back to Yahoo), and the reads already waiting
+// for a turn give up at once.
 
 export class ReadTimedOut extends Error {
   constructor(ms: number) {
@@ -13,7 +14,7 @@ export class ReadTimedOut extends Error {
   }
 }
 
-/** The store is pausing after a slow read: the caller goes to Yahoo, and nothing is logged. */
+/** The store is pausing after a slow read: the caller is told it couldn't read (and retries later), and nothing is logged. */
 export class StorePaused extends Error {
   constructor() {
     super("price store: pausing after a slow read");

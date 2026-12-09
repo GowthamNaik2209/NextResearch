@@ -79,7 +79,8 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - **Readings now:** every indicator's value on the last close with a plain state (above / below,
   overbought / oversold, trending), and a + that adds it to the entry rules.
 - Trend percentile in the readings is the company table's, as every other page shows it. The
-  backtest ranks each past day from the price store's closes, which can differ by a point or two.
+  backtest ranks each past day from the price store's closes with the same 1Y definition (the last
+  close on or before the same date a year earlier), so on the last day the two agree.
 - Rules that never enter a trade show "—" for Sharpe and Sortino: a line that stays in cash has no
   risk to measure against.
 

@@ -1,4 +1,3 @@
-import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -9,13 +8,11 @@ import { NewsFeed } from "@/components/NewsFeed";
 import { FilingsFeed } from "@/components/FilingsFeed";
 import { FeedToggle } from "./FeedToggle";
 import { findSupplierByTicker, primarySector } from "@/lib/sector-content";
-import { getQuote, type Quote } from "@/lib/live/yahoo";
 import { basketStock, countedIndustries } from "@/lib/baskets/industry";
 import { IndustryChips } from "@/components/baskets/IndustryChips";
 import { ensureFinancials } from "@/lib/financials/load";
-import { parseRupees } from "@/lib/financials/rows";
 import { croreShort, fmtDay, NA, signedPct } from "@/lib/format";
-import { croreFromLabel, fmtPrice, freshQuote, pctTone } from "@/components/stock/merge";
+import { croreFromLabel, fmtPrice, rangePlace, pctTone } from "@/components/stock/merge";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { WatchlistRow } from "./WatchlistRow";
 import { WatchlistBacktest, WatchlistNewsGate } from "./WatchlistLive";
@@ -29,36 +26,6 @@ export const metadata = { title: "Watchlist", robots: { index: false, follow: fa
 // Each news half scrolls in its own box: about four headlines tall on phones, six on desktop.
 const NEWS_BOX = "max-h-[28rem] overflow-y-auto rounded-2xl lg:max-h-[38rem]";
 
-
-// Live quotes for the saved stocks, at most 8 asked of Yahoo at once (a pool, not batches in
-// series). Started without waiting: the cards render from the snapshot and each price streams in.
-async function quotes(tickers: string[]): Promise<Map<string, Quote>> {
-  const out = new Map<string, Quote>();
-  const queue = [...tickers];
-  await Promise.all(
-    Array.from({ length: Math.min(8, queue.length) }, async () => {
-      for (let t = queue.shift(); t; t = queue.shift()) {
-        const q = await getQuote(t).catch(() => null);
-        if (q) out.set(t, q);
-      }
-    }),
-  );
-  return out;
-}
-
-// What a card shows with a live quote (null: the snapshot). The snapshot version is the fallback
-// while the quotes stream, so the page never waits on Yahoo before its first HTML.
-type WithQuote = (q: Quote | null) => ReactNode;
-async function Quoted({ live, ticker, render }: { live: Promise<Map<string, Quote>>; ticker: string; render: WithQuote }) {
-  return render(freshQuote((await live).get(ticker)));
-}
-function Live({ live, ticker, render }: { live: Promise<Map<string, Quote>>; ticker: string; render: WithQuote }) {
-  return (
-    <Suspense fallback={render(null)}>
-      <Quoted live={live} ticker={ticker} render={render} />
-    </Suspense>
-  );
-}
 
 export default async function WatchlistPage({ searchParams }: { searchParams: Promise<{ feed?: string }> }) {
   const [sp, user] = await Promise.all([searchParams, getCurrentUser(), ensureFinancials()]);
@@ -81,7 +48,6 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
       return [];
     }),
   ]);
-  const live = quotes(rows.map((r) => r.company.ticker));
   const watched = rows.map((r) => r.company.ticker);
   const basketable = rows.map((r) => r.company.ticker).filter((t) => basketStock(t));
 
@@ -141,19 +107,25 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
               // by "Save as a basket" labels the stock the same way.
               const homeSlug = primarySector(ticker);
               const home = stock?.industries.find((i) => i.slug === homeSlug) ?? stock?.industries[0] ?? null;
-              // The live price once its quote is in, the snapshot's until then (the card's first HTML).
-              const priceOf = (q: Quote | null) => q?.price ?? parseRupees(f?.price);
-              // 0 = the live price at saving isn't known (yet - the API fills it just after saving): no move.
+              // The row's price figures are the price store's, to its last close: the price, its 1-day
+              // move and the 52-week marker, the same figures as the company page and the pop-up's
+              // Summary. Live prices are for the pop-up's price tag (the card opens it). Before the
+              // first stored figures there is no close: the row says it is updating.
+              const close = typeof f?.close === "number" && f.close > 0 ? f.close : null;
+              const closeDay = close != null ? (f?.closeDay ?? null) : null;
+              const day1 = close != null ? (f?.priceRet?.["1D"] ?? null) : null;
+              // 0 = the price at saving isn't known (yet - the API fills it just after saving): no move.
               const added = row.priceAtAdd.toNumber();
               const priceAtAdd = added > 0 ? added : null;
+              const since = close != null && priceAtAdd != null ? ((close - priceAtAdd) / priceAtAdd) * 100 : null;
               const low = f?.range?.[0] ?? null;
               const high = f?.range?.[1] ?? null;
               const pe = f?.kpi?.[0] ?? null;
               // Same snapshot market cap as the company page and pop-up (company table).
               const cap = croreFromLabel(f?.mcap);
               const asOf = f?.asOf ?? dataAsOf();
-              // Where today's price sits in its 52-week range, 0 (at the low) to 1 (at the high).
-              const posOf = (current: number | null) => (current != null && low != null && high != null && high > low ? Math.min(1, Math.max(0, (current - low) / (high - low))) : null);
+              // Where the last close sits in its 52-week range, 0 (at the low) to 1 (at the high); both run to the same day.
+              const pos = rangePlace(close, low, high)?.pos ?? null;
               const rowClass = "flex flex-col gap-2 rounded-xl border border-line bg-panel p-4" + (supplier ? " transition hover:border-accent" : "");
               const inner = (
                 <>
@@ -173,33 +145,23 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                         )}
                       </div>
                     </div>
-                    <Live
-                      live={live}
-                      ticker={ticker}
-                      render={(q) => {
-                        const current = priceOf(q);
-                        const since = current != null && priceAtAdd != null ? ((current - priceAtAdd) / priceAtAdd) * 100 : null;
-                        return (
-                          <div className="flex-none text-right">
-                            <div className="font-mono text-sm text-ink">
-                              {fmtPrice(current)}
-                              {q?.changePct != null && <span className={" text-xs " + pctTone(q.changePct, 1)}> {signedPct(q.changePct)}</span>}
-                            </div>
-                            {/* The price is the only live figure in the row; say so, and date the rest. */}
-                            <div className="font-mono text-[11px] text-ink-soft">
-                              {q ? <span className="text-pos">live</span> : `snapshot ${asOf}`}
-                              {" · "}
-                              {since != null ? (
-                                <span className={pctTone(since, 1)}>{signedPct(since, 1)}</span>
-                              ) : (
-                                <span title="The live price when you saved this isn't known yet, so there is no move to show.">{NA}</span>
-                              )}{" "}
-                              since added
-                            </div>
-                          </div>
-                        );
-                      }}
-                    />
+                    <div className="flex-none text-right">
+                      <div className="font-mono text-sm text-ink">
+                        {close != null ? fmtPrice(close) : NA}
+                        {day1 != null && <span className={" text-xs " + pctTone(day1, 1)}> {signedPct(day1)}</span>}
+                      </div>
+                      {/* The price is the last stored close, dated; the move since added is measured from it. */}
+                      <div className="font-mono text-[11px] text-ink-soft">
+                        {closeDay ? `close ${fmtDay(closeDay, { short: true })}` : "close updating"}
+                        {" · "}
+                        {since != null ? (
+                          <span className={pctTone(since, 1)}>{signedPct(since, 1)}</span>
+                        ) : (
+                          <span title={close == null ? "The last close is being updated." : "The price when you saved this isn't known yet, so there is no move to show."}>{NA}</span>
+                        )}{" "}
+                        since added
+                      </div>
+                    </div>
                   </div>
                   {/* Same three lines on every card (chips; figures; when added), so cards line up
                       whatever the chip widths. */}
@@ -210,27 +172,16 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       {cap != null && <span>M.cap {croreShort(cap)}</span>}
                       {pe != null && pe > 0 && <span>P/E {pe.toFixed(1)}x</span>}
-                      <Live
-                        live={live}
-                        ticker={ticker}
-                        render={(q) => {
-                          const pos = posOf(priceOf(q));
-                          return (
-                            <>
-                              {pos != null && (
-                                <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} – ₹${high!.toLocaleString("en-IN")} (as of ${asOf})`}>
-                                  52W
-                                  <span aria-hidden className="relative h-1.5 w-16 rounded-full bg-line">
-                                    <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-accent" style={{ left: `${pos * 100}%` }} />
-                                  </span>
-                                  <span className="sr-only">{Math.round(pos * 100)}% of the way from the 52-week low to the high</span>
-                                </span>
-                              )}
-                              {(cap != null || pe != null || pos != null) && <span>as of {asOf}</span>}
-                            </>
-                          );
-                        }}
-                      />
+                      {pos != null && (
+                        <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} – ₹${high!.toLocaleString("en-IN")}, last close ₹${close!.toLocaleString("en-IN")}${closeDay ? ` (${fmtDay(closeDay)})` : ""}`}>
+                          52W
+                          <span aria-hidden className="relative h-1.5 w-16 rounded-full bg-line">
+                            <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-accent" style={{ left: `${pos * 100}%` }} />
+                          </span>
+                          <span className="sr-only">{Math.round(pos * 100)}% of the way from the 52-week low to the high</span>
+                        </span>
+                      )}
+                      {(cap != null || pe != null) && <span>as of {asOf}</span>}
                     </div>
                     <span className="text-[10px]">
                       added {fmtDay(row.addedAt)}

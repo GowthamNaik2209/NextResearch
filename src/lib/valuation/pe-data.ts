@@ -1,9 +1,8 @@
 // Server side of "P/E in context" (./pe-context.ts): the stock's own month-end P/E history from the
-// price store, kept in Next's shared data cache for a day (a failed read is not kept), plus today's
-// P/E and its primary industry's median from the company table (read fresh, so they move with each
-// published refresh). Callers await ensureFinancials() first.
-import { unstable_cache } from "next/cache";
-import { basketChart, priceStorePaused } from "@/lib/prices/store";
+// price store's five years of closes, plus today's P/E and its primary industry's median from the
+// company table (read fresh, so they move with each published refresh). Callers await
+// ensureFinancials() first.
+import { basketChart, StoreUnreadable } from "@/lib/prices/store";
 import { companyFinancials, getSector } from "@/lib/sector-content";
 import { companySlug, getCompanyPage, primaryIndustry } from "@/lib/sector-content/companies";
 import { basketStock, getIndustryBasket, listBasketUniverse } from "@/lib/baskets/industry";
@@ -12,42 +11,41 @@ import { isReit } from "@/components/stock/merge";
 import { parseCrore } from "@/lib/sector-content/core";
 import { MIN_INDEX_PEERS, MIN_PEERS, historyOf, medianOf, peHistory, peSamples, type PeContext, type PeHistory, type PeIndustry, type PeSample } from "./pe-context";
 
-const DAY_SECONDS = 86_400;
-
 /** The company table's price label ("Rs 395") as a number. */
 const tablePrice = (s: string | null | undefined) => {
   const n = parseFloat((s ?? "").replace(/[^0-9.]/g, ""));
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-// Keyed by ticker and the inputs that set the share count and profits, so a new FY or a corrected
-// market cap gives a new entry rather than a day-old one. No prices (a failed read: the store and
-// Yahoo both missed), or a read while the price store is pausing (the closes may be Yahoo's, today's
-// session included), is thrown rather than kept for the day: the next visit tries again.
-const cachedHistory = unstable_cache(
-  async (ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> => {
-    const pts = (await basketChart(ticker, "5Y"))?.points;
-    if (priceStorePaused()) throw new Error(`price store pausing: P/E history for ${ticker} not kept`);
-    if (!pts?.length) throw new Error(`no price history for ${ticker}`);
-    return peHistory(pts, mcapCr, np, price);
-  },
-  ["pe-history-5y-v2"],
-  { revalidate: DAY_SECONDS },
-);
+// Worked out on each ask from the store's closes, which are already kept: in memory, else in Next's
+// shared data cache that the evening top-up expires (prices/store.ts). So the history moves to a new
+// close with every other price figure, and the month-end sampling (a few dozen points) costs nothing.
+// Not kept in a shared cache of its own: an unstable_cache around this read would skip the store's
+// (an unstable_cache inside another one bypasses it, Next's isNestedUnstableCache), so every first ask
+// would read the stock's five years from the database instead of the shared copy. No prices, or a
+// store that couldn't be read just now (StoreUnreadable), throws: historyFor leaves the history out
+// for a few minutes.
+async function readHistory(ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> {
+  const pts = (await basketChart(ticker, "5Y"))?.points;
+  if (!pts?.length) throw new Error(`no price history for ${ticker}`);
+  return peHistory(pts, mcapCr, np, price);
+}
 
 // After a miss an instance leaves a stock's P/E history out for a few minutes rather than read its
-// prices again on every view (a stock with no prices at all would otherwise be read each time).
+// prices again on every view (a stock with no prices at all would otherwise be read each time). A store
+// that couldn't be read just now is asked again sooner: its pause after a slow read lasts a minute.
 const MISS_RETRY_MS = 5 * 60 * 1000;
+const UNREADABLE_RETRY_MS = 60 * 1000;
 const missedUntil = new Map<string, number>();
 
 async function historyFor(ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> {
   if ((missedUntil.get(ticker) ?? 0) > Date.now()) return null;
   try {
-    const got = await cachedHistory(ticker, mcapCr, np, price);
+    const got = await readHistory(ticker, mcapCr, np, price);
     missedUntil.delete(ticker);
     return got;
-  } catch {
-    missedUntil.set(ticker, Date.now() + MISS_RETRY_MS);
+  } catch (e) {
+    missedUntil.set(ticker, Date.now() + (e instanceof StoreUnreadable ? UNREADABLE_RETRY_MS : MISS_RETRY_MS));
     return null;
   }
 }

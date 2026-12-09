@@ -1,8 +1,9 @@
 // The landing page's "Top movers": the covered companies that rose and fell most over each period
-// of the Baskets page's menu (periods.ts, 1D to 3Y). Pure (tested in movers.test.ts); movers-data.ts
-// feeds it each trading day's closes from the price store and caches the result for the day.
-import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
-import { PERIODS, PERIOD_SRC, benchWindow, cutTo, onWindow, type Period } from "./periods";
+// of the Baskets page's menu (periods.ts, 1D to 3Y). Pure (tested in movers.test.ts);
+// landing/market-data.ts feeds it each covered company's price figures from the company table
+// (f.priceRet, the price store's figures to one last close) through moverReturnsFromFigures.
+import type { FigurePeriod } from "@/lib/prices/figures";
+import { PERIODS, type Period } from "./periods";
 
 /** One covered company with its return over each period (missing where its history can't say). */
 export type MoverInput = {
@@ -76,34 +77,32 @@ export function rankMoversByFilter(rows: MoverInput[], n = MOVERS_N, minCoverage
   return { all: rankMovers(rows, n, minCoverage), sector: rankMovers(only("sector"), n, minCoverage), policy: rankMovers(only("policy"), n, minCoverage) };
 }
 
-// A history starting more than this many days after a period's first day (a recent listing) doesn't
-// cover the period: its "3Y" would be its return since listing. Weekly bars are dated at the week's start.
-const COVER_SLACK_DAYS = 10;
-const DAY_MS = 86_400_000;
+/** A stock's price figures per period as the company table carries them (SupplierFinancials.priceRet). */
+export type FigureReturns = Partial<Record<FigurePeriod, number | null>>;
 
 /**
- * A stock's return over each period, %, from its closes per source range (PERIOD_SRC) and the
- * Nifty 50's: measured over the period's fixed window (periods.ts benchWindow, the same first and
- * last day the industry heatmap's figures use; 1D is the last close against the one before), or its
- * own series cut to the period without a benchmark. Missing where it has no closes or doesn't cover the window.
+ * A yearly rate (CAGR, %) over `years` turned into the total change over those years, %:
+ * ((1 + c/100)^years − 1) × 100. Null in, null out.
  */
-export function stockPeriodReturns(
-  charts: Partial<Record<ChartRange, PricePoint[] | null>>,
-  bench: Partial<Record<ChartRange, PricePoint[] | null>>,
-): Partial<Record<Period, number>> {
+export function totalFromCagr(cagrPct: number | null | undefined, years: number): number | null {
+  return finite(cagrPct) ? (Math.pow(1 + cagrPct / 100, years) - 1) * 100 : null;
+}
+
+/**
+ * A stock's return over each period of the menu, %, from its price figures (src/lib/prices/figures.ts,
+ * laid onto the company table as f.priceRet): the stock pop-up and the Pro tables read the same
+ * numbers, to the same last close. 1D to 1Y are the figures as they are; the menu's 3Y is a total
+ * return (as the industry heatmap's 3Y is), while the figures carry 3Y as a yearly rate, so it is
+ * turned back into the change over the three years. A period the figures leave blank (a recent
+ * listing, or no figures at all yet) is missing here too: it sits that period out, and with too few
+ * companies left the period reads "updating". Nothing is worked out from charts or a live quote.
+ */
+export function moverReturnsFromFigures(ret: FigureReturns | null | undefined): Partial<Record<Period, number>> {
   const out: Partial<Record<Period, number>> = {};
+  if (!ret) return out;
   for (const p of PERIODS) {
-    const { range } = PERIOD_SRC[p];
-    const pts = charts[range];
-    if (!pts || pts.length < 2) continue;
-    const b = bench[range];
-    const win = b && b.length >= 2 ? benchWindow(b, p) : cutTo(pts, p);
-    if (win.length < 2) continue;
-    if (Date.parse(pts[0].t) > Date.parse(win[0].t) + COVER_SLACK_DAYS * DAY_MS) continue;
-    const line = b && b.length >= 2 ? onWindow(pts, win) : win;
-    const first = line[0].c;
-    const last = line[line.length - 1].c;
-    if (first > 0 && Number.isFinite(last)) out[p] = (last / first - 1) * 100;
+    const v = p === "3Y" ? totalFromCagr(ret["3Y"], 3) : ret[p];
+    if (finite(v)) out[p] = v;
   }
   return out;
 }

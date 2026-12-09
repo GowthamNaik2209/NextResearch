@@ -3,7 +3,7 @@ import { ScrollX } from "@/components/ScrollX";
 import { useSegmentTip } from "@/components/charts/SegmentTip";
 import type { StockApi } from "./types";
 import { fmtNum, fmtSigned, fmtYield, mergeStats, REIT_NOTE } from "./merge";
-import { croreShort, NA, pct, sep } from "@/lib/format";
+import { croreShort, fmtDay, NA, pct, sep } from "@/lib/format";
 import { companyKind, notMeaningfulNote } from "@/lib/financials/kinds";
 
 // `text` replaces the company's number where a rate would mislead (profit growth off a loss); `muted`
@@ -44,6 +44,8 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
   // Snapshot price over snapshot book value: the same dated figures as the company page.
   const pb = s.snapshotPrice != null && s.bookValue ? s.snapshotPrice / s.bookValue : null;
   const asOf = s.asOf ? `as of ${s.asOf}` : "snapshot";
+  // The stock price return's own day: the price store's last close (before the first stored figures, the snapshot's).
+  const pricesTo = s.pricesAsOf ? `to ${fmtDay(s.pricesAsOf)}` : asOf;
   // A lender's or an insurer's ROCE means nothing: the row reads as a note, with no industry median.
   const kindNote = notMeaningfulNote(f ? (f.kind ?? companyKind(f.ticker)) : null);
   // Its P/B and ROE against covered lenders (insurers): Screener's industry table has no median for them.
@@ -80,8 +82,8 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
   const hasIndustry = shown.some((r) => r.industry != null);
   // Belt and braces over the parser: never render a growth row without a number ("10 Years: %"),
   // a growth card with no rows, or an annual table with no years / all-blank rows.
-  // Stock price CAGR is a company-table figure (Summary shows it): Screener's live card is
-  // replaced by the same dated snapshot, so one label never shows two values in one pop-up.
+  // Stock price return is the price store's figure to the last close (Summary shows the same):
+  // Screener's live card is replaced by it, so one label never shows two values in one pop-up.
   const priceCagr = {
     title: "Stock price return",
     snapshot: true,
@@ -93,7 +95,7 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
       ] as const
     )
       .filter(([, v]) => v != null)
-      // Screener gives these as whole percentages: shown as they are, not as "−33.0%".
+      // One decimal, as Summary shows them (a whole figure, from an older Screener snapshot, as it is).
       .map(([period, v]) => ({ period, value: fmtSigned(v, Number.isInteger(v) ? 0 : 1) })),
   };
   const growth = [
@@ -207,14 +209,14 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
                 Sales, profit and ROE: <span className="text-pos">live</span>, Screener.in.{" "}
               </>
             )}
-            Stock price: company snapshot {asOf}.
+            Stock price: {s.pricesAsOf ? "stored daily closes" : "company snapshot"} {pricesTo}.
           </p>
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
             {growth.map((g) => (
               <div key={g.title} className="rounded-xl border border-line bg-panel p-3">
                 <div className="mb-1.5 text-[11px] font-semibold text-ink">
                   {g.title}
-                  {g.snapshot && <span className="font-normal text-ink-soft"> · {asOf}</span>}
+                  {g.snapshot && <span className="font-normal text-ink-soft"> · {pricesTo}</span>}
                 </div>
                 {g.rows.map((r) => (
                   <div key={r.period} className="flex justify-between font-mono text-xs leading-6 text-ink-soft">

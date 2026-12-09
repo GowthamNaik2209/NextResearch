@@ -450,7 +450,7 @@ export const GUIDE: Record<string, GuideEntry> = {
     what: "Where the stock's past-year return ranks among the site's covered stocks that day, from 1 to 99.",
     use: "High readings are often read as a market leader. Some traders only allow entries for stocks in the top part of the ranking.",
     trap: "It ranks against covered stocks only, and a leader can fall fast when the market turns.",
-    how: "Past-year price return, ranked against every covered stock's that day as a percentile, 1 to 99.",
+    how: "Past-year price return (from the last close on or before the same date a year earlier, as every 1Y return on the site), ranked against every covered stock's that day as a percentile, 1 to 99.",
     example: "Trend percentile is above 80",
   },
   rsNifty63: {

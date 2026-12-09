@@ -6,7 +6,7 @@ import { companyLinkKey, tickerForSupplier } from "@/lib/sector-content/core";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
 import { MARGIN_MAX } from "@/lib/financials/key-ratios";
 import { PRO_METRIC_BY_ID } from "./catalogue";
-import { blankTrustFigures, peCell, proTableCompanies, roceCell, TRUST_NM, TRUST_NOT_MEANINGFUL } from "./companies";
+import { blankTrustFigures, figureWhy, fromRange52, peCell, proTableCompanies, roceCell, TRUST_NM, TRUST_NOT_MEANINGFUL } from "./companies";
 
 before(installFinancialsFromDatabase);
 
@@ -81,8 +81,60 @@ test("projections are percentages or null with the reason; later-task metrics ar
       assert.ok(v === null || typeof v === "number", `${r.ticker} ${id}`);
       if (v === null) assert.ok(r.why[id], `${r.ticker} ${id} has a reason`);
     }
-    for (const id of ["ret1d", "rsi14", "promoters", "aboveSma50"]) assert.ok(!(id in r.values), id);
+    for (const id of ["rsi14", "promoters", "aboveSma50", "maxFall1y"]) assert.ok(!(id in r.values), id);
   }
+});
+
+test("returns 1D to 6M, YTD and the 52-week columns read the company table's price figures", () => {
+  // The test table is Screener's raw one (no price figures laid over it), so they are set here on the
+  // figures the sector's POWERGRID row reads and put back after.
+  const f = sectorCompanies(getSector("transmission")!).find((c) => c.supplier.f?.ticker === "POWERGRID")!.supplier.f!;
+  const saved = { priceRet: f.priceRet, close: f.close, range: f.range, pricesAsOf: f.pricesAsOf, price: f.price };
+  try {
+    Object.assign(f, {
+      priceRet: { "1D": 1.25, "1W": -2, "1M": 3, "3M": null, "6M": 5, YTD: 6, "1Y": 7, "3Y": 8, "5Y": 9 },
+      close: 270,
+      range: [250, 300],
+      pricesAsOf: "2026-12-08",
+      // Screener's price, far from the close: never what the 52-week columns read.
+      price: "999",
+    });
+    const v = row("POWERGRID").values, why = row("POWERGRID").why;
+    assert.deepEqual([v.ret1d, v.ret1w, v.ret1m, v.ret6m, v.retYtd], [1.25, -2, 3, 5, 6]);
+    assert.equal(v.ret3m, null);
+    assert.equal(why.ret3m, "Not enough price history yet");
+    assert.ok(Math.abs((v.fromHigh52 as number) - -10) < 1e-9, "270 against the 300 high");
+    assert.ok(Math.abs((v.fromLow52 as number) - 8) < 1e-9, "270 against the 250 low");
+    assert.equal(v.near52High, v.fromHigh52);
+  } finally {
+    Object.assign(f, saved);
+  }
+});
+
+test("before the price figures' first run the returns and 52-week columns are blank, saying so", () => {
+  const r = row("POWERGRID");
+  if (sectorCompanies(getSector("transmission")!).find((c) => c.supplier.f?.ticker === "POWERGRID")?.supplier.f?.pricesAsOf) return; // the table already carries the figures
+  for (const id of ["ret1d", "ret1w", "ret1m", "ret3m", "ret6m", "retYtd", "fromHigh52", "fromLow52", "near52High"]) {
+    assert.equal(r.values[id], null, id);
+    assert.equal(r.why[id], "Price figures not worked out yet", id);
+  }
+});
+
+test("fromRange52: the close against the 52-week range, %; blank without a close or a range", () => {
+  const near = (a: number | null, b: number) => assert.ok(a != null && Math.abs(a - b) < 1e-9, `${a} != ${b}`);
+  const r = fromRange52({ close: 90, range: [60, 120] });
+  near(r.high, -25);
+  near(r.low, 50);
+  assert.deepEqual(fromRange52({ close: null, range: [60, 120] }), { high: null, low: null });
+  assert.deepEqual(fromRange52({ close: undefined, range: [60, 120] }), { high: null, low: null });
+  assert.deepEqual(fromRange52({ close: 90, range: [null, null] }), { high: null, low: null });
+  assert.deepEqual(fromRange52({ close: 90, range: undefined }), { high: null, low: null });
+});
+
+test("figureWhy: figures not worked out yet, no price history, or not enough of it", () => {
+  assert.equal(figureWhy({}), "Price figures not worked out yet");
+  assert.equal(figureWhy({ pricesAsOf: "2026-12-08", priceRet: null }), "No price history");
+  assert.equal(figureWhy({ pricesAsOf: "2026-12-08", priceRet: { "1D": null } }), "Not enough price history yet");
 });
 
 test("index: Nifty 50 members say so", () => {

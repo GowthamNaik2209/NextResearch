@@ -1,25 +1,24 @@
 // Server side of the landing page's market block (components/landing/MarketPulse.tsx): the module
 // tiles (sync, from the content), the period figures (the stored industry & policy basket returns
 // the Baskets page's heatmap reads, the Nifty 50 and Sensex, FII / DII net per period) and the
-// per-stock figures (each covered company's return for every period, from the price store, worked
-// out once per trading day and kept in Next's shared cache). The two async loaders never reject and
-// never hold the page for long: the block renders at once and streams them in, showing "updating"
-// for whatever isn't ready.
-import { unstable_cache } from "next/cache";
-import { after } from "next/server";
+// per-stock figures (each covered company's return for every period: its price figures from the
+// company table, the same numbers the stock pop-up and the Pro tables show). The two async loaders
+// never reject and never hold the page for long: the block renders at once and streams them in,
+// showing "updating" for whatever isn't ready.
 import { cached } from "@/lib/live/cache";
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
 import { listSectors, findSupplierByTicker } from "@/lib/sector-content";
 import { BENCHMARKS, indexSeriesFor } from "@/lib/sector-content/benchmarks";
-import { basketSymbolChart, batchedBasketCharts } from "@/lib/prices/store";
+import { basketSymbolChart, StoreUnreadable } from "@/lib/prices/store";
 import { readBasketReturnsCached } from "@/lib/baskets/basket-returns";
 import { listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
-import { lastTradingDay } from "@/lib/baskets/ideas-data";
+import { figuresDay, lastTradingDay } from "@/lib/baskets/ideas-data";
 import { detectOutlier } from "@/lib/baskets/outliers";
 import { PERIODS, PERIOD_SRC, benchPeriodRet, type Period } from "@/lib/baskets/periods";
-import { rankMoversByFilter, stockPeriodReturns, type MoverFilter, type MoverInput, type MoversByPeriod } from "@/lib/baskets/movers";
+import { moverReturnsFromFigures, rankMoversByFilter, type MoverFilter, type MoverInput, type MoversByPeriod } from "@/lib/baskets/movers";
 import { storedCashDays } from "@/lib/flows/query";
 import { ensureFinancials } from "@/lib/financials/load";
+import { memoByFinancials } from "@/lib/financials/store";
 import { pulseFlowSums, type PulseFlows, type PulseIndex } from "./pulse";
 
 const RANGES: ChartRange[] = [...new Set(PERIODS.map((p) => PERIOD_SRC[p].range))];
@@ -55,7 +54,7 @@ export function coveredIndices(): { slug: string; name: string; symbol: string }
 }
 
 export type MarketFigures = {
-  /** The latest close the figures run to (the Nifty 50's last daily bar), "YYYY-MM-DD". */
+  /** The latest close the figures run to (the price figures' day; before their first run, the Nifty 50's last stored bar), "YYYY-MM-DD". */
   asOf: string | null;
   /** Each module's equal-weight basket return, %, by period then slug (only periods stored and fresh). */
   byPeriod: Partial<Record<Period, Record<string, number>>>;
@@ -73,7 +72,15 @@ export type MarketFigures = {
 const indexReturns = async (symbol: string, upTo?: string | null): Promise<Partial<Record<Period, number>>> => {
   const charts = new Map<ChartRange, PricePoint[] | null>();
   const cut = (pts: PricePoint[] | null | undefined) => (pts && upTo ? pts.filter((p) => p.t.slice(0, 10) <= upTo) : (pts ?? null));
-  await Promise.all(RANGES.map(async (r) => charts.set(r, cut((await basketSymbolChart(symbol, r).catch(() => null))?.points))));
+  // An unreadable store throws (so the in-memory copy below isn't kept); a series with no chart is just blank.
+  await Promise.all(
+    RANGES.map(async (r) =>
+      charts.set(r, cut((await basketSymbolChart(symbol, r).catch((e: unknown) => {
+        if (e instanceof StoreUnreadable) throw e;
+        return null;
+      }))?.points)),
+    ),
+  );
   const out: Partial<Record<Period, number>> = {};
   for (const p of PERIODS) {
     const v = benchPeriodRet(charts.get(PERIOD_SRC[p].range) ?? null, p);
@@ -94,7 +101,10 @@ async function storedReturns(): Promise<Partial<Record<Period, Record<string, nu
 
 /** The heatmap's and pulse line's figures. Never rejects: what can't be read is left out. */
 export async function getMarketFigures(): Promise<MarketFigures> {
-  const asOf = (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null;
+  // The block's day: the price figures' day, so the indices run to the same last close as the movers
+  // (and the stock pop-up). Before the first figures run, the price store's last Nifty 50 close.
+  await ensureFinancials().catch(() => undefined);
+  const asOf = figuresDay() ?? (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null;
   const returnsOf = (symbol: string) => cached(`landing:index2:${symbol}:${asOf}`, 30 * 60_000, () => indexReturns(symbol, asOf)).catch(() => ({}));
   const covered = coveredIndices();
   const [byPeriod, nifty, sensex, cash, indexRets] = await Promise.all([
@@ -126,45 +136,13 @@ export async function getMarketFigures(): Promise<MarketFigures> {
 // ---------------------------------------------------------------- per-stock figures
 
 export type MarketStocks = {
-  asOf: string;
+  /** The last close the figures run to (the price figures' day, f.pricesAsOf), "YYYY-MM-DD"; null before the first figures run. */
+  asOf: string | null;
   /** The movers under each of the block's filters (every covered stock, industry stocks only, policy stocks only). */
   movers: Record<MoverFilter, MoversByPeriod>;
   /** Every covered company's name and return per period (PERIODS order, 2 dp, null where missing): the watchlist strip reads it. */
   stocks: Record<string, { n: string; r: (number | null)[] }>;
 };
-
-const benchCharts = (day: string) =>
-  cached(`landing:bench:${day}`, 60 * 60_000, async () => {
-    const out: Partial<Record<ChartRange, PricePoint[]>> = {};
-    for (const r of RANGES) {
-      const pts = (await basketSymbolChart(BENCHMARKS.nifty50.symbol, r).catch(() => null))?.points;
-      // Without the benchmark the windows would differ stock to stock: not kept.
-      if (!pts || pts.length < 2) throw new Error(`landing: no Nifty 50 ${r} closes`);
-      out[r] = pts;
-    }
-    return out;
-  });
-
-// Each stock's closes per range as basketChart answers them; a new day's misses are read in batches
-// per range (prices/store.ts batchedBasketCharts), not a query per stock and range.
-const rangeCharts = new Map(RANGES.map((r) => [r, batchedBasketCharts(r)]));
-
-/** One stock's returns for the trading day, kept per stock in the shared cache (a cut-short build keeps what it finished). */
-const dayReturns = unstable_cache(
-  async (ticker: string, day: string): Promise<Partial<Record<Period, number>>> => {
-    const bench = await benchCharts(day);
-    const charts: Partial<Record<ChartRange, PricePoint[] | null>> = {};
-    await Promise.all(RANGES.map(async (r) => (charts[r] = (await rangeCharts.get(r)!(ticker).catch(() => null))?.points ?? null)));
-    return stockPeriodReturns(charts, bench);
-  },
-  ["landing-stock-returns-v3"],
-  { revalidate: 3 * 60 * 60 },
-);
-
-const CONCURRENCY = 8;
-// How long one build spends on the ~300 stocks; past it the build is dropped (not cached part-done)
-// and the next visit carries on from the stocks already cached.
-const BUILD_BUDGET_MS = 25_000;
 
 /** What the movers need per covered company: its name, home industry (never the index), its live industry and policy, and why it is one-off (if it is). */
 const oneOff = (ticker: string): { oneOff?: string } => {
@@ -186,76 +164,44 @@ function moverUniverse(): Omit<MoverInput, "ret">[] {
   }));
 }
 
-const buildStocks = unstable_cache(
-  async (day: string): Promise<MarketStocks> => {
-    await ensureFinancials();
-    const universe = moverUniverse();
-    const deadline = Date.now() + BUILD_BUDGET_MS;
-    const rets: (Partial<Record<Period, number>> | null)[] = new Array(universe.length).fill(null);
-    let next = 0;
-    let cut = false;
-    await Promise.all(
-      Array.from({ length: CONCURRENCY }, async () => {
-        while (next < universe.length) {
-          const i = next++;
-          if (Date.now() > deadline) {
-            cut = true;
-            return;
-          }
-          rets[i] = await dayReturns(universe[i].ticker, day).catch(() => null);
-        }
-      }),
-    );
-    if (cut) throw new Error(`landing: stock returns for ${rets.filter(Boolean).length} of ${universe.length} so far, carrying on next visit`);
-    const rows: MoverInput[] = universe.map((u, i) => ({ ...u, ret: rets[i] ?? {} }));
-    const movers = rankMoversByFilter(rows);
-    if (!movers.all["1D"]) throw new Error("landing: too few 1D returns to rank");
-    const stocks: MarketStocks["stocks"] = {};
-    for (const r of rows) stocks[r.ticker] = { n: r.name, r: PERIODS.map((p) => (r.ret[p] != null ? Math.round(r.ret[p]! * 100) / 100 : null)) };
-    return { asOf: day, movers, stocks };
-  },
-  ["landing-market-stocks-v3"],
-  { revalidate: 24 * 60 * 60 },
-);
+// Each covered company's returns are its price figures as the company table carries them (f.priceRet:
+// the price store's figures, worked out to one last close after the evening top-up and read with the
+// table), so the movers, the watchlist strip, the stock pop-up and the Pro tables show one number per
+// stock and period. Nothing is read per stock here: the table is already loaded, so the lists are
+// ranked in memory, once per table load (memoByFinancials), and never wait on prices. Before the first
+// figures run no company has them: every period ranks too few companies and reads "updating".
+const stocksFromTable = memoByFinancials((): MarketStocks => {
+  const rows: MoverInput[] = moverUniverse().map((u) => ({ ...u, ret: moverReturnsFromFigures(findSupplierByTicker(u.ticker)?.f?.priceRet) }));
+  const stocks: MarketStocks["stocks"] = {};
+  for (const r of rows) stocks[r.ticker] = { n: r.name, r: PERIODS.map((p) => (r.ret[p] != null ? Math.round(r.ret[p]! * 100) / 100 : null)) };
+  return { asOf: figuresDay(), movers: rankMoversByFilter(rows), stocks };
+});
 
-// How long the page waits on the per-stock figures before showing "updating" (the build carries on).
-const STOCKS_WAIT_MS = 8_000;
-
-/** The movers and watchlist figures for the latest trading day, or null while they are being worked out. Never rejects. */
+/**
+ * The movers and watchlist figures to the price figures' last close, or null when the company table
+ * can't be read. Never rejects. A period with too few companies with a figure is null inside (the
+ * block shows "updating" for it).
+ */
 export async function getMarketStocks(): Promise<MarketStocks | null> {
-  const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
-  if (!day) return null;
-  // One build per instance at a time; a failed one is retried after a minute.
-  const work = cached(`landing:stocks:v3:${day}`, 30 * 60_000, () =>
-    buildStocks(day).catch((e: unknown) => {
-      console.warn("[landing] market stocks:", e instanceof Error ? e.message : e);
-      return null;
-    }),
-  );
-  const late = new Promise<null>((r) => setTimeout(() => r(null), STOCKS_WAIT_MS));
-  const got = await Promise.race([work, late]);
-  if (!got)
-    try {
-      after(() => work);
-    } catch {
-      // Outside a request: nothing to keep alive.
-    }
-  return got;
+  try {
+    await ensureFinancials();
+    return stocksFromTable();
+  } catch (e) {
+    console.warn("[landing] market stocks:", e instanceof Error ? e.message : e);
+    return null;
+  }
 }
 
 /**
- * Works out the day's per-stock figures ahead of visitors (the landing cron, after the price store's
- * top-up): builds again and again until one finishes, each picking up the stocks the last one cached,
- * so the first visitor of the day gets the movers at once instead of carrying a cold build.
+ * The landing cron's check (api/landing/refresh, after the price store's top-up and figures): loads
+ * the company table with the day's figures and ranks the movers, so the first visitor's page has
+ * them. `day` is the figures' day, `store` the price store's last Nifty 50 close; `done` once the 1D
+ * lists are ranked and the figures have caught up with the store (a figures run that failed or
+ * hasn't happened yet leaves the movers a day behind, which the cron reports as degraded).
  */
-export async function warmMarketStocks(deadline: number): Promise<{ day: string | null; done: boolean; tries: number }> {
-  const day = (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null;
-  if (!day) return { day, done: false, tries: 0 };
-  let tries = 0;
-  while (Date.now() + BUILD_BUDGET_MS < deadline) {
-    tries++;
-    const got = await buildStocks(day).catch(() => null);
-    if (got) return { day, done: true, tries };
-  }
-  return { day, done: false, tries };
+export async function warmMarketStocks(): Promise<{ day: string | null; store: string | null; done: boolean }> {
+  const [got, store] = await Promise.all([getMarketStocks(), lastTradingDay().catch(() => null)]);
+  const day = got?.asOf ?? null;
+  const caughtUp = !!day && (!store || day >= store.slice(0, 10));
+  return { day, store: store?.slice(0, 10) ?? null, done: !!got?.movers.all["1D"] && caughtUp };
 }

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { EXPOSURE_STRENGTH_LABEL, EXPOSURE_TYPE_LABEL, type SectorSupplier } from "@/lib/sector-content/core";
 import type { StockApi, StockTab } from "./types";
-import { fmtNum, fmtSigned, fmtYield, freshQuote, mergeStats, pctTone, REIT_NOTE, revenueSeries } from "./merge";
-import { croreShort, inr, NA, pct } from "@/lib/format";
+import { fmtNum, fmtSigned, fmtYield, freshQuote, mergeStats, pctTone, rangePlace, REIT_NOTE, revenueSeries } from "./merge";
+import { croreShort, fmtDay, inr, NA, pct } from "@/lib/format";
 import { NewsTime } from "./NewsTime";
 import { quoteTiming } from "@/lib/live/freshness";
 import { InfoTip } from "@/components/InfoTip";
@@ -89,6 +89,9 @@ export function SummaryView({
   const chains = api?.footprint?.sectors.filter((x) => !x.isIndex) ?? [];
   const indices = api?.footprint?.sectors.filter((x) => x.isIndex) ?? [];
   const asOf = s.asOf ? `as of ${s.asOf}` : "snapshot";
+  // The price figures' own day (the price store's last close for every stock); before the first
+  // stored figures the returns are still the company table's, dated as the snapshot.
+  const pricesTo = s.pricesAsOf ? `to ${fmtDay(s.pricesAsOf)}` : asOf;
   const maxRev = Math.max(1, ...rev.map((r) => r.revenue ?? 0));
   const tl = f?.tl;
   // Lenders and insurers: ROCE and net margin read as a note, and their own block follows Key stats.
@@ -97,7 +100,7 @@ export function SummaryView({
 
   // [label, value, optional] - optional chips are hidden on phones (and in the narrow side panel) to
   // keep whole rows. No snapshot "Price" tile: beside the live price in the header it read as a
-  // second, conflicting price. No 52-week tile: the range bar below shows it with the price on it.
+  // second, conflicting price. No 52-week tile: the range bar below shows it with the last close on it.
   // Face value and book value per share gave way to ratios an investor reads (P/B, growth, margin).
   const chips: [string, React.ReactNode, boolean?][] = [
     ["Mkt Cap", croreShort(s.marketCapCr)],
@@ -117,7 +120,10 @@ export function SummaryView({
       ),
     ]),
   ];
-  const below52 = s.price != null && s.high52w != null && s.high52w > 0 ? (1 - s.price / s.high52w) * 100 : null;
+  // The range marker and the distance from the high use the last stored close, never the live
+  // price: the range runs to that close's day, and a live price set against it mixed two days.
+  const place = rangePlace(s.close, s.low52w, s.high52w);
+  const below52 = place?.belowHigh ?? null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -219,13 +225,13 @@ export function SummaryView({
       {(
         <div className={phoneHide.trim()}>
           <Label>
-            Stock price return <span className="font-normal normal-case tracking-normal">· {asOf}</span>
+            Stock price return <span className="font-normal normal-case tracking-normal">· {pricesTo}</span>
           </Label>
           {(s.cagr1y != null || s.cagr3y != null || s.cagr5y != null) && (
           <div className="mt-2 grid grid-cols-3 gap-2">
             {(
               [
-                // Dated company-table figures; the Chart tab's "Past 1Y, live" move is from live prices.
+                // The price store's figures to the last close, the same on every page.
                 ["1Y price return", s.cagr1y],
                 ["3Y CAGR", s.cagr3y],
                 ["5Y CAGR", s.cagr5y],
@@ -251,26 +257,27 @@ export function SummaryView({
         </div>
       )}
 
-      {s.low52w != null && s.high52w != null && s.price != null && (
+      {s.low52w != null && s.high52w != null && (
         <div className={phoneHide.trim()}>
           <Label>
-            52-week range {asOf} vs {s.liveQuote ? <span className="text-pos">live</span> : "snapshot"} price
-            {below52 != null && (
-              <span className="font-normal normal-case tracking-normal">
-                {" "}
-                · {below52 < 0.5 ? "at its 52-week high" : `${below52.toFixed(below52 < 10 ? 1 : 0)}% below its high`}
-              </span>
-            )}
+            52-week range{" "}
+            <span className="font-normal normal-case tracking-normal">
+              {/* Before the first stored figures there is no last close to mark: say so rather than mark a live price. */}
+              {place && s.closeDay ? `· last close ${fmtDay(s.closeDay)}` : "· last close updating"}
+              {below52 != null && <> · {below52 < 0.5 ? "at its 52-week high" : `${below52.toFixed(below52 < 10 ? 1 : 0)}% below its high`}</>}
+            </span>
           </Label>
           <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-danger/50 via-line to-pos/50">
-            <div
-              className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-accent ring-1 ring-line"
-              style={{ left: `${s.high52w > s.low52w ? Math.max(0, Math.min(1, (s.price - s.low52w) / (s.high52w - s.low52w))) * 100 : 50}%` }}
-            />
+            {place && (
+              <div
+                className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-accent ring-1 ring-line"
+                style={{ left: `${place.pos * 100}%` }}
+              />
+            )}
           </div>
           <div className="mt-1.5 flex justify-between font-mono text-[10px] text-ink-soft">
             <span>₹{inr(s.low52w)}</span>
-            <span>₹{inr(s.price)}</span>
+            {place && <span>₹{inr(s.close)}</span>}
             <span>₹{inr(s.high52w)}</span>
           </div>
         </div>
@@ -326,13 +333,16 @@ export function SummaryView({
       </div>
       {f?.note && <p className={"text-[11px] text-ink-soft" + phoneHide}>Note: {f.note}</p>}
       <p className={"border-t border-dashed border-line pt-2 text-[10.5px] text-ink-soft" + phoneHide}>
-        Market cap, ratios, CAGR and revenue: company table snapshot {asOf} (the same figures on every page). Price:{" "}
+        Market cap, ratios and revenue: company table snapshot {asOf} (the same figures on every page).
+        {s.pricesAsOf ? ` Returns, trend, 52-week range and 1Y vs Nifty: stored daily closes to ${fmtDay(s.pricesAsOf)}.` : ""} Price tag:{" "}
         {quote ? (
           <>
             <span className="text-pos">live</span>, Yahoo Finance ({quote.exchange}), {quoteTiming(quote)}
           </>
+        ) : s.closeDay ? (
+          `last stored close, ${fmtDay(s.closeDay)}`
         ) : (
-          `snapshot ${asOf}`
+          "updating"
         )}
         . Not investment advice.
       </p>

@@ -19,6 +19,7 @@ export const hasProjection = (columns: ProMetric[]) => columns.some((m) => m.gro
 
 const UNIT: Partial<Record<ProFormat, string>> = {
   signedPct: " (%)",
+  signedPts: " (pts)",
   pct: " (%)",
   pct2: " (%)",
   crore: " (₹ Cr)",

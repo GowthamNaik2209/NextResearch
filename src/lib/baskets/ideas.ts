@@ -1,50 +1,74 @@
 // Basket ideas: ready-made stock lists, re-ranked from the latest prices and the maps. The pure
-// rules live here (tested in ideas.test.ts); ideas-data.ts feeds them each day's price history.
+// rules live here (tested in ideas.test.ts); ideas-data.ts feeds them each stock's price figures (the
+// company table's f.priceRet, the same returns the stock pop-up shows) and its stored closes (for
+// what the figures don't carry: the 2-year return and the listing day).
 import { fmtMonth, signedPct } from "@/lib/format";
 import type { ChartRange } from "@/lib/live/yahoo";
 import { kpiScreens, type KpiStock } from "./kpi-screens";
+import { totalFromCagr, type FigureReturns } from "./movers";
 import { ONE_OFF_NOTE } from "./outliers";
 
 const DAY = 86_400_000;
 
-/** Lookbacks the "Top performers" idea ranks over, each opening the basket chart on that range. */
+/**
+ * Lookbacks the "Top performers" idea ranks over, each opening the basket chart on that range.
+ * `figure`: the price figure the return is (6M and 1Y as they are; 3Y and 5Y are yearly rates there,
+ * turned back into the change over the years), so a stock's figure here is the one its pop-up shows.
+ * The figures have no 2-year return: 2Y is measured on the stock's stored closes, to the same day.
+ */
 export const TOP_PERIODS = [
-  { id: "6M", days: 183, long: "6 months" },
-  { id: "1Y", days: 365, long: "year" },
-  { id: "2Y", days: 730, long: "2 years" },
-  { id: "3Y", days: 1095, long: "3 years" },
-  { id: "5Y", days: 1826, long: "5 years" },
-] as const satisfies readonly { id: ChartRange; days: number; long: string }[];
+  { id: "6M", days: 183, long: "6 months", figure: "6M", years: 0 },
+  { id: "1Y", days: 365, long: "year", figure: "1Y", years: 0 },
+  { id: "2Y", days: 730, long: "2 years", figure: null, years: 0 },
+  { id: "3Y", days: 1095, long: "3 years", figure: "3Y", years: 3 },
+  { id: "5Y", days: 1826, long: "5 years", figure: "5Y", years: 5 },
+] as const satisfies readonly { id: ChartRange; days: number; long: string; figure: keyof FigureReturns | null; years: number }[];
 export type TopPeriod = (typeof TOP_PERIODS)[number]["id"];
 
-/** One stock's price facts for the day: when its history starts and its return over each lookback. */
-export type PriceStat = { first: string; ret: Partial<Record<TopPeriod, number>>; sinceFirst: number };
+/**
+ * One stock's price facts for the day: when its stored history starts (null with no closes read), its
+ * return over each lookback (missing where it has none), and its change since its first close.
+ */
+export type PriceStat = { first: string | null; ret: Partial<Record<TopPeriod, number>>; sinceFirst: number | null };
 export type PriceSnapshot = { asOf: string; stats: Record<string, PriceStat> };
 
 // A history reaching back to within this many days of a lookback's start still covers it (weekly
 // bars, holidays, and the 5-year fetch starting a few days short of 5 years).
 const COVER_SLACK_DAYS = 14;
 
+const finite = (v: number | null | undefined): v is number => typeof v === "number" && Number.isFinite(v);
+
 /**
- * A stock's price facts from its closes (oldest first): the return over each lookback its history
- * covers, measured from the last close on or before the lookback's first day, and since its first close.
+ * A stock's price facts to the day `now` falls on: the lookbacks the price figures carry read from
+ * `figures` (f.priceRet: 6M and 1Y as they are, 3Y and 5Y from yearly rates to totals; blank stays
+ * blank, never worked out again from the closes), and from its stored closes (oldest first; any after
+ * the day left out) the 2-year return, measured from the last close on or before its first day, its
+ * first close and the change since it. Null with neither.
  */
-export function priceStat(points: { t: string; c: number }[], now: number): PriceStat | null {
-  if (points.length < 2) return null;
-  const last = points[points.length - 1].c;
-  const first = points[0];
+export function priceStat(points: { t: string; c: number }[] | null | undefined, now: number, figures?: FigureReturns | null): PriceStat | null {
+  const day = new Date(now).toISOString().slice(0, 10);
+  const pts = (points ?? []).filter((p) => p.t.slice(0, 10) <= day);
   const ret: PriceStat["ret"] = {};
   for (const p of TOP_PERIODS) {
+    if (!p.figure) continue;
+    const v = p.years ? totalFromCagr(figures?.[p.figure], p.years) : figures?.[p.figure];
+    if (finite(v)) ret[p.id] = v;
+  }
+  if (pts.length < 2) return Object.keys(ret).length ? { first: null, ret, sinceFirst: null } : null;
+  const last = pts[pts.length - 1].c;
+  const first = pts[0];
+  for (const p of TOP_PERIODS) {
+    if (p.figure) continue;
     const start = now - p.days * DAY;
     if (Date.parse(first.t) > start + COVER_SLACK_DAYS * DAY) continue;
     let base = first.c;
-    for (const pt of points) {
+    for (const pt of pts) {
       if (Date.parse(pt.t) > start) break;
       base = pt.c;
     }
     if (base > 0) ret[p.id] = (last / base - 1) * 100;
   }
-  return { first: first.t, ret, sinceFirst: first.c > 0 ? (last / first.c - 1) * 100 : 0 };
+  return { first: first.t, ret, sinceFirst: first.c > 0 ? (last / first.c - 1) * 100 : null };
 }
 
 /** `stat`: a few words on why the stock is in the list, short enough for a card's row. */
@@ -231,22 +255,24 @@ export function buildIdeas(all: IdeaStockInfo[], snap: PriceSnapshot, now: numbe
     retLabel: "1Y",
   });
 
+  // The listing day is the stock's first stored close: one with no closes read can't be placed.
+  const listed = (t: string) => stat(t)?.first ?? null;
   const ipos = stocks
     .filter((s) => {
-      const st = stat(s.ticker);
-      return !!st && !s.notIpo && Date.parse(st.first) > now - IPO_WINDOW_DAYS * DAY;
+      const first = listed(s.ticker);
+      return first != null && !s.notIpo && Date.parse(first) > now - IPO_WINDOW_DAYS * DAY;
     })
     // Every one of them: the rule says "the past two years", so no cap leaves listings out.
-    .sort((a, b) => Date.parse(stat(b.ticker).first) - Date.parse(stat(a.ticker).first) || a.name.localeCompare(b.name));
-  const earliest = ipos.reduce<string | null>((m, s) => (!m || stat(s.ticker).first < m ? stat(s.ticker).first : m), null);
+    .sort((a, b) => Date.parse(listed(b.ticker)!) - Date.parse(listed(a.ticker)!) || a.name.localeCompare(b.name));
+  const earliest = ipos.reduce<string | null>((m, s) => (!m || listed(s.ticker)! < m ? listed(s.ticker) : m), null);
   ideas.push({
     id: "recent-ipos",
     title: "Recent listings",
     blurb: "Covered companies that listed in the past two years, each counted from its listing day.",
     rule: `Every covered company listed in the past two years, newest first; REITs, InvITs and demergers left out. ${ONE_OFF_NOTE} ${SINCE_LISTING_NOTE}`,
     range: earliest ? sinceRange(earliest, now) : "1Y",
-    stocks: ipos.map((s) => ({ ticker: s.ticker, stat: `listed ${monthYear(stat(s.ticker).first)}` })),
-    ret: mean(ipos.map((s) => stat(s.ticker).sinceFirst)),
+    stocks: ipos.map((s) => ({ ticker: s.ticker, stat: `listed ${monthYear(listed(s.ticker)!)}` })),
+    ret: mean(ipos.map((s) => stat(s.ticker).sinceFirst).filter(finite)),
     retLabel: "since listing",
     joinAtListing: true,
   });
@@ -286,25 +312,18 @@ export function withAwaitingFigures(ideas: Idea[], awaiting: Record<string, stri
 export type IdeaBacktest = { ret: number; holdings: { ticker: string; ret: number }[] };
 
 /**
- * The cards' figures from the same backtest the idea's page runs (bought at equal weights on the
- * first day of `range` and held; Recent listings: each stock from its listing day), so the card and
- * the page show one number. A top-performers row shows that backtest's own return for the stock,
- * highest first. A Recent listings row keeps just its listing month: the stock's return since then
- * is the page's Return column (and its chart line), read from the browser's own backtest, and a
- * second copy baked in at render read differently whenever the two were worked out at different
- * times. With no backtest the figure is left out rather than shown from a different calculation.
+ * The cards' basket figure from the same backtest the idea's page runs (bought at equal weights on
+ * the first day of `range` and held; Recent listings: each stock from its listing day), so the card
+ * and the page show one number for the basket. Each row keeps its own figure: a top-performers row
+ * its price figure over the period (the stock pop-up's number, which the list was ranked on); a
+ * Recent listings row just its listing month (the stock's return since then is the page's Return
+ * column and its chart line, read from the browser's own backtest). With no backtest the basket
+ * figure is left out rather than shown from a different calculation.
  */
 export function withBacktestReturns(ideas: Idea[], backtests: Record<string, IdeaBacktest | null>): Idea[] {
   return ideas.map((idea) => {
     const label = idea.joinAtListing ? "since listing" : idea.range;
     const bt = backtests[idea.id];
-    if (!bt) return { ...idea, ret: null, retLabel: label };
-    const own = new Map(bt.holdings.map((h) => [h.ticker, h.ret]));
-    const stocks = idea.id.startsWith("top-")
-      ? idea.stocks
-          .map((s) => (own.has(s.ticker) ? { ...s, stat: pctTxt(own.get(s.ticker)!) } : s))
-          .sort((a, b) => (own.get(b.ticker) ?? -Infinity) - (own.get(a.ticker) ?? -Infinity))
-      : idea.stocks;
-    return { ...idea, stocks, ret: bt.ret, retLabel: label };
+    return { ...idea, ret: bt ? bt.ret : null, retLabel: label };
   });
 }

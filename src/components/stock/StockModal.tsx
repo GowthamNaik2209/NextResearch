@@ -95,7 +95,7 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
           {/* A phone's header in the full view also holds Back: the price gives way so the name keeps its room. */}
           {supplier.listed && (
             <div className={full ? "max-sm:hidden" : undefined}>
-              <PriceTag price={stats.price} quote={freshQuote(api?.quote)} asOf={stats.asOf} />
+              <PriceTag price={stats.price} quote={freshQuote(api?.quote)} closeDay={stats.closeDay} close1d={stats.close1d} />
             </div>
           )}
           <CloseButton closeRef={closeRef} onClose={fv.close} />
