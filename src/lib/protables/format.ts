@@ -12,6 +12,9 @@ function text(m: ProMetric, v: number | boolean | string): string {
   switch (m.format) {
     case "signedPct":
       return signedPct(v);
+    // A gap between two returns: percentage points, as the company page and pop-up write "1Y vs Nifty".
+    case "signedPts":
+      return signedPct(v).replace(/%$/, " pts");
     case "pct":
       return pct(v, 1);
     case "pct2":
@@ -44,7 +47,7 @@ export function formatCell(m: ProMetric, v: ProValue): { text: string; tone: Cel
   if (v == null || (typeof v === "number" && !Number.isFinite(v))) return { text: NA, tone: "soft" };
   const t = text(m, v);
   if (m.pass) return { text: t, tone: m.pass(v) ? "up" : "soft" };
-  if (m.format === "signedPct" && typeof v === "number") {
+  if ((m.format === "signedPct" || m.format === "signedPts") && typeof v === "number") {
     const r = Number(v.toFixed(Math.abs(v) >= 100 ? 0 : 1));
     return { text: t, tone: r > 0 ? "up" : r < 0 ? "down" : null };
   }

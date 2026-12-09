@@ -18,12 +18,12 @@ export type ProRow = { ticker: string; name: string; layer: string; values: Reco
 export type ProTableData = {
   slug: string;
   name: string;
-  /** figures: the company-table snapshot; prices: the last bar day read; holdings: the latest quarter end used (all YYYY-MM-DD). */
+  /** figures: the company-table snapshot; prices: the price figures' day (the last bar day read before their first run); holdings: the latest quarter end used (all YYYY-MM-DD). */
   asOf: { figures: string; prices: string | null; holdings: string | null };
   rows: ProRow[];
   /** Stocks whose price series were still loading: ask again shortly. */
   pending: string[];
-  /** Not complete yet (stocks pending, price statistics, the industry comparison, the market returns or the shareholding still loading): not kept, ask again. */
+  /** Not complete yet (stocks pending, price statistics, the industry comparison or the shareholding still loading): not kept, ask again. */
   partial: boolean;
 };
 

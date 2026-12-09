@@ -1,26 +1,25 @@
-// Pro tables, the server builder: an industry's company-table rows (./companies.ts) with the price
-// figures, technical readings (the Signals engine on the last close) and shareholding added, kept in
-// Next's shared data cache per industry per trading day. Prices are read under a time budget, as the
-// basket heatmap reads them: a stock whose prices aren't read by then shows "Prices loading" and is
-// listed in `pending`, the answer is not kept, and the view asks again. One pass over the list per
-// industry per instance keeps reading after the response, so each ask fills in more. A stock with no price series at all
-// says so and is not pending. The table is kept only when complete: nothing pending, the price
-// statistics installed, the covered-stock comparison (RS vs industry) built, and the market returns
-// and the shareholding both read (each is down for a while some evenings, between the daily price
-// top-up and the landing rebuild); until then it is `partial` and the view asks again.
+// Pro tables, the server builder: an industry's company-table rows (./companies.ts, which carry the
+// price figures: returns 1D to 5Y and YTD, the 52-week range, all to one last close) with the
+// technical readings (the Signals engine on the price store's daily bars), the largest falls and
+// shareholding added, kept in Next's shared data cache per industry per trading day. The stored bars
+// are read under a time budget, as the basket heatmap reads them: a stock whose bars aren't read by
+// then shows "Prices loading" and is listed in `pending`, the answer is not kept, and the view asks
+// again. One pass over the list per industry per instance keeps reading after the response, so each
+// ask fills in more. A stock with no price series at all says so and is not pending. The table is
+// kept only when complete: nothing pending, the price statistics installed, the covered-stock
+// comparison (RS vs industry) built, and the shareholding read (down for a while some evenings);
+// until then it is `partial` and the view asks again. Nothing here reads a live quote: the bars are
+// the store's closes only.
 import { unstable_cache } from "next/cache";
 import { getSector } from "@/lib/sector-content";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
 import { isoDay } from "@/lib/financials/rows";
-import { latestDueTradingDay } from "@/lib/financials/trading-day";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { byDeadline } from "@/lib/baskets/run";
-import { PERIODS, type Period } from "@/lib/baskets/periods";
 import { seriesStats } from "@/lib/baskets/stats";
 import { sinceDays } from "@/lib/prices/bars";
-import { getMarketStocks } from "@/lib/landing/market-data";
-import { PRICES_TAG } from "@/lib/prices/store";
+import { figuresDay, lastTradingDay } from "@/lib/baskets/ideas-data";
 import { peekCached } from "@/lib/live/cache";
 import { loadBasket, PanelPending, type BasketData } from "@/lib/signals/data";
 import { readingsNow, type Reading } from "@/lib/signals/readings";
@@ -36,7 +35,6 @@ export type { ProTableData } from "./state";
 
 export type ProDeps = {
   loadBasket: typeof loadBasket;
-  marketStocks: typeof getMarketStocks;
   holdings: typeof latestHoldings;
   /**
    * Asked as a stock's read comes back with no bars: whether the store answered "no series" ("none"),
@@ -55,7 +53,6 @@ export type StoredSeries = "none" | "short" | "unread";
 const PRICES_BUDGET_MS = 8_000;
 // Stocks read at once (the store's own gate lets two database reads through at a time).
 const CONCURRENCY = 8;
-const REVALIDATE_SECONDS = 3_600;
 
 const LOADING = "Prices loading";
 const NO_PRICES = "No price history";
@@ -64,7 +61,6 @@ const UNDER_3Y = "Under 3 years of prices";
 const PANEL_LOADING = "Industry comparison still loading";
 const TRUST = "REITs and InvITs file unitholding, which the shareholding table doesn't carry";
 const NO_HOLDINGS = "No shareholding stored";
-const NO_RETURNS = "Returns not available right now";
 const HOLDINGS_DOWN = "Shareholding not available right now";
 const NOT_REPORTED = "Not reported";
 const NO_PREVIOUS = "No earlier quarter stored";
@@ -109,11 +105,12 @@ const ABOVE: [string, string, string][] = [
   ["macdUp", "macd", "macdSignal"],
   ["break20", "close", "dch20"],
 ];
-/** Every column the stock's own prices fill (near52High stays the company table's, ruling R1). */
-const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y", "maxFall3y", "retYtd"];
-// 1D to 6M from the landing's per-stock returns; 1Y stays the company table's (./companies.ts), the
-// one 1Y vs Nifty 50, Sharpe 1Y and Trend read.
-const RET_IDS: Partial<Record<Period, string>> = { "1D": "ret1d", "1W": "ret1w", "1M": "ret1m", "3M": "ret3m", "6M": "ret6m" };
+/**
+ * Every column the stock's own stored bars fill. The returns (1D to 5Y, YTD) and the 52-week columns
+ * (near52High among them) are the company table's price figures (./companies.ts), not worked out
+ * again here, so they match the stock pop-up's.
+ */
+const PRICE_IDS = [...DISTANCES.map(([id]) => id), "goldenCross", ...AS_READ.map(([id]) => id), ...ABOVE.map(([id]) => id), "aboveCloud", "maxFall1y", "maxFall3y"];
 // "Largest fall 1Y": the last year of the closes already loaded (the store's 1Y range, prices/shape.ts).
 const YEAR_DAYS = 366;
 // "Largest fall 3Y": the 5 years of closes loaded; a stock with under 3 years of them has none.
@@ -197,7 +194,7 @@ function fillOwnership(values: Record<string, ProValue>, why: Record<string, str
 
 // ---------------------------------------------------------------- reading the prices under a budget
 
-type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; fall3: number | null; ytd: number | null; series: StoredSeries | null };
+type Loaded = { mx: Metrics | null; lastDay: string | null; fall: number | null; fall3: number | null; series: StoredSeries | null };
 type Run = { panelPending: boolean };
 
 function closesOf(mx: Metrics): { t: string; c: number }[] {
@@ -228,18 +225,6 @@ export function fallOver(mx: Metrics, days: number, whole = false): number | nul
 export function yearFall(mx: Metrics): number | null {
   return fallOver(mx, YEAR_DAYS);
 }
-
-/** The change (%) from the last close of the year before the last close's year; null with none that old. */
-export function ytdReturn(mx: Metrics): number | null {
-  const pts = closesOf(mx);
-  if (!pts.length) return null;
-  const last = pts[pts.length - 1];
-  const yearStart = `${last.t.slice(0, 4)}-01-01`;
-  let base: number | null = null;
-  for (const p of pts) if (p.t < yearStart) base = p.c;
-  return base != null ? (last.c / base - 1) * 100 : null;
-}
-
 
 /**
  * A stock's bars, with the covered-stock panel when it is built (RS vs industry). The panel isn't
@@ -272,7 +257,6 @@ async function loadOne(t: string, deps: ProDeps, run: Run): Promise<Loaded> {
     lastDay: days?.length ? days[days.length - 1] : null,
     fall: mx ? yearFall(mx) : null,
     fall3: mx ? fallOver(mx, THREE_YEAR_DAYS, true) : null,
-    ytd: mx ? ytdReturn(mx) : null,
     series,
   };
 }
@@ -341,26 +325,20 @@ export type Filled = {
   asOf: { prices: string | null; holdings: string | null };
   /** The industry comparison (RS vs industry) was still being built. */
   panelLoading: boolean;
-  /** The market returns couldn't be read (failed or not built yet): every return reads "not available right now". */
-  marketDown: boolean;
   /** The shareholding couldn't be read: every ownership column reads "not available right now". */
   holdingsDown: boolean;
 };
 
 /**
- * Adds the returns 1D to 6M (the landing's per-stock returns), the deepest fall over a year, the
- * technical filters and readings, and the shareholding to rows from proTableCompanies. Returns new
- * rows (the ones passed in are left as they are), the stocks whose prices are still loading, the
- * as-of days, and what was still loading or down (the industry comparison, the market returns, the
- * shareholding).
+ * Adds the deepest falls over 1 and 3 years, the technical filters and readings, and the shareholding
+ * to rows from proTableCompanies (whose returns and 52-week columns are the price figures already).
+ * Returns new rows (the ones passed in are left as they are), the stocks whose bars are still
+ * loading, the as-of days (`prices`: the last stored close the readings run to), and what was still
+ * loading or down (the industry comparison, the shareholding).
  */
 export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled> {
   const tickers = rows.map((r) => r.ticker);
-  const [read, market, holdings] = await Promise.all([
-    readAll(tickers, deps),
-    deps.marketStocks().catch(() => null),
-    deps.holdings(tickers).catch(() => null),
-  ]);
+  const [read, holdings] = await Promise.all([readAll(tickers, deps), deps.holdings(tickers).catch(() => null)]);
   const pending: string[] = [];
   let pricesAsOf: string | null = null;
   let holdingsAsOf: string | null = null;
@@ -376,17 +354,7 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
       }
     };
 
-    // Returns 1D to 6M
-    const rets = market?.stocks[r.ticker]?.r;
-    PERIODS.forEach((p, i) => {
-      const id = RET_IDS[p];
-      if (!id) return;
-      const v = rets?.[i];
-      if (fin(v)) values[id] = r4(v);
-      else blank([id], rets ? TOO_NEW : NO_RETURNS);
-    });
-
-    // Prices: the technical filters and readings, the deepest falls and the return this year
+    // Stored bars: the technical filters and readings and the deepest falls
     const got = read.got.get(r.ticker) ?? null;
     if (!got) {
       blank(PRICE_IDS, LOADING);
@@ -397,7 +365,6 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
         const own: [string, number | null, string][] = [
           ["maxFall1y", got.fall, TOO_NEW],
           ["maxFall3y", got.fall3, UNDER_3Y],
-          ["retYtd", got.ytd, TOO_NEW],
         ];
         for (const [id, v, reason] of own) {
           if (fin(v)) {
@@ -425,18 +392,19 @@ export async function fillMarket(rows: ProRow[], deps: ProDeps): Promise<Filled>
     pending,
     asOf: { prices: pricesAsOf, holdings: holdingsAsOf },
     panelLoading: read.panelPending,
-    marketDown: !market,
     holdingsDown: !holdings,
   };
 }
 
 /**
  * Whether a table is not complete yet, so it is not kept and the view asks again: stocks still
- * loading, the price statistics or the industry comparison still being built, or the market returns
- * or the shareholding down (a blank that would otherwise be kept for the day).
+ * loading, the price statistics or the industry comparison still being built, or the shareholding
+ * down (a blank that would otherwise be kept for the day). The returns and 52-week columns come with
+ * the company table, so they never leave a table partial: before the price figures' first run they
+ * read "not worked out yet", and the figures' day in the cache key makes their arrival a new table.
  */
-export function isPartial(f: Pick<Filled, "pending" | "panelLoading" | "marketDown" | "holdingsDown">, riskLoading: boolean): boolean {
-  return f.pending.length > 0 || riskLoading || f.panelLoading || f.marketDown || f.holdingsDown;
+export function isPartial(f: Pick<Filled, "pending" | "panelLoading" | "holdingsDown">, riskLoading: boolean): boolean {
+  return f.pending.length > 0 || riskLoading || f.panelLoading || f.holdingsDown;
 }
 
 // ---------------------------------------------------------------- the cached table
@@ -444,7 +412,6 @@ export function isPartial(f: Pick<Filled, "pending" | "panelLoading" | "marketDo
 /** The real sources (exported for scripts that time the build). */
 export const PRO_DEPS: ProDeps = {
   loadBasket,
-  marketStocks: getMarketStocks,
   holdings: latestHoldings,
   storedSeries: storedSeriesOf,
 };
@@ -458,15 +425,45 @@ async function assemble(slug: string): Promise<ProTableData | null> {
   const filled = await fillMarket(base, PRO_DEPS);
   const figures = dataAsOf();
   const partial = isPartial(filled, riskStatsLoading());
-  return { slug, name: sector.name, asOf: { figures: isoDay(figures) ?? figures, ...filled.asOf }, rows: filled.rows, pending: filled.pending, partial };
+  // "Prices to": the price figures' day (the returns and 52-week columns run to it; the readings' bars
+  // end on the same close once the evening's figures are written). Before their first run, the day the
+  // readings' bars end on.
+  const asOf = { figures: isoDay(figures) ?? figures, prices: figuresDay() ?? filled.asOf.prices, holdings: filled.asOf.holdings };
+  return { slug, name: sector.name, asOf, rows: filled.rows, pending: filled.pending, partial };
 }
 
 // Outside a Next server (a script) unstable_cache has no cache and throws: build without it.
 const noNextCache = (e: unknown) => e instanceof Error && e.message.includes("incrementalCache missing");
 
+// The finished tables, kept in the shared data cache. The table is never BUILT inside unstable_cache:
+// an unstable_cache called inside another one skips the shared cache (Next's isNestedUnstableCache),
+// so the company table, the price store's series and the risk statistics the build reads would each
+// be worked out again from the database, lose their time budgets, and leave the table blank and
+// partial on every ask. So the build runs outside, and this cache only stores what it hands over:
+// its callback answers the table being stored (`handing`) and throws NotKept otherwise, which makes a
+// lookup a plain read that stores nothing. The key holds the price store's last close (the Nifty 50's,
+// the day the readings run to), the company table's date and the price figures' day (the returns and
+// 52-week columns: written after the evening top-up, so for a while the store can be a day ahead of
+// them), so the evening's top-up, its figures or a newly published run is each a new entry; with no
+// clock and no tag an entry never goes stale, so Next never re-runs the callback in the background
+// (it would only throw NotKept).
+class NotKept extends Error {}
+const handing = new Map<string, ProTableData>();
+const handKey = (slug: string, day: string, figures: string, priceDay: string) => `${slug}|${day}|${figures}|${priceDay}`;
+const keptTable = unstable_cache(
+  async (slug: string, day: string, figures: string, priceDay: string): Promise<ProTableData> => {
+    const data = handing.get(handKey(slug, day, figures, priceDay));
+    if (!data) throw new NotKept();
+    return data;
+  },
+  // v5: returns and 52-week columns from the company table's price figures.
+  ["pro-table-v5"],
+  { revalidate: false },
+);
+
 /**
  * An industry's (or index's) Pro table, null for an unknown or muted one. Kept in the shared data cache
- * per trading day (the daily price top-up expires PRICES_TAG) only when complete (not `partial`): a
+ * per last close, company-table date and price-figures day only when complete (not `partial`): a
  * partial answer goes out as it is and the next ask builds again.
  */
 export async function buildProTable(slug: string): Promise<ProTableData | null> {
@@ -474,26 +471,30 @@ export async function buildProTable(slug: string): Promise<ProTableData | null> 
   await ensureFinancials();
   const sector = getSector(slug);
   if (!sector || sector.muted) return null;
-  const day = latestDueTradingDay(new Date()).toISOString().slice(0, 10);
-  const partial: { data: ProTableData | null } = { data: null };
-  const kept = unstable_cache(
-    async () => {
-      const data = await assemble(slug);
-      if (data?.partial) {
-        partial.data = data;
-        // Thrown so it is not kept; buildProTable answers with it below.
-        throw new Error(`pro tables: ${slug} not complete yet (${data.pending.length} stocks still loading)`);
-      }
-      return data;
-    },
-    ["pro-table-v3", slug, day],
-    { revalidate: REVALIDATE_SECONDS, tags: [PRICES_TAG] },
-  );
+  const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
+  // No last close (the store and Yahoo both down): build, but keep nothing under an unknown day.
+  if (!day) return assemble(slug);
+  const figures = dataAsOf();
+  // "none" before the figures' first run: their arrival is then a new entry.
+  const priceDay = figuresDay() ?? "none";
   try {
-    return await kept();
+    return await keptTable(slug, day, figures, priceDay);
   } catch (e) {
-    if (partial.data) return partial.data;
     if (noNextCache(e)) return assemble(slug);
-    throw e;
+    if (!(e instanceof NotKept)) throw e;
   }
+  const data = await assemble(slug);
+  if (data && !data.partial) {
+    const key = handKey(slug, day, figures, priceDay);
+    handing.set(key, data);
+    try {
+      await keptTable(slug, day, figures, priceDay);
+    } catch (e) {
+      // Not stored (the data cache refused it): the answer still goes out; the next ask builds again.
+      console.warn(`pro tables: ${slug} built but not kept`, e instanceof Error ? e.message : e);
+    } finally {
+      handing.delete(key);
+    }
+  }
+  return data;
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { StoreUnreadable } from "@/lib/prices/store";
 import { getCurrentUser } from "@/lib/auth";
 import { isChartRange } from "@/lib/live/yahoo";
 import { basketStock, getIndustryBasket } from "@/lib/baskets/industry";
@@ -59,7 +60,15 @@ export async function GET(req: Request) {
   }
   if (!tickers.length) return NextResponse.json({ error: "no stocks" }, { status: 400 });
 
-  const data = await backtestBasket(tickers, range, strategy, { joinLate: q.get("join") === "listing" });
+  // The Nifty 50's closes unreadable (src/lib/prices/store.ts StoreUnreadable): a 503 no CDN keeps, so
+  // the page's retry reads again rather than a cached failure.
+  let data: Awaited<ReturnType<typeof backtestBasket>>;
+  try {
+    data = await backtestBasket(tickers, range, strategy, { joinLate: q.get("join") === "listing" });
+  } catch (e) {
+    if (e instanceof StoreUnreadable) return NextResponse.json({ error: "prices unavailable, try again" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    throw e;
+  }
   if (!data.points.length) return NextResponse.json({ error: "unavailable" }, { status: 502 });
   return NextResponse.json({ ...data, source: "basket" }, { headers: { "Cache-Control": backtestCacheControl(kind, pricesPending(data)) } });
 }

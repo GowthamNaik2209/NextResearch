@@ -2,16 +2,20 @@
 // Nifty 50 from the price store, and the covered-stock panel (each day's Trend percentile, and each
 // industry's median 3-month return) that the Relative indicators read. The panel reads every covered
 // stock's closes, so it is built once per server instance and kept for six hours.
+//
+// Every read is the price store's alone. One that couldn't be read just now (StoreUnreadable) throws
+// through loadStock and loadBasket (the request fails and is asked again) and fails a panel build, so
+// a panel short of the stocks it couldn't read is never kept for six hours.
 import { storedDailyBars, storedDailyChart } from "@/lib/prices/store";
 import { listBasketUniverse } from "@/lib/baskets/industry";
+import { listFinancials } from "@/lib/financials/store";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
-import { rankIn } from "@/lib/financials/trend";
 import { alignTo, dataGaps, Metrics, type DailyBars, type PanelRows } from "./compute";
+import { trendByDay, yearReturns } from "./panel";
 import { PENDING, waitUpTo } from "./wait";
 import { median } from "@/lib/math";
 
 const PANEL_TTL_MS = 6 * 60 * 60 * 1000;
-const TREND_DAYS = 252;
 const IND_DAYS = 63;
 // An industry's median needs this many covered stocks with a 3-month return that day.
 const MIN_INDUSTRY = 5;
@@ -19,38 +23,58 @@ const READS_AT_ONCE = 8;
 
 type Panel = { days: string[]; byTicker: Map<string, PanelRows> };
 
+/**
+ * The stocks the Trend percentile ranks among: every company in the company table, as its withTrend
+ * ranks f.cagr[0] (financials/trend.ts), so the panel's last day matches f.trend. Before the table is
+ * installed (a script), the covered basket stocks.
+ */
+function rankedTickers(): string[] {
+  try {
+    const rows = listFinancials().map((f) => f.ticker);
+    if (rows.length) return rows;
+  } catch {
+    // Not installed.
+  }
+  return listBasketUniverse().map((s) => s.ticker);
+}
+
 async function buildPanel(): Promise<Panel | null> {
   const universe = listBasketUniverse();
+  const ranked = rankedTickers();
   const nifty = await storedDailyChart(BENCHMARKS.nifty50.symbol, "5Y");
   if (!nifty?.length) return null;
   const days = nifty.map((p) => p.t);
-  const closes = new Map<string, (number | null)[]>();
-  for (let i = 0; i < universe.length; i += READS_AT_ONCE) {
-    const batch = universe.slice(i, i + READS_AT_ONCE);
-    const got = await Promise.all(batch.map((s) => storedDailyChart(s.ticker, "5Y").catch(() => null)));
-    batch.forEach((s, j) => {
+  // Each stock's closes as stored, for its past-year returns (./panel.ts), and put on the Nifty's days
+  // for the industry medians.
+  const tickers = [...new Set([...ranked, ...universe.map((s) => s.ticker)])];
+  const stored = new Map<string, { t: string; c: number }[]>();
+  for (let i = 0; i < tickers.length; i += READS_AT_ONCE) {
+    const batch = tickers.slice(i, i + READS_AT_ONCE);
+    // A read that throws (the store couldn't be read just now) fails the build: kept nowhere, built again on the next ask.
+    const got = await Promise.all(batch.map((t) => storedDailyChart(t, "5Y")));
+    batch.forEach((t, j) => {
       const pts = got[j];
-      // Carried over a missing day, but not back before the stock's first close.
-      if (pts?.length) closes.set(s.ticker, alignTo(days, pts).map((c, k) => (days[k] < pts[0].t ? null : c)));
+      if (pts?.length) stored.set(t, pts);
     });
   }
+  const closes = new Map<string, (number | null)[]>();
+  for (const s of universe) {
+    const pts = stored.get(s.ticker);
+    // Carried over a missing day, but not back before the stock's first close.
+    if (pts) closes.set(s.ticker, alignTo(days, pts).map((c, k) => (days[k] < pts[0].t ? null : c)));
+  }
   if (closes.size < universe.length / 2) return null;
+  const rankedSet = new Set(ranked);
+  const trend = trendByDay(days, new Map([...stored].filter(([t]) => rankedSet.has(t)).map(([t, pts]) => [t, yearReturns(days, pts)])));
   const industry = new Map(universe.map((s) => [s.ticker, s.industries[0]?.slug ?? null]));
-  const byTicker = new Map<string, PanelRows>([...closes.keys()].map((t) => [t, { trend: new Map(), ind63: new Map() }]));
+  const byTicker = new Map<string, PanelRows>([...closes.keys()].map((t) => [t, { trend: trend.get(t) ?? new Map(), ind63: new Map() }]));
   const ret = (c: (number | null)[], i: number, n: number) => (i >= n && c[i] != null && c[i - n] != null && (c[i - n] as number) > 0 ? ((c[i] as number) / (c[i - n] as number) - 1) * 100 : null);
   for (let i = 0; i < days.length; i++) {
-    const yearly: { t: string; r: number }[] = [];
     const quarterly = new Map<string, number[]>();
     for (const [t, c] of closes) {
-      const r = ret(c, i, TREND_DAYS);
-      if (r != null) yearly.push({ t, r });
       const q = ret(c, i, IND_DAYS);
       const ind = industry.get(t);
       if (q != null && ind) quarterly.set(ind, [...(quarterly.get(ind) ?? []), q]);
-    }
-    if (yearly.length > 1) {
-      const sorted = yearly.map((x) => x.r).sort((a, b) => a - b);
-      for (const { t, r } of yearly) byTicker.get(t)!.trend.set(days[i], rankIn(sorted, r).pct);
     }
     const medians = new Map<string, number>();
     for (const [ind, qs] of quarterly) {
@@ -97,7 +121,8 @@ export class PanelPending extends Error {
 }
 
 /**
- * A covered stock's metrics, or null when the store has no prices for it. `needPanel`: the rules read
+ * A covered stock's metrics, or null when the store has no prices for it; throws StoreUnreadable
+ * (prices/store.ts) when the store couldn't be read just now. `needPanel`: the rules read
  * the Trend percentile or RS vs industry, so the panel is built if this instance hasn't one, waiting
  * up to `panelWaitMs` for it before throwing PanelPending.
  */

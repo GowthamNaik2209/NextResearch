@@ -127,6 +127,14 @@ export type SupplierFinancials = {
   // the price store, so "1Y vs Nifty" compares the same two dates (financials/key-ratios.ts withNifty).
   nifty1yDay?: string | null;
   ret1yMatched?: number | null;
+  // From the price store's figures (financials/price-overlay.ts), on the site's copy of the table only:
+  // the last stored close and its day, every period's return (1D to 5Y, YTD; 3Y/5Y yearly), and the
+  // day they all run to (the Nifty 50's last stored close). cagr and range above come from the same
+  // figures there. Absent before the first figures run.
+  close?: number | null;
+  closeDay?: string | null;
+  priceRet?: Partial<Record<"1D" | "1W" | "1M" | "3M" | "6M" | "YTD" | "1Y" | "3Y" | "5Y", number | null>> | null;
+  pricesAsOf?: string | null;
   range?: (number | null)[] | null; // 52-week [low, high]
   tl?: [number | null, string] | null; // Trendlyne [id, slug]
   kpi?: (number | null)[] | null; // [pe, bookValue, divYield, roce, roe, faceValue]

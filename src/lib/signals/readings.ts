@@ -82,8 +82,10 @@ function stateOf(def: MetricDef, v: number, at: (id: string) => number | null): 
 
 /**
  * Every catalogue metric on the last close. `trendNow`: the stock's Trend percentile as every other
- * page shows it (the company table's 1Y return, ranked), so this reading matches them; the backtest's
- * day-by-day Trend comes from the price store and can differ by a point or two.
+ * page shows it (the company table's f.trend: its store 1Y return, ranked). The backtest's day-by-day
+ * Trend (./panel.ts) measures the year and ranks the same way, so on the last close the two agree;
+ * reading the table's keeps this one right while the panel is still being built (or was built before
+ * the evening's new close).
  */
 export function readingsNow(mx: Metrics, trendNow?: number | null, only?: string[]): Reading[] {
   const last = mx.ctx.bars.c.length - 1;

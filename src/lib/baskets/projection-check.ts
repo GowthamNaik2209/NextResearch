@@ -121,12 +121,18 @@ export type Check = {
 };
 
 /**
+ * A year, in days, as the site's 1Y chart range and 1Y figures count it (src/lib/prices/figures.ts
+ * YEAR_DAYS), so a check from a year ago ends on the last close and its actual return is the 1Y figure.
+ */
+export const CHECK_YEAR_DAYS = 366;
+
+/**
  * The projection made on `from` (the stock's close that day) for `h` years, against the actual price
- * change to the close `h` years after `start` (the day asked for; `from` is earlier on a holiday).
- * Null when that close isn't in yet.
+ * change to the close `h` years (CHECK_YEAR_DAYS each) after `start` (the day asked for; `from` is
+ * earlier on a holiday). Null when that close isn't in yet.
  */
 export function checkCase(ctx: ProjectionContext, pts: PricePoint[], from: string, price: number, h: Horizon, start = from): Check | null {
-  const end = closeOn(pts, addDays(start, 365 * h));
+  const end = closeOn(pts, addDays(start, CHECK_YEAR_DAYS * h));
   if (!end || end.t <= from) return null;
   const [bear, base, bull] = casesFor(ctx, h);
   const actual = end.c / price - 1;

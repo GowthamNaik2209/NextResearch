@@ -76,11 +76,11 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
       </div>
       {supplier.listed && (
         <>
-          {/* PriceTag labels the price itself: "live · <time>" from a fresh quote, else
-              "snapshot <date>" (the company table's figure). */}
+          {/* PriceTag labels the price itself: "live · <time>" from a fresh quote, else the last
+              stored close with its day ("close · 8 Dec", from the price store). */}
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] text-ink-soft">{api?.quote ? api.quote.exchange : "Price"}</span>
-            <PriceTag price={stats.price} quote={api?.quote ?? null} size="sm" asOf={stats.asOf} />
+            <PriceTag price={stats.price} quote={api?.quote ?? null} size="sm" closeDay={stats.closeDay} close1d={stats.close1d} />
           </div>
           {/* Same pill bar as the stock pop-up's tabs. The card itself shows the summary, so that
               pill is the lit one; every pill opens the full pop-up on its tab. */}

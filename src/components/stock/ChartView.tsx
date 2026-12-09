@@ -15,7 +15,7 @@ import {
 import type { ChartData, ChartRange, OhlcData, Quote } from "@/lib/live/yahoo";
 import { fmtNum, fmtPrice, fmtSigned, withLiveQuote } from "./merge";
 import { barFor, fmtVolume, sharedInterval, withLiveBar, type OhlcBar } from "@/lib/live/ohlc-format";
-import { changeBasis } from "@/lib/prices/bars";
+import { changeBasis, storedRange } from "@/lib/prices/bars";
 import { ZOOM_OPTIONS, ZoomControls, useChartZoom } from "@/components/charts/ChartZoom";
 import { tickLabel } from "@/components/charts/ticks";
 import { cssVar, useSiteTheme } from "@/lib/theme";
@@ -33,8 +33,8 @@ const RANGES: { id: ChartRange; label: string; long: string }[] = [
 ];
 
 type Mode = "line" | "candles";
-// One range's history: the closes for the line, plus candles + volume when Yahoo has them
-// (null on Screener's fallback, which carries closes only). `at`: when it was fetched, the "now"
+// One range's history: the closes for the line, plus candles + volume when the series has them
+// (null for a closes-only Screener series). `at`: when it was fetched, the "now"
 // its range's window is measured back from.
 type Entry = { line: ChartData; ohlc: OhlcData | null; at: number };
 
@@ -92,9 +92,8 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
     }
   }, []);
 
-  // Fetch the selected range (skipped when already cached by pick()). One request when Yahoo
-  // has candles (/ohlc carries the closes too); otherwise /chart, which can fall back to
-  // Screener, draws the line alone.
+  // Fetch the selected range (skipped when already cached by pick()). One request when the
+  // series has candles (/ohlc carries the closes too); otherwise /chart draws the line alone.
   useEffect(() => {
     if (cacheRef.current.has(range)) return;
     let cancelled = false;
@@ -116,8 +115,14 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
 
   const data = entry?.line ?? null;
   const ohlc = entry?.ohlc ?? null;
-  const points = useMemo(() => (data ? withLiveQuote(data.points, quote) : []), [data, quote]);
-  const bars = useMemo(() => (ohlc ? withLiveBar(ohlc.bars, quote, ohlc.interval) : []), [ohlc, quote]);
+  // A range the price store keeps (1M to 5Y) is drawn from the stored daily closes, the same closes
+  // every return and 52-week range on the site runs to, so the live quote is not added to its line
+  // and its move is not labelled live: live prices are for the price tag in the header. Only "All",
+  // which the store doesn't keep, is Yahoo's history, closed on the live quote.
+  const stored = storedRange(range) != null;
+  const liveQuote = stored ? null : quote;
+  const points = useMemo(() => (data ? withLiveQuote(data.points, liveQuote) : []), [data, liveQuote]);
+  const bars = useMemo(() => (ohlc ? withLiveBar(ohlc.bars, liveQuote, ohlc.interval) : []), [ohlc, liveQuote]);
   const canCandle = bars.length >= 2;
   const candles = mode === "candles" && canCandle;
   const hasVol = bars.some((b) => b.v != null && b.v > 0);
@@ -315,12 +320,19 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
             <div className={"order-2 text-right font-mono text-sm font-semibold tabular-nums " + (shownUp ? "text-pos" : "text-danger")}>
               {shownUp ? "▲" : "▼"} {Math.abs(change).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (
               {range === "MAX" && first && shown && shown.c / first.c >= 10 ? `${fmtNum(shown.c / first.c, 0)}×` : fmtSigned(changePct, 1)})
-              {/* The chart's own move from live price history, which differs from the dated
-                  company-table return on Summary; "live" plus the window keeps the two apart.
-                  One decimal, like every other return in the pop-up. */}
+              {/* The chart's own move from its first bar, which can differ a little from Summary's
+                  period returns (those start on the same date a period earlier): a stored range
+                  names its first day, so the two never read as one figure; "All" is the live
+                  history. One decimal, like every other return in the pop-up. */}
               <div className="text-[11px] font-normal text-ink-soft">
-                {first && (basis === "day" || hover) ? `Since ${fmtDay(first.t)}` : first && basis === "month" ? `Since ${fmtMonth(first.t)}` : `Past ${range}`},{" "}
-                <span className="text-pos">live</span>
+                {stored ? (
+                  first && basis === "month" && !hover ? `Since ${fmtMonth(first.t)}` : first ? `Since ${fmtDay(first.t)}` : null
+                ) : (
+                  <>
+                    {first && (basis === "day" || hover) ? `Since ${fmtDay(first.t)}` : first && basis === "month" ? `Since ${fmtMonth(first.t)}` : `Past ${range}`},{" "}
+                    <span className="text-pos">live</span>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -394,9 +406,10 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
 
       <div className="flex flex-col gap-2">
         <p className="text-[11px] text-ink-soft">
-          {data?.source === "screener" ? "Screener.in" : "Yahoo Finance"} · {candles ? "candles" : "closing prices"}
+          {stored ? "Price store" : data?.source === "screener" ? "Screener.in" : "Yahoo Finance"} · {candles ? "candles" : "closing prices"}
           {coarse}
           {volOn ? " and volume" : ""} · {otherExchange ? `${chartExchange} prices, which go back further than ${quote!.exchange}'s` : chartExchange}
+          {stored && points.length ? ` · to ${fmtDay(points[points.length - 1].t)}` : ""}
           {mode === "candles" && noCandles ? " · candles aren't available for this stock, so this shows closing prices" : ""}
         </p>
       </div>

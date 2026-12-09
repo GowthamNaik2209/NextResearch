@@ -44,7 +44,7 @@ export function cutTo(points: PricePoint[], period: Period): PricePoint[] {
 
 /**
  * "The Nifty 50 over a period": the stored index series (B:nifty50, basketSymbolChart: the price
- * store first) for the period's source range, cut to the period. Its first and last closes are the
+ * store alone) for the period's source range, cut to the period. Its first and last closes are the
  * period's fixed window: the same start and end day for every basket, row and header in that
  * period, whichever days its stocks start on.
  */

@@ -1,7 +1,7 @@
 import type { Quote } from "@/lib/live/yahoo";
 import { quoteTiming } from "@/lib/live/freshness";
 import { fmtPrice, fmtSigned, freshQuote, pctTone } from "./merge";
-import { sep } from "@/lib/format";
+import { fmtDay, sep } from "@/lib/format";
 
 const MINUS = "−";
 
@@ -14,9 +14,26 @@ function liveWhen(asOf: string): string {
 }
 
 // Price + day change, coloured by direction and labelled "live" - the one figure live data may
-// change (everything else is the dated company-table snapshot). Without a live quote it shows the
-// snapshot price, labelled as such.
-export function PriceTag({ price, quote: rawQuote, size = "md", asOf }: { price: number | null; quote: Quote | null; size?: "sm" | "md"; asOf?: string | null }) {
+// change. Without a live quote it shows the last stored close and its 1-day move from the price
+// store (the same figures the watchlist and company page show), labelled with the close's day; with
+// neither (before the first stored figures) it shows nothing rather than an older price.
+export function PriceTag({
+  price,
+  quote: rawQuote,
+  size = "md",
+  closeDay,
+  close1d,
+}: {
+  price: number | null;
+  quote: Quote | null;
+  size?: "sm" | "md";
+  /** The day of the last stored close (YYYY-MM-DD) `price` is when there is no live quote. */
+  closeDay?: string | null;
+  /** The store's 1-day return to that close, %. */
+  close1d?: number | null;
+  /** No longer shown (the tag is never the company-table snapshot's price); accepted so older callers still compile. */
+  asOf?: string | null;
+}) {
   // A frozen symbol's quote must never be labelled live (callers may pass the raw one).
   const quote = freshQuote(rawQuote);
   if (price == null && !quote) return null;
@@ -25,21 +42,30 @@ export function PriceTag({ price, quote: rawQuote, size = "md", asOf }: { price:
   return (
     <div className="text-right">
       <div className={"font-mono font-semibold text-ink " + (size === "md" ? "text-lg" : "text-sm")}>{fmtPrice(quote?.price ?? price)}</div>
-      {quote?.change != null && quote.changePct != null ? (
-        <div className={"font-mono text-xs " + tone}>
-          {up ? "+" : MINUS}
-          {Math.abs(quote.change).toFixed(2)} ({fmtSigned(quote.changePct, 2)})
-        </div>
+      {quote ? (
+        quote.change != null && quote.changePct != null ? (
+          <div className={"font-mono text-xs " + tone}>
+            {up ? "+" : MINUS}
+            {Math.abs(quote.change).toFixed(2)} ({fmtSigned(quote.changePct, 2)})
+          </div>
+        ) : null
+      ) : close1d != null ? (
+        <div className={"font-mono text-xs " + pctTone(close1d, 2)}>{fmtSigned(close1d, 2)}</div>
       ) : null}
-      <div className="text-[10px] text-ink-soft" title={quote ? `Yahoo Finance, ${quoteTiming(quote)}` : undefined}>
+      <div className="text-[10px] text-ink-soft" title={quote ? `Yahoo Finance, ${quoteTiming(quote)}` : closeDay ? `Last stored close, ${fmtDay(closeDay)}` : undefined}>
         {quote ? (
           <>
             <span className="text-pos">live</span> · {liveWhen(quote.asOf)}
           </>
+        ) : closeDay ? (
+          `close · ${shortDay(closeDay)}`
         ) : (
-          `snapshot${asOf ? ` ${asOf}` : ""}`
+          "last close"
         )}
       </div>
     </div>
   );
 }
+
+/** "2026-12-08" -> "8 Dec", as the live tag dates the last trading day's quote. */
+const shortDay = (iso: string) => fmtDay(iso).replace(/ \d{4}$/, "");
