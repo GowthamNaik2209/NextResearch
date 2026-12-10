@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone layout options</title>
+<meta name="claude:search" content="Clickable phone mock-ups of three ways to simplify the NextResearch phone landing page and navigation: a tab bar with a short home, a guided first visit, and a card feed. Switch between options at the top, tap the bottom tabs, add stocks to the watchlist and open industries. Looks like a dark finance app inside a phone frame.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped product, calm and confident; the mock-up is the page.
+   IDEA: a phone on a desk, three builds of the same app to flip between.
+   PICTURE: the phone itself, live and tappable, filling the first screen.
+   COLOUR and TYPE: NextResearch's own tokens (dark green-black + amber; cream + deep green), Space Grotesk + IBM Plex Sans.
+   LAYOUT: option switcher and notes beside the phone on wide screens; on a phone the app fills the screen under a slim switcher. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f8f4ea,#0c1110);--panel:light-dark(#efe9d9,#121a17);--panel2:light-dark(#e5dec9,#18231f);
+  --ink:light-dark(#14201a,#eef2ea);--soft:light-dark(#536157,#93a399);--line:light-dark(#d4cab0,#25342d);
+  --accent:light-dark(#0f5c4a,#f0b53f);--onacc:light-dark(#f8f4ea,#14201a);
+  --up:light-dark(#1d7a4c,#4fc788);--down:light-dark(#b23b34,#ef6f62);--desk:light-dark(#e9e2cf,#070a09)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;white-space:nowrap}
+.up{color:var(--up)}.down{color:var(--down)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;max-width:1080px;margin:0 auto;padding:40px max(4vw,16px);align-items:start}
+.side h1{font-size:40px;line-height:1.05;text-wrap:balance}
+.side p{color:var(--soft);max-width:52ch}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.seg button{border:1px solid var(--accent);background:transparent;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--onacc)}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.note h2{font-size:22px}.note .for{color:var(--soft);margin:4px 0 12px}
+.note ul{margin:0;padding-left:18px}.note li{margin:6px 0}
+.note .tabsline{font-size:13px;color:var(--soft);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.small{font-size:13px;color:var(--soft);margin-top:14px}
+/* phone */
+.phone{width:390px;height:800px;border-radius:44px;border:10px solid light-dark(#1b2420,#1f2a25);background:var(--bg);position:relative;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.45);position:sticky;top:24px}
+.app{position:absolute;inset:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;border-bottom:1px solid var(--line);background:var(--bg);z-index:2}
+.logo{display:flex;align-items:center;gap:8px;font-family:"Space Grotesk";font-weight:700;font-size:17px;flex:1}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);color:var(--onacc);display:grid;place-items:center;font-style:normal;font-size:13px}
+.ib{width:36px;height:36px;border-radius:50%;border:1px solid var(--accent);background:var(--panel2);display:grid;place-items:center;position:relative;padding:0}
+.ib svg{width:17px;height:17px}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--accent);color:var(--onacc);font-size:10px;font-weight:700;border-radius:99px;padding:1px 5px}
+.top{position:relative}
+.menu{position:absolute;top:54px;left:12px;right:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.3);z-index:7;display:flex;flex-direction:column}
+.menu button{border:0;background:none;text-align:left;padding:12px;border-radius:10px;font-size:14px;font-weight:500;min-height:44px}
+.menu button:hover{background:var(--panel2)}
+.scr{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 24px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--panel);padding:6px 4px 14px}
+.tabs button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--soft);padding:6px 0;min-height:48px;position:relative}
+.tabs button svg{width:21px;height:21px}
+.tabs button[aria-current=page]{color:var(--accent);font-weight:600}
+.tabs .badge{top:0;right:calc(50% - 22px)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 12px;color:var(--soft);font-size:14px}
+.search svg{width:16px;height:16px;flex:none}
+.sec{margin-top:20px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.sh h3{font-size:16px}.sh a,.link{color:var(--accent);font-size:13px;font-weight:600;text-decoration:none;background:none;border:0;padding:0}
+.row{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -14px;padding:0 14px;scroll-padding-inline:14px}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--accent);border-radius:999px;padding:7px 12px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;background:var(--panel);scroll-snap-align:start}
+.pulse{flex:none;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--panel);min-width:104px}
+.pulse b{display:block;font-size:11px;color:var(--soft);font-weight:500}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px}
+.list{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;min-height:50px}
+.li:first-child{border-top:0}
+.li .t{flex:1;font-size:14px;font-weight:500;line-height:1.3}
+.li .t small{display:block;color:var(--soft);font-weight:400;font-size:12px}
+.tag{font-size:10px;font-weight:600;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.bar{width:54px;height:6px;border-radius:3px;background:var(--panel2);position:relative;overflow:hidden;flex:none}
+.bar i{position:absolute;top:0;bottom:0;left:50%}
+.idea{flex:none;width:220px;scroll-snap-align:start}
+.idea h3{font-size:15px}.idea p{font-size:12.5px;color:var(--soft);margin:4px 0 10px;min-height:56px}
+.big{font-family:"Space Grotesk";font-size:24px;font-weight:700}
+.btn{border:1px solid var(--accent);border-radius:999px;background:transparent;padding:9px 14px;font-weight:600;font-size:13px;min-height:40px}
+.btn.fill{background:var(--accent);color:var(--onacc)}
+.heart{border:1px solid var(--accent);background:transparent;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;flex:none;padding:0}
+.heart svg{width:15px;height:15px}
+.heart[aria-pressed=true]{background:var(--accent);color:var(--onacc)}
+.hero h2{font-size:30px;line-height:1.05;text-wrap:balance}
+.hero p{color:var(--soft);font-size:14px;margin:8px 0 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;background:var(--panel)}
+.tile b{font-size:13.5px;font-weight:600;line-height:1.25}
+.steps{display:flex;gap:6px;margin-bottom:10px}
+.steps span{flex:1;font-size:11px;color:var(--soft);border-top:3px solid var(--line);padding-top:5px}
+.steps span.on{border-color:var(--accent);color:var(--ink);font-weight:600}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:10px 16px 22px;box-shadow:0 -20px 40px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .25s ease;z-index:5;max-height:78%;overflow-y:auto}
+.sheet.open{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.shade{position:absolute;inset:0;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:4}
+.shade.open{opacity:1;pointer-events:auto}
+.layer{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.layer i{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+.toast{position:absolute;left:14px;right:14px;bottom:86px;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;z-index:6;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.q{border:1px solid var(--accent)}
+.q .opts{display:flex;gap:8px;margin-top:12px}.q .opts .btn{flex:1}
+.reveal{margin-top:12px;font-size:13.5px;border-top:1px solid var(--line);padding-top:10px}
+.kicker{font-size:12px;color:var(--soft);font-weight:500;margin-bottom:4px}
+.feed>.card{margin-top:12px}
+.empty{text-align:center;padding:26px 14px;color:var(--soft)}
+.segin{display:flex;border:1px solid var(--accent);border-radius:999px;padding:3px;margin:12px 0}
+.segin button{flex:1;border:0;background:none;border-radius:999px;padding:7px 0;font-size:13px;font-weight:600}
+.segin button[aria-pressed=true]{background:var(--accent);color:var(--onacc)}
+.back{display:flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;font-size:13px;background:none;border:0;padding:0;margin-bottom:10px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:24px}.phone{margin:0 auto;position:relative;top:0}.side h1{font-size:32px}}
+@media (max-width:600px){
+  .wrap{padding:0;gap:0;display:flex;flex-direction:column;height:100dvh}
+  .side{padding:14px 16px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .side h1{font-size:20px}.side>p,.note ul,.note .tabsline,.small{display:none}
+  .seg{margin:10px 0 8px;flex-wrap:nowrap;gap:6px}.seg button{flex:1 1 auto;padding:8px 4px;font-size:12px;min-height:38px;white-space:nowrap}
+  .vis{margin:8px 0 0}.vis button{padding:5px 0;font-size:12px}
+  .note{padding:0;border:0;background:none}.note h2{font-size:15px}.note .for{font-size:12.5px;margin:2px 0 0}
+  .phone{width:100%;height:auto;flex:1;min-height:0;border:0;border-radius:0;box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){.sheet,.shade,.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="side">
+    <h1>Simplifying the phone view</h1>
+    <p>Same NextResearch, four phone builds: the A + B mix first, then the three originals. Tap the bottom tabs, open an industry, tap ♡ to add a stock. Pick the one that feels right, or mix parts of them.</p>
+    <div class="seg" role="group" aria-label="Option">
+      <button data-opt="D" aria-pressed="true">A + B</button>
+      <button data-opt="A" aria-pressed="false">A · Tab bar</button>
+      <button data-opt="B" aria-pressed="false">B · Guided</button>
+      <button data-opt="C" aria-pressed="false">C · Feed</button>
+    </div>
+    <div class="note" id="note"></div>
+    <p class="small">Figures are from the live site, 9 Dec 2026 (1-day returns). Supply-chain layers in the industry sheet are shortened placeholders (Data Center's, shown for every industry).</p>
+  </section>
+  <div class="phone"><div class="app" id="app"></div></div>
+</div>
+
+<script>
+{
+const NOTES={
+  D:{h:"A + B · Tab bar, guided first visit",f:"A's tab bar and short home, with B's guided start for people who are new. Switch the visitor below.",
+     pts:["Same 5-tab bar as A for everyone","First visit: Home opens on the headline question, the step line and the industry grid, then market, baskets and the Daily","Returning: Home leads with your watchlist and today's industries, still as tiles","Tapping any industry, on any tab, opens B's sheet: who supplies it → ♡ Watch or Make a basket"],
+     tabs:"Tabs: Home · Industries · Baskets · Watchlist · Daily. The ☰ menu keeps only what isn't a tab: Connections · Updates · How it works. Same header and tab bar on every phone page."},
+  A:{h:"A · Tab bar + short home",f:"Like Trackk and Groww: everything one thumb-tap away. Best for people who come back.",
+     pts:["A bottom bar with 5 tabs replaces the ☰ menu","Home is ~4 screens, not 33: market pulse, your watchlist, industries today, basket ideas, today's Daily","Search stays pinned at the top of Home","The long Analysis list moves to its own Industries tab"],
+     tabs:"Tabs: Home · Industries · Baskets · Watchlist · Daily. Connections, Updates and How it works move under Home or the account menu."},
+  B:{h:"B · Guided first visit",f:"For someone landing from an Instagram post: tells the explore → watchlist → basket story in three taps.",
+     pts:["Opens on the headline question and a grid of industries","Tapping an industry opens a sheet: who supplies it, then ♡ Watch or Make a basket","A step line (1 Pick · 2 See suppliers · 3 Track) shows where you are","4 tabs only; Search gets its own tab"],
+     tabs:"Tabs: Home · Search · Baskets · Me (watchlist, alerts, account)."},
+  C:{h:"C · Card feed",f:"Closest to Trackk's swipe 'Opinion' idea: a daily reason to open the app.",
+     pts:["Home is a feed of cards: today's question, an industry on the move, a basket idea, market pulse, the Daily","Answer the question to see what the data says","♡ on every stock card adds it to the watchlist","Feed refreshes daily from data we already have"],
+     tabs:"Tabs: For you · Industries · Baskets · Watchlist."}
+};
+const IND=[["IT Services & GCCs",2.5,0],["Consumer Internet",0.7,0],["Aerospace Components & MRO",0.6,0],["Capital Markets",0.6,0],["Defence Procurement",0.6,1],["Electric 4-Wheeler",0.5,0],["Banks & NBFCs",0.2,0],["Data Center / AI Infrastructure",0.2,0],["Battery Storage",0.2,1],["Hotels & Travel",0.1,0],["Hospitals & Healthcare",0.1,0],["Critical Minerals & Rare Earths",0.1,1],["Industrial Machinery",0.0,0],["Railways",-0.1,0],["Pharmaceuticals",-0.1,0],["Semiconductors",-0.4,0],["Steel & Metals",-0.4,0],["Solar Module Manufacturing",-0.8,1]];
+const WL=[["Exide Industries",4.3],["Paras Defence & Space",2.6],["Apollo Micro Systems",2.5],["Finolex Cables",1.6],["Sona BLW Precision",0.6],["Tata Communications",0.6],["Apollo Hospitals",0.1],["Bharti Airtel",-0.1],["Solar Industries India",-0.3],["Mazagon Dock",-0.3]];
+const IDEAS=[["Scarce suppliers","Companies in supply-chain layers that only one or two listed names supply.",11.2,"Hindustan Aeronautics · Subros · GIC Re"],["In 3+ industries","Companies that turn up in three or more industry maps.",14.2,"Larsen & Toubro · Bharat Forge · CG Power"],["Highest ROCE","The highest return on capital employed, lenders and insurers aside.",7.7,"P&G Hygiene · Tips Music · Colgate-Palmolive"],["Consistent compounders","Revenue and profit higher every year for five years, ROCE 15%+.",6.8,"Trent · Waaree Energies · Himadri Speciality"]];
+const MOVERS=[["NIIT Learning Systems","IT Services & GCCs",20.0],["NIIT","IT Services & GCCs",17.5],["Quadrant Future Tek","Railways",16.8],["Quick Heal Technologies","IT Services & GCCs",16.2]];
+const PULSE=[["Nifty 50","+0.1%",1],["Sensex","+0.1%",1],["FII net","+₹3,412 Cr",1],["DII net","−₹654 Cr",0]];
+const LAYERS=["Power equipment & backup","Cooling","Cabling & fibre","Construction & EPC","Real estate & campuses"];
+const ic={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ ind:'<path d="M3 21h18M5 21V10l5 3V8l5 3V4h4v17"/>',
+ bask:'<path d="M3 9h18l-2 11H5zM8 9l4-6 4 6"/>',
+ heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+ daily:'<path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h3"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+ me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ feed:'<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/>'};
+const svg=(k,f)=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+const pct=v=>`<span class="num ${v>0?'up':v<0?'down':''}">${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(1)}%</span>`;
+const bar=v=>{const w=Math.min(Math.abs(v)/3*50,50);return `<span class="bar"><i style="${v>=0?'left:50%':'left:'+(50-w)+'%'};width:${w}%;background:var(${v>=0?'--up':'--down'})"></i></span>`};
+const TABSETS={
+ D:[["home","Home","home"],["ind","Industries","ind"],["bask","Baskets","bask"],["watch","Watchlist","heart"],["daily","Daily","daily"]],
+ A:[["home","Home","home"],["ind","Industries","ind"],["bask","Baskets","bask"],["watch","Watchlist","heart"],["daily","Daily","daily"]],
+ B:[["home","Home","home"],["search","Search","search"],["bask","Baskets","bask"],["me","Me","me"]],
+ C:[["home","For you","feed"],["ind","Industries","ind"],["bask","Baskets","bask"],["watch","Watchlist","heart"]]};
+let opt="D",tab="home",sub=null,watched=new Set(),qAns=null,visitor="new",menuOpen=false;
+const SHEET=()=>opt==="B"||opt==="D";
+const app=document.getElementById("app");
+
+function header(){
+  const showHeart=opt==="B";
+  return `<div class="top"><div class="logo"><i>N</i>NextResearch</div>
+   ${opt!=="B"?`<button class="ib" data-go="search" aria-label="Search">${svg("search")}</button>`:""}
+   ${showHeart?`<button class="ib" data-go="me" aria-label="Watchlist">${svg("heart")}<span class="badge">${watched.size}</span></button>`:""}
+   ${opt==="D"?`<button class="ib" data-menu aria-label="Menu" aria-expanded="${menuOpen}">${svg("menu")}</button>`:""}
+   <button class="ib" aria-label="Account">${svg("me")}</button>
+   ${opt==="D"&&menuOpen?`<div class="menu" role="menu">${["Connections","Updates","How it works"].map(m=>`<button role="menuitem" data-mi="${m}">${m}</button>`).join("")}</div>`:""}</div>`;
+}
+function heartBtn(n){const on=watched.has(n);return `<button class="heart" data-watch="${n}" aria-pressed="${on}" aria-label="${on?'Remove from':'Add to'} watchlist">${svg("heart",on)}</button>`}
+const searchBox=`<div class="search">${svg("search")}Company, industry or IPO, e.g. L&amp;T</div>`;
+const pulseRow=`<div class="row">${PULSE.map(p=>`<div class="pulse"><b>${p[0]} · 1D</b><span class="num ${p[2]?'up':'down'}">${p[1]}</span></div>`).join("")}</div>`;
+const indRows=(n)=>`<div class="list">${IND.slice(0,n).map(i=>`<button class="li" data-ind="${i[0]}"><span class="t">${i[0]}${i[2]?'<span class="tag">Policy</span>':''}</span>${bar(i[1])}${pct(i[1])}</button>`).join("")}</div>`;
+const ideaCards=`<div class="row">${IDEAS.map(i=>`<div class="card idea"><h3>${i[0]}</h3><p>${i[1]}</p><div class="kicker">1Y backtest</div><div class="big ${i[2]>0?'up':'down'}">+${i[2].toFixed(1)}%</div><div class="kicker" style="margin-top:6px">${i[3]}</div></div>`).join("")}</div>`;
+const dailyCard=`<div class="card"><div class="kicker">The Daily · 10 Dec 2026</div><h3 style="font-size:17px;line-height:1.25">IT services led the market as FIIs bought ₹3,412 Cr</h3><p style="color:var(--soft);font-size:13px;margin:6px 0 10px">NIIT Learning Systems +20%, and what's on the calendar today.</p><button class="btn" data-go="daily">Read today's edition</button></div>`;
+
+function homeA(){return `${searchBox}
+ <div class="sec">${pulseRow}</div>
+ <div class="sec"><div class="sh"><h3>Your watchlist · 1D</h3><button class="link" data-go="watch">All ${watched.size}</button></div>
+  <div class="row">${WL.filter(w=>watched.has(w[0])).slice(0,8).map(w=>`<span class="chip">${w[0]} ${pct(w[1])}</span>`).join("")}</div></div>
+ <div class="sec"><div class="sh"><h3>Industries today</h3><button class="link" data-go="ind">All industries</button></div>${indRows(5)}</div>
+ <div class="sec"><div class="sh"><h3>Basket ideas</h3><button class="link" data-go="bask">See all</button></div>${ideaCards}</div>
+ <div class="sec">${dailyCard}</div>
+ <p class="small" style="text-align:center">How it works · FAQ · Updates · Connections</p>`}
+
+function homeB(){return `<div class="hero"><div class="steps"><span class="on">1 · Pick an industry</span><span>2 · See suppliers</span><span>3 · Track</span></div>
+ <h2>Who gets paid when India builds?</h2><p>Pick an industry to see the listed companies that supply it.</p></div>
+ <div class="grid">${IND.slice(0,8).map(i=>`<button class="tile" data-ind="${i[0]}"><b>${i[0]}</b>${pct(i[1])}</button>`).join("")}</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-go="search">All industries &amp; policies</button>
+ <div class="sec"><div class="sh"><h3>Market today</h3></div>${pulseRow}</div>
+ <div class="sec"><div class="sh"><h3>Ready-made baskets</h3><button class="link" data-go="bask">See all</button></div>${ideaCards}</div>`}
+
+const tiles=n=>`<div class="grid">${IND.slice(0,n).map(i=>`<button class="tile" data-ind="${i[0]}"><b>${i[0]}${i[2]?'<span class="tag">Policy</span>':''}</b>${pct(i[1])}</button>`).join("")}</div>
+ <button class="btn" style="width:100%;margin-top:10px" data-go="ind">All industries &amp; policies</button>`;
+function homeD(){
+ if(visitor==="new")return `<div class="hero"><div class="steps"><span class="on">1 · Pick an industry</span><span>2 · See suppliers</span><span>3 · Track</span></div>
+ <h2>Who gets paid when India builds?</h2><p>Pick an industry to see the listed companies that supply it.</p></div>
+ ${searchBox}<div class="sec">${tiles(8)}</div>
+ <div class="sec"><div class="sh"><h3>Market today</h3></div>${pulseRow}</div>
+ <div class="sec"><div class="sh"><h3>Ready-made baskets</h3><button class="link" data-go="bask">See all</button></div>${ideaCards}</div>
+ <div class="sec">${dailyCard}</div>
+ <p class="small" style="text-align:center">How it works · FAQ · Updates · Connections</p>`;
+ const wl=WL.filter(w=>watched.has(w[0]));
+ return `${searchBox}<div class="sec">${pulseRow}</div>
+ <div class="sec"><div class="sh"><h3>Your watchlist · 1D</h3><button class="link" data-go="watch">All ${watched.size}</button></div>
+  ${wl.length?`<div class="row">${wl.slice(0,8).map(w=>`<span class="chip">${w[0]} ${pct(w[1])}</span>`).join("")}</div>`:`<div class="card empty" style="padding:14px">Tap ♡ on any stock to start your watchlist.</div>`}</div>
+ <div class="sec"><div class="sh"><h3>Industries today</h3></div>${tiles(6)}</div>
+ <div class="sec"><div class="sh"><h3>Basket ideas</h3><button class="link" data-go="bask">See all</button></div>${ideaCards}</div>
+ <div class="sec">${dailyCard}</div>
+ <p class="small" style="text-align:center">How it works · FAQ · Updates · Connections</p>`}
+
+function homeC(){
+ const q=`<div class="card q"><div class="kicker">Today's question</div><h3 style="font-size:17px;line-height:1.25">Which industry led the market yesterday?</h3>
+  <div class="opts">${["IT Services","Railways","Steel"].map(o=>`<button class="btn ${qAns===o?'fill':''}" data-q="${o}">${o}</button>`).join("")}</div>
+  ${qAns?`<div class="reveal">${qAns==="IT Services"?"Right.":"It was IT Services."} IT Services &amp; GCCs rose ${pct(2.5)}, the best of every covered industry. <button class="link" data-ind="IT Services & GCCs">Open the industry →</button></div>`:""}</div>`;
+ const mov=`<div class="card"><div class="kicker">Industry on the move · 1D</div><div class="sh"><h3>IT Services &amp; GCCs</h3>${pct(2.5)}</div>
+  ${MOVERS.filter(m=>m[1].startsWith("IT")).map(m=>`<div class="layer" style="padding:8px 0"><span style="flex:1;font-size:13.5px">${m[0]}</span>${pct(m[2])}${heartBtn(m[0])}</div>`).join("")}</div>`;
+ const idea=`<div class="card"><div class="kicker">Basket idea</div><h3>${IDEAS[1][0]}</h3><p style="color:var(--soft);font-size:13px;margin:4px 0 8px">${IDEAS[1][1]}</p><div class="sh"><span class="kicker">${IDEAS[1][3]}</span><span class="big up">+${IDEAS[1][2]}%</span></div><div class="acts"><button class="btn">See the basket</button><button class="btn fill">Make my own</button></div></div>`;
+ const pulse=`<div class="card"><div class="kicker">Market pulse · 9 Dec</div>${pulseRow}</div>`;
+ return `<div class="feed">${q}${mov}${idea}${pulse}${dailyCard}</div>`}
+
+function industries(){return `${searchBox}<div class="segin"><button aria-pressed="true">Industries</button><button aria-pressed="false">Policies</button><button aria-pressed="false">IPOs</button></div>
+ <div class="kicker">1-day return, best first</div>${indRows(IND.length)}`}
+function indDetail(n){const i=IND.find(x=>x[0]===n)||IND[0];return `<button class="back" data-back>← All industries</button>
+ <h2 style="font-size:24px;line-height:1.1">${i[0]}</h2><div style="margin:6px 0 12px">${pct(i[1])} <span class="kicker">today</span></div>
+ <div class="acts"><button class="btn fill">3D map</button><button class="btn">Stocks</button><button class="btn">Report</button><button class="btn">♡ Follow</button></div>
+ <div class="sec"><div class="sh"><h3>Supply chain</h3></div>${LAYERS.map(l=>`<div class="layer"><i></i>${l}</div>`).join("")}</div>`}
+function baskets(){return `<div class="sh"><h3 style="font-size:20px">Baskets</h3></div>
+ <div class="card empty">You haven't made a basket yet.<div style="margin-top:10px"><button class="btn fill">Build from an industry</button></div></div>
+ <div class="sec"><div class="sh"><h3>Ready-made ideas</h3></div><div class="list">${IDEAS.map(i=>`<div class="li"><span class="t">${i[0]}<small>${i[3]}</small></span><span class="num up">+${i[2]}%</span></div>`).join("")}</div></div>`}
+function watch(){return `<div class="sh"><h3 style="font-size:20px">Watchlist</h3><span class="kicker">${watched.size} stocks · 1D</span></div>
+ ${watched.size?"":`<p class="kicker" style="margin:0 0 10px">Nothing yet. Tap ♡ on a stock below, or on any industry's stocks.</p>`}
+ <div class="list">${WL.map(w=>`<div class="li"><span class="t">${w[0]}</span>${pct(w[1])}${heartBtn(w[0])}</div>`).join("")}</div>`}
+function daily(){return `<div class="kicker">Wednesday, 10 Dec 2026</div><h2 style="font-size:24px;line-height:1.1;margin-bottom:12px">The Daily</h2>
+ ${[["IT services led the market","IT Services & GCCs rose 2.5%, the best of every covered industry."],["FIIs bought ₹3,412 Cr","Foreign investors were net buyers; domestic funds sold ₹654 Cr."],["NIIT Learning Systems +20%","The day's top gainer among covered companies."]].map(s=>`<div class="card" style="margin-top:10px"><h3 style="font-size:16px">${s[0]}</h3><p style="color:var(--soft);font-size:13.5px;margin:4px 0 0">${s[1]}</p></div>`).join("")}`}
+function searchScr(){return `${searchBox}<div class="sec"><div class="sh"><h3>Top gainers today</h3></div><div class="list">${MOVERS.map(m=>`<div class="li"><span class="t">${m[0]}<small>${m[1]}</small></span>${pct(m[2])}${heartBtn(m[0])}</div>`).join("")}</div></div>
+ <div class="sec"><div class="sh"><h3>Browse industries</h3></div>${indRows(IND.length)}</div>`}
+function me(){return `<div class="sh"><h3 style="font-size:20px">Me</h3></div><div class="list"><div class="li"><span class="t">Watchlist<small>${watched.size} stocks</small></span></div><div class="li"><span class="t">Signals &amp; alerts</span></div><div class="li"><span class="t">Morning brief email</span></div><div class="li"><span class="t">How it works</span></div></div><div class="sec">${watch()}</div>`}
+
+function screen(){
+ if(sub&&!SHEET())return indDetail(sub);
+ const t=tab;
+ if(t==="home")return opt==="D"?homeD():opt==="A"?homeA():opt==="B"?homeB():homeC();
+ if(t==="ind")return industries();
+ if(t==="bask")return baskets();
+ if(t==="watch")return watch();
+ if(t==="daily")return daily();
+ if(t==="search")return searchScr();
+ if(t==="me")return me();
+ return homeA();
+}
+function sheetHtml(){if(!(SHEET()&&sub))return "";const i=IND.find(x=>x[0]===sub)||IND[0];
+ return `<div class="steps"><span class="on">1 · Pick an industry</span><span class="on">2 · See suppliers</span><span>3 · Track</span></div>
+ <h2 style="font-size:22px;line-height:1.1">${i[0]}</h2><div style="margin:4px 0 8px">${pct(i[1])} <span class="kicker">today</span></div>
+ <div class="kicker">Who supplies it</div>${LAYERS.map(l=>`<div class="layer"><i></i><span style="flex:1">${l}</span><span class="kicker">See stocks →</span></div>`).join("")}
+ <div class="acts"><button class="btn" data-follow="${i[0]}">♡ Watch industry</button><button class="btn fill" data-follow="${i[0]}">Make a basket</button></div>
+ <button class="btn" style="width:100%;margin-top:8px">Open the 3D map</button>`}
+function render(keepScroll){
+ const prev=app.querySelector(".scr")?.scrollTop||0;
+ const tabs=TABSETS[opt];
+ app.innerHTML=header()+`<div class="scr">${screen()}</div><nav class="tabs" aria-label="Main">${tabs.map(t=>`<button data-tab="${t[0]}" ${tab===t[0]?'aria-current="page"':''}>${svg(t[2],tab===t[0]&&t[2]==="heart")}${t[1]}${t[0]==="watch"&&watched.size?`<span class="badge">${watched.size}</span>`:""}</button>`).join("")}</nav>
+  <div class="shade ${SHEET()&&sub?'open':''}" data-close></div><div class="sheet ${SHEET()&&sub?'open':''}"><div class="grab"></div>${sheetHtml()}</div><div class="toast" id="toast"></div>`;
+ if(keepScroll)app.querySelector(".scr").scrollTop=prev;
+ const n=NOTES[opt];document.getElementById("note").innerHTML=`<h2>${n.h}</h2><p class="for">${n.f}</p><ul>${n.pts.map(p=>`<li>${p}</li>`).join("")}</ul><p class="tabsline">${n.tabs}</p>`+
+  (opt==="D"?`<div class="segin vis" role="group" aria-label="Visitor"><button data-vis="new" aria-pressed="${visitor==="new"}">First visit</button><button data-vis="back" aria-pressed="${visitor==="back"}">Returning</button></div>`:"");
+}
+function toast(m){const t=document.getElementById("toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1600)}
+const resetWatch=()=>{watched=opt==="D"&&visitor==="new"?new Set():new Set(WL.map(w=>w[0]))};
+document.getElementById("note").addEventListener("click",e=>{const b=e.target.closest("[data-vis]");if(!b)return;visitor=b.dataset.vis;tab="home";sub=null;resetWatch();render()});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{opt=b.dataset.opt;tab="home";sub=null;qAns=null;resetWatch();document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+app.addEventListener("click",e=>{
+ const el=e.target.closest("button,[data-close]");
+ if(menuOpen&&!(el&&(el.dataset.menu!==undefined||el.dataset.mi))){menuOpen=false;render(true);return}
+ if(!el)return;
+ const d=el.dataset;
+ if(d.menu!==undefined){menuOpen=!menuOpen;render(true);return}
+ if(d.mi){menuOpen=false;render(true);toast(`Opens ${d.mi}, with the same tab bar below`);return}
+ if(d.tab){tab=d.tab;sub=null;render();return}
+ if(d.go){const valid=TABSETS[opt].some(t=>t[0]===d.go);tab=valid?d.go:(d.go==="watch"||d.go==="me"?(opt==="B"?"me":"watch"):d.go==="search"&&opt!=="B"?"ind":"home");if(d.go==="daily"&&!valid){tab="home";render();toast("The Daily sits on Home in this option");return}sub=null;render();return}
+ if(d.ind){sub=d.ind;if(!SHEET())tab="ind";render(SHEET());return}
+ if(d.back!==undefined){sub=null;render();return}
+ if(d.close!==undefined){sub=null;render(true);return}
+ if(d.watch){const n=d.watch;watched.has(n)?watched.delete(n):watched.add(n);render(true);toast(watched.has(n)?`${n} added to your watchlist`:`${n} removed`);return}
+ if(d.q){qAns=d.q;render(true);return}
+ if(d.follow){render(true);toast(el.classList.contains("fill")?"Step 3: basket started from "+d.follow:"Following "+d.follow+" · it shows on Home");return}
+});
+render();
+}
+</script>
+</body>
+</html>

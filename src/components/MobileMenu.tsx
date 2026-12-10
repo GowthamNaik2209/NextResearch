@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ACCOUNT_MENU_EVENT } from "./KeyboardShortcuts";
-import { sectionActive, sectionsFor, useAnchorInView } from "./NavPill";
+import { phoneMenuFor, sectionActive, sectionsFor, useAnchorInView } from "./NavPill";
 
-// Phone-only navigation: the header's text links are hidden below `md`, so this hamburger
-// opens the same destinations (SECTIONS) as a dropdown. Closes on a pick, outside tap or Escape.
+// Phone-only navigation: the header's text links are hidden below `md`. There the bottom tab bar
+// (PhoneTabBar) holds the main places, so this hamburger lists only the sections without a tab
+// (phoneMenuFor). The 3D explorer has no tab bar, so it passes `full` for every section.
+// Closes on a pick, outside tap or Escape.
 
 // `hideFrom` is the class that hides the menu once the page shows its own nav links: the site
 // header shows them from md (768px); the explorer header never does, so it keeps the menu longer.
@@ -21,7 +23,7 @@ function clear() {
   swallowing = null;
 }
 
-export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: string; daily: boolean }) {
+export function MobileMenu({ hideFrom = "md:hidden", daily, full = false }: { hideFrom?: string; daily: boolean; full?: boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const anchor = useAnchorInView(pathname);
@@ -79,7 +81,7 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
         // Below sm the ☰ sits mid-header, so a 208px dropdown right-aligned to it ran off the left
         // edge at 360px: there it spans the screen with a 12px gutter instead.
         <div role="menu" className="absolute right-0 top-11 z-50 flex w-52 flex-col rounded-xl border border-line bg-panel p-1.5 shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto">
-          {sectionsFor(daily).map((s) => {
+          {(full ? sectionsFor(daily) : phoneMenuFor(daily)).map((s) => {
             const active = sectionActive(s, pathname, anchor);
             return (
               <Link
@@ -90,7 +92,8 @@ export function MobileMenu({ hideFrom = "md:hidden", daily }: { hideFrom?: strin
                 onClick={() => setOpen(false)}
                 className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-ink ${active ? "bg-accent/15 ring-1 ring-accent/40" : "hover:bg-panel-2"}`}
               >
-                {s.label}
+                {/* The phone tab bar calls Analysis "Themes"; the explorer's full list says the same. */}
+                {full && s.href === "/docs" ? "Themes" : s.label}
                 {active && <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />}
               </Link>
             );

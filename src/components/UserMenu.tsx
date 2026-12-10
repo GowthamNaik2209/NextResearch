@@ -98,13 +98,13 @@ export function UserMenu({ email, displayName }: Props) {
 
   return (
     <div className="relative" ref={rootRef}>
-      {/* The name sits in a chip beside the avatar on the landing page from sm up. Phones and every
+      {/* The name sits in a chip beside the avatar on the landing page from md up (below md is the phone layout). Phones and every
           other page get the bare avatar: a phone header has no room for the name. */}
       {showName && (
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="hidden items-center gap-2 rounded-full border border-btn bg-panel-2 py-1 pl-1 pr-3 text-sm text-ink hover:border-accent sm:flex"
+          className="hidden items-center gap-2 rounded-full border border-btn bg-panel-2 py-1 pl-1 pr-3 text-sm text-ink hover:border-accent md:flex"
           aria-haspopup="true"
           aria-expanded={open}
           aria-label={`Account: ${label}`}

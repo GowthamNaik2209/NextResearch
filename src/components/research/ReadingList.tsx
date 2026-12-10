@@ -8,6 +8,7 @@ import type { IpoDeck } from "@/lib/ipo-content";
 import type { DeckCard, IpoCard } from "@/lib/analysis-props";
 import { IpoGrid } from "@/components/ipo/IpoGrid";
 import { InfoTip } from "@/components/InfoTip";
+import { CardRow } from "./CardRow";
 import { LazyResearchDeck, dropDeepLinkParam, intentProps, prefetchReport, useForwardReopen } from "./LazyDecks";
 import type { ChartPickerIndustry } from "@/components/stock/StockChartPopup";
 import { THEME_TAB_EVENT, ThemeCards, type SectorCard, type ThemeTab } from "./ThemeCards";
@@ -47,6 +48,7 @@ export function ReadingList({
   initialDeck,
   initialIpoDeck,
   chartIndustries,
+  slider = false,
 }: {
   decks: DeckCard[];
   ipos: IpoCard[];
@@ -56,6 +58,8 @@ export function ReadingList({
   initialIpoDeck?: IpoDeck;
   /** Every industry's layers and stocks for the Charts pop-up, when the page has them; else fetched on first use. */
   chartIndustries?: ChartPickerIndustry[];
+  /** Each list as one sideways row instead of a grid (the home page: a short preview of the Themes page). */
+  slider?: boolean;
 }) {
   const [view, setView] = useState<View>("deep");
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("all");
@@ -193,19 +197,19 @@ export function ReadingList({
       </div>
       </div>
       </div>
-      {view === "deep" && tab !== "ipo" && <ThemeCards sectors={sectorCards} filter={tab} onCharts={setChartSlug} />}
+      {view === "deep" && tab !== "ipo" && <ThemeCards sectors={sectorCards} filter={tab} onCharts={setChartSlug} slider={slider} />}
       {view === "reports" && tab !== "ipo" && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <CardRow slider={slider} label="Reports" grid="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {shown.map((d) => (
-            <ReportCard key={d.slug} deck={d} onOpen={() => {
+            <ReportCard key={d.slug} deck={d} compact={slider} onOpen={() => {
               setAdopt(false);
               setOpenSlug(d.slug);
             }} />
           ))}
-        </div>
+        </CardRow>
       )}
       {tab === "all" && <h2 className="mt-4 font-display text-xl font-bold text-ink">IPOs</h2>}
-      {(tab === "ipo" || tab === "all") && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} />}
+      {(tab === "ipo" || tab === "all") && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} />}
       {chartSlug !== null && <StockChartPopup initialSlug={chartSlug || undefined} initialIndustries={chartIndustries} order={sectorCards.map((s) => s.slug)} onSlug={syncChartUrl} onClose={closeCharts} />}
       {open && <LazyResearchDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="report" adoptHistoryEntry={adopt} />}
     </>
@@ -214,7 +218,8 @@ export function ReadingList({
 
 const TONE_TEXT = { pos: "text-pos", neg: "text-danger", neutral: "text-ink-soft" } as const;
 
-function ReportCard({ deck, onOpen }: { deck: DeckCard; onOpen: () => void }) {
+// compact (the home slider): a fixed two-line title and subtitle, so every card in the row is the same height.
+function ReportCard({ deck, onOpen, compact = false }: { deck: DeckCard; onOpen: () => void; compact?: boolean }) {
   const r = deck.report;
   return (
     <button
@@ -233,21 +238,24 @@ function ReportCard({ deck, onOpen }: { deck: DeckCard; onOpen: () => void }) {
         />
         <span className="relative flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-bg font-mono text-sm font-bold text-accent">{deck.icon}</span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-accent">{deck.category === "policy" ? "Policy report" : "Industry report"}</span>
-          <span className="ml-auto font-mono text-[10px] text-ink-soft">{r.asOf}</span>
+          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-accent">{deck.category === "policy" ? "Policy report" : "Industry report"}</span>
+          <span className={"ml-auto font-mono text-[10px] text-ink-soft" + (compact ? " min-w-0 truncate" : "")}>{r.asOf}</span>
         </span>
-        <span className="relative mt-3 block font-display text-lg font-bold leading-snug text-ink">{r.title}</span>
-        <span className="relative mt-1 block text-xs leading-relaxed text-ink-soft">{r.subtitle}</span>
+        <span className={"relative mt-3 font-display text-lg font-bold leading-snug text-ink " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.title}</span>
+        <span className={"relative mt-1 text-xs leading-relaxed text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.subtitle}</span>
       </span>
       <span className="flex flex-1 flex-col gap-3 p-5">
-        <span className={"inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " + TONE_TEXT[r.stance.tone]}>
-          {r.stance.label}
+        <span
+          title={compact ? r.stance.label : undefined}
+          className={"inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " + TONE_TEXT[r.stance.tone] + (compact ? " max-w-full" : "")}
+        >
+          {compact ? <span className="min-w-0 truncate">{r.stance.label}</span> : r.stance.label}
         </span>
         <span className="grid grid-cols-2 gap-2">
           {r.keyStats.map((s) => (
             <span key={s.label} className="rounded-lg border border-line bg-bg/60 p-2.5">
-              <span className="block text-[9.5px] uppercase leading-tight tracking-wide text-ink-soft">{s.label}</span>
-              <span className="mt-0.5 block font-display text-base font-bold text-ink">{s.value}</span>
+              <span className={"text-[9.5px] uppercase leading-tight tracking-wide text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.label}</span>
+              <span className={"mt-0.5 font-display text-base font-bold text-ink " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.value}</span>
             </span>
           ))}
         </span>

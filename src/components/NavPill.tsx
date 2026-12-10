@@ -22,6 +22,30 @@ export function sectionsFor(daily: boolean) {
   return daily ? SECTIONS : SECTIONS.filter((s) => s.href !== "/daily");
 }
 
+/**
+ * Phones (below md) get a bottom tab bar (PhoneTabBar) for the main places; the ☰ menu there keeps
+ * only the sections that aren't tabs, so nothing is listed twice. Themes is the phone name of
+ * Analysis (same page, same `match`).
+ */
+export type PhoneTab = { href: string; label: string; icon: "home" | "industries" | "baskets" | "watchlist" | "daily"; match: string[] };
+export const PHONE_TABS: PhoneTab[] = [
+  { href: "/", label: "Home", icon: "home", match: [] },
+  { href: "/docs", label: "Themes", icon: "industries", match: ["/docs", "/sector", "/ipos"] },
+  { href: "/baskets", label: "Baskets", icon: "baskets", match: ["/baskets", "/signals"] },
+  { href: "/watchlist", label: "Watchlist", icon: "watchlist", match: ["/watchlist"] },
+  { href: "/daily", label: "Daily", icon: "daily", match: ["/daily"] },
+];
+export function phoneTabsFor(daily: boolean) {
+  return daily ? PHONE_TABS : PHONE_TABS.filter((t) => t.href !== "/daily");
+}
+export const phoneTabActive = (t: PhoneTab, pathname: string) => (t.href === "/" ? pathname === "/" : isSectionActive(t.match, pathname));
+
+/** The ☰ menu on phones: the sections without a tab (Connections, Updates, How it works). */
+export function phoneMenuFor(daily: boolean) {
+  const tabbed = new Set(PHONE_TABS.map((t) => t.href).concat("/docs"));
+  return sectionsFor(daily).filter((s) => !tabbed.has(s.href));
+}
+
 export function isSectionActive(match: string[], pathname: string) {
   return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }

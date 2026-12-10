@@ -188,6 +188,27 @@ body {
   font-family: var(--font-sans), Arial, sans-serif;
 }
 
+/* Phones: the bottom tab bar (PhoneTabBar) is --tabbar-h tall, home indicator included. The page
+   ends that far above the screen's bottom, and fixed toasts sit above it. The 3D explorer has no
+   tab bar, so there it is 0. */
+:root {
+  --tabbar-h: 0px;
+}
+@media (max-width: 767.98px) {
+  :root {
+    --tabbar-h: calc(57px + env(safe-area-inset-bottom, 0px));
+  }
+  :root:has(.nr-explorer) {
+    --tabbar-h: 0px;
+  }
+  body {
+    padding-bottom: var(--tabbar-h);
+  }
+  .phone-tabbar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
 /* Paragraphs avoid leaving one word alone on their last line (browsers without support ignore
    it). In the base layer, so a text-balance utility still wins. */
 @layer base {
@@ -414,8 +435,15 @@ select {
     to { opacity: 1; transform: translateY(0); }
   }
 }
+/* The phone industry sheet (components/IndustrySheet.tsx): the shade fades in, the sheet rises. */
+.nr-sheet-shade { animation: nr-pop-fade 0.2s ease-out; }
+.nr-sheet { animation: nr-industry-sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes nr-industry-sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .nr-pop-backdrop, .nr-pop-card { animation: none; }
+  .nr-pop-backdrop, .nr-pop-card, .nr-sheet-shade, .nr-sheet { animation: none; }
 }
 
 /* Research deck slides (components/research/ResearchDeck.tsx): each slide slides in
