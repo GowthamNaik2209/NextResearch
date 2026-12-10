@@ -35,11 +35,6 @@ export function CardRow({ slider, label, grid, children }: { slider: boolean; la
   const step = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.9, behavior: "smooth" });
   return (
     <div className="relative">
-      {/* No buttons when every card already fits. */}
-      <div className={"mb-2 hidden justify-end gap-2 " + (edge.start && edge.end ? "" : "md:flex")}>
-        <ArrowButton dir={-1} disabled={edge.start} onClick={() => step(-1)} />
-        <ArrowButton dir={1} disabled={edge.end} onClick={() => step(1)} />
-      </div>
       <div
         ref={row}
         role="region"
@@ -61,18 +56,24 @@ export function CardRow({ slider, label, grid, children }: { slider: boolean; la
       >
         {children}
       </div>
+      {/* From md up, round buttons on the row's edges, halfway down the cards; each hides at its end
+          of the row (none when every card fits), so nothing takes a line of its own. */}
+      {!edge.start && <ArrowButton dir={-1} onClick={() => step(-1)} />}
+      {!edge.end && <ArrowButton dir={1} onClick={() => step(1)} />}
     </div>
   );
 }
 
-function ArrowButton({ dir, disabled, onClick }: { dir: 1 | -1; disabled: boolean; onClick: () => void }) {
+function ArrowButton({ dir, onClick }: { dir: 1 | -1; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      disabled={disabled}
       aria-label={dir === 1 ? "Next cards" : "Previous cards"}
-      className="tap-target flex h-9 w-9 items-center justify-center rounded-full border border-btn bg-panel text-ink transition hover:bg-accent/10 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-panel"
+      className={
+        "absolute top-1/2 z-20 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-btn bg-panel text-ink shadow-[0_6px_20px_-6px_rgba(0,0,0,0.6)] transition hover:bg-panel-2 md:flex " +
+        (dir === 1 ? "-right-3" : "-left-3")
+      }
     >
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d={dir === 1 ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />

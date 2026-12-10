@@ -13,7 +13,7 @@ import { fmtCr } from "./headlines";
 // Grid of upcoming-IPO cards (landing page's IPOs tab, the reading list, /ipos). A click opens
 // the IPO's deck as a pop-up (loaded then, see LazyDecks); `?ipo=<slug>` opens one directly
 // (its deck comes with the page as `initialDeck`) and stays in sync while open.
-export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: IpoCardData[]; initial?: string; initialDeck?: IpoDeck; /** One sideways row per group (the home page). */ slider?: boolean }) {
+export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: IpoCardData[]; initial?: string; initialDeck?: IpoDeck; /** One sideways row (the home page): upcoming issues first, then recently closed; each card's stage chip says which. */ slider?: boolean }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const open = ipos.find((d) => d.slug === openSlug) ?? null;
 
@@ -55,19 +55,31 @@ export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: 
     { id: "closed", label: "Recently closed", items: ipos.filter((d) => d.closed).sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0)) },
   ].filter((g) => g.items.length);
 
+  const deck = open && <LazyIpoDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="ipo" adoptHistoryEntry={adopt} />;
+  if (slider)
+    return (
+      <>
+        <CardRow slider label="IPOs" grid="">
+          {groups.flatMap((g) => g.items).map((d) => (
+            <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} compact />
+          ))}
+        </CardRow>
+        {deck}
+      </>
+    );
   return (
     <div className="flex flex-col gap-8">
       {groups.map((g) => (
         <section key={g.id} aria-label={g.label}>
           {groups.length > 1 && <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-ink-soft">{g.label}</h3>}
-          <CardRow slider={slider} label={`IPOs: ${g.label}`} grid="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map((d) => (
-              <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} compact={slider} />
+              <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} />
             ))}
-          </CardRow>
+          </div>
         </section>
       ))}
-      {open && <LazyIpoDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="ipo" adoptHistoryEntry={adopt} />}
+      {deck}
     </div>
   );
 }

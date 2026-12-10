@@ -20,7 +20,7 @@ import { MarketPulse } from "@/components/landing/MarketPulse";
 import { getMarketFigures, getMarketStocks, marketTiles } from "@/lib/landing/market-data";
 import { IndustrySheetLinks, IndustrySheetProvider } from "@/components/IndustrySheet";
 import { sheetIndustries } from "@/lib/landing/sheet-industries";
-import { PhoneDailyCard } from "@/components/landing/PhoneDailyCard";
+import { DailyCard } from "@/components/landing/DailyCard";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import Link from "next/link";
 
@@ -94,7 +94,7 @@ export default async function HomePage() {
           <IdeasSection ideas={buildIdeas()} asOf={dataAsOfRange()} />
         </section>
 
-        {dailyEnabled() && <PhoneDailyCard />}
+        {dailyEnabled() && <DailyCard />}
         <div className="max-md:hidden">
           <UpdatesSection />
         </div>

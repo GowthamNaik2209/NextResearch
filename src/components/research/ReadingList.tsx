@@ -208,8 +208,9 @@ export function ReadingList({
           ))}
         </CardRow>
       )}
-      {tab === "all" && <h2 className="mt-4 font-display text-xl font-bold text-ink">IPOs</h2>}
-      {(tab === "ipo" || tab === "all") && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} />}
+      {/* The slider (home page) shows IPOs only under their own toggle; the full page lists them under All too. */}
+      {tab === "all" && !slider && <h2 className="mt-4 font-display text-xl font-bold text-ink">IPOs</h2>}
+      {(tab === "ipo" || (tab === "all" && !slider)) && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} />}
       {chartSlug !== null && <StockChartPopup initialSlug={chartSlug || undefined} initialIndustries={chartIndustries} order={sectorCards.map((s) => s.slug)} onSlug={syncChartUrl} onClose={closeCharts} />}
       {open && <LazyResearchDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="report" adoptHistoryEntry={adopt} />}
     </>

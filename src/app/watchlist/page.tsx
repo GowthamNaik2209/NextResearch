@@ -129,7 +129,8 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
               const rowClass = "flex flex-col gap-2 rounded-xl border border-line bg-panel p-4" + (supplier ? " transition hover:border-accent" : "");
               const inner = (
                 <>
-                  <div className="flex items-start justify-between gap-4">
+                  {/* Phones: the name and ticker get the full width, the price sits under them; side by side from sm. */}
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-ink">{row.company.name}</div>
                       <div className="truncate text-xs text-ink-soft">
@@ -145,7 +146,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                         )}
                       </div>
                     </div>
-                    <div className="flex-none text-right">
+                    <div className="flex-none sm:text-right">
                       <div className="font-mono text-sm text-ink">
                         {close != null ? fmtPrice(close) : NA}
                         {day1 != null && <span className={" text-xs " + pctTone(day1, 1)}> {signedPct(day1)}</span>}
