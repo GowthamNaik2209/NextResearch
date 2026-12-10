@@ -4,6 +4,7 @@ import { Suspense, use, useEffect, useId, useMemo, useRef, useState, useSyncExte
 import Link from "next/link";
 import { HeatGrid, HeatLegend, heatScale, shortName, type HeatCell } from "@/components/charts/Heatmap";
 import { InfoTip } from "@/components/InfoTip";
+import { IndustrySheetLinks } from "@/components/IndustrySheet";
 import { StockLink } from "@/components/stock/StockLink";
 import { subscribeWatchlist, watchlistSignedIn, watchlistSnapshot } from "@/components/sector-explorer/WatchlistButton";
 import { PERIODS, PERIOD_WORDS, type Period } from "@/lib/baskets/periods";
@@ -329,12 +330,15 @@ function MarketHeat({ tiles, figures, period }: { tiles: MarketTile[]; figures: 
           The {period} figures are updating; they appear here after the evening refresh.
         </p>
       )}
-      <HeatGrid
-        cells={cells}
-        scale={scale}
-        label={`Industries and policies by ${period} return`}
-        className="grid grid-cols-3 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4 md:grid-cols-7"
-      />
+      {/* Phones: a tile opens the industry sheet (IndustrySheet) with its return, not the overview. */}
+      <IndustrySheetLinks figureFor={(slug) => ({ value: updating ? null : (byslug?.[slug] ?? null), period: PERIOD_WORDS[period] })}>
+        <HeatGrid
+          cells={cells}
+          scale={scale}
+          label={`Industries and policies by ${period} return`}
+          className="grid grid-cols-3 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4 md:grid-cols-7"
+        />
+      </IndustrySheetLinks>
       <HeatLegend scale={scale} note="Each tile: the industry's listed stocks at equal weight · tap to explore" />
     </div>
   );

@@ -9,6 +9,7 @@ import { subscribeWatchlist, watchlistSnapshot } from "./sector-explorer/Watchli
 // so a save points the eye at where the list lives. The count is in the accent (yellow in the dark
 // theme, green in the light one): red read as an alert. "Watchlist" is spelled out from xl, where the
 // header has the room. Signed out it is the plain heart, with no request for a list it can't read.
+// Not on phones: the bottom tab bar has the Watchlist tab with the same count (PhoneTabBar).
 export function WatchlistNavLink({ signedIn }: { signedIn: boolean }) {
   const snap = useSyncExternalStore(signedIn ? subscribeWatchlist : noop, signedIn ? watchlistSnapshot : none, none);
   const count = snap == null ? null : snap === "" ? 0 : snap.split(",").length;
@@ -25,7 +26,7 @@ export function WatchlistNavLink({ signedIn }: { signedIn: boolean }) {
       shortcut="W"
       label="Watchlist"
       aria-label={count ? `Watchlist, ${count} saved` : "Watchlist"}
-      className="tap-target relative flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full border border-line bg-panel-2 text-ink-soft hover:border-accent hover:text-danger sm:h-9 sm:min-w-9 xl:px-3"
+      className="tap-target relative flex max-md:hidden h-8 min-w-8 items-center justify-center gap-1.5 rounded-full border border-line bg-panel-2 text-ink-soft hover:border-accent hover:text-danger sm:h-9 sm:min-w-9 xl:px-3"
     >
       <span className={"flex" + (pulse ? " watch-nav-pulse text-danger" : "")} onAnimationEnd={() => setPulse(false)}>
         <HeartIcon filled={!!count} />

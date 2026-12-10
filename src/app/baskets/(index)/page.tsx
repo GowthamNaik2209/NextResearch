@@ -85,18 +85,15 @@ export default async function BasketsPage() {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14 lg:max-w-page">
         {statsLoading && <ProjectionStatsPending />}
-        {/* The section switch and Create basket sit in the free space right of the intro on wide screens and drop below it otherwise. */}
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-          <div className="min-w-0 lg:flex-1">
-            <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Baskets</h1>
-          </div>
-          <div className="lg:mt-1 lg:flex-none">
-            <BasketsJump createHref={createHref} />
-          </div>
+        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Baskets</h1>
+        {/* The section switch and Create basket: a bar held under the site header (57px) while the
+            page scrolls, at every width. */}
+        <div className="sticky top-[57px] z-30 -mx-5 -mt-1 border-b border-line bg-bg/95 px-5 py-1.5 backdrop-blur sm:py-2">
+          <BasketsJump createHref={createHref} />
         </div>
 
         {/* Order: ready-made ideas first, then your own (create + saved), then the industry and policy baskets. */}
-        <section aria-labelledby="ideas-h" id="ideas" className="flex scroll-mt-24 flex-col gap-2">
+        <section aria-labelledby="ideas-h" id="ideas" className="flex scroll-mt-36 flex-col gap-2">
           <div>
             <div className="flex items-center gap-2">
               <h2 id="ideas-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">
@@ -121,7 +118,7 @@ export default async function BasketsPage() {
           </Suspense>
         </div>
 
-        <section aria-labelledby="mine-h" id="mine" className="mt-2 flex scroll-mt-24 flex-col gap-2">
+        <section aria-labelledby="mine-h" id="mine" className="mt-2 flex scroll-mt-36 flex-col gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
               <h2 id="mine-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">
@@ -129,10 +126,6 @@ export default async function BasketsPage() {
               </h2>
               <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">Pick industries and stocks, choose a weighting, and save it to follow.</p>
             </div>
-            {/* The primary Create basket is in the switch at the top; this copy is the quieter one. */}
-            <Link href={createHref} className="inline-flex min-h-11 flex-none items-center rounded-md border border-btn px-4 text-sm font-semibold text-accent hover:bg-accent hover:text-bg sm:min-h-10 pointer-coarse:min-h-11">
-              Create basket
-            </Link>
           </div>
           <BasketsPanel title="Saved" rows={mineRows}>
             {!user ? (
@@ -150,7 +143,7 @@ export default async function BasketsPage() {
           </BasketsPanel>
         </section>
 
-        <section aria-labelledby="industry-h" id="industry" className="mt-4 flex scroll-mt-24 flex-col gap-2">
+        <section aria-labelledby="industry-h" id="industry" className="mt-4 flex scroll-mt-36 flex-col gap-2">
           <div>
             <div className="flex items-center gap-2">
               <h2 id="industry-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">

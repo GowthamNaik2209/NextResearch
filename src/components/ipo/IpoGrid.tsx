@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { CardRow } from "@/components/research/CardRow";
 import type { IpoDeck } from "@/lib/ipo-content";
 import Link from "next/link";
 import type { IpoCard as IpoCardData, IpoCardStock } from "@/lib/analysis-props";
@@ -12,7 +13,7 @@ import { fmtCr } from "./headlines";
 // Grid of upcoming-IPO cards (landing page's IPOs tab, the reading list, /ipos). A click opens
 // the IPO's deck as a pop-up (loaded then, see LazyDecks); `?ipo=<slug>` opens one directly
 // (its deck comes with the page as `initialDeck`) and stays in sync while open.
-export function IpoGrid({ ipos, initial, initialDeck }: { ipos: IpoCardData[]; initial?: string; initialDeck?: IpoDeck }) {
+export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: IpoCardData[]; initial?: string; initialDeck?: IpoDeck; /** One sideways row (the home page): upcoming issues first, then recently closed; each card's stage chip says which. */ slider?: boolean }) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const open = ipos.find((d) => d.slug === openSlug) ?? null;
 
@@ -54,6 +55,18 @@ export function IpoGrid({ ipos, initial, initialDeck }: { ipos: IpoCardData[]; i
     { id: "closed", label: "Recently closed", items: ipos.filter((d) => d.closed).sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0)) },
   ].filter((g) => g.items.length);
 
+  const deck = open && <LazyIpoDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="ipo" adoptHistoryEntry={adopt} />;
+  if (slider)
+    return (
+      <>
+        <CardRow slider label="IPOs" grid="">
+          {groups.flatMap((g) => g.items).map((d) => (
+            <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} compact />
+          ))}
+        </CardRow>
+        {deck}
+      </>
+    );
   return (
     <div className="flex flex-col gap-8">
       {groups.map((g) => (
@@ -66,12 +79,15 @@ export function IpoGrid({ ipos, initial, initialDeck }: { ipos: IpoCardData[]; i
           </div>
         </section>
       ))}
-      {open && <LazyIpoDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="ipo" adoptHistoryEntry={adopt} />}
+      {deck}
     </div>
   );
 }
 
-function IpoCard({ deck, onOpen }: { deck: IpoCardData; onOpen: () => void }) {
+// compact (the home page's sideways rows): every card the same height, since a row stretches each card
+// to its tallest. One-line label and name, a three-line tagline with its room kept, equal figure
+// boxes, and no stock links (they stay on the IPOs page; the card still opens the deck).
+function IpoCard({ deck, onOpen, compact = false }: { deck: IpoCardData; onOpen: () => void; compact?: boolean }) {
   // Compact figures from the numeric fields; the authored strings (with their caveats) are for the deck.
   const i = deck.issue;
   const size = i.totalCr != null ? fmtCr(i.totalCr) : i.freshCr ? `${fmtCr(i.freshCr)} +\u00a0OFS` : i.ofsCr ? `${fmtCr(i.ofsCr)} OFS` : "OFS only";
@@ -90,7 +106,8 @@ function IpoCard({ deck, onOpen }: { deck: IpoCardData; onOpen: () => void }) {
         ["Market cap", croreShort(s.mcapCr), s.pe != null ? `P/E ${s.pe.toFixed(1)}x` : s.lossMaking ? "P/E n/m (loss)" : "P/E —"],
       ]
     : [
-        ["Issue size", size],
+        // In the slider "+ OFS" goes on the line under the figure, so a narrow card doesn't wrap it.
+        compact && i.totalCr == null && i.freshCr ? ["Issue size", fmtCr(i.freshCr), "+\u00a0OFS"] : ["Issue size", size],
         ["Valuation", i.valuationCr != null ? fmtCr(i.valuationCr) : "Not yet set"],
       ];
   return (
@@ -110,10 +127,10 @@ function IpoCard({ deck, onOpen }: { deck: IpoCardData; onOpen: () => void }) {
         />
         <span className="relative flex items-center gap-2.5">
           <span className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line bg-bg font-mono text-[11px] font-bold text-accent">{deck.icon}</span>
-          <span className="min-w-0 text-[10px] font-bold uppercase leading-snug tracking-wider text-accent">{deck.sectorLabel}</span>
+          <span className={"min-w-0 text-[10px] font-bold uppercase leading-snug tracking-wider text-accent" + (compact ? " truncate" : "")}>{deck.sectorLabel}</span>
         </span>
-        <span className="relative mt-3 block font-display text-lg font-bold leading-snug text-ink">{deck.name}</span>
-        <span className="relative mt-1 block text-xs leading-relaxed text-ink-soft">{deck.tagline}</span>
+        <span className={"relative mt-3 block font-display text-lg font-bold leading-snug text-ink" + (compact ? " truncate" : "")}>{deck.name}</span>
+        <span className={"relative mt-1 text-xs leading-relaxed text-ink-soft " + (compact ? "line-clamp-3 min-h-[3lh]" : "block")}>{deck.tagline}</span>
       </span>
       <span className="flex flex-1 flex-col gap-3 p-5">
         <StageChip deck={deck} className="self-start" />
@@ -122,7 +139,7 @@ function IpoCard({ deck, onOpen }: { deck: IpoCardData; onOpen: () => void }) {
             <span key={k} className="min-w-0 rounded-lg border border-line bg-bg/60 p-2.5">
               <span className="block text-[9.5px] uppercase leading-tight tracking-wide text-ink-soft">{k}</span>
               <span className="mt-0.5 line-clamp-2 font-display text-[15px] font-bold leading-snug text-ink tabular-nums">{v}</span>
-              {sub && <span className="mt-0.5 block text-[11px] leading-snug text-ink-soft tabular-nums">{sub}</span>}
+              {(sub || compact) && <span className="mt-0.5 block text-[11px] leading-snug text-ink-soft tabular-nums">{sub ?? "\u00a0"}</span>}
             </span>
           ))}
         </span>
@@ -132,7 +149,7 @@ function IpoCard({ deck, onOpen }: { deck: IpoCardData; onOpen: () => void }) {
         </span>
       </span>
     </button>
-    {s && <StockLinks stock={s} />}
+    {s && !compact && <StockLinks stock={s} />}
     </article>
   );
 }

@@ -1,5 +1,6 @@
 import { stagingSessionUser } from "@/lib/staging-user";
 import { MobileMenu } from "./MobileMenu";
+import { PhoneSearch } from "./PhoneSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavPill } from "./NavPill";
@@ -26,7 +27,10 @@ export function SiteHeader() {
         {/* Tighter spacing on phones so menu + watchlist + account (with the name chip on the
             landing page) still fit beside the logo at 375px; at md the tighter gaps keep logo + pill +
             Sign up inside 768px. */}
+        {/* Phones: search + ☰ (the sections without a tab) + account; the watchlist heart is a bottom
+            tab there (PhoneTabBar), so HeaderAccount hides it below md. */}
         <div className="flex items-center gap-2 justify-self-end sm:gap-3 md:gap-2 lg:gap-3">
+          <PhoneSearch />
           <MobileMenu daily={daily} />
           {/* Not on phones (logo + menu + heart + Sign up + account already fill 375px) nor at
               md, where the five text links take the room; the account menu still has it there. */}

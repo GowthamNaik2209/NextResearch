@@ -144,7 +144,7 @@ function clearPending() {
 
 const LABEL: Record<Word, string> = { industry: "Follow industry", policy: "Follow policy", index: "Follow index" };
 
-export function FollowIndustryButton({ slug, name, word }: { slug: string; name: string; word: Word }) {
+export function FollowIndustryButton({ slug, name, word, next }: { slug: string; name: string; word: Word; /** Where sign up / log in return to; default this page. A button in a sheet that is closed on return sends them to the industry page, where a button finishes the follow. */ next?: string }) {
   const [, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
   const [needsAuth, setNeedsAuth] = useState(false);
@@ -212,7 +212,7 @@ export function FollowIndustryButton({ slug, name, word }: { slug: string; name:
         </svg>
         <span>{on ? "Following" : LABEL[word]}</span>
       </button>
-      {needsAuth && <FollowPrompt slug={slug} name={name} word={word} onClose={() => setNeedsAuth(false)} />}
+      {needsAuth && <FollowPrompt slug={slug} name={name} word={word} next={next} onClose={() => setNeedsAuth(false)} />}
       {toast > 0 && <FollowedToast key={toast} name={name} onDone={hideToast} />}
     </>
   );
@@ -224,7 +224,7 @@ function FollowedToast({ name, onDone }: { name: string; onDone: () => void }) {
     return () => clearTimeout(t);
   }, [onDone]);
   return createPortal(
-    <div role="status" className="nr-toast fixed inset-x-4 bottom-4 z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl">
+    <div role="status" className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl">
       <span className="min-w-0 flex-1">Following {name}: its news now shows on your watchlist</span>
       <Link href="/watchlist" className="tap-target flex-none font-semibold text-accent hover:underline">
         View
@@ -236,14 +236,19 @@ function FollowedToast({ name, onDone }: { name: string; onDone: () => void }) {
 
 // A signed-out tap: the moment they want an account. Sign up / log in bring them back to this page,
 // where the button finishes the follow.
-function FollowPrompt({ slug, name, word, onClose }: { slug: string; name: string; word: Word; onClose: () => void }) {
-  const [q] = useState(() => `?next=${encodeURIComponent(window.location.pathname)}`);
+function FollowPrompt({ slug, name, word, next, onClose }: { slug: string; name: string; word: Word; next?: string; onClose: () => void }) {
+  const [q] = useState(() => `?next=${encodeURIComponent(next ?? window.location.pathname)}`);
   const firstRef = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     firstRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Capture phase, and marked handled, so a sheet under this prompt doesn't close on the same key.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
   const go = (from: string) => () => {
     rememberPending(slug);
