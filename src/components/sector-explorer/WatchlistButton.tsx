@@ -264,7 +264,7 @@ function SavedToast({ name, onDone }: { name: string; onDone: () => void }) {
   return createPortal(
     <div
       role="status"
-      className="nr-toast fixed inset-x-4 bottom-4 z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl"
+      className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl"
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >

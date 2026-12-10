@@ -1,3 +1,4 @@
+import { stagingSessionUser } from "@/lib/staging-user";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
@@ -13,6 +14,7 @@ import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
 import { InlineScript } from "@/components/InlineScript";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { PhoneTabBar } from "@/components/PhoneTabBar";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -163,6 +165,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         {/* ⌥/Alt + letter top-bar shortcuts, on every page. */}
         <KeyboardShortcuts daily={dailyEnabled()} />
+        {/* Phones: the bottom tab bar (Home, Themes, Baskets, Watchlist, Daily); not on the 3D explorer. */}
+        <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
         <AppResume />
         <Analytics />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}

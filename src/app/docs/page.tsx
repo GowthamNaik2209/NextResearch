@@ -1,4 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
+import { IndustrySheetLinks, IndustrySheetProvider } from "@/components/IndustrySheet";
+import { sheetIndustries } from "@/lib/landing/sheet-industries";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
 import { analysisProps } from "@/lib/analysis-props";
@@ -39,7 +41,12 @@ export default async function DocsPage() {
             prospectus of each big upcoming issue.
           </p>
         </div>
-        <ReadingList {...analysisProps()} />
+        {/* Phones: an industry or policy card opens the industry sheet (IndustrySheet), not the overview. */}
+        <IndustrySheetProvider items={sheetIndustries()}>
+          <IndustrySheetLinks>
+            <ReadingList {...analysisProps()} />
+          </IndustrySheetLinks>
+        </IndustrySheetProvider>
         <JsonLd
           graph={[
             webPageLd({ type: "CollectionPage", path: "/docs", name: "Analysis: industries, policies and IPOs" }),

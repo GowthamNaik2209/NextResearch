@@ -1692,7 +1692,7 @@ export function BasketDetail(p: BasketDetailProps) {
       {!canEdit && note && (
         // Over the page at the foot of the screen, so it is seen wherever the reader has scrolled
         // and nothing moves. Goes by itself after a few seconds, or with its ×.
-        <div role="status" className="fixed inset-x-4 bottom-4 z-40 flex items-start gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-xs text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] sm:left-auto sm:max-w-sm">
+        <div role="status" className="fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-50 flex items-start gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-xs text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] sm:left-auto sm:max-w-sm">
           <span className="min-w-0 flex-1">{note}</span>
           <button type="button" onClick={() => setNote(null)} aria-label="Dismiss" className="tap-target -m-1 flex-none p-1 text-ink-soft hover:text-ink">
             <svg aria-hidden width="10" height="10" viewBox="0 0 12 12">

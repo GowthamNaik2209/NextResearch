@@ -651,8 +651,8 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
           )}
         </div>
         <div className="user-nav">
-          {/* Same phone-only site menu as the rest of the site (it hides itself from md up). */}
-          <MobileMenu hideFrom="min-[1001px]:hidden" daily={daily} />
+          {/* The site menu, with every section: the explorer has no bottom tab bar (it hides itself from 1001px up). */}
+          <MobileMenu hideFrom="min-[1001px]:hidden" daily={daily} full />
           <ShortcutLink
             href="/watchlist"
             shortcut="W"

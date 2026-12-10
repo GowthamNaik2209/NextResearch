@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CardRow } from "./CardRow";
 import { NA, croreShort } from "@/lib/format";
 import type { SectorCategory } from "@/lib/sector-content/core";
 
@@ -33,15 +34,18 @@ export function ThemeCards({
   sectors,
   filter,
   onCharts,
+  slider = false,
 }: {
   sectors: SectorCard[];
   filter: "all" | "sector" | "policy";
   onCharts: (slug: string) => void;
+  /** One sideways row instead of the grid (the home page). */
+  slider?: boolean;
 }) {
   const live = sectors.filter((s) => !s.muted && (filter === "all" || (s.category ?? "sector") === filter));
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+    <CardRow slider={slider} label={filter === "policy" ? "Policies" : filter === "sector" ? "Industries" : "Industries and policies"} grid="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
       {live.map((s) => (
         // The whole card opens the industry's page (the title link stretches over it); the Charts
         // button sits above that overlay and opens the stock chart pop-up on this industry.
@@ -64,15 +68,20 @@ export function ThemeCards({
                 </svg>
                 Charts
               </button>
-              <span className="text-xs font-semibold text-ink-soft transition group-hover:text-accent">Open overview &rarr;</span>
+              <span className="text-xs font-semibold text-ink-soft transition group-hover:text-accent">
+                {/* On phones a tap opens the industry sheet (where the page provides one), so just "Open". */}
+                <span className="md:hidden">Open</span>
+                <span className="max-md:hidden">Open overview</span> &rarr;
+              </span>
             </div>
           </div>
-          <h3 className="font-display text-lg font-semibold text-ink">
+          {/* In the home slider, a fixed two-line title and three-line tagline: every card the same height. */}
+          <h3 className={"font-display text-lg font-semibold text-ink" + (slider ? " line-clamp-2 min-h-[2lh]" : "")}>
             <Link href={`/sector/${s.slug}`} className="after:absolute after:inset-0 after:rounded-2xl after:content-['']">
               {s.name}
             </Link>
           </h3>
-          <p className="text-sm leading-relaxed text-ink-soft">{s.tagline}</p>
+          <p className={"text-sm leading-relaxed text-ink-soft" + (slider ? " line-clamp-3 min-h-[3lh]" : "")}>{s.tagline}</p>
           <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-3">
             {[
               ["Revenue", croreShort(s.combinedRevenueCr), REVENUE_NOTE],
@@ -102,6 +111,6 @@ export function ThemeCards({
         </div>
       ))}
       {live.length === 0 && <p className="text-sm text-ink-soft">Nothing here yet. Check back soon.</p>}
-    </div>
+    </CardRow>
   );
 }
