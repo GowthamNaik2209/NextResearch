@@ -9,6 +9,7 @@ import localFont from "next/font/local";
 // client-side navigations) is handled by Vercel's injected script patching
 // the History API globally, not by this wrapper, so nothing is lost.
 import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Suspense } from "react";
 import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
@@ -169,6 +170,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
         <AppResume />
         <Analytics />
+        <SpeedInsights />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}
       </body>
     </html>
