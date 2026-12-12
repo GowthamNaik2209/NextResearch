@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AUTH_ERROR_MESSAGES, GENERIC_AUTH_ERROR, authErrorCode, authErrorMessage, cleanDisplayName, resolveAuthOrigin } from "./helpers";
+import { AUTH_ERROR_MESSAGES, GENERIC_AUTH_ERROR, authErrorCode, authErrorMessage, cleanDisplayName, metadataDisplayName, resolveAuthOrigin } from "./helpers";
 
 test("authErrorMessage shows only fixed messages", () => {
   assert.equal(authErrorMessage("invalid_credentials"), AUTH_ERROR_MESSAGES.invalid_credentials);
@@ -49,4 +49,10 @@ test("resolveAuthOrigin uses the request host on previews and local dev", () => 
   assert.equal(resolveAuthOrigin({ configured: undefined, vercelEnv: "preview", canonical: "https://canon.app", host: "pr-1.vercel.app", proto: null }).origin, "https://pr-1.vercel.app");
   assert.equal(resolveAuthOrigin({ configured: undefined, vercelEnv: undefined, canonical: "x", host: "localhost:3000", proto: "http" }).origin, "http://localhost:3000");
   assert.equal(resolveAuthOrigin({ configured: undefined, vercelEnv: undefined, canonical: "x", host: null, proto: null }).origin, "http://localhost:3000");
+});
+
+test("metadataDisplayName accepts only a clean string", () => {
+  assert.equal(metadataDisplayName("  Asha "), "Asha");
+  assert.equal(metadataDisplayName("x".repeat(500))?.length, 60);
+  for (const bad of ["", "   ", 42, { a: 1 }, ["x"], true, null, undefined]) assert.equal(metadataDisplayName(bad), null, String(bad));
 });

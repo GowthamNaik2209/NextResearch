@@ -47,7 +47,7 @@ function toView(c: CommentRow, viewerId: string | null): CommentView {
     id: c.id,
     body: c.body,
     createdAt: c.createdAt.toISOString(),
-    name: c.user.displayName ?? READER,
+    name: c.user.displayName || READER,
     mine: viewerId !== null && c.userId === viewerId,
     held: c.status === "held",
   };
@@ -98,7 +98,7 @@ function toOwnerRow(c: OwnerSource): OwnerRow {
     id: c.id,
     postSlug: c.postSlug,
     postTitle: getPost(c.postSlug)?.title ?? c.postSlug,
-    name: c.user.displayName ?? READER,
+    name: c.user.displayName || READER,
     body: c.body,
     createdAt: c.createdAt.toISOString(),
     status: c.status,

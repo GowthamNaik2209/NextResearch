@@ -8,7 +8,7 @@ import { ensureProfile } from "@/lib/profile";
 import { setDisplayName } from "@/lib/blog/store";
 import { safeNext } from "@/lib/safe-next";
 import { SITE_URL } from "@/lib/site";
-import { authErrorCode, cleanDisplayName, resolveAuthOrigin } from "./helpers";
+import { authErrorCode, cleanDisplayName, metadataDisplayName, resolveAuthOrigin } from "./helpers";
 
 // The origin for the absolute redirect URLs Supabase needs (signUp's emailRedirectTo,
 // signInWithOAuth's redirectTo); see resolveAuthOrigin for the order. NEXT_PUBLIC_* vars are
@@ -41,7 +41,7 @@ export async function login(formData: FormData) {
   if (error) {
     redirect(`/login?error=${authErrorCode(error, "login_failed")}&next=${encodeURIComponent(next)}`);
   }
-  if (data.user?.email) await ensureProfile(data.user.id, data.user.email, (data.user.user_metadata?.display_name as string | undefined) ?? null);
+  if (data.user?.email) await ensureProfile(data.user.id, data.user.email, metadataDisplayName(data.user.user_metadata?.display_name));
 
   revalidatePath("/", "layout");
   redirect(next);

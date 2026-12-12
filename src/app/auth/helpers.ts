@@ -57,6 +57,14 @@ export function cleanDisplayName(raw: unknown): string {
 }
 
 /**
+ * The name to copy from Supabase user_metadata into Profile.displayName: only a string counts
+ * (users can write their own metadata), cleaned like any display name; empty or anything else is null.
+ */
+export function metadataDisplayName(raw: unknown): string | null {
+  return typeof raw === "string" ? cleanDisplayName(raw) || null : null;
+}
+
+/**
  * The origin for the absolute links Supabase sends people to (OAuth redirectTo, the
  * confirmation email's emailRedirectTo). NEXT_PUBLIC_SITE_URL wins when set. In production it
  * must be set: without it the canonical site URL is used (and the caller logs it loudly), never
