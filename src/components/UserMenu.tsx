@@ -82,6 +82,13 @@ export function UserMenu({ email, displayName }: Props) {
               <ThemeToggle />
             </div>
             <Link
+              href="/blog"
+              onClick={() => setOpen(false)}
+              className="mt-2 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
+            >
+              Blog
+            </Link>
+            <Link
               href="/login"
               onClick={() => setOpen(false)}
               className="mt-2 block rounded-lg bg-accent px-2 py-1.5 pointer-coarse:py-2.5 text-center text-xs font-semibold text-bg hover:opacity-90"
@@ -186,6 +193,13 @@ export function UserMenu({ email, displayName }: Props) {
                 className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
               >
                 My baskets
+              </Link>
+              <Link
+                href="/blog"
+                onClick={() => setOpen(false)}
+                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
+              >
+                Blog
               </Link>
               <Link
                 href="/companies"
