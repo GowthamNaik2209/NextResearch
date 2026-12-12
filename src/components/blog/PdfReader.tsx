@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Image from "next/image";
 import { CloseButton, ModalShell } from "@/components/stock/StockModal";
 import { track } from "@/lib/analytics";
@@ -27,8 +20,7 @@ function subscribe(onChange: () => void) {
     window.removeEventListener(READ_EVENT, onChange);
   };
 }
-const readOpen = () =>
-  new URL(window.location.href).searchParams.get(READ) === "1";
+const readOpen = () => new URL(window.location.href).searchParams.get(READ) === "1";
 const serverOpen = () => false;
 
 /** The address with ?read=1 added or taken away, keeping everything else. */
@@ -45,38 +37,19 @@ function withRead(on: boolean): string {
  * or the Read button, or straight away when the address carries ?read=1 (the /blog cards link there).
  * Opening adds a history entry, so a phone's Back closes it.
  */
-export function PdfReader({
-  slug,
-  title,
-  pages,
-  bytes,
-  cover,
-  children,
-}: {
-  slug: string;
-  title: string;
-  pages: number;
-  bytes: number;
-  cover: ReactNode;
-  children?: ReactNode;
-}) {
+export function PdfReader({ slug, title, pages, bytes, cover, children }: { slug: string; title: string; pages: number; bytes: number; cover: ReactNode; children?: ReactNode }) {
   const open = useSyncExternalStore(subscribe, readOpen, serverOpen);
   const [at, setAt] = useState(1);
   const body = useRef<HTMLDivElement>(null);
 
   const show = useCallback(() => {
-    window.history.pushState(
-      { ...window.history.state, nrBlogRead: true } satisfies HistoryMark,
-      "",
-      withRead(true),
-    );
+    window.history.pushState({ ...window.history.state, nrBlogRead: true } satisfies HistoryMark, "", withRead(true));
     window.dispatchEvent(new Event(READ_EVENT));
   }, []);
 
   const close = useCallback(() => {
     // Opened here: step back off the entry it added. Arrived with ?read=1 (a /blog card): drop it in place.
-    if ((window.history.state as HistoryMark | null)?.nrBlogRead)
-      window.history.back();
+    if ((window.history.state as HistoryMark | null)?.nrBlogRead) window.history.back();
     else {
       window.history.replaceState(window.history.state, "", withRead(false));
       window.dispatchEvent(new Event(READ_EVENT));
@@ -94,9 +67,7 @@ export function PdfReader({
     const root = body.current;
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting)
-            setAt(Number((e.target as HTMLElement).dataset.page));
+        for (const e of entries) if (e.isIntersecting) setAt(Number((e.target as HTMLElement).dataset.page));
       },
       { root, rootMargin: "0px 0px -70% 0px" },
     );
@@ -106,12 +77,7 @@ export function PdfReader({
 
   return (
     <>
-      <button
-        type="button"
-        onClick={show}
-        aria-label={`Read ${title}, ${pages} pages`}
-        className="group block w-full text-left"
-      >
+      <button type="button" onClick={show} aria-label={`Read ${title}, ${pages} pages`} className="group block w-full text-left">
         {cover}
       </button>
       {children}
@@ -121,17 +87,7 @@ export function PdfReader({
           onClick={show}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-btn bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90"
         >
-          <svg
-            viewBox="0 0 24 24"
-            width={16}
-            height={16}
-            aria-hidden
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />
           </svg>
           Read the issue ({pages} pages)
@@ -145,13 +101,8 @@ export function PdfReader({
             <>
               <div className="flex flex-none items-center gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-display text-base font-bold sm:text-lg">
-                    {title}
-                  </h2>
-                  <p
-                    className="font-mono text-xs text-ink-soft"
-                    aria-live="polite"
-                  >
+                  <h2 className="truncate font-display text-base font-bold sm:text-lg">{title}</h2>
+                  <p className="font-mono text-xs text-ink-soft" aria-live="polite">
                     Page {at} of {pages}
                   </p>
                 </div>
@@ -160,17 +111,10 @@ export function PdfReader({
                 </div>
                 <CloseButton closeRef={closeRef} onClose={close} />
               </div>
-              <div
-                ref={body}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-panel-2 px-2 py-3 sm:px-6 sm:py-5"
-              >
+              <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-panel-2 px-2 py-3 sm:px-6 sm:py-5">
                 <ol className="mx-auto flex max-w-[860px] flex-col gap-3 sm:gap-4">
                   {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                    <li
-                      key={n}
-                      data-page={n}
-                      className="overflow-hidden rounded-md border border-line bg-white shadow-sm"
-                    >
+                    <li key={n} data-page={n} className="overflow-hidden rounded-md border border-line bg-white shadow-sm">
                       <Image
                         src={pagePath(slug, n)}
                         alt={`${title}, page ${n} of ${pages}`}
