@@ -6,7 +6,7 @@ import { fail, json, notFound } from "../_http";
 
 const ACTIONS = { approve: "live", reject: "hidden", hide: "hidden" } as const;
 
-// POST { id, action: "approve" | "reject" | "hide" } → owner only; anyone else gets a plain 404.
+// POST { id, action: "approve" | "reject" | "hide" } → owner only; anyone else gets a plain 404. A missing comment is 410.
 export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
@@ -20,7 +20,8 @@ export async function POST(request: Request) {
     try {
       await setCommentStatus(id, ACTIONS[action as keyof typeof ACTIONS]);
     } catch (e) {
-      if ((e as { code?: string } | null)?.code === "P2025") return notFound();
+      // The caller is the owner here, so a missing comment is "gone" (410); 404 stays "not an owner / signed out".
+      if ((e as { code?: string } | null)?.code === "P2025") return json({ error: "gone" }, 410);
       throw e;
     }
     return json({ ok: true });

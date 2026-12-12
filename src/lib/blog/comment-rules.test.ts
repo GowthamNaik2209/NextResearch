@@ -19,6 +19,7 @@ test("looksLikeTip holds tip talk", () => {
 
 test("looksLikeTip lets ordinary words through", () => {
   for (const s of ["buyers are pricing power", "sellers dominate", "targeted subsidies", "exit poll",
-    "entry barriers are high", "a ₹8 lakh crore market", "Great read on transmission", "Rs 2 trillion capex", "capex of ₹1,200 crore", "Rs 10,000 crore order book", "₹1,200 cr"])
+    "entry barriers are high", "a ₹8 lakh crore market", "Great read on transmission", "Rs 2 trillion capex", "capex of ₹1,200 crore", "Rs 10,000 crore order book", "₹1,200 cr",
+    "Keeping ₹23 of every ₹100 is impressive", "₹17 per ₹100 of sales", "the 2030 target", "target of 2030"])
     assert.equal(looksLikeTip(s), false, s);
 });

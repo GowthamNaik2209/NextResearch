@@ -66,7 +66,6 @@ export function LikeButton({ slug }: { slug: string }) {
     }
   };
 
-  const likeLabel = `${counts.likes} ${counts.likes === 1 ? "like" : "likes"}`;
   const heart = (
     <>
       <HeartIcon filled={counts.liked} size={16} />
@@ -81,13 +80,13 @@ export function LikeButton({ slug }: { slug: string }) {
           onClick={toggle}
           aria-pressed={counts.liked}
           aria-busy={pending || undefined}
-          aria-label={counts.liked ? `Unlike this post (${likeLabel})` : `Like this post (${likeLabel})`}
+          aria-label="Like this post"
           className={`${PILL} ${counts.liked ? "bg-accent/10 text-accent" : "bg-panel text-ink hover:bg-accent/10"}`}
         >
           {heart}
         </button>
       ) : (
-        <Link href={loginHref(slug)} aria-label={`Log in to like this post (${likeLabel})`} className={`${PILL} bg-panel text-ink hover:bg-accent/10`}>
+        <Link href={loginHref(slug)} aria-label="Like this post (log in)" className={`${PILL} bg-panel text-ink hover:bg-accent/10`}>
           {heart}
         </Link>
       )}

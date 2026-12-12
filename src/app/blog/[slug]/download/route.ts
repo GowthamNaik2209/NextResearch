@@ -1,4 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import { Readable } from "node:stream";
 import path from "node:path";
 import { getCurrentUser } from "@/lib/auth";
 import { loginHref } from "@/lib/blog/links";
@@ -17,12 +19,14 @@ export async function GET(request: Request, ctx: RouteContext<"/blog/[slug]/down
 
   try {
     // pdf.file is a bare filename (registry test); the basename guard is belt and braces.
-    const file = await readFile(path.join(process.cwd(), "content", "blog", "pdfs", path.basename(post.pdf.file)));
-    return new Response(new Uint8Array(file), {
+    const file = path.join(process.cwd(), "content", "blog", "pdfs", path.basename(post.pdf.file));
+    const { size } = await stat(file);
+    // Streamed, not read whole: Vercel caps a buffered function response at 4.5 MB and the PDFs are larger.
+    return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, {
       headers: {
         "Content-Type": "application/pdf",
         "Content-Disposition": `attachment; filename="${post.pdf.downloadName.replace(/["\\\r\n]/g, "")}"`,
-        "Content-Length": String(file.byteLength),
+        "Content-Length": String(size),
         "X-Content-Type-Options": "nosniff",
         ...NO_STORE,
       },

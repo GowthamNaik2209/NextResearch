@@ -4,7 +4,8 @@ import { isOwner } from "@/lib/blog/access";
 import { cleanComment } from "@/lib/blog/comment-rules";
 import { getPost } from "@/lib/blog/posts";
 import { readJsonObject } from "@/lib/blog/request";
-import { addComment, getDisplayName, listComments, setDisplayName } from "@/lib/blog/store";
+import { resolveDisplayName } from "@/lib/blog/display-name";
+import { addComment, listComments, setDisplayName } from "@/lib/blog/store";
 import { ensureProfile } from "@/lib/profile";
 import { stagingSkipLogin } from "@/lib/staging-user";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +17,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     const { slug } = await params;
     if (!getPost(slug)) return notFound();
     const user = await getCurrentUser();
-    const [comments, name] = await Promise.all([listComments(slug, user?.id ?? null), user ? getDisplayName(user.id) : null]);
+    const [comments, name] = await Promise.all([listComments(slug, user?.id ?? null), user ? resolveDisplayName(user) : null]);
     return json({ comments, signedIn: !!user, needsName: !!user && !name, owner: !!user && isOwner(user.email) });
   } catch (e) {
     return fail("comments read", e);
@@ -37,7 +38,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     if (!body) return json({ error: "invalid_comment" }, 400);
 
     if (user.email) await ensureProfile(user.id, user.email);
-    const existing = await getDisplayName(user.id);
+    const existing = await resolveDisplayName(user);
     const name = payload.name === undefined ? "" : cleanDisplayName(payload.name);
     if (!existing && !name) return json({ error: "name_required" }, 400);
 

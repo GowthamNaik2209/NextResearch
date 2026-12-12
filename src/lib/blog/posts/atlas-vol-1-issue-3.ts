@@ -25,7 +25,7 @@ export const atlasVol1Issue3: BlogPost = {
       paragraphs: [
         "On a hot evening, millions of air conditioners switch on together. The sun has set, so that power comes mostly from coal plants and dams, and more and more from big batteries charged with daytime solar. Most producers sell their power on long contracts to state electricity distributors, so what a plant costs to build and finance matters as much as how much it runs.",
         "India's power demand rose 11.7% in April–October 2026, and clean sources passed 55% of its ~563 GW of capacity on 31 October. Storage is the next build-out: in November the Cabinet approved ₹14,500 Cr of support for 92 GWh of grid-scale storage.",
-        "Hydro power producers keep ₹30 of every ₹100 of sales, the most of any step, because a dam has no fuel bill. Coal and gas power producers bring in the largest share of sales, 67%, and of profit, 74%.",
+        "Hydro power producers keep ₹30 of every ₹100 of sales, the most of any step, because a dam has no fuel bill. Coal and gas power producers bring in the largest share of sales, up to 67%, and of profit, up to 74%.",
       ],
       link: { href: "/sector/energy", label: "Explore energy generation" },
     },
@@ -34,7 +34,7 @@ export const atlasVol1Issue3: BlogPost = {
       paragraphs: [
         "Urea on a wheat field, a bottle of weed killer, cooling gas for an air conditioner, glue for a cupboard: each started life in a chemical plant, made from gas, crude oil, salt or minerals. What a maker keeps is the difference between its selling price and the cost of its oil, gas and power, so owning the raw materials and the process decides who earns more.",
         "With Gulf shipping disrupted since March 2026, Asian plants cut output, and Indian makers that own their raw materials sold more at better margins, with record July–September quarters. The Cabinet also raised the rabi (winter-crop) 2026-27 fertiliser subsidy by about 64% to ₹62,370 Cr.",
-        "Chemical tank terminals keep ₹16 of every ₹100 of sales, the most of any step, on steady storage fees. Contract and consumer chemistry turns 14% of the sales into 26% of the profit, on innovator contracts and brands that are hard to copy.",
+        "Chemical tank terminals keep ₹16 of every ₹100 of sales, the most of any step, on steady storage fees. Contract and consumer chemistry turns up to 14% of the sales into up to 26% of the profit, on innovator contracts and brands that are hard to copy.",
       ],
       link: { href: "/sector/chemicals", label: "Explore chemicals & agrochem" },
     },

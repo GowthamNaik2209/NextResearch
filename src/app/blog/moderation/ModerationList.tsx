@@ -29,10 +29,10 @@ export function ModerationList({ held: initialHeld, recent: initialRecent }: { h
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: row.id, action }),
       });
-      // Only a 200 changes the list. 404 also means "not an owner / signed out", so the row stays.
-      if (res.status === 200) {
+      // 200 or 410 (comment gone) change the list. 404 means "not an owner / signed out", so the row stays.
+      if (res.status === 200 || res.status === 410) {
         setHeld((l) => l.filter((r) => r.id !== row.id));
-        if (action === "approve") setRecent((l) => [{ ...row, status: "live" }, ...l]);
+        if (action === "approve" && res.status === 200) setRecent((l) => [{ ...row, status: "live" }, ...l]);
         else setRecent((l) => l.filter((r) => r.id !== row.id));
       } else {
         setErrors((e) => ({ ...e, [row.id]: res.status === 404 ? SESSION_ERROR : "Couldn't update. Try again." }));

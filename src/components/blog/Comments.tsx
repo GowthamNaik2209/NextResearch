@@ -144,8 +144,10 @@ export function Comments({ slug }: { slug: string }) {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ id: c.id, action: "hide" }),
             });
-      // 404: already gone (deleted in another tab, or hidden), so it leaves the list either way.
-      if (res.ok || res.status === 404) remove(c);
+      // Delete: 404 = already gone (the route answers 401 when signed out). Hide: 410 = already gone; a 404
+      // there means "not an owner / signed out", so the comment stays and the owner is told.
+      if (res.ok || (kind === "delete" ? res.status === 404 : res.status === 410)) remove(c);
+      else if (kind === "hide" && res.status === 404) setRowError({ id: c.id, text: "Couldn't hide — your session may have ended. Reload and try again." });
       else setRowError({ id: c.id, text: kind === "delete" ? "Could not delete. Try again." : "Could not hide. Try again." });
     } catch {
       setRowError({ id: c.id, text: kind === "delete" ? "Could not delete. Try again." : "Could not hide. Try again." });

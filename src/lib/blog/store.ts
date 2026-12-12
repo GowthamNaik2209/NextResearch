@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { BlogCommentStatus } from "@/generated/prisma/enums";
-import { hiddenUserIds } from "./access";
+import { canDelete, hiddenUserIds } from "./access";
 import { COMMENTS_PER_HOUR, looksLikeTip } from "./comment-rules";
 import { getPost } from "./posts";
 
@@ -81,7 +81,7 @@ export async function addComment(slug: string, userId: string, body: string): Pr
 export async function deleteComment(id: string, viewerId: string): Promise<"deleted" | "forbidden" | "missing"> {
   const c = await prisma.blogComment.findUnique({ where: { id }, select: { userId: true } });
   if (!c) return "missing";
-  if (c.userId !== viewerId) return "forbidden";
+  if (!canDelete(c, { id: viewerId })) return "forbidden";
   await prisma.blogComment.delete({ where: { id } });
   return "deleted";
 }

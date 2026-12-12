@@ -6,7 +6,7 @@
 // navigation) the next page asks again instead of reusing a signed-out answer.
 
 export type PostCounts = { likes: number; comments: number; liked: boolean };
-export type CountsData = { counts: Record<string, PostCounts>; signedIn: boolean; needsName: boolean; owner: boolean };
+export type CountsData = { counts: Record<string, PostCounts>; signedIn: boolean };
 /** null while loading; "error" when the API could not answer (e.g. before the blog tables exist). */
 export type CountsState = CountsData | "error" | null;
 
@@ -21,7 +21,7 @@ function parse(raw: unknown): CountsData | "error" {
   if (!r.counts || typeof r.counts !== "object" || typeof r.signedIn !== "boolean") return "error";
   const counts: Record<string, PostCounts> = {};
   for (const [slug, c] of Object.entries(r.counts)) if (isCounts(c)) counts[slug] = c;
-  return { counts, signedIn: r.signedIn, needsName: r.needsName === true, owner: r.owner === true };
+  return { counts, signedIn: r.signedIn };
 }
 
 export function loadCounts(slugs: string[]): Promise<CountsData | "error"> {

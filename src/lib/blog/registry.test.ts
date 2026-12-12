@@ -108,3 +108,7 @@ test("readingMinutes counts title, summary and paragraphs, min 1", () => {
   assert.equal(readingMinutes({ ...base, sections: [{ heading: "h", paragraphs: [words(198)] }] }), 1); // 200
   assert.equal(readingMinutes({ ...base, sections: [{ heading: "h", paragraphs: [words(199)] }] }), 2); // 201
 });
+
+test("no post slug collides with a blog route segment", () => {
+  for (const reserved of ["moderation", "comments", "counts", "digest", "download"]) assert.ok(!posts.some((p) => p.slug === reserved), reserved);
+});

@@ -16,12 +16,19 @@ export async function GET(request: Request) {
     const rows = await digestRows(digestSince(now));
     const day = now.toISOString().slice(0, 10);
     let sent = 0;
+    let failed = 0;
     for (const to of owners) {
       const mail = digestMail(rows, to, now);
       if (!mail) return Response.json({ status: "nothing to send" });
-      if ((await deliverBatch([mail], { purpose: `blog-digest/${day}` })) === "sent") sent++;
+      const result = await deliverBatch([mail], { purpose: `blog-digest/${day}` });
+      if (result === "sent") sent++;
+      else if (result === "refused" || result === "unknown") failed++;
     }
-    return Response.json({ status: sent ? "sent" : "failed", to: sent, held: rows.held.length, live: rows.live.length });
+    if (failed) {
+      console.error("blog digest failed", { owners: owners.length, sent, failed });
+      return Response.json({ status: "failed" }, { status: 502 });
+    }
+    return Response.json({ status: "sent", to: sent, held: rows.held.length, live: rows.live.length });
   } catch (e) {
     console.error("blog digest failed", e);
     return Response.json({ error: "digest failed" }, { status: 500 });
