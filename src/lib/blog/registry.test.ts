@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { getPost, listPosts, listTags, readingMinutes } from "./posts";
+import { listSectorSlugs } from "@/lib/sector-content";
 import type { BlogPost } from "./types";
 
 const root = process.cwd();
@@ -28,6 +29,15 @@ test("dates are valid and newest first", () => {
     assert.ok(!Number.isNaN(Date.parse(p.date)), p.slug);
     if (p.figuresAsOf) assert.ok(!Number.isNaN(Date.parse(p.figuresAsOf)), p.slug);
   }
+  // Round-trip: rejects impossible dates such as 2026-02-30 that Date.parse rolls over.
+  const roundTrips = (d: string) => new Date(d + "T00:00:00Z").toISOString().slice(0, 10) === d;
+  for (const p of posts) {
+    assert.ok(roundTrips(p.date), `${p.slug}: date ${p.date}`);
+    if (p.figuresAsOf) {
+      assert.ok(roundTrips(p.figuresAsOf), `${p.slug}: figuresAsOf ${p.figuresAsOf}`);
+      assert.ok(p.figuresAsOf <= p.date, `${p.slug}: figures dated after the post`);
+    }
+  }
   for (let i = 1; i < posts.length; i++) assert.ok(posts[i - 1].date >= posts[i].date);
 });
 
@@ -42,6 +52,9 @@ test("images exist under public/", () => {
 test("pdf files exist in content/blog/pdfs with matching size", () => {
   for (const p of posts) {
     if (!p.pdf) continue;
+    assert.equal(path.basename(p.pdf.file), p.pdf.file, `${p.slug}: pdf.file must be a bare filename`);
+    assert.ok(!p.pdf.file.includes(".."), p.slug);
+    assert.match(p.pdf.downloadName, /^[a-z0-9-]+\.pdf$/, p.slug);
     const f = path.join(root, "content/blog/pdfs", p.pdf.file);
     assert.ok(fs.existsSync(f), `${p.slug}: ${p.pdf.file}`);
     assert.equal(fs.statSync(f).size, p.pdf.bytes, p.slug);
@@ -55,6 +68,23 @@ test("no pdf is served from public/blog", () => {
 
 test("section links are internal", () => {
   for (const p of posts) for (const s of p.sections) if (s.link) assert.ok(s.link.href.startsWith("/"), p.slug);
+});
+
+test("industry links point at sectors that exist", () => {
+  const sectors = new Set(listSectorSlugs());
+  for (const p of posts)
+    for (const s of p.sections) {
+      const m = s.link?.href.match(/^\/sector\/([^/?#]+)/);
+      if (m) assert.ok(sectors.has(m[1]), `${p.slug}: ${s.link!.href}`);
+    }
+});
+
+test("images are at most 250 KB", () => {
+  for (const p of posts)
+    for (const img of [p.cover, ...(p.previews ?? [])]) {
+      const f = path.join(root, "public", img.src);
+      if (fs.existsSync(f)) assert.ok(fs.statSync(f).size <= 250 * 1024, `${p.slug}: ${img.src}`);
+    }
 });
 
 test("getPost finds known and not unknown slugs", () => {
