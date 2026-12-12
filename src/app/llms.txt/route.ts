@@ -8,6 +8,7 @@ import { ideaCatalog } from "@/lib/baskets/ideas";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { listEditions } from "@/lib/daily/read";
 import { dailyEnabled } from "@/lib/daily/enabled";
+import { listPosts } from "@/lib/blog/posts";
 
 /** The newest Daily editions listed here; the archive page lists every one. */
 const DAILY_LISTED = 14;
@@ -86,6 +87,13 @@ export async function GET() {
     `- [All editions](${SITE_URL}/daily/editions): every published edition, newest first; each has a permanent page that does not change once published.`,
   );
   for (const e of editions.slice(0, DAILY_LISTED)) out.push(`- [Edition of ${e.editionDate}](${SITE_URL}/daily/${e.editionDate}): ${sentence(e.headline)}`);
+  out.push(
+    "",
+    "## Blog",
+    "",
+    `- [Blog](${SITE_URL}/blog): plain-words research on how India's industries work, what moves them and who gets paid at each step, starting with the India Build-Out Atlas.`,
+  );
+  for (const p of listPosts()) out.push(`- [${p.kicker ? `${p.title} (${p.kicker})` : p.title}](${SITE_URL}/blog/${p.slug}): ${sentence(p.summary)}`);
   out.push("", "## Companies", "");
   for (const c of companies) {
     const p = primaryAppearance(c);

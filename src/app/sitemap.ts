@@ -10,6 +10,7 @@ import { ideaCatalog } from "@/lib/baskets/ideas";
 import { listEditions } from "@/lib/daily/read";
 import { publishAtFor } from "@/lib/daily/dates";
 import { dailyEnabled } from "@/lib/daily/enabled";
+import { listPosts } from "@/lib/blog/posts";
 
 /** Published Daily editions, newest first; none when the editions cannot be read (the rest of the map still serves). */
 async function dailyEditions(): Promise<{ editionDate: string }[]> {
@@ -36,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editions = daily ? await dailyEditions() : [];
   // An edition never changes once published, so its date is its last change; /daily changes with each new one.
   const latestEdition = editions[0] ? publishAtFor(editions[0].editionDate) : updated;
+  const posts = listPosts();
   return [
     { url: SITE_URL, lastModified: updated, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/companies`, lastModified: updated, changeFrequency: "weekly", priority: 0.8 },
@@ -58,6 +60,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ]
       : []),
     ...editions.map((e) => ({ url: `${SITE_URL}/daily/${e.editionDate}`, lastModified: publishAtFor(e.editionDate), changeFrequency: "never" as const, priority: 0.5 })),
+    // A post's last change is its date; /blog changes when a new post comes out.
+    { url: `${SITE_URL}/blog`, lastModified: posts[0] ? new Date(posts[0].date) : updated, changeFrequency: "weekly", priority: 0.6 },
+    ...posts.map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: new Date(p.date), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...sectors.map((s) => ({ url: `${SITE_URL}/sector/${s.slug}`, lastModified: updated, changeFrequency: "weekly" as const, priority: 0.9 })),
     ...sectors
       .filter((s) => buildDeck(s.slug))
