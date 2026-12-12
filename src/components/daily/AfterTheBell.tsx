@@ -1,13 +1,29 @@
 import type { SizedFiling, Story } from "@/lib/daily/types";
 import { istDay } from "@/lib/daily/dates";
+import { foldSameStory, groupByIndustry } from "@/lib/daily/clean";
+import { isCompanyHeadline } from "@/lib/live/news";
+import { dailyHome } from "@/lib/daily/home";
 import { brief } from "@/lib/daily/format";
-import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, timeOf } from "./ui";
+import type { ReactNode } from "react";
+import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, industryName, timeOf } from "./ui";
+
+/** The row's clock time; under it the weekday when the row is from another day than the list's own ("Sat"). */
+function When({ iso, onDay }: { iso: string; onDay?: string | null }) {
+  const ts = Date.parse(iso);
+  const day = Number.isFinite(ts) ? istDay(ts) : null;
+  return (
+    <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">
+      {timeOf(iso) ?? ""}
+      {onDay && day && day !== onDay && <span className="block">{dayShort(day).split(" ")[0]}</span>}
+    </span>
+  );
+}
 
 /** One filing: time, company, the one line filed, and its size. */
-function FilingRow({ f }: { f: SizedFiling }) {
+function FilingRow({ f, onDay }: { f: SizedFiling; onDay?: string | null }) {
   return (
     <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
-      <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">{timeOf(f.filedAt) ?? ""}</span>
+      <When iso={f.filedAt} onDay={onDay} />
       <div className="[overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-baseline gap-x-2 max-sm:items-center">
           <CompanyName name={f.companyName} slug={f.slug} className="font-display font-bold" tall />
@@ -29,59 +45,198 @@ function FilingRow({ f }: { f: SizedFiling }) {
   );
 }
 
-function HeadlineRow({ s }: { s: Story }) {
+/** One news link; the other outlets that carried the same story are counted, not repeated. */
+function HeadlineRow({ s, also, onDay }: { s: Story; also: string[]; onDay?: string | null }) {
   return (
-    <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
-      <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">{timeOf(s.publishedAt) ?? ""}</span>
+    <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3 last:border-b-0">
+      <When iso={s.publishedAt} onDay={onDay} />
       <div className="[overflow-wrap:anywhere]">
         <Out href={s.url}>
           <Txt>{s.headline}</Txt>
         </Out>{" "}
-        <Label>· {s.source}</Label>
+        <Label>
+          · {s.source}
+          {also.length > 0 && <span title={also.join(", ")}>{`, +${also.length} more ${also.length === 1 ? "source" : "sources"}`}</span>}
+        </Label>
       </div>
     </div>
   );
 }
 
-/** Two columns from 640px, newest first down the first column. */
-function Columns({ rows }: { rows: SizedFiling[] }) {
+/** Two columns from 640px once a group has four or more rows, newest first down the first column. */
+function Columns({ rows }: { rows: ReactNode[] }) {
+  if (rows.length < 4) return <div>{rows}</div>;
   const half = Math.ceil(rows.length / 2);
   return (
     <div className="grid grid-cols-1 gap-x-7 sm:grid-cols-2">
-      <div>
-        {rows.slice(0, half).map((f) => (
-          <FilingRow key={f.key} f={f} />
-        ))}
-      </div>
-      <div>
-        {rows.slice(half).map((f) => (
-          <FilingRow key={f.key} f={f} />
-        ))}
-      </div>
+      <div>{rows.slice(0, half)}</div>
+      <div>{rows.slice(half)}</div>
     </div>
   );
 }
 
-/** Filings made after 3:30 pm on the covered day, opened by the previous day's late arrivals when there are any. */
-export function AfterTheBell({ rows, late, covers, marketDay }: { rows: SizedFiling[] | undefined; late: { filings: SizedFiling[]; headlines: Story[] } | undefined; covers: string; marketDay: boolean }) {
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const groupName = (slug: string | null) => (slug ? industryName(slug) : "Other covered companies");
+
+/** The first three company names in a group, then "+N more". */
+function preview(names: string[]): string {
+  const uniq = [...new Set(names.filter(Boolean))];
+  return uniq.length > 3 ? `${uniq.slice(0, 3).join(", ")} +${uniq.length - 3} more` : uniq.join(", ");
+}
+
+/**
+ * One industry as a closed row (name, count, the first companies); tapping it opens its filings and links.
+ * Industries the reader follows come first, marked Following. Closed rows stay in the page's HTML.
+ */
+function Group({ slug, count, names, following, children }: { slug: string | null; count: string; names: string[]; following: boolean; children: ReactNode }) {
+  return (
+    <details className="group border-b border-line last:border-b-0">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 flex-1">
+          <span className="font-display font-bold">{groupName(slug)}</span>
+          {following && <span className="ml-1.5 whitespace-nowrap text-label font-semibold text-accent">Following</span>}
+          <span className="block truncate text-label text-ink-soft">{preview(names)}</span>
+        </span>
+        <span className="whitespace-nowrap text-label text-ink-soft">{count}</span>
+        <span aria-hidden className="flex-none text-lg font-semibold leading-none text-accent transition group-open:rotate-45">
+          +
+        </span>
+      </summary>
+      <div className="pb-2">{children}</div>
+    </details>
+  );
+}
+
+/**
+ * Editions built before a news rule was added keep their stored links: the same check leaves the off-topic ones
+ * out. A published edition never changes, so each link's answer is remembered (the check takes ~0.5 ms a link).
+ */
+const topicMemo = new Map<string, boolean>();
+function onTopic(s: Story): boolean {
+  if (!s.ticker || !s.companyName) return true;
+  const key = `${s.ticker}|${s.source}|${s.headline}`;
+  let ok = topicMemo.get(key);
+  if (ok === undefined) {
+    if (topicMemo.size > 20_000) topicMemo.clear();
+    ok = isCompanyHeadline(s.headline, { name: s.companyName, ticker: s.ticker }, s.source);
+    topicMemo.set(key, ok);
+  }
+  return ok;
+}
+
+type Item = { kind: "filing"; f: SizedFiling } | { kind: "headline"; s: Story; also: string[] };
+// The industry by today's homes (lib/daily/home), not the one stored when the edition was built: a home
+// fixed later regroups past editions too. A row with no ticker keeps its stored slug.
+const slugOf = (i: Item) => {
+  const [ticker, stored] = i.kind === "filing" ? [i.f.ticker, i.f.sectorSlug] : [i.s.ticker, i.s.sectorSlug];
+  return ticker ? dailyHome(ticker, stored) : stored;
+};
+const nameOf = (i: Item) => (i.kind === "filing" ? i.f.companyName : (i.s.companyName ?? ""));
+
+/** News links a group shows per company before the rest fold under "N more on <company>". */
+const PER_COMPANY = 3;
+
+/**
+ * Items grouped by industry, each industry a closed row; filings before news links inside a group. A company's
+ * news past its newest PER_COMPANY links folds into one "N more on <company>" row (a run of one outlet's posts
+ * about the same company reads as repeats). `onDay`: rows from another day show their weekday.
+ */
+function Grouped({ items, follows, onDay }: { items: Item[]; follows: Set<string>; onDay?: string | null }) {
+  return (
+    <div>
+      {groupByIndustry(items, slugOf, follows, industryName).map(({ slug, items: its }) => {
+        const filings = its.filter((i) => i.kind === "filing");
+        const news = its.length - filings.length;
+        const count = [filings.length && plural(filings.length, "filing", "filings"), news && plural(news, "news story", "news stories")].filter(Boolean).join(" · ");
+        const shown: Item[] = [];
+        const extra = new Map<string, { name: string; items: Item[] }>();
+        const seen = new Map<string, number>();
+        for (const i of its) {
+          if (i.kind !== "headline") continue;
+          const key = i.s.ticker ?? i.s.url;
+          const n = (seen.get(key) ?? 0) + 1;
+          seen.set(key, n);
+          if (n <= PER_COMPANY) shown.push(i);
+          else {
+            const e = extra.get(key) ?? { name: i.s.companyName ?? key, items: [] };
+            e.items.push(i);
+            extra.set(key, e);
+          }
+        }
+        const row = (i: Item) => (i.kind === "filing" ? <FilingRow key={i.f.key} f={i.f} onDay={onDay} /> : <HeadlineRow key={i.s.url} s={i.s} also={i.also} onDay={onDay} />);
+        return (
+          <Group key={slug ?? "-"} slug={slug} count={count} names={its.map(nameOf)} following={!!slug && follows.has(slug)}>
+            <Columns rows={[...filings, ...shown].map(row)} />
+            {[...extra.entries()].map(([key, e]) => (
+              <details key={key} className="group/more border-b border-line last:border-b-0">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-label font-semibold text-accent [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">{`${e.items.length} more on ${e.name}`}</span>
+                  <span aria-hidden className="text-base leading-none transition group-open/more:rotate-45">+</span>
+                </summary>
+                <Columns rows={e.items.map(row)} />
+              </details>
+            ))}
+          </Group>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Filings made after 3:30 pm on the covered day, then the previous day's late arrivals (when there are any) as
+ * one closed row. Both are grouped by industry, each industry a closed row the reader opens; news links that
+ * tell the same story are folded into one (lib/daily/clean foldSameStory).
+ */
+export function AfterTheBell({
+  rows,
+  late,
+  covers,
+  marketDay,
+  follows = new Set(),
+}: {
+  rows: SizedFiling[] | undefined;
+  late: { filings: SizedFiling[]; headlines: Story[] } | undefined;
+  covers: string;
+  marketDay: boolean;
+  follows?: Set<string>;
+}) {
   if (!rows && !late) return null;
   const firstLate = late?.headlines[0] ? Date.parse(late.headlines[0].publishedAt) : NaN;
   const lateOn = late?.filings[0]?.lateOn ?? (Number.isFinite(firstLate) ? istDay(firstLate) : null);
   const hasLate = !!late && (late.filings.length > 0 || late.headlines.length > 0);
+  const lateItems: Item[] = late
+    ? [...late.filings.map((f): Item => ({ kind: "filing", f })), ...foldSameStory(late.headlines.filter(onTopic)).map(({ story, also }): Item => ({ kind: "headline", s: story, also }))]
+    : [];
+  const lateFilings = lateItems.filter((i) => i.kind === "filing").length;
+  const lateNews = lateItems.length - lateFilings;
+  const lateIndustries = new Set(lateItems.map((i) => slugOf(i) || "-")).size;
+  const lateCount = [lateFilings && plural(lateFilings, "filing", "filings"), lateNews && plural(lateNews, "news story", "news stories")].filter(Boolean).join(" · ") + ` in ${plural(lateIndustries, "industry", "industries")}`;
   return (
     <Section id="bell" title="After the bell" sub={marketDay ? `Filed after 3:30 pm on ${dayMid(covers)}, so not yet in the share price` : `Filed after 3:30 pm on ${dayMid(covers)}, a day with no trading`}>
-      {hasLate && (
-        <div className="mb-6 rounded-xl border border-line px-4 pb-1 pt-3">
-          <Kicker>{lateOn ? `Filed late on ${dayShort(lateOn)}, after the last edition was built` : "Filed late, after the last edition was built"}</Kicker>
-          {late!.filings.map((f) => (
-            <FilingRow key={f.key} f={f} />
-          ))}
-          {late!.headlines.map((s) => (
-            <HeadlineRow key={s.url} s={s} />
-          ))}
+      {rows && rows.length > 0 ? (
+        <div className="border-t border-line">
+          <Grouped items={rows.map((f): Item => ({ kind: "filing", f }))} follows={follows} onDay={covers} />
         </div>
+      ) : rows ? (
+        <Quiet>No covered company filed anything material after the close on {dayMid(covers)}.</Quiet>
+      ) : null}
+      {hasLate && (
+        <details className="group/late mt-6 rounded-xl border border-line px-4">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0 flex-1">
+              <Kicker className="mb-0">{lateOn ? `Filed late on ${dayShort(lateOn)}, after the last edition was built` : "Filed late, after the last edition was built"}</Kicker>
+              <span className="block text-label text-ink-soft">{lateCount}</span>
+            </span>
+            <span aria-hidden className="flex-none text-lg font-semibold leading-none text-accent transition group-open/late:rotate-45">
+              +
+            </span>
+          </summary>
+          <div className="border-t border-line pb-1">
+            <Grouped items={lateItems} follows={follows} onDay={lateOn} />
+          </div>
+        </details>
       )}
-      {rows && rows.length > 0 ? <Columns rows={rows} /> : rows ? <Quiet>No covered company filed anything material after the close on {dayMid(covers)}.</Quiet> : null}
     </Section>
   );
 }

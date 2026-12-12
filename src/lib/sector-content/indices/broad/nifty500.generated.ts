@@ -61,14 +61,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "acmesolar",
     "industry": "Power",
     "name": "ACME Solar Holdings",
-    "role": "Large renewable IPP focused on solar and firm-and-dispatchable (FDRE) power with battery storage (listed Nov 2024)",
+    "role": "Renewable IPP focused on solar and firm-and-dispatchable (FDRE) power with battery storage (listed Nov 2024)",
     "strengths": [
-      "Has won several FDRE and storage-linked tenders, which pay higher tariffs than plain solar",
-      "Long-dated PPAs with central agencies underpin revenue visibility"
+      "Wins in FDRE and storage-linked tenders, which pay more than plain solar",
+      "Long-dated PPAs with central agencies"
     ],
     "risks": [
-      "High leverage funding a large construction pipeline",
-      "FDRE projects combine solar, wind and batteries, so execution is harder than for a plain solar plant"
+      "High leverage behind a large construction pipeline",
+      "FDRE projects mix solar, wind and batteries and are harder to execute"
     ]
   },
   {
@@ -97,15 +97,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aplapollo",
     "industry": "Capital Goods",
     "name": "APL Apollo Tubes",
-    "role": "India's largest structural steel tube maker - tubes for building frames, roofing, façades and warehouses",
+    "role": "India's largest structural steel tube maker, turning hot-rolled coil into hollow sections, roofing and pre-galvanised tubes sold through distributors across India",
     "strengths": [
-      "High ROCE and FY26 profit up ~59% to ₹1,203 Cr",
-      "Brand and dealer network let it charge more than commodity steel",
-      "Benefits as steel framing replaces concrete in some buildings"
+      "Record Q2 FY27 volume of 963,143 t (+13%) from about 5 Mt of capacity across 11 plants",
+      "Brand and dealer reach let it earn more per tonne than the coil it buys",
+      "Plans to reach 7-8 Mt of capacity by FY28"
     ],
     "risks": [
-      "Steel price swings affect volumes and inventory",
-      "Rich valuation"
+      "Steel coil price swings hit dealer stocking and margins",
+      "Export and UAE volumes fell in Q2 FY27",
+      "Rich valuation - see the figures"
+    ],
+    "aka": [
+      "apl apollo"
     ]
   },
   {
@@ -1306,16 +1310,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "bharatforg",
     "industry": "Automobile and Auto Components",
     "name": "Bharat Forge",
-    "role": "Private artillery, armoured vehicle and ammunition maker through Kalyani Strategic Systems (KSSL)",
+    "role": "Kalyani group forging major - crankshafts and front axles for trucks and cars worldwide, plus defence, aerospace and EV driveline",
     "strengths": [
-      "Defence order book ₹11,196 Cr (end Q1 FY27); defence revenue +87.5% YoY in Q1 FY27",
-      "60% share of the ~₹6,900 Cr ATAGS gun order",
-      "KSSL EBITDA margin rose to 17.2% (Q1 FY27); exports of artillery and shells"
+      "Global supplier of truck crankshafts and axles",
+      "Defence and aerospace orders diversify income"
     ],
     "risks": [
-      "Defence is still a minority of a mostly auto-forging business",
-      "ATAGS revenue waits on remaining approvals",
-      "Q1 FY27 group loss from a one-off German restructuring charge"
+      "US and European truck cycles and tariffs",
+      "Overseas subsidiaries' losses"
+    ],
+    "aka": [
+      "kalyani",
+      "bharat forge"
     ]
   },
   {
@@ -1339,16 +1345,13 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "bpcl",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Bharat Petroleum",
-    "role": "State refiner that is both a buyer and a producer: its JV with Sembcorp won Numaligarh Refinery's green hydrogen tender",
+    "role": "State refiner whose Kochi refinery makes propylene derivatives (acrylic acid, oxo-alcohols)",
     "strengths": [
-      "JV NeuEN Green Energy (with Sembcorp) won Numaligarh's 10,000-tonne-a-year tender at a record-low ₹279/kg (Feb 2026), targeting 2028",
-      "Only winner of SIGHT Tranche I's biomass bucket (2,000 tonnes a year, Jan 2024)",
-      "Refinery Mode 2B allocation for its own plants"
+      "Petrochemical projects add feedstock for chemicals"
     ],
     "risks": [
-      "Thin returns at ₹279/kg if costs overrun",
-      "Green hydrogen is immaterial to refining and marketing earnings",
-      "Execution in Assam (land, power)"
+      "Fuel under-recoveries",
+      "Gulf crude dependence"
     ]
   },
   {
@@ -1580,12 +1583,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "cgpower",
     "industry": "Capital Goods",
     "name": "CG Power and Industrial Solutions",
-    "role": "Transformers and switchgear for data-centre electrical yards",
+    "role": "Murugappa-group maker of industrial motors (LT and HT), drives, transformers, switchgear and railway equipment, also building a chip-assembly plant",
     "strengths": [
-      "One of India's largest legacy transformer/switchgear makers, now under Tube Investments ownership with a turnaround in execution and order-book growth across utility and industrial capex"
+      "Largest Indian-owned industrial motor maker",
+      "Capacity expansion in motors and drives"
     ],
     "risks": [
-      "Order book spans utility, industrial and DC customers - DC-specific share is undisclosed"
+      "Semiconductor venture adds capital needs unrelated to motors",
+      "Copper and electrical-steel prices"
+    ],
+    "aka": [
+      "cg power",
+      "crompton greaves"
     ]
   },
   {
@@ -1953,14 +1962,13 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "cleanmax",
     "industry": "Power",
     "name": "Clean Max Enviro Energy Solutions",
-    "role": "India's largest commercial and industrial (C&I) renewable energy developer - builds and owns solar, wind and hybrid plants that sell power to companies (listed Mar 2026)",
+    "role": "India's largest commercial and industrial (C&I) renewable developer - solar, wind and hybrid plants that sell power directly to companies (listed Mar 2026)",
     "strengths": [
-      "Largest C&I renewable provider in India (CRISIL, Mar 2025), with ~2.8 GW operational, owned and managed capacity and ~3.2 GW more contracted (Oct 2025)",
-      "Long-term corporate power contracts with data centres and industrial buyers give steadier revenue than one-off EPC work"
+      "~2.8 GW operational, owned and managed capacity plus ~3.2 GW contracted (Oct 2025), sold under long-term corporate PPAs"
     ],
     "risks": [
-      "Listed Mar 2026 below its ₹1,053 issue price - a short and so far weak public track record",
-      "Capex-heavy growth funded with debt, and open-access rules for C&I power vary from state to state"
+      "Open-access rules for C&I power differ by state and can change",
+      "Listed below its issue price in Mar 2026; debt-funded growth"
     ]
   },
   {
@@ -2126,12 +2134,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "craftsman",
     "industry": "Automobile and Auto Components",
     "name": "Craftsman Automation",
-    "role": "Aluminium die-casting and powertrain machining for EVs",
+    "role": "Aluminium castings and machined powertrain parts for commercial vehicles, cars and two-wheelers",
     "strengths": [
-      "Established die-casting and machining manufacturing scale from its legacy ICE business supports the EV powertrain ramp"
+      "Strong in commercial-vehicle powertrain parts and aluminium castings",
+      "Industrial and aluminium-products customers diversify it beyond autos"
     ],
     "risks": [
-      "Die-casting and machining for EVs sits alongside a larger legacy ICE-component manufacturing base"
+      "The commercial-vehicle cycle swings its volumes",
+      "Capital-heavy machining capacity needs steady orders to pay back"
     ]
   },
   {
@@ -2391,16 +2401,16 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "dixon",
     "industry": "Consumer Durables",
     "name": "Dixon Technologies",
-    "role": "India's largest home-grown EMS company and biggest Indian phone assembler (Samsung, Motorola, Xiaomi, Vivo and others)",
+    "role": "India's largest EMS company (phones, TVs, appliances) using ECMS to move into camera modules, display modules and optical transceivers through JVs with Chinese partners",
     "strengths": [
-      "Brokerages (Macquarie, JPMorgan) call it the clearest MPMS beneficiary",
-      "Vivo JV approved (Jul 2026) adds a large anchor customer; ~₹1,100 Cr of phone exports in Q1 FY27",
-      "Building camera and display module plants that can earn part of the 1.5% sourcing bonus"
+      "Several ECMS approvals: camera modules via Kunshan Q Tech India and optical transceivers via Dixon Electroconnect (Jan 2026), display modules via Dixon Display Technologies (Mar 2026, ₹1,100 Cr)",
+      "Display JV with China's HKC received Press Note 3 approval on 9 Mar 2026",
+      "Scale: FY26 revenue ~₹48,900 Cr gives it captive demand for its own modules"
     ],
     "risks": [
-      "CLSA cut it to Underperform (Aug 2026): much of its sales may miss the hurdle unless exports grow",
-      "Kotak estimates MPMS adds only 0.14-0.22 percentage points to EBITDA margin",
-      "Thin margins and high customer concentration"
+      "Depends on Chinese partners (HKC, Q Tech) for technology and on government approvals for each JV",
+      "Very thin assembly margins (net margin ~3%) until components scale",
+      "Phone volumes concentrated in a few brands"
     ]
   },
   {
@@ -4933,16 +4943,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "lt",
     "industry": "Construction",
     "name": "Larsen & Toubro",
-    "role": "Largest private defence prime: K9 Vajra guns, warships, Sarvatra bridging sub-systems and missile/aerospace parts",
+    "role": "Builds the Mumbai-Ahmedabad bullet-train civil works and track, plus freight-corridor and metro packages",
     "strengths": [
-      "Won 100 more K9 Vajra-T guns for ₹7,629 Cr (Dec 2024), >80% indigenous work content",
-      "Builds warships at Kattupalli and supports BEML on the Sarvatra bridge (in the Sep 2026 AoN)",
-      "Huge balance sheet to fund private Make projects"
+      "Executes large multi-package civil and track contracts",
+      "Strongest balance sheet and record in Indian infrastructure"
     ],
     "risks": [
-      "Defence is a small share of a ~₹2.9L Cr revenue group",
-      "Many defence wins depend on foreign design partners",
-      "Lumpy order timing"
+      "Rail is a small part of a much larger group",
+      "Packages depend on funding and land-clearance timing"
     ]
   },
   {
@@ -5365,12 +5373,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "msumi",
     "industry": "Automobile and Auto Components",
     "name": "Motherson Sumi Wiring India",
-    "role": "Wiring harnesses for EV and ICE vehicles - ~40% share of the Indian harness market",
+    "role": "Wiring harnesses for cars, SUVs and two-wheelers; the main harness supplier to Maruti Suzuki and other carmakers",
     "strengths": [
-      "Market-leading ~40% share of the Indian wiring harness market across both EV and ICE vehicles"
+      "A harness goes into every petrol, diesel, CNG and electric vehicle, so volumes follow the whole market",
+      "Motherson group backing and a long relationship with the largest carmaker"
     ],
     "risks": [
-      "Revenue spans both EV and ICE harnesses - not purely an EV-only business even though harness-making itself is the core identity"
+      "Customer concentration in a few carmakers",
+      "Copper and wire costs are passed on to carmakers with a lag"
     ]
   },
   {
@@ -5566,12 +5576,11 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "name": "NTPC Green Energy",
     "role": "NTPC's renewable arm - India's largest PSU solar and wind IPP (listed Nov 2024)",
     "strengths": [
-      "Backed by NTPC's balance sheet and offtake relationships, with one of the largest renewable pipelines in India",
-      "Low cost of capital as a PSU subsidiary"
+      "NTPC's balance sheet and offtake relationships behind one of India's largest renewable pipelines, at a PSU cost of capital"
     ],
     "risks": [
-      "Valuation rests on a pipeline many times its operating base - execution pace matters most",
-      "PSU ownership limits how fast it can move on pricing and capital allocation"
+      "Valued on a pipeline many times its operating base, so execution pace drives the story",
+      "Mostly solar today; wind is a small share"
     ]
   },
   {
@@ -5784,30 +5793,34 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "oil",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Oil India",
-    "role": "Upstream oil and gas PSU that has won a graphite-vanadium block in Arunachal Pradesh (Nov 2024)",
+    "role": "Upstream oil and gas PSU producing in Assam and Rajasthan; owns the Numaligarh refinery, which is adding a polypropylene plant",
     "strengths": [
-      "Graphite is a battery anode input (anode makers sit in the PLI-ACC battery policy), so the block fits India's battery push"
+      "Gas from its Assam fields feeds North-East fertiliser and petrochemical plants",
+      "Numaligarh expansion adds polymer output"
     ],
     "risks": [
-      "Minerals are immaterial next to oil and gas",
-      "The block is at exploration stage"
+      "Earnings move with crude prices and government gas pricing",
+      "Ageing fields in Assam"
     ]
   },
   {
     "symbol": "OLAELEC",
     "key": "olaelec",
     "industry": "Automobile and Auto Components",
-    "name": "Ola Electric Mobility",
-    "role": "Electric-scooter maker and PLI-ACC's largest awardee (20 GWh) - the only awardee with a running cell line, at its Krishnagiri gigafactory in Tamil Nadu, using cells in its own scooters",
+    "name": "Ola Electric",
+    "role": "E-scooter and e-motorcycle maker with a cell plant in Tamil Nadu, now a much smaller player than at its 2024 peak",
     "strengths": [
-      "About 2.5 GWh operational, with an expansion to ~6 GWh due around end-Sep 2026 (Aug 2026 update); the only PLI-ACC line actually producing",
-      "Own 4680 'Bharat Cell' in scooters since Nov 2025 and sold to enterprise customers since Jan 2026; a larger 46100 LFP cell announced Apr 2026",
-      "Captive demand from its own scooters"
+      "Own cell (4680) plant and ferrite motors aimed at lower costs",
+      "Large factory capacity already built"
     ],
     "risks": [
-      "Missed the Dec 2024 PLI milestone; on 12 Aug 2026 MHI revised its timelines (incentives of up to ₹7,240 Cr, paid quarterly, through CY2031) and Ola reversed its ₹57 Cr penalty provision - payouts still depend on hitting the new targets",
-      "New targets of 12 GWh by Jul 2027 and 20 GWh by end-FY28 are far above today's running capacity",
-      "Loss-making scooter business funds the cell plant; market share has fallen"
+      "Share fell to about 5% in Oct 2026, fifth place (Vahan), from the lead in 2024",
+      "Losses, service complaints and regulatory scrutiny",
+      "Cash needed for cells and new models"
+    ],
+    "aka": [
+      "ola electric mobility",
+      "ola"
     ]
   },
   {
@@ -6503,14 +6516,15 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "RELIANCE",
     "key": "reliance",
     "industry": "Oil Gas & Consumable Fuels",
-    "name": "Reliance Industries (Reliance New Energy)",
-    "role": "Integrated polysilicon-to-module gigacomplex under development at Jamnagar, through its wholly owned Reliance New Energy arm",
+    "name": "Reliance Industries",
+    "role": "India's largest refiner and petrochemical maker (Jamnagar, Hazira, Dahej): polymers, polyester chain, PVC and aromatics that feed the rest of the chain",
     "strengths": [
-      "Reliance Industries' balance sheet and execution track record back one of the few fully-integrated polysilicon-to-module projects announced in India"
+      "Integrated refining and cracking gives the lowest cost",
+      "Supplies benzene, paraxylene and polymers to Indian makers"
     ],
     "risks": [
-      "Solar is a small, separately undisclosed slice of a conglomerate driven by oil-to-chemicals, retail and digital services",
-      "Project is still pre-commissioning at the scale needed to meaningfully close India's polysilicon gap"
+      "Petrochemicals are a small part of a group with telecom and retail",
+      "Gulf crude supply disruption"
     ]
   },
   {
@@ -6751,12 +6765,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "schneider",
     "industry": "Capital Goods",
     "name": "Schneider Electric Infrastructure",
-    "role": "Power distribution and electrical infrastructure (switchgear, transformers) for DC power rooms",
+    "role": "Schneider's listed Indian arm making distribution transformers, MV switchgear and grid automation (also in the data-centre sector)",
     "strengths": [
-      "Access to parent Schneider Electric's global data-centre power and automation technology gives it a reference-architecture edge over purely domestic switchgear makers"
+      "Distribution transformers and switchgear for utilities and data centres",
+      "Turned around from losses to steady profits"
     ],
     "risks": [
-      "Order book spans utility, industrial and DC customers - DC-specific share is undisclosed"
+      "Distribution-level more than transmission exposure",
+      "Parent royalties and transfer pricing"
     ]
   },
   {
@@ -7370,12 +7386,12 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "tatapower",
     "industry": "Power",
     "name": "Tata Power",
-    "role": "Solar cells and modules (4.3 GW Tirunelveli plant), EPC, rooftop (Tata Power Solar) and utility-scale generation, alongside its core T&D and conventional generation business",
+    "role": "Diversified generation across thermal, hydro (incl. pumped storage), solar and wind, plus transmission & distribution",
     "strengths": [
-      "Tata Power Solar's established EPC and rooftop brand plus the parent's large power-generation balance sheet back the solar build-out"
+      "Rare fully diversified listed generation portfolio spanning thermal, hydro/pumped-storage, solar and wind, backed by a large integrated T&D business"
     ],
     "risks": [
-      "Solar EPC/generation is one segment within a much larger diversified T&D, renewable and conventional power generation business - not separately disclosed"
+      "Generation is spread thin across many technologies within a much larger diversified T&D and power-generation business - no single segment dominates"
     ]
   },
   {
@@ -8126,12 +8142,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "voltas",
     "industry": "Consumer Durables",
     "name": "Voltas",
-    "role": "Precision air conditioning and cooling for data-centre halls",
+    "role": "Tata group's room-AC leader and air-cooler brand, with Voltbek (a JV with Turkey's Arçelik) selling refrigerators and washing machines; its projects arm is covered in Real Estate",
     "strengths": [
-      "Market-leading brand and nationwide installation/service network in Indian air conditioning gives it an incumbent's reach as cooling demand scales with new DC capacity"
+      "Sold 10 lakh room ACs in the first 81 days of FY27; volumes up 45% in Q1 FY27 with about 17% market share",
+      "Tata brand and the widest AC dealer reach"
     ],
     "risks": [
-      "Data centres are one of several end-markets alongside residential/commercial AC - DC-specific revenue isn't separately disclosed"
+      "Very seasonal: a mild summer leaves channel stock and discounts",
+      "Compressor imports and copper costs",
+      "Voltbek still building scale in fridges and washers"
+    ],
+    "aka": [
+      "voltas",
+      "voltbek"
     ]
   },
   {

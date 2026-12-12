@@ -191,3 +191,103 @@ test("a preview edition opens on What to expect: first chip and first section, l
   const none = render({ ...CLOSED, data: { ...rest, preview: { session: part.session, articles: [] } } }, "signed-out");
   assert.ok(!none.includes('id="expect"') && !none.includes(">What to expect<"));
 });
+
+test("the masthead's Today button: filled and current on the latest edition, an outline link back to /daily on older ones", () => {
+  const meta = { editionDate: OPEN.editionDate, covers: OPEN.covers, marketDay: OPEN.marketDay, prev: "2026-12-06" };
+  const todayLink = (html: string) => html.match(/<a[^>]*href="\/daily"[^>]*>Today<\/a>/)?.[0] ?? "";
+  const latest = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" latest />));
+  assert.ok(latest, "Today links to /daily on the latest edition");
+  assert.match(latest, /aria-current="page"/);
+  assert.match(latest, /bg-accent/);
+  const older = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />));
+  assert.ok(older, "Today links to /daily on an older edition");
+  assert.doesNotMatch(older, /aria-current/);
+  assert.doesNotMatch(older, /bg-accent/);
+  // Order: the previous edition, then Today, then All editions.
+  const html = renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />);
+  const at = (s: string) => html.indexOf(s);
+  assert.ok(at("Previous edition") < at(">Today<") && at(">Today<") < at(">All editions<"));
+});
+
+test("After the bell: one closed row per industry with its count and first companies; followed industries first, still closed", () => {
+  const bell = (html: string) => html.slice(html.indexOf('<section id="bell"'), html.indexOf("</section>", html.indexOf('<section id="bell"')));
+  const rows = OPEN.data.afterBell!;
+  const industries = new Set(rows.map((f) => f.sectorSlug ?? "-"));
+  const signedOut = bell(render(OPEN, "signed-out"));
+  assert.equal((signedOut.match(/<details/g) ?? []).length, industries.size, "one row per industry");
+  assert.doesNotMatch(signedOut, /<details[^>]*open/, "all closed");
+  for (const f of rows) assert.ok(signedOut.includes(f.companyName.replace(/&/g, "&amp;")), `${f.companyName} is in the HTML while closed`);
+  // A reader who follows the last row's industry sees it first, marked Following, still closed.
+  const last = rows[rows.length - 1].sectorSlug!;
+  const personal = { ...OPEN.personal, empty: false, industries: [{ slug: last, name: last }] } as unknown as PersonalProp;
+  const mine = bell(render(OPEN, personal));
+  const firstDetails = mine.slice(mine.indexOf("<details"), mine.indexOf("</summary>"));
+  assert.doesNotMatch(firstDetails, /<details[^>]*open/);
+  assert.match(firstDetails, /Following/);
+  assert.ok(firstDetails.includes(rows[rows.length - 1].companyName.split(" ")[0]), "the followed industry's company is in the first row");
+});
+
+test("After the bell: late news links on one story fold into one link that names how many more outlets had it", () => {
+  const story = (source: string, hhmm: string, headline: string) => ({
+    headline, source, url: `https://x.test/${source}`, publishedAt: `2026-12-06T${hhmm}:00+05:30`, ticker: "SUNPHARMA",
+    companyName: "Sun Pharmaceutical Industries", companySlug: null, sectorSlug: "pharma", score: 0,
+  });
+  const late = { filings: [], headlines: [
+    story("Outlet A", "20:00", "Sun Pharma completes $11.75-bn Organon acquisition"),
+    story("Outlet B", "21:00", "Sun Pharma completes Organon acquisition, joins global top 25"),
+    story("Outlet C", "22:00", "Sun Pharma Completes $11.75 Billion Organon Acquisition"),
+  ] };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  assert.equal((html.match(/Organon/g) ?? []).length, 1, "one link, not three");
+  assert.match(html, /Outlet A[^]*\+2 more sources/, "the first to report it is kept");
+  assert.match(html, /1 news story in 1 industry/, "the late row says what it holds");
+  const b = html.indexOf('<section id="bell"');
+  assert.ok(html.indexOf("Filed late", b) > html.indexOf("<details", b), "the day's own filings come before the late row");
+});
+
+test("After the bell: late links stored before a news rule was added are left out (a wrestling card under Trent)", () => {
+  const s = (headline: string, source: string, ticker: string, companyName: string, sectorSlug: string) => ({
+    headline, source, url: `https://x.test/${source}`, publishedAt: "2026-12-06T20:00:00+05:30", ticker, companyName, companySlug: null, sectorSlug, score: 0,
+  });
+  const late = { filings: [], headlines: [
+    s("ROH on HonorClub results (12/10): Mistico, Mascara Dorada, and The Rascalz vs. Jay Lethal, Rocky Romero, and Trent Beretta", "Pro Wrestling Dot Net", "TRENT", "Trent", "consumerbrands"),
+    s("Trent shares rise 4% after Q2 results beat estimates", "Business Standard", "TRENT", "Trent", "consumerbrands"),
+  ] };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  assert.doesNotMatch(html, /HonorClub/);
+  assert.match(html, /Trent shares rise/, "the real Trent story stays");
+});
+
+test("After the bell: a company's late links past its newest three fold under 'N more on <company>'; rows from another day name their weekday", () => {
+  const topics = ["order win at Gujarat port", "Q2 profit doubles", "new plant opens in Pune", "rating upgrade by ICRA", "board meeting set for Friday", "fund raise of Rs 500 crore"];
+  const late = { filings: [], headlines: topics.map((t, i) => ({
+    headline: `AceVector ${t}`, source: `Outlet ${i}`, url: `https://x.test/${i}`, publishedAt: `2026-12-06T${String(14 + i)}:00:00+05:30`,
+    ticker: "ACEVECTOR", companyName: "AceVector", companySlug: null, sectorSlug: "consumerinternet", score: 0,
+  })).concat([{
+    headline: "Swiggy Instamart adds 40 dark stores", source: "Outlet S", url: "https://x.test/s", publishedAt: "2026-12-07T00:30:00+05:30",
+    ticker: "SWIGGY", companyName: "Swiggy", companySlug: null, sectorSlug: "consumerinternet", score: 0,
+  }]) };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  assert.match(html, /3 more on AceVector/);
+  const fold = html.indexOf("3 more on AceVector");
+  for (const t of ["fund raise", "board meeting", "rating upgrade"]) assert.ok(html.indexOf(`AceVector ${t}`) < fold, `${t}: newest three shown`);
+  for (const t of ["new plant", "Q2 profit", "order win"]) assert.ok(html.indexOf(`AceVector ${t}`) > fold, `${t}: folded`);
+  assert.match(html, /12:30 am<span class="block">Mon<\/span>/, "the after-midnight link says it is Monday's");
+  assert.doesNotMatch(html, /7:00 pm<span class="block">/, "the late day's own rows carry no weekday");
+});
+
+test("After the bell: rows group by today's home industries, so a home fixed after publishing regroups the edition", () => {
+  const s = (headline: string, ticker: string, companyName: string, stored: string, i: number) => ({
+    headline, source: `Outlet ${i}`, url: `https://x.test/h${i}`, publishedAt: `2026-12-06T2${i}:00:00+05:30`, ticker, companyName, companySlug: null, sectorSlug: stored, score: 0,
+  });
+  const late = { filings: [], headlines: [
+    s("JSW Infrastructure Q2 profit rises 12% on higher cargo volumes", "JSWINFRA", "JSW Infrastructure", "chemicals", 1), // stored under Chemicals
+    s("V-Guard Industries Q2 profit rises 18% on strong summer demand", "VGUARD", "V-Guard Industries", "realestate", 2), // stored under Real Estate
+  ] };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  const group = (name: string) => html.slice(html.indexOf(`>${name}<`), html.indexOf("</details>", html.indexOf(`>${name}<`)));
+  assert.match(group("Other covered companies"), /JSW Infrastructure Q2/, "a company covered only in passing is not filed under Chemicals");
+  assert.match(group("Retail &amp; Consumer Brands"), /V-Guard Industries Q2/, "V-Guard under its hand-set home");
+  assert.doesNotMatch(html, />Real Estate</);
+  assert.doesNotMatch(html, />Chemicals &amp; Agrochem</);
+});

@@ -48,15 +48,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "aplapollo",
     "industry": "Capital Goods",
     "name": "APL Apollo Tubes",
-    "role": "India's largest structural steel tube maker - tubes for building frames, roofing, façades and warehouses",
+    "role": "India's largest structural steel tube maker, turning hot-rolled coil into hollow sections, roofing and pre-galvanised tubes sold through distributors across India",
     "strengths": [
-      "High ROCE and FY26 profit up ~59% to ₹1,203 Cr",
-      "Brand and dealer network let it charge more than commodity steel",
-      "Benefits as steel framing replaces concrete in some buildings"
+      "Record Q2 FY27 volume of 963,143 t (+13%) from about 5 Mt of capacity across 11 plants",
+      "Brand and dealer reach let it earn more per tonne than the coil it buys",
+      "Plans to reach 7-8 Mt of capacity by FY28"
     ],
     "risks": [
-      "Steel price swings affect volumes and inventory",
-      "Rich valuation"
+      "Steel coil price swings hit dealer stocking and margins",
+      "Export and UAE volumes fell in Q2 FY27",
+      "Rich valuation - see the figures"
+    ],
+    "aka": [
+      "apl apollo"
     ]
   },
   {
@@ -373,16 +377,18 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "bharatforg",
     "industry": "Automobile and Auto Components",
     "name": "Bharat Forge",
-    "role": "Private artillery, armoured vehicle and ammunition maker through Kalyani Strategic Systems (KSSL)",
+    "role": "Kalyani group forging major - crankshafts and front axles for trucks and cars worldwide, plus defence, aerospace and EV driveline",
     "strengths": [
-      "Defence order book ₹11,196 Cr (end Q1 FY27); defence revenue +87.5% YoY in Q1 FY27",
-      "60% share of the ~₹6,900 Cr ATAGS gun order",
-      "KSSL EBITDA margin rose to 17.2% (Q1 FY27); exports of artillery and shells"
+      "Global supplier of truck crankshafts and axles",
+      "Defence and aerospace orders diversify income"
     ],
     "risks": [
-      "Defence is still a minority of a mostly auto-forging business",
-      "ATAGS revenue waits on remaining approvals",
-      "Q1 FY27 group loss from a one-off German restructuring charge"
+      "US and European truck cycles and tariffs",
+      "Overseas subsidiaries' losses"
+    ],
+    "aka": [
+      "kalyani",
+      "bharat forge"
     ]
   },
   {
@@ -593,16 +599,16 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "dixon",
     "industry": "Consumer Durables",
     "name": "Dixon Technologies",
-    "role": "India's largest home-grown EMS company and biggest Indian phone assembler (Samsung, Motorola, Xiaomi, Vivo and others)",
+    "role": "India's largest EMS company (phones, TVs, appliances) using ECMS to move into camera modules, display modules and optical transceivers through JVs with Chinese partners",
     "strengths": [
-      "Brokerages (Macquarie, JPMorgan) call it the clearest MPMS beneficiary",
-      "Vivo JV approved (Jul 2026) adds a large anchor customer; ~₹1,100 Cr of phone exports in Q1 FY27",
-      "Building camera and display module plants that can earn part of the 1.5% sourcing bonus"
+      "Several ECMS approvals: camera modules via Kunshan Q Tech India and optical transceivers via Dixon Electroconnect (Jan 2026), display modules via Dixon Display Technologies (Mar 2026, ₹1,100 Cr)",
+      "Display JV with China's HKC received Press Note 3 approval on 9 Mar 2026",
+      "Scale: FY26 revenue ~₹48,900 Cr gives it captive demand for its own modules"
     ],
     "risks": [
-      "CLSA cut it to Underperform (Aug 2026): much of its sales may miss the hurdle unless exports grow",
-      "Kotak estimates MPMS adds only 0.14-0.22 percentage points to EBITDA margin",
-      "Thin margins and high customer concentration"
+      "Depends on Chinese partners (HKC, Q Tech) for technology and on government approvals for each JV",
+      "Very thin assembly margins (net margin ~3%) until components scale",
+      "Phone volumes concentrated in a few brands"
     ]
   },
   {
@@ -1808,12 +1814,11 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "name": "NTPC Green Energy",
     "role": "NTPC's renewable arm - India's largest PSU solar and wind IPP (listed Nov 2024)",
     "strengths": [
-      "Backed by NTPC's balance sheet and offtake relationships, with one of the largest renewable pipelines in India",
-      "Low cost of capital as a PSU subsidiary"
+      "NTPC's balance sheet and offtake relationships behind one of India's largest renewable pipelines, at a PSU cost of capital"
     ],
     "risks": [
-      "Valuation rests on a pipeline many times its operating base - execution pace matters most",
-      "PSU ownership limits how fast it can move on pricing and capital allocation"
+      "Valued on a pipeline many times its operating base, so execution pace drives the story",
+      "Mostly solar today; wind is a small share"
     ]
   },
   {
@@ -1892,13 +1897,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "oil",
     "industry": "Oil Gas & Consumable Fuels",
     "name": "Oil India",
-    "role": "Upstream oil and gas PSU that has won a graphite-vanadium block in Arunachal Pradesh (Nov 2024)",
+    "role": "Upstream oil and gas PSU producing in Assam and Rajasthan; owns the Numaligarh refinery, which is adding a polypropylene plant",
     "strengths": [
-      "Graphite is a battery anode input (anode makers sit in the PLI-ACC battery policy), so the block fits India's battery push"
+      "Gas from its Assam fields feeds North-East fertiliser and petrochemical plants",
+      "Numaligarh expansion adds polymer output"
     ],
     "risks": [
-      "Minerals are immaterial next to oil and gas",
-      "The block is at exploration stage"
+      "Earnings move with crude prices and government gas pricing",
+      "Ageing fields in Assam"
     ]
   },
   {
@@ -2493,12 +2499,19 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "voltas",
     "industry": "Consumer Durables",
     "name": "Voltas",
-    "role": "Precision air conditioning and cooling for data-centre halls",
+    "role": "Tata group's room-AC leader and air-cooler brand, with Voltbek (a JV with Turkey's Arçelik) selling refrigerators and washing machines; its projects arm is covered in Real Estate",
     "strengths": [
-      "Market-leading brand and nationwide installation/service network in Indian air conditioning gives it an incumbent's reach as cooling demand scales with new DC capacity"
+      "Sold 10 lakh room ACs in the first 81 days of FY27; volumes up 45% in Q1 FY27 with about 17% market share",
+      "Tata brand and the widest AC dealer reach"
     ],
     "risks": [
-      "Data centres are one of several end-markets alongside residential/commercial AC - DC-specific revenue isn't separately disclosed"
+      "Very seasonal: a mild summer leaves channel stock and discounts",
+      "Compressor imports and copper costs",
+      "Voltbek still building scale in fridges and washers"
+    ],
+    "aka": [
+      "voltas",
+      "voltbek"
     ]
   },
   {

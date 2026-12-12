@@ -9,7 +9,7 @@ import { Edition, type PersonalProp } from "@/components/daily/Edition";
 import { dayDate } from "@/components/daily/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { dailyEnabled } from "@/lib/daily/enabled";
-import { editionOrError, personalOn } from "@/lib/daily/page-data";
+import { editionOrError, latestEditionDate, personalOn } from "@/lib/daily/page-data";
 import { NOT_FOUND_METADATA, UNAVAILABLE_ROBOTS, shareMeta } from "@/lib/site";
 import { editionDescription, editionHeadline, editionLd } from "../meta";
 
@@ -60,11 +60,14 @@ export default async function EditionPage({ params }: Props) {
   const user = await getCurrentUser();
   // The reader's section (page-data personalOn); a failed read is its could-not-load state, not the page's.
   const personal: PersonalProp = await personalOn(date, user?.id ?? null, now);
+  // The masthead's Today button shows as current when this date is the newest published edition. A failed
+  // read only leaves it as a plain link.
+  const latest = (await latestEditionDate(now).catch(() => null)) === view.editionDate;
   return (
     <>
       <SiteHeader />
       <main className="flex w-full min-w-0 flex-1 flex-col">
-        <Edition meta={view} data={view.data} personal={personal} />
+        <Edition meta={view} data={view.data} personal={personal} latest={latest} />
         <JsonLd
           graph={[
             breadcrumbLd([

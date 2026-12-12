@@ -54,8 +54,32 @@ const homePenalty = (slug: string, s: SectorDef) => {
   return s.muted ? 100 + rank : s.category === "index" ? 50 + rank : 0;
 };
 
-/** Every listed ticker's home, computed from a registry (the real one below; tests pass variants). */
-export function homesFor(products: Record<string, SectorDef>): Map<string, Home> {
+// Homes the strongest-link rule gets wrong, set by hand (owner, 13 Dec 2026). The rule ties often
+// (V-Guard is as strong in Real Estate as in Consumer Brands) and then the earlier page wins, and a
+// policy page can outrank the company's own industry (Tata Power on the solar scheme page). Each
+// target must be a page that already lists the company: its pop-up shows that page's record.
+export const HOME_OVERRIDES: Record<string, string> = {
+  // Power producers and their EPC arms: Energy Generation, not the solar-module scheme page.
+  ACMESOLAR: "energy", NTPCGREEN: "energy", TATAPOWER: "energy", CLEANMAX: "energy", JNPR: "energy", SWSOLAR: "energy", WAAREERTL: "energy",
+  // Towers, switchgear and line hardware.
+  KARAMTARA: "transmission", SCHNEIDER: "transmission", SALASAR: "transmission",
+  // Auto components and two-wheelers.
+  SUNDRMFAST: "autos", CRAFTSMAN: "autos", PRICOLLTD: "autos", MSUMI: "autos", BHARATFORG: "autos", OLAELEC: "autos",
+  // Appliances and air conditioners.
+  VGUARD: "consumerbrands", "BOSCH-HCIL": "consumerbrands", VOLTAS: "consumerbrands",
+  APLAPOLLO: "metals",
+  CGPOWER: "machinery", NRBBEARING: "machinery",
+  // Refiners, oil producers and specialty chemicals.
+  RELIANCE: "chemicals", BPCL: "chemicals", OIL: "chemicals", NEOGEN: "chemicals",
+  MEDIASSIST: "insurance",
+  DIXON: "ecms",
+  // An EPC conglomerate: medium in railways, real estate and transmission alike. Railways, so its P/E
+  // peers are contractors, not property developers (primaryIndustry in ./companies).
+  LT: "railways",
+};
+
+/** Every listed ticker's home, computed from a registry (the real one below; tests pass variants), then `overrides`. */
+export function homesFor(products: Record<string, SectorDef>, overrides: Record<string, string> = {}): Map<string, Home> {
   const best = new Map<string, Home>();
   // Companies an industry or policy maps in the chain itself (not only as a lender or enabler beside it).
   const direct = new Set<string>();
@@ -83,9 +107,47 @@ export function homesFor(products: Record<string, SectorDef>): Map<string, Home>
       const t = sup.f?.ticker;
       if (sup.listed && t && !best.has(t)) best.set(t, { slug, key, weight: -Infinity });
     }
+  for (const [t, slug] of Object.entries(overrides)) {
+    let pick: Home | null = null;
+    for (const z of products[slug]?.zones ?? [])
+      for (const link of z.suppliers) {
+        const key = companyLinkKey(link);
+        const sup = products[slug].suppliers[key];
+        if (sup?.listed && sup.f?.ticker === t && (!pick || linkWeight(link) > pick.weight)) pick = { slug, key, weight: linkWeight(link) };
+      }
+    if (pick) best.set(t, pick);
+  }
   return best;
 }
-const homes = () => (homeByTicker ??= homesFor(PRODUCTS));
+const homes = () => (homeByTicker ??= homesFor(PRODUCTS, HOME_OVERRIDES));
+
+/**
+ * Listed companies a live industry or policy names only in passing: as a lender, enabler or minor
+ * supplier beside the chain (a side link), never above medium strength there, and with no hand-set
+ * home. JSW Infrastructure (ports) appears only as a low side link in Chemicals; listing its news
+ * under Chemicals would misread it. RITES, a high side link in Railways, is not one of them.
+ */
+export function coveredInPassingFor(products: Record<string, SectorDef>, overrides: Record<string, string> = {}): Set<string> {
+  const direct = new Set<string>();
+  const strongest = new Map<string, number>();
+  for (const sector of Object.values(products)) {
+    if (sector.muted || sector.category === "index") continue;
+    for (const z of sector.zones)
+      for (const link of z.suppliers) {
+        const sup = sector.suppliers[companyLinkKey(link)];
+        const t = sup?.f?.ticker;
+        if (!sup?.listed || !t) continue;
+        if (!isSideLink(link)) direct.add(t);
+        strongest.set(t, Math.max(strongest.get(t) ?? -Infinity, linkWeight(link)));
+      }
+  }
+  const out = new Set<string>();
+  for (const [t, w] of strongest) if (!direct.has(t) && w < 2 /* a high side link weighs 2.5, a medium one 1.5 */ && !(t in overrides)) out.add(t);
+  return out;
+}
+let passing: Set<string> | null = null;
+/** True when the site's industries name this company only in passing (coveredInPassingFor). */
+export const coveredOnlyInPassing = (ticker: string) => (passing ??= coveredInPassingFor(PRODUCTS, HOME_OVERRIDES)).has(ticker);
 
 /** The sector (slug) and supplier key that describe a listed company everywhere it is shown once. */
 export function primaryLink(ticker: string): { slug: string; key: string } | null {

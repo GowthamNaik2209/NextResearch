@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The blog PDFs live outside public/ and are streamed by the download route handler, so tell
+  // the file tracer to ship them with it. Keys are picomatch route globs: brackets are escaped.
+  outputFileTracingIncludes: {
+    "/blog/\\[slug\\]/download": ["./content/blog/pdfs/**"],
+  },
   // Company pages that were indexed under a slug we no longer use, sent to the company that took
   // the business over (railways keyAliases), so old search results and links still land.
   async redirects() {

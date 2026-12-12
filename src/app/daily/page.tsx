@@ -69,7 +69,7 @@ export default async function DailyPage() {
       <SiteHeader />
       <main className="flex w-full min-w-0 flex-1 flex-col">
         {view ? (
-          <Edition meta={view} data={view.data} personal={got!.personal} />
+          <Edition meta={view} data={view.data} personal={got!.personal} latest />
         ) : got ? (
           <DailyEmpty>
             No edition has been published yet. Each edition covers one day in Indian markets and goes live at midnight IST.

@@ -1,6 +1,6 @@
 import { before, test } from "node:test";
 import assert from "node:assert/strict";
-import { INDEX_HOME_RANK, findSupplierByTicker, getSector, homesFor, isSideLink, linkWeight, listSectors, primaryLink, primarySector, type SectorDef } from "./index";
+import { HOME_OVERRIDES, INDEX_HOME_RANK, coveredOnlyInPassing, findSupplierByTicker, getSector, homesFor, isSideLink, linkWeight, listSectors, primaryLink, primarySector, type SectorDef } from "./index";
 import { PRODUCTS as PRODUCTS_RAW } from "./products";
 import { NEW_COMPANIES } from "./indices/broad/new-companies";
 import { CONSTITUENTS as C_MID } from "./indices/broad/niftymidcap150.generated";
@@ -39,13 +39,13 @@ test("every listed company has the same home sector on every surface", () => {
   }
 });
 
-test("a company's home is its strongest link in a live sector", () => {
+test("a company's home is its strongest link in a live sector (hand-set homes aside)", () => {
   // An index (the Nifty 50) is a home only for a company no industry or policy maps (homes() in index.ts).
   for (const s of listSectors().filter((x) => !x.muted && x.category !== "index"))
     for (const z of s.zones)
       for (const link of z.suppliers) {
         const sup = s.suppliers[typeof link === "string" ? link : link.key];
-        if (!sup?.listed || !sup.f?.ticker) continue;
+        if (!sup?.listed || !sup.f?.ticker || sup.f.ticker in HOME_OVERRIDES) continue;
         const home = primaryLink(sup.f.ticker)!;
         const homeSector = getSector(home.slug)!;
         const homeWeight = Math.max(
@@ -97,7 +97,7 @@ for (const [label, homeOf] of [
   });
 
 test("broad indices unmuted: no covered company changes home", () => {
-  const unmuted = homesFor(unmutedBroad());
+  const unmuted = homesFor(unmutedBroad(), HOME_OVERRIDES);
   for (const p of listCompanyPages()) {
     if (NEW_TICKERS.includes(p.ticker)) continue;
     assert.equal(unmuted.get(p.ticker)?.slug, primarySector(p.ticker), p.ticker);
@@ -114,10 +114,9 @@ test("primary industry: a direct industry link over a policy or index home, neve
   assert.equal(of("TATAPOWER"), "energy");
   assert.equal(of("TMPV"), "autos"); // a carmaker's home is Automobiles; its EV link is one of its industries
   assert.equal(of("SBIN"), "banks"); // mapped directly in Banks & NBFCs; its real-estate home-loan link stays a side link
-  // Ties go to the industry it has more of: Tata Power's four energy layers beat one transmission layer.
-  assert.equal(of("BHARATFORG"), "aerospace");
-  // L&T is a medium link in railways, real estate and transmission EPC alike; the tie goes to the
-  // first, so its P/E sits beside railway contractors, not property developers.
+  assert.equal(of("BHARATFORG"), "autos"); // hand-set home (HOME_OVERRIDES): a forgings maker, mostly for vehicles
+  // L&T is a medium link in railways, real estate and transmission EPC alike; its hand-set home is
+  // railways, so its P/E sits beside railway contractors, not property developers.
   assert.equal(of("LT"), "railways");
   assert.equal(of("20MICRONS"), "rareearth");
   for (const p of byTicker.values()) {
@@ -163,4 +162,25 @@ test("every index has a home rank (no silent 0, which would rank it with the Nif
   const indices = listSectors().filter((x) => x.category === "index").map((x) => x.slug);
   assert.ok(indices.length >= 4);
   for (const slug of indices) assert.ok(Object.hasOwn(INDEX_HOME_RANK, slug), `${slug} has no INDEX_HOME_RANK`);
+});
+
+test("hand-set homes: each target already lists the company, and the examples land where the owner approved", () => {
+  for (const [t, slug] of Object.entries(HOME_OVERRIDES)) {
+    assert.equal(primarySector(t), slug, `${t}: ${slug} does not list it, so the override was skipped`);
+    assert.ok(findSupplierByTicker(t), `${t}: home record`);
+  }
+  const want: Record<string, string> = {
+    TATAPOWER: "energy", NTPCGREEN: "energy", KARAMTARA: "transmission", SUNDRMFAST: "autos", PRICOLLTD: "autos", VGUARD: "consumerbrands",
+    VOLTAS: "consumerbrands", APLAPOLLO: "metals", CGPOWER: "machinery", RELIANCE: "chemicals", BPCL: "chemicals", MEDIASSIST: "insurance", DIXON: "ecms", LT: "railways",
+  };
+  for (const [t, slug] of Object.entries(want)) assert.equal(primarySector(t), slug, t);
+  // Left by the rule, on purpose: module makers on the solar page, Sona BLW in EV 4-wheelers, suppliers in the industry they serve.
+  for (const [t, slug] of Object.entries({ WAAREEENER: "solarmodules", PREMIERENE: "solarmodules", SONACOMS: "ev4w", ASIANPAINT: "realestate", UFLEX: "fmcg", PIIND: "chemicals" }))
+    assert.equal(primarySector(t), slug, t);
+});
+
+test("covered only in passing: a company the industries name only as a low or medium side link, with no hand-set home", () => {
+  for (const t of ["JSWINFRA", "GESHIP", "SCI", "ONGC", "ADANIPORTS", "ENGINERSIN"]) assert.ok(coveredOnlyInPassing(t), t);
+  // A high side link (RITES in Railways), a direct link, or a hand-set home keeps the company's industry.
+  for (const t of ["RITES", "RELIGARE", "MEDIASSIST", "HDFCBANK", "ASIANPAINT", "TATAPOWER"]) assert.ok(!coveredOnlyInPassing(t), t);
 });

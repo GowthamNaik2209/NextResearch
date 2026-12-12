@@ -29,6 +29,7 @@ export function SiteFooter() {
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
             <Link href="/docs" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Analysis</Link>
+            <Link href="/blog" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Blog</Link>
             <Link href="/companies" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Companies A-Z</Link>
             <Link href="/connections" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Connected companies</Link>
             <Link href="/baskets" className="inline-flex items-center hover:text-ink pointer-coarse:min-h-9">Baskets</Link>

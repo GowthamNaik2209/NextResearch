@@ -42,6 +42,15 @@ export type EventParams = {
   view_stock: { ticker: string };
   /** A tab inside the stock pop-up other than the one it opened on. */
   view_stock_tab: { ticker: string; tab: string };
+  // Blog
+  /** A post's PDF started downloading (the button, or the automatic start after logging in). */
+  blog_download: { post: string };
+  /** A post's PDF opened in the reader pop-up (anyone can read; downloading needs an account). */
+  blog_read: { post: string };
+  /** A post liked (on: true) or unliked. */
+  blog_like: { post: string; on: boolean };
+  /** A comment posted; `held` when it waits for review. */
+  blog_comment: { post: string; held: boolean };
 };
 
 export type EventName = keyof EventParams;
