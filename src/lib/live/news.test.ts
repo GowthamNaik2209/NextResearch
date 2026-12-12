@@ -2047,3 +2047,26 @@ test("isCompanyHeadline: the same checks as the news fetch, for headlines stored
   assert.ok(!isCompanyHeadline("Infosys Limited Tokenized Stock (Coinbase) USD (INFYC-USD) Cryptocurrency Profile & Facts", { name: "Infosys", ticker: "INFY" }));
   assert.ok(isCompanyHeadline("Infosys wins $1.5 billion deal from European bank", { name: "Infosys", ticker: "INFY" }));
 });
+
+test("namesakes abroad, foreign listings, quote pages and low-quality sources are not the company's news", () => {
+  const no = (h: string, name: string, ticker: string, source = "Some Outlet") => assert.equal(isCompanyHeadline(h, { name, ticker }, source), false, h);
+  const yes = (h: string, name: string, ticker: string, source = "Some Outlet") => assert.equal(isCompanyHeadline(h, { name, ticker }, source), true, h);
+  // Seen in the 11-13 Dec 2026 editions.
+  no("Severn Trent (LSE:SVT) Gains Ground After A Higher Interim Dividend", "Trent", "TRENT");
+  no("Trident Digital Tech Holdings (TDTH) Stock Chart", "Trident", "TRIDENT");
+  no("Ethos (LIFE) Reaches One Million Policies; Q3 Revenue Rose 151% to $235M", "Ethos", "ETHOSLTD");
+  no("Global Health Clinics Ltd. (L000.SG) Stock Major Holders", "Global Health", "MEDANTA");
+  no("ICICI Bank (NYSE:IBN) Hits New 12-Month High - Time to Buy?", "ICICI Bank", "ICICIBANK");
+  no("Briscoe Wind Sees PPA and REC Revenue Rise in Q1", "REC Ltd", "RECLTD");
+  no("Senco Gold Share Price", "Senco Gold", "SENCO");
+  no("Equity in earnings of Vishwas Refoils - BSE:VRCL", "Vishwas Refoils", "VRCL");
+  no("ICICI Bank shares in focus", "ICICI Bank", "ICICIBANK", "Zacks Investment Research");
+  no("PI Industries शेयर में तेजी", "PI Industries", "PIIND", "Facebook");
+  // The real ones stay.
+  yes("Trent Q2 results: Zudio drives 20% revenue growth", "Trent", "TRENT");
+  yes("Trident shares rise after textile export order", "Trident", "TRIDENT");
+  yes("Ethos Ltd shares jump 6% as luxury watch sales grow", "Ethos", "ETHOSLTD");
+  yes("REC Ltd sanctions Rs 5,000 crore loan for wind and solar projects", "REC Ltd", "RECLTD");
+  yes("Senco Gold share price jumps 8% on strong festive sales", "Senco Gold", "SENCO");
+  yes("ICICI Bank Q2 profit rises 14%", "ICICI Bank", "ICICIBANK");
+});

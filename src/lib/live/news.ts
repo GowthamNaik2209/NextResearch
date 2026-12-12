@@ -34,7 +34,7 @@ export const NOISE_TITLE = new RegExp(
 // Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
 // Dec 2026: Yahoo's "interactive stock chart" pages for foreign funds and options, crypto "tokenized stock" profiles.
 const QUOTE_PAGE =
-  /\binteractive stock chart\b|\btokeni[sz]ed stock\b|\bcryptocurrency profile\b|\((?:NSE|BSE)?:?\s*[A-Z0-9&-]+\.(?:NS|BO)\)|\b(stock|share) price,? (news|quote|chart|live|today)\b|\bquote (&|and) history\b|\b(live|real[- ]time) (stock|share) price\b|\bstock quote\b|\bshare price (&|and) (chart|news)\b|(&|and) history$|\bis rated (strong )?(buy|sell|hold)\b/i;
+  /\binteractive stock chart\b|\bstock (?:chart|major holders)\b|\bequity in earnings of\b|\bshare price$|\btokeni[sz]ed stock\b|\bcryptocurrency profile\b|\((?:NSE|BSE)?:?\s*[A-Z0-9&-]+\.(?:NS|BO)\)|\b(stock|share) price,? (news|quote|chart|live|today)\b|\bquote (&|and) history\b|\b(live|real[- ]time) (stock|share) price\b|\bstock quote\b|\bshare price (&|and) (chart|news)\b|(&|and) history$|\bis rated (strong )?(buy|sell|hold)\b/i;
 // Multi-company round-ups: "Q2 results today: DLF, Tata Elxsi, Indus Towers and more",
 // "Stocks in news: ...", "Earnings calendar ...". They mention the company in passing.
 const ROUNDUP =
@@ -58,11 +58,16 @@ export function isListHeadline(headline: string): boolean {
 // Entertainment that shares a company's name (Netflix's "Lupin").
 // Dec 2026: career pieces that name employers in passing ("A Day with ... Alumni at Honasa and Flipkart"), and a
 // company with a US listing symbol ("(LTM:NYSE)": LATAM Airlines, not LTIMindtree). Indian ADR news names the company.
-const NOT_BUSINESS = /\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)/i;
+// Foreign listings either way round ("(LSE:SVT)", "(NYSE:IBN)") and foreign quote suffixes ("(L000.SG)"):
+// a UK water utility called Severn Trent, or a US ADR's buy-the-dip piece, is not the Indian company's news.
+const NOT_BUSINESS =
+  /\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)|\(\s*(?:NYSE|NASDAQ|AMEX|LSE|LON|TSX|ASX|SGX|HKEX|OTC)\s*:\s*[A-Z0-9.]{1,8}\s*\)|\([A-Z0-9]{1,6}\.(?:SG|SI|L|TO|AX|HK)\)/i;
 const NOT_BUSINESS_SOURCES = new Set(["IMDb"]);
+// Social posts and link shorteners, and US-market blogs that mention an Indian ADR among US names.
+const LOW_SOURCE = /\bfacebook\b|\bhowl\.link\b|\bzacks\b|\bmarketbeat\b|\bcision\b|yahoo finance canada/i;
 // Sports outlets: a wrestling card with "Trent Beretta" on it is not Trent's news (Dec 2026).
 const SPORTS_SOURCE = /\b(?:wrestling|sports?|cricket|football|espn|cricbuzz)\b/i;
-const notBusinessSource = (source: string) => NOT_BUSINESS_SOURCES.has(source) || SPORTS_SOURCE.test(source);
+const notBusinessSource = (source: string) => NOT_BUSINESS_SOURCES.has(source) || SPORTS_SOURCE.test(source) || LOW_SOURCE.test(source);
 
 export type Headline = { headline: string; source: string; url: string; ts: number };
 
@@ -580,6 +585,10 @@ const only = (names: string) => new RegExp(`^(?!.*(?:${names}))`, "i");
 // demerged in Oct 2025: the commercial-vehicle business kept the "Tata Motors Ltd" name (TMCV),
 // so "Tata Motors" + CV/truck wording is TMCV's news, not TMPV's.
 const NOT_ABOUT: Record<string, RegExp> = {
+  // Namesakes abroad: Severn Trent (UK water), Trident Digital Tech (US), Ethos the US life insurer.
+  TRENT: /\bsevern trent\b/i,
+  TRIDENT: /\btrident digital\b/i,
+  ETHOSLTD: /\bethos\s*\(\s*life\s*\)|\blife insur\w*|\bpolic(?:y|ies)\b/i,
   TMPV: /\b(tmcv|commercial vehicles?|cvs?|trucks?|buses|iveco|tata motors (ltd|limited)\b)/i,
   // And the other way: car, SUV and JLR news is TMPV's unless the headline is also about trucks.
   TMCV: /^(?!.*\b(?:tmcv|cvs?|commercial vehicles?|trucks?|buses|iveco|tata motors (?:ltd|limited))\b).*\b(?:tmpv|pvs?|passenger vehicles?|cars?|suvs?|evs?|jlr|jaguar|land rover|nexon|punch|harrier|safari|sierra|curvv|tiago|tigor|altroz|avinya)\b/i,
@@ -626,7 +635,7 @@ const NOT_ABOUT: Record<string, RegExp> = {
   // Renewable energy certificates traded on the exchanges ("REC trade volumes"), not REC Ltd.
   // Also Recursion Pharmaceuticals' drug codes ("REC-617", "REC-4881").
   // Dec 2026: Serbia's Republic Electoral Commission (REC) and its presidential-election rulings.
-  RECLTD: /\b(?:presidential|elections?|electoral|candidates?|ballots?|voters?)\b|\brecursion\b|\brec-\d|\brecs\b|\brenewable energy certificates?\b|\brec (trad\w*|market|segment|volumes?|prices?)\b/i,
+  RECLTD: /\bppas? and rec\b|\brec revenue\b|\b(?:presidential|elections?|electoral|candidates?|ballots?|voters?)\b|\brecursion\b|\brec-\d|\brecs\b|\brenewable energy certificates?\b|\brec (trad\w*|market|segment|volumes?|prices?)\b/i,
   // The pregnancy hormone hCG.
   HCG: /\bhcg (levels?|hormone|injections?|tests?|diet|drops)\b|\bpregnan/i,
   // Pilgrimages and political marches ("Amarnath Yatra", "Bharat Jodo Yatra"), not Yatra Online.
