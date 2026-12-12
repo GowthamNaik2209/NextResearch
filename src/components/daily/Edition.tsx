@@ -39,7 +39,8 @@ function briefLines(data: EditionData, marketDay: boolean, personal: PersonalPro
   return top ? brief30(data, marketDay, `Your watchlist: ${top}`) : data.brief30;
 }
 
-export function Edition({ meta, data, personal }: { meta: EditionMeta; data: EditionData; personal: PersonalProp }) {
+/** `latest`: this is the newest published edition (the masthead's Today button shows as current). */
+export function Edition({ meta, data, personal, latest = false }: { meta: EditionMeta; data: EditionData; personal: PersonalProp; latest?: boolean }) {
   const { covers, marketDay } = meta;
   const follows = new Set(personal && typeof personal === "object" && !personal.empty ? personal.industries.map((f) => f.slug) : []);
   const mine = new Set(personal && typeof personal === "object" && !personal.empty ? personal.stocks.map((s) => s.ticker) : []);
@@ -60,7 +61,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
 
   return (
     <article className="mx-auto w-full min-w-0 max-w-page px-4 text-body sm:px-5" aria-label={`NextResearch Daily, ${dayLong(meta.editionDate)}`}>
-      <Masthead editionDate={meta.editionDate} covers={covers} prev={meta.prev} />
+      <Masthead editionDate={meta.editionDate} covers={covers} prev={meta.prev} latest={latest} />
       {data.global && <GlobalStrip rows={data.global} covers={covers} />}
       <SectionChips items={chips} />
       <InThirtySeconds lines={briefLines(data, marketDay, personal)} />
@@ -68,7 +69,7 @@ export function Edition({ meta, data, personal }: { meta: EditionMeta; data: Edi
       {data.preview && data.preview.articles.length > 0 && <WhatToExpect p={data.preview} hasAhead={!!data.ahead?.length} />}
       <PageOne data={data} covers={covers} marketDay={marketDay} />
       {data.spotlight && <Spotlight s={data.spotlight} />}
-      <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} />
+      <AfterTheBell rows={data.afterBell} late={data.late} covers={covers} marketDay={marketDay} follows={follows} />
       <YourWatchlist personal={personal} closed={marketDay ? null : { covers, lastClose: data.closed?.lastClose ?? null }} />
       {data.results && <Results results={data.results} covers={covers} />}
       {data.tape && <Tape tape={data.tape} covers={covers} mine={mine} />}

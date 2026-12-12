@@ -3,9 +3,14 @@ import { InfoTip } from "@/components/InfoTip";
 import { dayLong, dayMid, dayShort } from "./ui";
 
 const btn = "tap-y inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-accent px-3.5 text-label font-medium text-ink hover:bg-panel-2";
+// Today on the latest edition: filled in the accent (yellow in dark, green in light), marked as the current page.
+const btnOn = "tap-y inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-accent bg-accent px-3.5 text-label font-semibold text-bg hover:opacity-90";
 
-/** The nameplate: the one <h1>, the edition's date line, the previous edition, the archive and the one i button. */
-export function Masthead({ editionDate, covers, prev }: { editionDate: string; covers: string; prev: string | null }) {
+/**
+ * The nameplate: the one <h1>, the edition's date line, the previous edition, Today (back to the latest
+ * edition at /daily; filled when this is the latest), the archive and the one i button.
+ */
+export function Masthead({ editionDate, covers, prev, latest = false }: { editionDate: string; covers: string; prev: string | null; latest?: boolean }) {
   return (
     <div className="pt-6 text-center">
       <h1 className="font-display text-mast font-bold tracking-tight text-balance">NextResearch Daily</h1>
@@ -23,6 +28,9 @@ export function Masthead({ editionDate, covers, prev }: { editionDate: string; c
               ‹ {dayShort(prev)}
             </Link>
           )}
+          <Link href="/daily" className={latest ? btnOn : btn} aria-current={latest ? "page" : undefined}>
+            Today
+          </Link>
           <Link href="/daily/editions" className={btn}>
             All editions
           </Link>
