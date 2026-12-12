@@ -29,6 +29,7 @@
     { "path": "/api/daily/build", "schedule": "10 18 * * *" },
     { "path": "/api/daily/check", "schedule": "25 18 * * *" },
     { "path": "/api/ops/health", "schedule": "30 3 * * 1-5" },
-    { "path": "/api/ops/health", "schedule": "0 16 * * 1-5" }
+    { "path": "/api/ops/health", "schedule": "0 16 * * 1-5" },
+    { "path": "/api/blog/digest", "schedule": "30 15 * * *" }
   ]
 }
