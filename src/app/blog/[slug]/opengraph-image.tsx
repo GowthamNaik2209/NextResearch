@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getPost, listPosts, readingMinutes } from "@/lib/blog/posts";
+import { getPost, listPosts, postLength } from "@/lib/blog/posts";
 import { fmtDay } from "@/lib/format";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og";
 
@@ -20,6 +20,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   return renderOgCard({
     kicker: post.kicker ?? post.tags[0] ?? "Blog",
     title: post.title,
-    subtitle: `${fmtDay(post.date)} · ${readingMinutes(post)} min read`,
+    subtitle: `${fmtDay(post.date)} · ${postLength(post)}`,
   });
 }

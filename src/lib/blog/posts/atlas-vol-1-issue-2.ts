@@ -76,10 +76,6 @@ export const atlasVol1Issue2: BlogPost = {
       link: { href: "/sector/naval", label: "Explore naval shipbuilding" },
     },
   ],
-  previews: [
-    { src: "/blog/atlas-vol-1-issue-2/page-2.webp", alt: "Atlas Issue 2, page 2: how the six industries connect, side by side" },
-    { src: "/blog/atlas-vol-1-issue-2/page-4.webp", alt: "Atlas Issue 2, page 4: steel and metals, the story and key numbers" },
-    { src: "/blog/atlas-vol-1-issue-2/page-6.webp", alt: "Atlas Issue 2, page 6: steel and metals, who gets paid at each step" },
-  ],
+  pages: 28,
   pdf: { file: "atlas-vol1-issue2.pdf", downloadName: "india-build-out-atlas-vol1-issue2.pdf", bytes: 5521137 },
 };

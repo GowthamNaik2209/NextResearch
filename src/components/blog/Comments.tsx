@@ -162,7 +162,7 @@ export function Comments({ slug }: { slug: string }) {
       {loaded.comments.length === 0 ? (
         <p className="text-sm text-ink-soft">No comments yet. Start the discussion.</p>
       ) : (
-        <ol className="flex flex-col divide-y divide-line border-y border-line">
+        <ol className="flex flex-col divide-y divide-line border-b border-line">
           {loaded.comments.map((c) => (
             <li key={c.id} className="flex flex-col gap-1.5 py-4">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
@@ -232,7 +232,7 @@ export function Comments({ slug }: { slug: string }) {
           </label>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <p className="max-w-md text-xs text-ink-soft">{NOTE}</p>
-            <div className="flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3">
               <span className={`font-mono text-xs ${length >= COMMENT_MAX ? "text-danger" : "text-ink-soft"}`}>
                 {length}/{COMMENT_MAX}
               </span>

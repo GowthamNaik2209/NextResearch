@@ -8,11 +8,14 @@ import { PostStats } from "./PostStats";
 // (rows 612-1125 of 1697 on every cover). Cards and the post's hero crop to that band.
 export const COVER_SCENE = "object-cover object-[50%_51.7%]";
 
-/** One post on /blog: the cover's scene, kicker, title, summary, date and reading time, then ♥ and comment counts. */
-export function PostCard({ post, minutes, slugs, eager }: { post: BlogPost; minutes: number; slugs: string[]; eager?: boolean }) {
+/**
+ * One post on /blog: the cover's scene, kicker, title, summary, date and length ("28 pages" or "4 min read"),
+ * then ♥ and comment counts. A PDF issue's card opens the post with its reader pop-up already open (?read=1).
+ */
+export function PostCard({ post, length, slugs, eager }: { post: BlogPost; length: string; slugs: string[]; eager?: boolean }) {
   return (
     <Link
-      href={`/blog/${post.slug}`}
+      href={post.pages ? `/blog/${post.slug}?read=1` : `/blog/${post.slug}`}
       className="group flex w-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent focus-visible:border-accent"
     >
       <div className="relative aspect-[1200/513] overflow-hidden border-b border-line bg-panel-2">
@@ -26,12 +29,12 @@ export function PostCard({ post, minutes, slugs, eager }: { post: BlogPost; minu
         />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
-        <p className="text-[10px] font-bold uppercase tracking-wider text-accent">{post.kicker ?? post.tags[0]}</p>
+        <p className="text-[11px] font-bold uppercase tracking-wider text-accent">{post.kicker ?? post.tags[0]}</p>
         <h2 className="font-display text-xl font-bold leading-snug text-ink group-hover:text-accent">{post.title}</h2>
         <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{post.summary}</p>
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
           <p className="text-xs text-ink-soft">
-            <time dateTime={post.date}>{fmtDay(post.date)}</time> · {minutes} min read
+            <time dateTime={post.date}>{fmtDay(post.date)}</time> · {length}
           </p>
           <PostStats slug={post.slug} slugs={slugs} />
         </div>

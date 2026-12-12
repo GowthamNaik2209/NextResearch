@@ -4,7 +4,7 @@ import type { BlogPost } from "../types";
 // printed in media/out/atlas/atlas-vol1-issue3.html ("figures as of 11 Dec 2026" on the cover).
 export const atlasVol1Issue3: BlogPost = {
   slug: "atlas-vol-1-issue-3",
-  title: "Six industries, one at a time",
+  title: "From power plants to hospital beds",
   date: "2026-12-12",
   tags: ["Atlas"],
   kicker: "Atlas · Vol 1, Issue 3",
@@ -75,10 +75,6 @@ export const atlasVol1Issue3: BlogPost = {
       link: { href: "/sector/realestate", label: "Explore real estate" },
     },
   ],
-  previews: [
-    { src: "/blog/atlas-vol-1-issue-3/page-2.webp", alt: "Atlas Issue 3, page 2: the six industries side by side" },
-    { src: "/blog/atlas-vol-1-issue-3/page-12.webp", alt: "Atlas Issue 3, page 12: pharmaceuticals, the story and key numbers" },
-    { src: "/blog/atlas-vol-1-issue-3/page-14.webp", alt: "Atlas Issue 3, page 14: pharmaceuticals, who gets paid at each step" },
-  ],
+  pages: 28,
   pdf: { file: "atlas-vol1-issue3.pdf", downloadName: "india-build-out-atlas-vol1-issue3.pdf", bytes: 5936895 },
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/analytics";
@@ -14,13 +14,17 @@ const PILL = "tap-target inline-flex h-9 items-center gap-2 rounded-full border 
 
 /**
  * ♥ with the post's like count, and the comment count (a jump to the comments). Signed out, the
- * heart goes to log in and back. A tap fills the heart at once and puts it back if the save fails.
- * If the counts cannot load, neither shows.
+ * heart goes to log in and back. A tap fills the heart at once; taps made while a save is still on
+ * its way are not dropped: the last state asked for is saved once the first save is back. A failed
+ * save puts the heart back to what the server last said. If the counts cannot load, neither shows.
  */
 export function LikeButton({ slug }: { slug: string }) {
   const router = useRouter();
   const [state, setState] = useState<State>(null);
   const [pending, setPending] = useState(false);
+  // The liked state the reader last asked for while a save runs, and the counts before the first tap.
+  const want = useRef<boolean | null>(null);
+  const base = useRef<PostCounts | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -42,28 +46,42 @@ export function LikeButton({ slug }: { slug: string }) {
   if (!state) return <div aria-hidden className="h-9" />;
   const { counts, signedIn } = state;
 
-  const toggle = async () => {
-    if (pending) return;
-    const before = counts;
-    const on = !before.liked;
+  // Each POST flips the like on the server, so send one until the server agrees with the last tap.
+  const sync = async () => {
     setPending(true);
-    setState({ signedIn, counts: { ...before, liked: on, likes: Math.max(0, before.likes + (on ? 1 : -1)) } });
+    let server: { liked: boolean; likes: number } | null = null;
     try {
-      const res = await fetch(`/api/blog/${encodeURIComponent(slug)}/like`, { method: "POST" });
-      if (res.status === 401) {
-        setState({ signedIn: false, counts: { ...before, liked: false } });
-        router.push(loginHref(slug));
-        return;
+      for (let i = 0; i < 4 && want.current !== null && server?.liked !== want.current; i++) {
+        const res = await fetch(`/api/blog/${encodeURIComponent(slug)}/like`, { method: "POST" });
+        if (res.status === 401) {
+          setState((prev) => (prev && prev !== "error" ? { signedIn: false, counts: { ...prev.counts, liked: false, likes: base.current?.likes ?? prev.counts.likes } } : prev));
+          router.push(loginHref(slug));
+          return;
+        }
+        const data = res.ok ? ((await res.json()) as { liked?: unknown; likes?: unknown }) : null;
+        if (!data || typeof data.liked !== "boolean" || typeof data.likes !== "number") throw new Error("like failed");
+        server = { liked: data.liked, likes: data.likes };
+        track("blog_like", { post: slug, on: data.liked });
       }
-      const data = res.ok ? ((await res.json()) as { liked?: unknown; likes?: unknown }) : null;
-      if (!data || typeof data.liked !== "boolean" || typeof data.likes !== "number") throw new Error("like failed");
-      setState({ signedIn, counts: { ...before, liked: data.liked, likes: data.likes } });
-      track("blog_like", { post: slug, on: data.liked });
+      const got = server;
+      if (got) setState((prev) => (prev && prev !== "error" ? { ...prev, counts: { ...prev.counts, liked: got.liked, likes: got.likes } } : prev));
     } catch {
-      setState({ signedIn, counts: before });
+      const back = server ?? (base.current ? { liked: base.current.liked, likes: base.current.likes } : null);
+      if (back) setState((prev) => (prev && prev !== "error" ? { ...prev, counts: { ...prev.counts, ...back } } : prev));
     } finally {
+      want.current = null;
+      base.current = null;
       setPending(false);
     }
+  };
+
+  const toggle = () => {
+    const on = !counts.liked;
+    if (want.current === null) base.current = counts;
+    const running = want.current !== null;
+    want.current = on;
+    setState({ signedIn, counts: { ...counts, liked: on, likes: Math.max(0, counts.likes + (on ? 1 : -1)) } });
+    if (!running) void sync();
   };
 
   const heart = (

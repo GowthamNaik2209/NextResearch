@@ -49,10 +49,6 @@ export const atlasVol1Issue1: BlogPost = {
       link: { href: "/sector/fmcg", label: "Explore FMCG" },
     },
   ],
-  previews: [
-    { src: "/blog/atlas-vol-1-issue-1/page-2.webp", alt: "Atlas Issue 1, page 2: how to read the atlas, with a cup of chai" },
-    { src: "/blog/atlas-vol-1-issue-1/page-3.webp", alt: "Atlas Issue 1, page 3: power transmission and grid, the story and key numbers" },
-    { src: "/blog/atlas-vol-1-issue-1/page-4.webp", alt: "Atlas Issue 1, page 4: power transmission and grid, who gets paid at each step" },
-  ],
+  pages: 9,
   pdf: { file: "atlas-vol1-issue1.pdf", downloadName: "india-build-out-atlas-vol1-issue1.pdf", bytes: 2712536 },
 };

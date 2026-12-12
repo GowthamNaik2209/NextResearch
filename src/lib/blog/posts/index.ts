@@ -31,3 +31,8 @@ export function readingMinutes(post: BlogPost): number {
   const words = text.split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.ceil(words / 200));
 }
+
+export { pagePath } from "./paths";
+
+/** The length line under a title: "28 pages" for a PDF issue, "4 min read" for a written post. */
+export const postLength = (post: BlogPost) => (post.pages ? `${post.pages} pages` : `${readingMinutes(post)} min read`);

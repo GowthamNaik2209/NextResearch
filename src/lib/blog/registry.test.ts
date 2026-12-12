@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { getPost, listPosts, listTags, readingMinutes } from "./posts";
+import { getPost, listPosts, listTags, pagePath, readingMinutes } from "./posts";
 import { listSectorSlugs } from "@/lib/sector-content";
 import type { BlogPost } from "./types";
 
@@ -43,7 +43,7 @@ test("dates are valid and newest first", () => {
 
 test("images exist under public/", () => {
   for (const p of posts) {
-    for (const img of [p.cover, ...(p.previews ?? [])]) {
+    for (const img of [p.cover]) {
       assert.ok(fs.existsSync(path.join(root, "public", img.src)), `${p.slug}: ${img.src}`);
     }
   }
@@ -81,7 +81,7 @@ test("industry links point at sectors that exist", () => {
 
 test("images are at most 250 KB", () => {
   for (const p of posts)
-    for (const img of [p.cover, ...(p.previews ?? [])]) {
+    for (const img of [p.cover]) {
       const f = path.join(root, "public", img.src);
       if (fs.existsSync(f)) assert.ok(fs.statSync(f).size <= 250 * 1024, `${p.slug}: ${img.src}`);
     }
@@ -111,4 +111,20 @@ test("readingMinutes counts title, summary and paragraphs, min 1", () => {
 
 test("no post slug collides with a blog route segment", () => {
   for (const reserved of ["moderation", "comments", "counts", "digest", "download"]) assert.ok(!posts.some((p) => p.slug === reserved), reserved);
+});
+
+test("a PDF issue's page images: p-01 … p-NN all there, nothing beyond, each at most 250 KB, one per PDF page", () => {
+  for (const p of posts) {
+    if (!p.pages) continue;
+    assert.ok(p.pdf, `${p.slug}: pages come from its PDF`);
+    for (let n = 1; n <= p.pages; n++) {
+      const f = path.join(root, "public", pagePath(p.slug, n));
+      assert.ok(fs.existsSync(f), `${p.slug}: page ${n}`);
+      assert.ok(fs.statSync(f).size <= 250 * 1024, `${p.slug}: page ${n} size`);
+    }
+    assert.ok(!fs.existsSync(path.join(root, "public", pagePath(p.slug, p.pages + 1))), `${p.slug}: more page images than pages`);
+    const pdf = fs.readFileSync(path.join(root, "content/blog/pdfs", p.pdf!.file));
+    const inPdf = (pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
+    assert.equal(inPdf, p.pages, `${p.slug}: the PDF has ${inPdf} pages`);
+  }
 });

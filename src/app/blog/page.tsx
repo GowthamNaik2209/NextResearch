@@ -4,7 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd, breadcrumbLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { PostCard } from "@/components/blog/PostCard";
 import { TagFilter } from "@/components/blog/TagFilter";
-import { listPosts, listTags, readingMinutes } from "@/lib/blog/posts";
+import { listPosts, listTags, postLength } from "@/lib/blog/posts";
 import { shareMeta } from "@/lib/site";
 
 // Static: the posts are files in the registry. Likes and comment counts load in the browser.
@@ -35,7 +35,7 @@ export default function BlogIndexPage() {
           items={posts.map((p, i) => ({
             slug: p.slug,
             tags: p.tags,
-            card: <PostCard post={p} minutes={readingMinutes(p)} slugs={slugs} eager={i < 3} />,
+            card: <PostCard post={p} length={postLength(p)} slugs={slugs} eager={i < 3} />,
           }))}
         />
         <JsonLd

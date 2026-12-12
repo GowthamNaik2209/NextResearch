@@ -14,6 +14,7 @@ export type BlogPost = {
   cover: { src: string; alt: string };
   figuresAsOf?: string; // YYYY-MM-DD
   sections: BlogSection[];
-  previews?: { src: string; alt: string }[];
+  /** The PDF's pages as images, read in a pop-up by anyone: /blog/<slug>/p-01.webp … p-NN.webp (pagePath). */
+  pages?: number;
   pdf?: { file: string; downloadName: string; bytes: number }; // file lives in content/blog/pdfs
 };
