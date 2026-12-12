@@ -16,7 +16,7 @@ import { briefFlows, indexClose, settle } from "@/lib/brief/market";
 import type { Breadth, BriefFlows, IndexClose } from "@/lib/brief/types";
 import { storedCashDays, storedDeals, type DealView } from "@/lib/flows/query";
 import { getFilingsForDay } from "@/lib/live/filings";
-import { mapPool, NOISE_TITLE } from "@/lib/live/news";
+import { isCompanyHeadline, mapPool, NOISE_TITLE } from "@/lib/live/news";
 import { getQuarters } from "@/lib/live/screener-company";
 import { companyFinancials, listSectors, primarySector } from "@/lib/sector-content";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
@@ -289,7 +289,12 @@ export function assembleEdition(i: EditionInputs): Assembled {
   }
 
   // ---- headlines and top stories
-  const dayHeads = i.headlines.filter((h) => istDay(h.publishedAt.getTime()) === D);
+  // Headlines stored before a news rule was added are checked again here, so they never reach an edition.
+  const onTopic = (h: StoredHeadline) => {
+    const c = co(h.ticker);
+    return !c || isCompanyHeadline(h.headline, { name: c.name, ticker: h.ticker }, h.source);
+  };
+  const dayHeads = i.headlines.filter((h) => istDay(h.publishedAt.getTime()) === D && onTopic(h));
   const sources = new Map<string, Set<string>>();
   for (const h of dayHeads) (sources.get(h.ticker) ?? sources.set(h.ticker, new Set()).get(h.ticker)!).add(h.source);
   const headCand = (h: StoredHeadline): StoryCandidate => ({
@@ -307,7 +312,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
 
   // ---- late arrivals from the previous day
   const lateHeads: Story[] = i.lateHeadlines
-    .filter((h) => istDay(h.publishedAt.getTime()) === prevDay && !NOISE_TITLE.test(h.headline))
+    .filter((h) => istDay(h.publishedAt.getTime()) === prevDay && !NOISE_TITLE.test(h.headline) && onTopic(h))
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
     .map((h) => ({
       headline: fitHeadline(h.headline), source: h.source, url: h.url, publishedAt: h.publishedAt.toISOString(), ticker: h.ticker,

@@ -32,8 +32,9 @@ export const NOISE_TITLE = new RegExp(
 );
 // Quote / profile pages that Google News indexes as articles: "Tata Motors Limited (TMCV.NS)
 // Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
+// Dec 2026: Yahoo's "interactive stock chart" pages for foreign funds and options, crypto "tokenized stock" profiles.
 const QUOTE_PAGE =
-  /\((?:NSE|BSE)?:?\s*[A-Z0-9&-]+\.(?:NS|BO)\)|\b(stock|share) price,? (news|quote|chart|live|today)\b|\bquote (&|and) history\b|\b(live|real[- ]time) (stock|share) price\b|\bstock quote\b|\bshare price (&|and) (chart|news)\b|(&|and) history$|\bis rated (strong )?(buy|sell|hold)\b/i;
+  /\binteractive stock chart\b|\btokeni[sz]ed stock\b|\bcryptocurrency profile\b|\((?:NSE|BSE)?:?\s*[A-Z0-9&-]+\.(?:NS|BO)\)|\b(stock|share) price,? (news|quote|chart|live|today)\b|\bquote (&|and) history\b|\b(live|real[- ]time) (stock|share) price\b|\bstock quote\b|\bshare price (&|and) (chart|news)\b|(&|and) history$|\bis rated (strong )?(buy|sell|hold)\b/i;
 // Multi-company round-ups: "Q2 results today: DLF, Tata Elxsi, Indus Towers and more",
 // "Stocks in news: ...", "Earnings calendar ...". They mention the company in passing.
 const ROUNDUP =
@@ -45,7 +46,7 @@ export function isListHeadline(headline: string): boolean {
   if (!/,/.test(tail)) return false;
   const parts = tail
     .split(/\s*,\s*|\s+(?:and|&)\s+/)
-    .map((p) => p.replace(/[.…]+$/, "").trim())
+    .map((p) => p.replace(/[.…]+$/, "").replace(/^(?:and|&)\s+/i, "").trim())
     .filter((p) => p && !/^(more|others?|many more|other stocks)$/i.test(p));
   // Three or more short, capitalised, figure-free parts = names, not clauses
   // ("pre-sales up 14%, collections rise, debt falls" is a story, not a list).
@@ -55,8 +56,13 @@ export function isListHeadline(headline: string): boolean {
   return names.length >= 3 && names.every(nameLike);
 }
 // Entertainment that shares a company's name (Netflix's "Lupin").
-const NOT_BUSINESS = /\b(netflix|season \d+|episode|web series|trailer|box office)\b/i;
+// Dec 2026: career pieces that name employers in passing ("A Day with ... Alumni at Honasa and Flipkart"), and a
+// company with a US listing symbol ("(LTM:NYSE)": LATAM Airlines, not LTIMindtree). Indian ADR news names the company.
+const NOT_BUSINESS = /\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)/i;
 const NOT_BUSINESS_SOURCES = new Set(["IMDb"]);
+// Sports outlets: a wrestling card with "Trent Beretta" on it is not Trent's news (Dec 2026).
+const SPORTS_SOURCE = /\b(?:wrestling|sports?|cricket|football|espn|cricbuzz)\b/i;
+const notBusinessSource = (source: string) => NOT_BUSINESS_SOURCES.has(source) || SPORTS_SOURCE.test(source);
 
 export type Headline = { headline: string; source: string; url: string; ts: number };
 
@@ -93,7 +99,7 @@ export const isQuotePage = (headline: string) => QUOTE_PAGE.test(headline);
 export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
   return parseGoogleNewsItems(xml, now).filter(
     ({ headline, source }) =>
-      !(NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || NOT_BUSINESS_SOURCES.has(source)),
+      !(NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)),
   );
 }
 
@@ -619,7 +625,8 @@ const NOT_ABOUT: Record<string, RegExp> = {
   SAIL: /\b(set|sets|setting|to|will|ships?|vessels?|yachts?) sail\b/i,
   // Renewable energy certificates traded on the exchanges ("REC trade volumes"), not REC Ltd.
   // Also Recursion Pharmaceuticals' drug codes ("REC-617", "REC-4881").
-  RECLTD: /\brecursion\b|\brec-\d|\brecs\b|\brenewable energy certificates?\b|\brec (trad\w*|market|segment|volumes?|prices?)\b/i,
+  // Dec 2026: Serbia's Republic Electoral Commission (REC) and its presidential-election rulings.
+  RECLTD: /\b(?:presidential|elections?|electoral|candidates?|ballots?|voters?)\b|\brecursion\b|\brec-\d|\brecs\b|\brenewable energy certificates?\b|\brec (trad\w*|market|segment|volumes?|prices?)\b/i,
   // The pregnancy hormone hCG.
   HCG: /\bhcg (levels?|hormone|injections?|tests?|diet|drops)\b|\bpregnan/i,
   // Pilgrimages and political marches ("Amarnath Yatra", "Bharat Jodo Yatra"), not Yatra Online.
@@ -656,7 +663,7 @@ const NOT_ABOUT: Record<string, RegExp> = {
   // "Indian hotels" as an industry, not IHCL.
   INDHOTEL: /\bindian hotels? (?:industry|sector|association|market)\b|\bhotel association of india\b/i,
   // IT services (Wave 2). "LTM" is also finance shorthand for the last twelve months ("18x LTM EBITDA").
-  LTM: /\bltm (?:ebitda|ebit|eps|p\/?e|multiples?|basis|period)\b|\b\d+(?:\.\d+)?x ltm\b|\bon an? ltm\b/i,
+  LTM: /\bltm (?:ebitda|ebit|eps|p\/?e|multiples?|basis|period)\b|\b\d+(?:\.\d+)?x ltm\b|\bon an? ltm\b|\blatam\b|\bairlines?\b/i,
   LTTS: only("\\bl ?(?:&|and) ?t tech|\\bltts\\b"),
   PERSISTENT: /\bpersistent (?:inflation|selling|buying|fii|dii|foreign|outflows?|inflows?|weakness|strength|pressure|demand|rains?|concerns?|worries|volatility|deficits?|heat|fog|smog|pollution|threats?|risks?|losses|delays?|shortages?|uncertainty|headwinds|rally|decline)\b/i,
   SONATSOFTW: /\bsonata (?:watch|watches)\b|\bhyundai sonata\b/i,
@@ -772,6 +779,8 @@ const ACRONYM_NAMES: Record<string, { caps: RegExp; full: RegExp }> = {
   // "Set sail", "markets sail higher"; "toil and moil".
   SAIL: { caps: /\bSAIL\b/, full: /\bsteel authority\b/i },
   MOIL: { caps: /\bMOIL\b/, full: /\bmanganese ore \(?india\b/i },
+  // "USD Acc" (an accumulating fund unit), "acc." for account.
+  ACC: { caps: /\bACC\b/, full: /\bacc (?:ltd|limited|cements?)\b|\bassociated cement\b/i },
 };
 
 // Tickers that are ordinary words ("US Embassy ..."), so they don't identify the company on their own.
@@ -1010,7 +1019,7 @@ const BUSINESS_CONTEXT =
   // "shares" alone is also a verb ("skipper shares insights"): it counts only as a moving stock.
   /\b(?:share price|shares? (?:jump|jumps|rise|rises|rose|fall|falls|fell|surge|surges|gain|gains|slump|slumps|drop|drops|rally|rallies|tank|climb|slide|hit|up|down|trade)|stocks?|q[1-4](?:\s?fy\s?\d{2,4})?|h[12]\s?fy\s?\d{2,4}|results?|profit|revenue|ebitda|orders?|contracts?|crores?|cr|nse|bse|dividend|ipo|qip|block deal|bulk deal|target price|towers?|transmission|plant|capacity|fy\s?\d{2,4}|earnings|margins?|buyback|stake|promoter|valuation|market cap|brokerage)\b|₹|\brs\.?\s?\d/i;
 const OFF_TOPIC =
-  /\b(?:cricket|odi|t20|test match|match|cup|captain|captaincy|vice-captain\w*|series|squad|rugby|football|hockey|innings|wickets?|batting|bowling|runs|ipl|coach|tournament|court|judges?|bench|petition|verdict)\b/i;
+  /\b(?:wrestl\w*|wwe|aew|ufc|cricket|odi|t20|test match|match|cup|captain|captaincy|vice-captain\w*|series|squad|rugby|football|hockey|innings|wickets?|batting|bowling|runs|ipl|coach|tournament|court|judges?|bench|petition|verdict)\b/i;
 
 /**
  * Is a headline that names a word-named company only by that word about the company? Yes when it
@@ -1231,4 +1240,14 @@ export async function getLatestNews({ sectorSlug, limit = 20 }: { sectorSlug?: s
   if (live.length >= 3) return { items: live, live: true };
   const curated = listNews().filter((n) => !sectorSlug || n.sectorSlug === sectorSlug);
   return { items: curated.slice(0, limit), live: false };
+}
+
+/**
+ * The news fetch's own checks for one headline already stored under a company: not noise, a quote page, a
+ * list or entertainment, and about the company (isAbout). For headlines stored before a rule was added, so a
+ * build or a page can leave them out without fetching again.
+ */
+export function isCompanyHeadline(headline: string, company: { name: string; ticker: string }, source = ""): boolean {
+  if (NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)) return false;
+  return isAbout(headline, company);
 }
