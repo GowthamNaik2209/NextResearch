@@ -18,7 +18,8 @@ import { storedCashDays, storedDeals, type DealView } from "@/lib/flows/query";
 import { getFilingsForDay } from "@/lib/live/filings";
 import { isCompanyHeadline, mapPool, NOISE_TITLE } from "@/lib/live/news";
 import { getQuarters } from "@/lib/live/screener-company";
-import { companyFinancials, listSectors, primarySector } from "@/lib/sector-content";
+import { companyFinancials, listSectors } from "@/lib/sector-content";
+import { dailyHome } from "./home";
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import { listCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
@@ -261,6 +262,8 @@ export function assembleEdition(i: EditionInputs): Assembled {
 
   const co = (t: string) => i.companies.get(t);
   const homeOf = (t: string) => co(t)?.home ?? null;
+  // A covered company's own home (null: covered only in passing); a stored headline's slug only for others.
+  const industryOf = (t: string, stored: string | null) => (co(t) ? homeOf(t) : stored);
   const barsOf = (t: string) => i.bars?.get(t);
   const dayMove = (t: string) => (marketDay ? sessionOn(barsOf(t), D).pct : null);
   const members = (slug: string) => [...i.companies.entries()].filter(([, c]) => c.home === slug).map(([t, c]) => ({ ticker: t, ...c }));
@@ -298,7 +301,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   const sources = new Map<string, Set<string>>();
   for (const h of dayHeads) (sources.get(h.ticker) ?? sources.set(h.ticker, new Set()).get(h.ticker)!).add(h.source);
   const headCand = (h: StoredHeadline): StoryCandidate => ({
-    kind: "headline", ticker: h.ticker, industry: homeOf(h.ticker) ?? h.sectorSlug, text: h.headline, source: h.source, url: h.url,
+    kind: "headline", ticker: h.ticker, industry: industryOf(h.ticker, h.sectorSlug) ?? `?${h.ticker}`, text: h.headline, source: h.source, url: h.url,
     ts: h.publishedAt.getTime(), mcapCr: co(h.ticker)?.mcapCr ?? null, sizePctOfRevenue: null, outlets: sources.get(h.ticker)?.size ?? 1,
     movePct: dayMove(h.ticker), companyName: co(h.ticker)?.name ?? null, companySlug: co(h.ticker)?.slug ?? null,
   });
@@ -316,7 +319,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
     .map((h) => ({
       headline: fitHeadline(h.headline), source: h.source, url: h.url, publishedAt: h.publishedAt.toISOString(), ticker: h.ticker,
-      companyName: co(h.ticker)?.name ?? null, companySlug: co(h.ticker)?.slug ?? null, sectorSlug: homeOf(h.ticker) ?? h.sectorSlug, score: 0,
+      companyName: co(h.ticker)?.name ?? null, companySlug: co(h.ticker)?.slug ?? null, sectorSlug: industryOf(h.ticker, h.sectorSlug), score: 0,
     }));
   if (lateFilings.length || lateHeads.length) data.late = { filings: lateFilings, headlines: lateHeads };
 
@@ -386,7 +389,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   };
   data.industries = i.modules
     .map((m): IndustryBlock => {
-      const headlines = rankStories(dayHeads.filter((h) => (homeOf(h.ticker) ?? h.sectorSlug) === m.slug).map(headCand), BLOCK_ITEMS, BLOCK_ITEMS);
+      const headlines = rankStories(dayHeads.filter((h) => industryOf(h.ticker, h.sectorSlug) === m.slug).map(headCand), BLOCK_ITEMS, BLOCK_ITEMS);
       const filings = dayFilings
         .filter((f) => f.sectorSlug === m.slug)
         .sort((a, b) => (b.sizePct ?? -1) - (a.sizePct ?? -1) || newestFirst(a, b))
@@ -504,8 +507,7 @@ function companyFacts(modules: Set<string>): Map<string, CompanyFacts> {
   }
   const out = new Map<string, CompanyFacts>();
   for (const [t, c] of best) {
-    const primary = primarySector(t);
-    const home = primary && modules.has(primary) ? primary : modules.has(c.sectorSlug) ? c.sectorSlug : null;
+    const home = dailyHome(t, modules.has(c.sectorSlug) ? c.sectorSlug : null);
     const slug = getCompanyPage(companySlug(t)) ? companySlug(t) : null;
     const np = companyFinancials(t)?.np?.slice(-1)[0] ?? null;
     out.set(t, { name: c.name, slug, home, revenueCr: c.revenueCr, netProfitCr: np, mcapCr: c.mcapCr, fy: FY });

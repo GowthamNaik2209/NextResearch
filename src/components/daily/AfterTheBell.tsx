@@ -2,6 +2,7 @@ import type { SizedFiling, Story } from "@/lib/daily/types";
 import { istDay } from "@/lib/daily/dates";
 import { foldSameStory, groupByIndustry } from "@/lib/daily/clean";
 import { isCompanyHeadline } from "@/lib/live/news";
+import { dailyHome } from "@/lib/daily/home";
 import { brief } from "@/lib/daily/format";
 import type { ReactNode } from "react";
 import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, industryName, timeOf } from "./ui";
@@ -124,7 +125,12 @@ function onTopic(s: Story): boolean {
 }
 
 type Item = { kind: "filing"; f: SizedFiling } | { kind: "headline"; s: Story; also: string[] };
-const slugOf = (i: Item) => (i.kind === "filing" ? i.f.sectorSlug : i.s.sectorSlug);
+// The industry by today's homes (lib/daily/home), not the one stored when the edition was built: a home
+// fixed later regroups past editions too. A row with no ticker keeps its stored slug.
+const slugOf = (i: Item) => {
+  const [ticker, stored] = i.kind === "filing" ? [i.f.ticker, i.f.sectorSlug] : [i.s.ticker, i.s.sectorSlug];
+  return ticker ? dailyHome(ticker, stored) : stored;
+};
 const nameOf = (i: Item) => (i.kind === "filing" ? i.f.companyName : (i.s.companyName ?? ""));
 
 /** News links a group shows per company before the rest fold under "N more on <company>". */

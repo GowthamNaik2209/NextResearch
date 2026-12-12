@@ -26,14 +26,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "acmesolar",
     "industry": "Power",
     "name": "ACME Solar Holdings",
-    "role": "Large renewable IPP focused on solar and firm-and-dispatchable (FDRE) power with battery storage (listed Nov 2024)",
+    "role": "Renewable IPP focused on solar and firm-and-dispatchable (FDRE) power with battery storage (listed Nov 2024)",
     "strengths": [
-      "Has won several FDRE and storage-linked tenders, which pay higher tariffs than plain solar",
-      "Long-dated PPAs with central agencies underpin revenue visibility"
+      "Wins in FDRE and storage-linked tenders, which pay more than plain solar",
+      "Long-dated PPAs with central agencies"
     ],
     "risks": [
-      "High leverage funding a large construction pipeline",
-      "FDRE projects combine solar, wind and batteries, so execution is harder than for a plain solar plant"
+      "High leverage behind a large construction pipeline",
+      "FDRE projects mix solar, wind and batteries and are harder to execute"
     ]
   },
   {
@@ -1059,14 +1059,13 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "cleanmax",
     "industry": "Power",
     "name": "Clean Max Enviro Energy Solutions",
-    "role": "India's largest commercial and industrial (C&I) renewable energy developer - builds and owns solar, wind and hybrid plants that sell power to companies (listed Mar 2026)",
+    "role": "India's largest commercial and industrial (C&I) renewable developer - solar, wind and hybrid plants that sell power directly to companies (listed Mar 2026)",
     "strengths": [
-      "Largest C&I renewable provider in India (CRISIL, Mar 2025), with ~2.8 GW operational, owned and managed capacity and ~3.2 GW more contracted (Oct 2025)",
-      "Long-term corporate power contracts with data centres and industrial buyers give steadier revenue than one-off EPC work"
+      "~2.8 GW operational, owned and managed capacity plus ~3.2 GW contracted (Oct 2025), sold under long-term corporate PPAs"
     ],
     "risks": [
-      "Listed Mar 2026 below its ₹1,053 issue price - a short and so far weak public track record",
-      "Capex-heavy growth funded with debt, and open-access rules for C&I power vary from state to state"
+      "Open-access rules for C&I power differ by state and can change",
+      "Listed below its issue price in Mar 2026; debt-funded growth"
     ]
   },
   {
@@ -1136,12 +1135,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "craftsman",
     "industry": "Automobile and Auto Components",
     "name": "Craftsman Automation",
-    "role": "Aluminium die-casting and powertrain machining for EVs",
+    "role": "Aluminium castings and machined powertrain parts for commercial vehicles, cars and two-wheelers",
     "strengths": [
-      "Established die-casting and machining manufacturing scale from its legacy ICE business supports the EV powertrain ramp"
+      "Strong in commercial-vehicle powertrain parts and aluminium castings",
+      "Industrial and aluminium-products customers diversify it beyond autos"
     ],
     "risks": [
-      "Die-casting and machining for EVs sits alongside a larger legacy ICE-component manufacturing base"
+      "The commercial-vehicle cycle swings its volumes",
+      "Capital-heavy machining capacity needs steady orders to pay back"
     ]
   },
   {
@@ -2603,12 +2604,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "msumi",
     "industry": "Automobile and Auto Components",
     "name": "Motherson Sumi Wiring India",
-    "role": "Wiring harnesses for EV and ICE vehicles - ~40% share of the Indian harness market",
+    "role": "Wiring harnesses for cars, SUVs and two-wheelers; the main harness supplier to Maruti Suzuki and other carmakers",
     "strengths": [
-      "Market-leading ~40% share of the Indian wiring harness market across both EV and ICE vehicles"
+      "A harness goes into every petrol, diesel, CNG and electric vehicle, so volumes follow the whole market",
+      "Motherson group backing and a long relationship with the largest carmaker"
     ],
     "risks": [
-      "Revenue spans both EV and ICE harnesses - not purely an EV-only business even though harness-making itself is the core identity"
+      "Customer concentration in a few carmakers",
+      "Copper and wire costs are passed on to carmakers with a lag"
     ]
   },
   {
@@ -2773,17 +2776,20 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "symbol": "OLAELEC",
     "key": "olaelec",
     "industry": "Automobile and Auto Components",
-    "name": "Ola Electric Mobility",
-    "role": "Electric-scooter maker and PLI-ACC's largest awardee (20 GWh) - the only awardee with a running cell line, at its Krishnagiri gigafactory in Tamil Nadu, using cells in its own scooters",
+    "name": "Ola Electric",
+    "role": "E-scooter and e-motorcycle maker with a cell plant in Tamil Nadu, now a much smaller player than at its 2024 peak",
     "strengths": [
-      "About 2.5 GWh operational, with an expansion to ~6 GWh due around end-Sep 2026 (Aug 2026 update); the only PLI-ACC line actually producing",
-      "Own 4680 'Bharat Cell' in scooters since Nov 2025 and sold to enterprise customers since Jan 2026; a larger 46100 LFP cell announced Apr 2026",
-      "Captive demand from its own scooters"
+      "Own cell (4680) plant and ferrite motors aimed at lower costs",
+      "Large factory capacity already built"
     ],
     "risks": [
-      "Missed the Dec 2024 PLI milestone; on 12 Aug 2026 MHI revised its timelines (incentives of up to ₹7,240 Cr, paid quarterly, through CY2031) and Ola reversed its ₹57 Cr penalty provision - payouts still depend on hitting the new targets",
-      "New targets of 12 GWh by Jul 2027 and 20 GWh by end-FY28 are far above today's running capacity",
-      "Loss-making scooter business funds the cell plant; market share has fallen"
+      "Share fell to about 5% in Oct 2026, fifth place (Vahan), from the lead in 2024",
+      "Losses, service complaints and regulatory scrutiny",
+      "Cash needed for cells and new models"
+    ],
+    "aka": [
+      "ola electric mobility",
+      "ola"
     ]
   },
   {
@@ -3298,12 +3304,14 @@ export const CONSTITUENTS: ConstituentRecord[] = [
     "key": "schneider",
     "industry": "Capital Goods",
     "name": "Schneider Electric Infrastructure",
-    "role": "Power distribution and electrical infrastructure (switchgear, transformers) for DC power rooms",
+    "role": "Schneider's listed Indian arm making distribution transformers, MV switchgear and grid automation (also in the data-centre sector)",
     "strengths": [
-      "Access to parent Schneider Electric's global data-centre power and automation technology gives it a reference-architecture edge over purely domestic switchgear makers"
+      "Distribution transformers and switchgear for utilities and data centres",
+      "Turned around from losses to steady profits"
     ],
     "risks": [
-      "Order book spans utility, industrial and DC customers - DC-specific share is undisclosed"
+      "Distribution-level more than transmission exposure",
+      "Parent royalties and transfer pricing"
     ]
   },
   {

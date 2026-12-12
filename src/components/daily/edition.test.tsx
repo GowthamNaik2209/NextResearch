@@ -275,3 +275,19 @@ test("After the bell: a company's late links past its newest three fold under 'N
   assert.match(html, /12:30 am<span class="block">Mon<\/span>/, "the after-midnight link says it is Monday's");
   assert.doesNotMatch(html, /7:00 pm<span class="block">/, "the late day's own rows carry no weekday");
 });
+
+test("After the bell: rows group by today's home industries, so a home fixed after publishing regroups the edition", () => {
+  const s = (headline: string, ticker: string, companyName: string, stored: string, i: number) => ({
+    headline, source: `Outlet ${i}`, url: `https://x.test/h${i}`, publishedAt: `2026-12-06T2${i}:00:00+05:30`, ticker, companyName, companySlug: null, sectorSlug: stored, score: 0,
+  });
+  const late = { filings: [], headlines: [
+    s("JSW Infrastructure Q2 profit rises 12% on higher cargo volumes", "JSWINFRA", "JSW Infrastructure", "chemicals", 1), // stored under Chemicals
+    s("V-Guard Industries Q2 profit rises 18% on strong summer demand", "VGUARD", "V-Guard Industries", "realestate", 2), // stored under Real Estate
+  ] };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  const group = (name: string) => html.slice(html.indexOf(`>${name}<`), html.indexOf("</details>", html.indexOf(`>${name}<`)));
+  assert.match(group("Other covered companies"), /JSW Infrastructure Q2/, "a company covered only in passing is not filed under Chemicals");
+  assert.match(group("Retail &amp; Consumer Brands"), /V-Guard Industries Q2/, "V-Guard under its hand-set home");
+  assert.doesNotMatch(html, />Real Estate</);
+  assert.doesNotMatch(html, />Chemicals &amp; Agrochem</);
+});
