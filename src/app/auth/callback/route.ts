@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error && data.user?.email) {
-      await ensureProfile(data.user.id, data.user.email);
+      await ensureProfile(data.user.id, data.user.email, (data.user.user_metadata?.display_name as string | undefined) ?? null);
       return NextResponse.redirect(`${origin}${next}`);
     }
 

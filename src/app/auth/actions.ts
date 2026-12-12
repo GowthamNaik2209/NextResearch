@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { ensureProfile } from "@/lib/profile";
+import { setDisplayName } from "@/lib/blog/store";
 import { safeNext } from "@/lib/safe-next";
 import { SITE_URL } from "@/lib/site";
 import { authErrorCode, cleanDisplayName, resolveAuthOrigin } from "./helpers";
@@ -40,7 +41,7 @@ export async function login(formData: FormData) {
   if (error) {
     redirect(`/login?error=${authErrorCode(error, "login_failed")}&next=${encodeURIComponent(next)}`);
   }
-  if (data.user?.email) await ensureProfile(data.user.id, data.user.email);
+  if (data.user?.email) await ensureProfile(data.user.id, data.user.email, (data.user.user_metadata?.display_name as string | undefined) ?? null);
 
   revalidatePath("/", "layout");
   redirect(next);
@@ -99,14 +100,15 @@ export async function logout() {
   redirect("/");
 }
 
-// Stored in Supabase's own user_metadata rather than a new Profile column —
-// avoids another schema migration for what's just a cosmetic, editable label.
+// Stored in Supabase's user_metadata and mirrored to Profile.displayName (blog comments show it).
 // Trimmed and capped at 60 characters here, whatever the form allows.
 export async function updateDisplayName(formData: FormData) {
   const name = cleanDisplayName(formData.get("name"));
   if (!name) return;
 
   const supabase = await createClient();
-  await supabase.auth.updateUser({ data: { display_name: name } });
+  const { data } = await supabase.auth.updateUser({ data: { display_name: name } });
+  // Blog comments show this name, read from our own Profile table.
+  if (data.user) await setDisplayName(data.user.id, name);
   revalidatePath("/", "layout");
 }

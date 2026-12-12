@@ -154,6 +154,9 @@ model Profile {
   emailPref EmailPref?
   signals   SignalStrategy[]
   proTablePref ProTablePref?
+  displayName  String?
+  blogLikes    BlogLike[]
+  blogComments BlogComment[]
 }
 
 // A user's email choices. The 8 am morning brief goes to every signed-up user until they turn it
@@ -575,4 +578,36 @@ model DailyRun {
   startedAt  DateTime  @default(now())
 
   @@unique([day, kind])
+}
+
+// Blog: one like per reader per post (posts live in src/lib/blog/posts, so postSlug has no FK).
+model BlogLike {
+  postSlug  String
+  userId    String
+  user      Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([postSlug, userId])
+}
+
+// live = shown to everyone; held = tip-like, waiting for the owner (only its author sees it); hidden = removed by the owner.
+enum BlogCommentStatus {
+  live
+  held
+  hidden
+}
+
+model BlogComment {
+  id         String            @id @default(cuid())
+  postSlug   String
+  userId     String
+  user       Profile           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body       String
+  status     BlogCommentStatus
+  createdAt  DateTime          @default(now())
+  reviewedAt DateTime?
+
+  @@index([postSlug, status, createdAt])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
 }
