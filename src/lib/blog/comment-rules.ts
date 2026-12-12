@@ -25,7 +25,7 @@ const TIP_PATTERNS: RegExp[] = [
   // "entry"/"exit" only when a number follows within 3 words
   new RegExp(`\\b(?:entry|exit)\\b(?:\\s+[^\\s\\d]+){0,3}?\\s+(?:₹|rs\\.?)?\\s*\\d`, "i"),
   // a rupee price; sizes like "₹8 lakh crore" are fine
-  new RegExp(`(?:₹|\\brs\\.?)\\s*${NUM}(?!\\.?\\d)(?!\\s*(?:${UNITS})\\b)`, "i"),
+  new RegExp(`(?:₹|\\brs\\.?)\\s*${NUM}(?![,.]?\\d)(?!\\s*(?:${UNITS})\\b)`, "i"),
 ];
 
 /** True when a comment reads like a buy/sell tip and should be held for review. */
