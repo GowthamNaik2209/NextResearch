@@ -28,7 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: post.title,
     description: post.summary,
     alternates: { canonical: `/blog/${slug}` },
-    ...shareMeta({ title: post.title, line: post.summary, path: `/blog/${slug}`, type: "article", image: post.cover.src }),
+    // image: null leaves the preview to this route's opengraph-image (a 1200x630 card, not the A4 cover).
+    ...shareMeta({ title: post.title, line: post.summary, path: `/blog/${slug}`, type: "article", image: null }),
   };
 }
 

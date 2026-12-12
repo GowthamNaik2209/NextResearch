@@ -17,6 +17,8 @@ type State = Loaded | "error" | null;
 const NOTE = "Discuss the ideas. No buy/sell tips; those are held for review.";
 const RATE_LIMITED = "You've posted a lot in the last hour. Try again later.";
 const UNAVAILABLE = "Comments are unavailable right now.";
+// A draft kept when the session ran out at Post, restored when they come back signed in.
+const draftKey = (slug: string) => `nr-blog-draft:${slug}`;
 
 const isComment = (v: unknown): v is CommentView => {
   const c = v as CommentView | null;
@@ -44,6 +46,7 @@ export function Comments({ slug }: { slug: string }) {
   const [name, setName] = useState("");
   const [posting, setPosting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [rowError, setRowError] = useState<{ id: string; text: string } | null>(null);
   // Read once on mount: the times are relative to when the list loaded, not re-rendered every minute.
@@ -59,6 +62,12 @@ export function Comments({ slug }: { slug: string }) {
         if (!live) return;
         setNow(new Date());
         setState(s);
+        if (!s || s === "error" || !s.signedIn) return;
+        try {
+          const draft = sessionStorage.getItem(draftKey(slug));
+          sessionStorage.removeItem(draftKey(slug));
+          if (draft) setBody(draft);
+        } catch {}
       });
     return () => {
       live = false;
@@ -85,6 +94,7 @@ export function Comments({ slug }: { slug: string }) {
     }
     setPosting(true);
     setError(null);
+    setExpired(false);
     try {
       const res = await fetch(`/api/blog/${encodeURIComponent(slug)}/comments`, {
         method: "POST",
@@ -101,8 +111,13 @@ export function Comments({ slug }: { slug: string }) {
         return;
       }
       const code = (data as { error?: unknown } | null)?.error;
-      if (res.status === 401) update({ signedIn: false });
-      else if (res.status === 429) setError(RATE_LIMITED);
+      if (res.status === 401) {
+        // Signed out since the page loaded: keep the box and the text, offer log in, and keep the draft for the way back.
+        try {
+          sessionStorage.setItem(draftKey(slug), body);
+        } catch {}
+        setExpired(true);
+      } else if (res.status === 429) setError(RATE_LIMITED);
       else if (code === "name_required") {
         update({ needsName: true });
         setError("Add your name to post.");
@@ -231,6 +246,14 @@ export function Comments({ slug }: { slug: string }) {
           {error && (
             <p role="alert" className="text-sm text-danger">
               {error}
+            </p>
+          )}
+          {expired && (
+            <p role="alert" className="flex flex-wrap items-center gap-3 text-sm text-ink-soft">
+              You were logged out, so it was not posted.
+              <Link href={loginHref(slug)} className="inline-flex min-h-10 items-center rounded-lg border border-btn bg-panel-2 px-4 py-2 text-sm font-semibold text-ink hover:bg-accent/10">
+                Log in to post your comment
+              </Link>
             </p>
           )}
         </form>
