@@ -6,11 +6,23 @@ import { brief } from "@/lib/daily/format";
 import type { ReactNode } from "react";
 import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, industryName, timeOf } from "./ui";
 
+/** The row's clock time; under it the weekday when the row is from another day than the list's own ("Sat"). */
+function When({ iso, onDay }: { iso: string; onDay?: string | null }) {
+  const ts = Date.parse(iso);
+  const day = Number.isFinite(ts) ? istDay(ts) : null;
+  return (
+    <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">
+      {timeOf(iso) ?? ""}
+      {onDay && day && day !== onDay && <span className="block">{dayShort(day).split(" ")[0]}</span>}
+    </span>
+  );
+}
+
 /** One filing: time, company, the one line filed, and its size. */
-function FilingRow({ f }: { f: SizedFiling }) {
+function FilingRow({ f, onDay }: { f: SizedFiling; onDay?: string | null }) {
   return (
     <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
-      <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">{timeOf(f.filedAt) ?? ""}</span>
+      <When iso={f.filedAt} onDay={onDay} />
       <div className="[overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-baseline gap-x-2 max-sm:items-center">
           <CompanyName name={f.companyName} slug={f.slug} className="font-display font-bold" tall />
@@ -33,10 +45,10 @@ function FilingRow({ f }: { f: SizedFiling }) {
 }
 
 /** One news link; the other outlets that carried the same story are counted, not repeated. */
-function HeadlineRow({ s, also }: { s: Story; also: string[] }) {
+function HeadlineRow({ s, also, onDay }: { s: Story; also: string[]; onDay?: string | null }) {
   return (
     <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3 last:border-b-0">
-      <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">{timeOf(s.publishedAt) ?? ""}</span>
+      <When iso={s.publishedAt} onDay={onDay} />
       <div className="[overflow-wrap:anywhere]">
         <Out href={s.url}>
           <Txt>{s.headline}</Txt>
@@ -115,20 +127,49 @@ type Item = { kind: "filing"; f: SizedFiling } | { kind: "headline"; s: Story; a
 const slugOf = (i: Item) => (i.kind === "filing" ? i.f.sectorSlug : i.s.sectorSlug);
 const nameOf = (i: Item) => (i.kind === "filing" ? i.f.companyName : (i.s.companyName ?? ""));
 
-/** Items grouped by industry, each industry a closed row; filings before news links inside a group. */
-function Grouped({ items, follows }: { items: Item[]; follows: Set<string> }) {
+/** News links a group shows per company before the rest fold under "N more on <company>". */
+const PER_COMPANY = 3;
+
+/**
+ * Items grouped by industry, each industry a closed row; filings before news links inside a group. A company's
+ * news past its newest PER_COMPANY links folds into one "N more on <company>" row (a run of one outlet's posts
+ * about the same company reads as repeats). `onDay`: rows from another day show their weekday.
+ */
+function Grouped({ items, follows, onDay }: { items: Item[]; follows: Set<string>; onDay?: string | null }) {
   return (
     <div>
       {groupByIndustry(items, slugOf, follows, industryName).map(({ slug, items: its }) => {
-        const filings = its.filter((i) => i.kind === "filing").length;
-        const news = its.length - filings;
-        const count = [filings && plural(filings, "filing", "filings"), news && plural(news, "news story", "news stories")].filter(Boolean).join(" · ");
-        const rows = [...its.filter((i) => i.kind === "filing"), ...its.filter((i) => i.kind === "headline")].map((i) =>
-          i.kind === "filing" ? <FilingRow key={i.f.key} f={i.f} /> : <HeadlineRow key={i.s.url} s={i.s} also={i.also} />,
-        );
+        const filings = its.filter((i) => i.kind === "filing");
+        const news = its.length - filings.length;
+        const count = [filings.length && plural(filings.length, "filing", "filings"), news && plural(news, "news story", "news stories")].filter(Boolean).join(" · ");
+        const shown: Item[] = [];
+        const extra = new Map<string, { name: string; items: Item[] }>();
+        const seen = new Map<string, number>();
+        for (const i of its) {
+          if (i.kind !== "headline") continue;
+          const key = i.s.ticker ?? i.s.url;
+          const n = (seen.get(key) ?? 0) + 1;
+          seen.set(key, n);
+          if (n <= PER_COMPANY) shown.push(i);
+          else {
+            const e = extra.get(key) ?? { name: i.s.companyName ?? key, items: [] };
+            e.items.push(i);
+            extra.set(key, e);
+          }
+        }
+        const row = (i: Item) => (i.kind === "filing" ? <FilingRow key={i.f.key} f={i.f} onDay={onDay} /> : <HeadlineRow key={i.s.url} s={i.s} also={i.also} onDay={onDay} />);
         return (
           <Group key={slug ?? "-"} slug={slug} count={count} names={its.map(nameOf)} following={!!slug && follows.has(slug)}>
-            <Columns rows={rows} />
+            <Columns rows={[...filings, ...shown].map(row)} />
+            {[...extra.entries()].map(([key, e]) => (
+              <details key={key} className="group/more border-b border-line last:border-b-0">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-label font-semibold text-accent [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1">{`${e.items.length} more on ${e.name}`}</span>
+                  <span aria-hidden className="text-base leading-none transition group-open/more:rotate-45">+</span>
+                </summary>
+                <Columns rows={e.items.map(row)} />
+              </details>
+            ))}
           </Group>
         );
       })}
@@ -169,7 +210,7 @@ export function AfterTheBell({
     <Section id="bell" title="After the bell" sub={marketDay ? `Filed after 3:30 pm on ${dayMid(covers)}, so not yet in the share price` : `Filed after 3:30 pm on ${dayMid(covers)}, a day with no trading`}>
       {rows && rows.length > 0 ? (
         <div className="border-t border-line">
-          <Grouped items={rows.map((f): Item => ({ kind: "filing", f }))} follows={follows} />
+          <Grouped items={rows.map((f): Item => ({ kind: "filing", f }))} follows={follows} onDay={covers} />
         </div>
       ) : rows ? (
         <Quiet>No covered company filed anything material after the close on {dayMid(covers)}.</Quiet>
@@ -186,7 +227,7 @@ export function AfterTheBell({
             </span>
           </summary>
           <div className="border-t border-line pb-1">
-            <Grouped items={lateItems} follows={follows} />
+            <Grouped items={lateItems} follows={follows} onDay={lateOn} />
           </div>
         </details>
       )}

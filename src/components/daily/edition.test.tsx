@@ -257,3 +257,21 @@ test("After the bell: late links stored before a news rule was added are left ou
   assert.doesNotMatch(html, /HonorClub/);
   assert.match(html, /Trent shares rise/, "the real Trent story stays");
 });
+
+test("After the bell: a company's late links past its newest three fold under 'N more on <company>'; rows from another day name their weekday", () => {
+  const topics = ["order win at Gujarat port", "Q2 profit doubles", "new plant opens in Pune", "rating upgrade by ICRA", "board meeting set for Friday", "fund raise of Rs 500 crore"];
+  const late = { filings: [], headlines: topics.map((t, i) => ({
+    headline: `AceVector ${t}`, source: `Outlet ${i}`, url: `https://x.test/${i}`, publishedAt: `2026-12-06T${String(14 + i)}:00:00+05:30`,
+    ticker: "ACEVECTOR", companyName: "AceVector", companySlug: null, sectorSlug: "consumerinternet", score: 0,
+  })).concat([{
+    headline: "Swiggy Instamart adds 40 dark stores", source: "Outlet S", url: "https://x.test/s", publishedAt: "2026-12-07T00:30:00+05:30",
+    ticker: "SWIGGY", companyName: "Swiggy", companySlug: null, sectorSlug: "consumerinternet", score: 0,
+  }]) };
+  const html = render({ ...CLOSED, data: { ...CLOSED.data, late } }, "signed-out");
+  assert.match(html, /3 more on AceVector/);
+  const fold = html.indexOf("3 more on AceVector");
+  for (const t of ["fund raise", "board meeting", "rating upgrade"]) assert.ok(html.indexOf(`AceVector ${t}`) < fold, `${t}: newest three shown`);
+  for (const t of ["new plant", "Q2 profit", "order win"]) assert.ok(html.indexOf(`AceVector ${t}`) > fold, `${t}: folded`);
+  assert.match(html, /12:30 am<span class="block">Mon<\/span>/, "the after-midnight link says it is Monday's");
+  assert.doesNotMatch(html, /7:00 pm<span class="block">/, "the late day's own rows carry no weekday");
+});
