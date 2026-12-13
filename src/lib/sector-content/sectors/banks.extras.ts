@@ -84,6 +84,7 @@ export const BANKS_SCENARIOS: Scenario[] = [
 
 export const BANKS_DOCS: ResearchLink[] = [
   { title: "Financial Stability Report, June 2026 - banks' and NBFCs' soundness and stress tests", source: "Reserve Bank of India", url: "https://rbi.org.in/scripts/PublicationReportDetails.aspx?ID=1325" },
+  { title: "Monetary Policy Report, October 2026 - growth, inflation, credit and liquidity outlook", source: "Reserve Bank of India (7 Oct 2026)", url: "https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=24085" },
   { title: "Sectoral Deployment of Bank Credit - September 2026", source: "Reserve Bank of India (30 Oct 2026)", url: "https://rbi.org.in/SCRIPTs/BS_PressReleaseDisplay.aspx?prid=63891" },
   { title: "Minutes of the Monetary Policy Committee meeting, 5-7 October 2026", source: "Reserve Bank of India (21 Oct 2026)", url: "https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63839" },
   { title: "Emirates NBD and RBL Bank complete the strategic investment", source: "UAE Government Media Office (18 Jun 2026)", url: "https://www.mediaoffice.ae/en/news/2026/june/18-06/emirates-nbd-and-rbl-bank-announce-the-successful-completion-of-the-landmark-strategic-investment" },

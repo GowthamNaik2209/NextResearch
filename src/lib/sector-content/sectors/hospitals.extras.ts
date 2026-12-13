@@ -70,7 +70,7 @@ export const HOSPITALS_SCENARIOS: Scenario[] = [
 
 export const HOSPITALS_DOCS: ResearchLink[] = [
   { title: "Hospitals: 6-8% ARPOB rise to support 13-15% revenue growth in FY2027", source: "ICRA (Jul 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7044" },
-  { title: "Ayushman Bharat PM-JAY dashboard and scheme details", source: "National Health Authority", url: "https://nha.gov.in/PM-JAY" },
+  { title: "Ayushman Bharat PM-JAY public dashboard: cards, hospital admissions and empanelled hospitals", source: "National Health Authority", url: "https://dashboard.nha.gov.in/public/" },
   { title: "Handbook of Indian insurance statistics", source: "IRDAI", url: "https://irdai.gov.in/handbook-of-indian-insurance" },
   { title: "Healthcare industry in India", source: "IBEF", url: "https://www.ibef.org/industry/healthcare-india" },
 ];

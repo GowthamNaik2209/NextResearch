@@ -90,4 +90,5 @@ export const CAPMARKETS_DOCS: ResearchLink[] = [
   { title: "Market Pulse: monthly review of investors, volumes and market structure", source: "National Stock Exchange of India", url: "https://www.nseindia.com/research/publications-reports-nse-market-pulse" },
   { title: "SEBI reports, including the studies of individual traders' F&O losses", source: "Securities and Exchange Board of India", url: "https://www.sebi.gov.in/reports-and-statistics/reports.html" },
   { title: "Net losses of individual F&O traders widened in FY25: SEBI study", source: "Business Standard", url: "https://www.business-standard.com/markets/news/net-losses-of-traders-in-fo-widens-in-fy25-sebi-study-125070701221_1.html" },
+  { title: "Regulatory interventions reshape retail participation in F&O amid persistent investor losses", source: "ICRA (23 Oct 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7178" },
 ];

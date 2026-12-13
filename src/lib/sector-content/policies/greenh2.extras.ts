@@ -72,8 +72,9 @@ export const GREENH2_SCENARIOS: Scenario[] = [
 ];
 
 export const GREENH2_DOCS: ResearchLink[] = [
-  { title: "National Green Hydrogen Mission: overview and documents", source: "Ministry of New and Renewable Energy (MNRE)", url: "https://mnre.gov.in/en/national-green-hydrogen-mission/" },
   { title: "Cabinet approves the National Green Hydrogen Mission (Jan 2023)", source: "Press Information Bureau", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=1888547" },
   { title: "SECI completes renewable ammonia auction round", source: "Ammonia Energy Association", url: "https://ammoniaenergy.org/articles/seci-completes-renewable-ammonia-auction-round/" },
   { title: "SECI awards 450,000 tonnes under SIGHT Tranche II", source: "JMK Research", url: "https://jmkresearch.com/seci-awards-450000-mt-annual-capacity-under-sight-tranche-ii-for-green-hydrogen-production/" },
+  { title: "Green Hydrogen Certification portal launched (Jun 2026)", source: "Press Information Bureau (MNRE)", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2274212" },
+  { title: "Green methanol notification opens with a 0.5 MMT tender (Oct 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7176" },
 ];

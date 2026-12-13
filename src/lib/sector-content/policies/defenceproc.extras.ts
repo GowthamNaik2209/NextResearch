@@ -71,7 +71,8 @@ export const DEFENCEPROC_SCENARIOS: Scenario[] = [
 
 export const DEFENCEPROC_DOCS: ResearchLink[] = [
   { title: "Defence in Union Budget 2026-27", source: "Press Information Bureau (Ministry of Defence)", url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2026/feb/doc202623778301.pdf" },
-  { title: "Defence Acquisition Procedure (DAP 2020) and amendments", source: "Ministry of Defence", url: "https://www.mod.gov.in/dod/defence-procurement-procedure" },
+  { title: "Draft Defence Acquisition Procedure (DAP) 2026 released for comments (Feb 2026)", source: "Press Information Bureau (Ministry of Defence)", url: "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2226097" },
   { title: "Ministry of Defence 2026-27 Budget Estimates: An Analysis", source: "MP-IDSA", url: "https://www.idsa.in/publisher/issuebrief/ministry-of-defence-2026-27-budget-estimates-an-analysis" },
   { title: "SRIJAN: items offered for indigenisation and Positive Indigenisation Lists", source: "Department of Defence Production", url: "https://srijandefence.gov.in/" },
+  { title: "Defence Acquisition Council clears proposals worth about Rs 2.12 lakh crore, ~82% from Indian industry (Oct 2026)", source: "Akashvani News (26 Oct 2026)", url: "https://newsonair.gov.in/defence-acquisition-council-clears-capital-acquisition-proposals-worth-around-%E2%82%B92-12-lakh-crore/" },
 ];

@@ -78,4 +78,5 @@ export const PLIACC_DOCS: ResearchLink[] = [
   { title: "Assessing India's ACC PLI scheme (Jan 2026)", source: "IEEFA and JMK Research", url: "https://ieefa.org/sites/default/files/2026-01/Assessing%20India's%20ACC%20PLI%20scheme.pdf" },
   { title: "VGF scheme expands to 30 GWh of standalone BESS", source: "JMK Research", url: "https://jmkresearch.com/vgf-scheme-expands-to-support-30-gwh-of-new-standalone-bess-development-in-india/" },
   { title: "India has failed to build a battery-cell ecosystem: can a new PLI change this? (Oct 2026)", source: "Business Today", url: "https://www.businesstoday.in/auto/story/bt-big-story-india-has-failed-to-build-an-ecosystem-of-battery-cells-can-a-new-pli-change-this-562898-2026-10-22" },
+  { title: "Battery energy storage: growth backed by policy, viability hinges on battery costs and execution (Nov 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7207" },
 ];

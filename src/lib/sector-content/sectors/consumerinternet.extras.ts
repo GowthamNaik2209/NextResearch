@@ -79,7 +79,7 @@ export const CONSUMERINTERNET_SCENARIOS: Scenario[] = [
 
 export const CONSUMERINTERNET_DOCS: ResearchLink[] = [
   { title: "How India Shops Online 2026", source: "Bain & Company and Flipkart", url: "https://www.bain.com/insights/how-india-shops-online-2026/" },
-  { title: "UPI product statistics (monthly volumes and value)", source: "National Payments Corporation of India (NPCI)", url: "https://www.npci.org.in/what-we-do/upi/product-statistics" },
+  { title: "UPI product statistics (monthly volumes and value)", source: "National Payments Corporation of India (NPCI)", url: "https://www.npci.org.in/product/upi/product-statistics" },
   { title: "Promotion and Regulation of Online Gaming Rules, 2026", source: "National e-Governance Division (MeitY)", url: "https://negd.gov.in/press_release/promotion-and-regulation-of-online-gaming-rules-2026/" },
   { title: "Indian listed new-age tech company tracker", source: "Inc42", url: "https://inc42.com/features/indian-listed-new-age-tech-company-tracker-market-cap-revenue-more/" },
 ];

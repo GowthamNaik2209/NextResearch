@@ -68,4 +68,5 @@ export const CONSUMERBRANDS_DOCS: ResearchLink[] = [
   { title: "The India Box Office Report: Jan-Jun 2026", source: "Ormax Media (17 Jul 2026)", url: "https://www.ormaxmedia.com/stories/the-india-box-office-report-jan-jun-2026.html" },
   { title: "UK-India FTA goes live today: From whisky to premium cars, what gets cheaper and which Indian sectors gain", source: "Business Today (15 Jul 2026)", url: "https://www.businesstoday.in/latest/economy/story/uk-india-fta-goes-live-today-from-whisky-to-premium-cars-what-gets-cheaper-and-which-indian-sectors-gain-542803-2026-07-15" },
   { title: "Here's breaking down the Section 301 tariffs", source: "Business Today (24 Jul 2026)", url: "https://www.businesstoday.in/india/story/heres-breaking-down-the-section-301-tariffs-545110-2026-07-24" },
+  { title: "Gold jewellery: value growth to sustain despite volume pressures", source: "ICRA (30 Nov 2026)", url: "https://www.icra.in/Research/ViewResearchReport/value-growth-to-sustain-despite-volume-pressures/7228" },
 ];

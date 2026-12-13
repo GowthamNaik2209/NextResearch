@@ -1,322 +1,370 @@
 {
-  "newsAsOf": "25 Sep 2026",
+  "newsAsOf": "13 Dec 2026",
   "news": {
     "M&M": {
       "items": [
         {
-          "date": "Nov 2025",
-          "headline": "Q2 FY26 results: net profit rises 28% YoY to Rs 3,673 crore, revenue up 22%",
-          "source": "Zee Business",
-          "url": "https://www.zeebiz.com/companies/news-mahindra-mahindra-q2-fy26-results-net-profit-rises-28-yoy-to-rs-3673-crore-revenue-up-22-check-details-382470"
+          "date": "6 Nov 2026",
+          "headline": "Board approves up to Rs 1,450 crore investment in SML Mahindra rights issue",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/mahindra-approves-up-to-rs-1450-crore-investment-in-sml-mahindra-rights-issue-135804"
         },
         {
-          "date": "May 2026",
-          "headline": "M&M Q4 FY26 and full-year FY26 results",
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 consolidated net profit up 25% to Rs 4,588 crore; revenue up 25% to Rs 57,553 crore",
           "source": "Mahindra press release",
-          "url": "https://www.mahindra.com/news-room/press-release/en/m-and-m-results-q4-f26-and-fy26"
+          "url": "https://www.mahindra.com/news-room/press-release/en/m-and-m-results-q2-F27"
+        },
+        {
+          "date": "29 Jul 2026",
+          "headline": "Truck and bus business to move to SML Mahindra in Rs 525 crore cash deal",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/amp/auto/story/mahindra-merges-truck-bus-businesses-under-sml-mahindra-in-rs525-crore-deal-546038-2026-07-29"
         }
       ]
     },
     "MOTHERSON": {
       "items": [
         {
+          "date": "11 Dec 2026",
+          "headline": "Completes acquisition of 64.76% stake in China's Shenzhen Autocruis, a camera systems maker",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/motherson-completes-6476-percent-stake-acquisition-in-chinas-autocruis-136522"
+        },
+        {
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 net profit up 44% to Rs 1,218 crore; revenue up 27% to Rs 38,280 crore",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/samvardhana-motherson-q2-fy27-net-profit-rises-44-percent-as-revenue-grows-27-percent-135756"
+        },
+        {
           "date": "21 Sep 2026",
-          "headline": "Motherson arm gets nod to acquire 50.1% stake in Rotary Connectors for Rs 500 crore",
-          "source": "Business Standard",
-          "url": "https://www.business-standard.com/amp/companies/news/samvardhana-motherson-s-arm-gets-nod-to-acquire-50-1-in-rotary-for-500-cr-126092100645_1.html"
-        },
-        {
-          "date": "17 Jun 2026",
-          "headline": "Board approves acquisition of majority stake in a Chinese entity",
-          "source": "Business Standard",
-          "url": "https://www.business-standard.com/amp/markets/capital-market-news/board-of-samvardhana-motherson-approves-acquisition-of-majority-stake-in-chinese-entity-126061700447_1.html"
-        },
-        {
-          "date": "Jul 2026",
-          "headline": "Set to complete acquisition of Nexans autoelectric assets",
-          "source": "Business Upturn",
-          "url": "https://businessupturn.com/business/samvardhana-motherson-international-to-complete-acquisition-of-nexans-autoelectric-assets-in-july-2026/"
+          "headline": "Arm to acquire 50.1% of defence connector maker Rotary Connectors at Rs 500 crore enterprise value",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/motherson-arm-acquires-501-percent-stake-in-rotary-connectors-134811"
         }
       ]
     },
     "TMPV": {
       "items": [
         {
-          "date": "Mar 2026",
-          "headline": "TMPV to increase prices of its passenger vehicles from 1 April 2026",
-          "source": "Tata Motors press release",
-          "url": "https://cars.tatamotors.com/article/press-release/tmpv-to-increase-prices-of-its-passenger-vehicles-from-1st-april-2026.html"
+          "date": "27 Nov 2026",
+          "headline": "S&P cuts rating to BBB- from BBB; JLR lowered to BB+",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/sp-downgrades-tata-motors-pv-jlr-credit-ratings-on-weaker-performance-136195"
         },
         {
-          "date": "May 2026",
-          "headline": "TMPV consolidated Q4 FY26 results",
-          "source": "Tata Motors press release",
-          "url": "https://cars.tatamotors.com/article/press-release/tmpv-consolidated-q4fy26-results.html"
+          "date": "13 Nov 2026",
+          "headline": "Q2 FY27 net loss of Rs 5,451 crore on JLR restructuring and impairment charges; revenue up 34% to Rs 96,920 crore",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/tata-motors-pv-posts-rs-5451-cr-q2-loss-as-restructuring-costs-impairments-mount-135904"
         },
         {
-          "date": "Jul 2026",
-          "headline": "TMPV Q1 FY27 sales",
-          "source": "Tata Motors press release",
-          "url": "https://tata.cars/article/press-release/tmpv-q1-fy27-sales.html"
+          "date": "1 Oct 2026",
+          "headline": "Q2 FY27 sales up 40% to 2,01,723 units; EV sales nearly double",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/tata-motors-pv-sales-jump-40-to-201-lakh-units-in-q2-fy27-ev-sales-nearly-double"
         }
       ]
     },
     "BHARATFORG": {
       "items": [
         {
-          "date": "18 Sep 2026",
-          "headline": "Shares gain 4% as Rs 2,000 crore QIP opens",
-          "source": "Business Today",
-          "url": "https://www.businesstoday.in/markets/stocks/story/bharat-forge-shares-rise-as-rs-2000-crore-qip-opens-556383-2026-09-18"
+          "date": "8 Dec 2026",
+          "headline": "Arm Kalyani Mobility sells entire Harbinger Motors stake for USD 16.78 million",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/bharat-forge-subsidiary-sells-stake-in-harbinger-motors-for-$1678-million-136455"
         },
         {
-          "date": "16 Sep 2026",
-          "headline": "Stocks in focus ahead of Rs 2,000 crore QIP launch",
-          "source": "HDFC Sky",
-          "url": "https://hdfcsky.com/news/stocks-to-watch-today-wednesday-september-16-2026-aurobindo-pharma-welspun-enterprises-bharat-forge-nbcc-saatvik-green-energy"
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 consolidated net profit down 7% to Rs 279 crore; revenue up 21% to Rs 4,870 crore",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/bharat-forge-q2-net-profit-falls-7-percent-as-expenses-outpace-revenue-135750"
+        },
+        {
+          "date": "22 Sep 2026",
+          "headline": "Raises Rs 2,000 crore through QIP at Rs 1,890 a share",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/bharat-forge-raises-rs-2000-crore-through-qip-allots-106-crore-shares-134865"
         }
       ]
     },
     "UNOMINDA": {
       "items": [
         {
-          "date": "4 Aug 2026",
-          "headline": "Minda Onkyo stake raised to 99% after buying remaining 19%",
-          "source": "ScanX",
-          "url": "https://scanx.trade/stock-market-news/companies/uno-minda-raises-minda-onkyo-india-stake-to-99-after-buying-19/46982449"
-        },
-        {
-          "date": "2026",
-          "headline": "Completes acquisition of remaining stake in EV subsidiary",
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 net profit up 37% to Rs 441 crore; revenue up 38% to Rs 6,655 crore",
           "source": "Autocar Professional",
-          "url": "https://www.autocarpro.in/news/uno-minda-completes-acquisition-of-remaining-stake-in-ev-subsidiary-127258"
+          "url": "https://www.autocarpro.in/news/uno-minda-q2-net-profit-rises-366-percent-to-rs-441-crore-revenue-up-382-percent-135746"
         },
         {
-          "date": "2026",
-          "headline": "Q1 net profit at Rs 3 billion; board greenlights Minda Onkyo merger",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/uno-minda-reports-q1-net-profit-of-3b-greenlights-minda-onkyo-merger-2829-PE1_COR"
+          "date": "15 Sep 2026",
+          "headline": "Board approves about Rs 1,415 crore capex, including Rs 510 crore Hosur aluminium casting plant",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/uno-minda-lines-up-1415-crore-expansion-hosur-and-kharkhoda-capacity-set-to-rise"
+        },
+        {
+          "date": "4 Aug 2026",
+          "headline": "Q1 FY27 net profit up 2% to Rs 316 crore; revenue up 24% to Rs 5,557 crore",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/uno-mindas-q1-fy27-net-profit-rises-to-31551-crore-revenue-hits-555685-crore"
         }
       ]
     },
     "CGPOWER": {
       "items": [
         {
-          "date": "2026",
+          "date": "23 Oct 2026",
+          "headline": "Q2 FY27 revenue up 30% to Rs 3,802 crore; order intake up 90% to Rs 8,016 crore",
+          "source": "CNBC-TV18 via TradingView",
+          "url": "https://www.tradingview.com/news/cnbctv:ac79a644f094b:0/"
+        },
+        {
+          "date": "4 Jul 2026",
+          "headline": "CG Semi's Sanand chip packaging plant starts commercial production",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/india/story/cg-semi-plant-is-further-proof-that-the-semicon-india-program-is-gaining-momentum-pm-modi-541084-2026-07-06"
+        },
+        {
+          "date": "19 Jan 2026",
           "headline": "Secures largest-ever Rs 900 crore order for a US data-center project (Tallgrass)",
           "source": "India Infoline",
           "url": "https://www.indiainfoline.com/news/companies/cg-power-secures-largest-ever-900-crore-order-for-project-in-the-us"
-        },
-        {
-          "date": "May 2026",
-          "headline": "Reports record FY26 revenue and profit; order book surges 59%",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/corporate-news/English/industrial-goodsservices/CG-Power-Reports-Record-FY26-Revenue-and-Profit-Order-Book-Surges-59percent/69fb0893d27867b982d35c82"
         }
       ]
     },
     "DIXON": {
       "items": [
         {
-          "date": "17 Jun 2026",
-          "headline": "Shares gain on reports govt likely to clear Dixon-Vivo JV deal",
-          "source": "India TV News",
-          "url": "https://www.indiatvnews.com/business/markets/dixon-technologies-shares-gain-amid-reports-that-govt-likely-to-clear-dixon-vivo-jv-deal-this-month-2026-06-17-1045139"
+          "date": "30 Oct 2026",
+          "headline": "Q2 FY27 revenue up 47% to Rs 21,794 crore; net profit down 45% to Rs 411 crore",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/dixon-technologies-q2-fy27-profit-falls-45-to-411-crore-revenue-jumps-47-to-21794-crore"
         },
         {
-          "date": "2026",
-          "headline": "Dixon-Vivo JV deal nears completion; Q3 revenue expected to reflect it",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/news/English/technology/Dixon-Technologies-Vivo-JV-Deal-Nears-Completion-Q3-Revenue-Expected/6a786e5e738044f4397b722a"
+          "date": "10 Jul 2026",
+          "headline": "Govt clears Vivo JV; Dixon to hold 51%, JV agreements signed",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/dixon-technologies-stock-in-focus-on-jv-update-with-vivo-india-542145-2026-07-10"
         }
       ]
     },
     "SRF": {
       "items": [
         {
-          "date": "May 2026",
-          "headline": "Q4 FY26 profit up 11%; Rs 2,300 crore Odisha capex approved",
-          "source": "Multibagg",
-          "url": "https://www.multibagg.ai/market-pulse/articles/srf-q4fy26-profit-odisha-capex-cmotq7cnuinslo50jqsnksbwr"
+          "date": "21 Oct 2026",
+          "headline": "Q2 FY27 profit up 31% to Rs 509 crore on 35% revenue growth; Rs 600 crore battery foil plant approved",
+          "source": "Indian Chemical News",
+          "url": "https://www.indianchemicalnews.com/chemical/lite/srf-q2-profit-jumps-31-to-rs-509-crore-revenue-35-32367"
         },
         {
-          "date": "2026",
-          "headline": "Board approves Rs 604 crore capex for four new plants and expansion",
+          "date": "22 Jul 2026",
+          "headline": "Q1 FY27 profit up 76% to Rs 759 crore; Rs 250 crore BOPET film line approved",
           "source": "Indian Chemical News",
-          "url": "https://www.indianchemicalnews.com/chemical/srf-board-approves-rs-604-cr-capex-for-four-new-plants-expansion-15303"
+          "url": "https://www.indianchemicalnews.com/chemical/lite/srf-posts-record-q1-fy27-performance-pat-surges-76-on-strong-business-momentum-31207"
         }
       ]
     },
     "BHARTIARTL": {
       "items": [
         {
-          "date": "25 Jun 2026",
-          "headline": "Jio's proposal to repurpose 26GHz spectrum faces Airtel pushback",
-          "source": "Business Standard",
-          "url": "https://www.business-standard.com/amp/industry/news/jio-s-26ghz-spectrum-proposal-for-wifi-broadband-faces-airtel-pushback-126062501317_1.html"
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 net profit up 31% to Rs 8,888 crore; ARPU rises to Rs 271",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/bharti-airtel-q2-net-profit-rises-31-to-rs-8888-crore-arpu-climbs-to-rs-271-565993-2026-11-05"
+        },
+        {
+          "date": "7 Oct 2026",
+          "headline": "Raises all postpaid plans by Rs 50; entry plan now Rs 499",
+          "source": "The Tribune",
+          "url": "https://www.tribuneindia.com/news/business/airtel-hikes-postpaid-tariffs-by-rs-50-adds-free-annual-international-roaming/"
+        },
+        {
+          "date": "22 Jun 2026",
+          "headline": "Raises Airtel Africa stake to about 79% via share swap with promoter entity ICIL",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/bharti-airtel-increases-airtel-africa-stake-to-79-allots-1467-crore-shares-to-icil"
         }
       ]
     },
     "ABB": {
       "items": [
         {
-          "date": "Jul 2026",
-          "headline": "Record orders, robust revenue and resilient profitability in Q2 CY2026",
-          "source": "ABB Newsroom",
-          "url": "https://new.abb.com/news/detail/137777/record-orders-robust-revenue-and-resilient-profitability-in-q2-cy2026"
+          "date": "13 Nov 2026",
+          "headline": "Record Q3 CY2026 orders up 56% to Rs 4,733 crore; revenue up 19%, profit up 10% to Rs 440 crore",
+          "source": "Indian Chemical News",
+          "url": "https://www.indianchemicalnews.com/general/lite/abb-india-logs-record-q3-orders-up-56-revenue-rises-19-to-rs-3738-cr-32670"
         },
         {
-          "date": "2026",
-          "headline": "Secures major traction order for Mumbai Metro expansion",
-          "source": "ABB Newsroom",
-          "url": "https://new.abb.com/news/detail/132918/abb-secures-major-traction-order-for-mumbai-metro-expansion"
-        },
-        {
-          "date": "Apr 2026",
-          "headline": "Posts solid start to CY2026 with strong order momentum in Q1",
-          "source": "ABB Newsroom",
-          "url": "https://new.abb.com/news/detail/135616/abb-india-posts-solid-start-to-cy2026-with-strong-order-momentum-in-first-jan-mar-quarter"
+          "date": "31 Jul 2026",
+          "headline": "Record Q2 CY2026 orders up 50% to Rs 4,363 crore; Rs 90 special dividend declared",
+          "source": "Construction World",
+          "url": "https://www.constructionworld.in/policy-updates-and-economic-news/abb-india-q2-pat-rises-8---announces-rs-90-dividend/95497"
         }
       ]
     },
     "CUMMINSIND": {
       "items": [
         {
-          "date": "May 2026",
-          "headline": "Results for the quarter and year ended 31 March 2026",
-          "source": "Cummins press release",
-          "url": "https://www.cummins.com/en-na/news/releases/2026/05/27/cummins-india-limited-results-quarter-and-year-ended-march-31-2026"
+          "date": "5 Nov 2026",
+          "headline": "Q2 FY27 sales up 4% to Rs 3,247 crore; net profit Rs 467 crore as commodity and freight costs bite",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/cummins-india-q2-fy27-sales-rise-4-to-3247-crore-as-data-centre-and-manufacturing-demand-remains-strong-profit-before-tax-tumbles-284-to-601-crore-while-net-profit-stands-at-467-crore"
         },
         {
-          "date": "2026",
-          "headline": "Posts Q1 FY26 PAT higher by 40% at Rs 589 crore",
+          "date": "8 Oct 2026",
+          "headline": "Names Gbile Adewunmi Managing Director from 1 Nov 2026",
+          "source": "Autocar Professional",
+          "url": "https://www.autocarpro.in/news/cummins-india-appoints-gbile-adewunmi-as-managing-director-135127"
+        },
+        {
+          "date": "5 Aug 2026",
+          "headline": "Q1 FY27 sales up 18% to Rs 3,375 crore; net profit Rs 543 crore",
           "source": "Indian Chemical News",
-          "url": "https://www.indianchemicalnews.com/general/cummins-india-posts-q1-fy26-pat-higher-by-40-at-rs-589-cr-27052"
+          "url": "https://www.indianchemicalnews.com/general/cummins-india-posts-18-revenue-growth-in-q1-fy27-as-domestic-sales-drive-performance-31406"
         }
       ]
     },
     "BHEL": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Wins Rs 21,000 crore power project contract",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/bhel-wins-21-000-crore-power-project-contract-strengthening-infrastructure-order-book-936-PE1_CORP"
+          "date": "11 Nov 2026",
+          "headline": "Wins Rs 600-900 crore Power Grid order for two synchronous condensers in Gujarat",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/bhel-shares-rise-on-order-win-from-power-grid-566800-2026-11-11"
         },
         {
-          "date": "2026",
-          "headline": "Registers strong revenue growth in FY 2025-26",
+          "date": "4 Nov 2026",
+          "headline": "Secures Adani Power orders for four 2x800 MW thermal power projects",
           "source": "BHEL press release",
-          "url": "https://www.bhel.com/bhel-registers-strong-revenue-growth-fy-2025-26"
+          "url": "https://www.bhel.com/bhel-secures-major-orders-adani-power-four-thermal-power-projects"
         },
         {
-          "date": "16 Jul 2026",
-          "headline": "Board to review Q1 results, following Rs 1.6 lakh crore order book",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/bhel-board-to-review-q1-results-on-july-16-following-1-6-lakh-cr-order-book-936-PE1_CORP"
+          "date": "14 Oct 2026",
+          "headline": "Q2 FY27 net profit up 119% to Rs 821 crore; revenue up 24% to Rs 9,300 crore",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/bhel-q2-fy27-results-net-profit-jumps-119-to-821-crore-revenue-rises-24-to-9300-crore"
         }
       ]
     },
     "SIEMENS": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Bags Rs 263 crore order from RVNL for rail infrastructure projects",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/siemens-bags-263-crore-order-from-rvnl-for-rail-infrastructure-projects-263-PE1_CORP"
+          "date": "6 Nov 2026",
+          "headline": "Q2 FY27 new orders up 38% to Rs 6,228 crore; revenue up 17% to Rs 5,734 crore, profit Rs 504 crore",
+          "source": "Siemens press release",
+          "url": "https://press.siemens.com/in/en/pressrelease/siemens-limited-reports-results-q2-fy-2027-revenue-170-pat-inr-504-crore"
         },
         {
-          "date": "2026",
-          "headline": "Bags Rs 1,825 crore internal order for critical rail components",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/corporate-news/English/industrial-goodsservices/Siemens-Ltd-Bags-indian-rupee1825-Cr-Internal-Order-for-Critical-Rail-Components/69f3552508235f0c2a21721e"
+          "date": "3 Nov 2026",
+          "headline": "Delivers rail systems for 23-km Pune Metro Line 3, now in passenger service",
+          "source": "Siemens press release",
+          "url": "https://press.siemens.com/in/en/pressrelease/siemens-delivers-advanced-rail-technologies-pune-metro-line-3-corridor-under-public"
+        },
+        {
+          "date": "11 Aug 2026",
+          "headline": "Q1 FY27 new orders up 16.5% to Rs 6,328 crore; profit Rs 343 crore",
+          "source": "Siemens press release",
+          "url": "https://press.siemens.com/in/en/pressrelease/siemens-limited-reports-results-q1-fy-2027-revenue-148-pat-inr-343-crore"
         }
       ]
     },
     "IRFC": {
       "items": [
         {
-          "date": "9 Mar 2026",
-          "headline": "Board declares 2nd interim FY26 dividend of Rs 1.05/share, ~Rs 1,372 crore total",
-          "source": "Secretary, DIPAM",
-          "url": "https://x.com/SecyDIPAM/status/2031015805174079991"
+          "date": "15 Oct 2026",
+          "headline": "Q2 FY27 profit up 10% to Rs 1,958 crore; Rs 1.15 interim dividend declared",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/irfc-profit-rises-1031-to-388569-crore-in-h1-fy27-declares-115-interim-dividend"
         },
         {
-          "date": "Mar 2026",
-          "headline": "Declares interim dividend and approves Rs 70,000 crore market borrowing plan",
-          "source": "Angel One",
-          "url": "https://www.angelone.in/news/stocks/irfc-share-price-in-focus-declares-1-05-interim-dividend-and-approves-70-000-crore-market-borrowing-plan"
+          "date": "24 Jun 2026",
+          "headline": "Government sells up to 2% stake via offer for sale at Rs 91 floor price",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/irfc-share-price-ofs-kicks-off-floor-price-set-at-7-discount-538831-2026-06-24"
+        },
+        {
+          "date": "25 May 2026",
+          "headline": "Signs Rs 13,527 crore 20-year loan to refinance Hyderabad Metro debt",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/irfc-signs-13527-crore-refinancing-deal-for-hyderabad-metro"
         }
       ]
     },
     "RVNL": {
       "items": [
         {
+          "date": "14 Nov 2026",
+          "headline": "Q2 FY27 consolidated profit up 10% to Rs 254 crore",
+          "source": "Construction World",
+          "url": "https://www.constructionworld.in/transport-infrastructure/metro-rail-and-railways-infrastructure/rvnl-q2-consolidated-profit-rises-10-per-cent-to-rs-2.54-billion/100330"
+        },
+        {
           "date": "7 Sep 2026",
-          "headline": "Shares gain 2% after Rs 903 crore SJVN Thermal order win",
+          "headline": "Wins Rs 903 crore SJVN Thermal order for Buxar power plant rail siding",
           "source": "Business Today",
           "url": "https://www.businesstoday.in/markets/stocks/story/rvnl-shares-gain-2-after-rs-903-crore-sjvn-thermal-order-win-key-details-553547-2026-09-07"
         },
         {
-          "date": "Jun 2026",
-          "headline": "Bags Rs 968 crore bridge order",
-          "source": "HDFC Sky",
-          "url": "https://hdfcsky.com/news/market-preview-june-18-2026-rvnl-bags-rs-968-crore-bridge-order-lupin-launches-us-generic-hfcl-wins-bharatnet-deal-fila-trims-doms-stake-and-bosch-home-comfort-ofs-set-to-keep-markets-busy-on-t"
-        },
-        {
-          "date": "2026",
-          "headline": "Wins Rs 1,002 crore in orders, boosting pipeline",
-          "source": "Multibagg",
-          "url": "https://www.multibagg.ai/market-pulse/articles/rvnl-wins-1000-crore-orders-cmra79ga1lf1loi0ivy4nueiz"
+          "date": "28 Jul 2026",
+          "headline": "Wins Rs 359 crore East Central Railway order to double a 41-km line in Bihar",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/rvnl-wins-35897-crore-railway-order-project-covers-4104-km-track-doubling-work"
         }
       ]
     },
     "LT": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Wins order from Department of Atomic Energy, Government of India",
-          "source": "Capital Market",
-          "url": "https://capitalmarket.com/markets/news/results-announcements/larsen-and-toubro-wins-order-from-department-of-atomic-energy-govt-of-india/1679252"
+          "date": "2 Dec 2026",
+          "headline": "Wins 'major' (Rs 5,000-10,000 crore) EPC order for Bengaluru airport Terminal 2 Phase-II",
+          "source": "L&T press release",
+          "url": "https://www.larsentoubro.com/pressreleases/2026/2026-12-02-lt-wins-major-order-for-bengaluru-airport-expansion"
         },
         {
-          "date": "May 2026",
-          "headline": "Reports record order inflows of Rs 4,35,590 crore in FY26; recurring PAT up 18% to Rs 17,238 crore",
-          "source": "ScanX",
-          "url": "https://scanx.trade/stock-market-news/companies/larsen-toubro-reports-record-order-inflows-of-4-35-590-crore-in-fy26-recurring-pat-rises-18-to-17-238-crore/39545101"
+          "date": "1 Dec 2026",
+          "headline": "Wins 'mega' (Rs 10,000-15,000 crore) orders from GRSE for two Next Generation Corvettes",
+          "source": "L&T press release",
+          "url": "https://www.larsentoubro.com/pressreleases/2026/2026-12-01-lt-wins-orders-mega-from-grse-for-construction-of-two-next-generation-corvettes"
         },
         {
-          "date": "2026",
-          "headline": "Secures ultra-mega order for a strategic offshore development project in the Middle East",
-          "source": "Reuters via TradingView",
-          "url": "https://www.tradingview.com/news/reuters.com,2026:newsml_FWN44B2QU:0-larsen-and-toubro-secures-ultra-mega-order-for-strategic-offshore-development-project-in-the-middle-east/"
+          "date": "27 Oct 2026",
+          "headline": "Q2 FY27 net profit up 33% to Rs 5,202 crore; record order inflow of Rs 1,47,665 crore",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/lt-q2-results-net-profit-jumps-33-to-5202-crore-as-revenue-rises-16"
         }
       ]
     },
     "BEL": {
       "items": [
         {
-          "date": "18 Sep 2026",
-          "headline": "Wins additional orders worth Rs 648 crore",
+          "date": "10 Dec 2026",
+          "headline": "Wins additional orders worth Rs 755 crore",
+          "source": "PSU Watch",
+          "url": "https://psuwatch.com/defencewatch/bel-bags-additional-orders-worth-rs-755-crore"
+        },
+        {
+          "date": "9 Nov 2026",
+          "headline": "Wins additional orders worth Rs 909 crore",
           "source": "Business Today",
-          "url": "https://www.businesstoday.in/markets/stocks/story/bharat-electronics-reports-additional-orders-worth-rs-648-crore-check-stock-reaction-556370-2026-09-18"
+          "url": "https://www.businesstoday.in/markets/stocks/story/bharat-electronics-bags-additional-orders-worth-rs-909-crore-566461-2026-11-09"
         },
         {
-          "date": "2026",
-          "headline": "Wins Rs 1,081 crore new order, boosting defense revenue visibility",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/bharat-electronics-wins-1-081-crore-new-order-boosting-defense-revenue-visibility-928-PE1_CORP"
-        },
-        {
-          "date": "2026",
-          "headline": "Wins Rs 6,795 crore in new defence orders",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/corporate-news/English/industrial-goodsservices/Bharat-Electronics-Wins-indian-rupee6795-Crore-in-New-Defence-Orders/69cbf5673f30946a723a5094"
+          "date": "30 Oct 2026",
+          "headline": "Q2 FY27 profit rises to Rs 1,541 crore; revenue up 26% to Rs 7,291 crore",
+          "source": "PSU Watch",
+          "url": "https://psuwatch.com/defencewatch/bels-net-profit-rises-15-to-rs-2589-crore-in-h1-fy27"
         }
       ]
     },
     "MAZDOCK": {
       "items": [
+        {
+          "date": "27 Oct 2026",
+          "headline": "Q2 FY27 profit down 54% to Rs 344 crore as revenue falls 16%; Rs 5 interim dividend",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/mazagon-dock-shares-tumble-14-from-days-high-as-q2-profit-tanks-52-563957-2026-10-27"
+        },
         {
           "date": "8 Sep 2026",
           "headline": "Secures Rs 118 crore order from MSETCL",
@@ -324,128 +372,146 @@
           "url": "https://powerline.net.in/2026/09/08/mazagon-dock-shipbuilders-secures-rs-1-18-billion-order-from-msetcl/"
         },
         {
-          "date": "Apr 2026",
-          "headline": "Majority control on Colombo Dockyard - a win for maritime India",
+          "date": "13 Apr 2026",
+          "headline": "Takes 51% majority stake in Sri Lanka's Colombo Dockyard",
           "source": "The Week",
           "url": "https://www.theweek.in/news/maritime/2026/04/13/shipbuilding-deal-mdl-cdplc-colombo.html"
-        },
-        {
-          "date": "2026",
-          "headline": "Reports Rs 18,218 crore order book; net profit up",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/corporate-news/English/aerospace-defense/Mazagon-Dock-Reports-Rs-18218-Crore-Order-Book-Net-Profit-Up/6ab3929af2017017ae7110aa"
         }
       ]
     },
     "SOLARINDS": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Secures Rs 1,076 crore contract, boosting defense and mining order book",
-          "source": "Sahi News",
-          "url": "https://www.sahi.com/news/solar-industries-india-secures-1076-crore-contract-boosting-defense-and-mining-order-book-3485-PE1_COR"
+          "date": "3 Nov 2026",
+          "headline": "Q2 FY27 profit up 80% to Rs 650 crore; revenue up 69% to Rs 3,519 crore",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/solar-industries-q2-earnings-net-profit-rises-revenue-crosses-rs-3500-crore-mark-565387-2026-11-03"
         },
         {
-          "date": "2026",
-          "headline": "Rs 21,300 crore order book boost",
-          "source": "Defence News",
-          "url": "https://defence.newsd.in/industry/rs-21300-crore-order-book-boost-for-solar-industries-india"
+          "date": "14 Sep 2026",
+          "headline": "To acquire South Africa's Omnia Holdings for about Rs 12,951 crore in an all-cash deal",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/solar-industries-to-acquire-south-african-firm-omnia-holdings-for-rs-12951-crore-555402-2026-09-14"
         }
       ]
     },
     "HAL": {
       "items": [
         {
-          "date": "May 2026",
-          "headline": "Posts Rs 32,250 crore FY26 revenue; order book rises to Rs 2.54 lakh crore",
+          "date": "9 Dec 2026",
+          "headline": "Signs Rs 650 crore defence ministry contract to upgrade EO/IR systems on 32 Coast Guard Dornier aircraft",
           "source": "PSU Watch",
-          "url": "https://psuwatch.com/defencewatch/hal-posts-rs-32250-crore-revenue-in-fy26-order-book-rises-to-rs-254-lakh-crore"
+          "url": "https://psuwatch.com/defencewatch/mod-signs-rs-650-crore-contract-with-hal-for-upgraded-eoir-systems-on-32-icg-dornier-aircraft"
         },
         {
-          "date": "2026",
-          "headline": "Delivers triple indigenous platforms as order book hits Rs 2.5 lakh crore",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/news/English/aerospace-defense/HAL-Delivers-Triple-Indigenous-Platforms-as-Order-Book-Hits-indian-rupee25-Lakh-Crore/6aa825a175fe79b492e6b70b"
+          "date": "12 Nov 2026",
+          "headline": "Q2 FY27 profit up 11% to Rs 1,839 crore; revenue up 15% to Rs 7,613 crore",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/hal-q2-earnings-net-profit-rises-to-rs-1839-crore-revenue-up-15-567041-2026-11-12"
         }
       ]
     },
     "PTCIL": {
       "items": [
         {
-          "date": "Jul 2026",
-          "headline": "Bags order from Gun Factory Kanpur for artillery components",
-          "source": "Business Standard",
-          "url": "https://www.business-standard.com/companies/news/ptc-industries-defence-order-ptc-industries-wins-gun-factory-kanpur-order-for-artillery-components-126072400897_1.html"
+          "date": "10 Dec 2026",
+          "headline": "Gets Indian Air Force order to design and develop a 1,000 kg aerial bomb",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/markets/stocks/story/ptc-industries-shares-jump-as-company-bags-order-from-indian-air-force-572397-2026-12-10"
         },
         {
-          "date": "2026",
-          "headline": "Secures order from BrahMos Aerospace for a strategic metallic airframe system",
-          "source": "Reuters via TradingView",
-          "url": "https://www.tradingview.com/news/reuters.com,2026:newsml_FWN43I21E:0-ptc-industries-ltd-secures-order-from-brahmos-aerospace-for-strategic-major-metallic-airframe-system-and-integration/"
+          "date": "23 Nov 2026",
+          "headline": "Wins Indian defence order for about 400 tonnes of titanium products",
+          "source": "PTC Industries press release",
+          "url": "https://www.ptcil.com/PDF/Investors/press-releases/2026/PTC-Industries-Secures-Major-Indian-Defence-Order-for-400-Tonnes-of-Titanium-Products-Strengthening-Indias-Defence-Self-Reliance.pdf"
+        },
+        {
+          "date": "13 Oct 2026",
+          "headline": "Raises Rs 1,800 crore through QIP at Rs 21,060 a share",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/ptc-industries-raises-1800-crore-via-qip-oversubscribed-by-five-times"
         }
       ]
     },
     "MTARTECH": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Hits record high after securing Rs 2,278 crore order from a global entity; shares up ~200% in 2026",
-          "source": "Upstox",
-          "url": "https://upstox.com/news/market-news/stocks/mtar-technologies-hits-record-high-after-securing-2-278-crore-from-global-entity-shares-up-200-in-2026/article-193676/"
+          "date": "10 Dec 2026",
+          "headline": "Signs MoU with Telangana for about 60 acres; plans Rs 1,000 crore investment over five years",
+          "source": "UNI",
+          "url": "https://www.uniindia.com/business-economy/business-telangana-mtar/273329"
         },
         {
-          "date": "2026",
-          "headline": "Share price hits record high after Rs 467 crore order win",
-          "source": "Meyka",
-          "url": "https://meyka.com/blog/mtar-technologies-share-price-hits-record-high-after-%E2%82%B9467-crore-order-win-in-2026/"
+          "date": "26 Aug 2026",
+          "headline": "Wins Rs 127 crore NPCIL order for coolant channel assemblies",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/mtar-technologies-secures-1267-crore-order-from-nuclear-power-corporation"
+        },
+        {
+          "date": "30 Jul 2026",
+          "headline": "International customer raises its order to $324.62 million (about Rs 3,100 crore)",
+          "source": "Construction World",
+          "url": "https://www.constructionworld.in/policy-updates-and-economic-news/mtar-technologies-receives-amended-purchase-order/95438"
         }
       ]
     },
     "IDEA": {
       "items": [
         {
-          "date": "25 Sep 2026",
-          "headline": "Shares rise after introducing free international roaming",
-          "source": "Business Today",
-          "url": "https://www.businesstoday.in/markets/stocks/story/vodafone-idea-shares-rise-after-introducing-free-international-roaming-557832-2026-09-25"
+          "date": "4 Dec 2026",
+          "headline": "DoT extends 22 MHz of expiring spectrum in four circles by three months",
+          "source": "Communications Today",
+          "url": "https://www.communicationstoday.co.in/dot-grants-vi-three-month-extension-for-22-mhz-spectrum/"
         },
         {
-          "date": "10 Sep 2026",
-          "headline": "SBI-led group said to lend $3.5 billion to Vodafone Idea",
-          "source": "Bloomberg",
-          "url": "https://www.bloomberg.com/news/articles/2026-09-10/sbi-led-group-said-to-provide-3-5-billion-debt-to-vodafone-idea"
+          "date": "12 Nov 2026",
+          "headline": "Q2 FY27 loss widens to Rs 5,975 crore; revenue up 6% to Rs 11,884 crore, ARPU Rs 198",
+          "source": "Free Press Journal",
+          "url": "https://www.freepressjournal.in/business/vodafone-idea-q2-loss-widens-to-rs-5975-crore-even-as-revenue-rises-6-to-reach-rs-11884-crore"
+        },
+        {
+          "date": "11 Sep 2026",
+          "headline": "SBI-led lenders agree to about $3.5 billion debt package, per report",
+          "source": "Business Today",
+          "url": "https://www.businesstoday.in/latest/corporate/story/sbi-led-group-agrees-to-3-5-billion-debt-package-for-vodafone-idea-to-fuel-network-push-report-554734-2026-09-11"
         }
       ]
     },
     "INDUSTOWER": {
       "items": [
         {
-          "date": "May 2026",
-          "headline": "Q4 FY26 results: revenue Rs 8,101 crore, up 4.8%; Rs 14 dividend announced",
-          "source": "ScanX",
-          "url": "https://scanx.trade/stock-market-news/companies/indus-towers-reports-q4-net-profit-growth-to-18-billion-board-recommends-14-final-dividend/39146688"
+          "date": "27 Oct 2026",
+          "headline": "Q2 FY27 revenue up 4% to Rs 8,516 crore; net profit down 2.5% to Rs 1,793 crore",
+          "source": "Communications Today",
+          "url": "https://www.communicationstoday.co.in/indus-towers-q2-reports-higher-revenue-and-ebitda-net-profit-slips/"
         },
         {
-          "date": "2026",
-          "headline": "AGM approves FY26 financials, dividend and director reappointments",
-          "source": "ScanX",
-          "url": "https://scanx.trade/stock-market-news/companies/indus-towers-fy26-results-revenue-up-8-pat-down-28/48708607"
+          "date": "30 Jul 2026",
+          "headline": "Gets licences in Namibia, Zambia and Uganda; Africa operations to start in September quarter",
+          "source": "Communications Today",
+          "url": "https://www.communicationstoday.co.in/indus-towers-africa-bet-moves-from-plan-to-execution/"
         }
       ]
     },
     "TATACOMM": {
       "items": [
         {
-          "date": "2026",
-          "headline": "Revenue jumps, but margin pressure trims analyst targets",
-          "source": "Whalesbook",
-          "url": "https://www.whalesbook.com/news/English/telecom/Tata-Communications-Revenue-Jumps-But-Margin-Pressure-Trims-Analyst-Targets/69e9ba53bca97ee106a4bbe5"
+          "date": "26 Oct 2026",
+          "headline": "To build a 10,000 km AI-ready fibre network in India, investing up to $450 million",
+          "source": "Tata Communications press release",
+          "url": "https://www.tatacommunications.com/press-release/tata-communications-to-build-indias-ai-super-highway"
         },
         {
-          "date": "31 Oct 2026",
-          "headline": "Company Secretary Zubin Patel to resign effective 31 October 2026",
-          "source": "ScanX",
-          "url": "https://scanx.trade/stock-market-news/companies/tata-communications-cs-zubin-patel-resigns-effective-oct-31-2026/51887887"
+          "date": "15 Oct 2026",
+          "headline": "Q2 FY27 net profit up 86% to Rs 341 crore; revenue up 9.6% to Rs 6,688 crore",
+          "source": "Tata Communications press release",
+          "url": "https://www.tatacommunications.com/press-release/q2-fy2027-financial-results"
+        },
+        {
+          "date": "30 Jun 2026",
+          "headline": "Invests in two new India-Singapore subsea cable systems from Mumbai and Chennai",
+          "source": "Tata Communications press release",
+          "url": "https://www.tatacommunications.com/press-release/india-singapore-digital-corridor-ai-ready-connectivity"
         }
       ]
     }

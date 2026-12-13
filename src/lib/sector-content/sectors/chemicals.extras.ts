@@ -96,4 +96,5 @@ export const CHEMICALS_DOCS: ResearchLink[] = [
   { title: "India's 2026 monsoon ends 12.6% deficient, weakest since 2015", source: "DSIJ (3 Oct 2026)", url: "https://insights.dsij.in/dsijarticledetail/indias-2026-monsoon-ends-126-deficient-weakest-since-2015-59820" },
   { title: "Here's breaking down the Section 301 tariffs", source: "Business Today (24 Jul 2026)", url: "https://www.businesstoday.in/india/story/heres-breaking-down-the-section-301-tariffs-545110-2026-07-24" },
   { title: "Gulf oil exports recover as Hormuz shipping struggles", source: "gCaptain (13 Nov 2026)", url: "https://gcaptain.com/gulf-oil-exports-recover-as-hormuz-shipping-struggles/" },
+  { title: "Fertilisers: ICRA projects FY2027 subsidy requirement at an all-time high of Rs 2.8 lakh crore", source: "ICRA (19 Nov 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7208" },
 ];

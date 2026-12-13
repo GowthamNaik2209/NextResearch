@@ -87,4 +87,6 @@ export const INSURANCE_DOCS: ResearchLink[] = [
   { title: "Nifty Insurance index factsheet - the listed insurers and their weights", source: "NSE Indices (Oct 2026)", url: "https://niftyindices.com/Factsheet/Factsheet_Nifty_Insurance.pdf" },
   { title: "HDFC Life H1 FY2027 investor presentation - VNB, embedded value, channel mix, persistency", source: "HDFC Life (Oct 2026)", url: "https://www.hdfclife.com/content/dam/hdfclifeinsurancecompany/about-us/pdf/investor-relations/financial-information/investor-presentation/HDFC-Life-H1-FY2027-Investor-Presentation.pdf" },
   { title: "ICICI Lombard Q2 FY2027 press release and presentation - combined ratio on n and 1/n bases, catastrophe losses", source: "ICICI Lombard via NSE (Oct 2026)", url: "https://nsearchives.nseindia.com/corporate/ICICIGI_14102026192138_Press_Release_and_Investor_Presentation.pdf" },
+  { title: "Life insurance: growth momentum to continue in FY2027, commission guidelines to set the FY2028 trajectory", source: "ICRA (30 Nov 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7229" },
+  { title: "General insurance: improved affordability to support long-term insurance penetration", source: "ICRA (6 Oct 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7159" },
 ];
