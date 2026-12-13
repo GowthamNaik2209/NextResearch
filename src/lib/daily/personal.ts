@@ -12,7 +12,7 @@ import { readBars } from "./build";
 import { signedPct, timeIst } from "./format";
 import { isNewHigh, isNewLow, type Bar } from "./tape";
 import { monthMovePct } from "./stories";
-import type { AheadItem, EditionRow, PersonalPart, PersonalStock, SizedFiling, Story } from "./types";
+import type { AheadItem, EditionRow, PersonalAlert, PersonalPart, PersonalStock, SizedFiling, Story } from "./types";
 
 export const EMPTY_LINE = "Add stocks to your watchlist and they show up here each morning.";
 
@@ -83,11 +83,13 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
   if (!input.saved.length) return { empty: true, line: EMPTY_LINE };
   const { day } = input;
   const byTicker = new Map(input.saved.map((s) => [s.ticker, s]));
+  // An alert about a story or filing opens it; only a web address is linked.
+  const linked = (text: string, url: string | null | undefined): PersonalAlert => (url && /^https?:\/\//i.test(url) ? { text, url } : { text });
   const nameOf = (t: string) => byTicker.get(t)?.name ?? t;
 
   const stocks: PersonalStock[] = [];
-  const alerts: string[] = [];
-  const quiet: string[] = [];
+  const alerts: PersonalAlert[] = [];
+  const quiet: PersonalAlert[] = [];
   const hasNews = new Set<string>();
   for (const f of input.filings) if (byTicker.has(f.ticker)) hasNews.add(f.ticker);
   for (const h of input.headlines) if (h.ticker && byTicker.has(h.ticker)) hasNews.add(h.ticker);
@@ -98,19 +100,19 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
     stocks.push(r.row);
     // Alerts about the covered day need a bar on that day (a closed day only shows last closes).
     if (r.last.day !== day) continue;
-    if (isNewHigh(r.last.close, r.prior)) alerts.push(`${s.name} closed at a 52-week high`);
-    else if (isNewLow(r.last.close, r.prior)) alerts.push(`${s.name} closed at a 52-week low`);
+    if (isNewHigh(r.last.close, r.prior)) alerts.push({ text: `${s.name} closed at a 52-week high` });
+    else if (isNewLow(r.last.close, r.prior)) alerts.push({ text: `${s.name} closed at a 52-week low` });
     if (r.prev && r.prev.close > 0 && s.priceAtAdd > 0) {
       const level = crossedLevel(pctMove(s.priceAtAdd, r.prev.close), pctMove(s.priceAtAdd, r.last.close));
-      if (level != null) alerts.push(`${s.name} crossed ${level > 0 ? "+" : "−"}${Math.abs(level)}% since you added it`);
+      if (level != null) alerts.push({ text: `${s.name} crossed ${level > 0 ? "+" : "−"}${Math.abs(level)}% since you added it` });
     }
     const move = r.row.dayPct;
     if (move != null && r.prev && r.prev.close > 0 && Math.abs(pctMove(r.prev.close, r.last.close)) >= QUIET_MOVE_PCT && !hasNews.has(s.ticker)) {
-      quiet.push(`${s.name} ${move < 0 ? "fell" : "rose"} ${signedPct(Math.abs(move), 1).slice(1)} with no news or filing on ${dayLabel(day)}`);
+      quiet.push({ text: `${s.name} ${move < 0 ? "fell" : "rose"} ${signedPct(Math.abs(move), 1).slice(1)} with no news or filing on ${dayLabel(day)}` });
     }
   }
 
-  for (const e of input.signals) alerts.push(`Your rule "${e.rule}" met on ${nameOf(e.ticker)}: ${e.kind}, ${e.reason}`);
+  for (const e of input.signals) alerts.push({ text: `Your rule "${e.rule}" met on ${nameOf(e.ticker)}: ${e.kind}, ${e.reason}` });
 
   const seen = new Set<string>();
   for (const f of input.filings) {
@@ -119,19 +121,19 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
     const ts = Date.parse(f.filedAt);
     const size = f.sizeLine ? ` (${f.sizeLine})` : "";
     const bell = Number.isFinite(ts) && istMinutes(ts) >= AFTER_BELL_MIN && istDayOf(ts) === day ? `, after the bell at ${timeIst(ts)}` : "";
-    alerts.push(`${f.companyName || nameOf(f.ticker)} filed: ${f.subject}${size}${bell}`);
+    alerts.push(linked(`${f.companyName || nameOf(f.ticker)} filed: ${f.subject}${size}${bell}`, f.url));
   }
   for (const f of input.late.filings) {
     if (!byTicker.has(f.ticker) || seen.has(f.key)) continue;
     seen.add(f.key);
     const when = f.lateOn ? ` on ${dayLabel(f.lateOn)}` : "";
     const size = f.sizeLine ? ` (${f.sizeLine})` : "";
-    alerts.push(`${f.companyName || nameOf(f.ticker)} filed late${when}, after the last edition was built: ${f.subject}${size}`);
+    alerts.push(linked(`${f.companyName || nameOf(f.ticker)} filed late${when}, after the last edition was built: ${f.subject}${size}`, f.url));
   }
   const lateHeads = input.late.headlines.filter((h) => h.ticker && byTicker.has(h.ticker));
   for (const h of lateHeads) {
     const ts = Date.parse(h.publishedAt);
-    alerts.push(`${nameOf(h.ticker!)} in the news late${Number.isFinite(ts) ? ` on ${dayLabel(istDayOf(ts))}` : ""}: ${h.headline}`);
+    alerts.push(linked(`${nameOf(h.ticker!)} in the news late${Number.isFinite(ts) ? ` on ${dayLabel(istDayOf(ts))}` : ""}: ${h.headline}`, h.url));
   }
   alerts.push(...quiet);
 

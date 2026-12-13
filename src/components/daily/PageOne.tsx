@@ -156,7 +156,14 @@ export function PageOne({ data, covers, marketDay }: { data: EditionData; covers
         {data.lead && (
           <>
             <h2 className="mb-2.5 font-display text-lead font-bold text-balance [overflow-wrap:anywhere]">
-              <Txt>{data.lead.headline}</Txt>
+              {/* A story lead opens the story at its publisher, as the top stories do. */}
+              {data.lead.storyUrl ? (
+                <Out href={data.lead.storyUrl}>
+                  <Txt>{data.lead.headline}</Txt>
+                </Out>
+              ) : (
+                <Txt>{data.lead.headline}</Txt>
+              )}
             </h2>
             {data.lead.dek && (
               <p className="mb-3.5 max-w-[66ch] text-ink-soft">

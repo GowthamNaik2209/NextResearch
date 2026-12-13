@@ -77,4 +77,6 @@ export const METALS_DOCS: ResearchLink[] = [
   { title: "India releases draft steel policy, targets 604 million tonnes of capacity by 2047", source: "Business Today (11 Oct 2026)", url: "https://www.businesstoday.in/latest/economy/story/india-releases-draft-steel-policy-targets-604-million-tonnes-of-capacity-by-2047-560870-2026-10-11" },
   { title: "India imposes phased three-year safeguard duty on steel imports", source: "SteelOrbis (31 Dec 2025)", url: "https://www.steelorbis.com/steel-news/latest-news/india-imposes-phased-three-year-safeguard-duty-on-steel-imports-from-china-vietnam-nepal-1427200.htm" },
   { title: "Hindalco reports Q2 FY27 results", source: "Aditya Birla Group (6 Nov 2026)", url: "https://www.adityabirla.com/media/press-releases/hindalco-reports-q2-fy27-results/" },
+  { title: "Steel: healthy demand and better realisations to support FY2027 profitability", source: "ICRA (26 Nov 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7213" },
+  { title: "Coking coal conundrum: tighter seaborne supply to weigh on steelmakers' margins in Q4 FY2027", source: "ICRA (2 Dec 2026)", url: "https://www.icra.in/Research/ViewResearchReport/7236" },
 ];

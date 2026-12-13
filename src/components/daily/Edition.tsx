@@ -36,7 +36,7 @@ export type EditionMeta = {
 function briefLines(data: EditionData, marketDay: boolean, personal: PersonalProp): string[] {
   if (!data.brief30) return [];
   const top = personal && typeof personal === "object" && !personal.empty ? personal.alerts[0] : undefined;
-  return top ? brief30(data, marketDay, `Your watchlist: ${top}`) : data.brief30;
+  return top ? brief30(data, marketDay, `Your watchlist: ${top.text}`) : data.brief30;
 }
 
 /** `latest`: this is the newest published edition (the masthead's Today button shows as current). */

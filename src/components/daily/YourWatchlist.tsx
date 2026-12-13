@@ -33,7 +33,13 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
             <div key={i} className="mb-2.5 flex gap-2.5 rounded-xl border border-line px-3 py-2.5 [overflow-wrap:anywhere]">
               <span aria-hidden="true" className="mt-2 h-2 w-2 flex-none rounded-full bg-accent" />
               <span>
-                <Txt>{a}</Txt>
+                {a.url ? (
+                  <Out href={a.url}>
+                    <Txt>{a.text}</Txt>
+                  </Out>
+                ) : (
+                  <Txt>{a.text}</Txt>
+                )}
               </span>
             </div>
           ))}

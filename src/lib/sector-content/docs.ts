@@ -39,7 +39,8 @@ export type ResearchLink = {
 export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   ev4w: [
     { title: "Automotive & Assembly insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/automotive-and-assembly/our-insights" },
-    { title: "Electric vehicles", source: "International Energy Agency (IEA)", url: "https://www.iea.org/topics/electric-vehicles" },
+    { title: "PM E-DRIVE scheme: guidelines, notifications and eligible EV models", source: "Ministry of Heavy Industries", url: "https://pmedrive.heavyindustries.gov.in/" },
+    { title: "Shifting gears: India's EV ecosystem moves from adoption to scale (Oct 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7189" },
   ],
   semiconductors: [
     { title: "Semiconductors insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/semiconductors/our-insights" },
@@ -47,14 +48,14 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   ],
   datacenter: [
     { title: "Technology, Media & Telecommunications insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights" },
-    { title: "Data centres and data transmission networks", source: "International Energy Agency (IEA)", url: "https://www.iea.org/topics/data-centres-and-data-transmission-networks" },
   ],
   railways: [
-    { title: "Travel, Logistics & Infrastructure insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/travel-logistics-and-infrastructure/our-insights" },
+    { title: "Infrastructure insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/infrastructure/our-insights" },
     { title: "Statistics & research", source: "International Union of Railways (UIC)", url: "https://uic.org" },
   ],
   naval: [
     { title: "Aerospace & Defense insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/aerospace-and-defense/our-insights" },
+    { title: "Policy support and rising investments to accelerate India's shipbuilding growth (Dec 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7245" },
   ],
   aerospace: [
     { title: "Aerospace & Defense insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/aerospace-and-defense/our-insights" },
@@ -62,26 +63,30 @@ export const SECTOR_DOCS: Record<string, ResearchLink[]> = {
   telecom5g: [
     { title: "Technology, Media & Telecommunications insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights" },
     { title: "Industry data & research", source: "GSMA", url: "https://www.gsma.com" },
+    { title: "Telecom services: revenue growth to stay healthy as data use and 4G upgrades lift ARPU (Nov 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7218" },
   ],
   solarmodules: [
-    { title: "Solar", source: "International Energy Agency (IEA)", url: "https://www.iea.org/topics/solar" },
+    { title: "Renewable energy: 20.2 GW added in 5M FY2027; rising costs reshape solar and battery project economics (Sep 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7138" },
     { title: "Publications", source: "International Renewable Energy Agency (IRENA)", url: "https://www.irena.org" },
   ],
   energy: [
     { title: "Electric Power & Natural Gas insights", source: "McKinsey & Company", url: "https://www.mckinsey.com/industries/electric-power-and-natural-gas/our-insights" },
     { title: "Reports & analysis", source: "International Energy Agency (IEA)", url: "https://www.iea.org" },
+    { title: "Solar generation expected to improve while wind may moderate in FY2027 (Nov 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7197" },
   ],
   realestate: [
     { title: "Residential, office, warehousing & investment research", source: "Knight Frank India", url: "https://www.knightfrank.co.in/research" },
     { title: "Research reports (housing sales, city viewpoints, homebuyer surveys)", source: "ANAROCK Research", url: "https://www.anarock.com/research/research-reports" },
     { title: "REIT distributions, AUM and investor data", source: "Indian REITs Association", url: "https://indianreitsassociation.com/" },
     { title: "RESIDEX housing price index", source: "National Housing Bank", url: "https://residex.nhbonline.org.in/" },
+    { title: "Commercial real estate: office and mall occupancies edge closer to 90% by March 2027 (Sep 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7141" },
   ],
   pharma: [
     { title: "Annual reports", source: "Department of Pharmaceuticals, Government of India", url: "https://pharma-dept.gov.in/annual-report" },
     { title: "Indian Pharmaceutical Alliance", source: "IPA", url: "https://www.ipa-india.org/" },
     { title: "Export data and publications", source: "Pharmexcil", url: "https://pharmexcil.com/" },
     { title: "Reports and publications", source: "IQVIA Institute for Human Data Science", url: "https://www.iqvia.com/insights/the-iqvia-institute/reports-and-publications" },
+    { title: "Pharmaceuticals: margins to stay resilient at 22-23% in FY2027 despite product mix and cost inflation (Sep 2026)", source: "ICRA", url: "https://www.icra.in/Research/ViewResearchReport/7151" },
   ],
   hospitals: HOSPITALS_DOCS,
   capmarkets: CAPMARKETS_DOCS,

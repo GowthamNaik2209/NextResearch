@@ -291,7 +291,7 @@ test("teaser watchlist line: omitted when the section could not be read, the bri
   assert.match(empty.text, /Add stocks to your watchlist to get updates on them here every morning: https:\/\/x\.test/);
   assert.deepEqual(watchCounts(null), { alerts: null, headlines: null, empty: false });
   assert.deepEqual(watchCounts({ empty: true, line: "x" }), { alerts: null, headlines: null, empty: true });
-  const part = { empty: false as const, alerts: ["a", "b"], stocks: [], news: [], industries: [], baskets: [], ahead: [] };
+  const part = { empty: false as const, alerts: [{ text: "a" }, { text: "b" }], stocks: [], news: [], industries: [], baskets: [], ahead: [] };
   assert.deepEqual(watchCounts(part), { alerts: 2, headlines: 0, empty: false });
 });
 
