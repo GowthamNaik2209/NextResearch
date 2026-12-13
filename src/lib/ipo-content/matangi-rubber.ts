@@ -13,10 +13,11 @@ export const matangiRubber: IpoReport = {
   sectorSlug: "autos",
   tagline: "A tyre-flap and tube maker whose largest customer is JK Tyre, raising ₹125 Cr at a ~₹492 Cr valuation",
   asOf: "Dec 2026",
+  ticker: "MATANGI",
 
   status: {
-    stage: "upcoming",
-    label: "Closed · lists 8 Dec",
+    stage: "listed",
+    label: "Listed 8 Dec",
     detail: "",
   },
   timeline: [
@@ -36,6 +37,7 @@ export const matangiRubber: IpoReport = {
     freshCr: 99.1,
     ofsCr: 26.06,
     ofsShares: "15,15,150 shares",
+    issuePrice: 172,
     priceBand: "₹163 - 172",
     lotSize: "87 shares (₹14,964)",
     faceValue: "₹10",

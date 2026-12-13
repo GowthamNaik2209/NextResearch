@@ -13,10 +13,11 @@ export const encubeEthicals: IpoReport = {
   sectorSlug: "pharma",
   tagline: "A Mumbai maker of creams, gels and patches for the US and Europe, coming with a ₹2,831 Cr offer for sale",
   asOf: "Dec 2026",
+  ticker: "ENCUBE",
 
   status: {
-    stage: "upcoming",
-    label: "Opens 3 Dec",
+    stage: "listed",
+    label: "Listed 10 Dec",
     detail: "",
   },
   timeline: [
@@ -37,6 +38,7 @@ export const encubeEthicals: IpoReport = {
     totalCr: 2830.79,
     freshCr: 0,
     ofsCr: 2830.79,
+    issuePrice: 657,
     priceBand: "₹625 - 657",
     lotSize: "22 shares (₹14,454 at the upper band)",
     faceValue: "₹1",
