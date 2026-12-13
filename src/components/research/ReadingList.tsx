@@ -29,12 +29,21 @@ const VIEWS = [
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
+// On the IPOs tab the right-hand toggle filters the IPO cards instead: Open (bidding under way or
+// still to come: dated, SEBI-approved or filed) or Closed (bidding over: awaiting listing or listed).
+const IPO_VIEWS = [
+  { id: "open", label: "Open" },
+  { id: "closed", label: "Closed" },
+] as const;
+type IpoView = (typeof IPO_VIEWS)[number]["id"];
+
 // The Analysis block (on /docs and the landing page's #themes section). Two views on the
 // right-hand toggle: Deep dive (default) has one card per industry or policy opening its page;
 // Reports has one card per research deck, opened as a pop-up (`?report=<slug>`, shareable). A Deep
 // dive card's Charts button opens a pop-up with one stock's price chart, picked by industry, layer
 // and stock (`?view=charts&sector=<slug>`, shareable); basket backtests live in Baskets. The left
-// tabs filter both views; the IPOs tab holds the IPO decks (`?ipo=<slug>` lands on it with that deck open).
+// tabs filter both views; the IPOs tab holds the IPO decks, its toggle switching between Open and
+// Closed issues (`?ipo=<slug>` lands on it, on the deck's own side, with that deck open).
 //
 // The deep-link parameters are read in the browser (DeepLink, below), so the pages that show this
 // block are the same for every visitor and can be served from the cache (ISR). A deep-linked deck,
@@ -62,6 +71,7 @@ export function ReadingList({
   slider?: boolean;
 }) {
   const [view, setView] = useState<View>("deep");
+  const [ipoView, setIpoView] = useState<IpoView>("open");
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("all");
   // The industry the Charts pop-up is open on (null when closed): a card's Charts button, or a ?view=charts link.
   const [chartSlug, setChartSlug] = useState<string | null>(null);
@@ -77,12 +87,15 @@ export function ReadingList({
   const onLink = useCallback((l: Link) => {
     setLink(l);
     if (l.view === "reports") setView("reports");
-    if (l.ipo) setTab("ipo");
+    if (l.ipo) {
+      setTab("ipo");
+      if (ipos.some((d) => d.slug === l.ipo && d.closed)) setIpoView("closed");
+    }
     if (l.view === "charts") {
       fromLink.current = true;
       setChartSlug(l.sector ?? "");
     }
-  }, []);
+  }, [ipos]);
   const closeCharts = useCallback(() => {
     setChartSlug(null);
     if (fromLink.current) blockRef.current?.scrollIntoView({ block: "start" });
@@ -176,24 +189,50 @@ export function ReadingList({
         ))}
       </div>
       <div className="flex items-center gap-2">
-      <div role="tablist" aria-label="View" className="flex gap-1 rounded-full border border-btn bg-panel p-1">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            role="tab"
-            aria-selected={view === v.id}
-            onClick={() => setView(v.id)}
-            className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (view === v.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
-      <InfoTip label="About the two views">
-        <b>Deep dive</b>: each industry&rsquo;s supply chain and who supplies it; its <b>Charts</b> button shows any of its listed stocks&rsquo;
-        price chart. <b>Reports</b>: ten-slide summaries for investors.
-      </InfoTip>
+      {tab === "ipo" ? (
+        <>
+          <div role="tablist" aria-label="IPO status" className="flex gap-1 rounded-full border border-btn bg-panel p-1">
+            {IPO_VIEWS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={ipoView === v.id}
+                onClick={() => setIpoView(v.id)}
+                className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (ipoView === v.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <InfoTip label="About Open and Closed">
+            <b>Open</b>: issues taking bids now or still to come (dated, SEBI-approved or filed). <b>Closed</b>: bidding is over, the
+            issue is awaiting listing or has listed; a listed one shows its share price against the issue price. Each card opens a
+            ten-slide deck.
+          </InfoTip>
+        </>
+      ) : (
+        <>
+          <div role="tablist" aria-label="View" className="flex gap-1 rounded-full border border-btn bg-panel p-1">
+            {VIEWS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                role="tab"
+                aria-selected={view === v.id}
+                onClick={() => setView(v.id)}
+                className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (view === v.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+              >
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <InfoTip label="About the two views">
+            <b>Deep dive</b>: each industry&rsquo;s supply chain and who supplies it; its <b>Charts</b> button shows any of its listed stocks&rsquo;
+            price chart. <b>Reports</b>: ten-slide summaries for investors.
+          </InfoTip>
+        </>
+      )}
       </div>
       </div>
       </div>
@@ -210,7 +249,7 @@ export function ReadingList({
       )}
       {/* The slider (home page) shows IPOs only under their own toggle; the full page lists them under All too. */}
       {tab === "all" && !slider && <h2 className="mt-4 font-display text-xl font-bold text-ink">IPOs</h2>}
-      {(tab === "ipo" || (tab === "all" && !slider)) && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} />}
+      {(tab === "ipo" || (tab === "all" && !slider)) && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} show={tab === "ipo" ? ipoView : undefined} />}
       {chartSlug !== null && <StockChartPopup initialSlug={chartSlug || undefined} initialIndustries={chartIndustries} order={sectorCards.map((s) => s.slug)} onSlug={syncChartUrl} onClose={closeCharts} />}
       {open && <LazyResearchDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="report" adoptHistoryEntry={adopt} />}
     </>

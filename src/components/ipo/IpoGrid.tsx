@@ -13,7 +13,16 @@ import { fmtCr } from "./headlines";
 // Grid of upcoming-IPO cards (landing page's IPOs tab, the reading list, /ipos). A click opens
 // the IPO's deck as a pop-up (loaded then, see LazyDecks); `?ipo=<slug>` opens one directly
 // (its deck comes with the page as `initialDeck`) and stays in sync while open.
-export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: IpoCardData[]; initial?: string; initialDeck?: IpoDeck; /** One sideways row (the home page): upcoming issues first, then recently closed; each card's stage chip says which. */ slider?: boolean }) {
+export function IpoGrid({ ipos, initial, initialDeck, slider = false, show }: {
+  ipos: IpoCardData[];
+  initial?: string;
+  initialDeck?: IpoDeck;
+  /** One sideways row (the home page): upcoming issues first, then recently closed; each card's stage chip says which. */
+  slider?: boolean;
+  /** Only the open issues (bidding still to come or under way) or only the closed ones (the Analysis
+   *  block's Open / Closed switch); both groups when unset. Decks still open from the full list. */
+  show?: "open" | "closed";
+}) {
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const open = ipos.find((d) => d.slug === openSlug) ?? null;
 
@@ -53,12 +62,16 @@ export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: 
   const groups = [
     { id: "upcoming", label: "Upcoming", items: ipos.filter((d) => !d.closed) },
     { id: "closed", label: "Recently closed", items: ipos.filter((d) => d.closed).sort((a, b) => (b.closedAt ?? 0) - (a.closedAt ?? 0)) },
-  ].filter((g) => g.items.length);
+  ].filter((g) => g.items.length && (!show || g.id === (show === "open" ? "upcoming" : "closed")));
+  const empty = show && !groups.length && (
+    <p className="text-sm text-ink-soft">{show === "open" ? "No IPO is open or coming up right now." : "No IPO has closed recently."}</p>
+  );
 
   const deck = open && <LazyIpoDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="ipo" adoptHistoryEntry={adopt} />;
   if (slider)
     return (
       <>
+        {empty}
         <CardRow slider label="IPOs" grid="">
           {groups.flatMap((g) => g.items).map((d) => (
             <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} compact />
@@ -69,6 +82,7 @@ export function IpoGrid({ ipos, initial, initialDeck, slider = false }: { ipos: 
     );
   return (
     <div className="flex flex-col gap-8">
+      {empty}
       {groups.map((g) => (
         <section key={g.id} aria-label={g.label}>
           {groups.length > 1 && <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-ink-soft">{g.label}</h3>}
