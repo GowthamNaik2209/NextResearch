@@ -25,10 +25,13 @@ import { integrisMedtech } from "./integris-medtech";
 import { matangiRubber } from "./matangi-rubber";
 import { monomarkEngineering } from "./monomark-engineering";
 import { encubeEthicals } from "./encube-ethicals";
+import { svatantraMicrofin } from "./svatantra-microfin";
+import { applContainers } from "./appl-containers";
 
 export type { IpoReport, IpoStage } from "./types";
 
 const IPOS: IpoReport[] = [
+  svatantraMicrofin, applContainers,
   foodlink, integrisMedtech, matangiRubber, monomarkEngineering, encubeEthicals,
   mahanadiCoalfields, crystalCropProtection,
   zetwerk, jioPlatforms, parasHealthcare, zepto, phonepe, oyo, nse, manipalHospitals,

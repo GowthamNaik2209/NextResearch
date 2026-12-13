@@ -516,8 +516,10 @@ function ValueChainSlide({ deck }: SlideProps) {
 export function MixChart({ mix }: { mix: { slices: { label: string; value: number }[] } }) {
   const total = mix.slices.reduce((a, s) => a + s.value, 0) || 1;
   const sorted = [...mix.slices];
-  // One hue, stepped by share: parts of a single whole, already ranked by the author.
-  const shade = (i: number) => `color-mix(in srgb, var(--accent) ${100 - i * 20}%, var(--panel-2))`;
+  // One hue, stepped by share: parts of a single whole, already ranked by the author. Steps of 20%,
+  // closer together past five slices, so the last never fades into the empty track (20% at least).
+  const step = Math.min(20, 80 / Math.max(1, mix.slices.length - 1));
+  const shade = (i: number) => `color-mix(in srgb, var(--accent) ${100 - i * step}%, var(--panel-2))`;
   const { tipFor, tipNode } = useSegmentTip();
   return (
     <figure>
