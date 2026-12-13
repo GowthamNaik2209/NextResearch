@@ -190,12 +190,15 @@ export type EditionRow = {
   notes: string[];
 };
 
+/** One watchlist alert; `url` is the story or filing it is about, when there is one. */
+export type PersonalAlert = { text: string; url?: string };
+
 /** The signed-in reader's "Your watchlist" section, read per request and never stored (personal.ts). */
 export type PersonalPart =
   | { empty: true; line: string }
   | {
       empty: false;
-      alerts: string[];
+      alerts: PersonalAlert[];
       stocks: PersonalStock[];
       news: Story[];
       /** `ret` is the covered day's move; null on a closed day or when it is not stored. */

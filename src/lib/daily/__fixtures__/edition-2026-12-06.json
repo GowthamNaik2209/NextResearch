@@ -674,7 +674,10 @@
   "personal": {
     "empty": false,
     "alerts": [
-      "Coforge filed late on Sat 5 Dec, after the last edition was built: Acquires 60% of a US healthcare-software firm (2.9% of FY26 revenue)"
+      {
+        "text": "Coforge filed late on Sat 5 Dec, after the last edition was built: Acquires 60% of a US healthcare-software firm (2.9% of FY26 revenue)",
+        "url": "https://example.com/nse/coforge"
+      }
     ],
     "stocks": [
       {

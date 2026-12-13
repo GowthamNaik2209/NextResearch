@@ -1713,9 +1713,16 @@
   "personal": {
     "empty": false,
     "alerts": [
-      "Tech Mahindra closed at a 52-week high",
-      "Fortis Healthcare filed: Buys ~99.2% of Gleneagles Healthcare India from promoter (related-party deal), after the bell at 4:10 pm",
-      "Ola Electric Mobility fell 5.4% with no news or filing on Mon 7 Dec"
+      {
+        "text": "Tech Mahindra closed at a 52-week high"
+      },
+      {
+        "text": "Fortis Healthcare filed: Buys ~99.2% of Gleneagles Healthcare India from promoter (related-party deal), after the bell at 4:10 pm",
+        "url": "https://example.com/nse/fortis"
+      },
+      {
+        "text": "Ola Electric Mobility fell 5.4% with no news or filing on Mon 7 Dec"
+      }
     ],
     "stocks": [
       {

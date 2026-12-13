@@ -56,6 +56,9 @@ test("signed in on the latest edition: the reader's alerts, stocks, industries a
   const yours = watchlistSection(html);
   for (const name of stockNames(OPEN.personal)) assert.ok(yours.includes(name), name);
   assert.match(yours, /closed at a 52-week high/);
+  // A filing alert opens the filing; a price alert is plain text.
+  assert.match(yours, /<a href="https:\/\/example.com\/nse\/fortis"[^>]*target="_blank"[^>]*>Fortis Healthcare filed/);
+  assert.doesNotMatch(yours, /<a [^>]*>Tech Mahindra closed at a 52-week high/);
   assert.match(yours, /IT leaders/);
   assert.match(text(yours), /6 saved stocks · 2 followed industries · 2 baskets/);
   assert.match(text(html), /Your watchlist: Tech Mahindra closed at a 52-week high\./, "the top alert takes the 30-second box's last line");
@@ -107,6 +110,8 @@ test("a closed day: no bars or market sections, the last-close line linked to th
   assert.equal(text(p1).split(lead).length - 1, 1, "the lead headline once on page one (not again in Top stories)");
   assert.equal(text(p1).split("Markets were closed").length - 1, 1, "\"Markets were closed\" once on page one");
   assert.ok(!CLOSED.data.brief30!.some((l) => l.includes(lead)), "the lead is not an In 30 seconds line");
+  // A story lead's headline opens the story at its publisher.
+  assert.match(p1, new RegExp(`<h2[^>]*><a href="${CLOSED.data.lead!.storyUrl}"[^>]*target="_blank"[^>]*>${lead}</a></h2>`));
   // The spotlight's company with an empty slug is plain text.
   assert.match(html, /<span class="font-medium">Data Patterns \(India\)<\/span>/);
 });

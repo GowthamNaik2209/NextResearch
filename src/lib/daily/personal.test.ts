@@ -57,8 +57,8 @@ test("alert: 52-week high and low", () => {
   const lo = personalPart(base({ bars: new Map([["AAA", series(100, 100, 80)]]) }));
   assert.ok(!hi.empty && !lo.empty);
   if (hi.empty || lo.empty) return;
-  assert.ok(hi.alerts.some((a) => /Alpha Ltd.*52-week high/.test(a)));
-  assert.ok(lo.alerts.some((a) => /Alpha Ltd.*52-week low/.test(a)));
+  assert.ok(hi.alerts.map((a) => a.text).some((a) => /Alpha Ltd.*52-week high/.test(a)));
+  assert.ok(lo.alerts.map((a) => a.text).some((a) => /Alpha Ltd.*52-week low/.test(a)));
 });
 
 test("alert: a since-added level crossed on the day", () => {
@@ -66,35 +66,46 @@ test("alert: a since-added level crossed on the day", () => {
   const p = personalPart(base({ bars: new Map([["AAA", series(100, 108, 111)]]) }));
   assert.ok(!p.empty);
   if (p.empty) return;
-  assert.ok(p.alerts.some((a) => /\+10%.*since you added/.test(a)), p.alerts.join("|"));
+  assert.ok(p.alerts.map((a) => a.text).some((a) => /\+10%.*since you added/.test(a)), p.alerts.map((a) => a.text).join("|"));
 });
 
 test("alert: a signal rule met on the day", () => {
   const p = personalPart(base({ signals: [{ rule: "Breakout", ticker: "AAA", kind: "entry", reason: "price above 50-day average" }] }));
   assert.ok(!p.empty);
   if (p.empty) return;
-  assert.ok(p.alerts.some((a) => /Breakout/.test(a) && /Alpha Ltd/.test(a) && /entry/.test(a)));
+  assert.ok(p.alerts.map((a) => a.text).some((a) => /Breakout/.test(a) && /Alpha Ltd/.test(a) && /entry/.test(a)));
 });
 
 test("alert: a filing on a saved stock, flagged after the bell when filed after 3:30 pm", () => {
   const p = personalPart(base({ filings: [filing({ key: "a", filedAt: "2026-12-07T18:12:00+05:30" }), filing({ key: "b", subject: "Board meeting", filedAt: "2026-12-07T11:00:00+05:30" }), filing({ key: "c", ticker: "ZZZ", companyName: "Other" })] }));
   assert.ok(!p.empty);
   if (p.empty) return;
-  const after = p.alerts.find((a) => /Order win/.test(a));
-  const during = p.alerts.find((a) => /Board meeting/.test(a));
+  const after = p.alerts.map((a) => a.text).find((a) => /Order win/.test(a));
+  const during = p.alerts.map((a) => a.text).find((a) => /Board meeting/.test(a));
   assert.match(after!, /after the bell/);
   assert.match(after!, /6:12 pm/);
   assert.ok(during && !/after the bell/.test(during));
-  assert.ok(!p.alerts.some((a) => /Other/.test(a)));
+  assert.ok(!p.alerts.map((a) => a.text).some((a) => /Other/.test(a)));
 });
 
 test("alert: a late filing and a late headline from the late block reach the personal section", () => {
   const p = personalPart(base({ late: { filings: [filing({ key: "late1", subject: "Order late", lateOn: "2026-12-06" })], headlines: [story({ url: "https://x/late", headline: "Alpha late news", publishedAt: "2026-12-06T23:30:00+05:30" })] } }));
   assert.ok(!p.empty);
   if (p.empty) return;
-  assert.ok(p.alerts.some((a) => /Order late/.test(a) && /late/i.test(a)));
-  assert.ok(p.alerts.some((a) => /Alpha late news/.test(a)));
+  assert.ok(p.alerts.map((a) => a.text).some((a) => /Order late/.test(a) && /late/i.test(a)));
+  assert.ok(p.alerts.map((a) => a.text).some((a) => /Alpha late news/.test(a)));
   assert.ok(p.news.some((n) => n.url === "https://x/late"));
+});
+
+test("alert links: a news or filing alert opens its story or filing; a price alert and a non-web address are not linked", () => {
+  const p = personalPart(base({ bars: new Map([["AAA", series(90, 95, 100)]]), filings: [filing({ key: "f1" }), filing({ key: "f2", subject: "Bad link", url: "javascript:alert(1)" })], late: { filings: [], headlines: [story({ url: "https://x/late", headline: "Alpha late news" })] } }));
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  const by = (re: RegExp) => p.alerts.find((a) => re.test(a.text));
+  assert.equal(by(/Order win/)?.url, "https://x/f");
+  assert.equal(by(/Alpha late news/)?.url, "https://x/late");
+  assert.equal(by(/Bad link/)?.url, undefined);
+  for (const a of p.alerts) if (!/filed|in the news/.test(a.text)) assert.equal(a.url, undefined, a.text);
 });
 
 test("a big move with no news or filing says so; a 2% move does not", () => {
@@ -102,11 +113,11 @@ test("a big move with no news or filing says so; a 2% move does not", () => {
   const small = personalPart(base({ bars: new Map([["AAA", series(100, 100, 102)]]) }));
   assert.ok(!down.empty && !small.empty);
   if (down.empty || small.empty) return;
-  assert.ok(down.alerts.some((a) => a === "Alpha Ltd fell 5.4% with no news or filing on Mon 7 Dec"), down.alerts.join("|"));
-  assert.ok(!small.alerts.some((a) => /no news or filing/.test(a)));
+  assert.ok(down.alerts.map((a) => a.text).some((a) => a === "Alpha Ltd fell 5.4% with no news or filing on Mon 7 Dec"), down.alerts.map((a) => a.text).join("|"));
+  assert.ok(!small.alerts.map((a) => a.text).some((a) => /no news or filing/.test(a)));
 });
 
-const alertsOf = (p: ReturnType<typeof personalPart>) => (p.empty ? [] : p.alerts);
+const alertsOf = (p: ReturnType<typeof personalPart>) => (p.empty ? [] : p.alerts.map((a) => a.text));
 
 test("a 3% move with no news triggers; with a headline or filing it does not", () => {
   const up = new Map([["AAA", series(100, 100, 103.5)]]);
@@ -198,5 +209,5 @@ test("a zero previous close cannot produce NaN or Infinity", () => {
   assert.ok(!p.empty);
   if (p.empty) return;
   assert.equal(p.stocks[0].dayPct, null);
-  assert.ok(p.alerts.every((a) => !/NaN|Infinity/.test(a)));
+  assert.ok(p.alerts.map((a) => a.text).every((a) => !/NaN|Infinity/.test(a)));
 });
