@@ -11,10 +11,11 @@ export const monomarkEngineering: IpoReport = {
   sectorLabel: "Industrial O&M & engineering services",
   tagline: "A Chittorgarh-based plant operations and maintenance contractor, mostly for Vedanta group metal plants, raising ₹175.5 Cr for working capital",
   asOf: "Dec 2026",
+  ticker: "MONOMARK",
 
   status: {
-    stage: "upcoming",
-    label: "Closed · lists 9 Dec",
+    stage: "listed",
+    label: "Listed 9 Dec",
     detail: "",
   },
   timeline: [
@@ -34,6 +35,7 @@ export const monomarkEngineering: IpoReport = {
     totalCr: 175.5,
     freshCr: 175.5,
     ofsCr: 0,
+    issuePrice: 65,
     priceBand: "₹60 - 65",
     lotSize: "225 shares (₹14,625 at the upper band)",
     faceValue: "₹10",

@@ -14,10 +14,11 @@ export const integrisMedtech: IpoReport = {
   sectorSlug: "hospitals",
   tagline: "India's #2 coronary stent maker plus a Southeast Asian lab-supplies business, backed by Everstone",
   asOf: "Dec 2026",
+  ticker: "INTEGRIS",
 
   status: {
-    stage: "upcoming",
-    label: "Opens 4 Dec",
+    stage: "listed",
+    label: "Listed 11 Dec",
     detail: "",
   },
   timeline: [
@@ -38,6 +39,7 @@ export const integrisMedtech: IpoReport = {
     freshCr: 600,
     ofsCr: 512.6,
     ofsShares: "1.08 crore shares (1,08,37,266)",
+    issuePrice: 473,
     priceBand: "₹450 - 473",
     lotSize: "31 shares (₹14,663 at the upper band)",
     faceValue: "₹1",
