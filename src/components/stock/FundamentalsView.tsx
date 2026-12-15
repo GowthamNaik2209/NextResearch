@@ -1,6 +1,5 @@
 import type { SectorSupplier } from "@/lib/sector-content";
 import { ScrollX } from "@/components/ScrollX";
-import { useSegmentTip } from "@/components/charts/SegmentTip";
 import type { StockApi } from "./types";
 import { fmtNum, fmtSigned, fmtYield, mergeStats, REIT_NOTE } from "./merge";
 import { croreShort, fmtDay, NA, pct, sep } from "@/lib/format";
@@ -27,13 +26,10 @@ function verdict(r: Row): "better" | "worse" | null {
 const fmtRow = (v: number | null, r: Row) =>
   v == null ? NA : r.label === "Market cap" ? croreShort(v) : r.label === "Dividend yield" ? fmtYield(v) : r.unit === "%" ? pct(v, r.digits ?? 1) : `${fmtNum(v, r.digits ?? 1)}${r.unit}`;
 
-const SH_COLORS = ["bg-accent", "bg-amber", "bg-pos", "bg-danger", "bg-ink-soft"];
-
 const fmtFetched = (iso: string) =>
   !Number.isFinite(Date.parse(iso)) ? "recently" : sep(new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) + " IST";
 
 export function FundamentalsView({ supplier, api, loading }: { supplier: SectorSupplier; api: StockApi | null; loading: boolean }) {
-  const { tipFor, tipNode } = useSegmentTip();
   const fund = api?.fundamentals ?? null;
   const f = supplier.f;
   const s = mergeStats(f, api);
@@ -120,12 +116,12 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
         ) : null}
         {fund?.source === "yahoo" && (
           <p className="mt-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-ink">
-            Screener.in isn&rsquo;t reachable right now, so the live sections below come from Yahoo Finance. Shareholding and industry medians are unavailable until Screener.in responds.
+            Screener.in isn&rsquo;t reachable right now, so the live sections below come from Yahoo Finance. Industry medians are unavailable until Screener.in responds.
           </p>
         )}
         {!fund && !loading && (
           <p className="mt-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-ink">
-            Live Screener.in data isn&rsquo;t reachable right now, so industry medians, growth and shareholding are unavailable. Company ratios below are the company snapshot. Try again shortly.
+            Live Screener.in data isn&rsquo;t reachable right now, so industry medians and growth are unavailable. Company ratios below are the company snapshot. Try again shortly.
           </p>
         )}
       </div>
@@ -230,30 +226,6 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
         </Section>
       )}
 
-      {fund?.shareholding && fund.shareholding.rows.length > 0 && (
-        <Section title={`Shareholding pattern — ${fund.shareholding.period}`}>
-          <div className="rounded-2xl border border-line bg-panel p-4">
-            {tipNode}
-            <div className="flex h-3 overflow-hidden rounded-full bg-panel-2">
-              {fund.shareholding.rows.map((r, i) => (
-                <div key={r.label} {...tipFor(`${r.label}: ${r.value}%`)} className={SH_COLORS[i % SH_COLORS.length]} style={{ width: `${Math.max(0, r.value ?? 0)}%` }} />
-              ))}
-            </div>
-            <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 sm:grid-cols-3">
-              {fund.shareholding.rows.map((r, i) => (
-                <li key={r.label} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="flex items-center gap-2 text-ink-soft">
-                    <span className={"h-2.5 w-2.5 rounded-sm " + SH_COLORS[i % SH_COLORS.length]} />
-                    {r.label}
-                  </span>
-                  <span className="font-mono text-ink">{r.value == null ? "—" : `${r.value}%`}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Section>
-      )}
-
       {fund?.annual && annualSeries.length > 0 && (
         <Section title="Annual performance (₹ Cr)">
           {/* Where the years don't fit, they scroll sideways in the box (opening on the latest) while the row names stay put. */}
@@ -285,7 +257,7 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
       )}
 
       <p className="border-t border-dashed border-line pt-2 text-[10.5px] text-ink-soft">
-        Ratios and market cap: snapshot {asOf}. Medians, growth and shareholding:{" "}
+        Ratios and market cap: snapshot {asOf}. Medians and growth:{" "}
         {fund ? (
           <>
             <span className="text-pos">live</span> from {fund.source === "yahoo" ? "Yahoo Finance" : `Screener.in (${basis}${basis === "standalone" ? " — the company reports no consolidated accounts" : ""})`}, fetched{" "}

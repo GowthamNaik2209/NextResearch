@@ -11,6 +11,8 @@ import { PriceTag } from "./PriceTag";
 import { SummaryView } from "./SummaryView";
 import { NewsView } from "./NewsView";
 import { FundamentalsView } from "./FundamentalsView";
+import { IntelligenceView } from "./IntelligenceView";
+import { NrMark } from "@/components/NrMark";
 import { BackToChartButton, BacktestButton } from "./BacktestButtons";
 import { onFullEntry, useFullView } from "./useFullView";
 import { track } from "@/lib/analytics";
@@ -31,7 +33,22 @@ const TABS: { id: StockTab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "news", label: "News" },
   { id: "fundamentals", label: "Fundamentals" },
+  { id: "intelligence", label: "NextResearch Intelligence" },
 ];
+
+// The Intelligence tab carries the N mark; its name shortens to fit the row: "Intel" on phones,
+// "Intelligence" on tablets, the full name from lg up.
+function TabLabel({ id, label, selected }: { id: StockTab; label: string; selected: boolean }) {
+  if (id !== "intelligence") return <>{label}</>;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <NrMark inverted={selected} className="h-4 w-4 rounded-[4px] text-[10px] sm:h-[18px] sm:w-[18px] sm:text-[11px]" />
+      <span className="sm:hidden">Intel</span>
+      <span className="max-sm:hidden lg:hidden">Intelligence</span>
+      <span className="max-lg:hidden">{label}</span>
+    </span>
+  );
+}
 
 type Props = {
   ticker: string;
@@ -102,14 +119,16 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
         </div>
 
         {supplier.listed && !full && (
-        // On a phone the four tabs and Backtest share the row: tighter pills there, so it never scrolls.
-        <div className="flex flex-none items-center gap-1.5 border-b border-line bg-panel px-1.5 py-2 sm:gap-2 sm:px-4">
-        <div role="tablist" aria-label="Stock details" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto sm:gap-1">
+        // On a phone the five tabs take the row (tighter pills there, so it never scrolls) and the Chart
+        // tab's Performance button wraps to a row of its own below them.
+        <div className="flex flex-none items-center gap-1.5 border-b border-line bg-panel px-1.5 py-2 max-sm:flex-wrap sm:gap-2 sm:px-4">
+        <div role="tablist" aria-label="Stock details" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto max-sm:basis-full sm:gap-1">
           {TABS.map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
+              aria-label={t.label}
               aria-selected={tab === t.id}
               onClick={() => {
                 if (t.id !== tab) track("view_stock_tab", { ticker, tab: t.id });
@@ -123,7 +142,7 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
                 (tab === t.id ? "bg-accent text-bg" : "text-ink-soft hover:bg-panel-2 hover:text-ink")
               }
             >
-              {t.label}
+              <TabLabel id={t.id} label={t.label} selected={tab === t.id} />
             </button>
           ))}
         </div>
@@ -138,6 +157,7 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
           {supplier.listed && !full && tab === "chart" && <ChartView ticker={ticker} quote={freshQuote(api?.quote)} />}
           {supplier.listed && !full && tab === "news" && <NewsView ticker={ticker} name={supplier.name} supplier={supplier} api={api} />}
           {supplier.listed && !full && tab === "fundamentals" && <FundamentalsView supplier={supplier} api={api} loading={apiLoading} />}
+          {supplier.listed && !full && tab === "intelligence" && <IntelligenceView ticker={ticker} name={supplier.name} />}
         </div>
       </>
       )}

@@ -401,16 +401,14 @@ export type DealView = {
   valueCr: number;
 };
 
-async function loadDeals(): Promise<DealView[] | null> {
-  const tickers = listCompanyMetrics().map((c) => c.ticker);
-  const rows = await prisma.bulkDeal.findMany({
-    where: { day: { gte: new Date(Date.now() - (5 * 366 + 10) * DAY_MS) }, symbol: { in: tickers } },
-    orderBy: [{ day: "desc" }, { quantity: "desc" }],
-    select: { day: true, kind: true, symbol: true, clientName: true, side: true, quantity: true, price: true },
-  });
+type StoredDealRow = { day: Date; kind: DealKind; symbol: string; clientName: string; side: DealSide; quantity: bigint; price: number };
+const DEAL_SELECT = { day: true, kind: true, symbol: true, clientName: true, side: true, quantity: true, price: true } as const;
+
+/** Stored bulk/block rows (newest first) -> the FII / DII deals worth showing. Pure. */
+export function institutionalDeals(rows: StoredDealRow[]): DealView[] {
   // NSE lists a block deal again among the day's bulk deals (the block row is kept), and sometimes the
   // same trade twice under slightly different spellings of the client ("KOTAK MAHINDRA MUTUAL FUND .").
-  const key = (r: (typeof rows)[number]) => [r.day.getTime(), r.symbol, clientName(r.clientName), r.side, r.quantity].join("|");
+  const key = (r: StoredDealRow) => [r.day.getTime(), r.symbol, clientName(r.clientName), r.side, r.quantity].join("|");
   const blocks = new Set(rows.filter((r) => r.kind === "BLOCK").map(key));
   const seen = new Set<string>();
   // Only institutions: most bulk deals are brokers' own desks and individuals trading in and out the
@@ -440,6 +438,26 @@ async function loadDeals(): Promise<DealView[] | null> {
     // A trade under a crore is a fund's small counter-trade on a day it dealt big the other way (NSE lists
     // every trade of a client that crossed 0.5%), not a position worth showing.
     .filter((d) => d.party !== "OTHER" && d.valueCr >= 1);
+}
+
+async function loadDeals(): Promise<DealView[] | null> {
+  const tickers = listCompanyMetrics().map((c) => c.ticker);
+  const rows = await prisma.bulkDeal.findMany({
+    where: { day: { gte: new Date(Date.now() - (5 * 366 + 10) * DAY_MS) }, symbol: { in: tickers } },
+    orderBy: [{ day: "desc" }, { quantity: "desc" }],
+    select: DEAL_SELECT,
+  });
+  return institutionalDeals(rows);
+}
+
+/** One stock's FII / DII deals since `from`, newest first, read for it alone (the stock pop-up's Intelligence tab). */
+export async function dealsFor(ticker: string, from: Date): Promise<DealView[]> {
+  const rows = await prisma.bulkDeal.findMany({
+    where: { symbol: ticker, day: { gte: from } },
+    orderBy: [{ day: "desc" }, { quantity: "desc" }],
+    select: DEAL_SELECT,
+  });
+  return institutionalDeals(rows);
 }
 
 // NSE sometimes ends a name with a stray full stop ("KOTAK MAHINDRA MUTUAL FUND ."); an abbreviation's

@@ -19,4 +19,4 @@ export type StockApi = {
   /** Date of the seed snapshot the UI falls back to ("25 Sep 2026"). */
   seedAsOf?: string;
 };
-export type StockTab = "summary" | "chart" | "news" | "fundamentals";
+export type StockTab = "summary" | "chart" | "news" | "fundamentals" | "intelligence";

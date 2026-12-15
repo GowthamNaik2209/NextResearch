@@ -4,6 +4,7 @@ import { HeaderSearch } from "./HeaderSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavPill } from "./NavPill";
+import { NrMark } from "./NrMark";
 import { HeaderAccount } from "./AccountSlot";
 import { dailyEnabled } from "@/lib/daily/enabled";
 
@@ -19,7 +20,7 @@ export function SiteHeader() {
           the page's centre line whatever the width of the account chip. */}
       <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-2 lg:gap-4">
         <ShortcutLink href="/" shortcut="H" label="Home" className="tap-target flex items-center gap-2 justify-self-start">
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent font-display text-sm font-bold text-bg">N</span>
+          <NrMark />
           <span className="font-display text-base font-bold tracking-tight text-ink">NextResearch</span>
         </ShortcutLink>
         {/* Analysis holds the industries (Deep dive), reports and charts; it replaced Themes. */}
