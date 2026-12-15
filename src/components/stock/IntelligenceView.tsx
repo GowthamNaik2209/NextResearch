@@ -46,8 +46,10 @@ const KIND_LABEL: Record<TimelineKind, string> = {
 const shortDay = (ymd: string) => fmtDay(`${ymd}T00:00:00Z`).replace(/ \d{4}$/, "");
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const quarterShort = (ymd: string) => `${MONTHS[Number(ymd.slice(5, 7)) - 1]} ${ymd.slice(2, 4)}`;
-const pts = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`;
-const tone = (v: number | null | undefined) => (v == null || v === 0 ? "text-ink-soft" : v > 0 ? "text-pos" : "text-danger");
+const quarterLong = (ymd: string) => `${MONTHS[Number(ymd.slice(5, 7)) - 1]} ${ymd.slice(0, 4)}`;
+const pts = (v: number) => (Math.abs(v) < 0.005 ? "0.00" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`);
+const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-ink-soft" : v > 0 ? "text-pos" : "text-danger");
 
 function Panel({ title, info, children, className = "" }: { title: string; info: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -115,7 +117,7 @@ function WhatsNew({ data }: { data: IntelligencePayload }) {
   return (
     <Panel
       title="What's new · last 90 days"
-      info="Exchange filings (results, orders, deals and stakes, payouts, ratings, management changes), FII and DII bulk and block deals of ₹1 crore or more, and the latest quarter's holding change, newest first. Routine filings are left out."
+      info="Exchange filings (results, orders, deals and stakes, payouts, ratings, management changes), FII and DII bulk and block deals of ₹1 crore or more, and the latest quarter's holding change, newest first. Routine filings are left out. A block deal split across many funds on one day shows as one line."
     >
       {items == null ? (
         <p className="text-sm text-ink-soft">Unavailable right now.</p>
@@ -145,13 +147,21 @@ function WhatsNew({ data }: { data: IntelligencePayload }) {
           {items.length > 6 && <MoreButton open={all} n={items.length} onClick={() => setAll((v) => !v)} />}
         </>
       )}
+      {data.filingsFrom && <p className="mt-2 text-[10.5px] text-ink-soft">Exchange filings are included from {fmtDay(`${data.filingsFrom}T00:00:00Z`)}; deals and holdings cover the full 90 days.</p>}
     </Panel>
   );
 }
 
 function streakLine(s: StakeTrend): string {
   const one = (who: string, n: number) => (n === 0 ? `${who} steady` : `${who} ${n > 0 ? "up" : "down"} ${Math.abs(n) === 1 ? "this quarter" : `${Math.abs(n)} quarters running`}`);
-  return [one("FIIs", s.streak.fii), one("DIIs", s.streak.dii), one("Promoters", s.streak.promoters)].join(" · ");
+  return [
+    s.latest.fii != null && one("FIIs", s.streak.fii),
+    s.latest.dii != null && one("DIIs", s.streak.dii),
+    // A company with no promoter (most banks) gets no promoter line, not "steady".
+    s.latest.promoters != null && one("Promoters", s.streak.promoters),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function HoldingRow({ label, color, values, change }: { label: string; color: string; values: { quarter: string; v: number | null }[]; change: number | null }) {
@@ -170,7 +180,7 @@ function HoldingRow({ label, color, values, change }: { label: string; color: st
           />
         ))}
       </div>
-      <span className="pb-0.5 text-right font-mono text-ink">{latest == null ? "—" : `${latest}%`}</span>
+      <span className="pb-0.5 text-right font-mono text-ink">{latest == null ? "—" : `${latest.toFixed(2)}%`}</span>
       <span className={"pb-0.5 text-right font-mono " + tone(change)}>{change == null ? "" : pts(change)}</span>
     </div>
   );
@@ -195,11 +205,11 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
           <div className="flex flex-col gap-2">
             <HoldingRow label="FII" color="bg-fii" values={q.map((x) => ({ quarter: x.quarter, v: x.fii }))} change={stakes.change.fii} />
             <HoldingRow label="DII" color="bg-dii" values={q.map((x) => ({ quarter: x.quarter, v: x.dii }))} change={stakes.change.dii} />
-            <HoldingRow label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />
+            {q.some((x) => x.promoters != null) && <HoldingRow label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
             {q.some((x) => x.public != null) && <HoldingRow label="Public" color="bg-ink-soft" values={q.map((x) => ({ quarter: x.quarter, v: x.public }))} change={stakes.change.public} />}
           </div>
           <p className="mt-1.5 text-[10.5px] text-ink-soft">
-            {q.length > 1 ? `${quarterShort(q[0].quarter)} to ${quarterShort(stakes.latest.quarter)} quarters` : `${quarterShort(stakes.latest.quarter)} quarter`}; change in percentage points vs the quarter before.
+            {q.length > 1 ? `Quarters ${quarterLong(q[0].quarter)} to ${quarterLong(stakes.latest.quarter)}` : `${quarterLong(stakes.latest.quarter)} quarter`}. Each row&rsquo;s bars show that holder&rsquo;s own trend; the change is in percentage points vs the quarter before.
           </p>
         </>
       )}
@@ -214,7 +224,7 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
                 <li key={`${g.day}-${g.side}-${g.party}`} className="flex items-baseline gap-2 py-1.5 text-xs" title={g.names.map(readableName).join(", ")}>
                   <span className="w-12 flex-none font-mono text-[11px] text-ink-soft">{shortDay(g.day)}</span>
                   <span className="flex-none rounded-full border border-line px-1.5 text-[10px] font-semibold text-ink-soft">{g.party}</span>
-                  <span className="min-w-0 flex-1 truncate text-ink">{dealWho(g)}</span>
+                  <span className="min-w-0 flex-1 break-words text-ink">{dealWho(g)}</span>
                   <span className={"flex-none font-mono " + (g.side === "BUY" ? "text-pos" : "text-danger")}>
                     {g.side === "BUY" ? "Buy" : "Sell"} {croreText(g.valueCr)}
                   </span>
@@ -271,7 +281,7 @@ function Pulse({ pulse, ticker }: { pulse: NonNullable<IntelligencePayload["puls
           <li key={r.id} className="flex items-baseline justify-between gap-3">
             <span className="text-ink-soft">
               {r.label}
-              {r.value != null && <span className="ml-1.5 font-mono text-ink">{r.id === "rsi14" ? r.value.toFixed(0) : `₹${r.value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`}</span>}
+              {r.value != null && <span className="ml-1.5 font-mono text-ink">{r.id === "rsi14" ? r.value.toFixed(0) : rupees(r.value)}</span>}
             </span>
             <span className={"font-semibold " + (r.tone === "up" ? "text-pos" : r.tone === "down" ? "text-danger" : "text-ink")}>{r.state ?? "—"}</span>
           </li>
@@ -281,7 +291,7 @@ function Pulse({ pulse, ticker }: { pulse: NonNullable<IntelligencePayload["puls
         Close of {fmtDay(`${pulse.day}T00:00:00Z`)}.
         {/* Signals is off on phones. */}
         <Link href={`/signals?t=${encodeURIComponent(ticker)}`} className="ml-1 font-semibold text-accent hover:underline max-sm:hidden">
-          Test rules on it in Signals
+          Test rules on it in Signals (sign-in)
         </Link>
       </p>
     </Panel>
@@ -306,9 +316,9 @@ function AcrossNextResearch({ platform }: { platform: NonNullable<IntelligencePa
           </li>
         ))}
         {platform.daily.slice(0, 4).map((d) => (
-          <li key={d}>
-            <Link href={`/daily/${d}`} className={chip}>
-              In the Daily · {shortDay(d)}
+          <li key={d.date}>
+            <Link href={`/daily/${d.date}#${d.at}`} className={chip}>
+              In the Daily · {shortDay(d.date)} · {d.at === "fil" ? "Filings" : "Industries"}
             </Link>
           </li>
         ))}

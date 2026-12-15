@@ -28,6 +28,7 @@ test("getFundamentals parses classification, growth, shareholding, annual P&L an
   assert.equal(f.source, "screener");
   assert.equal(f.classification.sector, "Consumer Durables");
   assert.equal(f.classification.industry, "Household Appliances");
+  assert.equal(f.classification.sectorCode, "IN0202");
   assert.ok(f.growth.some((g) => /Sales/.test(g.title)));
   assert.ok(f.shareholding && f.shareholding.rows.some((r) => r.label === "Promoters"));
   assert.ok(f.annual?.series.some((s) => s.label === "Sales"));

@@ -26,7 +26,9 @@ export type Fundamentals = {
   // standalone (their consolidated page is empty). null for the Yahoo fallback.
   basis: "consolidated" | "standalone" | null;
   companyId: string | null;
-  classification: { broadSector?: string; sector?: string; industry?: string };
+  /** `sectorCode`: NSE's sector code from the industry link ("IN0202" = Consumer Durables): Screener now
+   * names only the industry, but the link's path still carries the sector (src/lib/intelligence/nsdl-sector.ts). */
+  classification: { broadSector?: string; sector?: string; industry?: string; sectorCode?: string };
   kpi: ScreenerKpi | null;
   // Industry medians from the peers table's footer row.
   industry: { peerCount: number | null; median: PeerMetrics; self: PeerMetrics | null } | null;
@@ -131,7 +133,8 @@ export function parseCompanyPage(html: string): Omit<Fundamentals, "source" | "b
     const m = html.match(new RegExp(`<a [^>]*title="${title}"[^>]*>([\\s\\S]*?)</a>`));
     return m ? strip(m[1]) || undefined : undefined;
   };
-  const classification = { broadSector: cls("Broad Sector"), sector: cls("Sector"), industry: cls("Industry") };
+  const sectorCode = html.match(/<a href="\/market\/IN\d{2}\/(IN\d{4})\/[^"]*"[^>]*title="(?:Industry|Broad Industry|Sector)"/)?.[1];
+  const classification = { broadSector: cls("Broad Sector"), sector: cls("Sector"), industry: cls("Industry"), ...(sectorCode ? { sectorCode } : {}) };
 
   const kpi = parseTopRatios(html);
 
@@ -238,7 +241,7 @@ export async function getQuarters(slug: string): Promise<Quarters | null> {
 
 export async function getFundamentals(slug: string): Promise<Fundamentals | null> {
   // Key carries a shape version so a deploy never serves objects cached by older code.
-  return cached(`fund:v3:${slug}`, 6 * 60 * 60 * 1000, async () => {
+  return cached(`fund:v4:${slug}`, 6 * 60 * 60 * 1000, async () => {
     try {
       // Consolidated first (matches the rest of the app); standalone when the consolidated
       // page is missing or an empty template (see isUsablePage).

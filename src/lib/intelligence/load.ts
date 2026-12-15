@@ -3,8 +3,10 @@
 // Every part is best-effort with its own time limit: one slow or failing read leaves its section out
 // (and is named in `failed`) without holding the others.
 import { prisma } from "@/lib/prisma";
+import { IST_OFFSET_MS } from "@/lib/ist";
 import { dealsFor } from "@/lib/flows/query";
-import { findSupplierByTicker, primarySector } from "@/lib/sector-content";
+import { findSupplierByTicker } from "@/lib/sector-content";
+import { getFundamentals } from "@/lib/live/screener-company";
 import { loadStock } from "@/lib/signals/data";
 import { readingsNow } from "@/lib/signals/readings";
 import { METRIC_BY_ID } from "@/lib/signals/metrics";
@@ -19,6 +21,7 @@ const DAY_MS = 86_400_000;
 const PART_TIMEOUT_MS = 10_000;
 const IDEAS_TIMEOUT_MS = 25_000;
 const PULSE_IDS = ["sma50", "sma200", "rsi14"];
+const istYmd = (d: Date) => new Date(d.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 
 class TimedOut extends Error {}
 
@@ -42,9 +45,8 @@ export async function getIntelligence(ticker: string, now = new Date()): Promise
   const failed: string[] = [];
   const yearAgo = new Date(now.getTime() - 366 * DAY_MS);
   const window = new Date(now.getTime() - 90 * DAY_MS);
-  const sectorName = nsdlSectorFor(primarySector(T));
 
-  const [holdings, dealList, filings, sectorRows, pulse, platform, ideas] = await Promise.all([
+  const [holdings, dealList, filings, sectorRows, pulse, platform, ideas, filingsFrom] = await Promise.all([
     part("stakes", failed, () =>
       prisma.shareholding.findMany({
         where: { company: { ticker: T } },
@@ -62,11 +64,13 @@ export async function getIntelligence(ticker: string, now = new Date()): Promise
         select: { type: true, subject: true, summary: true, url: true, filedAt: true, valueCr: true },
       }),
     ),
-    sectorName
-      ? part("sector", failed, () =>
-          prisma.sectorFpiFlow.findMany({ where: { sector: sectorName }, orderBy: { periodEnd: "desc" }, take: 6, select: { periodEnd: true, netEquityCr: true } }),
-        )
-      : Promise.resolve(null),
+    // The company's own NSE sector (Screener's classification, kept six hours), then that sector's flows.
+    part("sector", failed, async () => {
+      const name = nsdlSectorFor((await getFundamentals(T))?.classification);
+      if (!name) return null;
+      const rows = await prisma.sectorFpiFlow.findMany({ where: { sector: name }, orderBy: { periodEnd: "desc" }, take: 6, select: { periodEnd: true, netEquityCr: true } });
+      return rows.length ? { name, series: sectorSeries(rows) } : null;
+    }),
     part("pulse", failed, async () => {
       const data = await loadStock(T, false);
       if (!data) return null;
@@ -79,6 +83,9 @@ export async function getIntelligence(ticker: string, now = new Date()): Promise
     // The idea lists are built once a day and shared; a cold instance may still be building them, so
     // they get longer than the rest and, if still not ready, only the idea links are left out.
     part("ideas", failed, () => ideasWith(T), IDEAS_TIMEOUT_MS),
+    // The first filing kept at all: the nightly sweep started storing them on 6 Dec 2026, so until the
+    // 90 days are covered the tab says from when it has them.
+    part("filingsFrom", failed, async () => (await prisma.storedFiling.aggregate({ _min: { filedAt: true } }))._min.filedAt ?? null),
   ]);
 
   const stakes = holdings ? stakeTrend(holdings) : null;
@@ -88,7 +95,8 @@ export async function getIntelligence(ticker: string, now = new Date()): Promise
     timeline: holdings || dealList || filings ? timeline({ filings: filings ?? [], deals: groups ?? [], stake: stakes, now }) : null,
     stakes,
     deals: groups,
-    sector: sectorName && sectorRows && sectorRows.length > 0 ? { name: sectorName, series: sectorSeries(sectorRows) } : null,
+    sector: sectorRows,
+    filingsFrom: filingsFrom && filingsFrom > window ? istYmd(filingsFrom) : null,
     pulse,
     platform: platform ? { ...platform, ideas: ideas ?? [] } : null,
     failed,
@@ -109,8 +117,9 @@ async function platformLinks(T: string, now: Date): Promise<IntelligencePayload[
   return { ideas: [], daily, ipo: deck ? { slug: deck.slug, name: deck.name } : null };
 }
 
-/** Editions of the Daily (their publish dates, newest first) that used this company's headlines or filings. */
-async function dailyEditions(T: string, since: Date): Promise<string[]> {
+/** Editions of the Daily (their publish dates, newest first) that used this company's headlines or filings,
+ * with the section that carries it: the filings desk for a filing, else its industry's news card. */
+async function dailyEditions(T: string, since: Date): Promise<{ date: string; at: "fil" | "ind" }[]> {
   const where = { ticker: T, editionCovers: { gte: since } };
   const [h, f] = await Promise.all([
     prisma.storedHeadline.findMany({ where, select: { editionCovers: true }, distinct: ["editionCovers"] }),
@@ -118,6 +127,7 @@ async function dailyEditions(T: string, since: Date): Promise<string[]> {
   ]);
   const covers = [...new Set([...h, ...f].flatMap((r) => (r.editionCovers ? [r.editionCovers.getTime()] : [])))].map((t) => new Date(t));
   if (covers.length === 0) return [];
-  const eds = await prisma.dailyEdition.findMany({ where: { covers: { in: covers } }, select: { editionDate: true }, orderBy: { editionDate: "desc" } });
-  return eds.map((e) => e.editionDate.toISOString().slice(0, 10));
+  const filed = new Set(f.flatMap((r) => (r.editionCovers ? [r.editionCovers.getTime()] : [])));
+  const eds = await prisma.dailyEdition.findMany({ where: { covers: { in: covers } }, select: { editionDate: true, covers: true }, orderBy: { editionDate: "desc" } });
+  return eds.map((e) => ({ date: e.editionDate.toISOString().slice(0, 10), at: filed.has(e.covers.getTime()) ? "fil" : "ind" }));
 }

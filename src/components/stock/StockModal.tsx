@@ -36,16 +36,14 @@ const TABS: { id: StockTab; label: string }[] = [
   { id: "intelligence", label: "NextResearch Intelligence" },
 ];
 
-// The Intelligence tab carries the N mark; its name shortens to fit the row: "Intel" on phones,
-// "Intelligence" on tablets, the full name from lg up.
+// The Intelligence tab carries the N mark and the short name "Intel" on every screen (the mark says
+// NextResearch); screen readers get the full name from the tab's aria-label.
 function TabLabel({ id, label, selected }: { id: StockTab; label: string; selected: boolean }) {
   if (id !== "intelligence") return <>{label}</>;
   return (
     <span className="inline-flex items-center gap-1.5">
       <NrMark inverted={selected} className="h-4 w-4 rounded-[4px] text-[10px] sm:h-[18px] sm:w-[18px] sm:text-[11px]" />
-      <span className="sm:hidden">Intel</span>
-      <span className="max-sm:hidden lg:hidden">Intelligence</span>
-      <span className="max-lg:hidden">{label}</span>
+      Intel
     </span>
   );
 }

@@ -13,7 +13,8 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const ymd = (d: Date) => d.toISOString().slice(0, 10);
 const istYmd = (d: Date) => ymd(new Date(d.getTime() + IST_OFFSET_MS));
 const round2 = (v: number) => Math.round(v * 100) / 100;
-const diff = (a: number | null, b: number | null) => (a != null && b != null ? round2(a - b) : null);
+// An unchanged holding is 0, never "−0.00".
+const diff = (a: number | null, b: number | null) => (a != null && b != null ? round2(a - b) || 0 : null);
 
 // ---------------------------------------------------------------- shareholding
 
@@ -82,7 +83,11 @@ export function groupDeals(deals: DealView[]): DealGroup[] {
 // Upper-case fund names as NSE prints them, in a readable case ("SOCIETE GENERALE - ODI" -> "Societe Generale - ODI").
 const KEEP_UPPER = new Set(["MF", "ODI", "LLC", "LLP", "LP", "PLC", "PTE", "SICAV", "FPI", "ETF", "AG", "SA", "NV", "BV", "II", "III", "IV", "UTI", "SBI", "SVF", "HDFC", "ICICI", "LIC", "DSP", "PPFAS", "UBS", "BNP", "HSBC", "JP", "GQG", "AIF", "UK", "US", "USA"]);
 export function readableName(s: string): string {
+  // Exchanges spell one fund both "Meerkat (De) LLC" and "Meerkat De LLC": brackets dropped, one name.
   return s
+    .replace(/[()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
     .split(/(\s+|-|\/|\(|\))/)
     .map((w) => (KEEP_UPPER.has(w.toUpperCase()) ? w.toUpperCase() : w.length > 0 ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w))
     .join("");
@@ -90,12 +95,13 @@ export function readableName(s: string): string {
 
 export function croreText(v: number): string {
   const a = Math.abs(v);
-  return `₹${a >= 100 ? Math.round(a).toLocaleString("en-IN") : a >= 10 ? a.toFixed(0) : a.toFixed(1)} cr`;
+  // A no-break space keeps "₹1,321 cr" on one line.
+  return `₹${a >= 100 ? Math.round(a).toLocaleString("en-IN") : a >= 10 ? a.toFixed(0) : a.toFixed(1)}\u00a0cr`;
 }
 
 function dealText(g: DealGroup): string {
   const who = g.names.length === 1 ? readableName(g.names[0]) : `${g.names.length} ${g.party === "FII" ? "foreign" : "domestic"} funds`;
-  return `${who} ${g.side === "BUY" ? "bought" : "sold"} ${croreText(g.valueCr)} in a ${g.block ? "block" : "bulk"} deal at ₹${g.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+  return `${who} ${g.side === "BUY" ? "bought" : "sold"} ${croreText(g.valueCr)} in a ${g.block ? "block" : "bulk"} deal at ₹${g.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -118,7 +124,7 @@ function firstSentence(summary: string, fallback: string): string {
     break;
   }
   const one = s.slice(0, end).trim();
-  return one.length > 180 ? `${one.slice(0, 177).replace(/\s+\S*$/, "")}…` : one;
+  return one.length > 260 ? `${one.slice(0, 257).replace(/\s+\S*$/, "")}…` : one;
 }
 
 const pts = (v: number) => `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} pts`;
@@ -130,7 +136,7 @@ function stakeText(t: StakeTrend): { text: string; tone?: "up" | "down" } | null
     const c = t.change[key];
     const v = t.latest[key];
     if (c == null || v == null || Math.abs(c) < FLAT_PP) return;
-    parts.push(first || parts.length === 0 ? `${who} ${c > 0 ? "raised" : "cut"} their stake to ${v}% (${pts(c)})` : `${who} ${c > 0 ? "raised" : "cut"} theirs to ${v}% (${pts(c)})`);
+    parts.push(first || parts.length === 0 ? `${who} ${c > 0 ? "raised" : "cut"} their stake to ${v.toFixed(2)}% (${pts(c)})` : `${who} ${c > 0 ? "raised" : "cut"} theirs to ${v.toFixed(2)}% (${pts(c)})`);
   };
   say("FIIs", "fii", true);
   say("DIIs", "dii", false);
@@ -170,6 +176,7 @@ export function sectorSeries(rows: { periodEnd: Date; netEquityCr: number }[], n
     .map((r) => {
       const day = r.periodEnd.getUTCDate();
       const mon = MONTHS[r.periodEnd.getUTCMonth()];
-      return { periodEnd: ymd(r.periodEnd), label: day <= 15 ? `1–15 ${mon}` : `16–${day} ${mon}`, netCr: r.netEquityCr };
+      // Word joiner after the dash and a no-break space: "16–30 Nov" never splits across lines.
+      return { periodEnd: ymd(r.periodEnd), label: day <= 15 ? `1–\u206015\u00a0${mon}` : `16–\u2060${day}\u00a0${mon}`, netCr: r.netEquityCr };
     });
 }

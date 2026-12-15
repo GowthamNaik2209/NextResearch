@@ -43,10 +43,13 @@ export type IntelligencePayload = {
   /** FII / DII deals in the last year, newest first. */
   deals: DealGroup[] | null;
   sector: { name: string; series: SectorPoint[] } | null;
+  /** The first day filings are kept from, when that is inside the 90-day window (else null). */
+  filingsFrom: string | null;
   pulse: { day: string; rows: PulseRow[] } | null;
   platform: {
     ideas: { id: string; title: string; stat: string }[];
-    daily: string[];
+    /** Daily editions (publish date) that used this company's news or filings, and the section to open at. */
+    daily: { date: string; at: "fil" | "ind" }[];
     ipo: { slug: string; name: string } | null;
   } | null;
   /** Parts whose read failed this time (told apart from "nothing stored"). */

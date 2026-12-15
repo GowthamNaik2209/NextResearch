@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { groupDeals, sectorSeries, stakeTrend, timeline } from "./shape";
+import { groupDeals, readableName, sectorSeries, stakeTrend, timeline } from "./shape";
 import { nsdlSectorFor } from "./nsdl-sector";
 import type { DealView } from "@/lib/flows/query";
 
@@ -21,6 +21,12 @@ test("stakeTrend: signed streaks; a flat quarter ends one", () => {
   assert.equal(t!.streak.fii, 3);
   assert.equal(t!.streak.dii, -1);
   assert.equal(t!.streak.promoters, 0);
+});
+
+test("stakeTrend: an unchanged holding is 0, not -0", () => {
+  const t = stakeTrend([q("2026-06-30", 1.03, 10, 75), q("2026-09-30", 1.03, 10.004, 75)]);
+  assert.ok(Object.is(t!.change.promoters, 0));
+  assert.ok(Object.is(t!.change.dii, 0));
 });
 
 test("stakeTrend: keeps at most 8 quarters, null with none", () => {
@@ -64,8 +70,8 @@ test("timeline: newest first, 90-day window, 'other' filings left out, order val
   });
   assert.deepEqual(items.map((i) => i.kind), ["deal", "management", "orders", "stake"]);
   assert.equal(items[1].text, "Meesho Limited appointed a new CHRO.");
-  assert.match(items[2].text, /₹420 cr/);
-  assert.match(items[3].text, /FIIs raised their stake to 9\.84% \(\+4\.65 pts\)/);
+  assert.match(items[2].text, /₹420\u00a0cr/);
+  assert.match(items[3].text, /FIIs raised their stake to 9\.84% \(\+4\.65 pts\) and DIIs raised theirs to 13\.60%/);
   assert.equal(items[0].tone, "up");
 });
 
@@ -86,12 +92,19 @@ test("timeline: nothing stored gives an empty list", () => {
 test("sectorSeries: the last n fortnights, oldest first, short labels", () => {
   const rows = ["2026-10-15", "2026-10-31", "2026-11-15", "2026-11-30", "2026-12-15"].map((s, i) => ({ periodEnd: d(s), netEquityCr: i * 100 }));
   const s = sectorSeries(rows, 3);
-  assert.deepEqual(s.map((x) => x.label), ["1–15 Nov", "16–30 Nov", "1–15 Dec"]);
+  assert.deepEqual(s.map((x) => x.label.replace(/[\u2060]/g, "").replace(/\u00a0/g, " ")), ["1–15 Nov", "16–30 Nov", "1–15 Dec"]);
   assert.equal(s[2].netCr, 400);
 });
 
-test("nsdlSectorFor: industries map to an NSDL sector; indices don't", () => {
-  assert.equal(nsdlSectorFor("consumerinternet"), "Consumer Services");
-  assert.equal(nsdlSectorFor("nifty50"), null);
+test("nsdlSectorFor: the company's own NSE sector, never a guess", () => {
+  assert.equal(nsdlSectorFor({ sectorCode: "IN0202" }), "Consumer Durables"); // Asian Paints
+  assert.equal(nsdlSectorFor({ sectorCode: "IN0301" }), "Oil, Gas & Consumable Fuels"); // Reliance
+  assert.equal(nsdlSectorFor({ sector: "Healthcare" }), "Healthcare");
+  assert.equal(nsdlSectorFor({ sector: "Pharmaceuticals" }), null);
+  assert.equal(nsdlSectorFor({ sectorCode: "IN9999" }), null);
   assert.equal(nsdlSectorFor(null), null);
+});
+
+test("readableName: one spelling for a fund the exchange writes two ways", () => {
+  assert.equal(readableName("SVF II MEERKAT (DE) LLC"), readableName("SVF II MEERKAT DE LLC"));
 });
