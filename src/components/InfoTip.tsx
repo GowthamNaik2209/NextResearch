@@ -8,7 +8,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 // sticky header).
 export function InfoTip({ label, children, wide = false }: { label: string; children: ReactNode; /** A longer note (a method explained): wider, and scrolls inside itself. */ wide?: boolean }) {
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number; width: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -22,8 +22,17 @@ export function InfoTip({ label, children, wide = false }: { label: string; chil
       const [minX, maxX] = card ? [Math.max(0, card.left) + 12, Math.min(window.innerWidth, card.right) - 12] : [16, window.innerWidth - 16];
       const width = Math.min(wide ? 420 : 280, maxX - minX);
       const left = Math.max(minX, Math.min(r.left + r.width / 2 - width / 2, maxX - width));
-      // Never past the bottom of the screen: a long note scrolls inside itself.
-      setPos({ top: r.bottom + 6, left, width, maxHeight: Math.max(160, window.innerHeight - r.bottom - 22) });
+      // Never past the bottom of the screen (or of the pop-up card): with little room below a button
+      // near the bottom it opens upwards; a long note scrolls inside itself.
+      const floor = (card ? Math.min(window.innerHeight, card.bottom) : window.innerHeight) - 12;
+      const ceil = (card ? Math.max(0, card.top) : 0) + 12;
+      const below = floor - r.bottom - 6;
+      const above = r.top - 6 - ceil;
+      setPos(
+        below < 160 && above > below
+          ? { bottom: window.innerHeight - r.top + 6, left, width, maxHeight: above }
+          : { top: r.bottom + 6, left, width, maxHeight: Math.max(120, below) },
+      );
     };
     place();
     // A scroll inside the note itself is fine; the page scrolling closes it.
@@ -79,7 +88,7 @@ export function InfoTip({ label, children, wide = false }: { label: string; chil
           ref={box}
           id={id}
           role="note"
-          style={{ top: pos.top, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
+          style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
           className="fixed z-50 overflow-y-auto overscroll-contain rounded-md border border-line bg-panel p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-ink shadow-lg"
         >
           {children}

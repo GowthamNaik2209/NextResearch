@@ -1,0 +1,349 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { InfoTip } from "@/components/InfoTip";
+import { fmtDay } from "@/lib/format";
+import { croreText, readableName } from "@/lib/intelligence/shape";
+import type { DealGroup, IntelligencePayload, StakeTrend, TimelineKind } from "@/lib/intelligence/types";
+
+// The stock pop-up's "NextResearch Intelligence" tab (docs/superpowers/specs/2026-12-15-intelligence-tab-design.md):
+// what changed lately and who is moving money, from the platform's own stored data. Fetched on the
+// tab's first open and kept per ticker for the session; a section with nothing to show is left out.
+
+const cache = new Map<string, IntelligencePayload>();
+const inflight = new Map<string, Promise<IntelligencePayload | null>>();
+
+function load(ticker: string): Promise<IntelligencePayload | null> {
+  let p = inflight.get(ticker);
+  if (!p) {
+    p = fetch(`/api/stock/${encodeURIComponent(ticker)}/intelligence`)
+      .then((r) => (r.ok ? (r.json() as Promise<IntelligencePayload>) : null))
+      .catch(() => null)
+      .then((v) => {
+        // A payload with a failed part isn't kept: the next open tries again.
+        if (v && v.failed.length === 0) cache.set(ticker, v);
+        return v;
+      })
+      .finally(() => inflight.delete(ticker));
+    inflight.set(ticker, p);
+  }
+  return p;
+}
+
+const KIND_LABEL: Record<TimelineKind, string> = {
+  results: "Results",
+  orders: "Order",
+  deals: "Deal / stake",
+  payouts: "Payout",
+  ratings: "Rating",
+  management: "Management",
+  other: "Filing",
+  deal: "Bulk / block",
+  stake: "Holding",
+};
+
+const shortDay = (ymd: string) => fmtDay(`${ymd}T00:00:00Z`).replace(/ \d{4}$/, "");
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const quarterShort = (ymd: string) => `${MONTHS[Number(ymd.slice(5, 7)) - 1]} ${ymd.slice(2, 4)}`;
+const quarterLong = (ymd: string) => `${MONTHS[Number(ymd.slice(5, 7)) - 1]} ${ymd.slice(0, 4)}`;
+const pts = (v: number) => (Math.abs(v) < 0.005 ? "0.00" : `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}`);
+const rupees = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const tone = (v: number | null | undefined) => (v == null || Math.abs(v) < 0.005 ? "text-ink-soft" : v > 0 ? "text-pos" : "text-danger");
+
+function Panel({ title, info, children, className = "" }: { title: string; info: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <section className={"min-w-0 rounded-2xl border border-line bg-panel p-4 " + className}>
+      <div className="mb-2.5 flex items-center justify-between gap-2">
+        <h3 className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{title}</h3>
+        <InfoTip label={`About ${title.toLowerCase()}`}>{info}</InfoTip>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const MoreButton = ({ open, n, onClick }: { open: boolean; n: number; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="tap-target mt-2 rounded-full border border-accent px-3 py-1 text-xs font-semibold text-ink hover:bg-accent/10">
+    {open ? "Show fewer" : `Show all ${n}`}
+  </button>
+);
+
+export function IntelligenceView({ ticker, name }: { ticker: string; name: string }) {
+  const [data, setData] = useState<IntelligencePayload | null | undefined>(() => cache.get(ticker));
+  useEffect(() => {
+    if (cache.has(ticker)) return;
+    let live = true;
+    load(ticker).then((v) => live && setData(v));
+    return () => {
+      live = false;
+    };
+  }, [ticker]);
+
+  if (data === undefined) return <Skeleton />;
+  if (data === null) return <p className="rounded-2xl border border-line bg-panel px-4 py-5 text-sm text-ink-soft">NextResearch Intelligence is unavailable right now. Try again shortly.</p>;
+
+  const side = data.stakes || data.deals?.length;
+  const right = data.sector || data.pulse;
+  const links = data.platform && (data.platform.ideas.length || data.platform.daily.length || data.platform.ipo);
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-[13px] leading-snug text-ink-soft">What changed lately in {name} and who is moving money, from the filings, deals, holdings and prices NextResearch tracks.</p>
+      <WhatsNew data={data} />
+      {(side || right) && (
+        <div className={"grid gap-4 " + (side && right ? "md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]" : "")}>
+          {side ? <WhoIsBuying stakes={data.stakes} deals={data.deals ?? []} /> : null}
+          {right && (
+            <div className="flex min-w-0 flex-col gap-4">
+              {data.sector && <SectorMoney sector={data.sector} />}
+              {data.pulse && <Pulse pulse={data.pulse} ticker={ticker} />}
+            </div>
+          )}
+        </div>
+      )}
+      {links ? <AcrossNextResearch platform={data.platform!} /> : null}
+      <p className="border-t border-dashed border-line pt-2 text-[10.5px] text-ink-soft">
+        From NSE filings and bulk / block deals, quarterly shareholding, NSDL&rsquo;s fortnightly FPI figures and NextResearch&rsquo;s price store.
+        {data.failed.length > 0 && " Some parts couldn’t load just now and are left out; reopen the tab to try again."}
+      </p>
+    </div>
+  );
+}
+
+function WhatsNew({ data }: { data: IntelligencePayload }) {
+  const [all, setAll] = useState(false);
+  const items = data.timeline;
+  const shown = items && !all ? items.slice(0, 6) : items;
+  return (
+    <Panel
+      title="What's new · last 90 days"
+      info="Exchange filings (results, orders, deals and stakes, payouts, ratings, management changes), FII and DII bulk and block deals of ₹1 crore or more, and the latest quarter's holding change, newest first. Routine filings are left out. A block deal split across many funds on one day shows as one line."
+    >
+      {items == null ? (
+        <p className="text-sm text-ink-soft">Unavailable right now.</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-ink-soft">No filings, bulk or block deals or holding changes in the last 90 days.</p>
+      ) : (
+        <>
+          <ul className="divide-y divide-line">
+            {shown!.map((it, i) => (
+              <li key={`${it.day}-${it.kind}-${i}`} className="flex items-baseline gap-2.5 py-2 first:pt-0 last:pb-0">
+                <span className="w-12 flex-none font-mono text-[11px] text-ink-soft">{shortDay(it.day)}</span>
+                <span className="min-w-0 flex-1 text-[13px] leading-snug">
+                  <span className={"mr-1.5 inline-block whitespace-nowrap rounded-full border border-line px-1.5 text-[10.5px] font-semibold " + (it.tone === "up" ? "text-pos" : it.tone === "down" ? "text-danger" : "text-ink-soft")}>
+                    {KIND_LABEL[it.kind]}
+                  </span>
+                  {it.url ? (
+                    <a href={it.url} target="_blank" rel="noopener noreferrer" className="text-ink hover:text-accent hover:underline">
+                      {it.text}
+                    </a>
+                  ) : (
+                    <span className="text-ink">{it.text}</span>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+          {items.length > 6 && <MoreButton open={all} n={items.length} onClick={() => setAll((v) => !v)} />}
+        </>
+      )}
+      {data.filingsFrom && <p className="mt-2 text-[10.5px] text-ink-soft">Exchange filings are included from {fmtDay(`${data.filingsFrom}T00:00:00Z`)}; deals and holdings cover the full 90 days.</p>}
+    </Panel>
+  );
+}
+
+function streakLine(s: StakeTrend): string {
+  const one = (who: string, n: number) => (n === 0 ? `${who} steady` : `${who} ${n > 0 ? "up" : "down"} ${Math.abs(n) === 1 ? "this quarter" : `${Math.abs(n)} quarters running`}`);
+  return [
+    s.latest.fii != null && one("FIIs", s.streak.fii),
+    s.latest.dii != null && one("DIIs", s.streak.dii),
+    // A company with no promoter (most banks) gets no promoter line, not "steady".
+    s.latest.promoters != null && one("Promoters", s.streak.promoters),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function HoldingRow({ label, color, values, change }: { label: string; color: string; values: { quarter: string; v: number | null }[]; change: number | null }) {
+  const max = Math.max(0.01, ...values.map((x) => x.v ?? 0));
+  const latest = values.at(-1)?.v ?? null;
+  return (
+    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.5rem_3.5rem] items-end gap-2 text-xs">
+      <span className="pb-0.5 text-ink-soft">{label}</span>
+      <div className="flex h-7 items-end gap-[3px]" role="img" aria-label={`${label} holding by quarter: ${values.map((x) => `${quarterShort(x.quarter)} ${x.v ?? "n/a"}%`).join(", ")}`}>
+        {values.map((x, i) => (
+          <div
+            key={x.quarter}
+            title={`${quarterShort(x.quarter)}: ${x.v == null ? "—" : `${x.v}%`}`}
+            className={"min-w-0 max-w-4 flex-1 rounded-sm " + color + (i === values.length - 1 ? "" : " opacity-45")}
+            style={{ height: `${Math.max(6, ((x.v ?? 0) / max) * 100)}%` }}
+          />
+        ))}
+      </div>
+      <span className="pb-0.5 text-right font-mono text-ink">{latest == null ? "—" : `${latest.toFixed(2)}%`}</span>
+      <span className={"pb-0.5 text-right font-mono " + tone(change)}>{change == null ? "" : pts(change)}</span>
+    </div>
+  );
+}
+
+function dealWho(g: DealGroup): string {
+  return g.names.length === 1 ? readableName(g.names[0]) : `${g.names.length} ${g.party === "FII" ? "foreign" : "domestic"} funds`;
+}
+
+function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: DealGroup[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? deals : deals.slice(0, 5);
+  const q = stakes?.quarters ?? [];
+  return (
+    <Panel
+      title="Who's buying"
+      info="Foreign (FII) and domestic institutional (DII) holdings, the promoters' stake and the public's (retail and others) from each quarter's shareholding filing, with the change from the quarter before. Below: this stock's FII and DII bulk and block deals in the last year. NSE doesn't say who a client is, so the side is read from the fund's name."
+    >
+      {stakes && (
+        <>
+          <p className="mb-3 text-[13px] leading-snug text-ink">{streakLine(stakes)}</p>
+          <div className="flex flex-col gap-2">
+            <HoldingRow label="FII" color="bg-fii" values={q.map((x) => ({ quarter: x.quarter, v: x.fii }))} change={stakes.change.fii} />
+            <HoldingRow label="DII" color="bg-dii" values={q.map((x) => ({ quarter: x.quarter, v: x.dii }))} change={stakes.change.dii} />
+            {q.some((x) => x.promoters != null) && <HoldingRow label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
+            {q.some((x) => x.public != null) && <HoldingRow label="Public" color="bg-ink-soft" values={q.map((x) => ({ quarter: x.quarter, v: x.public }))} change={stakes.change.public} />}
+          </div>
+          <p className="mt-1.5 text-[10.5px] text-ink-soft">
+            {q.length > 1 ? `Quarters ${quarterLong(q[0].quarter)} to ${quarterLong(stakes.latest.quarter)}` : `${quarterLong(stakes.latest.quarter)} quarter`}. Each row&rsquo;s bars show that holder&rsquo;s own trend; the change is in percentage points vs the quarter before.
+          </p>
+        </>
+      )}
+      <div className={stakes ? "mt-4 border-t border-line pt-3" : ""}>
+        <h4 className="mb-1.5 text-[11px] font-semibold text-ink-soft">Bulk and block deals · last 12 months</h4>
+        {deals.length === 0 ? (
+          <p className="text-[13px] text-ink-soft">No FII or DII bulk or block deals in this stock in the last year.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-line">
+              {shown.map((g) => (
+                <li key={`${g.day}-${g.side}-${g.party}`} className="flex items-baseline gap-2 py-1.5 text-xs" title={g.names.map(readableName).join(", ")}>
+                  <span className="w-12 flex-none font-mono text-[11px] text-ink-soft">{shortDay(g.day)}</span>
+                  <span className="flex-none rounded-full border border-line px-1.5 text-[10px] font-semibold text-ink-soft">{g.party}</span>
+                  <span className="min-w-0 flex-1 break-words text-ink">{dealWho(g)}</span>
+                  <span className={"flex-none font-mono " + (g.side === "BUY" ? "text-pos" : "text-danger")}>
+                    {g.side === "BUY" ? "Buy" : "Sell"} {croreText(g.valueCr)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {deals.length > 5 && <MoreButton open={all} n={deals.length} onClick={() => setAll((v) => !v)} />}
+          </>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+function SectorMoney({ sector }: { sector: NonNullable<IntelligencePayload["sector"]> }) {
+  const s = sector.series;
+  // Inflows above the line, outflows below, each half as tall as its own largest bar needs.
+  const up = Math.max(0, ...s.map((x) => x.netCr));
+  const down = Math.max(0, ...s.map((x) => -x.netCr));
+  const last = s.at(-1)!;
+  return (
+    <Panel
+      title={`Sector money · ${sector.name}`}
+      info={`Net foreign portfolio (FPI) investment in listed equity of the whole ${sector.name} sector, per fortnight, from NSDL's reports (BSE's sector list). It is the sector's flow, not this company's.`}
+    >
+      <div className="flex h-16 items-stretch gap-1.5" role="img" aria-label={`FPI net flow into ${sector.name} by fortnight: ${s.map((x) => `${x.label} ${croreText(x.netCr)} ${x.netCr >= 0 ? "in" : "out"}`).join(", ")}`}>
+        {s.map((x) => (
+          <div key={x.periodEnd} className="flex min-w-0 flex-1 flex-col" title={`${x.label}: ${x.netCr >= 0 ? "+" : "−"}${croreText(x.netCr)}`}>
+            <div className="flex items-end" style={{ flex: up || 0.001 }}>{x.netCr > 0 && <div className="w-full rounded-t-sm bg-pos" style={{ height: `${Math.max(4, (x.netCr / up) * 100)}%` }} />}</div>
+            <div className="h-px bg-line" />
+            <div className="flex items-start" style={{ flex: down || 0.001 }}>{x.netCr < 0 && <div className="w-full rounded-b-sm bg-danger" style={{ height: `${Math.max(4, (-x.netCr / down) * 100)}%` }} />}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-soft">
+        <span>{s[0].label}</span>
+        <span>{last.label}</span>
+      </div>
+      <p className="mt-2 text-[13px] leading-snug text-ink">
+        FPIs {last.netCr >= 0 ? "put" : "took"} <span className={last.netCr >= 0 ? "text-pos" : "text-danger"}>{croreText(last.netCr)}</span> {last.netCr >= 0 ? "into" : "out of"} {sector.name} in {last.label}.
+      </p>
+    </Panel>
+  );
+}
+
+function Pulse({ pulse, ticker }: { pulse: NonNullable<IntelligencePayload["pulse"]>; ticker: string }) {
+  return (
+    <Panel
+      title="Technical pulse"
+      info="Where the last close sits against its 50- and 200-day averages, and the 14-day RSI (above 70 is usually read as overbought, below 30 oversold). A description of the chart, not a call to buy or sell."
+    >
+      <ul className="flex flex-col gap-1.5 text-xs">
+        {pulse.rows.map((r) => (
+          <li key={r.id} className="flex items-baseline justify-between gap-3">
+            <span className="text-ink-soft">
+              {r.label}
+              {r.value != null && <span className="ml-1.5 font-mono text-ink">{r.id === "rsi14" ? r.value.toFixed(0) : rupees(r.value)}</span>}
+            </span>
+            <span className={"font-semibold " + (r.tone === "up" ? "text-pos" : r.tone === "down" ? "text-danger" : "text-ink")}>{r.state ?? "—"}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[10.5px] text-ink-soft">
+        Close of {fmtDay(`${pulse.day}T00:00:00Z`)}.
+        {/* Signals is off on phones. */}
+        <Link href={`/signals?t=${encodeURIComponent(ticker)}`} className="ml-1 font-semibold text-accent hover:underline max-sm:hidden">
+          Test rules on it in Signals (sign-in)
+        </Link>
+      </p>
+    </Panel>
+  );
+}
+
+function AcrossNextResearch({ platform }: { platform: NonNullable<IntelligencePayload["platform"]> }) {
+  const chip = "tap-y inline-flex max-w-full items-center rounded-full border border-accent px-2.5 py-1 text-[11.5px] font-medium text-ink transition-colors hover:bg-accent/10";
+  return (
+    <Panel
+      title="Across NextResearch"
+      info="Where else this company shows up on NextResearch: the idea screens it passes today, editions of the Daily that carried its news or filings in the last month, and its IPO deck."
+    >
+      <ul className="flex flex-wrap gap-1.5">
+        {platform.ideas.map((i) => (
+          <li key={i.id} className="min-w-0 max-w-full">
+            <Link href={`/baskets/ideas/${i.id}`} className={chip} title={i.stat}>
+              <span className="min-w-0 truncate">
+                Idea screen: {i.title} <span className="text-ink-soft">· {i.stat}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+        {platform.daily.slice(0, 4).map((d) => (
+          <li key={d.date}>
+            <Link href={`/daily/${d.date}#${d.at}`} className={chip}>
+              In the Daily · {shortDay(d.date)} · {d.at === "fil" ? "Filings" : "Industries"}
+            </Link>
+          </li>
+        ))}
+        {platform.ipo && (
+          <li>
+            <Link href={`/ipos?ipo=${encodeURIComponent(platform.ipo.slug)}`} className={chip}>
+              IPO deck: {platform.ipo.name}
+            </Link>
+          </li>
+        )}
+      </ul>
+    </Panel>
+  );
+}
+
+function Skeleton() {
+  const bar = "animate-pulse rounded-2xl bg-panel-2";
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <p className="text-sm text-ink-soft">Loading NextResearch Intelligence…</p>
+      <div className={bar + " h-40"} />
+      <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
+        <div className={bar + " h-48"} />
+        <div className={bar + " h-48"} />
+      </div>
+    </div>
+  );
+}

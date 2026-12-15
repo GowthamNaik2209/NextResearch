@@ -18,7 +18,8 @@ export function BacktestButton({ onClick, variant }: { onClick: () => void; vari
       className={
         "inline-flex flex-none items-center gap-1.5 border border-accent bg-accent font-semibold text-bg hover:opacity-90 " +
         (tab
-          ? "tap-target rounded-full px-2.5 py-1 text-xs sm:px-4 sm:py-1.5 sm:text-sm pointer-coarse:min-h-10"
+          ? // Phones: its own full-width row under the five tabs (StockModal), so the name fits whole there.
+            "tap-target justify-center rounded-full px-2.5 py-1 text-xs max-sm:w-full sm:px-4 sm:py-1.5 sm:text-sm pointer-coarse:min-h-10"
           : "min-h-9 justify-center self-end rounded-lg px-3 text-xs sm:min-h-[38px] sm:text-sm pointer-coarse:min-h-10")
       }
     >
@@ -27,7 +28,7 @@ export function BacktestButton({ onClick, variant }: { onClick: () => void; vari
         <path d="M7 15l4-4 3 3 6-7" />
       </svg>
       <span>
-        Performance<span className="max-sm:hidden"> &amp; projection</span>
+        Performance<span className={tab ? undefined : "max-sm:hidden"}> &amp; projection</span>
       </span>
     </button>
   );

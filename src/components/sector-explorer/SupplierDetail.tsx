@@ -8,6 +8,7 @@ import { useStockData } from "@/components/stock/useStockData";
 import { mergeStats } from "@/components/stock/merge";
 import type { StockTab } from "@/components/stock/types";
 import { PriceTag } from "@/components/stock/PriceTag";
+import { NrMark } from "@/components/NrMark";
 import { SummaryView } from "@/components/stock/SummaryView";
 import { StockModal } from "@/components/stock/StockModal";
 
@@ -26,6 +27,7 @@ const TABS: { id: StockTab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "news", label: "News" },
   { id: "fundamentals", label: "Fundamentals" },
+  { id: "intelligence", label: "Intel" },
 ];
 
 export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSupplier }: Props) {
@@ -93,14 +95,21 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
                   type="button"
                   aria-haspopup="dialog"
                   aria-current={current || undefined}
-                  title={`Open ${t.label.toLowerCase()} in the stock pop-up`}
+                  title={t.id === "intelligence" ? "Open NextResearch Intelligence in the stock pop-up" : `Open ${t.label.toLowerCase()} in the stock pop-up`}
                   onClick={() => setOpenTab(t.id)}
                   className={
                     "flex-auto whitespace-nowrap rounded-full border px-2 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-10 " +
                     (current ? "border-accent bg-accent text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")
                   }
                 >
-                  {t.label}
+                  {t.id === "intelligence" ? (
+                    <span className="inline-flex items-center justify-center gap-1">
+                      <NrMark className="h-3.5 w-3.5 rounded-[3px] text-[9px]" />
+                      {t.label}
+                    </span>
+                  ) : (
+                    t.label
+                  )}
                 </button>
               );
             })}
