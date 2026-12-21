@@ -81,8 +81,8 @@ export function pickOutlook(items: Headline[], from: number, to: number, max = 8
 }
 
 /** The Google News searches, over the days since the last close (at least 2, at most 7). */
-export function outlookQueries(days: number): string[] {
-  const d = Math.min(7, Math.max(2, Math.ceil(days)));
+export function outlookQueries(days: number, maxDays = 7): string[] {
+  const d = Math.min(maxDays, Math.max(2, Math.ceil(days)));
   return [
     `(Nifty OR Sensex) ("market outlook" OR "week ahead" OR "what to expect" OR "trade setup" OR "things to know") when:${d}d`,
     `"Dalal Street" ("week ahead" OR outlook OR "this week" OR factors) when:${d}d`,
@@ -101,10 +101,14 @@ const FETCH_TIMEOUT_MS = 8000;
  * Outlook pieces published from `since` (the last close, 3:30 pm IST) to `now`. Null when every search
  * failed; [] when they worked and found nothing that passes.
  */
-export async function fetchOutlook(since: Date, now: Date): Promise<Story[] | null> {
-  const days = (now.getTime() - since.getTime()) / 86_400_000 + 1;
+/**
+ * `now` ends the window: pieces published after it are left out. `rebuild` (a past edition rebuilt later) searches
+ * from `since` to the real present, up to 14 days back, so pieces from that window are still found.
+ */
+export async function fetchOutlook(since: Date, now: Date, rebuild = false): Promise<Story[] | null> {
+  const days = ((rebuild ? Date.now() : now.getTime()) - since.getTime()) / 86_400_000 + 1;
   const got = await Promise.all(
-    outlookQueries(days).map(async (q) => {
+    outlookQueries(days, rebuild ? 14 : 7).map(async (q) => {
       try {
         const url = `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-IN&gl=IN&ceid=IN:en`;
         const res = await fetch(url, { headers: { "User-Agent": SCRAPE_UA }, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), cache: "no-store" });

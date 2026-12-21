@@ -82,4 +82,6 @@ test("outlookQueries: the search covers the days since the last close, 2 to 7", 
   assert.match(outlookQueries(1)[0], /when:2d$/);
   assert.match(outlookQueries(3.2)[1], /when:4d$/);
   assert.match(outlookQueries(30)[2], /when:7d$/);
+  // A rebuild of a past edition searches further back.
+  assert.match(outlookQueries(11.4, 14)[0], /when:12d$/);
 });

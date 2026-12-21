@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepCalendar, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -473,4 +473,15 @@ test("a filing stored before a filing rule was added is checked again, so it nev
   );
   assert.deepEqual(out.data.filings?.map((f) => f.key), ["ok"]);
   assert.ok(!out.data.stories?.some((s) => s.url === "u-esop"));
+});
+
+test("a rebuild keeps the original week ahead and company dates; everything else is the new build's", () => {
+  const ahead = [{ day: "2026-12-15", kind: "market", label: "CPI", ticker: null, slug: null }] as NonNullable<import("./types").EditionData["ahead"]>;
+  const prev = { ahead, companyDates: ahead, tape: { highs: [], lows: [], spikes: [], gainers: [], fallers: [] } } as unknown as import("./types").EditionData;
+  const next = { ahead: [], stories: [] } as unknown as import("./types").EditionData;
+  const out = keepCalendar(prev, next);
+  assert.equal(out.ahead, ahead);
+  assert.equal(out.companyDates, ahead);
+  assert.equal(out.tape, undefined, "a wrong section of the old build is not carried over");
+  assert.equal(keepCalendar(null, next), next);
 });

@@ -564,21 +564,37 @@ async function readResults(
   return { rows, note: got.length < todo.length ? "results: Screener's figures for some companies were not read in time" : null };
 }
 
-export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[] };
+export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[]; data?: EditionData };
+
+/**
+ * A past edition rebuilt by hand keeps the original build's week ahead and company dates: NSE's calendar no longer
+ * lists events that have passed, so a rebuild would read them thinner than the night did.
+ */
+export function keepCalendar(prev: EditionData | null, next: EditionData): EditionData {
+  if (!prev) return next;
+  const out = { ...next };
+  if (prev.ahead) out.ahead = prev.ahead;
+  if (prev.companyDates) out.companyDates = prev.companyDates;
+  return out;
+}
 
 /**
  * `options.publishAt` is the staging test hook (route: ?publishInMinutes): it replaces the edition's publish instant and
  * lifts the 6 pm to midnight window, so the midnight flip can be tested at any hour. The cron never passes it.
  */
-export async function buildEdition(now: Date, options: { publishAt?: Date } = {}): Promise<BuildResult> {
+export async function buildEdition(now: Date, options: { publishAt?: Date; rebuild?: { dryRun: boolean } } = {}): Promise<BuildResult> {
   const started = Date.now();
   const covers = buildCovers(now);
   const coversDate = dayDate(covers);
   const editionDate = editionDateFor(covers);
-  const publishAt = options.publishAt ?? publishAtFor(editionDate);
   const existing = await prisma.dailyEdition.findUnique({ where: { covers: coversDate } });
+  // A rebuild (scripts/rebuild-daily.ts, by hand, of an edition already out) keeps its publish instant and skips the gate;
+  // what it reads is cut off at that instant, as the night's build would have seen it.
+  const rebuild = options.rebuild;
+  const publishAt = rebuild ? (existing?.publishAt ?? publishAtFor(editionDate)) : (options.publishAt ?? publishAtFor(editionDate));
+  const asOf = () => (rebuild ? publishAt : new Date());
   // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
-  const gate = writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
+  const gate = rebuild ? "ok" : writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
   if (gate !== "ok") return { status: gate, covers, notes: [] };
 
   await ensureFinancials();
@@ -591,7 +607,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     settle(getFilingsForDay(covers), null, "daily filings"),
     settle(getFilingsForDay(prevCovers), null, "daily filings, previous day"),
   ]);
-  for (const items of [dayLive, prevLive]) if (items?.length) await settle(storeFilings(items), 0, "daily store filings");
+  if (!rebuild?.dryRun) for (const items of [dayLive, prevLive]) if (items?.length) await settle(storeFilings(items), 0, "daily store filings");
 
   // Rows no edition has used yet, or this edition's own (a retry).
   const free = { OR: [{ editionCovers: null }, { editionCovers: coversDate }] };
@@ -692,7 +708,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
       // The edition that covered the last close, if one was built and published (the line links to it only then).
       settle(prisma.dailyEdition.findUnique({ where: { covers: dayDate(lastClose) }, select: { editionDate: true, publishAt: true } }), null, "daily last close edition"),
     ]);
-    if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, new Date())) };
+    if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, asOf())) };
     else notes.push("closed: the last close did not load from the price store");
   }
   // A preview edition (out on a trading morning after a closed day) links other publishers' outlook pieces since the
@@ -700,7 +716,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   let spotlight = built.spotlight;
   if (built.preview) {
     const since = lastClose ? new Date(`${lastClose}T15:30:00+05:30`) : new Date(publishAt.getTime() - 4 * DAY_MS);
-    const articles = await settle(fetchOutlook(since, new Date()), null, "daily outlook");
+    const articles = await settle(fetchOutlook(since, asOf(), !!rebuild), null, "daily outlook");
     if (articles?.length) {
       data = withPreview(data, { session: editionDate, articles });
       spotlight = null;
@@ -716,8 +732,11 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
-  if (writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
-  const merged = existing
+  if (!rebuild && writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
+  // A rebuild replaces the stored edition (keeping its calendar); the nightly retry merges with the first build.
+  const merged = rebuild
+    ? { data: keepCalendar(existing ? (existing.data as unknown as EditionData) : null, data), notes }
+    : existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
   // With a preview, the notes of the fallback it replaced (no pieces found, the spotlight not built) no longer apply.
@@ -728,6 +747,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     notes: previewed ? [...merged.notes.filter((n) => !n.startsWith("preview: ") && !n.startsWith("spotlight: ")), ...(caveat ? [caveat] : [])] : merged.notes,
   };
   const status = final.notes.length ? "partial" : "built";
+  if (rebuild?.dryRun) return { status, covers, notes: final.notes, data: final.data };
   const row = {
     editionDate: dayDate(editionDate),
     publishAt,

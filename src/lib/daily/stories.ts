@@ -158,9 +158,11 @@ const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
 export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
   // "In the news" lines are the stories after the lead (spec: In 30 seconds uses the next stories).
-  const after = e.afterBell?.[0];
-  // The after-the-bell filing has its own line, so it is not also an "In the news" line.
-  const stories = storiesAfterLead(e).filter((s) => !after || s.url !== after.url);
+  // The after-the-bell line is the newest late filing that is not the lead's own company; it has its own line, so
+  // no "In the news" line repeats that company (another outlet's story on the same news).
+  const leadTicker = e.lead?.storyUrl ? (e.stories?.find((s) => s.url === e.lead!.storyUrl)?.ticker ?? null) : null;
+  const after = e.afterBell?.find((f) => f.url !== e.lead?.storyUrl && (!leadTicker || f.ticker !== leadTicker));
+  const stories = storiesAfterLead(e).filter((s) => !after || (s.url !== after.url && s.ticker !== after.ticker));
   const afterLine = after ? `After the bell: ${filingSentence(after) ?? `${after.companyName}, ${after.subject}`}${sizeWords(after)}` : "";
   const highs = e.tape ? e.tape.highs.reduce((s, x) => s + x.count, 0) : null;
   const lows = e.tape ? e.tape.lows.reduce((s, x) => s + x.count, 0) : null;

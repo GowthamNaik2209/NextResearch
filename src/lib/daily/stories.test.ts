@@ -234,3 +234,22 @@ test("fitHeadline does not end on a dangling word", () => {
   const t = "Zen Technologies announced Board approval for the acquisition of majority stakes in Dashagriv Aerospace and Traana Technologies";
   assert.equal(fitHeadline(t), "Zen Technologies announced Board approval for the acquisition of majority stakes in Dashagriv Aerospace");
 });
+
+test("In 30 seconds: the after-the-bell line is never the lead's company, and no In the news line repeats its company", () => {
+  const s = (headline: string, ticker: string) => ({ ...own(headline), ticker });
+  const filing = (ticker: string, companyName: string, subject: string, url: string) => ({
+    key: url, ticker, companyName, slug: "", sectorSlug: null, type: "ratings", subject, summary: "", url, filedAt: "2026-12-13T14:00:00.000Z",
+    valueCr: null, sizePct: null, sizeBasis: null, premiumPct: null, relatedParty: false, sizeLine: null, lateOn: null,
+  });
+  // The lead is L&T Tech's filing; Affle's news story and Affle's filing are the same company.
+  const lead = s("LTTS: Credit Rating", "LTTS");
+  const stories = [lead, s("Affle 3i updates on Perion", "AFFLE"), s("Prime Focus: Change in Director(s)", "PFOCUS"), s("Hero story", "HEROMOTOCO")];
+  const data: EditionData = {
+    stories, lead: storyLead(lead),
+    afterBell: [filing("LTTS", "L&T Technology Services", "Credit Rating", lead.url), filing("AFFLE", "Affle 3i", "Acquisition", "https://x/affle-filing")],
+  };
+  const lines = brief30(data, false);
+  assert.ok(!lines.some((l) => l.includes("L&T Technology Services")), lines.join(" | "));
+  assert.ok(lines.includes("After the bell: Affle 3i, Acquisition"), lines.join(" | "));
+  assert.ok(!lines.some((l) => l.startsWith("In the news: Affle")), lines.join(" | "));
+});
