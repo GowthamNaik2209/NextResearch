@@ -2,6 +2,7 @@
 // Usage: npx tsx scripts/rebuild-daily.ts <covered day YYYY-MM-DD> [--apply]
 // Without --apply nothing is written: it prints what the edition would hold. With it, the stored edition is replaced
 // (its publish instant and week ahead kept) and the filings and headlines it uses are marked as used by it.
+// The site caches a published edition for a day: bump the key in src/lib/daily/page-data.ts and deploy to show it now.
 import "dotenv/config";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { prisma } from "@/lib/prisma";
