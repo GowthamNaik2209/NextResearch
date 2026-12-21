@@ -8,7 +8,7 @@ import type { FlowsSummary } from "@/lib/flows/refresh";
 import type { BuildResult, SendResult } from "@/lib/brief/run";
 import type { CheckReport, SendReport } from "@/lib/signals/alerts";
 import type { BasketReturnsResult } from "@/lib/baskets/basket-returns";
-import { pastLastSlot, pricesOk, type PricesReady } from "@/lib/prices/run-status";
+import { LAST_INDEX_SLOT_IST_MIN, pastLastSlot, pricesOk, type PricesReady } from "@/lib/prices/run-status";
 import type { PriceChunkResult } from "@/lib/prices/refresh";
 
 export const DEGRADED_STATUS = 503;
@@ -35,6 +35,16 @@ export function priceTopUpDegraded(r: Pick<PriceChunkResult, "status">, ready: P
   if (r.status === "stopped") return true;
   if (r.status === "busy" || r.status === "up-to-date") return false;
   return pastLastSlot(ready.day, now) && !pricesOk(ready);
+}
+
+/**
+ * The index job (/api/prices/indices): Yahoo refused us, or from its last slot on the Nifty 50 still
+ * lacks the day's bar. The day's run stays unfinished until the stocks' top-up, so only the index counts.
+ */
+export function indexTopUpDegraded(r: Pick<PriceChunkResult, "status">, ready: Pick<PricesReady, "day" | "state" | "indexCurrent">, now: number): boolean {
+  if (r.status === "stopped") return true;
+  if (r.status === "busy" || ready.state === "disabled") return false;
+  return pastLastSlot(ready.day, now, LAST_INDEX_SLOT_IST_MIN) && !ready.indexCurrent;
 }
 
 /** The basket figures: run on unfinished prices, a basket left out, or the rule-based lists' warm-up failing. */

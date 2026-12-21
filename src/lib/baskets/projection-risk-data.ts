@@ -4,7 +4,7 @@
 // statistics never mix in today's unfinished session). Kept one by one in Next's shared data cache
 // per Nifty 50 last close (every server instance reads it), and installed in memory for the
 // synchronous basket tables. Basket pages await ensureRiskStats() after ensureFinancials(): a cache
-// hit answers at once; on a miss (the first visits after the evening price top-up) the page goes out
+// hit answers at once; on a miss (the first visits after the daily price top-up) the page goes out
 // with what is there and the server keeps reading, and a stock still missing its statistics (or with
 // no stored history) is projected with a beta of 1 and a volatility from its 52-week range (shown as such).
 import { after } from "next/server";
@@ -35,7 +35,7 @@ export type RiskStats = RiskInput & { asOf: string };
 const indexSeries = () => storedDailyChart(BENCHMARKS.nifty50.symbol, "2Y");
 
 // Each stock's 2-year daily closes from the store. When the kept statistics miss together (after the
-// evening top-up), the misses asked at about the same time are read in one batch (prices/batch.ts
+// daily top-up), the misses asked at about the same time are read in one batch (prices/batch.ts
 // batchReader), a chunk query per few series; a stock the batch has no chart for is read on its own,
 // from the store again (not basketChart, which would fall back to Yahoo).
 const riskChart = batchReader((keys) => startStoredChartsBatch(keys, "2Y", { shared: false }), (t) => storedChart(t, "2Y"), { waitMs: GATHER_MS });
@@ -58,7 +58,7 @@ const keptRisk = unstable_cache(
     return r;
   },
   ["projection-risk-2y-v3"],
-  // Tagged with the price store's tag: the evening top-up expires it after every chunk it writes, so a
+  // Tagged with the price store's tag: the daily top-up expires it after every chunk it writes, so a
   // figure worked out while the day's closes were still arriving (keyed on the Nifty's day, which is
   // written first) is dropped and worked out again on the finished day.
   { revalidate: false, tags: [PRICES_TAG] },

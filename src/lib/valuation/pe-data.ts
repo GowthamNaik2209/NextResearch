@@ -18,7 +18,7 @@ const tablePrice = (s: string | null | undefined) => {
 };
 
 // Worked out on each ask from the store's closes, which are already kept: in memory, else in Next's
-// shared data cache that the evening top-up expires (prices/store.ts). So the history moves to a new
+// shared data cache that the daily top-up expires (prices/store.ts). So the history moves to a new
 // close with every other price figure, and the month-end sampling (a few dozen points) costs nothing.
 // Not kept in a shared cache of its own: an unstable_cache around this read would skip the store's
 // (an unstable_cache inside another one bypasses it, Next's isNestedUnstableCache), so every first ask

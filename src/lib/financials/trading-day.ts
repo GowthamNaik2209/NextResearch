@@ -12,6 +12,11 @@ const DAY_MS = 86_400_000;
 // for trading day D are due from 18:30 IST on D.
 export const DUE_MINUTES_IST = 18 * 60 + 30;
 
+// The day's closes from Yahoo and NSE's evening files (FII/DII, participant OI, deals) don't wait on
+// Screener: prices and flows for trading day D are due from 15:45 IST on D, a quarter of an hour
+// after the close, so the index job, the price top-up and the jobs after it run in the afternoon.
+export const CLOSE_DUE_MINUTES_IST = 15 * 60 + 45;
+
 // NSE equity trading holidays falling on weekdays (NSE's published calendar). A missing entry is
 // not harmless: the financials run dates the previous close on the holiday, NSDL flows map to it and
 // the signals' week and month ends drift. Add each year's list when NSE publishes its circular
@@ -67,12 +72,22 @@ export function isTradingDay(day: Date): boolean {
   return !NSE_HOLIDAYS.has(iso(day));
 }
 
-/** The latest trading day whose figures are due by `now` (on or before today, IST). */
-export function latestDueTradingDay(now: Date): Date {
+/** The latest trading day due by `now` when a day is due from `dueMinutes` IST (on or before today, IST). */
+function latestTradingDayFrom(now: Date, dueMinutes: number): Date {
   let day = istDay(now);
-  if (!(isTradingDay(day) && istMinutes(now.getTime()) >= DUE_MINUTES_IST)) day = new Date(day.getTime() - DAY_MS);
+  if (!(isTradingDay(day) && istMinutes(now.getTime()) >= dueMinutes)) day = new Date(day.getTime() - DAY_MS);
   while (!isTradingDay(day)) day = new Date(day.getTime() - DAY_MS);
   return day;
+}
+
+/** The latest trading day whose company figures (Screener) are due by `now` (on or before today, IST). */
+export function latestDueTradingDay(now: Date): Date {
+  return latestTradingDayFrom(now, DUE_MINUTES_IST);
+}
+
+/** The latest trading day whose closes and NSE flow figures are due by `now`: today from 15:45 IST. */
+export function latestClosedTradingDay(now: Date): Date {
+  return latestTradingDayFrom(now, CLOSE_DUE_MINUTES_IST);
 }
 
 /** True when the published figures are older than the latest trading day that is due. */

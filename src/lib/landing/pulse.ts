@@ -65,6 +65,16 @@ const tone = (shown: string, v: number | null | undefined): PulseItem["tone"] =>
   v == null || !Number.isFinite(v) ? "none" : shown.startsWith("+") ? "pos" : shown.startsWith("−") ? "neg" : "flat";
 
 /** "Market pulse · 3 Nov 2026" (the date of the latest close), or just the words without one. */
+/**
+ * The pulse line's and Indices tab's day ("YYYY-MM-DD"): the Nifty 50's last stored close, which the
+ * index job stores at 15:45 IST ahead of the stocks' figures, but never before the price figures' day
+ * (a store read that failed or lags). Either alone when the other is missing.
+ */
+export function pulseDay(figuresDay: string | null, indexDay: string | null): string | null {
+  if (figuresDay && indexDay) return indexDay > figuresDay ? indexDay : figuresDay;
+  return figuresDay ?? indexDay;
+}
+
 export function pulseHeading(asOf: string | null): string {
   return asOf ? `Market pulse · ${fmtDay(asOf)}` : "Market pulse";
 }

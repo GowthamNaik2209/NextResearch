@@ -20,7 +20,7 @@
 //            last (a few small requests), by trade date; the history before NSE's provisional
 //            figures were collected is scripts/refresh-flows.ts --official, by hand.
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
-import { istDay, isTradingDay, latestDueTradingDay } from "@/lib/financials/trading-day";
+import { istDay, isTradingDay, latestClosedTradingDay } from "@/lib/financials/trading-day";
 import { fetchCashFlows, fetchDeals, fetchLatestDealsArchive, fetchParticipantOi } from "./nse";
 import { fetchDiiReport, fetchFortnightList, fetchFpiArchiveMonth, fetchSectorReport, tradeDatesFor, type ReportedFlow } from "./nsdl";
 import { fetchMfMonth, type MfDay } from "./sebi";
@@ -254,7 +254,7 @@ export async function runFlowsRefresh(prisma: PrismaClient, opts: FlowsOptions =
   const now = opts.now ?? new Date();
   const log = opts.log ?? (() => {});
   const backfillDays = Math.max(1, opts.backfillDays ?? DEAL_DAYS);
-  const latest = latestDueTradingDay(now);
+  const latest = latestClosedTradingDay(now);
   const summary: FlowsSummary = {
     target: iso(latest),
     cash: { status: "failed", day: null },

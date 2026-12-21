@@ -1,7 +1,7 @@
 // Every price-based figure a stock shows outside its live price tag (returns 1D to 5Y, YTD, the
 // 52-week range and the close it is measured from), worked out from the price store's daily bars to
 // one day: the Nifty 50's last stored close. ./figures-refresh.ts writes them to the PriceFigure
-// table after the evening top-up; the company table (financials/query.ts) lays them over Screener's
+// table after the daily top-up; the company table (financials/query.ts) lays them over Screener's
 // fundamentals, so the Pro tables, the pop-up, the landing movers and the trend percentile all read
 // the same numbers on the same date. Pure (no I/O), so it is unit-tested.
 //

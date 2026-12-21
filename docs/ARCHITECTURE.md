@@ -249,11 +249,13 @@ brings the whole series again. First fill of the deep series: `scripts/refresh-p
   bars for 3Y/5Y are rolled up from the daily ones the way Yahoo dates them (Monday). Daily ranges
   match the Yahoo charts point for point; weekly ones too, except a point or two in weeks with a
   weekend session, where Yahoo's weekly close disagrees with its own daily closes. Backtests from
-  the store equal the Yahoo ones. Kept in memory 30 min per instance (1 min from 19:25 to 20:45
-  IST, while the top-up writes and the basket, landing and alert jobs read), in front of Next's
+  the store equal the Yahoo ones. Kept in memory 30 min per instance (1 min from 15:40 to 17:45
+  and 19:25 to 20:45 IST, while the index job and the top-up write and the basket, landing and
+  alert jobs read), in front of Next's
   shared data cache, which the top-up expires after each chunk; a read slower than 8 s falls back to
   Yahoo.
-- *Top-up* (`refresh.ts`): after 18:30 IST each trading day (as the company figures), one
+- *Top-up* (`refresh.ts`): after 15:45 IST each trading day (`latestClosedTradingDay`; the
+  company figures wait for 18:30), one
   `PriceRun` per day holds a lease; each chunk fetches the series not yet checked for that day.
   A new series is fetched whole (Yahoo's symbol walk, else Screener's closes, but never because
   Yahoo was down); after that only the last two weeks. It is fetched whole again and replaced when
@@ -263,10 +265,19 @@ brings the whole series again. First fill of the deep series: `scripts/refresh-p
   The Nifty 50 goes first, then the other benchmarks, then the stocks, least recently checked first
   within each; the Nifty 50 is asked again by every chunk until it has the day's bar (the "latest
   close" everywhere is dated by it). Eight failures in a row stop the chunk (Yahoo down); a day
-  missed is caught up by the next top-up. Vercel Cron calls `/api/prices/refresh` at 19:30, 19:40
-  and 19:50 IST on weekdays (`CRON_SECRET`, as the financials cron; `PRICES_AUTO_REFRESH=0` turns
-  it off): each call runs 75 s chunks for up to ~4 minutes (`top-up-loop.ts`), and a slot after the
-  day's `PriceRun` is finished exits at once.
+  missed is caught up by the next top-up. Vercel Cron calls `/api/prices/indices` at 15:45, 15:55
+  and 16:05 IST on weekdays for the benchmarks only (the same top-up over them; it never finishes the
+  day or writes figures, and it marks the landing page for a rebuild so its pulse line and Indices
+  tab show the day's index close first), then `/api/prices/refresh` at 16:15, 16:25, 16:35 and 16:41
+  IST, with 19:30, 19:40, 19:50 and 19:56 as the backup (`CRON_SECRET`, as the financials cron;
+  `PRICES_AUTO_REFRESH=0` turns both off): each call runs 75 s chunks for up to ~4 minutes
+  (`top-up-loop.ts`), and an afternoon slot after the day's `PriceRun` is finished exits at once.
+  An index still without the day's bar stays due until the day is finished (Yahoo can lag right
+  after the close). From 19:25 IST on the day (`settleStart`) the backup slots re-read every series
+  once (a close corrected after 16:15, a series that failed or had no bar yet), retrying the day's
+  failures last, then write the day's price figures again. `refreshPriceFigures` never writes a day
+  whose `PriceRun` isn't finished (unless forced), so the index job's early Nifty 50 bar can't date
+  the stocks' old closes.
 - *Readiness* (`run-status.ts`): the jobs that read the store after the top-up (basket figures,
   landing figures, signal alerts, the brief's build) wait up to 30-60 s while a chunk holds the
   day's lease, then go ahead either way and answer 503 unless the day's run is finished and the
@@ -336,18 +347,19 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 | 07:30 | 02:00 | `/api/brief/build` | the morning brief's market part for the latest close |
 | 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
 | 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
-| 16:00-21:00 hourly, 23:00 | 10:30-15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
+| 15:45, 15:55, 16:05 | 10:15, 10:25, 10:35 | `/api/prices/indices` | the indices' close into the price store, ahead of the stocks |
+| 16:00-20:00 every 30 min, 21:00, 23:00 | 10:30-14:30, 15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
+| 16:15, 16:25, 16:35, 16:41; backup 19:30, 19:40, 19:50, 19:56 | 10:45, 10:55, 11:05, 11:11; 14:00, 14:10, 14:20, 14:26 | `/api/prices/refresh` | price store top-up and price figures (later slots finish the day) |
+| 17:00; backup 20:00 | 11:30; 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
+| 17:15; backup 20:15 | 11:45; 14:45 | `/api/landing/refresh` | landing per-stock figures |
+| 17:30; backup 20:30 | 12:00; 15:00 | `/api/signals/alerts` | signal check (only on a finished day's prices) and alert emails |
 | 18:30-19:20 every 10 min, 20:00-23:00 hourly | 13:00-13:50, 14:30-17:30 | `/api/financials/refresh` | company figures run, one chunk a call (one query once published) |
-| 19:30, 19:40, 19:50 | 14:00, 14:10, 14:20 | `/api/prices/refresh` | price store top-up (later slots finish the day) |
-| 20:00 | 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
-| 20:15 | 14:45 | `/api/landing/refresh` | landing per-stock figures |
-| 20:30 | 15:00 | `/api/signals/alerts` | signal check and alert emails |
 | 21:30 | 16:00 | `/api/ops/health` | data health check (below) |
 
 - *Status codes* (`src/lib/ops/cron-status.ts`): a job that ran but did not get its work done
   answers 503 with its usual JSON, so Vercel's cron log shows the run as failed: financials
   `blocked`/`failed`/`held`, prices `stopped` or not done after the last slot (or the Nifty 50 without the
-  day's bar), basket/landing/signal/brief jobs run on unfinished prices or short of their own work,
+  day's bar; for the index job, the Nifty 50 without it after 16:05), basket/landing/signal/brief jobs run on unfinished prices or short of their own work,
   brief `partly sent` or built for a close older than the latest due trading day, flows with a
   source `failed`. Nothing to do, already done, busy (another run holds the lease) and switched off
   stay 200; a thrown error is 500.
@@ -441,7 +453,7 @@ after checking no watchlist references it (children cascade).
 | `/api/stock/[ticker]/chart?range=1M\|6M\|1Y\|3Y\|5Y\|MAX` | route | price history |
 | `/api/benchmark/[id]/chart?range=...` | route | index history for the ids in `sector-content/benchmarks.ts` (Nifty 50, Sensex, sector indices; ETF stand-ins where Yahoo has no index history) |
 | `/api/watchlist` | route | GET (returns `signedIn`, always 200) / POST / DELETE; the heart checks GET first so signed-out taps show the prompt without a 401 |
-| `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 20:15 IST weekdays: works out the landing page's per-stock figures (top movers, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
+| `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 17:15 IST weekdays (backup 20:15): works out the landing page's per-stock figures (top movers, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
 | `/api/flows/refresh` | route | Vercel Cron (CRON_SECRET): collects the day's FII/DII cash, participant OI, bulk/block deals and new NSDL fortnights |
 | `/api/ops/health` | route | Vercel Cron (CRON_SECRET), 09:00 and 21:30 IST weekdays: data freshness check, 503 and an email to `OPS_ALERT_EMAIL` when stale (see Cron jobs) |
 

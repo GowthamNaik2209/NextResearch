@@ -49,9 +49,9 @@ function nextWeekday(day: Date): Date {
 export const READY_AT: Record<CheckName, (day: Date) => number> = {
   // The cron chunks every 10 minutes from 18:30 IST (and page visits) usually publish by ~19:30.
   financials: (d) => atIst(d, 21 * 60),
-  // The top-up slots run 19:30-19:50 IST.
+  // The top-up slots run 16:15-16:41 IST, the backup 19:30-19:56.
   prices: (d) => atIst(d, 20 * 60),
-  // Basket figures at 20:00 IST.
+  // Basket figures at 17:00 IST, the backup at 20:00.
   baskets: (d) => atIst(d, 20 * 60 + 30),
   // NSE publishes some time in the evening; the last flows run is 23:00 IST.
   flows: (d) => atIst(d, 23 * 60 + 30),

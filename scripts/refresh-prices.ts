@@ -13,7 +13,7 @@
 // PriceRun lease like the cron, so the two never work at once (it waits while the cron holds it).
 import { readPublishedTable } from "../src/lib/financials/query";
 import { installFinancials } from "../src/lib/financials/store";
-import { latestDueTradingDay } from "../src/lib/financials/trading-day";
+import { latestClosedTradingDay } from "../src/lib/financials/trading-day";
 import { runPriceChunk, storeKeys } from "../src/lib/prices/refresh";
 import { databaseLabel, scriptPrisma } from "./db";
 
@@ -27,7 +27,7 @@ const prisma = scriptPrisma();
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function status() {
-  const target = latestDueTradingDay(new Date());
+  const target = latestClosedTradingDay(new Date());
   const ONLY = onlyKeys();
   const keys = storeKeys().filter((k) => !ONLY || ONLY.includes(k.key));
   const series = new Map((await prisma.priceSeries.findMany()).map((s) => [s.key, s]));

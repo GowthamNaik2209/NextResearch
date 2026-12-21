@@ -1,5 +1,5 @@
 // The institutional-money top-up (src/lib/flows/refresh.ts): Vercel Cron calls this each weekday
-// hourly from 16:00 to 21:00 IST and again at 23:00 (vercel.json) to store the day's FII/DII cash
+// every half hour from 16:00 to 20:00 IST, then at 21:00 and 23:00 (vercel.json) to store the day's FII/DII cash
 // figures, participant OI and deals, fill any recent gap, and pick up a new NSDL fortnightly sector
 // report. NSE publishes the day's figures some time in the evening, after the 15:30 close, and keeps
 // only the latest day: the first run after it publishes stores them (the site shows them within a

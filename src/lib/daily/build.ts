@@ -252,7 +252,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   const note = (section: keyof EditionData, text: string) => notes.push(`${section}: ${text}`);
   const data: EditionData = {};
 
-  // A stale price store (a failed 7:30 pm top-up) must not turn a trading day into a closed one: NSE's day files count too.
+  // A stale price store (a failed afternoon top-up and its evening backup) must not turn a trading day into a closed one: NSE's day files count too.
   const marketDay = isMarketDay(i.nifty, i.breadth != null, i.vix != null, D);
   if (!i.nifty) note("market", "the price store did not answer for the Nifty 50");
 

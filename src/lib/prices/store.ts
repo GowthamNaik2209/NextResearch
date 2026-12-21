@@ -32,22 +32,26 @@ import { chartOf, shapeStored, withLastDay, type Loaded, type Shaped } from "./s
 import { asLoaded, batchReader, gatedChunks, settledBatch, startBatch, type BatchDeps, type ChunkRows, type HeldWindow, type WatchedBatch } from "./batch";
 
 const DAY = 86_400_000;
-// The store moves once a day, in the evening top-up. An instance's in-memory copy may be TTL_MS old
-// (it then asks the shared cache again, which the top-up expires after each chunk it writes). From
-// 19:25 to 20:45 IST, while the top-up writes and the jobs after it read (baskets 20:00, landing
-// 20:15, signal alerts 20:30), only TOP_UP_TTL_MS: a warm instance picks up a chunk's bars within a
-// minute instead of backtesting on the day before's for half an hour. The age is judged when a
-// series is read, so a copy taken before the window is dropped once it opens.
+// The store moves once a day, in the afternoon: the index job and the top-up. An instance's in-memory
+// copy may be TTL_MS old (it then asks the shared cache again, which both expire after each chunk they
+// write). From 15:40 to 17:45 IST, while they write and the jobs after them read (indices 15:45-16:05,
+// stocks 16:15-16:41, baskets 17:00, landing 17:15, signal alerts 17:30), and from 19:25 to 20:45 IST
+// (the backup slots and the evening re-read, then the baskets', landing's and alerts' backups), only TOP_UP_TTL_MS: a warm instance picks
+// up a chunk's bars within a minute instead of backtesting on the day before's for half an hour. The
+// age is judged when a series is read, so a copy taken before a window is dropped once it opens.
 const TTL_MS = 30 * 60 * 1000;
 const TOP_UP_TTL_MS = 60_000;
-const TOP_UP_FROM_UTC_MIN = 13 * 60 + 55; // 19:25 IST
-const TOP_UP_TO_UTC_MIN = 15 * 60 + 15; // 20:45 IST
+/** [from, to) in UTC minutes of the day. */
+const TOP_UP_WINDOWS_UTC_MIN: readonly (readonly [number, number])[] = [
+  [10 * 60 + 10, 12 * 60 + 15], // 15:40-17:45 IST
+  [13 * 60 + 55, 15 * 60 + 15], // 19:25-20:45 IST
+];
 
 /** How old an in-memory copy of a series may be at `now`. */
 export function memoryTtlMs(now = Date.now()): number {
   const d = new Date(now);
   const m = d.getUTCHours() * 60 + d.getUTCMinutes();
-  return m >= TOP_UP_FROM_UTC_MIN && m < TOP_UP_TO_UTC_MIN ? TOP_UP_TTL_MS : TTL_MS;
+  return TOP_UP_WINDOWS_UTC_MIN.some(([from, to]) => m >= from && m < to) ? TOP_UP_TTL_MS : TTL_MS;
 }
 // Next's shared data cache: the daily top-up expires this tag; the clock catches a hand-run
 // scripts/refresh-prices.ts (or a top-up that couldn't expire it) within a day.
