@@ -267,7 +267,7 @@ export function oneYearTo(bars: { t: string; c: number }[], day: string): number
 /**
  * The day "1Y vs Nifty" runs to for a snapshot taken on `day` (ISO): the snapshot day when the
  * index's close for it is stored, else the latest stored close before it (within MAX_GAP_DAYS) - a
- * refresh run during market hours dates its snapshot today, before the evening price run stores
+ * refresh run during market hours dates its snapshot today, before the afternoon price run stores
  * today's close. Null when no close that recent is stored.
  */
 export function niftyDayFor(bars: { t: string; c: number }[], day: string): string | null {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pulseFlowSums, pulseHeading, pulseItems, type PulseCashDay } from "./pulse";
+import { pulseDay, pulseFlowSums, pulseHeading, pulseItems, type PulseCashDay } from "./pulse";
 
 const IDX = [
   { name: "Nifty 50", ret: { "1D": 0.42, "1W": -1.26, "1M": -0.04, "3Y": 140.2 } },
@@ -117,4 +117,15 @@ test("FII and DII items follow the period; nothing stored reads as updating", ()
   const mfOnly = pulseFlowSums(weekdays("2026-10-01", "2026-10-30", () => ({ fiiNetCr: 5, diiNetCr: 9, diiSource: "sebi-mf" })))!;
   assert.equal(mfOnly.byPeriod["1M"]!.dii, null);
   assert.deepEqual(pulseItems([], mfOnly, "1M").map((i) => [i.value, i.tone]), [["+₹110 Cr", "pos"], ["—", "none"]]);
+});
+
+test("pulseDay: the index's newer close from the index job, never before the price figures' day", () => {
+  // 15:45-16:41 IST: the index job has stored the day's Nifty 50 close, the stocks' figures are yesterday's.
+  assert.equal(pulseDay("2026-12-18", "2026-12-21"), "2026-12-21");
+  assert.equal(pulseDay("2026-12-21", "2026-12-21"), "2026-12-21");
+  // A store read that lags (an instance's older copy): the figures' day.
+  assert.equal(pulseDay("2026-12-21", "2026-12-18"), "2026-12-21");
+  assert.equal(pulseDay(null, "2026-12-21"), "2026-12-21");
+  assert.equal(pulseDay("2026-12-21", null), "2026-12-21");
+  assert.equal(pulseDay(null, null), null);
 });

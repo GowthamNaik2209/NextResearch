@@ -214,7 +214,7 @@ const keptAll = unstable_cache(
     return got;
   },
   ["projection-check-all-v6"],
-  // Tagged with the price store's tag: the evening top-up expires it after every chunk it writes, so a
+  // Tagged with the price store's tag: the daily top-up expires it after every chunk it writes, so a
   // figure worked out while the day's closes were still arriving (keyed on the Nifty's day, which is
   // written first) is dropped and worked out again on the finished day.
   { revalidate: false, tags: [PRICES_TAG] },

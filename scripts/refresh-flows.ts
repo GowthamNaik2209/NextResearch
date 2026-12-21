@@ -17,7 +17,7 @@
 // NSE keeps no history of its provisional cash figures, so those start from the first run; the
 // official figures (by trade date) cover the days before. Writes go to
 // DATABASE_URL (.env); an --apply run prints which database first.
-import { istDay, isTradingDay, latestDueTradingDay } from "../src/lib/financials/trading-day";
+import { istDay, isTradingDay, latestClosedTradingDay } from "../src/lib/financials/trading-day";
 import { fetchCashFlows, fetchDeals, fetchLatestDealsArchive, fetchParticipantOi } from "../src/lib/flows/nse";
 import { fetchFortnightList, fetchSectorReport } from "../src/lib/flows/nsdl";
 import { classifyParty } from "../src/lib/flows/parties";
@@ -36,7 +36,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 const pct = (a: number, b: number) => (a + b ? `${((100 * a) / (a + b)).toFixed(1)}%` : "-");
 
 async function dryRun() {
-  const latest = latestDueTradingDay(new Date());
+  const latest = latestClosedTradingDay(new Date());
   const dealDays = tradingDaysBack(latest, Math.max(5, BACKFILL));
   console.log(`latest due trading day ${iso(latest)}${BACKFILL ? `; backfill window ${BACKFILL} trading days from ${iso(dealDays.at(-1)!)}` : ""}\n`);
 

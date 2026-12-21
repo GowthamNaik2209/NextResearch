@@ -19,7 +19,7 @@ import { moverReturnsFromFigures, rankMoversByFilter, type MoverFilter, type Mov
 import { storedCashDays } from "@/lib/flows/query";
 import { ensureFinancials } from "@/lib/financials/load";
 import { memoByFinancials } from "@/lib/financials/store";
-import { pulseFlowSums, type PulseFlows, type PulseIndex } from "./pulse";
+import { pulseDay, pulseFlowSums, type PulseFlows, type PulseIndex } from "./pulse";
 
 const RANGES: ChartRange[] = [...new Set(PERIODS.map((p) => PERIOD_SRC[p].range))];
 
@@ -54,7 +54,7 @@ export function coveredIndices(): { slug: string; name: string; symbol: string }
 }
 
 export type MarketFigures = {
-  /** The latest close the figures run to (the price figures' day; before their first run, the Nifty 50's last stored bar), "YYYY-MM-DD". */
+  /** The latest close the indices run to (the Nifty 50's last stored bar, never before the price figures' day), "YYYY-MM-DD". */
   asOf: string | null;
   /** Each module's equal-weight basket return, %, by period then slug (only periods stored and fresh). */
   byPeriod: Partial<Record<Period, Record<string, number>>>;
@@ -101,10 +101,12 @@ async function storedReturns(): Promise<Partial<Record<Period, Record<string, nu
 
 /** The heatmap's and pulse line's figures. Never rejects: what can't be read is left out. */
 export async function getMarketFigures(): Promise<MarketFigures> {
-  // The block's day: the price figures' day, so the indices run to the same last close as the movers
-  // (and the stock pop-up). Before the first figures run, the price store's last Nifty 50 close.
+  // The block's day: the Nifty 50's last stored close. The index job (/api/prices/indices, 15:45 IST)
+  // stores the indices' close before the stocks' top-up and its price figures, so the pulse line and
+  // the Indices tab move to the day's close first; the movers and the heatmap keep the figures' day
+  // until then. Never before the figures' day (a store read that fails or lags falls back to it).
   await ensureFinancials().catch(() => undefined);
-  const asOf = figuresDay() ?? (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null;
+  const asOf = pulseDay(figuresDay(), (await lastTradingDay().catch(() => null))?.slice(0, 10) ?? null);
   const returnsOf = (symbol: string) => cached(`landing:index2:${symbol}:${asOf}`, 30 * 60_000, () => indexReturns(symbol, asOf)).catch(() => ({}));
   const covered = coveredIndices();
   const [byPeriod, nifty, sensex, cash, indexRets] = await Promise.all([
@@ -165,7 +167,7 @@ function moverUniverse(): Omit<MoverInput, "ret">[] {
 }
 
 // Each covered company's returns are its price figures as the company table carries them (f.priceRet:
-// the price store's figures, worked out to one last close after the evening top-up and read with the
+// the price store's figures, worked out to one last close after the daily top-up and read with the
 // table), so the movers, the watchlist strip, the stock pop-up and the Pro tables show one number per
 // stock and period. Nothing is read per stock here: the table is already loaded, so the lists are
 // ranked in memory, once per table load (memoByFinancials), and never wait on prices. Before the first

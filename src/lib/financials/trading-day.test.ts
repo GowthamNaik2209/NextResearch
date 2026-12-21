@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { istDay, isRefreshDue, isTradingDay, latestDueTradingDay, NSE_HOLIDAY_YEARS, NSE_HOLIDAYS, publishedCutoff } from "./trading-day";
+import { istDay, isRefreshDue, isTradingDay, latestClosedTradingDay, latestDueTradingDay, NSE_HOLIDAY_YEARS, NSE_HOLIDAYS, publishedCutoff } from "./trading-day";
 
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
 // An instant given in IST wall-clock time.
@@ -26,6 +26,19 @@ test("a trading day's figures are due from 18:30 IST", () => {
   assert.equal(iso(latestDueTradingDay(ist("2026-10-23T23:59:00"))), "2026-10-23");
   // Before 18:30 on Thursday the due day is Wednesday.
   assert.equal(iso(latestDueTradingDay(ist("2026-10-22T09:00:00"))), "2026-10-21");
+});
+
+test("a trading day's closes and flows are due from 15:45 IST", () => {
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-23T15:44:00"))), "2026-10-22");
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-23T15:45:00"))), "2026-10-23");
+  // Between the close and Screener's 18:30: prices are today's, the company figures still yesterday's.
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-23T17:00:00"))), "2026-10-23");
+  assert.equal(iso(latestDueTradingDay(ist("2026-10-23T17:00:00"))), "2026-10-22");
+  // During market hours: the day before.
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-23T11:00:00"))), "2026-10-22");
+  // Weekend and holiday: the last trading day, as the company figures.
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-24T16:00:00"))), "2026-10-23");
+  assert.equal(iso(latestClosedTradingDay(ist("2026-10-20T16:00:00"))), "2026-10-19");
 });
 
 test("weekends and holidays fall back to the last trading day", () => {

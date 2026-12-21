@@ -8,6 +8,7 @@ import {
   financialsDegraded,
   flowsDegraded,
   landingDegraded,
+  indexTopUpDegraded,
   priceTopUpDegraded,
   signalsDegraded,
 } from "./cron-status";
@@ -15,8 +16,12 @@ import type { PricesReady } from "@/lib/prices/run-status";
 import type { FlowsSummary } from "@/lib/flows/refresh";
 
 const READY: PricesReady = { day: "2026-12-07", state: "finished", indexCurrent: true, done: 965, total: 965, failed: 0, waitedMs: 0 };
-const AT_1940 = Date.parse("2026-12-07T14:10:00Z");
-const AT_1955 = Date.parse("2026-12-07T14:25:00Z");
+// 16:25 IST, a slot before the last (16:35); 16:41 IST, the figures slot after it.
+const AT_1625 = Date.parse("2026-12-07T10:55:00Z");
+const AT_1641 = Date.parse("2026-12-07T11:11:00Z");
+// The index job's middle slot (15:55 IST) and its last (16:05).
+const AT_1555 = Date.parse("2026-12-07T10:25:00Z");
+const AT_1605 = Date.parse("2026-12-07T10:35:00Z");
 
 test("cronJson: 200 for a good outcome, 503 with the same body for a degraded one", async () => {
   const ok = cronJson({ status: "sent" }, false);
@@ -46,18 +51,32 @@ test("flows: only a source that failed outright", () => {
 });
 
 test("price top-up: stopped, or after the last slot not done or without the Nifty 50's bar", () => {
-  assert.equal(priceTopUpDegraded({ status: "finished" }, READY, AT_1940), false);
-  assert.equal(priceTopUpDegraded({ status: "up-to-date" }, READY, AT_1955), false);
-  assert.equal(priceTopUpDegraded({ status: "stopped" }, { ...READY, state: "unfinished" }, AT_1940), true);
+  assert.equal(priceTopUpDegraded({ status: "finished" }, READY, AT_1625), false);
+  assert.equal(priceTopUpDegraded({ status: "up-to-date" }, READY, AT_1641), false);
+  assert.equal(priceTopUpDegraded({ status: "stopped" }, { ...READY, state: "unfinished" }, AT_1625), true);
   // A finished run still missing the Nifty 50's bar: the next slot retries it; after the last, degraded.
-  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1940), false);
-  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1955), true);
-  // Work left at 19:40 is for the next slot; at 19:55 there is none.
-  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1940), false);
-  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1955), true);
-  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1940), false);
+  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1625), false);
+  assert.equal(priceTopUpDegraded({ status: "finished" }, { ...READY, indexCurrent: false }, AT_1641), true);
+  // Work left at 16:25 is for the next slot; at 16:41 there is none.
+  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1625), false);
+  assert.equal(priceTopUpDegraded({ status: "progress" }, { ...READY, state: "unfinished" }, AT_1641), true);
+  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1625), false);
   // Another call holding the run (a cron delivered twice, a manual run) is not a failure, even late.
-  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1955), false);
+  assert.equal(priceTopUpDegraded({ status: "busy" }, { ...READY, state: "running" }, AT_1641), false);
+});
+
+test("index job: stopped, or from its last slot the Nifty 50 without the day's bar", () => {
+  const behind = { ...READY, state: "unfinished" as const, indexCurrent: false };
+  assert.equal(indexTopUpDegraded({ status: "finished" }, { ...READY, state: "unfinished" }, AT_1605), false);
+  assert.equal(indexTopUpDegraded({ status: "up-to-date" }, { ...READY, state: "unfinished" }, AT_1605), false);
+  assert.equal(indexTopUpDegraded({ status: "stopped" }, behind, AT_1555), true);
+  // Yahoo without the day's index close yet: the next slot asks again; from the last, degraded.
+  assert.equal(indexTopUpDegraded({ status: "finished" }, behind, AT_1555), false);
+  assert.equal(indexTopUpDegraded({ status: "finished" }, behind, AT_1605), true);
+  // The day's run unfinished (the stocks come later) is not the index job's failure.
+  assert.equal(indexTopUpDegraded({ status: "finished" }, { ...READY, state: "missing" }, AT_1605), false);
+  assert.equal(indexTopUpDegraded({ status: "busy" }, behind, AT_1605), false);
+  assert.equal(indexTopUpDegraded({ status: "finished" }, { ...behind, state: "disabled" }, AT_1605), false);
 });
 
 test("baskets, landing: degraded on unfinished prices or their own shortfall", () => {
