@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepCalendar, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepFromNight, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -475,13 +475,17 @@ test("a filing stored before a filing rule was added is checked again, so it nev
   assert.ok(!out.data.stories?.some((s) => s.url === "u-esop"));
 });
 
-test("a rebuild keeps the original week ahead and company dates; everything else is the new build's", () => {
-  const ahead = [{ day: "2026-12-15", kind: "market", label: "CPI", ticker: null, slug: null }] as NonNullable<import("./types").EditionData["ahead"]>;
-  const prev = { ahead, companyDates: ahead, tape: { highs: [], lows: [], spikes: [], gainers: [], fallers: [] } } as unknown as import("./types").EditionData;
-  const next = { ahead: [], stories: [] } as unknown as import("./types").EditionData;
-  const out = keepCalendar(prev, next);
+test("a rebuild keeps the night's week ahead, company dates and late arrivals; everything else is the new build's", () => {
+  type E = import("./types").EditionData;
+  const ahead = [{ day: "2026-12-15", kind: "market", label: "CPI", ticker: null, slug: null }] as NonNullable<E["ahead"]>;
+  const prev = { ahead, companyDates: ahead, tape: { highs: [], lows: [], spikes: [], gainers: [], fallers: [] } } as unknown as E;
+  const next = { ahead: [], stories: [], late: { filings: [], headlines: [] } } as unknown as E;
+  const out = keepFromNight(prev, next);
   assert.equal(out.ahead, ahead);
   assert.equal(out.companyDates, ahead);
   assert.equal(out.tape, undefined, "a wrong section of the old build is not carried over");
-  assert.equal(keepCalendar(null, next), next);
+  assert.equal(out.late, undefined, "the night had no late arrivals, so the rebuild has none");
+  const late = { filings: [], headlines: [] } as unknown as NonNullable<E["late"]>;
+  assert.equal(keepFromNight({ ...prev, late }, next).late, late);
+  assert.equal(keepFromNight(null, next), next);
 });

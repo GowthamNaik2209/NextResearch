@@ -567,14 +567,17 @@ async function readResults(
 export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[]; data?: EditionData };
 
 /**
- * A past edition rebuilt by hand keeps the original build's week ahead and company dates: NSE's calendar no longer
- * lists events that have passed, so a rebuild would read them thinner than the night did.
+ * A past edition rebuilt by hand keeps what only the original night could see: the week ahead and company dates
+ * (NSE's calendar no longer lists events that have passed) and the late arrivals, which are late only against
+ * that night's build (rows stored since then would otherwise all read as late).
  */
-export function keepCalendar(prev: EditionData | null, next: EditionData): EditionData {
+export function keepFromNight(prev: EditionData | null, next: EditionData): EditionData {
   if (!prev) return next;
   const out = { ...next };
   if (prev.ahead) out.ahead = prev.ahead;
   if (prev.companyDates) out.companyDates = prev.companyDates;
+  if (prev.late) out.late = prev.late;
+  else delete out.late;
   return out;
 }
 
@@ -735,7 +738,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date; rebui
   if (!rebuild && writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
   // A rebuild replaces the stored edition (keeping its calendar); the nightly retry merges with the first build.
   const merged = rebuild
-    ? { data: keepCalendar(existing ? (existing.data as unknown as EditionData) : null, data), notes }
+    ? { data: keepFromNight(existing ? (existing.data as unknown as EditionData) : null, data), notes }
     : existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
@@ -761,8 +764,9 @@ export async function buildEdition(now: Date, options: { publishAt?: Date; rebui
   };
   await prisma.$transaction([
     prisma.dailyEdition.upsert({ where: { covers: coversDate }, create: { covers: coversDate, ...row }, update: row }),
-    prisma.storedHeadline.updateMany({ where: { url: { in: [...headlines, ...lateHeadlines].map((h) => h.url) } }, data: { editionCovers: coversDate } }),
-    prisma.storedFiling.updateMany({ where: { key: { in: [...(dayFilings ?? []), ...late].map((f) => f.key) } }, data: { editionCovers: coversDate } }),
+    // A rebuild keeps the night's late arrivals, so it marks only the covered day's own rows.
+    prisma.storedHeadline.updateMany({ where: { url: { in: [...headlines, ...(rebuild ? [] : lateHeadlines)].map((h) => h.url) } }, data: { editionCovers: coversDate } }),
+    prisma.storedFiling.updateMany({ where: { key: { in: [...(dayFilings ?? []), ...(rebuild ? [] : late)].map((f) => f.key) } }, data: { editionCovers: coversDate } }),
     // Prisma's 5 s default is too tight for the edition's JSON plus two marks over a slow link: a timeout rolls the whole edition back.
   ], { maxWait: 10_000, timeout: 30_000 });
   return { status, covers, notes: final.notes };

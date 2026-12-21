@@ -253,3 +253,8 @@ test("In 30 seconds: the after-the-bell line is never the lead's company, and no
   assert.ok(lines.includes("After the bell: Affle 3i, Acquisition"), lines.join(" | "));
   assert.ok(!lines.some((l) => l.startsWith("In the news: Affle")), lines.join(" | "));
 });
+
+test("a story from a company with no industry carries no industry, not the ranking's placeholder key", () => {
+  const [s] = rankStories([cand({ ticker: "PFOCUS", industry: "?PFOCUS" })]);
+  assert.equal(s.sectorSlug, null);
+});

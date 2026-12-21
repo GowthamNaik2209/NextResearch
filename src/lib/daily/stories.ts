@@ -77,7 +77,8 @@ export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER
       ticker: c.ticker,
       companyName: c.companyName ?? null,
       companySlug: c.companySlug ?? null,
-      sectorSlug: c.industry,
+      // "?TICKER" is the build's per-company stand-in for a missing industry (for the cap above), never a page's tag.
+      sectorSlug: c.industry.startsWith("?") ? null : c.industry,
       score: sc,
     });
   }
