@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepFromNight, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepFromNight, nightUrls, seenByFor, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -488,4 +488,11 @@ test("a rebuild keeps the night's week ahead, company dates and late arrivals; e
   const late = { filings: [], headlines: [] } as unknown as NonNullable<E["late"]>;
   assert.equal(keepFromNight({ ...prev, late }, next).late, late);
   assert.equal(keepFromNight(null, next), next);
+});
+
+test("a rebuild reads what the night could: stored by the 11:40 pm retry, or shown by the night's edition", () => {
+  assert.equal(seenByFor("2026-12-20").toISOString(), "2026-12-20T18:10:00.000Z");
+  const data = { stories: [{ url: "a" }], industries: [{ headlines: [{ url: "b" }], filings: [{ url: "c" }] }], lead: { storyUrl: "a" }, late: { headlines: [{ url: "a" }] } };
+  assert.deepEqual(nightUrls(data).sort(), ["a", "b", "c"]);
+  assert.deepEqual(nightUrls(null), []);
 });

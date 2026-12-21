@@ -571,6 +571,26 @@ export type BuildResult = { status: "built" | "partial" | "published-already" | 
  * (NSE's calendar no longer lists events that have passed) and the late arrivals, which are late only against
  * that night's build (rows stored since then would otherwise all read as late).
  */
+/** The latest a night's build reads: its 11:40 pm IST retry on the covered day. A rebuild sees nothing stored later. */
+export function seenByFor(covers: string): Date {
+  return new Date(`${covers}T23:40:00+05:30`);
+}
+
+/** Every link an edition shows (stories, blocks, filings...): the night's own picks, which a rebuild always keeps in reach. */
+export function nightUrls(data: unknown): string[] {
+  const out = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v)) {
+        if (k === "url" && typeof x === "string") out.add(x);
+        else walk(x);
+      }
+  };
+  walk(data);
+  return [...out];
+}
+
 export function keepFromNight(prev: EditionData | null, next: EditionData): EditionData {
   if (!prev) return next;
   const out = { ...next };
@@ -596,6 +616,11 @@ export async function buildEdition(now: Date, options: { publishAt?: Date; rebui
   const rebuild = options.rebuild;
   const publishAt = rebuild ? (existing?.publishAt ?? publishAtFor(editionDate)) : (options.publishAt ?? publishAtFor(editionDate));
   const asOf = () => (rebuild ? publishAt : new Date());
+  // What a rebuild may read from the stores: news fetched by the night's last build attempt (a sweep since then
+  // also stores items Google News dates to that day, some of them months old) or shown by the night's edition,
+  // and filings filed by then (a later one is the next edition's late arrival).
+  const seenBy = seenByFor(covers);
+  const night = rebuild && existing ? nightUrls(existing.data) : [];
   // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
   const gate = rebuild ? "ok" : writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
   if (gate !== "ok") return { status: gate, covers, notes: [] };
@@ -643,8 +668,12 @@ export async function buildEdition(now: Date, options: { publishAt?: Date; rebui
         "daily basket returns",
       ),
       settle(readBars([...companies.keys()], shiftDay(covers, -400), covers), null, "daily bars"),
-      prisma.storedHeadline.findMany({ where: { publishedAt: istWindow(covers), ...free } }),
-      prisma.storedFiling.findMany({ where: { filedAt: istWindow(covers), ...free } }),
+      prisma.storedHeadline.findMany({
+        where: rebuild
+          ? { publishedAt: istWindow(covers), AND: [free, { OR: [{ fetchedAt: { lte: seenBy } }, { url: { in: night } }] }] }
+          : { publishedAt: istWindow(covers), ...free },
+      }),
+      prisma.storedFiling.findMany({ where: { filedAt: rebuild ? { ...istWindow(covers), lte: seenBy } : istWindow(covers), ...free } }),
       prevBuilt ? prisma.storedFiling.findMany({ where: { filedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       prevBuilt ? prisma.storedHeadline.findMany({ where: { publishedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       storedDeals(),

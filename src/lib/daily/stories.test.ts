@@ -126,7 +126,7 @@ test("brief30: market day with failed market part has no market line; closed day
 });
 
 test("rankStories never guesses a company slug", () => {
-  const [a, b] = rankStories([cand({ ticker: "A", industry: "x" }), cand({ ticker: "B", industry: "y", companySlug: "b-co", companyName: "B Co", outlets: 0 })]);
+  const [a, b] = rankStories([cand({ ticker: "A", industry: "x", text: "Story A" }), cand({ ticker: "B", industry: "y", text: "Story B", companySlug: "b-co", companyName: "B Co", outlets: 0 })]);
   const by = Object.fromEntries([a, b].map((s) => [s.ticker, s]));
   assert.equal(by.A.companySlug, null);
   assert.equal(by.B.companySlug, "b-co");
@@ -191,7 +191,7 @@ test("weekWindowIst covers the seven IST days ending on D", () => {
 });
 
 test("rankStories can lift the per-industry cap", () => {
-  const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t }));
+  const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t, text: `Story ${t}` }));
   assert.equal(rankStories(cs, 5).length, 2);
   assert.equal(rankStories(cs, 5, 5).length, 4);
 });
@@ -257,4 +257,10 @@ test("In 30 seconds: the after-the-bell line is never the lead's company, and no
 test("a story from a company with no industry carries no industry, not the ranking's placeholder key", () => {
   const [s] = rankStories([cand({ ticker: "PFOCUS", industry: "?PFOCUS" })]);
   assert.equal(s.sectorSlug, null);
+});
+
+test("one article tagged to two companies is one story", () => {
+  const text = "Adani Power, HAL, Vedanta among 10 best all-round wealth creators in 5 years";
+  const out = rankStories([cand({ ticker: "ADANIPOWER", industry: "energy", text, url: "u1" }), cand({ ticker: "HAL", industry: "aerospace", text, url: "u2" }), cand({ ticker: "X", industry: "banks", text: "Other" })]);
+  assert.deepEqual(out.map((s) => s.headline).sort(), ["Other", text].sort());
 });

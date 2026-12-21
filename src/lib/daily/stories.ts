@@ -63,10 +63,15 @@ export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER
   const perCompany = new Map<string, number>();
   const perIndustry = new Map<string, number>();
   const out: Story[] = [];
+  // One article tagged to several companies (a list of names) is stored once per company: it runs once.
+  const seenText = new Set<string>();
+  const textKey = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
   for (const { c, score: sc } of scored) {
     if (out.length >= n) break;
+    if (seenText.has(textKey(c.text))) continue;
     if ((perCompany.get(c.ticker) ?? 0) >= PER_COMPANY) continue;
     if ((perIndustry.get(c.industry) ?? 0) >= perIndustryCap) continue;
+    seenText.add(textKey(c.text));
     perCompany.set(c.ticker, (perCompany.get(c.ticker) ?? 0) + 1);
     perIndustry.set(c.industry, (perIndustry.get(c.industry) ?? 0) + 1);
     out.push({
