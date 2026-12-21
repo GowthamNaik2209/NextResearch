@@ -2070,3 +2070,27 @@ test("namesakes abroad, foreign listings, quote pages and low-quality sources ar
   yes("Senco Gold share price jumps 8% on strong festive sales", "Senco Gold", "SENCO");
   yes("ICICI Bank Q2 profit rises 14%", "ICICI Bank", "ICICIBANK");
 });
+
+test("Updates and company feeds drop quote pages and old stories the feed dates as new", async () => {
+  const now = new Date().toUTCString();
+  globalThis.fetch = (async () => ({
+    ok: true,
+    text: async () =>
+      rss(
+        item("KEI Industries Share Price - Live NSE: KEI Stock Price &amp; Chart - Upstox", "Upstox", now, "https://x.test/1"),
+        item("KEI Industries Q1 FY20 profit rises 20% - scanx.trade", "scanx.trade", now, "https://x.test/2"),
+        item("KEI Industries sets Aug 28, 2019 AGM - scanx.trade", "scanx.trade", now, "https://x.test/3"),
+        item("KEI Industries wins ₹500 crore cable order - Mint", "Mint", now, "https://x.test/4"),
+      ),
+  }) as Response) as typeof fetch;
+  const r = await getCompanyNews("KEI");
+  assert.deepEqual(r.items.map((n) => n.headline), ["KEI Industries wins ₹500 crore cable order"]);
+});
+
+test("a stored headline is checked against its date: an old story re-dated by the feed is left out", () => {
+  const kei = { name: "KEI Industries", ticker: "KEI" };
+  const dec = Date.parse("2026-12-20T10:00:00+05:30");
+  assert.equal(isCompanyHeadline("KEI Industries Q1FY27 profit rises 20%", kei, "scanx.trade", dec), false);
+  assert.equal(isCompanyHeadline("KEI Industries Q1FY27 profit rises 20%", kei, "scanx.trade", Date.parse("2026-08-05T10:00:00+05:30")), true);
+  assert.equal(isCompanyHeadline("KEI Industries wins ₹500 crore cable order", kei, "Mint", dec), true);
+});

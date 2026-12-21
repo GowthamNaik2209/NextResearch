@@ -1,6 +1,7 @@
 // The landing page's per-stock figures (movers, the watchlist strip;
-// src/lib/landing/market-data.ts): Vercel Cron calls this each weekday evening (vercel.json, 20:15
-// IST, after the price store's top-up and its price figures) to check the day's figures are in and
+// src/lib/landing/market-data.ts): Vercel Cron calls this each weekday (vercel.json, 17:15 IST,
+// after the price store's top-up and its price figures, and 20:15 as the backup, after the evening
+// re-read rewrote them) to check the day's figures are in and
 // rebuild the cached landing page with them. The figures themselves come with the company table (its
 // price figures, f.priceRet), so this ranks them in memory: nothing is read per stock.
 //

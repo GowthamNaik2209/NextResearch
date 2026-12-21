@@ -1,5 +1,10 @@
-// The nightly signal check and alert emails (src/lib/signals/alerts.ts): Vercel Cron calls this at
-// 8:30 pm IST on weekdays, after the price store's evening top-up (vercel.json). Without
+// The daily signal check and alert emails (src/lib/signals/alerts.ts): Vercel Cron calls this at
+// 5:30 pm IST on weekdays, after the price store's top-up (16:15-16:41, vercel.json), and at 8:30 pm
+// as the backup, after the top-up's backup slots (19:30-19:56). The check runs only on a finished
+// day's prices: the index job stores the Nifty 50's close first, so a check on a half-done store would
+// judge baskets on a calendar with the day in it and stocks without it, drop what was met and still
+// move each signal's checkedDay past the day. Skipped at 5:30, the backup checks the day instead; on a
+// normal day the backup finds every signal already checked (one SignalEvent per close). Without
 // SIGNAL_ALERTS_SEND=1 (and the mailer's keys) the events are logged but no email is sent: a dry run.
 //
 // It first waits (up to 45 s) while a price top-up chunk is still running, then checks either way;
@@ -12,7 +17,7 @@ import { withoutVisitRefresh } from "@/lib/financials/auto";
 import { ensureFinancials } from "@/lib/financials/load";
 import { checkSignals, sendAlerts } from "@/lib/signals/alerts";
 import { prisma } from "@/lib/prisma";
-import { waitForPrices } from "@/lib/prices/run-status";
+import { pricesOk, waitForPrices } from "@/lib/prices/run-status";
 import { cronJson, signalsDegraded } from "@/lib/ops/cron-status";
 
 export const maxDuration = 300;
@@ -36,7 +41,7 @@ async function handle(request: Request) {
     const start = Date.now();
     const prices = await waitForPrices(prisma, start + PRICES_WAIT_MS);
     await ensureFinancials({ scheduleRefresh: false });
-    const check = await checkSignals(start + CHECK_BUDGET_MS);
+    const check = pricesOk(prices) ? await checkSignals(start + CHECK_BUDGET_MS) : { checked: 0, skipped: 0, failed: 0, events: 0, waiting: "prices unfinished" };
     const send = await sendAlerts(start + SEND_BUDGET_MS);
     console.log("signals alerts", JSON.stringify({ check, send, prices }));
     return cronJson({ check, send, prices }, signalsDegraded(prices, check, send));

@@ -114,11 +114,11 @@ function Group({ slug, count, names, following, children }: { slug: string | nul
 const topicMemo = new Map<string, boolean>();
 function onTopic(s: Story): boolean {
   if (!s.ticker || !s.companyName) return true;
-  const key = `${s.ticker}|${s.source}|${s.headline}`;
+  const key = `${s.ticker}|${s.source}|${s.publishedAt}|${s.headline}`;
   let ok = topicMemo.get(key);
   if (ok === undefined) {
     if (topicMemo.size > 20_000) topicMemo.clear();
-    ok = isCompanyHeadline(s.headline, { name: s.companyName, ticker: s.ticker }, s.source);
+    ok = isCompanyHeadline(s.headline, { name: s.companyName, ticker: s.ticker }, s.source, Date.parse(s.publishedAt));
     topicMemo.set(key, ok);
   }
   return ok;

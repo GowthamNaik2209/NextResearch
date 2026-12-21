@@ -252,7 +252,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   const note = (section: keyof EditionData, text: string) => notes.push(`${section}: ${text}`);
   const data: EditionData = {};
 
-  // A stale price store (a failed 7:30 pm top-up) must not turn a trading day into a closed one: NSE's day files count too.
+  // A stale price store (a failed afternoon top-up and its evening backup) must not turn a trading day into a closed one: NSE's day files count too.
   const marketDay = isMarketDay(i.nifty, i.breadth != null, i.vix != null, D);
   if (!i.nifty) note("market", "the price store did not answer for the Nifty 50");
 
@@ -291,7 +291,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   // Headlines stored before a news rule was added are checked again here, so they never reach an edition.
   const onTopic = (h: StoredHeadline) => {
     const c = co(h.ticker);
-    return !c || isCompanyHeadline(h.headline, { name: c.name, ticker: h.ticker }, h.source);
+    return !c || isCompanyHeadline(h.headline, { name: c.name, ticker: h.ticker }, h.source, h.publishedAt.getTime());
   };
   const dayHeads = i.headlines.filter((h) => istDay(h.publishedAt.getTime()) === D && onTopic(h));
   const sources = new Map<string, Set<string>>();

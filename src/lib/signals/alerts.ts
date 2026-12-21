@@ -1,4 +1,4 @@
-// The nightly signal check (docs/SIGNALS.md section 6), after the price store's evening top-up: every
+// The daily signal check (docs/SIGNALS.md section 6), after the price store's afternoon top-up: every
 // saved signal with alerts on is run on each close since it was last checked (its checkedDay; at most
 // the newest MAX_MISSED_CLOSES, so a night the cron did not run is still judged; a signal never
 // checked is judged on the newest close only), as the check would have run it that night, and each

@@ -1,6 +1,9 @@
 // Writing the price figures (./figures.ts) for every series in the price store to one day, the Nifty
-// 50's last stored close: the evening top-up (src/app/api/prices/refresh) calls this once the day's
-// bars are all in, and scripts/refresh-price-figures.ts by hand. One run replaces the day's rows in a
+// 50's last stored close: the afternoon top-up (src/app/api/prices/refresh) calls this once the day's
+// bars are all in (and once more after the evening re-read), and scripts/refresh-price-figures.ts by
+// hand. The Nifty 50 has the day's close from 15:45 (the index job), before the stocks: a day whose
+// price run isn't finished is not written (unless forced), or every stock would get the day's date
+// on the day before's close and the run would then skip the day as finished. One run replaces the day's rows in a
 // single transaction and then marks the day finished, so readers (./figures-read.ts) see the whole
 // day or the day before, never half of one. Days older than KEEP_DAYS are pruned.
 import type { PrismaClient } from "@/generated/prisma/client";
@@ -20,6 +23,7 @@ export type FiguresResult =
   | { status: "up-to-date"; day: string }
   | { status: "written"; day: string; series: number; withFigures: number; ms: number }
   | { status: "no-index"; day: null }
+  | { status: "prices-unfinished"; day: string }
   | { status: "out-of-time"; day: string; read: number; of: number };
 
 /** The day the figures run to: the Nifty 50's last stored close (YYYY-MM-DD), or null when it has none. */
@@ -46,12 +50,13 @@ const toBars = (r: Row): StoredBar[] =>
 
 /**
  * Works out and stores every series' figures to the Nifty's last stored close. Skips a day already
- * finished unless `force`. Stops without writing when `deadline` (ms) passes mid-read: a later call
+ * finished unless `force`, or finished before `staleBefore` (epoch ms: the evening re-read rewrote
+ * bars after it), and a day whose price run isn't finished unless `force`. Stops without writing when `deadline` (ms) passes mid-read: a later call
  * starts the day again (a run takes seconds; the deadline is for a cron's last minutes).
  */
 export async function refreshPriceFigures(
   prisma: PrismaClient,
-  opts: { deadline?: number; force?: boolean; log?: (s: string) => void } = {},
+  opts: { deadline?: number; force?: boolean; staleBefore?: number; log?: (s: string) => void } = {},
 ): Promise<FiguresResult> {
   const started = Date.now();
   const day = await figuresDay(prisma);
@@ -59,7 +64,9 @@ export async function refreshPriceFigures(
   const dayDate = new Date(`${day}T00:00:00Z`);
   if (!opts.force) {
     const run = await prisma.priceFigureRun.findUnique({ where: { day: dayDate }, select: { finishedAt: true } });
-    if (run?.finishedAt) return { status: "up-to-date", day };
+    if (run?.finishedAt && !(opts.staleBefore != null && run.finishedAt.getTime() < opts.staleBefore)) return { status: "up-to-date", day };
+    const prices = await prisma.priceRun.findUnique({ where: { day: dayDate }, select: { finishedAt: true } });
+    if (!prices?.finishedAt) return { status: "prices-unfinished", day };
   }
   const series = await prisma.priceSeries.findMany({ select: { key: true }, orderBy: { key: "asc" } });
   const keys = series.map((s) => s.key);

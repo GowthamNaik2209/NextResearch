@@ -27,7 +27,7 @@ export type BasketBacktest = {
   last: Record<string, number>;
   /** 1M only (daily closes): each stock's move on `dayOf`, % (the Nifty 50 heatmap's 1D). */
   day?: Record<string, number>;
-  /** The trading day `day` is for: the latest one most stocks have (while the evening top-up is half
+  /** The trading day `day` is for: the latest one most stocks have (while the daily top-up is half
    * done some stocks already have the new close and some don't), so every tile is the same day. */
   dayOf?: string;
   /** Rebalancing: total one-way turnover (% of the basket), trades, and each rebalance. 0 and [] when held. */
@@ -137,7 +137,7 @@ export async function gatherCharts(
 
 /**
  * Each stock's move on one shared day, against its close before: the latest day at least 80% of
- * them have. While the evening top-up is half done some stocks already have the new close and some
+ * them have. While the daily top-up is half done some stocks already have the new close and some
  * don't, so going by each stock's own last day would mix two days, and going by the most common last
  * day would leave the rest blank.
  */
@@ -159,7 +159,7 @@ export function dayMoves(list: { ticker: string; points: PricePoint[] | null }[]
 /**
  * A stock's closes on the range's window: the stored Nifty 50's first to last close (periods.ts
  * benchWindow), so every basket in a range starts and ends on the same days as the index it is
- * compared with: a stock whose series already has a newer close (the evening top-up writes the
+ * compared with: a stock whose series already has a newer close (the daily top-up writes the
  * stocks a chunk at a time) is cut at the Nifty's last close, so a basket never mixes two days or
  * ends a day after the index it is measured against. Before the window's first day only
  * the last close before it is kept, dated that day (the day-one price); MAX keeps every close (the index's

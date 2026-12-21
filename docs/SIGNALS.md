@@ -131,8 +131,8 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - One saved set of rules per user and stock or basket (`SignalStrategy`, `src/lib/signals/saved.ts`),
   at most 50. Opening that stock or basket again loads them; `/signals` with no stock in the link
   reopens the most recently saved one. Saving, the email switch and delete are in "My signals".
-- The nightly check (`/api/signals/alerts`, 8:30 pm IST on weekdays, after the evening price
-  top-up) runs every saved signal with its email on against each close since it was last checked (up
+- The daily check (`/api/signals/alerts`, 5:30 pm IST on weekdays after the afternoon price
+  top-up, 8:30 pm as the backup; it checks only once the day's prices are finished) runs every saved signal with its email on against each close since it was last checked (up
   to 5, so a missed night is caught up) and logs each entry or exit met (`SignalEvent`, unique per
   close, so a second run adds nothing). Each user then gets one
   email listing them (`alert-email.ts`), with a one-click unsubscribe that turns all their alerts off.

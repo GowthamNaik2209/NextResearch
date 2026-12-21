@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { deleteWhere, INDEX_KEY, KEEP_BEFORE, needsWholeHistory, storeKeys, topUpOrder } from "./refresh";
+import { deleteWhere, INDEX_KEY, KEEP_BEFORE, needsWholeHistory, seriesDue, settleStart, storeKeys, topUpOrder } from "./refresh";
 
 const FIRST = new Date("2026-11-20T00:00:00Z");
 const CUTOFF = new Date("2000-01-01T00:00:00Z");
@@ -55,4 +55,45 @@ test("topUpOrder: the Nifty 50 first, then the other benchmarks, then stocks, le
     [INDEX_KEY, "^CNXIT", "^BSESN", "TCS", "LT"],
   );
   assert.equal(INDEX_KEY, "^NSEI");
+});
+
+const DAY_21 = new Date("2026-12-21T00:00:00Z");
+const DAY_18 = new Date("2026-12-18T00:00:00Z");
+const istAt = (hhmm: string, day = "2026-12-21") => Date.parse(`${day}T${hhmm}:00+05:30`);
+
+test("settleStart: the evening re-read opens at 19:25 IST on the trading day itself", () => {
+  const at = istAt("19:25");
+  assert.equal(settleStart(DAY_21, istAt("19:24")), null);
+  assert.equal(settleStart(DAY_21, at), at);
+  assert.equal(settleStart(DAY_21, istAt("23:59")), at);
+  // The next morning (the target still the day before until 15:45): no re-read.
+  assert.equal(settleStart(DAY_18, istAt("09:00", "2026-12-21")), null);
+  assert.equal(settleStart(DAY_21, istAt("16:15")), null);
+});
+
+test("seriesDue: unchecked series, indices without the day's bar until the day is finished, the evening re-read", () => {
+  const stock = { key: "TCS.NS", benchmark: false };
+  const index = { key: "^CNXIT", benchmark: true };
+  const nifty = { key: INDEX_KEY, benchmark: true };
+  const upToDate = { lastDay: DAY_21, checkedDay: DAY_21, updatedAt: new Date(istAt("16:16")) };
+  const checkedBehind = { lastDay: DAY_18, checkedDay: DAY_21, updatedAt: new Date(istAt("15:46")) };
+  const afternoon = { target: DAY_21, dayFinished: false, settleAt: null };
+  const finished = { target: DAY_21, dayFinished: true, settleAt: null };
+  const evening = { target: DAY_21, dayFinished: true, settleAt: istAt("19:25") };
+
+  assert.equal(seriesDue(stock, { lastDay: DAY_18, checkedDay: DAY_18, updatedAt: null }, afternoon), true);
+  assert.equal(seriesDue(stock, upToDate, afternoon), false);
+  assert.equal(seriesDue(stock, undefined, afternoon), true);
+  // Yahoo without the index's day's bar at 15:45: asked again until the day is finished.
+  assert.equal(seriesDue(index, checkedBehind, afternoon), true);
+  assert.equal(seriesDue(index, checkedBehind, finished), false);
+  // A stock checked without the day's bar waits for the evening re-read.
+  assert.equal(seriesDue(stock, checkedBehind, afternoon), false);
+  // The Nifty 50 always, while it lacks the day's bar.
+  assert.equal(seriesDue(nifty, checkedBehind, finished), true);
+  // The evening re-read: everything not written since 19:25, once.
+  assert.equal(seriesDue(stock, upToDate, evening), true);
+  assert.equal(seriesDue(stock, checkedBehind, evening), true);
+  assert.equal(seriesDue(stock, { ...upToDate, updatedAt: new Date(istAt("19:31")) }, evening), false);
+  assert.equal(seriesDue(stock, upToDate, { ...afternoon, refetch: true }), true);
 });

@@ -1,5 +1,6 @@
 // The stored period figures' daily rebuild (src/lib/baskets/basket-returns.ts): Vercel Cron calls
-// this each weekday evening (vercel.json, 20:00 IST, half an hour after the price store's top-up)
+// this each weekday at 17:00 IST (vercel.json, after the price store's top-up, 16:15-16:41) and again
+// at 20:00 as the backup, after the top-up's backup slots (19:30-19:56),
 // to work out every industry basket's figures for the Baskets page's period menu, then to fill the
 // day's rule-based baskets (their price histories and lists) before the first visitor. By hand:
 // scripts/refresh-basket-returns.ts.

@@ -443,7 +443,7 @@ const noNextCache = (e: unknown) => e instanceof Error && e.message.includes("in
 // its callback answers the table being stored (`handing`) and throws NotKept otherwise, which makes a
 // lookup a plain read that stores nothing. The key holds the price store's last close (the Nifty 50's,
 // the day the readings run to), the company table's date and the price figures' day (the returns and
-// 52-week columns: written after the evening top-up, so for a while the store can be a day ahead of
+// 52-week columns: written after the daily top-up, so for a while the store can be a day ahead of
 // them), so the evening's top-up, its figures or a newly published run is each a new entry; with no
 // clock and no tag an entry never goes stale, so Next never re-runs the callback in the background
 // (it would only throw NotKept).

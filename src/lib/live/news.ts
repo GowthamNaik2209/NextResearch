@@ -12,6 +12,8 @@ export { formatNewsDate };
 import { CORE_CENTRALITY, listCompanyMetrics, listNews, sectorCompanyMetrics, newsForTickers, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { companyLinkExposure, companyLinkKey, listSectors, tickerForSupplier } from "@/lib/sector-content";
 import { SCRAPE_UA } from "@/lib/scrape-ua";
+import { isQuotePage } from "./quote-page";
+import { isStaleHeadline } from "./stale";
 
 const REVALIDATE_S = 15 * 60;
 const MAX_AGE_DAYS = 30;
@@ -30,11 +32,6 @@ export const NOISE_TITLE = new RegExp(
     /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source,
   "i",
 );
-// Quote / profile pages that Google News indexes as articles: "Tata Motors Limited (TMCV.NS)
-// Stock Price, News, Quote & History", "... Share Price Live Today", "Live Stock Price | NSE/BSE".
-// Dec 2026: Yahoo's "interactive stock chart" pages for foreign funds and options, crypto "tokenized stock" profiles.
-const QUOTE_PAGE =
-  /\binteractive stock chart\b|\bstock (?:chart|major holders)\b|\bequity in earnings of\b|\bshare price$|\btokeni[sz]ed stock\b|\bcryptocurrency profile\b|\((?:NSE|BSE)?:?\s*[A-Z0-9&-]+\.(?:NS|BO)\)|\b(stock|share) price,? (news|quote|chart|live|today)\b|\bquote (&|and) history\b|\b(live|real[- ]time) (stock|share) price\b|\bstock quote\b|\bshare price (&|and) (chart|news)\b|(&|and) history$|\bis rated (strong )?(buy|sell|hold)\b/i;
 // Multi-company round-ups: "Q2 results today: DLF, Tata Elxsi, Indus Towers and more",
 // "Stocks in news: ...", "Earnings calendar ...". They mention the company in passing.
 const ROUNDUP =
@@ -60,8 +57,9 @@ export function isListHeadline(headline: string): boolean {
 // company with a US listing symbol ("(LTM:NYSE)": LATAM Airlines, not LTIMindtree). Indian ADR news names the company.
 // Foreign listings either way round ("(LSE:SVT)", "(NYSE:IBN)") and foreign quote suffixes ("(L000.SG)"):
 // a UK water utility called Severn Trent, or a US ADR's buy-the-dip piece, is not the Indian company's news.
+// A UK regulatory notice ("REG - NCC Group PLC - ..."): a namesake listed in London (Dec 2026).
 const NOT_BUSINESS =
-  /\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)|\(\s*(?:NYSE|NASDAQ|AMEX|LSE|LON|TSX|ASX|SGX|HKEX|OTC)\s*:\s*[A-Z0-9.]{1,8}\s*\)|\([A-Z0-9]{1,6}\.(?:SG|SI|L|TO|AX|HK)\)/i;
+  /^REG\s+-\s|\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)|\(\s*(?:NYSE|NASDAQ|AMEX|LSE|LON|TSX|ASX|SGX|HKEX|OTC)\s*:\s*[A-Z0-9.]{1,8}\s*\)|\([A-Z0-9]{1,6}\.(?:SG|SI|L|TO|AX|HK)\)/i;
 const NOT_BUSINESS_SOURCES = new Set(["IMDb"]);
 // Social posts and link shorteners, and US-market blogs that mention an Indian ADR among US names.
 const LOW_SOURCE = /\bfacebook\b|\bhowl\.link\b|\bzacks\b|\bmarketbeat\b|\bcision\b|yahoo finance canada/i;
@@ -97,14 +95,13 @@ export function parseGoogleNewsItems(xml: string, now = Date.now()): Headline[] 
   return out.sort((a, b) => b.ts - a.ts);
 }
 
-/** Quote and profile pages that Google News indexes as articles. */
-export const isQuotePage = (headline: string) => QUOTE_PAGE.test(headline);
+export { isQuotePage };
 
 /** Parse a Google News RSS document into headlines (newest first, noise and bad dates dropped). */
 export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
   return parseGoogleNewsItems(xml, now).filter(
     ({ headline, source }) =>
-      !(NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)),
+      !(NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)),
   );
 }
 
@@ -1125,7 +1122,7 @@ const dedupe = (items: NewsItem[]) => {
 
 export async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
   const headlines = await cached(`news:${c.ticker}`, REVALIDATE_S * 1000, () => fetchHeadlines(c.name));
-  return (headlines ?? []).filter((h) => isAbout(h.headline, c)).map((h) => toItem(h, c));
+  return (headlines ?? []).filter((h) => isAbout(h.headline, c) && !isStaleHeadline(h.headline, h.ts, c.ticker)).map((h) => toItem(h, c));
 }
 
 export type NewsResult = { items: NewsItem[]; live: boolean };
@@ -1253,10 +1250,11 @@ export async function getLatestNews({ sectorSlug, limit = 20 }: { sectorSlug?: s
 
 /**
  * The news fetch's own checks for one headline already stored under a company: not noise, a quote page, a
- * list or entertainment, and about the company (isAbout). For headlines stored before a rule was added, so a
+ * list or entertainment, not an old story re-dated by the feed (when `ts` is given), and about the company (isAbout). For headlines stored before a rule was added, so a
  * build or a page can leave them out without fetching again.
  */
-export function isCompanyHeadline(headline: string, company: { name: string; ticker: string }, source = ""): boolean {
-  if (NOISE_TITLE.test(headline) || QUOTE_PAGE.test(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)) return false;
+export function isCompanyHeadline(headline: string, company: { name: string; ticker: string }, source = "", ts?: number): boolean {
+  if (ts !== undefined && isStaleHeadline(headline, ts, company.ticker)) return false;
+  if (NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)) return false;
   return isAbout(headline, company);
 }

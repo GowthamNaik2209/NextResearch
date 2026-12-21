@@ -23,7 +23,8 @@ import { screenerDailyCloses, yahooDailyFor, yahooDailyHistory, type DailyHistor
 import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { CONSTITUENTS as NIFTY500 } from "@/lib/sector-content/indices/broad/nifty500.generated";
 import { listCompanyPages } from "@/lib/sector-content/companies";
-import { latestDueTradingDay } from "@/lib/financials/trading-day";
+import { latestClosedTradingDay } from "@/lib/financials/trading-day";
+import { IST_OFFSET_MS, istDayUtc } from "@/lib/ist";
 import { hasQuote } from "@/lib/financials/no-quote";
 import { historyChanged, splitLike, STORE_DAYS, type StoredBar } from "./bars";
 
@@ -97,7 +98,37 @@ export function topUpOrder<T extends { key: string; benchmark: boolean }>(keys: 
   return [...keys].sort((a, b) => rank(a) - rank(b) || checkedAt(a.key) - checkedAt(b.key));
 }
 
-type Series = { key: string; source: string; firstDay: Date | null; lastDay: Date | null; checkedDay: Date | null; fullAt: Date | null };
+type Series = { key: string; source: string; firstDay: Date | null; lastDay: Date | null; checkedDay: Date | null; fullAt: Date | null; updatedAt?: Date | null };
+
+// The backup slots (19:30-19:56 IST, vercel.json) re-read every series once, from this time on the
+// trading day itself: a close Yahoo corrected after the afternoon top-up (16:15), a series that failed
+// then, or one whose source had no bar for the day yet (a Screener-priced stock, an index Yahoo was
+// late with) gets the day's bar the same evening instead of the next day's top-up. A series written
+// since this time counts as re-read.
+export const SETTLE_FROM_IST_MIN = 19 * 60 + 25;
+
+/** When the re-read of trading day `target` opens (epoch ms), or null when `now` is not in it (before it, or a later IST day). */
+export function settleStart(target: Date, now: number): number | null {
+  const at = target.getTime() - IST_OFFSET_MS + SETTLE_FROM_IST_MIN * 60_000;
+  return now >= at && istDayUtc(now) === target.getTime() ? at : null;
+}
+
+/**
+ * Whether a series is due in this chunk: never checked for the day; the Nifty 50, or until the day is
+ * finished any index, still without the day's bar (asked right after the close, Yahoo may not have it
+ * yet); or, in the evening re-read (`settleAt`), not written since it opened.
+ */
+export function seriesDue(
+  k: { key: string; benchmark: boolean },
+  s: Pick<Series, "lastDay" | "checkedDay" | "updatedAt"> | undefined,
+  o: { target: Date; dayFinished: boolean; settleAt: number | null; refetch?: boolean },
+): boolean {
+  if (o.refetch) return true;
+  const behind = !s?.lastDay || s.lastDay.getTime() < o.target.getTime();
+  if (behind && (k.key === INDEX_KEY || (k.benchmark && !o.dayFinished))) return true;
+  if (o.settleAt != null && (!s?.updatedAt || s.updatedAt.getTime() < o.settleAt)) return true;
+  return !s?.checkedDay || s.checkedDay.getTime() < o.target.getTime();
+}
 type Fetched = { source: string; exchange: string; bars: StoredBar[] };
 
 const fromYahoo = (h: DailyHistory): Fetched => ({
@@ -265,49 +296,54 @@ export type PriceChunkOptions = {
 };
 
 /**
- * One chunk of the day's top-up (the latest NSE trading day past 18:30 IST, as the company figures):
+ * One chunk of the day's top-up (the latest NSE trading day past 15:45 IST, latestClosedTradingDay):
  * the series not yet checked for that day, for up to `budgetMs`.
  */
 export async function runPriceChunk(prisma: PrismaClient, opts: PriceChunkOptions): Promise<PriceChunkResult> {
   const log = opts.log ?? ((m: string) => console.log(`prices refresh: ${m}`));
   const started = Date.now();
-  const target = latestDueTradingDay(opts.now ?? new Date());
+  const target = latestClosedTradingDay(opts.now ?? new Date());
   const day = iso(target);
 
   const keys = storeKeys().filter((k) => !opts.only || opts.only.includes(k.key));
-  const series = new Map((await prisma.priceSeries.findMany({ select: { key: true, source: true, firstDay: true, lastDay: true, checkedDay: true, fullAt: true } })).map((s) => [s.key, s]));
+  const series = new Map(
+    (await prisma.priceSeries.findMany({ select: { key: true, source: true, firstDay: true, lastDay: true, checkedDay: true, fullAt: true, updatedAt: true } })).map((s) => [s.key, s]),
+  );
   // The Nifty 50 without the day's bar (Yahoo late, or a failed fetch) stays due, so each chunk and
-  // each later cron slot asks again.
+  // each later cron slot asks again; so does any other index until the day is finished (seriesDue).
   const indexLast = series.get(INDEX_KEY)?.lastDay;
   const indexBehind = !indexLast || indexLast.getTime() < target.getTime();
-  const due = (k: string) => {
-    if (opts.only && opts.refetch) return true;
-    if (k === INDEX_KEY && indexBehind) return true;
-    const c = series.get(k)?.checkedDay;
-    return !c || c.getTime() < target.getTime();
-  };
   // Done for the day: every series checked, or the run went through them all (the misses wait for
-  // tomorrow), and the Nifty 50 has the day's bar.
+  // the evening re-read, then tomorrow), and the Nifty 50 has the day's bar.
   const finishedRun = await prisma.priceRun.findUnique({ where: { day: target }, select: { finishedAt: true } });
-  const anyDue = keys.some((k) => due(k.key));
+  // The evening re-read: not for a run over some keys only (the index job, the script's --only).
+  const settleAt = opts.only ? null : settleStart(target, (opts.now ?? new Date()).getTime());
+  const dueOpts = { target, dayFinished: !!finishedRun?.finishedAt, settleAt, refetch: !!opts.only && !!opts.refetch };
+  const due = (k: { key: string; benchmark: boolean }) => seriesDue(k, series.get(k.key), dueOpts);
+  const anyDue = keys.some(due);
   if (!anyDue && !opts.only && !finishedRun?.finishedAt) {
     // Every series checked by other means (the script's runs): the day is finished all the same, so
     // the jobs that wait on finishedAt (./run-status.ts) don't wait for nothing.
     await prisma.priceRun.upsert({ where: { day: target }, create: { day: target, finishedAt: new Date() }, update: {} });
     await prisma.priceRun.updateMany({ where: { day: target, finishedAt: null }, data: { finishedAt: new Date() } });
   }
-  if ((finishedRun?.finishedAt && !opts.only && !indexBehind) || !anyDue) return { status: "up-to-date", day };
+  if ((finishedRun?.finishedAt && !opts.only && !indexBehind && settleAt == null) || !anyDue) return { status: "up-to-date", day };
 
   const leaseSeconds = Math.ceil(opts.budgetMs / 1000) + 120;
   const run = await claimPriceRun(prisma, target, leaseSeconds);
   if (!run) return { status: "busy", day };
 
-  // A series that failed this day isn't retried by later chunks (tomorrow's top-up tries again),
-  // unless named by hand (the script's --only), or it is the Nifty 50.
+  // A series that failed this day isn't retried by the afternoon's later chunks (the evening re-read,
+  // then tomorrow's top-up, try again), unless named by hand (the script's --only), or it is an index
+  // still without the day's bar. The evening re-read retries them after everything else, so a few
+  // that keep failing don't stop the chunk (FAILS_IN_A_ROW) before the rest are re-read.
   const failedToday = new Set(opts.only ? [] : run.failed.filter((k) => k !== INDEX_KEY));
   if (opts.only) run.failed = run.failed.filter((k) => !opts.only!.includes(k));
   const checkedAt = (k: string) => series.get(k)?.checkedDay?.getTime() ?? 0;
-  const todo = topUpOrder(keys.filter((k) => due(k.key) && !failedToday.has(k.key)), checkedAt);
+  const indexRetry = (k: { key: string; benchmark: boolean }) => k.benchmark && !finishedRun?.finishedAt;
+  const fresh = keys.filter((k) => due(k) && !failedToday.has(k.key));
+  const retry = keys.filter((k) => due(k) && failedToday.has(k.key) && (settleAt != null || indexRetry(k)));
+  const todo = [...topUpOrder(fresh, checkedAt), ...topUpOrder(retry, checkedAt)];
   run.total = keys.length;
   let whole = 0;
   let toppedUp = 0;
