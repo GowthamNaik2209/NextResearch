@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import type { DealView } from "@/lib/flows/query";
 import {
-  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
+  assembleEdition, buildGate, canWrite, checkCovers, closedPart, expectedQuarter, isMarketDay, keepFromNight, nightUrls, seenByFor, isPreviewDay, holidayListNote, lastEditionOf, mergeRetry, oneFeature, quietIndustries, usableStrip, withPreview, withSpotlight, writeGate,
   type CompanyFacts, type EditionInputs,
 } from "./build";
 import { buildCovers, editionDateFor, publishAtFor } from "./dates";
@@ -459,4 +459,40 @@ test("a stored preview without an articles list is a malformed edition (the page
   assert.equal(isEditionData({ preview: { session: "2026-12-07", articles: [] } }), true);
   assert.equal(isEditionData({ preview: {} }), false);
   assert.equal(isEditionData({ preview: [] }), false);
+});
+
+test("a filing stored before a filing rule was added is checked again, so it never reaches an edition", () => {
+  const esop = "JSW Steel Limited intimates that shareholders approved amendments to the ESOP Plan 2021, granting stock options to employees and authorizing the Employees Welfare Trust for secondary market acquisition of equity shares.";
+  const out = assembleEdition(
+    inputs({
+      filings: [
+        filing({ key: "esop", url: "u-esop", type: "deals", subject: "Updates", filedAt: at("16:05"), summary: esop }),
+        filing({ key: "ok", url: "u-ok", filedAt: at("16:10"), summary: "AAA has received an order worth Rs 500 crore", valueCr: 500 }),
+      ],
+    }),
+  );
+  assert.deepEqual(out.data.filings?.map((f) => f.key), ["ok"]);
+  assert.ok(!out.data.stories?.some((s) => s.url === "u-esop"));
+});
+
+test("a rebuild keeps the night's week ahead, company dates and late arrivals; everything else is the new build's", () => {
+  type E = import("./types").EditionData;
+  const ahead = [{ day: "2026-12-15", kind: "market", label: "CPI", ticker: null, slug: null }] as NonNullable<E["ahead"]>;
+  const prev = { ahead, companyDates: ahead, tape: { highs: [], lows: [], spikes: [], gainers: [], fallers: [] } } as unknown as E;
+  const next = { ahead: [], stories: [], late: { filings: [], headlines: [] } } as unknown as E;
+  const out = keepFromNight(prev, next);
+  assert.equal(out.ahead, ahead);
+  assert.equal(out.companyDates, ahead);
+  assert.equal(out.tape, undefined, "a wrong section of the old build is not carried over");
+  assert.equal(out.late, undefined, "the night had no late arrivals, so the rebuild has none");
+  const late = { filings: [], headlines: [] } as unknown as NonNullable<E["late"]>;
+  assert.equal(keepFromNight({ ...prev, late }, next).late, late);
+  assert.equal(keepFromNight(null, next), next);
+});
+
+test("a rebuild reads what the night could: stored by the 11:40 pm retry, or shown by the night's edition", () => {
+  assert.equal(seenByFor("2026-12-20").toISOString(), "2026-12-20T18:10:00.000Z");
+  const data = { stories: [{ url: "a" }], industries: [{ headlines: [{ url: "b" }], filings: [{ url: "c" }] }], lead: { storyUrl: "a" }, late: { headlines: [{ url: "a" }] } };
+  assert.deepEqual(nightUrls(data).sort(), ["a", "b", "c"]);
+  assert.deepEqual(nightUrls(null), []);
 });

@@ -35,7 +35,8 @@ class NoEdition extends Error {
 
 // Only called once the row's stored publish time has passed, and a published row is never written again
 // (build.ts writeGate), so what it caches never changes. A missing edition throws instead of returning
-// null, so "not there" is never cached (errors are not).
+// null, so "not there" is never cached (errors are not). A hand rebuild of a published edition
+// (scripts/rebuild-daily.ts) ships with a new key here, so every edition is read again after the deploy.
 const frozen = unstable_cache(
   async (editionDate: string): Promise<EditionView> => {
     const row = await editionByDate(editionDate, new Date());
@@ -47,7 +48,7 @@ const frozen = unstable_cache(
     });
     return { editionDate: row.editionDate, covers: row.covers, marketDay: row.marketDay, data: row.data, prev: prev ? iso(prev.editionDate) : null };
   },
-  ["daily-edition"],
+  ["daily-edition-v2"],
   { revalidate: 86_400, tags: ["daily-edition"] },
 );
 

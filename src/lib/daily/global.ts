@@ -58,7 +58,7 @@ export async function globalStrip(buildDay: string): Promise<GlobalRow[]> {
  * India VIX from NSE's daily index close file (ind_close_all_DDMMYYYY.csv). The file has no previous
  * close column, so it is the close less the points change.
  */
-export function parseIndiaVix(csv: string): { close: number; prev: number } | null {
+export function parseIndiaVix(csv: string, day?: string): { close: number; prev: number } | null {
   const rows = parseCsv(csv);
   const head = rows[0]?.map((h) => h.trim().toLowerCase());
   if (!head) return null;
@@ -69,6 +69,12 @@ export function parseIndiaVix(csv: string): { close: number; prev: number } | nu
   if (iName < 0 || iClose < 0 || iChange < 0) return null;
   const row = rows.find((r) => r[iName]?.trim().toLowerCase() === "india vix");
   if (!row) return null;
+  // With `day`, the row must be dated that day ("04-12-2026"): a file for another session is not this day's VIX.
+  if (day) {
+    const iDate = col("Index Date");
+    const [d, m, y] = (iDate < 0 ? "" : (row[iDate] ?? "").trim()).split("-");
+    if (`${y}-${m}-${d}` !== day) return null;
+  }
   const close = parseFloat(row[iClose]);
   const change = parseFloat(row[iChange]);
   if (!Number.isFinite(close) || !Number.isFinite(change)) return null;
@@ -79,5 +85,5 @@ export function parseIndiaVix(csv: string): { close: number; prev: number } | nu
 export async function fetchIndiaVix(day: string): Promise<{ close: number; prev: number } | null> {
   const [y, m, d] = day.split("-");
   const csv = await fetchText(`https://nsearchives.nseindia.com/content/indices/ind_close_all_${d}${m}${y}.csv`, "text/csv,*/*");
-  return csv ? parseIndiaVix(csv) : null;
+  return csv ? parseIndiaVix(csv, day) : null;
 }

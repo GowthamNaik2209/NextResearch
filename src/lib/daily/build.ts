@@ -8,7 +8,7 @@
 // the covered day (and the previous day's late arrivals) with this edition's covered day.
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { FilingType } from "@/lib/filings/classify";
+import { classifyFiling, type FilingType } from "@/lib/filings/classify";
 import { ensureFinancials } from "@/lib/financials/load";
 import { breadth as breadthOf, fetchBhavcopy } from "@/lib/brief/bhavcopy";
 import { mailerReady, sendBatch, type OutMail } from "@/lib/brief/mailer";
@@ -25,7 +25,7 @@ import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import { listCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { weekAhead, windowAhead } from "./calendar";
-import { dedupeFilings, isRoundTrip } from "./clean";
+import { dedupeFilings, filingHeadline, isRoundTrip } from "./clean";
 import { buildCovers, editionDateFor, isPublished, istDay, publishAtFor } from "./dates";
 import { pickLate, storeFilings } from "./filings-store";
 import { signedPct } from "./format";
@@ -239,15 +239,11 @@ function netDeals(deals: DealView[]): FlowsPart["deals"] {
     .sort((a, b) => b.valueCr - a.valueCr);
 }
 
-const material = (f: StoredFiling) => f.type !== "other";
+// Filings stored before a filing rule was added are checked again here, so they never reach an edition.
+const material = (f: StoredFiling) => f.type !== "other" && classifyFiling(f.subject, f.summary) !== null;
 const oldestFirst = (a: StoredFiling, b: StoredFiling) => a.filedAt.getTime() - b.filedAt.getTime();
 const newestFirst = <T extends { filedAt: string }>(a: T, b: T) => Date.parse(b.filedAt) - Date.parse(a.filedAt);
 
-/** A filing as a story line: "Alpha Tech: Bagging/Receiving of orders/contracts (10% of FY26 revenue)". */
-function filingText(f: SizedFiling): string {
-  const what = f.type === "results" ? "quarterly results filed" : f.subject;
-  return `${f.companyName}: ${what}${f.sizeLine ? ` (${f.sizeLine})` : ""}`;
-}
 
 export function assembleEdition(i: EditionInputs): Assembled {
   const D = i.covers;
@@ -306,7 +302,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
     movePct: dayMove(h.ticker), companyName: co(h.ticker)?.name ?? null, companySlug: co(h.ticker)?.slug ?? null,
   });
   const filingCand = (f: SizedFiling): StoryCandidate => ({
-    kind: "filing", ticker: f.ticker, industry: f.sectorSlug ?? `?${f.ticker}`, text: filingText(f), source: "NSE filing", url: f.url,
+    kind: "filing", ticker: f.ticker, industry: f.sectorSlug ?? `?${f.ticker}`, text: filingHeadline(f), source: "NSE filing", url: f.url,
     ts: Date.parse(f.filedAt), mcapCr: co(f.ticker)?.mcapCr ?? null, sizePctOfRevenue: f.sizeBasis === "revenue" ? f.sizePct : null,
     outlets: 1, movePct: dayMove(f.ticker), companyName: co(f.ticker)?.name ?? null, companySlug: co(f.ticker)?.slug ?? null,
   });
@@ -568,21 +564,65 @@ async function readResults(
   return { rows, note: got.length < todo.length ? "results: Screener's figures for some companies were not read in time" : null };
 }
 
-export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[] };
+export type BuildResult = { status: "built" | "partial" | "published-already" | "outside-window"; covers: string; notes: string[]; data?: EditionData };
+
+/**
+ * A past edition rebuilt by hand keeps what only the original night could see: the week ahead and company dates
+ * (NSE's calendar no longer lists events that have passed) and the late arrivals, which are late only against
+ * that night's build (rows stored since then would otherwise all read as late).
+ */
+/** The latest a night's build reads: its 11:40 pm IST retry on the covered day. A rebuild sees nothing stored later. */
+export function seenByFor(covers: string): Date {
+  return new Date(`${covers}T23:40:00+05:30`);
+}
+
+/** Every link an edition shows (stories, blocks, filings...): the night's own picks, which a rebuild always keeps in reach. */
+export function nightUrls(data: unknown): string[] {
+  const out = new Set<string>();
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object")
+      for (const [k, x] of Object.entries(v)) {
+        if (k === "url" && typeof x === "string") out.add(x);
+        else walk(x);
+      }
+  };
+  walk(data);
+  return [...out];
+}
+
+export function keepFromNight(prev: EditionData | null, next: EditionData): EditionData {
+  if (!prev) return next;
+  const out = { ...next };
+  if (prev.ahead) out.ahead = prev.ahead;
+  if (prev.companyDates) out.companyDates = prev.companyDates;
+  if (prev.late) out.late = prev.late;
+  else delete out.late;
+  return out;
+}
 
 /**
  * `options.publishAt` is the staging test hook (route: ?publishInMinutes): it replaces the edition's publish instant and
  * lifts the 6 pm to midnight window, so the midnight flip can be tested at any hour. The cron never passes it.
  */
-export async function buildEdition(now: Date, options: { publishAt?: Date } = {}): Promise<BuildResult> {
+export async function buildEdition(now: Date, options: { publishAt?: Date; rebuild?: { dryRun: boolean } } = {}): Promise<BuildResult> {
   const started = Date.now();
   const covers = buildCovers(now);
   const coversDate = dayDate(covers);
   const editionDate = editionDateFor(covers);
-  const publishAt = options.publishAt ?? publishAtFor(editionDate);
   const existing = await prisma.dailyEdition.findUnique({ where: { covers: coversDate } });
+  // A rebuild (scripts/rebuild-daily.ts, by hand, of an edition already out) keeps its publish instant and skips the gate;
+  // what it reads is cut off at that instant, as the night's build would have seen it.
+  const rebuild = options.rebuild;
+  const publishAt = rebuild ? (existing?.publishAt ?? publishAtFor(editionDate)) : (options.publishAt ?? publishAtFor(editionDate));
+  const asOf = () => (rebuild ? publishAt : new Date());
+  // What a rebuild may read from the stores: news fetched by the night's last build attempt (a sweep since then
+  // also stores items Google News dates to that day, some of them months old) or shown by the night's edition,
+  // and filings filed by then (a later one is the next edition's late arrival).
+  const seenBy = seenByFor(covers);
+  const night = rebuild && existing ? nightUrls(existing.data) : [];
   // Outside 6 pm to midnight IST nothing is read, written or marked (a run delayed past midnight would build the new day).
-  const gate = writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
+  const gate = rebuild ? "ok" : writeGate(now, publishAt, existing?.publishAt ?? null, !!options.publishAt);
   if (gate !== "ok") return { status: gate, covers, notes: [] };
 
   await ensureFinancials();
@@ -595,7 +635,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     settle(getFilingsForDay(covers), null, "daily filings"),
     settle(getFilingsForDay(prevCovers), null, "daily filings, previous day"),
   ]);
-  for (const items of [dayLive, prevLive]) if (items?.length) await settle(storeFilings(items), 0, "daily store filings");
+  if (!rebuild?.dryRun) for (const items of [dayLive, prevLive]) if (items?.length) await settle(storeFilings(items), 0, "daily store filings");
 
   // Rows no edition has used yet, or this edition's own (a retry).
   const free = { OR: [{ editionCovers: null }, { editionCovers: coversDate }] };
@@ -628,8 +668,12 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
         "daily basket returns",
       ),
       settle(readBars([...companies.keys()], shiftDay(covers, -400), covers), null, "daily bars"),
-      prisma.storedHeadline.findMany({ where: { publishedAt: istWindow(covers), ...free } }),
-      prisma.storedFiling.findMany({ where: { filedAt: istWindow(covers), ...free } }),
+      prisma.storedHeadline.findMany({
+        where: rebuild
+          ? { publishedAt: istWindow(covers), AND: [free, { OR: [{ fetchedAt: { lte: seenBy } }, { url: { in: night } }] }] }
+          : { publishedAt: istWindow(covers), ...free },
+      }),
+      prisma.storedFiling.findMany({ where: { filedAt: rebuild ? { ...istWindow(covers), lte: seenBy } : istWindow(covers), ...free } }),
       prevBuilt ? prisma.storedFiling.findMany({ where: { filedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       prevBuilt ? prisma.storedHeadline.findMany({ where: { publishedAt: istWindow(prevCovers), ...free } }) : Promise.resolve([]),
       storedDeals(),
@@ -696,7 +740,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
       // The edition that covered the last close, if one was built and published (the line links to it only then).
       settle(prisma.dailyEdition.findUnique({ where: { covers: dayDate(lastClose) }, select: { editionDate: true, publishAt: true } }), null, "daily last close edition"),
     ]);
-    if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, new Date())) };
+    if (closes) data = { ...data, closed: closedPart(lastClose, closes, lastEditionOf(lastRow, asOf())) };
     else notes.push("closed: the last close did not load from the price store");
   }
   // A preview edition (out on a trading morning after a closed day) links other publishers' outlook pieces since the
@@ -704,7 +748,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   let spotlight = built.spotlight;
   if (built.preview) {
     const since = lastClose ? new Date(`${lastClose}T15:30:00+05:30`) : new Date(publishAt.getTime() - 4 * DAY_MS);
-    const articles = await settle(fetchOutlook(since, new Date()), null, "daily outlook");
+    const articles = await settle(fetchOutlook(since, asOf(), !!rebuild), null, "daily outlook");
     if (articles?.length) {
       data = withPreview(data, { session: editionDate, articles });
       spotlight = null;
@@ -720,8 +764,11 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   }
 
   // The gate again at the moment of writing: a build that runs past 12:00:00 am writes nothing.
-  if (writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
-  const merged = existing
+  if (!rebuild && writeGate(new Date(), publishAt, options.publishAt ? (existing?.publishAt ?? null) : null, !!options.publishAt) !== "ok") return { status: "published-already", covers, notes };
+  // A rebuild replaces the stored edition (keeping its calendar); the nightly retry merges with the first build.
+  const merged = rebuild
+    ? { data: keepFromNight(existing ? (existing.data as unknown as EditionData) : null, data), notes }
+    : existing
     ? mergeRetry({ data: existing.data as unknown as EditionData, notes: existing.notes, marketDay: existing.marketDay }, { data, notes, marketDay: built.marketDay })
     : { data, notes };
   // With a preview, the notes of the fallback it replaced (no pieces found, the spotlight not built) no longer apply.
@@ -732,6 +779,7 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
     notes: previewed ? [...merged.notes.filter((n) => !n.startsWith("preview: ") && !n.startsWith("spotlight: ")), ...(caveat ? [caveat] : [])] : merged.notes,
   };
   const status = final.notes.length ? "partial" : "built";
+  if (rebuild?.dryRun) return { status, covers, notes: final.notes, data: final.data };
   const row = {
     editionDate: dayDate(editionDate),
     publishAt,
@@ -745,8 +793,9 @@ export async function buildEdition(now: Date, options: { publishAt?: Date } = {}
   };
   await prisma.$transaction([
     prisma.dailyEdition.upsert({ where: { covers: coversDate }, create: { covers: coversDate, ...row }, update: row }),
-    prisma.storedHeadline.updateMany({ where: { url: { in: [...headlines, ...lateHeadlines].map((h) => h.url) } }, data: { editionCovers: coversDate } }),
-    prisma.storedFiling.updateMany({ where: { key: { in: [...(dayFilings ?? []), ...late].map((f) => f.key) } }, data: { editionCovers: coversDate } }),
+    // A rebuild keeps the night's late arrivals, so it marks only the covered day's own rows.
+    prisma.storedHeadline.updateMany({ where: { url: { in: [...headlines, ...(rebuild ? [] : lateHeadlines)].map((h) => h.url) } }, data: { editionCovers: coversDate } }),
+    prisma.storedFiling.updateMany({ where: { key: { in: [...(dayFilings ?? []), ...(rebuild ? [] : late)].map((f) => f.key) } }, data: { editionCovers: coversDate } }),
     // Prisma's 5 s default is too tight for the edition's JSON plus two marks over a slow link: a timeout rolls the whole edition back.
   ], { maxWait: 10_000, timeout: 30_000 });
   return { status, covers, notes: final.notes };

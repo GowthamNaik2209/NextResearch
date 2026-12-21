@@ -105,6 +105,8 @@ const PAPERWORK = /\b(insider trading|form c\b|regulation 7\s*\(2\)|reg\.? 7\s*\
 // Meets and calls: dropped only when the filing has nothing else (a results release that mentions
 // its earnings call is still results).
 const MEET = /\b((analysts?|investors?)( and (analysts?|investors?))? (meet|meeting|call)|con(ference)? call|earnings call)\b/i;
+// Employee stock option plans (grants, plan changes, the staff trust buying shares on the market) are paperwork.
+const ESOP = /\b(esops?|employee stock options?|stock options? (to|for) (the )?employees|employees'? (welfare|stock option) trust|stock option (plan|scheme))\b/i;
 const DEALS = /\b(acqui(re|red|res|sition)|merger|amalgamation|demerger|stake|joint venture|open offer|preferential|qip|rights issue)\b/i;
 const PAYOUTS = /\b(dividend|buy-?back|bonus|stock split|sub-division)\b/i;
 const RATINGS = /\b(credit rating|rating (agency|action)|reaffirmed|upgraded)\b/i;
@@ -128,6 +130,7 @@ export function classifyFiling(subject: string, text: string): FilingType | null
   if (s === "General Updates" || s === "Updates" || s === "Press Release" || s === "Press Release (Revised)") {
     if (PAPERWORK.test(text) || (MEET.test(text) && ALREADY_OUT.test(text))) return null;
     if (results) return "results";
+    if (ESOP.test(text)) return null;
     if (ORDERS.test(text)) return "orders";
     if (LEGAL.test(text)) return "other";
     if (DEALS.test(text)) return "deals";

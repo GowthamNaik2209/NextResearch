@@ -126,7 +126,7 @@ test("brief30: market day with failed market part has no market line; closed day
 });
 
 test("rankStories never guesses a company slug", () => {
-  const [a, b] = rankStories([cand({ ticker: "A", industry: "x" }), cand({ ticker: "B", industry: "y", companySlug: "b-co", companyName: "B Co", outlets: 0 })]);
+  const [a, b] = rankStories([cand({ ticker: "A", industry: "x", text: "Story A" }), cand({ ticker: "B", industry: "y", text: "Story B", companySlug: "b-co", companyName: "B Co", outlets: 0 })]);
   const by = Object.fromEntries([a, b].map((s) => [s.ticker, s]));
   assert.equal(by.A.companySlug, null);
   assert.equal(by.B.companySlug, "b-co");
@@ -191,7 +191,7 @@ test("weekWindowIst covers the seven IST days ending on D", () => {
 });
 
 test("rankStories can lift the per-industry cap", () => {
-  const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t }));
+  const cs = ["A", "B", "C", "D"].map((t) => cand({ ticker: t, url: t, text: `Story ${t}` }));
   assert.equal(rankStories(cs, 5).length, 2);
   assert.equal(rankStories(cs, 5, 5).length, 4);
 });
@@ -215,4 +215,52 @@ test("brief30: tiny and non-finite figures never print NaN", () => {
   assert.equal(lines[0], "Nifty 25,921, 0.00%; Sensex not available");
   const closed = brief30({ spotlight: { slug: "autos", name: "Automobiles", asOf: "2026-12-05", returns: [{ period: "1M", basketPct: -2e-7, niftyPct: NaN }], largest: [], highsThisWeek: [], headlines: [], filings: [] } }, false);
   assert.doesNotMatch(closed.join("\n"), /NaN|Infinity/);
+});
+
+test("In 30 seconds does not repeat the after-the-bell filing as an In the news line", () => {
+  const stories = ["S1", "S2", "S3", "S4"].map(own);
+  const after = { key: "k", ticker: "AFFLE", companyName: "Affle 3i", slug: "", sectorSlug: null, type: "deals", subject: "General Updates",
+    summary: "Affle 3i Limited provides an update on the Perion deal. More.", url: stories[1].url, filedAt: "2026-12-20T14:26:00.000Z", valueCr: null,
+    sizePct: null, sizeBasis: null, premiumPct: null, relatedParty: false, sizeLine: "Value not stated", lateOn: null };
+  const data: EditionData = { stories, lead: storyLead(stories[0]), afterBell: [after] };
+  for (const marketDay of [false, true]) {
+    const lines = brief30(data, marketDay);
+    assert.equal(lines.filter((l) => l.includes("S2")).length, 0, "the after-bell filing is not also In the news");
+    assert.ok(lines.includes("After the bell: Affle 3i provides an update on the Perion deal"), lines.join(" | "));
+  }
+});
+
+test("fitHeadline does not end on a dangling word", () => {
+  const t = "Zen Technologies announced Board approval for the acquisition of majority stakes in Dashagriv Aerospace and Traana Technologies";
+  assert.equal(fitHeadline(t), "Zen Technologies announced Board approval for the acquisition of majority stakes in Dashagriv Aerospace");
+});
+
+test("In 30 seconds: the after-the-bell line is never the lead's company, and no In the news line repeats its company", () => {
+  const s = (headline: string, ticker: string) => ({ ...own(headline), ticker });
+  const filing = (ticker: string, companyName: string, subject: string, url: string) => ({
+    key: url, ticker, companyName, slug: "", sectorSlug: null, type: "ratings", subject, summary: "", url, filedAt: "2026-12-13T14:00:00.000Z",
+    valueCr: null, sizePct: null, sizeBasis: null, premiumPct: null, relatedParty: false, sizeLine: null, lateOn: null,
+  });
+  // The lead is L&T Tech's filing; Affle's news story and Affle's filing are the same company.
+  const lead = s("LTTS: Credit Rating", "LTTS");
+  const stories = [lead, s("Affle 3i updates on Perion", "AFFLE"), s("Prime Focus: Change in Director(s)", "PFOCUS"), s("Hero story", "HEROMOTOCO")];
+  const data: EditionData = {
+    stories, lead: storyLead(lead),
+    afterBell: [filing("LTTS", "L&T Technology Services", "Credit Rating", lead.url), filing("AFFLE", "Affle 3i", "Acquisition", "https://x/affle-filing")],
+  };
+  const lines = brief30(data, false);
+  assert.ok(!lines.some((l) => l.includes("L&T Technology Services")), lines.join(" | "));
+  assert.ok(lines.includes("After the bell: Affle 3i, Acquisition"), lines.join(" | "));
+  assert.ok(!lines.some((l) => l.startsWith("In the news: Affle")), lines.join(" | "));
+});
+
+test("a story from a company with no industry carries no industry, not the ranking's placeholder key", () => {
+  const [s] = rankStories([cand({ ticker: "PFOCUS", industry: "?PFOCUS" })]);
+  assert.equal(s.sectorSlug, null);
+});
+
+test("one article tagged to two companies is one story", () => {
+  const text = "Adani Power, HAL, Vedanta among 10 best all-round wealth creators in 5 years";
+  const out = rankStories([cand({ ticker: "ADANIPOWER", industry: "energy", text, url: "u1" }), cand({ ticker: "HAL", industry: "aerospace", text, url: "u2" }), cand({ ticker: "X", industry: "banks", text: "Other" })]);
+  assert.deepEqual(out.map((s) => s.headline).sort(), ["Other", text].sort());
 });

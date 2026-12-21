@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseValueCr, sizeLine, sizeOf } from "./sizing";
-import { dedupeFilings, isRoundTrip } from "./clean";
+import { dedupeFilings, filingHeadline, isRoundTrip } from "./clean";
 
 test("values are read in ₹ crore", () => {
   assert.equal(parseValueCr("received orders aggregating to INR 4,397.69 Million from DRDO"), 439.769);
@@ -36,6 +36,9 @@ test("an unstated value is said so", () => {
   assert.equal(sizeLine({ type: "deals", subject: "Acquisition", summary: "acquisition of a subsidiary", valueCr: null }, co), "Value not stated");
   assert.equal(sizeLine({ type: "orders", subject: "", summary: "received an order", valueCr: null }, co), "Value not stated");
   assert.equal(sizeLine({ type: "management", subject: "", summary: "resignation", valueCr: null }, co), null);
+  // Two different amounts leave no single value, but the filing does state them.
+  const zen = "acquisition of majority stakes; Zen will invest up to Rs. 55.69 crore in Dashagriv and Rs. 13.77 crore in Traana";
+  assert.equal(sizeLine({ type: "deals", subject: "Press Release", summary: zen, valueCr: null }, co), null);
 });
 
 test("sizeOf returns the structured fields", () => {
@@ -68,4 +71,19 @@ test("repeats collapse and round trips are spotted", () => {
   const buy = { symbol: "TATAELXSI", clientName: "GRAVITON RESEARCH CAPITAL LLP", side: "BUY" as const, day: "2026-12-07" };
   assert.equal(isRoundTrip([buy, { ...buy, side: "SELL" }], buy), true);
   assert.equal(isRoundTrip([buy], buy), false);
+});
+
+test("a filing under a catch-all subject is headlined from its summary, not the bare subject", () => {
+  const affle = { companyName: "Affle 3i", type: "deals", subject: "General Updates", sizeLine: "Value not stated",
+    summary: "Affle 3i Limited provides an update on the acquisition of Perion Network Ltd by its wholly owned subsidiary. Perion received a competing proposal." };
+  assert.equal(filingHeadline(affle), "Affle 3i provides an update on the acquisition of Perion Network Ltd by its wholly owned subsidiary");
+  // "The Company" reads as the company's name; a summary that does not open with it gets the name in front.
+  assert.equal(filingHeadline({ ...affle, subject: "Press Release", summary: "The Company has won a Rs. 50 crore order from NHAI. More follows." }), "Affle 3i has won a Rs. 50 crore order from NHAI");
+  assert.equal(filingHeadline({ ...affle, subject: "Updates", summary: "Board approved a new plant at Pune Pvt. Ltd. premises. Next." }), "Affle 3i: Board approved a new plant at Pune Pvt. Ltd. premises");
+  // "Value not stated" is for the filings desk, never a headline; a real size stays.
+  assert.equal(filingHeadline({ ...affle, subject: "Acquisition", summary: "" }), "Affle 3i: Acquisition");
+  assert.equal(filingHeadline({ companyName: "Alpha Tech", type: "orders", subject: "Bagging/Receiving of orders/contracts", summary: "x", sizeLine: "10% of FY26 revenue" }), "Alpha Tech: Bagging/Receiving of orders/contracts (10% of FY26 revenue)");
+  assert.equal(filingHeadline({ companyName: "Alpha Tech", type: "deals", subject: "Acquisition", summary: "x", sizeLine: "Value not stated · related-party deal" }), "Alpha Tech: Acquisition (related-party deal)");
+  // Results keep their fixed wording.
+  assert.equal(filingHeadline({ companyName: "Alpha Tech", type: "results", subject: "General Updates", summary: "Alpha Tech Limited submitted results.", sizeLine: null }), "Alpha Tech: quarterly results filed");
 });

@@ -30,6 +30,11 @@ test("the bhavcopy parses NSE's spaced cells and drops rows without prices", () 
   assert.deepEqual(parseBhavcopy("nonsense\n1,2,3"), []);
 });
 
+test("a bhavcopy for another day is not that day's: NSE serves Friday's file under a weekend date", () => {
+  assert.equal(parseBhavcopy(BHAV, "2026-11-05").length, 6);
+  assert.deepEqual(parseBhavcopy(BHAV, "2026-11-08"), []);
+});
+
 test("breadth counts EQ and BE stocks only", () => {
   assert.deepEqual(breadth(parseBhavcopy(BHAV)), { up: 3, down: 1, flat: 1 });
 });

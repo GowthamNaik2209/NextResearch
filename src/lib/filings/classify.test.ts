@@ -35,6 +35,9 @@ test("catch-all updates are kept only when material", () => {
   // A meeting to consider results is a date, not results.
   assert.equal(classifyFiling("General Updates", "board meeting is scheduled on 5 December to consider the financial results"), null);
   assert.equal(classifyFiling("Press Release", "launched a new brand campaign"), "other");
+  // An employee stock option plan is paperwork, even when its trust buys shares on the market.
+  assert.equal(classifyFiling("Updates", "shareholders approved amendments to the ESOP Plan 2021, granting stock options to employees, and authorizing the Employees Welfare Trust for secondary market acquisition of equity shares"), null);
+  assert.equal(classifyFiling("Updates", "the board approved the acquisition of a 51% stake in Traana"), "deals");
 });
 
 test("IST timestamps", () => {

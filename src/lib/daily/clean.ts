@@ -99,3 +99,43 @@ export function groupByIndustry<T>(items: T[], slugOf: (t: T) => string | null, 
     .map(([slug, its]) => ({ slug, items: its }))
     .sort((x, y) => rank(x.slug) - rank(y.slug) || y.items.length - x.items.length || (x.slug && y.slug ? nameOf(x.slug).localeCompare(nameOf(y.slug)) : 0));
 }
+
+// NSE's catch-all subjects: the subject says nothing, the summary says what happened.
+const CATCH_ALL = new Set(["General Updates", "Updates", "Press Release", "Press Release (Revised)", "Outcome of Board Meeting"]);
+// A full stop after one of these does not end the sentence ("Pvt. Ltd.", "Rs. 50").
+const ABBREV = /\b(pvt|ltd|rs|no|co|inc|corp|mr|ms|mrs|dr|st|bros|viz|approx|govt|dept)$/i;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+type HeadlineIn = { companyName: string; type: string; subject: string; summary: string };
+
+/** The summary's first sentence, with the company's name (or "The Company") opening it. */
+function firstSentence(summary: string): string {
+  const t = summary.trim();
+  const re = /\.\s+(?=[A-Z])/g;
+  for (let m = re.exec(t); m; m = re.exec(t)) {
+    if (!ABBREV.test(t.slice(0, m.index))) return t.slice(0, m.index);
+  }
+  return t.replace(/\.$/, "");
+}
+
+/**
+ * A catch-all filing told from its summary: "Affle 3i provides an update on the acquisition of Perion Network Ltd
+ * by its wholly owned subsidiary". Null for any other subject, a results filing or an empty summary.
+ */
+export function filingSentence(f: HeadlineIn): string | null {
+  if (!CATCH_ALL.has(f.subject.trim()) || f.type === "results") return null;
+  const s = firstSentence(f.summary);
+  if (!s) return null;
+  const own = new RegExp(`^(the company|${escapeRe(f.companyName)}(\\s+(limited|ltd\\.?))?)\\b\\s*`, "i");
+  return own.test(s) ? s.replace(own, `${f.companyName} `).trim() : `${f.companyName}: ${s}`;
+}
+
+/**
+ * A filing as a story line: "Alpha Tech: Bagging/Receiving of orders/contracts (10% of FY26 revenue)", or the
+ * summary's first sentence for a catch-all subject. "Value not stated" stays on the filings desk, out of headlines.
+ */
+export function filingHeadline(f: HeadlineIn & { sizeLine: string | null }): string {
+  const base = filingSentence(f) ?? `${f.companyName}: ${f.type === "results" ? "quarterly results filed" : f.subject}`;
+  const size = (f.sizeLine ?? "").split(" · ").filter((p) => p && p !== "Value not stated").join(" · ");
+  return size ? `${base} (${size})` : base;
+}

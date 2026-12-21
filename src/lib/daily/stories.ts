@@ -1,6 +1,7 @@
 // Story ranking, the lead headline, the "In 30 seconds" box and the closed-day spotlight rotation.
 // Pure: the 11:15 pm build feeds it plain data. Wording is fixed templates in the house style.
 import { NOISE_TITLE } from "@/lib/live/news";
+import { filingSentence } from "./clean";
 import { NOT_AVAILABLE, roundFixed, signedCr, signedPct } from "./format";
 import { shortName } from "./short-names";
 import { isNewHigh, type Bar } from "./tape";
@@ -40,7 +41,8 @@ export function fitHeadline(s: string, max = 110): string {
   const cut = t.slice(0, max + 1);
   const sp = cut.lastIndexOf(" ");
   const head = sp > 0 ? cut.slice(0, sp) : t.slice(0, max);
-  return head.replace(/[\s,;:\-–—]+$/, "");
+  // A cut headline never ends on a joining word ("... Dashagriv Aerospace and").
+  return head.replace(/[\s,;:\-–—]+$/, "").replace(/(\s+(and|or|of|the|in|for|to|a|an|with|by|on|at|from|as|its|their))+$/i, "");
 }
 
 function score(c: StoryCandidate): number {
@@ -61,10 +63,15 @@ export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER
   const perCompany = new Map<string, number>();
   const perIndustry = new Map<string, number>();
   const out: Story[] = [];
+  // One article tagged to several companies (a list of names) is stored once per company: it runs once.
+  const seenText = new Set<string>();
+  const textKey = (t: string) => t.toLowerCase().replace(/\s+/g, " ").trim();
   for (const { c, score: sc } of scored) {
     if (out.length >= n) break;
+    if (seenText.has(textKey(c.text))) continue;
     if ((perCompany.get(c.ticker) ?? 0) >= PER_COMPANY) continue;
     if ((perIndustry.get(c.industry) ?? 0) >= perIndustryCap) continue;
+    seenText.add(textKey(c.text));
     perCompany.set(c.ticker, (perCompany.get(c.ticker) ?? 0) + 1);
     perIndustry.set(c.industry, (perIndustry.get(c.industry) ?? 0) + 1);
     out.push({
@@ -75,7 +82,8 @@ export function rankStories(cands: StoryCandidate[], n = 7, perIndustryCap = PER
       ticker: c.ticker,
       companyName: c.companyName ?? null,
       companySlug: c.companySlug ?? null,
-      sectorSlug: c.industry,
+      // "?TICKER" is the build's per-company stand-in for a missing industry (for the cap above), never a page's tag.
+      sectorSlug: c.industry.startsWith("?") ? null : c.industry,
       score: sc,
     });
   }
@@ -156,9 +164,12 @@ const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
 export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
   // "In the news" lines are the stories after the lead (spec: In 30 seconds uses the next stories).
-  const stories = storiesAfterLead(e);
-  const after = e.afterBell?.[0];
-  const afterLine = after ? `After the bell: ${after.companyName}, ${after.subject}${sizeWords(after)}` : "";
+  // The after-the-bell line is the newest late filing that is not the lead's own company; it has its own line, so
+  // no "In the news" line repeats that company (another outlet's story on the same news).
+  const leadTicker = e.lead?.storyUrl ? (e.stories?.find((s) => s.url === e.lead!.storyUrl)?.ticker ?? null) : null;
+  const after = e.afterBell?.find((f) => f.url !== e.lead?.storyUrl && (!leadTicker || f.ticker !== leadTicker));
+  const stories = storiesAfterLead(e).filter((s) => !after || (s.url !== after.url && s.ticker !== after.ticker));
+  const afterLine = after ? `After the bell: ${filingSentence(after) ?? `${after.companyName}, ${after.subject}`}${sizeWords(after)}` : "";
   const highs = e.tape ? e.tape.highs.reduce((s, x) => s + x.count, 0) : null;
   const lows = e.tape ? e.tape.lows.reduce((s, x) => s + x.count, 0) : null;
   const best = [...(e.results?.reported ?? [])].filter((r) => r.netProfit != null).sort((a, b) => (b.netProfit ?? 0) - (a.netProfit ?? 0))[0];
