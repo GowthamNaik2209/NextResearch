@@ -291,7 +291,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
   // Headlines stored before a news rule was added are checked again here, so they never reach an edition.
   const onTopic = (h: StoredHeadline) => {
     const c = co(h.ticker);
-    return !c || isCompanyHeadline(h.headline, { name: c.name, ticker: h.ticker }, h.source);
+    return !c || isCompanyHeadline(h.headline, { name: c.name, ticker: h.ticker }, h.source, h.publishedAt.getTime());
   };
   const dayHeads = i.headlines.filter((h) => istDay(h.publishedAt.getTime()) === D && onTopic(h));
   const sources = new Map<string, Set<string>>();
