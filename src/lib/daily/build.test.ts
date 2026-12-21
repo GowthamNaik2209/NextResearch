@@ -460,3 +460,17 @@ test("a stored preview without an articles list is a malformed edition (the page
   assert.equal(isEditionData({ preview: {} }), false);
   assert.equal(isEditionData({ preview: [] }), false);
 });
+
+test("a filing stored before a filing rule was added is checked again, so it never reaches an edition", () => {
+  const esop = "JSW Steel Limited intimates that shareholders approved amendments to the ESOP Plan 2021, granting stock options to employees and authorizing the Employees Welfare Trust for secondary market acquisition of equity shares.";
+  const out = assembleEdition(
+    inputs({
+      filings: [
+        filing({ key: "esop", url: "u-esop", type: "deals", subject: "Updates", filedAt: at("16:05"), summary: esop }),
+        filing({ key: "ok", url: "u-ok", filedAt: at("16:10"), summary: "AAA has received an order worth Rs 500 crore", valueCr: 500 }),
+      ],
+    }),
+  );
+  assert.deepEqual(out.data.filings?.map((f) => f.key), ["ok"]);
+  assert.ok(!out.data.stories?.some((s) => s.url === "u-esop"));
+});

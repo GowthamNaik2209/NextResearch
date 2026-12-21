@@ -68,6 +68,8 @@ export function sizeLine(f: FilingIn, co: CompanyIn): string | null {
   if (s.premiumPct !== null) parts.push(`${fmtPct(s.premiumPct)} ${s.premiumPct >= 0 ? "above" : "below"} the day's close`);
   if (s.sizePct !== null && s.sizeBasis) parts.push(`${fmtPct(s.sizePct)} ${BASIS_TEXT[s.sizeBasis](co.fy)}`);
   if (s.relatedParty) parts.push("related-party deal");
-  if (f.valueCr === null && (parts.length || f.type === "deals" || f.type === "orders")) parts.unshift("Value not stated");
+  // Several different amounts leave valueCr null, but the filing does state them: "not stated" only when it names none.
+  const statesNone = !new RegExp(AMOUNT.source, "i").test(f.summary);
+  if (f.valueCr === null && statesNone && (parts.length || f.type === "deals" || f.type === "orders")) parts.unshift("Value not stated");
   return parts.length ? parts.join(" · ") : null;
 }

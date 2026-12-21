@@ -1,6 +1,7 @@
 // Story ranking, the lead headline, the "In 30 seconds" box and the closed-day spotlight rotation.
 // Pure: the 11:15 pm build feeds it plain data. Wording is fixed templates in the house style.
 import { NOISE_TITLE } from "@/lib/live/news";
+import { filingSentence } from "./clean";
 import { NOT_AVAILABLE, roundFixed, signedCr, signedPct } from "./format";
 import { shortName } from "./short-names";
 import { isNewHigh, type Bar } from "./tape";
@@ -40,7 +41,8 @@ export function fitHeadline(s: string, max = 110): string {
   const cut = t.slice(0, max + 1);
   const sp = cut.lastIndexOf(" ");
   const head = sp > 0 ? cut.slice(0, sp) : t.slice(0, max);
-  return head.replace(/[\s,;:\-–—]+$/, "");
+  // A cut headline never ends on a joining word ("... Dashagriv Aerospace and").
+  return head.replace(/[\s,;:\-–—]+$/, "").replace(/(\s+(and|or|of|the|in|for|to|a|an|with|by|on|at|from|as|its|their))+$/i, "");
 }
 
 function score(c: StoryCandidate): number {
@@ -156,9 +158,10 @@ const sizeWords = (f: { sizePct: number | null; sizeBasis: string | null }) =>
 export function brief30(e: EditionData, marketDay: boolean, personal?: string): string[] {
   const m = e.market;
   // "In the news" lines are the stories after the lead (spec: In 30 seconds uses the next stories).
-  const stories = storiesAfterLead(e);
   const after = e.afterBell?.[0];
-  const afterLine = after ? `After the bell: ${after.companyName}, ${after.subject}${sizeWords(after)}` : "";
+  // The after-the-bell filing has its own line, so it is not also an "In the news" line.
+  const stories = storiesAfterLead(e).filter((s) => !after || s.url !== after.url);
+  const afterLine = after ? `After the bell: ${filingSentence(after) ?? `${after.companyName}, ${after.subject}`}${sizeWords(after)}` : "";
   const highs = e.tape ? e.tape.highs.reduce((s, x) => s + x.count, 0) : null;
   const lows = e.tape ? e.tape.lows.reduce((s, x) => s + x.count, 0) : null;
   const best = [...(e.results?.reported ?? [])].filter((r) => r.netProfit != null).sort((a, b) => (b.netProfit ?? 0) - (a.netProfit ?? 0))[0];

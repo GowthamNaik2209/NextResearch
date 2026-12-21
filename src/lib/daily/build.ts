@@ -8,7 +8,7 @@
 // the covered day (and the previous day's late arrivals) with this edition's covered day.
 import type { StoredFiling, StoredHeadline } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import type { FilingType } from "@/lib/filings/classify";
+import { classifyFiling, type FilingType } from "@/lib/filings/classify";
 import { ensureFinancials } from "@/lib/financials/load";
 import { breadth as breadthOf, fetchBhavcopy } from "@/lib/brief/bhavcopy";
 import { mailerReady, sendBatch, type OutMail } from "@/lib/brief/mailer";
@@ -25,7 +25,7 @@ import { companySlug, getCompanyPage } from "@/lib/sector-content/companies";
 import { listCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { weekAhead, windowAhead } from "./calendar";
-import { dedupeFilings, isRoundTrip } from "./clean";
+import { dedupeFilings, filingHeadline, isRoundTrip } from "./clean";
 import { buildCovers, editionDateFor, isPublished, istDay, publishAtFor } from "./dates";
 import { pickLate, storeFilings } from "./filings-store";
 import { signedPct } from "./format";
@@ -239,15 +239,11 @@ function netDeals(deals: DealView[]): FlowsPart["deals"] {
     .sort((a, b) => b.valueCr - a.valueCr);
 }
 
-const material = (f: StoredFiling) => f.type !== "other";
+// Filings stored before a filing rule was added are checked again here, so they never reach an edition.
+const material = (f: StoredFiling) => f.type !== "other" && classifyFiling(f.subject, f.summary) !== null;
 const oldestFirst = (a: StoredFiling, b: StoredFiling) => a.filedAt.getTime() - b.filedAt.getTime();
 const newestFirst = <T extends { filedAt: string }>(a: T, b: T) => Date.parse(b.filedAt) - Date.parse(a.filedAt);
 
-/** A filing as a story line: "Alpha Tech: Bagging/Receiving of orders/contracts (10% of FY26 revenue)". */
-function filingText(f: SizedFiling): string {
-  const what = f.type === "results" ? "quarterly results filed" : f.subject;
-  return `${f.companyName}: ${what}${f.sizeLine ? ` (${f.sizeLine})` : ""}`;
-}
 
 export function assembleEdition(i: EditionInputs): Assembled {
   const D = i.covers;
@@ -306,7 +302,7 @@ export function assembleEdition(i: EditionInputs): Assembled {
     movePct: dayMove(h.ticker), companyName: co(h.ticker)?.name ?? null, companySlug: co(h.ticker)?.slug ?? null,
   });
   const filingCand = (f: SizedFiling): StoryCandidate => ({
-    kind: "filing", ticker: f.ticker, industry: f.sectorSlug ?? `?${f.ticker}`, text: filingText(f), source: "NSE filing", url: f.url,
+    kind: "filing", ticker: f.ticker, industry: f.sectorSlug ?? `?${f.ticker}`, text: filingHeadline(f), source: "NSE filing", url: f.url,
     ts: Date.parse(f.filedAt), mcapCr: co(f.ticker)?.mcapCr ?? null, sizePctOfRevenue: f.sizeBasis === "revenue" ? f.sizePct : null,
     outlets: 1, movePct: dayMove(f.ticker), companyName: co(f.ticker)?.name ?? null, companySlug: co(f.ticker)?.slug ?? null,
   });

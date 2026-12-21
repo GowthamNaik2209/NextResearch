@@ -48,6 +48,9 @@ test("parseIndiaVix reads the close and the previous close from NSE's file", () 
   assert.deepEqual(parseIndiaVix(csv), { close: 15.06, prev: 15.31 });
   assert.equal(parseIndiaVix(csv.replace("India VIX", "INDIA vix"))?.close, 15.06);
   assert.equal(parseIndiaVix("Index Name,Closing Index Value,Points Change\nNifty 50,1,1\n"), null);
+  // The file is dated 04-12-2026: it is that day's VIX, not a later day's.
+  assert.equal(parseIndiaVix(csv, "2026-12-04")?.close, 15.06);
+  assert.equal(parseIndiaVix(csv, "2026-12-06"), null);
 });
 
 test("tape: highs grouped by home industry, spikes with round trips, top movers", () => {
