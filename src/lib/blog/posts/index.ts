@@ -2,10 +2,11 @@ import type { BlogPost } from "../types";
 import { atlasVol1Issue1 } from "./atlas-vol-1-issue-1";
 import { atlasVol1Issue2 } from "./atlas-vol-1-issue-2";
 import { atlasVol1Issue3 } from "./atlas-vol-1-issue-3";
+import { atlasVol1Issue4 } from "./atlas-vol-1-issue-4";
 
 export type { BlogPost, BlogSection } from "../types";
 
-const POSTS: BlogPost[] = [atlasVol1Issue1, atlasVol1Issue2, atlasVol1Issue3];
+const POSTS: BlogPost[] = [atlasVol1Issue1, atlasVol1Issue2, atlasVol1Issue3, atlasVol1Issue4];
 
 /** All posts, newest first (ties keep registry order). */
 export function listPosts(): BlogPost[] {
