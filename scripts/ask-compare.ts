@@ -3,8 +3,8 @@
 // questions' own truth and prints an estimate.
 //
 //   npx tsx --env-file=.env scripts/ask-compare.ts                     check the questions, no model called
-//   npx tsx --env-file=.env scripts/ask-compare.ts --go                all three models
-//   npx tsx --env-file=.env scripts/ask-compare.ts --go --model=haiku  one of them
+//   npx tsx --env-file=.env scripts/ask-compare.ts --go                the model readers get
+//   npx tsx --env-file=.env scripts/ask-compare.ts --go --model=sonnet another one (opus, sonnet, haiku, or all)
 //
 // Answers are written to ask-compare.json (git-ignored) to be read by a person: the automatic check only
 // sees whether the right names and figures are there. Company figures are read once and kept in memory; the
@@ -12,7 +12,7 @@
 import "./ask-cache";
 import { writeFileSync } from "node:fs";
 import { askQuestion, type Spent } from "../src/lib/assistant/ask";
-import { ASK_MODELS, sendTo, type AskModel } from "../src/lib/assistant/claude";
+import { ASK_MODELS, MODEL, sendTo, type AskModel } from "../src/lib/assistant/claude";
 import { ensureRiskStats } from "../src/lib/baskets/projection-risk-data";
 import type { Lookup } from "../src/lib/assistant/lookups";
 import type { AskReply, AskTurn } from "../src/lib/assistant/types";
@@ -63,7 +63,7 @@ function wrong(a: Ask, t: Truth, r: AskReply, failed: string | null): string[] {
 
 async function main() {
   const arg = process.argv.find((x) => x.startsWith("--model="))?.slice(8);
-  const models = ASK_MODELS.filter((m) => !arg || m.includes(arg));
+  const models = ASK_MODELS.filter((m) => (arg ? arg === "all" || m.includes(arg) : m === MODEL));
   await installFinancialsFromDatabase();
   // The running site has these cached; a script works them out from every company's prices (a minute or two).
   await ensureRiskStats({ waitMs: 240_000 });
@@ -73,7 +73,7 @@ async function main() {
   console.log(`${QUESTIONS.length} questions, truth found for the ${QUESTIONS.filter((a) => a.top || a.cells).length} that have one.`);
   if (!process.argv.includes("--go")) {
     QUESTIONS.forEach((a, i) => (a.top || a.cells) && console.log(`- ${a.q} -> ${[...truths[i].rows, ...truths[i].cells.map((c) => `${c.name} ${c.cells.join(" ")}`)].join(", ")}`));
-    console.log("Nothing was sent. Add --go to ask the models (about $8 for all three: Opus $5, Sonnet $3, Haiku 10 cents).");
+    console.log(`Nothing was sent. Add --go to ask ${models.join(", ")} (rough cost: Haiku 10 cents, Sonnet $3, Opus $5).`);
     return;
   }
 

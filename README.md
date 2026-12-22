@@ -41,7 +41,7 @@ the company table in (`scripts/refresh-financials.ts --add=...`, or a dump of th
 | `npm run db:migrate` / `db:seed` | Prisma migration / seed (writes to the shared live database - ask first) |
 | `npx tsx prisma/extract-source-data.ts` | Regenerate `extracted.json` and `news.json` from `products.ts` |
 | `npx tsx scripts/check-report.ts <slug>` | Check one research deck |
-| `npx tsx --env-file=.env scripts/ask-compare.ts` | Check the 40 Ask NextResearch questions; `--go` puts them to each Claude model (spends API credits) |
+| `npx tsx --env-file=.env scripts/ask-compare.ts` | Check the 40 Ask NextResearch questions; `--go` puts them to the chat's Claude model (spends API credits) |
 
 Before opening a PR: `npx tsc --noEmit && npx eslint src scripts && npm test && npm run validate:content`,
 then `next build` and the QA routine in [docs/PLAYBOOK.md](docs/PLAYBOOK.md).

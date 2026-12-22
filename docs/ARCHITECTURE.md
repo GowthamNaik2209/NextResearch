@@ -342,7 +342,7 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
   links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`),
   never their text. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
-  model, run `scripts/ask-compare.ts --go` and set `MODEL`.
+  model (Haiku 5.5, the cheapest), run `scripts/ask-compare.ts --go --model=<name>` and set `MODEL`.
 - **Crons**: every scheduled job, its time and its status codes are in the next section.
 
 ### Cron jobs - `vercel.json`

@@ -32,7 +32,7 @@ compare named companies, industry returns, news and filings, FII/DII flows.
 ## Limits, cost, privacy
 - 20 typed questions a reader a day (`AskUsage`: user, day, count; no question text). Needs a migration: owner's OK first.
 - API error, no credits, limit unreadable: page links, never a blank. Search and ready-made questions keep working.
-- Model: Haiku 5.5, Sonnet 5.6 and Opus 5.6 on the same 40 questions; the cheapest that gets them right.
+- Model: Haiku 5.5, Sonnet 5.6 and Opus 5.6 on the same 40 questions; the cheapest that gets them right. Owner, 22 Dec 2026: start with the cheapest, Haiku 5.5, and move up only if its answers fall short.
 
 ## Approaches considered
 - **Lookups (picked):** handles rankings, comparisons and follow-ups; two or three model calls a question.
