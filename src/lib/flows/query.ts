@@ -549,14 +549,16 @@ export async function getWatchlistFlows(userId: string | null, period: Period, f
     select: { company: { select: { ticker: true, name: true } } },
     orderBy: { addedAt: "desc" },
   });
+  return { signedIn: true, rows: await flowsForStocks(saved.map((s) => s.company), period, from) };
+}
+
+/** Each given stock's latest stake move and its deals since `from`, in the order given (the card above and Ask NextResearch). */
+export async function flowsForStocks(stocks: { ticker: string; name: string }[], period: Period, from: Date): Promise<WatchRow[]> {
   const known = companiesInView();
   const [all, dealList] = await Promise.all([safe("stakes", filings), safe("deals", deals)]);
   const moves = all ? stakeMoves(all, period) : null;
-  return {
-    signedIn: true,
-    rows: saved.map((s) => {
-      const c = known.get(s.company.ticker) ?? { ticker: s.company.ticker, name: s.company.name, sectorSlug: "", sectorName: "" };
-      return { ...c, stake: moves?.get(c.ticker) ?? null, deals: dealList?.filter((d) => d.ticker === c.ticker && d.day >= from) ?? [] };
-    }),
-  };
+  return stocks.map((s) => {
+    const c = known.get(s.ticker) ?? { ticker: s.ticker, name: s.name, sectorSlug: "", sectorName: "" };
+    return { ...c, stake: moves?.get(c.ticker) ?? null, deals: dealList?.filter((d) => d.ticker === c.ticker && d.day >= from) ?? [] };
+  });
 }

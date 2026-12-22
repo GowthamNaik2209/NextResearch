@@ -5,6 +5,7 @@ import { readAskBody } from "@/lib/assistant/request";
 import type { AskEvent, AskStatus } from "@/lib/assistant/types";
 import { DAILY_LIMIT } from "@/lib/assistant/types";
 import { giveBack, takeQuestion } from "@/lib/assistant/usage";
+import { savedReader } from "@/lib/assistant/watchlist";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureProfile } from "@/lib/profile";
@@ -48,7 +49,7 @@ export async function POST(req: NextRequest) {
         } catch {}
       };
       try {
-        const { reply, failed, spent } = await askQuestion({ question: body.question, pageKey: body.page, turns: body.turns, send: sendTo(), signal: stop, onStep: (step) => send({ step }) });
+        const { reply, failed, spent } = await askQuestion({ question: body.question, pageKey: body.page, turns: body.turns, send: sendTo(), signal: stop, saved: savedReader(user.id), onStep: (step) => send({ step }) });
         // Only a question the model never took is free: a failed or abandoned answer still cost credits.
         const free = !!failed && spent.calls === 0 && !req.signal.aborted;
         if (free) await giveBack(user.id);

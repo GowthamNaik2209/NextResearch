@@ -5,7 +5,7 @@ import { listSectors } from "../sector-content";
 import { memoByFinancials } from "../financials/store";
 import { PERIODS } from "../baskets/periods";
 import { GUIDE } from "./guide";
-import { METRIC_LIST, compareCompanies, fundFlows, industryReturns, latestNews, openPage, rankCompanies, type Filter, type Lookup } from "./lookups";
+import { METRIC_LIST, compareCompanies, fundFlows, industryReturns, latestNews, openPage, rankCompanies, isWatchlist, type Filter, type Lookup, type ReadSaved } from "./lookups";
 
 type Beta = Anthropic.Beta.Messages.BetaMessage;
 export type Msg = Anthropic.Beta.Messages.BetaMessageParam;
@@ -34,7 +34,7 @@ export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
     page: text('A name or ticker ("HBL Engineering", "HAL", "Zepto IPO"), or a key from the lists: "sector:<slug>", "guide:<id>", "ipos" for the IPO list.'),
   }),
   tool("rank_companies", "Rank or screen covered companies on one figure, in one industry or across all of them. Use it for highest, lowest, best, cheapest, biggest, or any condition on a figure.", {
-    where: text('An industry, policy or index slug, or "all".'),
+    where: text('An industry, policy or index slug, "all", or "watchlist" for the stocks the reader has saved.'),
     sort_by: text("The figure id to rank by."),
     order: { type: "string", enum: ["highest", "lowest"] },
     columns: strings("Up to 5 more figure ids worth showing beside it. Empty for none."),
@@ -57,12 +57,12 @@ export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
   }),
   tool("industry_returns", "Returns of every covered industry and policy over one period, best first, against the Nifty 50.", { period: { type: "string", enum: [...PERIODS] } }),
   tool("latest_news", "Latest headlines or exchange filings on a company, an industry, or everything covered.", {
-    about: text('A company or industry, or "all".'),
+    about: text('A company or industry, "all", or "watchlist" for the stocks the reader has saved.'),
     kind: { type: "string", enum: ["news", "filings"] },
   }),
-  tool("fund_flows", "What foreign (FII) and domestic (DII) institutions bought and sold over one period: the whole market, by sector, and the companies whose stakes moved most.", {
+  tool("fund_flows", "What foreign (FII) and domestic (DII) institutions bought and sold over one period: the whole market, by sector, and the companies whose stakes moved most. For the reader's watchlist: the stakes, changes and deals in each saved stock.", {
     period: { type: "string", enum: [...PERIODS] },
-    where: text('An industry slug for its companies, or "all".'),
+    where: text('An industry slug for its companies, "all", or "watchlist" for the stocks the reader has saved.'),
   }),
 ];
 
@@ -70,6 +70,12 @@ export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
 export function stepFor(name: string, input: Record<string, unknown>): string {
   const s = (v: unknown) => String(v ?? "").replace(/^(sector|company|ipo|guide):/, "").slice(0, 60);
   if (name === "open_page") return `Reading ${nameOf(s(input.page))}`;
+  const place = name === "latest_news" ? input.about : input.where;
+  if (typeof place === "string" && isWatchlist(place)) {
+    if (name === "rank_companies") return "Ranking your watchlist";
+    if (name === "latest_news") return input.kind === "filings" ? "Checking filings on your watchlist" : "Checking news on your watchlist";
+    if (name === "fund_flows") return "Checking fund flows on your watchlist";
+  }
   if (name === "rank_companies") return s(input.where) === "all" ? "Ranking all covered companies" : `Ranking companies in ${nameOf(s(input.where))}`;
   if (name === "compare_companies") return `Comparing ${(Array.isArray(input.companies) ? input.companies : []).map(s).slice(0, 3).join(", ")}`;
   if (name === "industry_returns") return "Comparing industries";
@@ -80,7 +86,7 @@ export function stepFor(name: string, input: Record<string, unknown>): string {
 const nameOf = (slug: string) => listSectors().find((x) => x.slug === slug)?.name ?? slug;
 
 /** Runs one lookup. Bad input or a failure answers in words, so the model can try something else. */
-export async function runTool(name: string, raw: unknown): Promise<Lookup> {
+export async function runTool(name: string, raw: unknown, saved?: ReadSaved): Promise<Lookup> {
   const i = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const str = (k: string) => (typeof i[k] === "string" ? (i[k] as string) : "");
   const list = (k: string) => (Array.isArray(i[k]) ? (i[k] as unknown[]).filter((x): x is string => typeof x === "string") : []);
@@ -90,16 +96,16 @@ export async function runTool(name: string, raw: unknown): Promise<Lookup> {
         return openPage(str("page"));
       case "rank_companies": {
         const filters = (Array.isArray(i.filters) ? i.filters : []).filter((f): f is Filter => !!f && typeof f.metric === "string" && (f.op === "above" || f.op === "below") && Number.isFinite(f.value));
-        return await rankCompanies({ where: str("where"), sort_by: str("sort_by"), order: str("order") === "lowest" ? "lowest" : "highest", columns: list("columns"), filters, layer: str("layer"), limit: Number(i.limit) || 5 });
+        return await rankCompanies({ where: str("where"), sort_by: str("sort_by"), order: str("order") === "lowest" ? "lowest" : "highest", columns: list("columns"), filters, layer: str("layer"), limit: Number(i.limit) || 5 }, saved);
       }
       case "compare_companies":
         return await compareCompanies({ companies: list("companies"), columns: list("columns") });
       case "industry_returns":
         return await industryReturns(str("period"));
       case "latest_news":
-        return await latestNews(str("about"), str("kind") === "filings" ? "filings" : "news");
+        return await latestNews(str("about"), str("kind") === "filings" ? "filings" : "news", saved);
       case "fund_flows":
-        return await fundFlows(str("period"), str("where"));
+        return await fundFlows(str("period"), str("where"), saved);
     }
   } catch (e) {
     console.error(`[ask] ${name} failed`, e instanceof Error ? e.message : e);
@@ -136,6 +142,7 @@ How to answer
 - "Who gets paid" or "who benefits" questions: open the industry's page, and name the layers and the companies in them.
 - An industry here is its whole supply chain, so it includes companies that supply it: Infosys and TCS are in Banks & NBFCs. Each company's line gives its layer in brackets. When a question is about one kind of company ("which bank", "which steel maker"), rank inside the layers that hold them (where "banks", layer "bank").
 - Questions that lean on the last answer ("which of those is cheapest?") mean the companies in it.
+- "My watchlist", "my stocks" or "stocks I saved" means the stocks the reader has saved on NextResearch: use "watchlist" as the place in rank_companies, latest_news or fund_flows. Use it only when the question is about them. If the watchlist is empty or can't be read, say that; don't answer for the whole market instead. You can't see the reader's baskets or what they own.
 - For a question about the page the reader has open ("is it expensive?"), use that page.
 
 What you don't do

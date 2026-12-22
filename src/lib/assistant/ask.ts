@@ -8,6 +8,7 @@ import { runTool, stepFor, type Msg, type Reply, type Send } from "./claude";
 import { buildContext } from "./contexts";
 import { findKeys, hrefForKey } from "./find";
 import { guideTopic } from "./guide";
+import type { ReadSaved } from "./lookups";
 import { coveredNames } from "./names";
 import { MAX_TURNS, type AskLink, type AskReply, type AskTable, type AskTurn } from "./types";
 
@@ -64,7 +65,7 @@ function parse(r: Reply): Written | null {
 const goodFollowups = (xs: string[], asked: string) =>
   [...new Set(xs.map((x) => x.trim()))].filter((x) => x.length > 8 && x.length <= 90 && x.toLowerCase() !== asked.toLowerCase() && !/\bshould (?:i|we|you|one)\b/i.test(x) && !problemsWith(x, { facts: [], names: [], question: "" }).length).slice(0, 2);
 
-export async function askQuestion(o: { question: string; pageKey: string; turns: AskTurn[]; send: Send; signal: AbortSignal; onStep?: (s: string) => void; now?: Date }): Promise<Outcome> {
+export async function askQuestion(o: { question: string; pageKey: string; turns: AskTurn[]; send: Send; signal: AbortSignal; onStep?: (s: string) => void; now?: Date; /** The signed-in reader's watchlist, read only if a lookup asks for it. */ saved?: ReadSaved }): Promise<Outcome> {
   const { question, pageKey, send, signal } = o;
   const past = history(o.turns);
   const page = buildContext(pageKey);
@@ -112,7 +113,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
         uses.map(async (u, n) => {
           if (looked + n >= MAX_CALLS) return { u, got: null };
           o.onStep?.(stepFor(u.name, (u.input ?? {}) as Record<string, unknown>));
-          return { u, got: await runTool(u.name, u.input) };
+          return { u, got: await runTool(u.name, u.input, o.saved) };
         }),
       );
       looked += uses.length;

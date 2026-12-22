@@ -2,11 +2,11 @@
 // plain fact lines for the model, plus (where rows help) a table our own code draws. The model never
 // writes a table and never sees a figure the site doesn't show; ./check.ts holds its answer to these lines.
 import { readBasketReturnsCached } from "../baskets/basket-returns";
-import { PERIODS, isPeriod } from "../baskets/periods";
-import { getFlowsData } from "../flows/query";
+import { PERIODS, isPeriod, type Period } from "../baskets/periods";
+import { flowsForStocks, getFlowsData } from "../flows/query";
 import { NA, croreShort, fmtDay, signedCroreShort, signedPct } from "../format";
 import { getFilingsForTickers, getLatestFilings } from "../live/filings";
-import { getCompanyNews, getLatestNews } from "../live/news";
+import { getCompanyNews, getLatestNews, getNewsForTickers } from "../live/news";
 import { formatNewsDate } from "../live/news-date";
 import { buildProTable } from "../protables/build";
 import { PRO_METRIC_BY_ID, PRO_METRICS, type ProMetric } from "../protables/catalogue";
@@ -22,7 +22,7 @@ import { companyLinkKey } from "../sector-content/core";
 import { buildContext } from "./contexts";
 import { guideTopic } from "./guide";
 import { couldBe, hrefForKey, resolveKey, resolveSector } from "./find";
-import type { AskLink, AskTable } from "./types";
+import { MAX_TABLE_ROWS, type AskLink, type AskTable, type Saved } from "./types";
 
 export type Lookup = {
   /** What the model reads, one figure-bearing statement a line. */
@@ -52,6 +52,22 @@ async function within<T>(p: Promise<T>, ms = SLOW_MS): Promise<T | null> {
 
 const sectorLink = (slug: string): AskLink => ({ title: getSector(slug)?.name ?? slug, href: `/sector/${slug}` });
 const companyLink = (ticker: string, name: string): AskLink => ({ title: name, href: `/company/${companySlug(ticker)}` });
+
+// ------------------------------------------------------------------ the reader's watchlist
+
+/** The signed-in reader's saved stocks, newest first; null when they can't be read. */
+export type ReadSaved = () => Promise<Saved[] | null>;
+const WATCHLIST: AskLink = { title: "Your watchlist", href: "/watchlist" };
+/** "watchlist", "my watchlist", "your watch list": the reader's own stocks as the place to look. */
+export const isWatchlist = (where: string) => /^\s*(?:(?:my|your|the|reader['’]?s?)\s+)*watch\s?list\s*$/i.test(where);
+
+/** The saved stocks, or why there are none to look at: never the whole market in their place. */
+async function savedStocks(saved?: ReadSaved): Promise<Saved[] | Lookup> {
+  const list = saved ? await within(saved()) : null;
+  if (!list) return { ...NOTHING("The reader's watchlist could not be read just now."), links: [WATCHLIST] };
+  if (!list.length) return { ...NOTHING("The reader's watchlist is empty. The heart beside any company saves it there."), links: [WATCHLIST] };
+  return list;
+}
 
 // ------------------------------------------------------------------ one page
 
@@ -178,18 +194,27 @@ function distorted(r: ProRow, ids: string[]): boolean {
 const FALLS = new Set(["fromHigh52", "maxFall1y", "maxFall3y"]);
 
 /** The top (or bottom) covered companies of one industry, or of all of them, on one figure. */
-export async function rankCompanies(i: RankInput): Promise<Lookup> {
+export async function rankCompanies(i: RankInput, saved?: ReadSaved): Promise<Lookup> {
   const sort = PRO_METRIC_BY_ID.get(i.sort_by);
   if (!sort || sort.format === "text" || sort.format === "yesNo") return NOTHING(`"${i.sort_by}" is not a figure companies can be ranked by.`);
-  const everywhere = i.where.trim().toLowerCase() === "all";
+  const mine = isWatchlist(i.where) ? await savedStocks(saved) : null;
+  if (mine && !Array.isArray(mine)) return mine;
+  // The watchlist spans industries, so it is read from the same all-company rows as "all".
+  const everywhere = !!mine || i.where.trim().toLowerCase() === "all";
   const slug = everywhere ? null : resolveSector(i.where);
   if (!everywhere && !slug) return NOTHING(`"${i.where.slice(0, 80)}" is not a covered industry, policy or index.`);
   const got = slug ? await industryRows(slug) : allRows();
   if (!got) return NOTHING("Those companies could not be read just now.");
-  const place = slug ? getSector(slug)!.name : "all covered companies";
+  const place = slug ? getSector(slug)!.name : mine ? "the reader's watchlist" : "all covered companies";
 
   let rows = got.rows;
   const facts: string[] = [];
+  if (mine) {
+    const by = new Map(rows.map((r) => [r.ticker, r]));
+    rows = mine.flatMap((s) => by.get(s.ticker) ?? []);
+    const gone = mine.filter((s) => !by.has(s.ticker));
+    if (gone.length) facts.push(`On the watchlist but without figures here: ${gone.map((s) => s.name).join(", ")}.`);
+  }
   let layer: string | null = null;
   if (slug && i.layer.trim()) {
     const want = i.layer.trim().toLowerCase();
@@ -226,13 +251,13 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   const ranked = rows
     .filter((r) => typeof r.values[sort.id] === "number" && !oneOff.includes(r))
     .sort((a, b) => (size(b) - size(a)) * (i.order === "lowest" ? -1 : 1) || a.name.localeCompare(b.name));
-  if (!ranked.length && everywhere && !oneOff.length && !got.rows.some((r) => typeof r.values[sort.id] === "number")) return NOTHING(`${sort.label} is ${ONE_INDUSTRY}: rank it inside one industry.`);
+  if (!ranked.length && everywhere && !oneOff.length && !got.rows.some((r) => typeof r.values[sort.id] === "number")) return NOTHING(`${sort.label} is ${ONE_INDUSTRY}: ${mine ? "compare up to 6 of the companies by name for it" : "rank it inside one industry"}.`);
   if (!ranked.length && got.partial && waiting(got.rows, metricsFor([sort.id, ...i.filters.map((f) => f.metric)]))) return NOTHING(`${sort.label} for ${place} is still loading. Ask again in a minute.`);
   if (!ranked.length) return NOTHING(`No company in ${layer ? `the ${layer} layer of ` : ""}${place} has ${rows.length ? `a ${sort.label} figure` : "figures that pass those filters"}.`);
   const shown = ranked.slice(0, Math.min(MAX_ROWS, Math.max(1, Math.round(i.limit) || 5)));
   const cols = metricsFor([sort.id, ...i.columns]);
 
-  const title = `${layer ? `${layer}, ` : ""}${slug ? place : "All covered companies"}: ${fall ? (i.order === "lowest" ? "smallest" : "deepest") : i.order} ${sort.label}`;
+  const title = `${layer ? `${layer}, ` : ""}${slug ? place : mine ? "Your watchlist" : "All covered companies"}: ${fall ? (i.order === "lowest" ? "smallest" : "deepest") : i.order} ${sort.label}`;
   facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. Figures as of ${asDay(got.asOf)}.`);
   shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols)}`));
   if (oneOff.length) facts.push(`Left out because ${DISTORTED}: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
@@ -244,7 +269,7 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
     facts,
     names: [...shown, ...oneOff.slice(0, 5), ...(blank.length <= 5 ? blank : [])].map((r) => r.name),
     table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: ${DISTORTED}.` : partial ? STILL_LOADING : null),
-    links: slug ? [sectorLink(slug)] : shown.slice(0, 2).map((r) => companyLink(r.ticker, r.name)),
+    links: slug ? [sectorLink(slug)] : mine ? [WATCHLIST] : shown.slice(0, 2).map((r) => companyLink(r.ticker, r.name)),
   };
 }
 
@@ -331,16 +356,19 @@ export async function industryReturns(period: string): Promise<Lookup> {
 const ourName = (ticker: string, theirs: string) => getCompanyPage(companySlug(ticker))?.name ?? theirs;
 
 /** The latest headlines or exchange filings on one company, one industry, or everything covered. */
-export async function latestNews(about: string, kind: "news" | "filings"): Promise<Lookup> {
-  const key = /^all$/i.test(about.trim()) ? null : resolveKey(about);
-  if (!key && !/^all$/i.test(about.trim())) return NOTHING(`No covered company or industry matched "${about.slice(0, 80)}". Try its full name or ticker.`);
+export async function latestNews(about: string, kind: "news" | "filings", saved?: ReadSaved): Promise<Lookup> {
+  const mine = isWatchlist(about) ? await savedStocks(saved) : null;
+  if (mine && !Array.isArray(mine)) return mine;
+  const tickers = mine?.map((s) => s.ticker);
+  const key = mine || /^all$/i.test(about.trim()) ? null : resolveKey(about);
+  if (!mine && !key && !/^all$/i.test(about.trim())) return NOTHING(`No covered company or industry matched "${about.slice(0, 80)}". Try its full name or ticker.`);
   const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
   const slug = key?.startsWith("sector:") ? key.slice(7) : undefined;
   if (key && !page && !slug) return NOTHING("There is news for covered companies and industries only.");
-  const where = page?.name ?? (slug ? getSector(slug)!.name : "covered companies");
-  const link: AskLink = page ? companyLink(page.ticker, page.name) : slug ? sectorLink(slug) : { title: "Updates", href: "/updates" };
+  const where = page?.name ?? (slug ? getSector(slug)!.name : mine ? "the reader's watchlist" : "covered companies");
+  const link: AskLink = mine ? { ...WATCHLIST, href: kind === "filings" ? "/watchlist?feed=filings" : "/watchlist" } : page ? companyLink(page.ticker, page.name) : slug ? sectorLink(slug) : { title: "Updates", href: "/updates" };
   if (kind === "filings") {
-    const got = await within(page ? getFilingsForTickers([page.ticker], 8) : getLatestFilings({ sectorSlug: slug, limit: 12 }));
+    const got = await within(tickers ? getFilingsForTickers(tickers, 12) : page ? getFilingsForTickers([page.ticker], 8) : getLatestFilings({ sectorSlug: slug, limit: 12 }));
     if (!got?.items.length) return { ...NOTHING(got?.live ? `No recent exchange filings from ${where}.` : "NSE filings could not be read just now."), links: [link] };
     return {
       facts: [`Latest exchange filings, ${where}, newest first:`, ...got.items.map((f) => `${formatNewsDate(f.ts)}: ${ourName(f.ticker, f.company)}: ${(f.summary || f.subject).replace(/\s+/g, " ").slice(0, 240)}`)],
@@ -349,7 +377,7 @@ export async function latestNews(about: string, kind: "news" | "filings"): Promi
       links: [link],
     };
   }
-  const got = await within(page ? getCompanyNews(page.ticker, 8) : getLatestNews({ sectorSlug: slug, limit: 12 }));
+  const got = await within(tickers ? getNewsForTickers(tickers, 12) : page ? getCompanyNews(page.ticker, 8) : getLatestNews({ sectorSlug: slug, limit: 12 }));
   if (!got?.items.length) return { ...NOTHING(`No recent headlines on ${where}.`), links: [link] };
   return {
     facts: [`Latest headlines, ${where}, newest first (written by the news source, not by NextResearch):`, ...got.items.map((n) => `${n.date}: ${n.company}: "${n.headline}" (${n.source})`)],
@@ -364,9 +392,69 @@ const pts = (v: number) => signedPct(v, 2).replace(/%$/, " pts");
 /** A holding filed part-way through a quarter carries that quarter's end, which may not have come yet. */
 const filedIn = (q: Date) => (q.getTime() > Date.now() ? `latest filing in the quarter to ${fmtDay(q)}` : `quarter ended ${fmtDay(q)}`);
 
+const points = (v: number | null | undefined) => (v == null ? NA : signedPct(v, 1).replace(/%$/, " pts"));
+const held = (v: number | null | undefined) => (v == null ? NA : `${v.toFixed(1)}%`);
+/** NSE's record of a deal, in the words every lookup uses. */
+const dealLine = (x: { day: Date; client: string; side: string; name: string; valueCr: number; kind: string }) =>
+  `${fmtDay(x.day)}: ${x.client} ${x.side.toLowerCase() === "buy" ? "bought" : "sold"} ${x.name} shares worth ${croreShort(x.valueCr)} (${x.kind.toLowerCase()} deal, from the exchanges' own records)`;
+
+/** Institutions' stakes and deals in each saved stock: the "Your watchlist" card on Updates, as a table. */
+async function watchlistFlows(period: Period, stocks: Saved[]): Promise<Lookup> {
+  const link: AskLink = { title: "FII / DII", href: `/updates?view=flows&period=${period}` };
+  const got = await within(getFlowsData(period).then(async (d) => ({ d, rows: await flowsForStocks(stocks, period, d.from) })));
+  if (!got || got.d.failed.includes("stakes")) return { ...NOTHING("Shareholding filings could not be read just now."), links: [link, WATCHLIST] };
+  const { d, rows } = got;
+  const filed = rows.flatMap((r) => (r.stake ? [{ name: r.name, ...r.stake }] : []));
+  // Late filers aside, every company files for the same quarter.
+  const same = new Set(filed.map((r) => `${r.quarter.getTime()}:${r.base.getTime()}`)).size === 1 ? filed[0] : null;
+  const facts = [`The reader's watchlist: ${rows.length} saved ${rows.length === 1 ? "stock" : "stocks"}. Stakes are from quarterly shareholding filings, so they move once a quarter; changes are in points of the company's equity.`];
+  for (const [who, key] of [["Foreign institutions (FII)", "dFii"], ["Domestic institutions (DII)", "dDii"]] as const) {
+    const up = filed.filter((r) => (r[key] ?? 0) > 0);
+    const down = filed.filter((r) => (r[key] ?? 0) < 0);
+    facts.push(`${who}: stake up in ${up.length} of the ${rows.length} and down in ${down.length}.`);
+    const by = [...up, ...down].sort((a, b) => b[key]! - a[key]!);
+    if (up.length) facts.push(`${who} added most in ${by[0].name}: ${points(by[0][key])}.`);
+    if (down.length) facts.push(`${who} cut most in ${by.at(-1)!.name}: ${points(by.at(-1)![key])}.`);
+  }
+  for (const r of rows) {
+    const s = r.stake;
+    facts.push(s ? `${r.name}: FII ${held(s.fii)}, change ${points(s.dFii)} | DII ${held(s.dii)}, change ${points(s.dDii)} | ${filedIn(s.quarter)} against the quarter ended ${fmtDay(s.base)}` : `${r.name}: no shareholding filing on record`);
+  }
+  const deals = rows.flatMap((r) => r.deals.map((x) => ({ ...x, name: r.name }))).sort((a, b) => b.day.getTime() - a.day.getTime());
+  const since = `${fmtDay(d.from)} to ${fmtDay(d.latest)}`;
+  if (deals.length) facts.push(...deals.slice(0, 10).map(dealLine), ...(deals.length > 10 ? [`Deals in these stocks, ${since}: ${deals.length}, the latest 10 given.`] : []));
+  else facts.push(d.failed.includes("deals") ? "Bulk and block deals could not be read just now." : `No FII or DII bulk or block deal in these stocks, ${since}.`);
+  const deal = (r: (typeof rows)[number]) => {
+    const [x, ...more] = r.deals;
+    return x ? `${x.side === "BUY" ? "Bought" : "Sold"} ${croreShort(x.valueCr)}, ${fmtDay(x.day)}${more.length ? ` +${more.length} more` : ""}` : NA;
+  };
+  const shown = rows.slice(0, MAX_TABLE_ROWS);
+  const notes = [
+    rows.length > shown.length ? `The ${shown.length} of ${rows.length} saved last.` : "",
+    same ? `Stakes: ${filedIn(same.quarter)}; change since ${fmtDay(same.base)}.` : "Stakes: each company's latest filing.",
+    deals.length ? `Deals: ${since}.` : "",
+  ];
+  return {
+    facts,
+    names: rows.map((r) => r.name),
+    table: {
+      title: "Your watchlist: FII and DII stakes",
+      columns: ["Company", "FII", "FII change", "DII", "DII change", ...(deals.length ? ["Latest deal"] : [])],
+      rows: shown.map((r) => ({ name: r.name, href: getCompanyPage(companySlug(r.ticker)) ? `/company/${companySlug(r.ticker)}` : null, cells: [held(r.stake?.fii), points(r.stake?.dFii), held(r.stake?.dii), points(r.stake?.dDii), ...(deals.length ? [deal(r)] : [])] })),
+      asOf: null,
+      note: notes.filter(Boolean).join(" "),
+    },
+    links: [link, WATCHLIST],
+  };
+}
+
 /** Foreign and domestic institutions' net buying, and whose stakes moved most in an industry. */
-export async function fundFlows(period: string, where: string): Promise<Lookup> {
+export async function fundFlows(period: string, where: string, saved?: ReadSaved): Promise<Lookup> {
   if (!isPeriod(period)) return NOTHING(`The period must be one of ${PERIODS.join(", ")}.`);
+  if (isWatchlist(where)) {
+    const mine = await savedStocks(saved);
+    return Array.isArray(mine) ? watchlistFlows(period, mine) : mine;
+  }
   const everywhere = /^all$/i.test(where.trim());
   const slug = everywhere ? undefined : (resolveSector(where) ?? undefined);
   if (!everywhere && !slug) return NOTHING(`"${where.slice(0, 80)}" is not a covered industry, policy or index.`);
@@ -396,7 +484,7 @@ export async function fundFlows(period: string, where: string): Promise<Lookup> 
   }
   for (const x of (d.deals ?? []).slice(0, 6)) {
     names.add(x.name);
-    facts.push(`${fmtDay(x.day)}: ${x.client} ${x.side.toLowerCase() === "buy" ? "bought" : "sold"} ${x.name} shares worth ${croreShort(x.valueCr)} (${x.kind.toLowerCase()} deal, from the exchanges' own records)`);
+    facts.push(dealLine(x));
   }
   if (!facts.length) return NOTHING("Fund flows could not be read just now.");
   return { facts, names: [...names], table: null, links: [{ title: "FII / DII", href: `/updates?view=flows&period=${period}${slug ? `&sector=${slug}` : ""}` }, ...(slug ? [sectorLink(slug)] : [])] };

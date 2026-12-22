@@ -265,7 +265,7 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
           </button>
         </form>
         <p className="mt-2 text-[11px] leading-snug text-ink-soft">
-          AI-written from NextResearch data. Not investment advice. Typed questions go to Anthropic, whose AI writes the answers.
+          AI-written from NextResearch data. Not investment advice. Typed questions, and your saved stocks when you ask about them, go to Anthropic, whose AI writes the answers.
           {left != null && left <= 5 && ` ${left} left today.`}
           {status && !status.signedIn && " A free account is needed to type your own."}
         </p>

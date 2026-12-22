@@ -169,6 +169,7 @@ export const GUIDE: GuideTopic[] = [
     facts: [
       "Save any company to your watchlist with the heart button (you need to be logged in). The watchlist page shows your companies' figures and the news on them.",
       "You can add stocks to a basket straight from your watchlist.",
+      "Ask NextResearch can read it when you ask: the FII and DII moves in your watchlist, which of its stocks has the lowest P/E, or the latest news on it.",
     ],
   },
   {

@@ -30,6 +30,11 @@ export type ReadyQuestion = { id: string; q: string; a: string };
 export type ReadyContext = { key: string; title: string; asOf: string | null; questions: ReadyQuestion[] };
 export type AskStatus = { signedIn: boolean; ai: boolean };
 
+/** A stock on the reader's watchlist. */
+export type Saved = { ticker: string; name: string };
+
+/** The longest table an answer shows: a whole watchlist, up to this many. */
+export const MAX_TABLE_ROWS = 30;
 export const MAX_QUESTION_CHARS = 300;
 export const DAILY_LIMIT = 20;
 /** Across every reader. At Haiku's cost a question this keeps a month inside the $100 of API credits. */
