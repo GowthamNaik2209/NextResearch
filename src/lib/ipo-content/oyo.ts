@@ -3,7 +3,7 @@ import type { IpoReport } from "./types";
 // PRISM (formerly Oravel Stays, OYO's parent): confidential pre-filing Dec 2025, SEBI observations
 // Jun 2026, UDRHP-I filed 30 Jun 2026; an addendum dated 21 Oct 2026 halved the fresh issue to
 // ₹3,350 Cr and dropped the pre-IPO placement. On 7 Dec 2026 it set a ₹12-13 price band: anchor
-// bids 10 Dec, issue open 11-15 Dec, allotment 16 Dec, listing expected 18 Dec (Kotak Neo, Inc42).
+// bids 10 Dec, issue open 11-15 Dec, allotment 16 Dec; listed 18 Dec at ₹13.50 on NSE and BSE (Kotak Neo, Inc42).
 // FY23-FY25 and 9M FY26 figures are from the UDRHP-I (as reported); FY26 is from the company's
 // annual report as reported by Inc42 (Aug 2026), not yet from an offer document.
 export const oyo: IpoReport = {
@@ -14,10 +14,11 @@ export const oyo: IpoReport = {
   sectorLabel: "Travel tech & hospitality platforms",
   tagline: "Asset-light hotel and homes platform, now profitable, raising ₹3,350 Cr to cut debt",
   asOf: "Dec 2026",
+  ticker: "PRISMOYO",
 
   status: {
-    stage: "upcoming",
-    label: "Opens 11 Dec",
+    stage: "listed",
+    label: "Listed 18 Dec",
     detail: "",
   },
   timeline: [
@@ -36,6 +37,7 @@ export const oyo: IpoReport = {
     totalCr: 3350,
     freshCr: 3350,
     ofsCr: 0,
+    issuePrice: 13,
     priceBand: "₹12 - 13",
     lotSize: "1,153 shares (₹14,989 at the upper band)",
     faceValue: "₹1",
@@ -202,7 +204,7 @@ export const oyo: IpoReport = {
 
   outlook: {
     bull: "Debt repayment and G6 margin gains push FY27 operating profit well above FY26, premium India hotels keep growing 30%+, and the market re-rates PRISM well above its ~₹22,957 Cr issue value as a global hospitality platform.",
-    base: "The issue lists near its ~₹22,957 Cr value, GBV growth slows to ~20% as G6 laps its first full year, and reported profit rises mainly from lower interest, though the smaller issue retires less debt.",
+    base: "The shares hold near the ~₹22,957 Cr issue value, GBV growth slows to ~20% as G6 laps its first full year, and reported profit rises mainly from lower interest, though the smaller issue retires less debt.",
     bear: "US travel softens, litigation or the Zostel matter dents equity, and without tax credits earnings look thin even at ~₹23,000 Cr, so the shares trade below the ₹13 issue price.",
   },
 
