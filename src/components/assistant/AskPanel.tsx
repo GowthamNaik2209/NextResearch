@@ -29,7 +29,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
   const box = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  // An answer can hold the reader's own watchlist: it goes when they log out or someone else logs in.
+  // An answer can hold the reader's own watchlist or baskets: it goes when they log out or someone else logs in.
   const session = useSession();
   const reader = session.status === "in" ? session.user.id : session.status === "out" && !session.unread ? null : undefined;
   const [talkOf, setTalkOf] = useState<string | null>(null);
@@ -306,7 +306,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
           </button>
         </form>
         <p className="mt-2 text-[11px] leading-snug text-ink-soft">
-          AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks once you ask about them, go to Anthropic, whose AI writes the answers.
+          AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks or baskets once you ask about them, go to Anthropic, whose AI writes the answers.
           {left != null && left <= 5 && ` ${left} left today.`}
           {status && !status.signedIn && " A free account is needed to type your own."}
         </p>

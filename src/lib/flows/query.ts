@@ -6,7 +6,7 @@
 // says so in place; one failing never hides the others.
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { cached } from "@/lib/live/cache";
+import { cached, peekCached } from "@/lib/live/cache";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 import { classifyParty } from "./parties";
 import { monthsBefore, periodMonths, periodStart, type Period } from "./periods";
@@ -329,8 +329,9 @@ function streak(fs: Filing[], key: "fii" | "dii"): number {
 const round2 = (v: number) => Math.round(v * 100) / 100;
 const diff = (a: number | null, b: number | null) => (a != null && b != null ? round2(a - b) : null);
 
-async function loadFilings(): Promise<Map<string, Filing[]> | null> {
-  const tickers = listCompanyMetrics().map((c) => c.ticker);
+const isQuarterEnd = (d: Date) => [2, 5, 8, 11].includes(d.getUTCMonth());
+
+async function loadFilings(tickers = listCompanyMetrics().map((c) => c.ticker)): Promise<Map<string, Filing[]> | null> {
   const rows = await prisma.shareholding.findMany({
     where: { company: { ticker: { in: tickers } } },
     orderBy: { quarter: "asc" },
@@ -341,13 +342,16 @@ async function loadFilings(): Promise<Map<string, Filing[]> | null> {
   // which would make "last quarter" mean different things for different companies.
   const out = new Map<string, Filing[]>();
   for (const r of rows) {
-    if (![2, 5, 8, 11].includes(r.quarter.getUTCMonth())) continue;
+    if (!isQuarterEnd(r.quarter)) continue;
     out.set(r.company.ticker, [...(out.get(r.company.ticker) ?? []), { quarter: r.quarter, fii: r.fii, dii: r.dii }]);
   }
   return out;
 }
 
-const filings = () => cached("flows:filings:v1", TTL_MS, loadFilings);
+const FILINGS_KEY = "flows:filings:v1";
+const filings = () => cached(FILINGS_KEY, TTL_MS, () => loadFilings());
+
+const newestQuarter = (all: Map<string, Filing[]>) => Math.max(...[...all.values()].map((fs) => fs.at(-1)?.quarter.getTime() ?? 0));
 
 /**
  * Each company's holding change over the period. Holdings change only with a quarterly filing, so a
@@ -355,8 +359,7 @@ const filings = () => cached("flows:filings:v1", TTL_MS, loadFilings);
  * last filing at least that many months older (before the last 12 quarters only March filings are
  * stored, so a 3Y or 5Y change may start at an earlier March: `base` says which).
  */
-export function stakeMoves(all: Map<string, Filing[]>, period: Period): Map<string, StakeMove> {
-  const newest = Math.max(...[...all.values()].map((fs) => fs.at(-1)?.quarter.getTime() ?? 0));
+export function stakeMoves(all: Map<string, Filing[]>, period: Period, /** The newest quarter anyone has filed for, where `all` is only some companies. */ newest = newestQuarter(all)): Map<string, StakeMove> {
   const back = Math.max(3, periodMonths(period));
   const out = new Map<string, StakeMove>();
   for (const [ticker, fs] of all) {
@@ -402,6 +405,8 @@ export type DealView = {
 };
 
 type StoredDealRow = { day: Date; kind: DealKind; symbol: string; clientName: string; side: DealSide; quantity: bigint; price: number };
+// Equal trades by name, so the deal a card shows first doesn't change from one read to the next.
+const DEAL_ORDER = [{ day: "desc" as const }, { quantity: "desc" as const }, { clientName: "asc" as const }];
 const DEAL_SELECT = { day: true, kind: true, symbol: true, clientName: true, side: true, quantity: true, price: true } as const;
 
 /** Stored bulk/block rows (newest first) -> the FII / DII deals worth showing. Pure. */
@@ -444,17 +449,19 @@ async function loadDeals(): Promise<DealView[] | null> {
   const tickers = listCompanyMetrics().map((c) => c.ticker);
   const rows = await prisma.bulkDeal.findMany({
     where: { day: { gte: new Date(Date.now() - (5 * 366 + 10) * DAY_MS) }, symbol: { in: tickers } },
-    orderBy: [{ day: "desc" }, { quantity: "desc" }],
+    orderBy: DEAL_ORDER,
     select: DEAL_SELECT,
   });
   return institutionalDeals(rows);
 }
 
 /** One stock's FII / DII deals since `from`, newest first, read for it alone (the stock pop-up's Intelligence tab). */
-export async function dealsFor(ticker: string, from: Date): Promise<DealView[]> {
+export const dealsFor = (ticker: string, from: Date): Promise<DealView[]> => dealsOf([ticker], from);
+
+async function dealsOf(tickers: string[], from: Date): Promise<DealView[]> {
   const rows = await prisma.bulkDeal.findMany({
-    where: { symbol: ticker, day: { gte: from } },
-    orderBy: [{ day: "desc" }, { quantity: "desc" }],
+    where: { symbol: { in: tickers }, day: { gte: from } },
+    orderBy: DEAL_ORDER,
     select: DEAL_SELECT,
   });
   return institutionalDeals(rows);
@@ -464,7 +471,8 @@ export async function dealsFor(ticker: string, from: Date): Promise<DealView[]> 
 // own full stop ("PTE. LTD.") stays.
 const clientName = (s: string) => s.replace(/\s+\.$/, "").replace(/(?<!\b(?:LTD|PTE|INC|CO|CORP|PLC|LLC|LP|BV|NV|SA|AG|SE)\.?)\.$/i, "").trim();
 
-const deals = () => cached("flows:deals:v4", TTL_MS, loadDeals);
+const DEALS_KEY = "flows:deals:v4";
+const deals = () => cached(DEALS_KEY, TTL_MS, loadDeals);
 
 /** Every stored FII / DII bulk and block deal in covered companies, newest first (the morning brief's watchlist deals), or null. */
 export async function storedDeals(): Promise<DealView[] | null> {
@@ -557,13 +565,62 @@ export async function getWatchlistFlows(userId: string | null, period: Period, f
   return { signedIn: true, rows: await flowsForStocks(saved.map((s) => s.company), period, from) };
 }
 
-/** Each given stock's latest stake move and its deals since `from`, in the order given (the card above and NextResearch Intel). */
+/** Each given stock's latest stake move and its deals since `from`, in the order given. */
 export async function flowsForStocks(stocks: { ticker: string; name: string }[], period: Period, from: Date): Promise<WatchRow[]> {
-  const known = companiesInView();
   const [all, dealList] = await Promise.all([safe("stakes", filings), safe("deals", deals)]);
-  const moves = all ? stakeMoves(all, period) : null;
+  return watchRows(stocks, all, dealList, period, from);
+}
+
+function watchRows(stocks: { ticker: string; name: string }[], all: Map<string, Filing[]> | null, dealList: DealView[] | null, period: Period, from: Date, newest?: number): WatchRow[] {
+  const known = companiesInView();
+  const moves = all ? stakeMoves(all, period, newest) : null;
   return stocks.map((s) => {
     const c = known.get(s.ticker) ?? { ticker: s.ticker, name: s.name, sectorSlug: "", sectorName: "" };
     return { ...c, stake: moves?.get(c.ticker) ?? null, latest: all?.get(c.ticker)?.at(-1) ?? null, deals: dealList?.filter((d) => d.ticker === c.ticker && d.day >= from) ?? [] };
   });
+}
+
+/** The latest day with market-wide cash or futures figures: the day getFlowsData's periods end on. */
+const latestFlowDay = () =>
+  cached("flows:latest-day:v1", CASH_MEMORY_MS, async () => {
+    const row = await prisma.marketFlowDay.findFirst({
+      where: {
+        OR: [
+          { AND: [{ OR: [{ fiiNetCr: { not: null } }, { fpiNsdlNetCr: { not: null } }] }, { OR: [{ diiNetCr: { not: null } }, { diiNsdlNetCr: { not: null } }, { mfSebiNetCr: { not: null } }] }] },
+          { fiiIdxFutLong: { not: null }, fiiIdxFutShort: { not: null } },
+        ],
+      },
+      orderBy: { day: "desc" },
+      select: { day: true },
+    });
+    return row?.day ?? null;
+  });
+
+/** The newest quarter any covered company has filed for (stakeMoves leaves out late filers by it). */
+const newestFiled = () =>
+  cached("flows:newest-quarter:v1", TTL_MS, async () => {
+    const rows = await prisma.shareholding.groupBy({ by: ["quarter"], where: { company: { ticker: { in: listCompanyMetrics().map((c) => c.ticker) } } } });
+    const ends = rows.map((r) => r.quarter).filter(isQuarterEnd);
+    return ends.length ? Math.max(...ends.map((q) => q.getTime())) : null;
+  });
+
+export type StockFlows = { latest: Date; from: Date; rows: WatchRow[]; /** Reads that failed, told apart from stocks with nothing stored. */ failed: ("stakes" | "deals")[] };
+
+/**
+ * The same rows as the watchlist card's for any few stocks, without waiting for the whole market: a copy
+ * already in memory is used, and otherwise only these stocks are read (NextResearch Intel, whose readers
+ * would otherwise wait on every company's filings and five years of deals for one stock's).
+ */
+export async function flowsOfStocks(stocks: { ticker: string; name: string }[], period: Period): Promise<StockFlows> {
+  const failed = new Set<string>();
+  const tickers = stocks.map((s) => s.ticker);
+  const latest = (await safe("latest day", latestFlowDay)) ?? new Date();
+  const from = periodStart(period, latest);
+  const whole = peekCached<Map<string, Filing[]> | null>(FILINGS_KEY, TTL_MS);
+  const [all, newest, dealList] = await Promise.all([
+    whole ?? safe("stakes", () => loadFilings(tickers), failed),
+    whole ? undefined : safe("stakes", newestFiled, failed),
+    peekCached<DealView[] | null>(DEALS_KEY, TTL_MS) ?? safe("deals", () => dealsOf(tickers, from), failed),
+  ]);
+  return { latest, from, rows: watchRows(stocks, all, dealList, period, from, newest ?? undefined), failed: [...failed] as StockFlows["failed"] };
 }

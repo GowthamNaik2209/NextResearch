@@ -245,7 +245,7 @@ const inDigits = (s: string) => (A_COUNT.test(s) && !/\bboth\b/i.test(s) ? s.rep
 
 const DEAL = /\((?:bulk|block) deal\b/i;
 const WHOLE_MARKET = /^Whole market\b/;
-const THEIRS = /\bwatch-?\s?list\b|\b(?:your|saved) (?:saved )?(?:stocks|companies)\b/i;
+const THEIRS = /\bwatch-?\s?list\b|\byour\b[^.;,]{0,60}\bbaskets?\b|\b(?:your|saved) (?:saved )?(?:stocks|companies)\b/i;
 
 // Full stops in "Rs. 5", "3.5" and "Ltd. " are not sentence ends.
 const sentences = (text: string) => text.split(/(?<=[^\s.]{2}[.!?])(?<!\b(?:Rs|Ltd|Co|vs|No|Dr)\.)\s+/).filter((s) => s.trim());
@@ -294,7 +294,10 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
     });
   const asked = read(given.question, forms).nums;
   // Stock counts are held to the lookup's own only when it gave some.
-  const counted = lines.some((l) => l.nums.some((g) => g.count && g.holder));
+  const heldCounts = lines.some((l) => l.nums.some((g) => g.count && g.holder));
+  // "4 of the 6 saved stocks are up": counts that are no institution's.
+  const ownCounts = lines.some((l) => l.nums.some((g) => g.count && !g.holder && g.way));
+  const counted = heldCounts || ownCounts;
 
   let before: string[] = [];
   for (const s of sentences(answer).map((x) => (counted ? inDigits(x) : x))) {
@@ -313,7 +316,9 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       if (asked.some((g) => same({ ...n, unit: "plain" }, g, null)) && (!about.length || AS_A_BAR.test(s))) return;
       const near = NEAR.exec(r.text.slice(0, n.at))?.[1] ?? null;
       const kind = measure(r, i, false);
-      const count = counted && holders[i] != null && isCount(r, i);
+      const count = (holders[i] ? heldCounts : ownCounts) && isCount(r, i);
+      // A plain "(8 stocks)" says nothing of which way they went, so it fits a sentence that does.
+      const countFits = (g: { count: boolean; total: boolean; way: number }) => g.count && (holders[i] ? (total ? g.total : !flow || (flow === g.way && !g.total)) : total || (!g.total && (!flow || !g.way || flow === g.way)));
       const total = count && isTotal(r, i);
       const flow = count ? countWay(r, i) : direction(r, i, true);
       const verb = count ? flow : direction(r, i);
@@ -321,7 +326,7 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       const fits = lines.some(
         (l) =>
           (!about.length || !l.about.size || about.some((x) => l.about.has(x))) &&
-          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && (!count || (g.count && (total ? g.total : !flow || (flow === g.way && !g.total)))) && !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s))),
+          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && (!count || countFits(g)) && !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s))),
       );
       if (!fits) out.push(`${n.raw} in "${s.trim()}" is not a figure the lookups gave${about.length ? ` for ${about.join(" or ")}` : ""}${kind || flow || holders[i] ? ", as this sentence puts it" : ""}.`);
     });

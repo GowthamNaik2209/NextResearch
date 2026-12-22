@@ -13,6 +13,7 @@ import { IndustryChips } from "@/components/baskets/IndustryChips";
 import { ensureFinancials } from "@/lib/financials/load";
 import { croreShort, fmtDay, NA, signedPct } from "@/lib/format";
 import { croreFromLabel, fmtPrice, rangePlace, pctTone } from "@/components/stock/merge";
+import { changePct } from "@/lib/math";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { WatchlistRow } from "./WatchlistRow";
 import { WatchlistBacktest, WatchlistNewsGate } from "./WatchlistLive";
@@ -117,7 +118,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
               // 0 = the price at saving isn't known (yet - the API fills it just after saving): no move.
               const added = row.priceAtAdd.toNumber();
               const priceAtAdd = added > 0 ? added : null;
-              const since = close != null && priceAtAdd != null ? ((close - priceAtAdd) / priceAtAdd) * 100 : null;
+              const since = changePct(priceAtAdd, close);
               const low = f?.range?.[0] ?? null;
               const high = f?.range?.[1] ?? null;
               const pe = f?.kpi?.[0] ?? null;

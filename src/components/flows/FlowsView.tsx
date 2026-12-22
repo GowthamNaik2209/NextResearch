@@ -117,10 +117,14 @@ function WatchlistCard({ watch, period, range }: { watch: WatchlistFlows; period
                       </span>
                     </div>
                   )}
-                  {!r.stake && <div className="mt-1 text-[11px] text-ink-soft">No shareholding filing on record</div>}
+                  {!r.stake && (
+                    <div className="mt-1 text-[11px] text-ink-soft">
+                      {r.latest ? `Latest filing: ${shortMonth(r.latest.quarter)}. No change to show over this period.` : "No shareholding filing on record"}
+                    </div>
+                  )}
                 </div>
-                <Holding role="cell" value={r.stake?.fii} change={r.stake?.dFii} base={r.stake?.base} />
-                <Holding role="cell" value={r.stake?.dii} change={r.stake?.dDii} base={r.stake?.base} />
+                <Holding role="cell" value={(r.stake ?? r.latest)?.fii} change={r.stake?.dFii} base={r.stake?.base} />
+                <Holding role="cell" value={(r.stake ?? r.latest)?.dii} change={r.stake?.dDii} base={r.stake?.base} />
               </div>
             );
           })}

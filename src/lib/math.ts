@@ -24,6 +24,9 @@ export const MIN_CAGR_YEARS = 1.1;
 
 const DAY_MS = 86_400_000;
 
+/** The change from one price to another, %; null when either is missing. */
+export const changePct = (from: number | null | undefined, to: number | null | undefined): number | null => (from && to != null && from > 0 ? (to / from - 1) * 100 : null);
+
 /** The middle value of a list (the mean of the two middle ones for an even count); null when empty. */
 export function median(xs: readonly number[]): number | null {
   if (!xs.length) return null;
