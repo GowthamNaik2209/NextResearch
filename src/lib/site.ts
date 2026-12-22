@@ -15,6 +15,8 @@ function resolveSiteUrl(): string {
 export const SITE_URL = resolveSiteUrl();
 export const SITE_NAME = "NextResearch";
 export const SITE_TAGLINE = "All your thematic research on India, in one place";
+/** The landing page's headline, also on the share card and link preview. Search titles keep the tagline. */
+export const SITE_HEADLINE = "Who gets paid when India builds?";
 export const INSTAGRAM_URL = "https://www.instagram.com/nextresearch.app/";
 export const CONTACT_EMAIL = "queries@nextresearchapp.com";
 // No list of themes here: a hand-typed list drifted from the content (this is read at import time,

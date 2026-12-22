@@ -11,7 +11,7 @@ import { InfoTip } from "@/components/InfoTip";
 import { CardRow } from "./CardRow";
 import { LazyResearchDeck, dropDeepLinkParam, intentProps, prefetchReport, useForwardReopen } from "./LazyDecks";
 import type { ChartPickerIndustry } from "@/components/stock/StockChartPopup";
-import { THEME_TAB_EVENT, ThemeCards, type SectorCard, type ThemeTab } from "./ThemeCards";
+import { ThemeCards, type SectorCard } from "./ThemeCards";
 
 // The Charts pop-up (one stock's price chart) loads when a card's Charts button is pressed.
 const StockChartPopup = dynamic(() => import("@/components/stock/StockChartPopup").then((m) => m.StockChartPopup), { ssr: false });
@@ -144,16 +144,6 @@ export function ReadingList({
       setOpenSlug(slug);
     }
   );
-
-  // The hero's theme window picks a tab here too (landing page), opening the Deep dive on it.
-  useEffect(() => {
-    const onTab = (e: Event) => {
-      setTab((e as CustomEvent<ThemeTab | "all">).detail);
-      setView("deep");
-    };
-    window.addEventListener(THEME_TAB_EVENT, onTab);
-    return () => window.removeEventListener(THEME_TAB_EVENT, onTab);
-  }, []);
 
   useEffect(() => {
     if (!link) return;

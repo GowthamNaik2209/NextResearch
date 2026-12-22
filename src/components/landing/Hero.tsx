@@ -1,23 +1,32 @@
 import Link from "next/link";
 import { HeroSearch } from "@/components/HeroSearch";
+import { SignedOutOnly } from "@/components/SignedOutOnly";
+import { SignupLink } from "@/components/SignupLink";
 import { HIDE_WHEN_HINTED_IN } from "@/lib/auth-hint";
-import type { SectorWithSlug } from "@/lib/sector-content";
-import { ThemeWindow, type ThemeRow } from "./ThemeWindow";
-import type { ThemeTab } from "@/components/research/ThemeCards";
+import type { SessionUser } from "@/lib/auth-session";
+import { HERO_QUESTIONS } from "@/lib/landing/hero";
+import { SITE_HEADLINE } from "@/lib/site";
+import { HeroMaps } from "./HeroMaps";
 
 type Props = {
-  /** The industry the quick-access buttons open (and listed first in the theme window). */
-  featured: Pick<SectorWithSlug, "slug" | "name" | "zones"> | undefined;
-  /** Rows for the theme window on the right (buildHeroThemeRows). */
-  themeRows: Record<ThemeTab, ThemeRow[]>;
+  /** The industry the buttons and "Jump to" links open. */
+  slug: string;
+  /** Staging's skip-login test user, always signed in there. */
+  staging?: SessionUser | null;
 };
 
-const QUICK = "items-center justify-center whitespace-nowrap rounded-lg border px-4 py-2.5 text-sm font-semibold";
+const CTA = "inline-flex items-center justify-center rounded-lg border border-btn px-5 py-3 text-base font-semibold";
 
-export function Hero({ featured, themeRows }: Props) {
-  const slug = featured?.slug ?? "datacenter";
+export function Hero({ slug, staging = null }: Props) {
+  const jump = [
+    { label: "3D maps", href: `/sector/${slug}/explore?maps=1` },
+    { label: "Stock heatmaps", href: `/sector/${slug}?view=heatmap&pick=1` },
+    { label: "Industry pools", href: `/sector/${slug}?view=pools&pick=1` },
+    { label: "Deep dives", href: "/docs" },
+    { label: "Reports", href: "/docs?view=reports" },
+  ];
   return (
-    <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-6 px-5 py-5 sm:gap-8 sm:py-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-10 lg:py-10">
+    <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-8 px-5 py-5 sm:py-8 lg:grid-cols-2 lg:gap-10 lg:py-10 xl:gap-12">
       <div className="min-w-0">
         {/* Phones, first visit (not signed in): the three steps above the headline; pick an industry
             from the market tiles just below. The headline itself is the same at every width. */}
@@ -26,45 +35,55 @@ export function Hero({ featured, themeRows }: Props) {
           <li className="border-t-[3px] border-line pt-1 text-ink-soft">2 · See suppliers</li>
           <li className="border-t-[3px] border-line pt-1 text-ink-soft">3 · Track</li>
         </ol>
-        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs font-semibold text-ink-soft">
-          <span className="h-1.5 w-1.5 rounded-full bg-accent" /> Supply-chain research for Indian equities
-        </span>
-        <h1 className="mt-3 font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl lg:text-6xl">
-          All your thematic research on India, in one place.
-        </h1>
-        {/* Not on phones: there the headline stands alone, above the search. */}
-        <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft max-md:hidden">
-          Industries mapped in 3D, policies by beneficiary, and every big IPO&rsquo;s prospectus in ten slides — with each listed
-          company&rsquo;s financials, strengths and risks one click away.
+        {/* Two lines at every width: on phones the size follows the screen, so "when India builds?" fits a 320px one. */}
+        <h1 className="max-w-xl font-display text-[clamp(1.9rem,9.6vw,2.375rem)] font-bold leading-[1.05] tracking-tight text-balance text-ink sm:text-5xl xl:text-[4rem]">{SITE_HEADLINE}</h1>
+        <p className="mt-3 text-base leading-normal text-ink-soft md:hidden">See the listed companies that earn at each step, industry by industry.</p>
+        <p className="mt-4 max-w-xl text-lg leading-relaxed text-ink-soft max-md:hidden">
+          Pick an industry or policy and see the listed companies that earn at each step. Shortlist them, then track them as a basket.
         </p>
-        <div className="mt-5">
+        <div className="mt-5 flex flex-wrap items-center gap-3 max-md:hidden">
+          <Link href={`/sector/${slug}/explore?maps=1`} className={`${CTA} bg-accent text-bg hover:opacity-90`}>
+            Explore an industry
+          </Link>
+          <Link href="/#how" className={`${CTA} text-ink hover:bg-accent/10`}>
+            See how it works
+          </Link>
+        </div>
+        <SignedOutOnly staging={staging} className="mt-3 text-sm text-ink-soft max-md:hidden">
+          Free to explore, no sign-up needed.
+        </SignedOutOnly>
+        <div className="mt-4 md:mt-6">
           <HeroSearch />
         </div>
-        {/* Quick access to each way into the research, all outlined alike (the 3D maps open on the map
-            switcher). On phones the 3D maps button spans the row and the other four sit 2x2 below; one
-            row from 640px up. */}
-        <div className="max-md:hidden">
-        <nav aria-label="Quick access" className="mt-4 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-          <Link href={`/sector/${slug}/explore?maps=1`} className={`${QUICK} col-span-2 inline-flex border-btn text-ink hover:bg-accent/10`}>
-            3D maps
-          </Link>
-          <Link href={`/sector/${slug}?view=heatmap&pick=1`} className={`${QUICK} inline-flex border-btn text-ink hover:bg-accent/10`}>
-            Stock heatmaps
-          </Link>
-          <Link href={`/sector/${slug}?view=pools&pick=1`} className={`${QUICK} inline-flex border-btn text-ink hover:bg-accent/10`}>
-            Industry pools
-          </Link>
-          <Link href="/docs" className={`${QUICK} inline-flex border-btn text-ink hover:bg-accent/10`}>
-            Deep dives
-          </Link>
-          <Link href="/docs?view=reports" className={`${QUICK} inline-flex border-btn text-ink hover:bg-accent/10`}>
-            Reports
-          </Link>
+        {/* Phones: one row that scrolls sideways, to the edge of the screen. */}
+        <nav aria-label="Example questions" className="scrollbar-none -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+          {HERO_QUESTIONS.map((q) => (
+            <Link key={q.href} href={q.href} className="inline-flex min-h-11 flex-none items-center rounded-full border border-btn px-3.5 text-sm font-medium text-ink hover:bg-accent/10 md:min-h-9">
+              {q.text}
+            </Link>
+          ))}
         </nav>
-        </div>
+        <nav aria-label="Jump to" className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-sm max-md:hidden lg:max-xl:gap-x-3 lg:max-xl:text-[13px]">
+          <span aria-hidden className="text-ink-soft">
+            Jump to
+          </span>
+          {jump.map((j) => (
+            <Link key={j.label} href={j.href} className="tap-y font-semibold text-ink underline decoration-accent underline-offset-4 hover:text-accent">
+              {j.label}
+            </Link>
+          ))}
+        </nav>
+        <SignedOutOnly staging={staging} className="mt-3 text-[13px] leading-normal text-ink-soft md:hidden">
+          Free to explore, no sign-up needed.
+          <br />
+          <SignupLink from="landing_hero" className="tap-y font-semibold text-accent underline underline-offset-2">
+            Sign up free
+          </SignupLink>{" "}
+          for the 8 am weekday email.
+        </SignedOutOnly>
       </div>
       <div className="min-w-0 max-md:hidden">
-        <ThemeWindow rows={themeRows} />
+        <HeroMaps />
       </div>
     </div>
   );

@@ -19,7 +19,7 @@ import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
-import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
+import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_HEADLINE, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
 import "./globals.css";
 
 // Self-hosted, like IBM Plex Sans below: Google now serves Space Grotesk as one variable file for
@@ -85,7 +85,7 @@ export const metadata: Metadata = {
   ],
   // No canonical here: every segment inherits this object, so a "/" here pointed 404s and pages
   // without their own at the home page. Each indexable page sets its own (the home page in page.tsx).
-  ...shareMeta({ title: SITE_NAME, line: "All your thematic research on India, in one place.", path: "/", image: null }),
+  ...shareMeta({ title: SITE_NAME, line: SITE_HEADLINE, path: "/", image: null }),
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
   verification: {
     google: SITE_VERIFICATION.google,

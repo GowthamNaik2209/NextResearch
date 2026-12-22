@@ -52,7 +52,7 @@ src/app/                    Routes (server components) + API routes
   api/stock/[ticker]/       Live quote + fundamentals + news, and /chart?range=
   api/watchlist/            Auth'd watchlist CRUD (Supabase + Prisma)
 src/components/
-  landing/                  Home-page sections (Hero, StatsStrip, FaqSection, ...)
+  landing/                  Home-page sections (Hero, HeroMaps, StatsStrip, FaqSection, ...)
   stock/                    The stock pop-up: Summary / Chart / News / Fundamentals
   sector-explorer/          3D explorer (React shell + three.js engine + CSS)
 src/lib/
