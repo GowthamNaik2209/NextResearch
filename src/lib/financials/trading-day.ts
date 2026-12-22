@@ -24,6 +24,7 @@ export const CLOSE_DUE_MINUTES_IST = 15 * 60 + 45;
 // current year is missing from it.
 export const NSE_HOLIDAYS = new Set([
   // 2026
+  "2026-01-15", // Municipal Corporation Election - Maharashtra
   "2026-01-26", // Republic Day
   "2026-03-03", // Holi
   "2026-03-26", // Shri Ram Navami
@@ -39,8 +40,8 @@ export const NSE_HOLIDAYS = new Set([
   "2026-11-10", // Diwali Balipratipada
   "2026-11-24", // Prakash Gurpurb Sri Guru Nanak Dev
   "2026-12-25", // Christmas
-  // 2027: only the fixed national holiday so far. NSE had not published the 2027 circular on
-  // 7 Dec 2026; add the rest from it, then add 2027 to NSE_HOLIDAY_YEARS.
+  // 2027: only the fixed national holiday so far. NSE's holiday page still
+  // offered only 2026 on 22 Dec 2026; add the rest from it, then add 2027 to NSE_HOLIDAY_YEARS.
   "2027-01-26", // Republic Day
 ]);
 
