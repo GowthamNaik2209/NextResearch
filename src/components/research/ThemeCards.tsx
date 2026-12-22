@@ -22,7 +22,7 @@ export type SectorCard = {
   combinedRevenueCr: number | null;
 };
 
-export type ThemeTab = "sector" | "policy" | "ipo";
+type ThemeTab = "sector" | "policy" | "ipo";
 
 // Shown as the Revenue stat's tooltip: what the sum does and does not include (insights.ts).
 const REVENUE_NOTE =

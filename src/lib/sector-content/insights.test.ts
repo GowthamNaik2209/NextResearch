@@ -45,6 +45,10 @@ test("platform stats and per-sector numbers are derived from the content", () =>
   // The Nifty 50 is an index, not one of the industries and policies the strip counts.
   assert.equal(stats.sectors, listSectors().filter((s) => !s.muted && s.category !== "index").length);
   assert.ok(stats.listed > 0 && stats.listed <= stats.companies);
+  // "N listed companies across M industries and policies" counts only the companies on those maps.
+  const onMaps = new Set(listSectors().filter((s) => !s.muted && s.category !== "index").flatMap((s) => Object.values(s.suppliers)).filter((x) => x.listed).map((x) => x.f?.ticker ?? x.name));
+  assert.equal(stats.mapped, onMaps.size);
+  assert.ok(stats.mapped < stats.listed, "the indices hold companies that are on no map");
   const n = sectorNumbers("datacenter");
   assert.ok(n.medianPe != null && n.medianRoce != null && n.combinedRevenueCr != null);
 });

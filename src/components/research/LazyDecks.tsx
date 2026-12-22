@@ -60,8 +60,8 @@ export function dropDeepLinkParam(name: string) {
   window.history.replaceState(window.history.state, "", url);
 }
 
-// Set on a popstate event once one host has reopened its deck for it: the landing page has two
-// hosts for ?ipo= (the hero window and the IPO grid) and only one deck should open.
+// Set on a popstate event once one host has reopened its deck for it, so a page with two hosts for
+// the same parameter opens only one deck.
 const CLAIMED = "__nrDeckReopened";
 
 /**
