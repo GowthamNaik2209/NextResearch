@@ -149,6 +149,15 @@ export function resolveKey(what: string): string | null {
   return first || null;
 }
 
+/** Companies a short name fits when it fits several: "Tata Motors" is two since the demerger, "HDFC" is four. */
+export function couldBe(what: string): { key: string; name: string }[] {
+  const qw = words(what);
+  const all = entries().filter((e) => e.kind === "company");
+  if (qw.join("").length < 4 || all.some((e) => e.label.toLowerCase() === what.trim().toLowerCase() || e.also.some((a) => a.words.join(" ") === qw.join(" ")))) return [];
+  const fits = all.filter((e) => e.key.startsWith("company:") && startsAt(e.words, qw, 0));
+  return fits.length > 1 && fits.length <= 8 ? fits.map((e) => ({ key: e.key, name: e.label })) : [];
+}
+
 /** A live industry, policy or index by its slug. */
 export function isLive(slug: string): boolean {
   const s = getSector(slug);

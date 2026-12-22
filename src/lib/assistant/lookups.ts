@@ -21,7 +21,7 @@ import { listScenarios } from "../sector-content/scenarios";
 import { companyLinkKey } from "../sector-content/core";
 import { buildContext } from "./contexts";
 import { guideTopic } from "./guide";
-import { hrefForKey, resolveKey, resolveSector } from "./find";
+import { couldBe, hrefForKey, resolveKey, resolveSector } from "./find";
 import type { AskLink, AskTable } from "./types";
 
 export type Lookup = {
@@ -58,7 +58,8 @@ const companyLink = (ticker: string, name: string): AskLink => ({ title: name, h
 /** Everything the site's own text says about one page: an industry, company, IPO or how-it-works topic. */
 export function openPage(what: string): Lookup {
   const key = resolveKey(what);
-  if (!key) return NOTHING(`No covered company, industry or IPO matched "${what.slice(0, 80)}". Try its full name or ticker.`);
+  const fits = couldBe(what);
+  if (!key) return NOTHING(`No covered company, industry or IPO matched "${what.slice(0, 80)}". ${fits.length ? `It could be ${fits.map((f) => f.name).join(", ")}: open the one meant.` : "Try its full name or ticker."}`);
   if (key.startsWith("guide:")) {
     const t = guideTopic(key.slice(6))!;
     return { facts: [`${t.title}:`, ...t.facts], names: [], table: null, links: [{ title: t.title, href: t.href }] };
@@ -72,6 +73,8 @@ export function openPage(what: string): Lookup {
   const names = new Set<string>();
   if (key.startsWith("sector:")) sectorFacts(key.slice(7), facts, names);
   if (whose) names.add(whose);
+  const others = fits.filter((f) => f.key !== key).map((f) => f.name);
+  if (others.length) facts.push(`"${what.slice(0, 80)}" also fits ${others.join(", ")}: say which company this is, and cover the other when the question could mean either.`);
   return { facts, names: [...names], table: null, links: [{ title: c.title, href: hrefForKey(key) }] };
 }
 
@@ -163,7 +166,8 @@ const STILL_LOADING = "Some price readings are still loading; ask again in a min
 const FROM_EARNINGS = new Set(["pe", "earningsYield", "peg3", "payout"]);
 const FROM_PROFIT = new Set([...FROM_EARNINGS, "roce", "roe", "revGrowth", "profitGrowth", "revGrowth3", "profitGrowth3", "revGrowth4", "profitGrowth4", "growthYears", "growthAccel", "netMargin", "marginChange", "margin3", "profitYears"]);
 /** A trailing profit this many times the last full year's is a one-off or a rebound from near zero, not a low P/E. */
-const PROFIT_JUMP = 5;
+const PROFIT_JUMP = 3;
+const DISTORTED = "a one-off, a changed financial year or a sudden jump in profit distorts the figure";
 function distorted(r: ProRow, ids: string[]): boolean {
   if (ids.some((id) => FROM_PROFIT.has(id)) && (Object.keys(r.flag ?? {}).length > 0 || /year with a note/.test(r.why.peg3 ?? ""))) return true;
   const { pe, mcap, netProfit } = r.values;
@@ -199,7 +203,8 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
     rows = [...by.values()];
     // Share of revenue and size rank are worked out among the rows shown.
     addPageRanks(rows);
-    layer = some.map((z) => z.label).join(" + ");
+    layer = some.length === 1 ? some[0].label : `${want} layers`;
+    if (some.length > 1) facts.push(`The ${layer}: ${some.map((z) => z.label).join(", ")}.`);
   }
   const from = rows.length;
   for (const f of i.filters.slice(0, 5)) {
@@ -230,7 +235,7 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   const title = `${layer ? `${layer}, ` : ""}${slug ? place : "All covered companies"}: ${fall ? (i.order === "lowest" ? "smallest" : "deepest") : i.order} ${sort.label}`;
   facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. Figures as of ${asDay(got.asOf)}.`);
   shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols)}`));
-  if (oneOff.length) facts.push(`Left out because a one-off or a changed financial year distorts the figure: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
+  if (oneOff.length) facts.push(`Left out because ${DISTORTED}: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
   if (blank.length) facts.push(`Left out with no ${sort.label} figure: ${blank.length}${blank.length <= 5 ? ` (${blank.map((r) => `${r.name}: ${r.why[sort.id] ?? "not available"}`).join("; ")})` : ""}.`);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
   const partial = got.partial && waiting(shown, cols);
@@ -238,7 +243,7 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   return {
     facts,
     names: [...shown, ...oneOff.slice(0, 5), ...(blank.length <= 5 ? blank : [])].map((r) => r.name),
-    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: a one-off or a changed financial year distorts the figure.` : partial ? STILL_LOADING : null),
+    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: ${DISTORTED}.` : partial ? STILL_LOADING : null),
     links: slug ? [sectorLink(slug)] : shown.slice(0, 2).map((r) => companyLink(r.ticker, r.name)),
   };
 }
@@ -249,12 +254,16 @@ export type CompareInput = { companies: string[]; columns: string[] };
 export async function compareCompanies(i: CompareInput): Promise<Lookup> {
   const missing: string[] = [];
   const unreadable: string[] = [];
+  const notes: string[] = [];
   const pages = new Map<string, NonNullable<ReturnType<typeof getCompanyPage>>>();
   for (const c of i.companies.slice(0, 6)) {
     const key = resolveKey(c);
     const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
-    if (page) pages.set(page.ticker, page);
-    else missing.push(c.slice(0, 60));
+    if (page) {
+      pages.set(page.ticker, page);
+      const others = couldBe(c).filter((f) => f.key !== key).map((f) => f.name);
+      if (others.length) notes.push(`"${c.slice(0, 60)}" also fits ${others.join(", ")}; the row is ${page.name}.`);
+    } else missing.push(c.slice(0, 60));
   }
   if (!pages.size) return NOTHING(`No covered company matched ${missing.map((x) => `"${x}"`).join(", ")}. Try the full name or ticker.`);
   const cols = metricsFor(i.columns.length ? i.columns : ["mcap", "pe", "roce", "revGrowth", "netMargin", "ret1y"]);
@@ -275,7 +284,7 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
     partial ||= t.partial;
   }
   if (!rows.length) return NOTHING("Those companies could not be read just now.");
-  const facts = [`${rows.length} covered companies side by side. Figures as of ${asDay(asOf)}.`, ...rows.map((r) => rowLine(r, cols))];
+  const facts = [`${rows.length} covered companies side by side. Figures as of ${asDay(asOf)}.`, ...rows.map((r) => rowLine(r, cols)), ...notes];
   if (missing.length) facts.push(`No covered company matched ${missing.map((x) => `"${x}"`).join(", ")}: try the full name or ticker.`);
   if (unreadable.length) facts.push(`Could not be read just now: ${unreadable.join(", ")}.`);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
@@ -387,7 +396,7 @@ export async function fundFlows(period: string, where: string): Promise<Lookup> 
   }
   for (const x of (d.deals ?? []).slice(0, 6)) {
     names.add(x.name);
-    facts.push(`${fmtDay(x.day)}: ${x.client} ${x.side.toLowerCase() === "buy" ? "bought" : "sold"} ${x.name} shares worth ${croreShort(x.valueCr)} (${x.kind.toLowerCase()} deal)`);
+    facts.push(`${fmtDay(x.day)}: ${x.client} ${x.side.toLowerCase() === "buy" ? "bought" : "sold"} ${x.name} shares worth ${croreShort(x.valueCr)} (${x.kind.toLowerCase()} deal, from the exchanges' own records)`);
   }
   if (!facts.length) return NOTHING("Fund flows could not be read just now.");
   return { facts, names: [...names], table: null, links: [{ title: "FII / DII", href: `/updates?view=flows&period=${period}${slug ? `&sector=${slug}` : ""}` }, ...(slug ? [sectorLink(slug)] : [])] };

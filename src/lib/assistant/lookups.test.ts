@@ -93,6 +93,18 @@ test("companies are found by what people call them, and a longer name beats a wo
   assert.equal(resolveKey("Zepto IPO"), "ipo:zepto");
 });
 
+test("a name that fits several companies says so", async () => {
+  assert.match(openPage("Tata Motors").facts.join(" "), /also fits Tata Motors/);
+  assert.match(openPage("HDFC").facts.join(" "), /could be .*HDFC Bank/);
+  assert.match((await compareCompanies({ companies: ["Tata Motors", "Maruti"], columns: ["pe"] })).facts.join(" "), /also fits Tata Motors/);
+  for (const one of ["HAL", "Airtel", "HDFC Bank", "Reliance", "Tata Steel"]) assert.doesNotMatch(openPage(one).facts.join(" "), /also fits/, one);
+});
+
+test("a P/E made low by a sudden jump in profit stays out of cheapest lists", async () => {
+  const r = await rank({ where: "railways", sort_by: "pe", order: "lowest", limit: 15 });
+  assert.ok(!r.table!.rows.some((x) => /Kernex/.test(x.name)));
+});
+
 test("an ordinary word names no company", () => {
   assert.equal(resolveKey("Oil and gas"), null);
   for (const q of ["who pays for coal and oil?", "popular new ideas in the state", "latest NSE filings", "one good quality company"]) assert.ok(!findKeys(q, "platform").some((k) => /^(?:company|ipo):/.test(k)), `${q} -> ${findKeys(q, "platform")}`);
@@ -151,5 +163,6 @@ test("a word several layers share ranks them all, and only them", async () => {
   const r = await rank({ where: "banks", sort_by: "mcap", layer: "banks", limit: 15 });
   assert.ok(r.table!.rows.every((x) => !/Infosys|Tata Consultancy|REC|Bajaj Finance/.test(x.name)));
   assert.deepEqual(r.table!.rows.slice(0, 3).map((x) => x.name).sort(), ["HDFC Bank", "ICICI Bank", "State Bank of India"]);
-  assert.match(r.facts[0], /Public-sector banks/);
+  assert.match(r.table!.title, /^banks layers, Banks & NBFCs/);
+  assert.match(r.facts.join(" "), /Public-sector banks/);
 });
