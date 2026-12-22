@@ -22,9 +22,6 @@ export type SectorCard = {
   combinedRevenueCr: number | null;
 };
 
-export type ThemeTab = "sector" | "policy" | "ipo";
-/** Fired by the hero's theme window to open the Analysis block's Deep dive on a tab ("all" from "Browse deep dives"). */
-export const THEME_TAB_EVENT = "nr-theme-tab";
 
 // Shown as the Revenue stat's tooltip: what the sum does and does not include (insights.ts).
 const REVENUE_NOTE =

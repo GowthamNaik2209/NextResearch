@@ -58,3 +58,6 @@ scripts/.refresh-financials-report.json
 
 # Daily rendering-test screenshots
 /.daily-render/
+
+# scripts/ask-compare.ts output
+/ask-compare.json

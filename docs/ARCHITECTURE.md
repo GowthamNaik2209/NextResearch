@@ -334,6 +334,16 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   `ProTablePref`.
 - **Follows** (`src/lib/follows.ts`, `/api/follows`): the industries, policies and indices a user
   follows (`IndustryFollow`); their headlines show on `/watchlist` beside the saved stocks' news.
+- **Ask NextResearch** (`src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
+  ready-made questions whose answers our code writes (`contexts.ts`), open to everyone. A typed question,
+  from the search box or the panel, needs an account and goes to Claude (`claude.ts`: the instructions,
+  the model and six lookups; `lookups.ts`: what they read). The loop is `ask.ts`. The model never draws a
+  table: it names one a lookup returned. `check.ts` then holds the answer back unless every figure in it
+  is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
+  links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
+  `SITE_DAILY_LIMIT` across everyone), never their text; a question that reached the model stays counted
+  even when its answer fails. Everyday names ("Airtel", "HUL") are in `names.ts`: add new ones there. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
+  model (Haiku 5.5, the cheapest), run `scripts/ask-compare.ts --go --model=<name>` and set `MODEL`.
 - **Crons**: every scheduled job, its time and its status codes are in the next section.
 
 ### Cron jobs - `vercel.json`
@@ -452,6 +462,8 @@ after checking no watchlist references it (children cascade).
 | `/api/stock/[ticker]` | route | `{ quote, fundamentals, news, newsLive, footprint, return1y, seedAsOf }`, `s-maxage=300` |
 | `/api/stock/[ticker]/chart?range=1M\|6M\|1Y\|3Y\|5Y\|MAX` | route | price history |
 | `/api/benchmark/[id]/chart?range=...` | route | index history for the ids in `sector-content/benchmarks.ts` (Nifty 50, Sensex, sector indices; ETF stand-ins where Yahoo has no index history) |
+| `/api/assistant?page=<key>` | route | A page's ready-made questions with their answers, `s-maxage=900` |
+| `/api/assistant/ask` | route | GET `{ signedIn, ai }`; POST a typed question (signed in, 20 a day), answered as lines of JSON: `{step}` while it looks things up, then `{reply, left}` |
 | `/api/watchlist` | route | GET (returns `signedIn`, always 200) / POST / DELETE; the heart checks GET first so signed-out taps show the prompt without a 401 |
 | `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 17:15 IST weekdays (backup 20:15): works out the landing page's per-stock figures (top movers, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
 | `/api/flows/refresh` | route | Vercel Cron (CRON_SECRET): collects the day's FII/DII cash, participant OI, bulk/block deals and new NSDL fortnights |

@@ -1,6 +1,6 @@
 import { listSectors } from "@/lib/sector-content";
 import { buildIdeas, dataAsOfRange } from "@/lib/sector-content/insights";
-import { buildHeroThemeRows, getPlatformStats } from "@/lib/sector-content/stats";
+import { getPlatformStats } from "@/lib/sector-content/stats";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
@@ -36,7 +36,7 @@ export const revalidate = 900;
 export default async function HomePage() {
   await ensureFinancials();
   const sectors = listSectors();
-  // The sector previewed in the hero and featured below: Data Center if it has a thesis,
+  // The sector the hero's buttons open, featured below: Data Center if it has a thesis,
   // otherwise the first live sector that does.
   const featured = sectors.find((s) => s.slug === "datacenter" && s.thesisSummary?.length) ?? sectors.find((s) => s.thesisSummary?.length && !s.muted);
 
@@ -49,9 +49,9 @@ export default async function HomePage() {
       <IndustrySheetProvider items={sheetIndustries()}>
       <main className="flex-1">
         <section className="border-b border-line">
-          <Hero featured={featured} themeRows={buildHeroThemeRows(featured?.slug)} />
+          <Hero slug={featured?.slug ?? "datacenter"} staging={stagingSessionUser()} />
           <div className="max-md:hidden">
-            <StatsStrip stats={getPlatformStats()} />
+            <StatsStrip stats={getPlatformStats()} staging={stagingSessionUser()} />
           </div>
         </section>
 
@@ -65,7 +65,7 @@ export default async function HomePage() {
         )}
 
         {/* The Analysis block, the same one as /docs (Deep dive, Reports, the Charts pop-up). It keeps the old
-            Themes section's #themes anchor, so the hero's buttons and shared links still land here. */}
+            Themes section's #themes anchor, so shared links still land here. */}
         <section id="themes" aria-labelledby="analysis-heading" className="mx-auto flex max-w-page scroll-mt-20 flex-col gap-6 px-5 pb-20">
           {/* Old shared links point at #sectors. */}
           <span id="sectors" aria-hidden className="block scroll-mt-20" />

@@ -13,13 +13,14 @@ import { Suspense } from "react";
 import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
 import { InlineScript } from "@/components/InlineScript";
+import { AskLauncher } from "@/components/assistant/AskLauncher";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { PhoneTabBar } from "@/components/PhoneTabBar";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { AUTH_HINT_SCRIPT } from "@/lib/auth-hint";
-import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
+import { CONTACT_EMAIL, GA_ID, INSTAGRAM_URL, SITE_DESCRIPTION, SITE_HEADLINE, SITE_NAME, SITE_TAGLINE, SITE_URL, SITE_VERIFICATION, jsonLd, shareMeta } from "@/lib/site";
 import "./globals.css";
 
 // Self-hosted, like IBM Plex Sans below: Google now serves Space Grotesk as one variable file for
@@ -85,7 +86,7 @@ export const metadata: Metadata = {
   ],
   // No canonical here: every segment inherits this object, so a "/" here pointed 404s and pages
   // without their own at the home page. Each indexable page sets its own (the home page in page.tsx).
-  ...shareMeta({ title: SITE_NAME, line: "All your thematic research on India, in one place.", path: "/", image: null }),
+  ...shareMeta({ title: SITE_NAME, line: SITE_HEADLINE, path: "/", image: null }),
   robots: { index: true, follow: true, googleBot: { "max-image-preview": "large", "max-snippet": -1 } },
   verification: {
     google: SITE_VERIFICATION.google,
@@ -167,6 +168,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <KeyboardShortcuts daily={dailyEnabled()} />
         {/* Phones: the bottom tab bar (Home, Themes, Baskets, Watchlist, Daily); not on the 3D explorer. */}
         <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
+        {/* Ask NextResearch: its button (tablet up) and answer panel; reads the URL to know the page it is about. */}
+        <Suspense fallback={null}>
+          <AskLauncher />
+        </Suspense>
         <AppResume />
         <Analytics />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}

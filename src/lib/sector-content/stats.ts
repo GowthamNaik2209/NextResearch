@@ -13,18 +13,17 @@ export const getPlatformStats = memoByFinancials(() => {
   const sectors = listSectors().filter((s) => !s.muted);
   const tickers = new Set<string>();
   const listedTickers = new Set<string>();
-  let zones = 0;
-  // The Nifty 50 adds its companies, but it is not a map: its industries aren't systems and it isn't
-  // counted among the industries and policies.
+  // The companies on an industry or policy map: an index (the Nifty 500) adds a few that are on none.
+  const mappedTickers = new Set<string>();
   for (const s of sectors) {
-    if (s.category !== "index") zones += s.zones.length;
     for (const sup of Object.values(s.suppliers)) {
       const t = tickerForSupplier(sup);
       tickers.add(t);
       if (sup.listed) listedTickers.add(t);
+      if (sup.listed && s.category !== "index") mappedTickers.add(t);
     }
   }
-  return { sectors: sectors.filter((s) => s.category !== "index").length, zones, companies: tickers.size, listed: listedTickers.size };
+  return { sectors: sectors.filter((s) => s.category !== "index").length, companies: tickers.size, listed: listedTickers.size, mapped: mappedTickers.size };
 });
 
 export type SearchEntry = {
@@ -115,38 +114,6 @@ const contentIndex = memoByFinancials((): SearchEntry[] => {
   }
   return out;
 });
-
-// The hero's theme window: three rows per tab. Industries lead with the featured one, then the
-// most recently added; policies the newest first; IPOs the next
-// issues by date (recent listings are left for the IPOs page).
-export function buildHeroThemeRows(featuredSlug?: string) {
-  type Row = import("@/components/landing/ThemeWindow").ThemeRow;
-  const live = listSectors().filter((s) => !s.muted);
-  const cards = buildSectorCards();
-  const listedCount = (slug: string) => cards.find((c) => c.slug === slug)?.listed ?? 0;
-  const themeRow = (s: (typeof live)[number]): Row => ({
-    key: s.slug,
-    icon: s.icon,
-    name: s.name,
-    sub: `${listedCount(s.slug)} listed companies`,
-    chip: s.category === "policy" ? "Policy" : "Industry",
-    chipTone: "accent",
-    href: `/sector/${s.slug}`,
-  });
-  const industries = live.filter((s) => (s.category ?? "sector") === "sector");
-  const featured = industries.find((s) => s.slug === featuredSlug);
-  const sector = [...(featured ? [featured] : []), ...industries.filter((s) => s !== featured).reverse()].slice(0, 3).map(themeRow);
-  const policy = live.filter((s) => s.category === "policy").reverse().slice(0, 3).map(themeRow);
-  const ipo = listIpos()
-    .filter((r) => r.status.stage !== "listed")
-    .slice(0, 3)
-    // Every row's sub-line is its sector: only issues with a fixed size have one, so mixing the
-    // two read as two different kinds of line.
-    .map((r): Row => {
-      return { key: r.slug, icon: r.icon, name: r.name, sub: r.sectorLabel, chip: r.status.label, chipTone: r.status.stage === "open" || r.status.stage === "upcoming" ? "live" : "accent", href: `/ipos?ipo=${r.slug}`, ipoSlug: r.slug };
-    });
-  return { sector, policy, ipo };
-}
 
 // One card per sector for the Analysis Deep dive. ThemeCards is a Client Component, so only plain
 // serializable fields cross the boundary - notably not `build`, each sector's three.js

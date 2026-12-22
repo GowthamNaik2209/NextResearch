@@ -1,0 +1,113 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { AskStatus } from "@/lib/assistant/types";
+import { noPanelOn, pageKeyFor } from "@/lib/assistant/question";
+import { dropKeptQuestion, keptQuestion, onAsk } from "./ask-bus";
+import { SparkIcon } from "./SparkIcon";
+
+// Ask NextResearch on every page: a small button from tablet width up (phones have the tab bar there, and
+// ask from the header's search), and the answer panel, whose code loads the first time it is opened.
+const AskPanel = dynamic(() => import("./AskPanel").then((m) => m.AskPanel), { ssr: false });
+
+const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+export function AskLauncher() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const hidden = noPanelOn(pathname);
+  // `loaded` keeps the panel, and the conversation in it, once it has been opened.
+  const [loaded, setLoaded] = useState(false);
+  const [open, setOpen] = useState(false);
+  // Opened by hover and not used yet: leaving it closes it. A click, a question or typing keeps it.
+  const [pinned, setPinned] = useState(false);
+  // A question from the search box, until the panel takes it.
+  const [sent, setSent] = useState<{ q: string } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const refocus = useRef(false);
+  // Closing puts the button back, perhaps right under the pointer: that is not a hover.
+  const quietUntil = useRef(0);
+
+  const show = (pin: boolean) => {
+    setLoaded(true);
+    setOpen(true);
+    if (pin) setPinned(true);
+  };
+  const close = () => {
+    setOpen(false);
+    setPinned(false);
+    refocus.current = true;
+    quietUntil.current = Date.now() + 600;
+  };
+  // The button comes back once the panel has gone; the keyboard goes back to it.
+  useEffect(() => {
+    if (open || !refocus.current) return;
+    refocus.current = false;
+    button.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  useEffect(
+    () =>
+      onAsk((q) => {
+        setLoaded(true);
+        setOpen(true);
+        setPinned(true);
+        setSent({ q });
+      }),
+    [],
+  );
+
+  // Back from signing up with a question waiting: ask it.
+  useEffect(() => {
+    if (hidden) return;
+    const q = keptQuestion();
+    if (!q) return;
+    let gone = false;
+    fetch("/api/assistant/ask", { cache: "no-store" })
+      .then((r) => r.json() as Promise<AskStatus>)
+      .then((s) => {
+        if (gone || !s.signedIn || !keptQuestion()) return;
+        dropKeptQuestion();
+        setLoaded(true);
+        setOpen(true);
+        setPinned(true);
+        setSent({ q });
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+    };
+  }, [hidden, pathname]);
+
+  const later = (ms: number, f: () => void) => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(f, ms);
+  };
+  const stay = () => {
+    if (timer.current) clearTimeout(timer.current);
+  };
+
+  // On a page without it the panel is only put away: the conversation is there on the next page.
+  return (
+    <div onMouseEnter={stay} onPointerDown={() => open && setPinned(true)} onMouseLeave={() => canHover() && open && !pinned && later(450, () => setOpen(false))}>
+      {!open && !hidden && (
+        <button
+          ref={button}
+          type="button"
+          onClick={() => show(true)}
+          onMouseEnter={() => canHover() && Date.now() > quietUntil.current && later(150, () => show(false))}
+          onMouseLeave={stay}
+          aria-label="Ask NextResearch"
+          aria-haspopup="dialog"
+          className="fixed bottom-5 right-5 z-[60] hidden h-12 w-12 items-center justify-center rounded-full border border-btn bg-panel text-accent shadow-lg hover:bg-panel-2 md:flex"
+        >
+          <SparkIcon size={24} />
+        </button>
+      )}
+      {loaded && <AskPanel open={open && !hidden} pageKey={pageKeyFor(pathname, params)} sent={sent} onTaken={() => setSent(null)} pinned={pinned} onUse={() => setPinned(true)} onClose={close} />}
+    </div>
+  );
+}

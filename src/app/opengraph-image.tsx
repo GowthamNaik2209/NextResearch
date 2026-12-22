@@ -1,12 +1,12 @@
 import { getPlatformStats } from "@/lib/sector-content/stats";
 import { OG_CONTENT_TYPE, OG_SIZE, renderOgCard } from "@/lib/og";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_HEADLINE, SITE_NAME } from "@/lib/site";
 import { ensureFinancials } from "@/lib/financials/load";
 
 // Figures come from the database; re-render on the same clock as the cached table (load.ts).
 export const revalidate = 900;
 
-export const alt = `${SITE_NAME} — ${SITE_TAGLINE}`;
+export const alt = `${SITE_NAME} — ${SITE_HEADLINE}`;
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -15,7 +15,8 @@ export default async function Image() {
   const s = getPlatformStats();
   return renderOgCard({
     kicker: "India · Thematic research",
-    title: "All your thematic research on India, in one place",
+    // Breaks where the landing headline does: "Who gets paid / when India builds?"
+    title: SITE_HEADLINE.replace("when India builds", "when\u00a0India\u00a0builds"),
     stats: [
       { label: "themes", value: String(s.sectors) },
       { label: "listed companies", value: String(s.listed) },
