@@ -12,9 +12,9 @@ import { buildProTable } from "../protables/build";
 import { PRO_METRIC_BY_ID, PRO_METRICS, type ProMetric } from "../protables/catalogue";
 import { proTableCompanies } from "../protables/companies";
 import { formatCell } from "../protables/format";
-import { layerRows, type ProRow } from "../protables/state";
+import { addPageRanks, layerRows, type ProRow } from "../protables/state";
 import { getSector, listSectors } from "../sector-content";
-import { companySlug, getCompanyPage, listCompanyPages, primaryIndustry } from "../sector-content/companies";
+import { companySlug, getCompanyPage, primaryIndustry } from "../sector-content/companies";
 import { dataAsOf } from "../sector-content/insights";
 import { scenarioCompanies, scenarioZoneImpacts } from "../sector-content/scenario-logic";
 import { listScenarios } from "../sector-content/scenarios";
@@ -58,17 +58,20 @@ const companyLink = (ticker: string, name: string): AskLink => ({ title: name, h
 /** Everything the site's own text says about one page: an industry, company, IPO or how-it-works topic. */
 export function openPage(what: string): Lookup {
   const key = resolveKey(what);
-  if (!key) return NOTHING(`No page matches "${what.slice(0, 80)}". It may not be a covered company, industry or IPO.`);
+  if (!key) return NOTHING(`No covered company, industry or IPO matched "${what.slice(0, 80)}". Try its full name or ticker.`);
   if (key.startsWith("guide:")) {
     const t = guideTopic(key.slice(6))!;
     return { facts: [`${t.title}:`, ...t.facts], names: [], table: null, links: [{ title: t.title, href: t.href }] };
   }
   const c = buildContext(key);
   if (!c) return NOTHING(`No page matches "${what.slice(0, 80)}".`);
-  const facts = [`${c.title}${c.asOf ? `, figures as of ${c.asOf}` : ""}.`, ...new Set(c.questions.flatMap((q) => q.facts))];
+  // A company's or an IPO's lines each say whose they are, so its figures can't pass for another's.
+  const whose = /^(?:company|ipo):/.test(key) ? c.title.replace(/ IPO$/, "") : null;
+  const lines = [...new Set(c.questions.flatMap((q) => q.facts))].map((l) => (whose && !l.startsWith(whose) ? `${whose}: ${l}` : l));
+  const facts = [`${c.title}${c.asOf ? `, figures as of ${c.asOf}` : ""}.`, ...lines];
   const names = new Set<string>();
   if (key.startsWith("sector:")) sectorFacts(key.slice(7), facts, names);
-  if (key.startsWith("company:")) names.add(c.title);
+  if (whose) names.add(whose);
   return { facts, names: [...names], table: null, links: [{ title: c.title, href: hrefForKey(key) }] };
 }
 
@@ -133,14 +136,14 @@ const asDay = (iso: string) => (/^\d{4}-\d\d-\d\d/.test(iso) ? fmtDay(iso) : iso
 /** A shown figure is blank only because the table was not finished. */
 const waiting = (rows: ProRow[], cols: ProMetric[]) => rows.some((r) => cols.some((m) => cell(m, r) === NA && (!r.why[m.id] || /loading/i.test(r.why[m.id]))));
 
-/** "HBL Engineering | ROCE 59.3% | P/E 34.5x", with why a figure is blank and any one-off note. */
+/** "HBL Engineering (Backup power) | ROCE 59.3% | P/E 34.5x": its layer in the industry, with why a figure is blank and any one-off note. */
 function rowLine(r: ProRow, cols: ProMetric[]): string {
   const parts = cols.map((m) => {
     const t = cell(m, r);
     if (t === NA) return `${m.label}: none (${r.why[m.id] ?? "still loading"})`;
     return `${m.label} ${t}${r.flag?.[m.id] ? ` (one-off: ${r.flag[m.id]})` : ""}`;
   });
-  return [r.name, ...parts].join(" | ");
+  return [r.layer ? `${r.name} (${r.layer})` : r.name, ...parts].join(" | ");
 }
 
 function drawTable(title: string, rows: ProRow[], cols: ProMetric[], asOf: string, note: string | null): AskTable {
@@ -155,7 +158,6 @@ function drawTable(title: string, rows: ProRow[], cols: ProMetric[], asOf: strin
 
 const STILL_LOADING = "Some price readings are still loading; ask again in a minute for the full table.";
 
-/** The top (or bottom) covered companies of one industry, or of all of them, on one figure. */
 // Figures a one-off year or a changed financial year distorts. As on the site's screens, a company with such a
 // year is left out of any ranking or filter on them; it still shows, with the note, when asked for by name.
 const FROM_EARNINGS = new Set(["pe", "earningsYield", "peg3", "payout"]);
@@ -168,6 +170,10 @@ function distorted(r: ProRow, ids: string[]): boolean {
   return ids.some((id) => FROM_EARNINGS.has(id)) && typeof pe === "number" && typeof mcap === "number" && typeof netProfit === "number" && netProfit > 0 && mcap / netProfit / pe > PROFIT_JUMP;
 }
 
+// Stored as minus figures, asked for as sizes: "the largest fall" is the deepest one, not the one nearest zero.
+const FALLS = new Set(["fromHigh52", "maxFall1y", "maxFall3y"]);
+
+/** The top (or bottom) covered companies of one industry, or of all of them, on one figure. */
 export async function rankCompanies(i: RankInput): Promise<Lookup> {
   const sort = PRO_METRIC_BY_ID.get(i.sort_by);
   if (!sort || sort.format === "text" || sort.format === "yesNo") return NOTHING(`"${i.sort_by}" is not a figure companies can be ranked by.`);
@@ -183,35 +189,45 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   let layer: string | null = null;
   if (slug && i.layer.trim()) {
     const want = i.layer.trim().toLowerCase();
-    const z = getSector(slug)!.zones.find((x) => x.id === want || x.label.toLowerCase() === want) ?? getSector(slug)!.zones.find((x) => x.label.toLowerCase().includes(want));
-    if (!z) return NOTHING(`${place} has no layer called "${i.layer.slice(0, 60)}". Its layers: ${getSector(slug)!.zones.map((x) => x.label).join(", ")}.`);
-    const one = layerRows(rows, z.id);
-    rows = one.rows;
-    layer = one.label ?? z.label;
+    const zones = getSector(slug)!.zones;
+    const one = zones.find((x) => x.id === want || x.label.toLowerCase() === want);
+    // A word several layers share takes them all: "bank" is the large, public-sector, private and small finance banks.
+    const some = one ? [one] : zones.filter((x) => x.label.toLowerCase().includes(want.replace(/s$/, "")));
+    if (!some.length) return NOTHING(`${place} has no layer called "${i.layer.slice(0, 60)}". Its layers: ${getSector(slug)!.zones.map((x) => x.label).join(", ")}.`);
+    const by = new Map<string, Row>();
+    for (const z of some) for (const r of layerRows(rows, z.id).rows) if (!by.has(r.ticker)) by.set(r.ticker, { ...r, layer: z.label });
+    rows = [...by.values()];
+    // Share of revenue and size rank are worked out among the rows shown.
+    addPageRanks(rows);
+    layer = some.map((z) => z.label).join(" + ");
   }
   const from = rows.length;
   for (const f of i.filters.slice(0, 5)) {
     const m = PRO_METRIC_BY_ID.get(f.metric);
     if (!m || m.format === "text" || m.format === "yesNo") return NOTHING(`"${f.metric}" is not a figure companies can be filtered by.`);
     rows = rows.filter((r) => {
-      const v = r.values[m.id];
-      return typeof v === "number" && (f.op === "above" ? v > f.value : v < f.value);
+      const raw = r.values[m.id];
+      if (typeof raw !== "number") return false;
+      const v = FALLS.has(m.id) && f.value >= 0 ? Math.abs(raw) : raw;
+      return f.op === "above" ? v > f.value : v < f.value;
     });
-    facts.push(`Kept only companies with ${m.label} ${f.op} ${f.value}.`);
+    facts.push(`Kept only companies with ${m.label} ${f.op} ${formatCell(m, f.value).text}.`);
   }
+  const fall = FALLS.has(sort.id);
+  const size = (r: ProRow) => (fall ? Math.abs(r.values[sort.id] as number) : (r.values[sort.id] as number));
   const by = [sort.id, ...i.filters.map((f) => f.metric)];
   const oneOff = rows.filter((r) => distorted(r, by));
   const blank = rows.filter((r) => typeof r.values[sort.id] !== "number" && !oneOff.includes(r));
   const ranked = rows
     .filter((r) => typeof r.values[sort.id] === "number" && !oneOff.includes(r))
-    .sort((a, b) => ((b.values[sort.id] as number) - (a.values[sort.id] as number)) * (i.order === "lowest" ? -1 : 1) || a.name.localeCompare(b.name));
+    .sort((a, b) => (size(b) - size(a)) * (i.order === "lowest" ? -1 : 1) || a.name.localeCompare(b.name));
   if (!ranked.length && everywhere && !oneOff.length && !got.rows.some((r) => typeof r.values[sort.id] === "number")) return NOTHING(`${sort.label} is ${ONE_INDUSTRY}: rank it inside one industry.`);
   if (!ranked.length && got.partial && waiting(got.rows, metricsFor([sort.id, ...i.filters.map((f) => f.metric)]))) return NOTHING(`${sort.label} for ${place} is still loading. Ask again in a minute.`);
   if (!ranked.length) return NOTHING(`No company in ${layer ? `the ${layer} layer of ` : ""}${place} has ${rows.length ? `a ${sort.label} figure` : "figures that pass those filters"}.`);
   const shown = ranked.slice(0, Math.min(MAX_ROWS, Math.max(1, Math.round(i.limit) || 5)));
   const cols = metricsFor([sort.id, ...i.columns]);
 
-  const title = `${layer ? `${layer}, ` : ""}${slug ? place : "All covered companies"}: ${i.order} ${sort.label}`;
+  const title = `${layer ? `${layer}, ` : ""}${slug ? place : "All covered companies"}: ${fall ? (i.order === "lowest" ? "smallest" : "deepest") : i.order} ${sort.label}`;
   facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. Figures as of ${asDay(got.asOf)}.`);
   shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols)}`));
   if (oneOff.length) facts.push(`Left out because a one-off or a changed financial year distorts the figure: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
@@ -232,6 +248,7 @@ export type CompareInput = { companies: string[]; columns: string[] };
 /** Two to six named companies side by side, each from its own industry's table. */
 export async function compareCompanies(i: CompareInput): Promise<Lookup> {
   const missing: string[] = [];
+  const unreadable: string[] = [];
   const pages = new Map<string, NonNullable<ReturnType<typeof getCompanyPage>>>();
   for (const c of i.companies.slice(0, 6)) {
     const key = resolveKey(c);
@@ -239,7 +256,7 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
     if (page) pages.set(page.ticker, page);
     else missing.push(c.slice(0, 60));
   }
-  if (!pages.size) return NOTHING(`Not covered: ${missing.join(", ")}.`);
+  if (!pages.size) return NOTHING(`No covered company matched ${missing.map((x) => `"${x}"`).join(", ")}. Try the full name or ticker.`);
   const cols = metricsFor(i.columns.length ? i.columns : ["mcap", "pe", "roce", "revGrowth", "netMargin", "ret1y"]);
   const homes = [...new Set([...pages.values()].map((p) => primaryIndustry(p).sectorSlug))];
   const tables = new Map(await Promise.all(homes.map(async (s) => [s, await industryRows(s)] as const)));
@@ -250,7 +267,7 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
     const t = tables.get(primaryIndustry(p).sectorSlug);
     const r = t?.rows.find((x) => x.ticker === p.ticker);
     if (!t || !r) {
-      missing.push(p.name);
+      unreadable.push(p.name);
       continue;
     }
     rows.push(r);
@@ -259,7 +276,8 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
   }
   if (!rows.length) return NOTHING("Those companies could not be read just now.");
   const facts = [`${rows.length} covered companies side by side. Figures as of ${asDay(asOf)}.`, ...rows.map((r) => rowLine(r, cols))];
-  if (missing.length) facts.push(`Not covered by NextResearch: ${missing.join(", ")}.`);
+  if (missing.length) facts.push(`No covered company matched ${missing.map((x) => `"${x}"`).join(", ")}: try the full name or ticker.`);
+  if (unreadable.length) facts.push(`Could not be read just now: ${unreadable.join(", ")}.`);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
   partial &&= waiting(rows, cols);
   if (partial) facts.push(STILL_LOADING);
@@ -285,7 +303,7 @@ export async function industryReturns(period: string): Promise<Lookup> {
   const asOf = asDay(dataAsOf());
   return {
     facts: [
-      `Returns over ${period} of every covered industry and policy: its listed companies at equal weight, best first. Prices as of ${asOf}.`,
+      `Returns over ${period} of every covered industry and policy: its listed companies at equal weight, best first. Total over the whole period, not per year. Prices as of ${asOf}.`,
       ...rows.map(({ s, f }, n) => `${n + 1}. ${s.name} (${s.category === "policy" ? "policy" : "industry"}): return ${signedPct(f.ret)}, against the Nifty 50 ${vs(f.vs)}, largest fall on the way ${signedPct(f.maxDd)}`),
     ],
     names: [],
@@ -306,7 +324,7 @@ const ourName = (ticker: string, theirs: string) => getCompanyPage(companySlug(t
 /** The latest headlines or exchange filings on one company, one industry, or everything covered. */
 export async function latestNews(about: string, kind: "news" | "filings"): Promise<Lookup> {
   const key = /^all$/i.test(about.trim()) ? null : resolveKey(about);
-  if (!key && !/^all$/i.test(about.trim())) return NOTHING(`"${about.slice(0, 80)}" is not a covered company or industry.`);
+  if (!key && !/^all$/i.test(about.trim())) return NOTHING(`No covered company or industry matched "${about.slice(0, 80)}". Try its full name or ticker.`);
   const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
   const slug = key?.startsWith("sector:") ? key.slice(7) : undefined;
   if (key && !page && !slug) return NOTHING("There is news for covered companies and industries only.");
@@ -374,9 +392,6 @@ export async function fundFlows(period: string, where: string): Promise<Lookup> 
   if (!facts.length) return NOTHING("Fund flows could not be read just now.");
   return { facts, names: [...names], table: null, links: [{ title: "FII / DII", href: `/updates?view=flows&period=${period}${slug ? `&sector=${slug}` : ""}` }, ...(slug ? [sectorLink(slug)] : [])] };
 }
-
-/** Names of every covered company: a figure tied to any of them must come from a line about it. */
-export const coveredNames = (): string[] => listCompanyPages().map((p) => p.name);
 
 /** Figures the model can rank, filter and show, as "id: label" lines for its instructions. */
 export const METRIC_LIST = PRO_METRICS.filter((m) => m.format !== "text" && m.format !== "yesNo").map((m) => `${m.id}: ${m.label}`);

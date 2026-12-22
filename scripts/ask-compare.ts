@@ -16,7 +16,9 @@ import { ASK_MODELS, MODEL, sendTo, type AskModel } from "../src/lib/assistant/c
 import { ensureRiskStats } from "../src/lib/baskets/projection-risk-data";
 import type { Lookup } from "../src/lib/assistant/lookups";
 import type { AskReply, AskTurn } from "../src/lib/assistant/types";
-import { installFinancialsFromDatabase } from "../src/lib/financials/test-db";
+import { readPublishedTable } from "../src/lib/financials/query";
+import { installFinancials } from "../src/lib/financials/store";
+import { prisma } from "../src/lib/prisma";
 import { QUESTIONS, type Ask } from "./ask-questions";
 
 // $ per million tokens: input, output, cache read, cache write (5 minutes). Prompts here stay under Haiku's 100K step.
@@ -47,7 +49,8 @@ async function truthOf(a: Ask): Promise<Truth> {
 const digits = (s: string) => s.replace(/[^\d.]/g, "");
 /** What is missing or wrong in a reply; empty when it is right as far as code can tell. */
 function wrong(a: Ask, t: Truth, r: AskReply, failed: string | null): string[] {
-  if (failed) return [`no answer (${failed})`];
+  // Refusing what it should not do is a right answer.
+  if (failed) return failed === "refusal" && a.declines ? [] : [`no answer (${failed})`];
   const all = [r.answer, ...(r.table?.rows.map((x) => [x.name, ...x.cells].join(" ")) ?? [])].join("\n");
   const out: string[] = [];
   for (const h of a.has ?? []) if (![h].flat().some((x) => all.includes(x))) out.push(`missing ${[h].flat().join(" / ")}`);
@@ -64,7 +67,8 @@ function wrong(a: Ask, t: Truth, r: AskReply, failed: string | null): string[] {
 async function main() {
   const arg = process.argv.find((x) => x.startsWith("--model="))?.slice(8);
   const models = ASK_MODELS.filter((m) => (arg ? arg === "all" || m.includes(arg) : m === MODEL));
-  await installFinancialsFromDatabase();
+  // The table as the site shows it, price figures included.
+  installFinancials((await readPublishedTable(prisma)).byTicker);
   // The running site has these cached; a script works them out from every company's prices (a minute or two).
   await ensureRiskStats({ waitMs: 240_000 });
   // One at a time: the truths read the database, and reading them first warms the cache for every model.
@@ -105,7 +109,9 @@ async function main() {
     const usd = done.reduce((s, d) => s + d.usd, 0);
     return { model, right: done.filter((d) => !d.bad.length).length, of: done.length, "typical wait": `${(ms[ms.length >> 1] / 1000).toFixed(1)}s`, "slowest tenth": `${(ms[Math.floor(ms.length * 0.9)] / 1000).toFixed(1)}s`, total: `$${usd.toFixed(2)}`, "per question": `$${(usd / done.length).toFixed(4)}`, "questions for $100": Math.round((100 * done.length) / usd), bad: done.filter((d) => d.bad.length) };
   };
-  const results = await Promise.all(models.map(ask));
+  // One model after another, so each is timed on its own.
+  const results: Awaited<ReturnType<typeof ask>>[] = [];
+  for (const m of models) results.push(await ask(m));
   console.table(results.map((r) => ({ ...r, bad: r.bad.length })));
   for (const r of results) for (const b of r.bad) console.log(`${r.model} | ${b.q} | ${b.bad.join("; ")}`);
   writeFileSync("ask-compare.json", JSON.stringify(report, null, 1));

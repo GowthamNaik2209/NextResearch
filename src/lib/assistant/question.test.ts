@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { looksLikeQuestion, pageKeyFor } from "./question";
+import { looksLikeQuestion, noPanelOn, pageKeyFor } from "./question";
 
 const none = { loaded: true, best: null };
 test("questions are asked, names are searched", () => {
@@ -11,7 +11,13 @@ test("questions are asked, names are searched", () => {
 
 test("a loose name match does not stop a question, and nothing is guessed before the names load", () => {
   assert.ok(looksLikeQuestion("which steel company is biggest", { loaded: true, best: 2 }));
-  assert.ok(!looksLikeQuestion("bharat heavy electricals", { loaded: false, best: null }));
+  for (const q of ["bharat heavy electricals", "best agrolife ltd"]) assert.ok(!looksLikeQuestion(q, { loaded: false, best: null }), q);
+  assert.ok(looksLikeQuestion("is HAL expensive?", { loaded: false, best: null }));
+});
+
+test("the 3D explorer and the sign-in pages have no panel", () => {
+  for (const p of ["/login", "/signup", "/auth/confirm", "/sector/pharma/explore"]) assert.ok(noPanelOn(p), p);
+  for (const p of ["/", "/sector/pharma", "/company/hal", "/loginfo"]) assert.ok(!noPanelOn(p), p);
 });
 
 test("each page is known by its key, pop-up decks first", () => {

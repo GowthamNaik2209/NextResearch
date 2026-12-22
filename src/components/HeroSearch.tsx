@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { SearchEntry } from "@/lib/sector-content/stats";
 import { track } from "@/lib/analytics";
-import { looksLikeQuestion } from "@/lib/assistant/question";
+import { looksLikeQuestion, noPanelOn } from "@/lib/assistant/question";
 import { MAX_QUESTION_CHARS } from "@/lib/assistant/types";
 import { askAssistant } from "./assistant/ask-bus";
 import { SparkIcon } from "./assistant/SparkIcon";
@@ -53,6 +53,7 @@ function loadIndex(): Promise<SearchEntry[] | null> {
 
 export function HeroSearch() {
   const router = useRouter();
+  const pathname = usePathname();
   const [index, setIndex] = useState<SearchEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
   const warm = () => {
@@ -79,9 +80,11 @@ export function HeroSearch() {
       .sort((a, b) => a.score - b.score || KIND_ORDER[a.e.kind] - KIND_ORDER[b.e.kind] || unlisted(a.e) - unlisted(b.e) || a.e.label.localeCompare(b.e.label))
       .map((x) => x.e);
   }, [term, index]);
-  // Any text can be asked. A question puts its row first and Enter asks it; a name keeps the row last.
-  const question = useMemo(() => looksLikeQuestion(q, { loaded: !!index, best: matches.length ? score(matches[0], term) : null }), [q, term, index, matches]);
-  const askable = term.length >= 3;
+  // Any text can be asked, except on pages with no answer panel. A question puts its row first and Enter
+  // asks it; a name keeps the row last; text no name matches ("HAL news") leaves only the row, so Enter asks it.
+  const askable = term.length >= 3 && !noPanelOn(pathname);
+  const question = useMemo(() => askable && looksLikeQuestion(q, { loaded: !!index || failed, best: matches.length ? score(matches[0], term) : null }), [askable, q, term, index, failed, matches]);
+  const enterAsks = question || (askable && !!index && !matches.length);
   const results = all ? matches : matches.slice(0, FIRST);
   const hidden = matches.length - results.length;
   const showList = open && term.length >= 2;
@@ -122,7 +125,7 @@ export function HeroSearch() {
       setActive(e.key === "ArrowDown" ? rows[(at + 1) % rows.length] : rows[at <= 0 ? rows.length - 1 : at - 1]);
       return;
     }
-    if (e.key === "Enter" && askable && (active === ASK || (active === NONE && question))) {
+    if (e.key === "Enter" && askable && (active === ASK || (active === NONE && enterAsks))) {
       e.preventDefault();
       send();
       return;
@@ -152,7 +155,7 @@ export function HeroSearch() {
         tabIndex={-1}
         onClick={send}
         onMouseEnter={() => setActive(ASK)}
-        className={"flex w-full items-center gap-3 px-4 py-2.5 text-left " + (active === ASK || (question && active === NONE) ? "bg-accent/10 shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-panel-2")}
+        className={"flex w-full items-center gap-3 px-4 py-2.5 text-left " + (active === ASK || (enterAsks && active === NONE) ? "bg-accent/10 shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-panel-2")}
       >
         <SparkIcon size={18} className="flex-none text-accent" />
         <span className="min-w-0">
@@ -207,7 +210,9 @@ export function HeroSearch() {
           {results.length === 0 && !question && (
             <li role="presentation" className="px-4 py-3 text-sm text-ink-soft">
               {index
-                ? "No name matches. Ask it as a question, or try a ticker or part of a company name."
+                ? askable
+                  ? "No name matches. Press Enter to ask it, or try a ticker or part of a company name."
+                  : "No name matches. Try a ticker or part of a company name."
                 : failed
                   ? "Search couldn’t load. Check your connection and tap the box again."
                   : "Loading…"}

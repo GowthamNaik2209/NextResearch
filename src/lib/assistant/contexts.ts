@@ -8,6 +8,8 @@ import { getCompanyPage, primaryAppearance } from "../sector-content/companies";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, sectorNumbers, type CompanyMetrics } from "../sector-content/insights";
 import { getPlatformStats } from "../sector-content/stats";
 import { getIpo, listIpos } from "../ipo-content";
+import { detectOutlier } from "../baskets/outliers";
+import { memoByFinancials } from "../financials/store";
 import { croreShort, signedPct } from "../format";
 
 export type AssistantQuestion = {
@@ -140,7 +142,7 @@ function sectorContext(slug: string): AssistantContext | null {
   // ones whose latest year is a one-off.
   const movers = core.filter((c) => !c.outlier && c.cagr1y != null).sort((x, y) => y.cagr1y! - x.cagr1y!);
   const biggest = core.filter((c) => c.mcapCr != null).sort((x, y) => y.mcapCr! - x.mcapCr!).slice(0, 5);
-  const pes = core.filter((c) => c.pe != null && c.pe > 0).sort((x, y) => x.pe! - y.pe!);
+  const pes = core.filter((c) => c.pe != null && c.pe > 0 && !c.outlier).sort((x, y) => x.pe! - y.pe!);
   const asOf = commonAsOf(cs.map((c) => c.ticker));
   const asOfNote = asOf ? ` (as of ${asOf})` : "";
 
@@ -201,7 +203,8 @@ function sectorContext(slug: string): AssistantContext | null {
 
 // ---- One listed company ----
 
-let metricsByTicker: Map<string, CompanyMetrics> | null = null;
+// Rebuilt whenever new figures are installed, so a page never shows yesterday's under today's date.
+const metricsByTicker = memoByFinancials(() => new Map<string, CompanyMetrics>(listCompanyMetrics().map((m) => [m.ticker, m])));
 // FY labels for the 5-year revenue/profit arrays (FY22..FY26, see SupplierFinancials).
 const FY = ["FY22", "FY23", "FY24", "FY25", "FY26"];
 
@@ -209,8 +212,8 @@ function companyContext(slug: string): AssistantContext | null {
   const page = getCompanyPage(slug);
   if (!page) return null;
   const f = companyFinancials(page.ticker);
-  metricsByTicker ??= new Map(listCompanyMetrics().map((m) => [m.ticker, m]));
-  const m = metricsByTicker.get(page.ticker);
+  const m = metricsByTicker().get(page.ticker);
+  const oneOff = detectOutlier(f);
   const main = primaryAppearance(page);
   const themes = [...new Set(page.appearances.map((x) => x.sectorName))];
   const asOf = f?.asOf ?? null;
@@ -273,7 +276,7 @@ function companyContext(slug: string): AssistantContext | null {
   const risks = main.supplier.risks?.slice(0, 2) ?? [];
 
   const questions = [
-    ask("summary", `Summarise ${page.name}`, summary),
+    ask("summary", `Summarise ${page.name}`, summary, [summary, ...(oneOff ? [`${oneOff.year} was a one-off year: ${sentence(oneOff.reason)} It distorts growth, margins, ROCE and P/E.`] : [])]),
     ask(
       "role",
       "Where does it sit in the supply chain?",

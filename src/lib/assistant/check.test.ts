@@ -27,7 +27,7 @@ test("an invented, wrongly rounded or wrong-unit figure is refused", () => {
   bad("HBL Engineering's ROCE is 61%.", /61% .*not a figure/);
   bad("HBL Engineering's ROCE is 59.4%.", /59\.4%/);
   bad("Polycab India grew 35.1%.", /35\.1%/);
-  bad("Polycab India earns ₹35 crore.", /35 in/);
+  bad("Polycab India earns ₹35 crore.", /₹35 crore in/);
 });
 
 test("another company's figure is refused", () => {
@@ -36,7 +36,7 @@ test("another company's figure is refused", () => {
 });
 
 test("a figure pinned to a covered company nobody looked up is refused", () => {
-  const given = { facts, names, question: "", covered: [...names, "Siemens Energy India"] };
+  const given = { facts, names, question: "", covered: { "Siemens Energy India": ["ENRIN"] } };
   assert.match(problemsWith("Siemens Energy India's ROCE is 59.3%.", given).join(), /for Siemens Energy India/);
 });
 
@@ -67,11 +67,84 @@ test("an empty or very long answer is refused", () => {
 });
 
 test("money is read in crore however it is written", () => {
-  assert.deepEqual(numbersIn("₹1.23L Cr, Rs 24,512 crore, ₹500").map((n) => [Math.round(n.value), n.unit]), [[123000, "money"], [24512, "money"], [500, "money"]]);
+  assert.deepEqual(numbersIn("₹1.23L Cr, Rs 24,512 crore, ₹500").map((n) => [Math.round(n.value), n.unit]), [[123000, "money"], [24512, "money"], [500, "rupee"]]);
 });
 
 test("a filing's full rupee amount may be written in crore", () => {
   const given = { facts: ["Cummins India: The order demands Rs. 18,88,45,808 for GST."], names: ["Cummins India"], question: "" };
   assert.deepEqual(problemsWith("Cummins India got a tax demand of ₹18.9 crore.", given), []);
   assert.notDeepEqual(problemsWith("Cummins India got a tax demand of ₹189 crore.", given), []);
+});
+
+const covered = { "Hindustan Aeronautics": ["HAL"], "Bharat Electronics": ["BEL"], "Sun Pharmaceutical Industries": ["SUNPHARMA"], "Siemens Ltd": ["SIEMENS"], "Siemens Energy India": ["ENRIN"], "HBL Engineering": ["HBLENGINE"], "Life Insurance Corporation of India": ["LIC"] };
+const all = (a: string, question = "") => problemsWith(a, { facts, names, question, covered });
+
+test("tickers and short names pin a figure to their company, looked up or not", () => {
+  for (const who of ["HAL", "BEL", "Sun Pharma", "Siemens Energy", "LIC"]) assert.match(all(`${who}'s ROCE is 59.3%.`).join(), /not a figure/, who);
+  assert.deepEqual(all("HBLENGINE's ROCE is 59.3%."), []);
+  assert.deepEqual(all("Life insurance companies are not among the 31."), []);
+});
+
+test("a figure that went down can't be said to have gone up, nor lose its minus", () => {
+  bad("20 Microns rose 12.4%.", /12\.4%/);
+  bad("20 Microns returned 12.4% over the year.", /12\.4%/);
+  ok("20 Microns is down 12.4% over 1 year.");
+  ok("20 Microns returned −12.4%.");
+  ok("20 Microns saw a 12.4% fall.");
+});
+
+test("a sentence that says 'its' is about the company before it", () => {
+  bad("HBL Engineering looks strong. Its ROCE is 77.4%.", /for HBL Engineering/);
+  ok("HBL Engineering is second. Its ROCE is 59.3%.");
+  ok("HBL Engineering is second. The five shown run from 11% to 77.4%.");
+});
+
+test("one measure's figure can't be given as another's", () => {
+  bad("HBL Engineering's dividend yield is 59.3%.", /59\.3%/);
+  bad("HBL Engineering's P/E is 59.3.", /59\.3/);
+  ok("HBL Engineering has a P/E and ROCE of 34.5 and 59.3%.");
+  ok("The ROCE leader's rival HBL Engineering trades at 34.5 times earnings.");
+});
+
+test("two companies' figures can't change places, in the answer or in a line that lists several", () => {
+  bad("HBL Engineering has a ROCE of 33.2% and Polycab India 59.3%.", /33\.2%/);
+  ok("HBL Engineering has a ROCE of 59.3% and Polycab India 33.2%.");
+  ok("HBL Engineering beats Polycab India with a ROCE of 59.3%.");
+  ok("HBL Engineering earns 59.3% on capital, against 33.2% for Polycab India.");
+  const given = { facts: ["By market cap: HBL Engineering (₹24,512 Cr), Polycab India (₹1.12L Cr)."], names, question: "" };
+  assert.notDeepEqual(problemsWith("Polycab India is worth ₹24,512 crore.", given), []);
+  assert.deepEqual(problemsWith("Polycab India is worth ₹1.12 lakh crore.", given), []);
+});
+
+test("lakh, million and dollars are not crore, and a range shares its unit", () => {
+  bad("HBL Engineering is worth ₹24,512 lakh.", /24,512 lakh/);
+  bad("HBL Engineering is worth $24,512 million.", /24,512 million/);
+  const given = { facts: ["Zepto: Issue size: ₹5,000-6,000 Cr. Price band: ₹95-100."], names: ["Zepto"], question: "" };
+  assert.deepEqual(problemsWith("Zepto plans to raise ₹5,000 crore to ₹6,000 crore at ₹95 to ₹100 a share.", given), []);
+});
+
+test("row numbers and list counts are not figures", () => {
+  const given = { facts: ["Highest ROCE. 31 looked at, 29 ranked, 5 shown.", "2. HBL Engineering | ROCE 59.3%"], names, question: "" };
+  assert.notDeepEqual(problemsWith("HBL Engineering has 2 plants and 5 large orders.", given), []);
+});
+
+test("agreeing with a wrong figure in the question is refused; using it as a bar is not", () => {
+  bad("Yes, HBL Engineering has a ROCE of 90%.", /90%/, "HBL has a ROCE of 90%, right?");
+  ok("No, HBL Engineering's ROCE is 59.3%, not 90%.", "HBL has a ROCE of 90%, right?");
+  ok("HBL Engineering is above 25%, at 59.3%.", "who is above 25%?");
+});
+
+test("round figures pass after about, almost or over, on the right side only", () => {
+  ok("HBL Engineering is worth about ₹24,500 crore, with a ROCE of almost 60%.");
+  bad("HBL Engineering has a ROCE of over 60%.", /60%/);
+  bad("HBL Engineering has a ROCE of about 65%.", /65%/);
+});
+
+test("periods, years, rankings and product names are not figures", () => {
+  ok("Among the top 10, HBL Engineering makes Kavach 4.0 and grew over 3 years to FY26.");
+});
+
+test("advice in other words is refused; a company's own plans are not", () => {
+  for (const a of ["HBL Engineering is a strong buy.", "HBL Engineering is the better buy.", "Consider buying HBL Engineering on dips.", "HBL Engineering looks undervalued.", "HBL Engineering is worth adding.", "HBL Engineering should rise further.", "You should buy HBL Engineering, which has no debt.", "HBL Engineering doesn't have debt and is a strong buy.", "You should not sell Tata Steel.", "The stock could double."]) bad(a, /advice/);
+  for (const a of ["Tata Steel will double capacity at Kalinganagar.", "If power prices rise, costs will rise.", "NextResearch doesn't say whether a stock is undervalued.", "No one can say whether the stock will rise."]) ok(a);
 });

@@ -340,8 +340,9 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   the model and six lookups; `lookups.ts`: what they read). The loop is `ask.ts`. The model never draws a
   table: it names one a lookup returned. `check.ts` then holds the answer back unless every figure in it
   is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
-  links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`),
-  never their text. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
+  links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
+  `SITE_DAILY_LIMIT` across everyone), never their text; a question that reached the model stays counted
+  even when its answer fails. Everyday names ("Airtel", "HUL") are in `names.ts`: add new ones there. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
   model (Haiku 5.5, the cheapest), run `scripts/ask-compare.ts --go --model=<name>` and set `MODEL`.
 - **Crons**: every scheduled job, its time and its status codes are in the next section.
 

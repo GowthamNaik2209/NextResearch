@@ -1,15 +1,18 @@
-// The daily limit on typed questions, per reader per IST day (prisma AskUsage). Counted before the model
-// is called and given back when no AI answer came of it, so two tabs can't slip past it.
+// The daily limits on typed questions per IST day (prisma AskUsage): each reader's, and the whole site's, so
+// the API credits last the month. Counted before the model is called, so two tabs can't slip past it, and
+// given back only when the model was never reached: a question that cost something stays counted.
 import { istIsoDate } from "../ist";
 import { prisma } from "../prisma";
-import { DAILY_LIMIT } from "./types";
+import { DAILY_LIMIT, SITE_DAILY_LIMIT } from "./types";
 
-export type Slot = { ok: true; left: number } | { ok: false; why: "limit" | "unreadable" };
+export type Slot = { ok: true; left: number } | { ok: false; why: "limit" | "site" | "unreadable" };
 const today = () => istIsoDate(Date.now());
 
 /** Counts one question. "unreadable" when the count can't be read: then no model call is made. */
 export async function takeQuestion(userId: string): Promise<Slot> {
   try {
+    const [site] = await prisma.$queryRaw<{ asked: number }[]>`SELECT COALESCE(SUM("count"), 0)::int AS "asked" FROM "AskUsage" WHERE "day" = ${today()}::date`;
+    if (site.asked >= SITE_DAILY_LIMIT) return { ok: false, why: "site" };
     // One statement, so questions sent at the same moment are each counted. No row back = already at the limit.
     const rows = await prisma.$queryRaw<{ count: number }[]>`
       INSERT INTO "AskUsage" ("userId", "day", "count") VALUES (${userId}, ${today()}::date, 1)
@@ -22,7 +25,7 @@ export async function takeQuestion(userId: string): Promise<Slot> {
   }
 }
 
-/** Gives a question back when the reader got no AI answer for it. */
+/** Gives a question back when it never reached the model. */
 export async function giveBack(userId: string): Promise<void> {
   try {
     await prisma.$executeRaw`UPDATE "AskUsage" SET "count" = "count" - 1 WHERE "userId" = ${userId} AND "day" = ${today()}::date AND "count" > 0`;

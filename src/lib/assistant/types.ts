@@ -32,5 +32,7 @@ export type AskStatus = { signedIn: boolean; ai: boolean };
 
 export const MAX_QUESTION_CHARS = 300;
 export const DAILY_LIMIT = 20;
+/** Across every reader. At Haiku's cost a question this keeps a month inside the $100 of API credits. */
+export const SITE_DAILY_LIMIT = 1_000;
 /** Exchanges sent back with a follow-up, newest kept. */
 export const MAX_TURNS = 4;

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SignupLink } from "@/components/SignupLink";
 import { track } from "@/lib/analytics";
 import { MAX_QUESTION_CHARS, MAX_TURNS, type AskEvent, type AskReply, type AskStatus, type AskTable, type AskTurn, type ReadyContext } from "@/lib/assistant/types";
-import { keepQuestion } from "./ask-bus";
+import { dropKeptQuestion, keepQuestion, keptQuestion } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
 
 // The answer panel: the page's ready-made questions (our own text, open to everyone), then typed questions
@@ -17,7 +17,7 @@ type Turn = { id: number; q: string; step: string | null; reply: AskReply | null
 const PHONE = "(max-width: 767px)";
 const TROUBLE = "Couldn't reach NextResearch. Check your connection and try again.";
 
-export function AskPanel({ open, pageKey, sent, pinned, onUse, onClose }: { open: boolean; pageKey: string; sent: { n: number; q: string } | null; pinned: boolean; onUse: () => void; onClose: () => void }) {
+export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose }: { open: boolean; pageKey: string; sent: { q: string } | null; onTaken: () => void; pinned: boolean; onUse: () => void; onClose: () => void }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [ready, setReady] = useState<{ page: string; ctx: ReadyContext } | null>(null);
@@ -92,19 +92,23 @@ export function AskPanel({ open, pageKey, sent, pinned, onUse, onClose }: { open
 
   const ask = async (text: string, kind: "typed" | "followup") => {
     const q = text.replace(/\s+/g, " ").trim().slice(0, MAX_QUESTION_CHARS);
-    if (q.length < 3 || busy) return;
+    if (q.length < 3) return;
+    // One at a time: a question sent from the search box meanwhile waits in the panel's own box.
+    if (busy) return setDraft(q);
     onUse();
     setDraft("");
     track("ask_question", { kind, page: pageKey });
     const id = nextId.current++;
     const before: AskTurn[] = turns.flatMap((t) => (t.reply?.answer ? [{ q: t.q, answer: t.reply.answer, table: t.reply.table }] : [])).slice(-MAX_TURNS);
-    setTurns((ts) => [...ts, { id, q, step: "Thinking", reply: null }]);
+    // A question that was waiting for an account is being asked now, or replaced.
+    setTurns((ts) => [...ts.filter((t) => !t.signIn), { id, q, step: "Thinking", reply: null }]);
     try {
       const r = await fetch("/api/assistant/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, page: pageKey, turns: before }) });
       if (r.status === 401) {
         keepQuestion(q);
         return change(id, { signIn: true });
       }
+      if (keptQuestion() === q) dropKeptQuestion();
       if (!r.ok || !r.body) {
         const e = (await r.json().catch(() => null)) as { error?: string } | null;
         return change(id, { error: e?.error ?? TROUBLE });
@@ -144,10 +148,11 @@ export function AskPanel({ open, pageKey, sent, pinned, onUse, onClose }: { open
   };
 
   // A question sent from the search box, asked once.
-  const handled = useRef(0);
+  const handled = useRef<{ q: string } | null>(null);
   useEffect(() => {
-    if (!sent || sent.n === handled.current) return;
-    handled.current = sent.n;
+    if (!sent || sent === handled.current) return;
+    handled.current = sent;
+    onTaken();
     void ask(sent.q, "typed");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per question sent, not per render
   }, [sent]);

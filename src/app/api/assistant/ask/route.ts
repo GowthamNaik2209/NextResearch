@@ -12,7 +12,8 @@ import { ensureProfile } from "@/lib/profile";
 // A typed question to Ask NextResearch (signed-in readers). The answer streams as lines of JSON: a step
 // while each lookup runs, then the reply.
 export const maxDuration = 60;
-const GIVE_UP_MS = 52_000;
+// Leaves room for a cold start before it and the reply after it.
+const GIVE_UP_MS = 42_000;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 export async function GET() {
@@ -34,7 +35,8 @@ export async function POST(req: NextRequest) {
   if (!aiConfigured()) return only(BUSY);
   if (user.email) await ensureProfile(user.id, user.email).catch(() => {});
   const slot = await takeQuestion(user.id);
-  if (!slot.ok) return only(slot.why === "limit" ? `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.` : BUSY);
+  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "Ask NextResearch has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
+  if (!slot.ok) return only(FULL[slot.why]);
 
   const stop = AbortSignal.any([req.signal, AbortSignal.timeout(GIVE_UP_MS)]);
   const stream = new ReadableStream<Uint8Array>({
@@ -47,14 +49,15 @@ export async function POST(req: NextRequest) {
       };
       try {
         const { reply, failed, spent } = await askQuestion({ question: body.question, pageKey: body.page, turns: body.turns, send: sendTo(), signal: stop, onStep: (step) => send({ step }) });
-        if (failed) await giveBack(user.id);
+        // Only a question the model never took is free: a failed or abandoned answer still cost credits.
+        const free = !!failed && spent.calls === 0 && !req.signal.aborted;
+        if (free) await giveBack(user.id);
         // Sizes and outcome only, never the question.
         console.log(`[ask] ${failed ?? "answered"} calls=${spent.calls} in=${spent.input} cached=${spent.cachedInput} written=${spent.cacheWrites} out=${spent.output}`);
-        send({ reply, left: failed ? slot.left + 1 : slot.left });
+        send({ reply, left: free ? slot.left + 1 : slot.left });
       } catch (e) {
         console.error("[ask] failed", e instanceof Error ? e.message : e);
-        await giveBack(user.id);
-        send({ reply: pagesReply(body.question, body.page, BUSY), left: slot.left + 1 });
+        send({ reply: pagesReply(body.question, body.page, BUSY), left: slot.left });
       }
       try {
         out.close();

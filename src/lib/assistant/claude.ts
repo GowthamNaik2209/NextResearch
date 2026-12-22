@@ -48,7 +48,7 @@ export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
         additionalProperties: false,
       },
     },
-    layer: text('One layer of the industry by name, or "" for all of it.'),
+    layer: text('A layer of the industry by name, or a word that several of its layers share ("bank", "steel"). "" for all of it.'),
     limit: { type: "integer", description: "How many companies to show, 1 to 15. 5 unless the reader asks for more." },
   }),
   tool("compare_companies", "Put 1 to 6 named companies side by side on chosen figures. Also the way to get one company's figure that its page does not give.", {
@@ -134,6 +134,7 @@ How to answer
 - If a figure is blank or a company was left out, use the reason the lookup gives.
 - Report what the figures and the research say. Don't explain why something happened unless a lookup says so.
 - "Who gets paid" or "who benefits" questions: open the industry's page, and name the layers and the companies in them.
+- An industry here is its whole supply chain, so it includes companies that supply it: Infosys and TCS are in Banks & NBFCs. Each company's line gives its layer in brackets. When a question is about one kind of company ("which bank", "which steel maker"), rank inside the layers that hold them (where "banks", layer "bank").
 - Questions that lean on the last answer ("which of those is cheapest?") mean the companies in it.
 - For a question about the page the reader has open ("is it expensive?"), use that page.
 

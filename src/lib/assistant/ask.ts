@@ -8,7 +8,7 @@ import { runTool, stepFor, type Msg, type Reply, type Send } from "./claude";
 import { buildContext } from "./contexts";
 import { findKeys, hrefForKey } from "./find";
 import { guideTopic } from "./guide";
-import { coveredNames } from "./lookups";
+import { coveredNames } from "./names";
 import { MAX_TURNS, type AskLink, type AskReply, type AskTable, type AskTurn } from "./types";
 
 const MAX_ROUNDS = 5;
