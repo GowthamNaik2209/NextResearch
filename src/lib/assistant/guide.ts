@@ -1,4 +1,4 @@
-// How NextResearch works, as fact lines Ask NextResearch answers from: baskets, projections, the
+// How NextResearch works, as fact lines NextResearch Intel answers from: baskets, projections, the
 // strategy tester, the Daily and so on. The wording follows the site's own (the "i" notes in
 // components/baskets/BasketDetail.tsx, /baskets/projections, /baskets/signals), and numbers come from
 // the constants those pages use. When a method page changes, change its topic here too.
@@ -169,7 +169,7 @@ export const GUIDE: GuideTopic[] = [
     facts: [
       "Save any company to your watchlist with the heart button (you need to be logged in). The watchlist page shows your companies' figures and the news on them.",
       "You can add stocks to a basket straight from your watchlist.",
-      "Ask NextResearch can read it when you ask: the FII and DII moves in your watchlist, which of its stocks has the lowest P/E, or the latest news on it.",
+      "NextResearch Intel can read it when you ask: the FII and DII moves in your watchlist, which of its stocks has the lowest P/E, or the latest news on it.",
     ],
   },
   {
@@ -191,7 +191,7 @@ export const GUIDE: GuideTopic[] = [
     asks: ["Where do your figures come from?", "How often is the data updated?"],
     facts: [
       "Company figures (market cap, P/E, ROCE, revenue and profit) come from public filings and are refreshed after each trading day; share prices and returns are refreshed after the market closes. Every page shows the date its figures are as of.",
-      "Ask NextResearch answers only from these figures and NextResearch's own research. It does not give investment advice.",
+      "NextResearch Intel answers only from these figures and NextResearch's own research. It does not give investment advice.",
     ],
   },
 ];

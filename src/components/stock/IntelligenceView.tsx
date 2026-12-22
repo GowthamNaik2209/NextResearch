@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InfoTip } from "@/components/InfoTip";
 import { fmtDay } from "@/lib/format";
+import { openAssistantOn } from "@/components/assistant/ask-bus";
+import { SparkIcon } from "@/components/assistant/SparkIcon";
+import { slugify } from "@/lib/slugify";
 import { croreText, readableName } from "@/lib/intelligence/shape";
 import type { DealGroup, IntelligencePayload, StakeTrend, TimelineKind } from "@/lib/intelligence/types";
 
-// The stock pop-up's "NextResearch Intelligence" tab (docs/superpowers/specs/2026-12-15-intelligence-tab-design.md):
+// The stock pop-up's "NextResearch Intel" tab (docs/superpowers/specs/2026-12-15-intelligence-tab-design.md):
 // what changed lately and who is moving money, from the platform's own stored data. Fetched on the
 // tab's first open and kept per ticker for the session; a section with nothing to show is left out.
 
@@ -69,6 +72,24 @@ const MoreButton = ({ open, n, onClick }: { open: boolean; n: number; onClick: (
   </button>
 );
 
+/** Opens the assistant on this company, over the pop-up. */
+function AskIntel({ ticker, name }: { ticker: string; name: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel px-4 py-3">
+      <p className="min-w-0 text-[13px] leading-snug text-ink">Have a question about {name}? Ask about its figures, stakes, deals or news.</p>
+      <button
+        type="button"
+        onClick={() => openAssistantOn(`company:${slugify(ticker)}`)}
+        aria-haspopup="dialog"
+        className="tap-target inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-btn px-3.5 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10 pointer-coarse:min-h-10"
+      >
+        <SparkIcon size={16} className="flex-none text-accent" />
+        Ask Intel
+      </button>
+    </div>
+  );
+}
+
 export function IntelligenceView({ ticker, name }: { ticker: string; name: string }) {
   const [data, setData] = useState<IntelligencePayload | null | undefined>(() => cache.get(ticker));
   useEffect(() => {
@@ -80,14 +101,27 @@ export function IntelligenceView({ ticker, name }: { ticker: string; name: strin
     };
   }, [ticker]);
 
-  if (data === undefined) return <Skeleton />;
-  if (data === null) return <p className="rounded-2xl border border-line bg-panel px-4 py-5 text-sm text-ink-soft">NextResearch Intelligence is unavailable right now. Try again shortly.</p>;
+  if (data === undefined)
+    return (
+      <div className="flex flex-col gap-4">
+        <AskIntel ticker={ticker} name={name} />
+        <Skeleton />
+      </div>
+    );
+  if (data === null)
+    return (
+      <div className="flex flex-col gap-4">
+        <AskIntel ticker={ticker} name={name} />
+        <p className="rounded-2xl border border-line bg-panel px-4 py-5 text-sm text-ink-soft">NextResearch Intel is unavailable right now. Try again shortly.</p>
+      </div>
+    );
 
   const side = data.stakes || data.deals?.length;
   const right = data.sector || data.pulse;
   const links = data.platform && (data.platform.ideas.length || data.platform.daily.length || data.platform.ipo);
   return (
     <div className="flex flex-col gap-4">
+      <AskIntel ticker={ticker} name={name} />
       <p className="text-[13px] leading-snug text-ink-soft">What changed lately in {name} and who is moving money, from the filings, deals, holdings and prices NextResearch tracks.</p>
       <WhatsNew data={data} />
       {(side || right) && (
@@ -338,7 +372,7 @@ function Skeleton() {
   const bar = "animate-pulse rounded-2xl bg-panel-2";
   return (
     <div aria-busy="true" className="flex flex-col gap-4">
-      <p className="text-sm text-ink-soft">Loading NextResearch Intelligence…</p>
+      <p className="text-sm text-ink-soft">Loading NextResearch Intel…</p>
       <div className={bar + " h-40"} />
       <div className="grid gap-4 md:grid-cols-[1.3fr_1fr]">
         <div className={bar + " h-48"} />

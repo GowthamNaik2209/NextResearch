@@ -5,7 +5,7 @@ import { getIntelligence } from "@/lib/intelligence/load";
 // The stock pop-up's Intelligence tab reads the price store and a 5Y price history, so a cold instance can take a while.
 export const maxDuration = 60;
 
-// GET /api/stock/MEESHO/intelligence — the stock pop-up's "NextResearch Intelligence" tab: what changed
+// GET /api/stock/MEESHO/intelligence — the stock pop-up's "NextResearch Intel" tab: what changed
 // lately and who is moving money in one covered company (src/lib/intelligence). Stored data that changes
 // once a day, so it is CDN-cached for 15 minutes; a part that failed is named in `failed`.
 export async function GET(_req: Request, { params }: { params: Promise<{ ticker: string }> }) {

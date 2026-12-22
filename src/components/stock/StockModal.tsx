@@ -33,7 +33,7 @@ const TABS: { id: StockTab; label: string }[] = [
   { id: "chart", label: "Chart" },
   { id: "news", label: "News" },
   { id: "fundamentals", label: "Fundamentals" },
-  { id: "intelligence", label: "NextResearch Intelligence" },
+  { id: "intelligence", label: "NextResearch Intel" },
 ];
 
 // The Intelligence tab carries the N mark and the short name "Intel" on every screen (the mark says

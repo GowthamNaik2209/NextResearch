@@ -125,6 +125,15 @@ test("a kind of company narrows the watchlist", async () => {
   assert.equal((await rankCompanies({ ...RANK, layer: "bank" }, async () => pick("HAL"))).empty, true);
 });
 
+test("one company's stakes and deals can be asked for by name, and an industry is still an industry", async () => {
+  const r = await fundFlows("1M", "Axis Bank");
+  assert.deepEqual(r.table!.rows.map((x) => x.name), ["Axis Bank"]);
+  assert.match(r.table!.title, /^Axis Bank: FII and DII stakes/);
+  assert.doesNotMatch(r.facts.join(" "), /watchlist|saved/);
+  assert.equal(r.links[0].href, "/company/axisbank");
+  for (const w of ["banks", "defence", "all"]) assert.equal((await fundFlows("1M", w)).table, null, w);
+});
+
 test("the watchlist is known by the ways a model may write it, and an industry is not one", () => {
   for (const w of ["watchlist", "my watchlist", "my stocks", "my saved stocks", "watchlist stocks", "my watch-list", "Watchlists", "the reader's watchlist"]) assert.ok(isWatchlist(w), w);
   for (const w of ["all", "banks", "stocks", "defence stocks", ""]) assert.ok(!isWatchlist(w), w);

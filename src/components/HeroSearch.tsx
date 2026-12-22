@@ -32,7 +32,7 @@ const KIND_LABEL: Record<SearchEntry["kind"], string> = { sector: "Theme", ipo: 
 const unlisted = (e: SearchEntry) => (e.kind === "company" && e.sub.startsWith("Unlisted") ? 1 : 0);
 /** Results shown before "Show all": enough to scan, short enough to fit under the box on a phone. */
 const FIRST = 8;
-/** `active` when no row is highlighted, and when the "Ask NextResearch" row is. */
+/** `active` when no row is highlighted, and when the "NextResearch Intel" row is. */
 const NONE = -1;
 const ASK = -2;
 
@@ -118,7 +118,7 @@ export function HeroSearch() {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!showList) setOpen(true);
-      // The rows in the order they are drawn; ASK is the "Ask NextResearch" row.
+      // The rows in the order they are drawn; ASK is the "NextResearch Intel" row.
       const rows = [...(askable && question ? [ASK] : []), ...results.map((_, i) => i), ...(askable && !question ? [ASK] : [])];
       if (!rows.length) return;
       const at = rows.indexOf(active);
@@ -159,7 +159,7 @@ export function HeroSearch() {
       >
         <SparkIcon size={18} className="flex-none text-accent" />
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink">Ask NextResearch</span>
+          <span className="block text-sm font-semibold text-ink">Ask NextResearch Intel</span>
           <span className="block truncate text-xs text-ink-soft">{q.trim()}</span>
         </span>
       </button>

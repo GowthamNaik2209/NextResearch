@@ -557,7 +557,7 @@ export async function getWatchlistFlows(userId: string | null, period: Period, f
   return { signedIn: true, rows: await flowsForStocks(saved.map((s) => s.company), period, from) };
 }
 
-/** Each given stock's latest stake move and its deals since `from`, in the order given (the card above and Ask NextResearch). */
+/** Each given stock's latest stake move and its deals since `from`, in the order given (the card above and NextResearch Intel). */
 export async function flowsForStocks(stocks: { ticker: string; name: string }[], period: Period, from: Date): Promise<WatchRow[]> {
   const known = companiesInView();
   const [all, dealList] = await Promise.all([safe("stakes", filings), safe("deals", deals)]);

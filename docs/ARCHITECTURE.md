@@ -334,12 +334,13 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   `ProTablePref`.
 - **Follows** (`src/lib/follows.ts`, `/api/follows`): the industries, policies and indices a user
   follows (`IndustryFollow`); their headlines show on `/watchlist` beside the saved stocks' news.
-- **Ask NextResearch** (`src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
+- **NextResearch Intel** (`src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
   ready-made questions whose answers our code writes (`contexts.ts`), open to everyone. A typed question,
   from the search box or the panel, needs an account and goes to Claude (`claude.ts`: the instructions,
   the model and six lookups; `lookups.ts`: what they read). Rankings, news and fund flows also take "watchlist" as the place: the
   signed-in reader's saved stocks (`watchlist.ts`), read only when a lookup asks for them, with the id from
-  the session. The loop is `ask.ts`. The model never draws a
+  the session. "Ask Intel" on the stock pop-up's Intel tab opens the same panel over the pop-up, about that company
+  (`openAssistantOn`), the 3D explorer included. The loop is `ask.ts`. The model never draws a
   table: it names one a lookup returned. `check.ts` then holds the answer back unless every figure in it
   is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
   links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;

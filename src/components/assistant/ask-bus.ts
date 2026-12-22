@@ -1,13 +1,18 @@
 "use client";
 
-// How the search box hands a question to the answer panel, wherever each is on the page.
+// How the search box and the stock pop-up open the answer panel, wherever each is on the page.
 const EVENT = "nr:ask";
+type Ask = { question: string; /** The page key to answer about ("company:hal") when it isn't the page under the panel. */ about: string | null };
 
 export function askAssistant(question: string) {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: question }));
+  window.dispatchEvent(new CustomEvent<Ask>(EVENT, { detail: { question, about: null } }));
 }
-export function onAsk(f: (question: string) => void): () => void {
-  const on = (e: Event) => f(String((e as CustomEvent<string>).detail ?? ""));
+/** Opens the panel on one company, over the pop-up that asked. */
+export function openAssistantOn(about: string) {
+  window.dispatchEvent(new CustomEvent<Ask>(EVENT, { detail: { question: "", about } }));
+}
+export function onAsk(f: (ask: Ask) => void): () => void {
+  const on = (e: Event) => f((e as CustomEvent<Ask>).detail);
   window.addEventListener(EVENT, on);
   return () => window.removeEventListener(EVENT, on);
 }

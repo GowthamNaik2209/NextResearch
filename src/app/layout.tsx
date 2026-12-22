@@ -168,7 +168,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <KeyboardShortcuts daily={dailyEnabled()} />
         {/* Phones: the bottom tab bar (Home, Themes, Baskets, Watchlist, Daily); not on the 3D explorer. */}
         <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
-        {/* Ask NextResearch: its button (tablet up) and answer panel; reads the URL to know the page it is about. */}
+        {/* NextResearch Intel: its button (tablet up) and answer panel; reads the URL to know the page it is about. */}
         <Suspense fallback={null}>
           <AskLauncher />
         </Suspense>

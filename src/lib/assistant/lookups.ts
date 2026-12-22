@@ -1,4 +1,4 @@
-// What Ask NextResearch can look up. Each lookup reads the same builders the pages use and answers with
+// What NextResearch Intel can look up. Each lookup reads the same builders the pages use and answers with
 // plain fact lines for the model, plus (where rows help) a table our own code draws. The model never
 // writes a table and never sees a figure the site doesn't show; ./check.ts holds its answer to these lines.
 import { readBasketReturnsCached } from "../baskets/basket-returns";
@@ -450,17 +450,18 @@ type Deal = { day: Date; client: string; side: string; name: string; valueCr: nu
 const dealLine = (x: Deal) =>
   `${fmtDay(x.day)}: ${x.client} ${x.side.toLowerCase() === "buy" ? "bought" : "sold"} ${x.name} shares worth ${croreShort(x.valueCr)} (${x.kind.toLowerCase()} deal, from the exchanges' own records)`;
 
-/** Institutions' stakes and deals in each saved stock: the "Your watchlist" card on Updates, as a table. */
-async function watchlistFlows(period: Period, stocks: Saved[]): Promise<Lookup> {
+/** Institutions' stakes and deals in each saved stock (the "Your watchlist" card on Updates, as a table), or in the one `company` asked about. */
+async function stockFlows(period: Period, stocks: Saved[], company?: AskLink): Promise<Lookup> {
   const link: AskLink = { title: "FII / DII", href: `/updates?view=flows&period=${period}` };
+  const links = company ? [company, link] : [link, WATCHLIST];
   const got = await within(getFlowsData(period).then(async (d) => ({ d, rows: await flowsForStocks(stocks, period, d.from) })));
-  if (!got || got.d.failed.includes("stakes")) return { ...NOTHING("Shareholding filings could not be read just now."), links: [link, WATCHLIST] };
+  if (!got || got.d.failed.includes("stakes")) return { ...NOTHING("Shareholding filings could not be read just now."), links };
   const { d, rows } = got;
   const filed = rows.flatMap((r) => (r.stake ? [{ name: r.name, ...r.stake }] : []));
   // Late filers aside, every company files for the same quarter.
   const same = new Set(filed.map((r) => `${r.quarter.getTime()}:${r.base.getTime()}`)).size === 1 ? filed[0] : null;
-  const facts = [`The reader's watchlist: ${rows.length} saved ${rows.length === 1 ? "stock" : "stocks"}. Stakes are from quarterly shareholding filings, so they move once a quarter; changes are in points of the company's equity.`];
-  for (const [who, key] of [["Foreign institutions (FII)", "dFii"], ["Domestic institutions (DII)", "dDii"]] as const) {
+  const facts = [`${company ? "" : `The reader's watchlist: ${rows.length} saved ${rows.length === 1 ? "stock" : "stocks"}. `}Stakes are from quarterly shareholding filings, so they move once a quarter; changes are in points of the company's equity.`];
+  if (!company) for (const [who, key] of [["Foreign institutions (FII)", "dFii"], ["Domestic institutions (DII)", "dDii"]] as const) {
     const all = `of the ${rows.length} saved ${rows.length === 1 ? "stock" : "stocks"}`;
     // A move that shows as 0.0 is no move, as on the card.
     const up = filed.filter((r) => (r[key] ?? 0) >= 0.05);
@@ -480,13 +481,13 @@ async function watchlistFlows(period: Period, stocks: Saved[]): Promise<Lookup> 
   const since = `${fmtDay(d.from)} to ${fmtDay(d.latest)}`;
   if (deals.length) {
     const largest = (xs: typeof deals) => xs.reduce((a, b) => (b.valueCr > a.valueCr ? b : a));
-    facts.push(`Largest bulk or block deal in these stocks, ${since}: ${dealLine(largest(deals))}`);
+    if (!company) facts.push(`Largest bulk or block deal in these stocks, ${since}: ${dealLine(largest(deals))}`);
     // Each stock's latest and largest, so one stock's busy day can't push the others out.
-    const perStock = rows.flatMap((r) => { const own = deals.filter((x) => x.name === r.name); return own.length ? [...new Set([own[0], largest(own)])] : []; });
+    const perStock = rows.flatMap((r) => { const own = deals.filter((x) => x.name === r.name); return own.length ? [...new Set([...own.slice(0, company ? 6 : 1), largest(own)])] : []; });
     facts.push(...perStock.map(dealLine));
-    for (const r of rows) if (r.deals.length > 2) facts.push(`${r.name}: ${r.deals.length} bulk and block deals, ${since}; its latest and its largest are given.`);
+    for (const r of rows) if (r.deals.length > (company ? 7 : 2)) facts.push(`${r.name}: ${r.deals.length} bulk and block deals, ${since}; its latest and its largest are given.`);
   }
-  else facts.push(d.failed.includes("deals") ? "Bulk and block deals could not be read just now." : `No FII or DII bulk or block deal in these stocks, ${since}.`);
+  else facts.push(d.failed.includes("deals") ? "Bulk and block deals could not be read just now." : `No FII or DII bulk or block deal in ${company ? company.title : "these stocks"}, ${since}.`);
   const deal = (r: (typeof rows)[number]) => {
     const [x, ...more] = r.deals;
     return x ? `${x.side === "BUY" ? "Bought" : "Sold"} ${croreShort(x.valueCr)}, ${fmtDay(x.day)}${more.length ? ` +${more.length} more` : ""}` : NA;
@@ -503,13 +504,13 @@ async function watchlistFlows(period: Period, stocks: Saved[]): Promise<Lookup> 
     facts,
     names: rows.map((r) => r.name),
     table: {
-      title: "Your watchlist: FII and DII stakes",
+      title: `${company ? company.title : "Your watchlist"}: FII and DII stakes`,
       columns: ["Company", "FII", "FII change", "DII", "DII change", ...(mixed ? ["Change since"] : []), ...(deals.length ? ["Latest deal"] : [])],
       rows: shown.map((r) => ({ name: r.name, href: getCompanyPage(companySlug(r.ticker)) ? `/company/${companySlug(r.ticker)}` : null, cells: [held(now(r)?.fii), points(r.stake?.dFii), held(now(r)?.dii), points(r.stake?.dDii), ...(mixed ? [r.stake ? fmtMonth(r.stake.base) : NA] : []), ...(deals.length ? [deal(r)] : [])] })),
       asOf: null,
       note: notes.filter(Boolean).join(" "),
     },
-    links: [link, WATCHLIST],
+    links,
   };
 }
 
@@ -518,11 +519,19 @@ export async function fundFlows(period: string, where: string, saved?: ReadSaved
   if (!isPeriod(period)) return NOTHING(`The period must be one of ${PERIODS.join(", ")}.`);
   if (isWatchlist(where)) {
     const mine = await savedStocks(saved);
-    return Array.isArray(mine) ? watchlistFlows(period, mine) : mine;
+    return Array.isArray(mine) ? stockFlows(period, mine) : mine;
+  }
+  const key = resolveKey(where);
+  const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
+  if (page) {
+    const got = await stockFlows(period, [{ ticker: page.ticker, name: page.name }], companyLink(page.ticker, page.name));
+    const others = couldBe(where).filter((f) => f.key !== key).map((f) => f.name);
+    if (others.length) got.facts.push(`"${where.slice(0, 60)}" also fits ${others.join(", ")}; these are ${page.name}'s.`);
+    return got;
   }
   const everywhere = /^all$/i.test(where.trim());
   const slug = everywhere ? undefined : (resolveSector(where) ?? undefined);
-  if (!everywhere && !slug) return NOTHING(`"${where.slice(0, 80)}" is not a covered industry, policy or index.`);
+  if (!everywhere && !slug) return NOTHING(`"${where.slice(0, 80)}" is not a covered company, industry, policy or index.`);
   const d = await within(getFlowsData(period, slug));
   if (!d) return NOTHING("Fund flows could not be read just now.");
   const facts: string[] = [];

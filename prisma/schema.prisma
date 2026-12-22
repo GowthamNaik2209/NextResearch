@@ -613,7 +613,7 @@ model BlogComment {
   @@index([userId, createdAt])
 }
 
-// How many typed questions a reader sent Ask NextResearch on one IST day, for the daily limit
+// How many typed questions a reader sent NextResearch Intel on one IST day, for the daily limit
 // (src/lib/assistant/usage.ts). The count only: questions and answers are not stored.
 model AskUsage {
   userId String

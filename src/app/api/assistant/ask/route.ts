@@ -10,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureProfile } from "@/lib/profile";
 
-// A typed question to Ask NextResearch (signed-in readers). The answer streams as lines of JSON: a step
+// A typed question to NextResearch Intel (signed-in readers). The answer streams as lines of JSON: a step
 // while each lookup runs, then the reply.
 export const maxDuration = 60;
 // Leaves room for a cold start before it and the reply after it.
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   if (!aiConfigured()) return only(BUSY);
   if (user.email) await ensureProfile(user.id, user.email).catch(() => {});
   const slot = await takeQuestion(user.id);
-  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "Ask NextResearch has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
+  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "NextResearch Intel has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
   if (!slot.ok) return only(FULL[slot.why]);
 
   const stop = AbortSignal.any([req.signal, AbortSignal.timeout(GIVE_UP_MS)]);
