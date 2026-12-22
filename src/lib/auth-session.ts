@@ -14,7 +14,7 @@ import { SESSION_COOKIE } from "@/lib/auth-hint";
 // when a session cookie exists, so a signed-in visitor never sees a signed-out flash.
 
 export type SessionUser = BrowserSessionUser;
-export type Session = { status: "unknown" } | { status: "out" } | { status: "in"; user: SessionUser };
+export type Session = { status: "unknown" } | { status: "out"; /** Only shown as signed out: there is a cookie, but it could not be read just now. */ unread?: boolean } | { status: "in"; user: SessionUser };
 
 const UNKNOWN: Session = { status: "unknown" };
 const OUT: Session = { status: "out" };
@@ -27,6 +27,7 @@ const listeners = new Set<() => void>();
 function set(next: Session) {
   const same =
     next.status === session.status &&
+    (next.status !== "out" || session.status !== "out" || !next.unread === !session.unread) &&
     (next.status !== "in" ||
       (session.status === "in" && next.user.id === session.user.id && next.user.email === session.user.email && next.user.displayName === session.user.displayName));
   if (same) return;
@@ -54,7 +55,7 @@ export function refreshSession(): Promise<void> {
     .then((user) => set(user ? { status: "in", user } : OUT))
     // Unreadable (supabase-js failed to load, or a refresh failed): show what the server shows
     // when Supabase can't confirm a session - signed out. The next mount tries again.
-    .catch(() => set(OUT))
+    .catch(() => set({ status: "out", unread: true }))
     .finally(() => {
       loading = null;
     });

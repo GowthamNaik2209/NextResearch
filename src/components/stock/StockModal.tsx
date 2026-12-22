@@ -16,6 +16,7 @@ import { NrMark } from "@/components/NrMark";
 import { BackToChartButton, BacktestButton } from "./BacktestButtons";
 import { onFullEntry, useFullView } from "./useFullView";
 import { track } from "@/lib/analytics";
+import { popUpGone } from "@/components/assistant/ask-bus";
 
 // lightweight-charts is only needed once someone opens the Chart tab.
 const ChartView = dynamic(() => import("./ChartView").then((m) => m.ChartView), {
@@ -69,6 +70,7 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
   const fv = useFullView(onClose, { restore: true });
   // Funnel: the pop-up opened, then each other tab looked at.
   useEffect(() => track("view_stock", { ticker }), [ticker]);
+  useEffect(() => popUpGone, []);
   const full = fv.full && supplier.listed;
 
   return (

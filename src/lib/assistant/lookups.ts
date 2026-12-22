@@ -22,6 +22,7 @@ import { companyLinkKey } from "../sector-content/core";
 import { buildContext } from "./contexts";
 import { guideTopic } from "./guide";
 import { couldBe, hrefForKey, resolveKey, resolveSector } from "./find";
+import { ORDINARY, otherNames } from "./names";
 import { MAX_TABLE_ROWS, type AskLink, type AskTable, type Saved } from "./types";
 
 export type Lookup = {
@@ -176,6 +177,24 @@ async function homeRows(stocks: Saved[]): Promise<Rows> {
   return { rows: [...by.values()], asOf: got[0]?.asOf ?? dataAsOf(), partial: late.length > 0 || got.some((t) => t.partial) };
 }
 
+// Words that mean less than the industry they open: Banks & NBFCs also holds lenders that are no bank.
+const NARROWER: Record<string, RegExp> = { banks: /^banks?$/i, hotels: /^hotels?$/i };
+/** The covered companies a word like "bank", "IT" or "data center" picks out: an industry's or policy's own, or those in the layers so called. */
+function partOfMarket(word: string): { has: (ticker: string) => boolean; what: string } {
+  const w = word.trim().slice(0, 60);
+  // Whole words: "ev" is not in "developer", nor "bank" in "bank-promoted life insurers".
+  const re = new RegExp(`(?<![\\w-])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/s$/i, "")}(?:s|es)?(?![\\w-])`, "i");
+  const slug = resolveSector(w) ?? resolveSector(`${w} stocks`);
+  const placed = (t: string) => (getCompanyPage(companySlug(t))?.appearances ?? []).filter((a) => !a.side);
+  const inLayer = (within?: string) => (t: string) => placed(t).some((a) => (!within || a.sectorSlug === within) && re.test(a.zoneLabel));
+  const name = slug && getSector(slug)!.name;
+  const own = !!name && (!/\s/.test(w) || name.toLowerCase().startsWith(w.toLowerCase()));
+  const narrow = !!slug && !!NARROWER[slug]?.test(w);
+  const called = listSectors().some((s) => !s.muted && s.zones.some((z) => re.test(z.label)));
+  if (slug && !narrow && (own || !called)) return { has: (t) => placed(t).some((a) => a.sectorSlug === slug), what: `mapped in ${name}` };
+  return { has: inLayer(narrow ? slug! : undefined), what: `in a layer called "${w}"${narrow ? ` of ${name}` : ""}` };
+}
+
 const metricsFor = (ids: string[]): ProMetric[] => [...new Set(ids)].map((id) => PRO_METRIC_BY_ID.get(id)).filter((m): m is ProMetric => !!m).slice(0, MAX_COLUMNS);
 const cell = (m: ProMetric, r: ProRow) => formatCell(m, r.values[m.id] ?? null).text;
 const asDay = (iso: string) => (/^\d{4}-\d\d-\d\d/.test(iso) ? fmtDay(iso) : iso);
@@ -251,12 +270,13 @@ export async function rankCompanies(i: RankInput, saved?: ReadSaved): Promise<Lo
     rows = mine.flatMap((s) => by.get(s.ticker) ?? []);
     const gone = mine.filter((s) => !by.has(s.ticker));
     if (gone.length) facts.push(`On the watchlist but without figures here: ${gone.map((s) => s.name).join(", ")}.`);
-    const want = i.layer.trim().toLowerCase().replace(/s$/, "");
-    if (want) {
-      const home = (t: string) => { const p = getCompanyPage(companySlug(t)); return p ? primaryIndustry(p).sectorName : ""; };
-      rows = rows.filter((r) => `${r.layer} ${home(r.ticker)}`.toLowerCase().includes(want));
-      if (!rows.length) return { ...NOTHING(`No stock on the reader's watchlist is in a layer or industry called "${i.layer.slice(0, 60)}".`), links: [WATCHLIST] };
-      facts.push(`Only the saved stocks in a layer or industry called "${i.layer.slice(0, 60)}".`);
+    // Each under its place in its own industry, whichever table the figures came from.
+    rows = rows.map((r) => { const p = getCompanyPage(companySlug(r.ticker)); return p ? { ...r, layer: primaryIndustry(p).zoneLabel } : r; });
+    if (i.layer.trim()) {
+      const part = partOfMarket(i.layer);
+      rows = rows.filter((r) => part.has(r.ticker));
+      if (!rows.length) return { ...NOTHING(`No stock on the reader's watchlist is ${part.what}.`), links: [WATCHLIST] };
+      facts.push(`Only the saved stocks ${part.what}.`);
     }
   }
   let layer: string | null = null;
@@ -473,6 +493,10 @@ async function stockFlows(period: Period, stocks: Saved[], company?: AskLink): P
     if (up.length) facts.push(`${who} added most in ${by[0].name}: ${points(by[0][key])}.`);
     if (down.length) facts.push(`${who} cut most in ${by.at(-1)!.name}: ${points(by.at(-1)![key])}.`);
   }
+  if (!company) {
+    const both = filed.filter((r) => (r.dFii ?? 0) >= 0.05 && (r.dDii ?? 0) >= 0.05);
+    if (both.length) facts.push(`Both foreign and domestic institutions added in ${both.length}: ${both.slice(0, 12).map((r) => r.name).join(", ")}${both.length > 12 ? ` and ${both.length - 12} more` : ""}.`);
+  }
   for (const r of rows) {
     const s = r.stake;
     facts.push(s ? `${r.name}: FII ${held(s.fii)}, change ${points(s.dFii)} | DII ${held(s.dii)}, change ${points(s.dDii)} | ${filedIn(s.quarter)} against the quarter ended ${fmtDay(s.base)}` : r.latest ? `${r.name}: FII ${held(r.latest.fii)} | DII ${held(r.latest.dii)} | ${filedIn(r.latest.quarter)}, with no earlier filing to measure a change over ${period} from` : `${r.name}: no shareholding filing on record`);
@@ -523,19 +547,28 @@ export async function fundFlows(period: string, where: string, saved?: ReadSaved
   }
   const key = resolveKey(where);
   const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
-  if (page) {
+  const slugOf = /^all$/i.test(where.trim()) ? null : resolveSector(where);
+  const said = where.trim().toLowerCase();
+  const exact = !!page && (where === key || [page.name, page.ticker, ...otherNames(page.ticker, page.name)].some((n) => n.toLowerCase() === said));
+  // "electronics", "shipping": a trade, not the one company whose name starts with it.
+  if (page && !exact && !slugOf && ORDINARY.has(said)) return NOTHING(`"${where.slice(0, 60)}" is not a covered industry. The company ${page.name} can be asked for by its full name.`);
+  if (page && (exact || !slugOf)) {
     const got = await stockFlows(period, [{ ticker: page.ticker, name: page.name }], companyLink(page.ticker, page.name));
     const others = couldBe(where).filter((f) => f.key !== key).map((f) => f.name);
     if (others.length) got.facts.push(`"${where.slice(0, 60)}" also fits ${others.join(", ")}; these are ${page.name}'s.`);
     return got;
   }
   const everywhere = /^all$/i.test(where.trim());
-  const slug = everywhere ? undefined : (resolveSector(where) ?? undefined);
-  if (!everywhere && !slug) return NOTHING(`"${where.slice(0, 80)}" is not a covered company, industry, policy or index.`);
+  const slug = slugOf ?? undefined;
+  if (!everywhere && !slug) {
+    const fits = couldBe(where).map((f) => f.name);
+    return NOTHING(fits.length ? `"${where.slice(0, 80)}" could be ${fits.join(", ")}: ask for the one meant.` : `"${where.slice(0, 80)}" is not a covered company, industry, policy or index.`);
+  }
   const d = await within(getFlowsData(period, slug));
   if (!d) return NOTHING("Fund flows could not be read just now.");
   const facts: string[] = [];
   const names = new Set<string>();
+  if (page) facts.push(`"${where.slice(0, 60)}" is read as the industry ${getSector(slug!)!.name}; the company ${page.name} can be asked for by its full name.`);
   if (d.cash) {
     const { fiiNetCr, diiNetCr, sessions } = d.cash.total;
     facts.push(`Whole market, cash, ${period} to ${fmtDay(d.cash.latest.day)} (${sessions} sessions): foreign institutions (FII) net ${signedCroreShort(fiiNetCr)}, domestic institutions (DII) net ${signedCroreShort(diiNetCr)}. A plus is net buying.`);

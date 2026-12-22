@@ -171,3 +171,20 @@ test("the reader's list is read once a question, and someone with nothing saved 
 test("the instructions say how to ask for the watchlist, and hold nobody's list", () => {
   assert.match(systemPrompt(), /"watchlist"/);
 });
+
+test("a word for part of the watchlist picks out the stocks it means, in whole words", async () => {
+  const mine = [["HAL", "Hindustan Aeronautics"], ["BEL", "Bharat Electronics"], ["TATAPOWER", "Tata Power"], ["POLYCAB", "Polycab India"], ["HBLENGINE", "HBL Engineering"], ["HDFCBANK", "HDFC Bank"], ["HDFCLIFE", "HDFC Life Insurance"], ["BAJFINANCE", "Bajaj Finance"], ["INFY", "Infosys"]].map(([ticker, name]) => ({ ticker, name }) as never);
+  const pick = async (layer: string) => (await rankCompanies({ where: "watchlist", sort_by: "mcap", order: "highest", columns: [], filters: [], layer, limit: 15 }, async () => mine)).table?.rows.map((r) => r.name) ?? [];
+  assert.deepEqual(await pick("bank"), ["HDFC Bank"]);
+  assert.deepEqual(await pick("it"), ["Infosys"]);
+  for (const w of ["defence", "defense"]) for (const n of ["Hindustan Aeronautics", "Bharat Electronics"]) assert.ok((await pick(w)).includes(n), `${w}: ${n}`);
+  assert.ok((await pick("power")).includes("Tata Power"));
+  for (const n of ["HBL Engineering", "Polycab India"]) assert.ok((await pick("data center")).includes(n), n);
+  assert.ok(!(await pick("ev")).includes("HDFC Bank"));
+});
+
+test("an industry's word opens the industry, and a name several companies share lists them", async () => {
+  for (const [w, slug] of [["Solar", "solarmodules"], ["rail", "railways"], ["healthcare", "hospitals"], ["travel", "hotels"]]) assert.ok((await fundFlows("1M", w)).links.some((l) => l.href === `/sector/${slug}`), w);
+  assert.match((await fundFlows("1M", "HDFC")).facts[0], /could be HDFC Bank/);
+  assert.match((await fundFlows("1M", "electronics")).facts[0], /not a covered industry/);
+});

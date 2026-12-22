@@ -31,7 +31,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
   const input = useRef<HTMLInputElement>(null);
   // An answer can hold the reader's own watchlist: it goes when they log out or someone else logs in.
   const session = useSession();
-  const reader = session.status === "in" ? session.user.id : session.status === "out" ? null : undefined;
+  const reader = session.status === "in" ? session.user.id : session.status === "out" && !session.unread ? null : undefined;
   const [talkOf, setTalkOf] = useState<string | null>(null);
   if (reader !== undefined && reader !== talkOf) {
     setTalkOf(reader);
@@ -124,7 +124,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
   // keyboard would cover the answer).
   useEffect(() => {
     if (open && pinned && !window.matchMedia(PHONE).matches) input.current?.focus({ preventScroll: true });
-  }, [open, pinned]);
+  }, [open, pinned, over]);
 
   const change = (id: number, patch: Partial<Turn>) => setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch } : t)));
 

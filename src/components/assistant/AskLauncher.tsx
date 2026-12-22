@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { AskStatus } from "@/lib/assistant/types";
 import { noPanelOn, pageKeyFor } from "@/lib/assistant/question";
-import { dropKeptQuestion, keptQuestion, onAsk } from "./ask-bus";
+import { dropKeptQuestion, keptQuestion, onAsk, onPopUpGone } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
 
 // NextResearch Intel on every page: a small button from tablet width up (phones have the tab bar there, and
@@ -70,6 +70,8 @@ export function AskLauncher() {
       }),
     [],
   );
+
+  useEffect(() => onPopUpGone(() => setOver(null)), []);
 
   // Back from signing up with a question waiting: ask it.
   useEffect(() => {

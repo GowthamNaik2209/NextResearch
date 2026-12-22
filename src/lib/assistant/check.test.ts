@@ -215,3 +215,50 @@ test("true sentences about stakes pass, however the fall is worded", () => {
     "The changes are for the quarter ended 30 Sep 2026, against 30 Jun 2026.",
   ]) assert.deepEqual(problemsWith(s, stakes), [], s);
 });
+
+// Market-wide flows, one company's holdings beside its P/E, and returns: the ways people really write them.
+const flows = {
+  names: ["MIC Electronics", "EPL", "Laxmi Dental", "Axis Bank", "Adani Enterprises", "Waaree Renewable"],
+  question: "q",
+  facts: [
+    "Whole market, cash, 1M to 21 Dec 2026 (20 sessions): foreign institutions (FII) net +₹25,190 Cr, domestic institutions (DII) net +₹36,752 Cr. A plus is net buying.",
+    "Foreign institutions added most in covered companies: MIC Electronics +14.78 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Foreign institutions added most in covered companies: EPL +9.63 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Foreign institutions cut most in covered companies: Laxmi Dental −23.53 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "1. Axis Bank (Large banks) | FII holding 38.0% | P/E 14.5x | DII holding 44.5% | Return 1Y +12.9%",
+    "2. Waaree Renewable | Revenue growth +108%",
+    "21 Dec 2026: GOLDMAN SACHS TRUST II sold Adani Enterprises shares worth ₹4,838 Cr (bulk deal, from the exchanges' own records)",
+  ],
+};
+
+test("true sentences about flows, holdings and returns pass however they are put together", () => {
+  for (const s of [
+    "FIIs added most in two stocks: MIC Electronics (+14.78 pts) and EPL (+9.63 pts).",
+    "The two companies where FIIs added most are MIC Electronics (+14.78 pts) and EPL (+9.63 pts).",
+    "Net buying was ₹25,190 Cr (FII) and ₹36,752 Cr (DII).",
+    "₹25,190 Cr was bought by FIIs and ₹36,752 Cr was bought by DIIs.",
+    "38.0% of Axis Bank is held by FIIs and 44.5% is held by DIIs.",
+    "FIIs hold 38.0% of Axis Bank, less than the 44.5% that DIIs hold.",
+    "Axis Bank has an FII holding of 38.0%, a DII holding of 44.5% and a P/E of 14.5x.",
+    "Although FIIs cut their stake, Axis Bank returned 12.9% over one year.",
+    "Waaree Renewable has cut debt, with revenue growth of 108%.",
+    "FIIs added to Adani Enterprises last quarter, but a ₹4,838 Cr block was sold on 21 Dec 2026.",
+    "Though FIIs raised their stake last quarter, the latest deal was ₹4,838 Cr of selling by Goldman Sachs in Adani Enterprises.",
+  ]) assert.deepEqual(problemsWith(s, flows), [], s);
+});
+
+test("a swap is refused when it is said with a noun, or with another word for the holders", () => {
+  for (const s of [
+    "FII outflows were ₹25,190 Cr over the month.",
+    "FII selling came to ₹25,190 Cr over the month.",
+    "FIIs pulled out ₹25,190 Cr over the month.",
+    "FIIs offloaded ₹25,190 Cr of shares.",
+    "FIIs saw a net sale of ₹25,190 Cr.",
+    "FIIs exited 9.63 points of EPL.",
+    "Mutual funds and insurers bought ₹25,190 Cr net.",
+    "Overseas investors hold 44.5% of Axis Bank.",
+    "Goldman Sachs' purchase of ₹4,838 Cr of Adani Enterprises was the largest deal.",
+    "The largest deal was a ₹4,838 Cr buy in Adani Enterprises.",
+  ]) assert.notDeepEqual(problemsWith(s, flows), [], s);
+  for (const s of ["FII selling hit 3 of your 7 stocks.", "FII buying was seen in 4 of your 7 stocks."]) assert.notDeepEqual(problemsWith(s, stakes), [], s);
+});

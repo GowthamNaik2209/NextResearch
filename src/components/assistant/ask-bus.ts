@@ -11,6 +11,13 @@ export function askAssistant(question: string) {
 export function openAssistantOn(about: string) {
   window.dispatchEvent(new CustomEvent<Ask>(EVENT, { detail: { question: "", about } }));
 }
+const DONE = "nr:ask-pop-up-gone";
+/** The pop-up under the panel has closed: the panel goes back to being about the page. */
+export const popUpGone = () => void window.dispatchEvent(new Event(DONE));
+export function onPopUpGone(f: () => void): () => void {
+  window.addEventListener(DONE, f);
+  return () => window.removeEventListener(DONE, f);
+}
 export function onAsk(f: (ask: Ask) => void): () => void {
   const on = (e: Event) => f((e as CustomEvent<Ask>).detail);
   window.addEventListener(EVENT, on);
