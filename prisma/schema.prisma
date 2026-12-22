@@ -157,6 +157,7 @@ model Profile {
   displayName  String?
   blogLikes    BlogLike[]
   blogComments BlogComment[]
+  askUsage     AskUsage[]
 }
 
 // A user's email choices. The 8 am morning brief goes to every signed-up user until they turn it
@@ -610,4 +611,15 @@ model BlogComment {
   @@index([postSlug, status, createdAt])
   @@index([status, createdAt])
   @@index([userId, createdAt])
+}
+
+// How many typed questions a reader sent Ask NextResearch on one IST day, for the daily limit
+// (src/lib/assistant/usage.ts). The count only: questions and answers are not stored.
+model AskUsage {
+  userId String
+  user   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    DateTime @db.Date
+  count  Int      @default(0)
+
+  @@id([userId, day])
 }
