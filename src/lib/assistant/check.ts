@@ -143,12 +143,12 @@ function measure(r: Read, i: number, loose: boolean): string | null {
   return after ? measureOf(after[0].replace(/^x?\s/i, "")) : null;
 }
 
-const ROSE = "rose|risen|gained|up(?! to\\b)|climbed|jumped|grew|grown|surged|rallied|advanced|bought";
-const FELL = "fell|fallen|lost|down|dropped|declined|slid|shed|slipped|shrank|sold";
+const ROSE = "rose|risen|gained|up(?! to\\b)|climbed|jumped|grew|grown|surged|rallied|advanced|bought|raised|raising|added|adding|increas(?:ed|ing)|lifted|boosted|net buy(?:ers?|ing)";
+const FELL = "fell|fallen|lost|down|dropped|declined|slid|shed|slipped|shrank|sold|cut|cutting|reduced|reducing|trimmed|trimming|pared|lowered|decreased|narrowed|dipped|eased|net sell(?:ers?|ing)";
 const DIRECTION = new RegExp(`\\b(?:(${ROSE})|(${FELL}))\\b`, "gi");
 const AFTER_FALL = /^\s(?:fall|drop|decline|loss|lower|below)\b/i;
 const AFTER_RISE = /^\s(?:rise|gain|jump|increase|higher)\b/i;
-const ANY_FALL = new RegExp(`\\b(?:${FELL}|falls?|falling|declin\\w+|drops?|below|under|behind|trail\\w*|lag\\w*|lower|lowest|weak\\w*|worst|negative|loss(?:es)?|selling|sales|outflows?|pulled|withdrew|exited|cut|reduced|off)\\b`, "i");
+const ANY_FALL = new RegExp(`\\b(?:${FELL}|falls?|falling|declin\\w+|drops?|below|under|behind|trail\\w*|lag\\w*|lower|lowest|weak\\w*|worst|negative|loss(?:es)?|selling|sales|outflows?|pulled|withdrew|exited|cuts?|cutting|reduc\\w*|trim\\w*|pared|lowered|decreas\\w*|narrow\\w*|dip\\w*|eased|easing|sellers?|shrink\\w*|off)\\b`, "i");
 /** Which way a sentence says a figure went: by its sign, or by the verb leading up to it. */
 function direction(r: Read, i: number): -1 | 0 | 1 {
   if (r.nums[i].sign) return r.nums[i].sign;
@@ -158,6 +158,56 @@ function direction(r: Read, i: number): -1 | 0 | 1 {
   const last = [...gap(r, i).matchAll(DIRECTION)].at(-1);
   return !last ? 0 : last[1] ? 1 : -1;
 }
+
+// Foreign and domestic institutions' figures sit side by side on a line, so whose each one is counts too.
+type Holder = "fii" | "dii";
+const HOLDER = "(?:(FIIs?|FPIs?|foreign(?=[- ]+(?:institution|investor|portfolio|fund|hold|stake|own|buy|sell)|\\s*(?:[,.;)]|$|and\\b)))|(DIIs?|domestic(?=[- ]+(?:institution|investor|mutual|fund|hold|stake|own|buy|sell)|\\s*(?:[,.;)]|$|and\\b))))\\b";
+const HOLDERS = new RegExp(`\\b${HOLDER}`, "gi");
+/** "44.5% by domestic institutions", "39.4% foreign-owned", "1.9 points for DIIs". */
+const HOLDER_NEXT = new RegExp(`^\\s(?:(?:held|owned|by|for|with|from)\\s)*${HOLDER}`, "i");
+const kindsIn = (s: string) => new Set([...s.matchAll(HOLDERS)].map((m): Holder => (m[1] ? "fii" : "dii")));
+const only = (k: Set<Holder>) => (k.size === 1 ? [...k][0] : null);
+/** Whose holding each figure in a line is, or null where the line doesn't settle it ("FIIs and DIIs hold 38% and 44%"). */
+function holdersOf(r: Read): (Holder | null)[] {
+  const all = kindsIn(r.text);
+  if (all.size < 2) return r.nums.map(() => only(all));
+  const first = r.text.search(HOLDERS);
+  let now: Holder | null = null;
+  return r.nums.map((n, i) => {
+    const between = kindsIn(gap(r, i));
+    if (between.size) now = only(between);
+    const next = HOLDER_NEXT.exec(r.text.slice(n.end));
+    if (next) return next[1] ? "fii" : "dii";
+    return n.at < first ? only(kindsIn(r.text.slice(n.end, r.nums[i + 1]?.at))) : now;
+  });
+}
+
+// "FIIs cut their stakes in 4 of your 7 stocks": how many stocks, which is no percentage, and out of how many.
+const COUNTED = /^\s+(?:out\s+)?(?:of\s+(?:your|the|those|these|them|all|\d)|(?:of\s+)?(?:(?:your|saved|watchlist|covered|listed)\s+)*(?:stocks?|companies|names|holdings)\b)/i;
+const isTotal = (r: Read, i: number) => /\b(?:of|across|among|your)(?:\s+(?:the|your|these|those|all))*\s*$/i.test(r.text.slice(0, r.nums[i].at));
+function isCount(r: Read, i: number): boolean {
+  const n = r.nums[i];
+  if (n.unit !== "plain" || n.sign || n.decimals || n.scale !== 1 || n.value >= 1_000) return false;
+  const after = r.text.slice(n.end);
+  return COUNTED.test(after) || (/\b(?:in|of|all|only|just)\s*$/i.test(r.text.slice(0, n.at)) && /^\s*(?:$|[.,;:)]|(?:and|while|but)\b)/i.test(after));
+}
+/** Which way those stocks went: the verb before the count, or else the first after it ("in 4 of your 7, FIIs raised..."). */
+function countWay(r: Read, i: number): -1 | 0 | 1 {
+  if (isTotal(r, i)) return 0;
+  const before = direction(r, i);
+  if (before) return before;
+  const next = r.nums.findIndex((_, j) => j > i && !isTotal(r, j));
+  const m = [...r.text.slice(r.nums[i].end, next < 0 ? undefined : r.nums[next].at).matchAll(DIRECTION)][0];
+  return !m ? 0 : m[1] ? 1 : -1;
+}
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+const COUNT_WORD = new RegExp(`(?<!\\b(?:other|last|first|every)\\s)\\b(?:(?<=\\b(?:only|just)\\s)one|${WORDS.slice(2).join("|")})\\b(?=\\s+(?:of\\s+(?:your|the|those|these|them|all|\\d|${WORDS.slice(2).join("|")})\\b|(?:saved\\s+)?(?:stocks|companies)\\b)|\\s*(?:[.,;]|$)|\\s+(?:and|while|but)\\b)`, "gi");
+/** "four of your seven stocks" as "4 of your 7 stocks", in a sentence about institutions' stakes only. */
+const inDigits = (s: string) => (kindsIn(s).size ? s.replace(COUNT_WORD, (w) => String(WORDS.indexOf(w.toLowerCase()))) : s);
+
+const DEAL = /\((?:bulk|block) deal\b/i;
+const WHOLE_MARKET = /^Whole market\b/;
+const THEIRS = /\bwatch-?\s?list\b|\b(?:your|saved) (?:saved )?(?:stocks|companies)\b/i;
 
 // Full stops in "Rs. 5", "3.5" and "Ltd. " are not sentence ends.
 const sentences = (text: string) => text.split(/(?<=[^\s.]{2}[.!?])(?<!\b(?:Rs|Ltd|Co|vs|No|Dr)\.)\s+/).filter((s) => s.trim());
@@ -190,8 +240,13 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
     .flatMap((f) => f.split("\n"))
     .flatMap((raw) => {
       const r = read(raw.replace(/^\d+\.\s/, "").replace(/, \d+ shown/, ""), forms);
+      const holders = holdersOf(r);
+      const market = WHOLE_MARKET.test(raw);
       const nums = r.nums.flatMap((n, i) => {
-        const x = { n, measure: measure(r, i, true), owner: ownerOf(r, n) };
+        const count = isCount(r, i);
+        // A deal's value has no sign; the line says who bought and who sold.
+        const way = n.sign || (count ? countWay(r, i) : DEAL.test(raw) ? direction(r, i) : 0);
+        const x = { n, measure: measure(r, i, true), owner: ownerOf(r, n), holder: holders[i], count, total: count && isTotal(r, i), way, market };
         // "Rs. 18,88,45,808" in a filing may be written as ₹18.9 crore.
         return n.unit === "rupee" && n.value >= 1_000_000 ? [x, { ...x, n: { ...n, unit: "money" as const, value: n.value / 1e7 } }] : [x];
       });
@@ -201,8 +256,10 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
   const asked = read(given.question, forms).nums;
 
   let before: string[] = [];
-  for (const s of sentences(answer)) {
+  for (const s of sentences(answer).map(inDigits)) {
     const r = read(s, forms);
+    const holders = holdersOf(r);
+    const theirs = THEIRS.test(s) && !/\bmarket\b/i.test(s);
     const advice = ADVICE.exec(s) ?? FORECAST.exec(r.text);
     if (advice && !DECLINES.test(s.slice(0, advice.index))) out.push(`This reads as advice or a forecast, which NextResearch does not give: "${s.trim()}"`);
     const named = [...new Set(r.names.map((n) => n.name))];
@@ -215,13 +272,15 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       if (asked.some((g) => same({ ...n, unit: "plain" }, g, null)) && (!about.length || AS_A_BAR.test(s))) return;
       const near = NEAR.exec(r.text.slice(0, n.at))?.[1] ?? null;
       const kind = measure(r, i, false);
-      const way = direction(r, i);
+      const count = holders[i] != null && isCount(r, i);
+      const total = count && isTotal(r, i);
+      const way = count ? countWay(r, i) : direction(r, i);
       const fits = lines.some(
         (l) =>
           (!about.length || !l.about.size || about.some((x) => l.about.has(x))) &&
-          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(g.n.sign && way && way !== g.n.sign) && !(g.n.sign < 0 && !way && !ANY_FALL.test(s))),
+          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && (!count || (g.count && (total ? g.total : !way || (way === g.way && !g.total)))) && !(g.way && way && way !== g.way) && !(g.n.sign < 0 && !way && !ANY_FALL.test(s))),
       );
-      if (!fits) out.push(`${n.raw} in "${s.trim()}" is not a figure the lookups gave${about.length ? ` for ${about.join(" or ")}` : ""}${kind || way ? ", as this sentence puts it" : ""}.`);
+      if (!fits) out.push(`${n.raw} in "${s.trim()}" is not a figure the lookups gave${about.length ? ` for ${about.join(" or ")}` : ""}${kind || way || holders[i] ? ", as this sentence puts it" : ""}.`);
     });
   }
   return [...new Set(out)];

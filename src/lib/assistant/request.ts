@@ -12,7 +12,7 @@ function table(v: unknown): AskTable | null {
     const name = str(r?.name, 80);
     return name && Array.isArray(r.cells) ? [{ name, href: /^\/(company|sector)\/[a-z0-9-]+$/.test(str(r.href, 80)) ? str(r.href, 80) : null, cells: r.cells.slice(0, columns.length - 1).map((c) => str(c, 40)) }] : [];
   });
-  return rows.length ? { title: str(t.title, 120), columns, rows, asOf: str(t.asOf, 20) || null, note: null } : null;
+  return rows.length ? { title: str(t.title, 120), columns, rows, asOf: str(t.asOf, 20) || null, note: str(t.note, 300) || null } : null;
 }
 
 export type AskRequest = { question: string; page: string; turns: AskTurn[] };

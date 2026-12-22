@@ -538,7 +538,12 @@ export async function getFlowsData(period: Period, sectorSlug?: string): Promise
 
 // ---------------------------------------------------------------- your watchlist
 
-export type WatchRow = CompanyRef & { stake: StakeMove | null; deals: DealView[] };
+export type WatchRow = CompanyRef & {
+  stake: StakeMove | null;
+  /** The newest filing on record, also where there is none old enough to compare it with (`stake` is null then). */
+  latest: Filing | null;
+  deals: DealView[];
+};
 export type WatchlistFlows = { signedIn: false } | { signedIn: true; rows: WatchRow[] };
 
 /** The signed-in user's saved stocks - always all of them, whatever industry is picked - over the period. */
@@ -559,6 +564,6 @@ export async function flowsForStocks(stocks: { ticker: string; name: string }[],
   const moves = all ? stakeMoves(all, period) : null;
   return stocks.map((s) => {
     const c = known.get(s.ticker) ?? { ticker: s.ticker, name: s.name, sectorSlug: "", sectorName: "" };
-    return { ...c, stake: moves?.get(c.ticker) ?? null, deals: dealList?.filter((d) => d.ticker === c.ticker && d.day >= from) ?? [] };
+    return { ...c, stake: moves?.get(c.ticker) ?? null, latest: all?.get(c.ticker)?.at(-1) ?? null, deals: dealList?.filter((d) => d.ticker === c.ticker && d.day >= from) ?? [] };
   });
 }

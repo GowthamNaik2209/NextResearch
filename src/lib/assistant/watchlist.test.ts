@@ -8,7 +8,7 @@ import { listCompanyPages } from "@/lib/sector-content/companies";
 import { askQuestion } from "./ask";
 import { problemsWith } from "./check";
 import { systemPrompt, type Msg, type Reply, type Send } from "./claude";
-import { fundFlows, latestNews, rankCompanies, type RankInput } from "./lookups";
+import { fundFlows, isWatchlist, latestNews, rankCompanies, type RankInput } from "./lookups";
 import { coveredNames } from "./names";
 import { MAX_TABLE_ROWS, type Saved } from "./types";
 import { savedReader } from "./watchlist";
@@ -27,6 +27,7 @@ const RANK: RankInput = { where: "watchlist", sort_by: "mcap", order: "highest",
 test("fund flows on the watchlist: every saved stock, with the Updates card's own figures", async () => {
   const r = await fundFlows("1M", "watchlist", mine);
   assert.deepEqual(r.table!.rows.map((x) => x.name), pick(...MINE).map((s) => s.name));
+  assert.match(r.facts.join("\n"), /\(FII\): stake up in \d+ of the 4 saved stocks\./);
   const card = await flowsForStocks(pick(...MINE), "1M", (await getFlowsData("1M")).from);
   card.forEach((c, i) => {
     assert.ok(c.stake, c.name);
@@ -74,6 +75,59 @@ test("a list longer than the table says how many are shown", async () => {
   const r = await fundFlows("1M", "watchlist", async () => many);
   assert.equal(r.table!.rows.length, MAX_TABLE_ROWS);
   assert.match(r.table!.note!, new RegExp(`${MAX_TABLE_ROWS} of ${MAX_TABLE_ROWS + 5}`));
+});
+
+test("every stock with a deal has its own in the facts, and the largest of all is named", async () => {
+  const from = (await getFlowsData("1M")).from;
+  const tickers = ["MEESHO", "MPHASIS", "PAYTM", "ADANIENT", "NCC", "ADANIPOWER"];
+  const r = await fundFlows("1M", "watchlist", async () => pick(...tickers));
+  const facts = r.facts.join("\n");
+  const rows = await flowsForStocks(pick(...tickers), "1M", from);
+  for (const x of rows) if (x.deals.length) assert.match(facts, new RegExp(`(?:bought|sold) ${x.name.replace(/[()&.]/g, "\\$&")} shares`), x.name);
+  const all = rows.flatMap((x) => x.deals.map((d) => ({ ...d, name: x.name })));
+  if (!all.length) return;
+  const top = all.reduce((a, b) => (b.valueCr > a.valueCr ? b : a));
+  assert.ok(r.facts.some((f) => f.startsWith("Largest") && f.includes(top.name)));
+});
+
+test("recent returns and holdings of saved stocks answer from their own industries", async () => {
+  const r = await rankCompanies({ ...RANK, sort_by: "dii", columns: [] }, async () => pick("HAL", "AXISBANK"));
+  assert.ok(r.table, r.facts.join(" "));
+  assert.equal(r.table!.rows.length, 2);
+});
+
+test("a stock left out of a ranking is never said to have no figure", async () => {
+  const one = (await rankCompanies({ ...RANK, sort_by: "pe", order: "lowest" }, async () => pick("RKFORGE"))).facts.join(" ");
+  assert.doesNotMatch(one, /has a P\/E figure/);
+  assert.match(one, /Ramkrishna Forgings/);
+  const gone = (await rankCompanies(RANK, async () => [{ ticker: "GONEZZ", name: "Gone Industries" }])).facts.join(" ");
+  assert.doesNotMatch(gone, /pass those filters/);
+  assert.match(gone, /Gone Industries/);
+});
+
+test("a newly listed stock shows its holding when there is no filing old enough to compare", async () => {
+  const r = await fundFlows("3Y", "watchlist", async () => pick("ATHERENERG"));
+  assert.doesNotMatch(r.facts.join(" "), /no shareholding filing/);
+  assert.match(r.table!.rows[0].cells[0], /^\d+\.\d%$/);
+  assert.equal(r.table!.rows[0].cells[1], "—");
+});
+
+test("changes measured from different quarters say so on each row", async () => {
+  const r = await fundFlows("3Y", "watchlist", async () => pick("HAL", "ASTRAMICRO", "ATHERENERG"));
+  const rows = await flowsForStocks(pick("HAL", "ASTRAMICRO"), "3Y", new Date());
+  const dates = new Set(rows.map((x) => x.stake?.base.getTime()));
+  assert.equal(r.table!.columns.includes("Change since"), dates.size > 1);
+});
+
+test("a kind of company narrows the watchlist", async () => {
+  const r = await rankCompanies({ ...RANK, layer: "bank" }, async () => pick("HAL", "AXISBANK", "SUNPHARMA"));
+  assert.deepEqual(r.table!.rows.map((x) => x.name), ["Axis Bank"]);
+  assert.equal((await rankCompanies({ ...RANK, layer: "bank" }, async () => pick("HAL"))).empty, true);
+});
+
+test("the watchlist is known by the ways a model may write it, and an industry is not one", () => {
+  for (const w of ["watchlist", "my watchlist", "my stocks", "my saved stocks", "watchlist stocks", "my watch-list", "Watchlists", "the reader's watchlist"]) assert.ok(isWatchlist(w), w);
+  for (const w of ["all", "banks", "stocks", "defence stocks", ""]) assert.ok(!isWatchlist(w), w);
 });
 
 const usage = { input_tokens: 1, output_tokens: 1, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } as Reply["usage"];

@@ -19,3 +19,10 @@ test("a good question comes through with a safe page and its last turns", () => 
   assert.equal(t.table!.rows[0].href, null);
   assert.deepEqual(t.table!.rows[0].cells, ["34.5x"]);
 });
+
+test("a table's note, which carries its dates, comes back with a follow-up", () => {
+  const table = { title: "T", columns: ["Company", "FII"], rows: [{ name: "HAL", href: null, cells: ["9.4%"] }], asOf: null, note: "Stakes: quarter ended 30 Sep 2026." };
+  const r = readAskBody({ question: "and since when?", turns: [{ q: "Before?", answer: "Yes.", table }] });
+  assert.ok(!("error" in r));
+  assert.equal("error" in r ? "" : r.turns[0].table!.note, table.note);
+});

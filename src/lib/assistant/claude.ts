@@ -48,7 +48,7 @@ export const TOOLS: Anthropic.Beta.Messages.BetaTool[] = [
         additionalProperties: false,
       },
     },
-    layer: text('A layer of the industry by name, or a word that several of its layers share ("bank", "steel"). "" for all of it.'),
+    layer: text('A layer of the industry by name, or a word that several of its layers share ("bank", "steel"). On the watchlist, a kind of company ("bank", "pharma"). "" for all of it.'),
     limit: { type: "integer", description: "How many companies to show, 1 to 15. 5 unless the reader asks for more." },
   }),
   tool("compare_companies", "Put 1 to 6 named companies side by side on chosen figures. Also the way to get one company's figure that its page does not give.", {

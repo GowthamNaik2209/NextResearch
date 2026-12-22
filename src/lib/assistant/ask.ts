@@ -33,7 +33,7 @@ export function pagesReply(question: string, pageKey: string, note: string): Ask
   return { answer: "", ai: false, table: null, links: pageLinks(question, pageKey), followups: [], note };
 }
 
-const rowsOf = (t: AskTable): string[] => [`${t.title}${t.asOf ? `, as of ${t.asOf}` : ""}`, ...t.rows.map((r) => [r.name, ...r.cells.map((c, i) => `${t.columns[i + 1]} ${c}`)].join(" | "))];
+const rowsOf = (t: AskTable): string[] => [`${t.title}${t.asOf ? `, as of ${t.asOf}` : ""}`, ...t.rows.map((r) => [r.name, ...r.cells.map((c, i) => `${t.columns[i + 1]} ${c}`)].join(" | ")), ...(t.note ? [t.note] : [])];
 
 /** Earlier exchanges as messages, each answer with the table shown under it. */
 function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: string[] } {
