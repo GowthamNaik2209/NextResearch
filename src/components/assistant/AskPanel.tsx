@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SignupLink } from "@/components/SignupLink";
 import { track } from "@/lib/analytics";
+import { useSession } from "@/lib/auth-session";
 import { MAX_QUESTION_CHARS, MAX_TURNS, type AskEvent, type AskReply, type AskStatus, type AskTable, type AskTurn, type ReadyContext } from "@/lib/assistant/types";
 import { dropKeptQuestion, keepQuestion, keptQuestion } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
@@ -13,11 +14,11 @@ import { SparkIcon } from "./SparkIcon";
 // answered by the AI for signed-in readers. A side panel from tablet width up, the whole screen on phones.
 // The conversation lives here only: it goes when the tab does.
 
-type Turn = { id: number; q: string; step: string | null; reply: AskReply | null; error?: string; signIn?: boolean };
+type Turn = { id: number; q: string; /** The page it was asked about. */ page: string; step: string | null; reply: AskReply | null; error?: string; signIn?: boolean };
 const PHONE = "(max-width: 767px)";
 const TROUBLE = "Couldn't reach NextResearch. Check your connection and try again.";
 
-export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose }: { open: boolean; pageKey: string; sent: { q: string } | null; onTaken: () => void; pinned: boolean; onUse: () => void; onClose: () => void }) {
+export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, onClose }: { open: boolean; /** Above a stock pop-up, which keeps the keyboard to itself unless told otherwise. */ over: boolean; pageKey: string; sent: { q: string } | null; onTaken: () => void; pinned: boolean; onUse: () => void; onClose: () => void }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const [ready, setReady] = useState<{ page: string; ctx: ReadyContext } | null>(null);
@@ -28,6 +29,19 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
   const box = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  // An answer can hold the reader's own watchlist or baskets: it goes when they log out or someone else logs in.
+  const session = useSession();
+  const reader = session.status === "in" ? session.user.id : session.status === "out" && !session.unread ? null : undefined;
+  const [talkOf, setTalkOf] = useState<string | null>(null);
+  if (reader !== undefined && reader !== talkOf) {
+    setTalkOf(reader);
+    // Signing up or in with a question waiting keeps the conversation.
+    if (talkOf) {
+      setTurns([]);
+      setDraft("");
+      setLeft(null);
+    }
+  }
   const busy = turns.some((t) => !t.reply && !t.error && !t.signIn);
 
   // The questions for the page the reader is on, again when they move to another with the panel open.
@@ -82,11 +96,35 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
     };
   }, [open, onClose]);
 
+  // Over a pop-up: Tab stays in the panel and Escape closes the panel alone. Heard first (capture), as the
+  // pop-up underneath listens for both.
+  useEffect(() => {
+    if (!open || !over) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" && e.key !== "Tab") return;
+      e.stopImmediatePropagation();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        return onClose();
+      }
+      const items = [...(box.current?.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,[tabindex="0"]') ?? [])].filter((el) => el.getClientRects().length > 0);
+      if (!items.length) return;
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const edge = e.shiftKey ? 0 : items.length - 1;
+      if (at === -1 || at === edge) {
+        e.preventDefault();
+        items[e.shiftKey ? items.length - 1 : 0].focus();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, over, onClose]);
+
   // Opened on purpose: the keyboard goes to the question box (on phones only when tapped, or the
   // keyboard would cover the answer).
   useEffect(() => {
     if (open && pinned && !window.matchMedia(PHONE).matches) input.current?.focus({ preventScroll: true });
-  }, [open, pinned]);
+  }, [open, pinned, over]);
 
   const change = (id: number, patch: Partial<Turn>) => setTurns((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch } : t)));
 
@@ -101,7 +139,7 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
     const id = nextId.current++;
     const before: AskTurn[] = turns.flatMap((t) => (t.reply?.answer ? [{ q: t.q, answer: t.reply.answer, table: t.reply.table }] : [])).slice(-MAX_TURNS);
     // A question that was waiting for an account is being asked now, or replaced.
-    setTurns((ts) => [...ts.filter((t) => !t.signIn), { id, q, step: "Thinking", reply: null }]);
+    setTurns((ts) => [...ts.filter((t) => !t.signIn), { id, q, page: pageKey, step: "Thinking", reply: null }]);
     try {
       const r = await fetch("/api/assistant/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: q, page: pageKey, turns: before }) });
       if (r.status === 401) {
@@ -144,7 +182,7 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
   const askReady = (x: ReadyContext["questions"][number]) => {
     onUse();
     track("ask_question", { kind: "ready", page: pageKey });
-    setTurns((ts) => [...ts, { id: nextId.current++, q: x.q, step: null, reply: { answer: x.a, ai: false, table: null, links: [], followups: [], note: null } }]);
+    setTurns((ts) => [...ts, { id: nextId.current++, q: x.q, page: pageKey, step: null, reply: { answer: x.a, ai: false, table: null, links: [], followups: [], note: null } }]);
   };
 
   // A question sent from the search box, asked once.
@@ -175,6 +213,8 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
   const waiting = ctx?.questions.filter((x) => !asked.has(x.q)) ?? [];
   const here = `${pathname}${params.size ? `?${params}` : ""}`;
   const last = turns.at(-1);
+  // Follow-ups belong to the page they came from; on another one its own questions show instead.
+  const next = last?.page === pageKey ? (last.reply?.followups ?? []) : [];
   // A link on a phone leads away from the full-screen panel; beside the page it can stay open.
   const follow = () => {
     if (window.matchMedia(PHONE).matches) onClose();
@@ -184,17 +224,18 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
     <div
       ref={box}
       role="dialog"
-      aria-label="Ask NextResearch"
+      aria-modal={over || undefined}
+      aria-label="NextResearch Intel Beta"
       hidden={!open}
-      className="fixed inset-x-0 top-0 z-[85] flex h-dvh flex-col bg-bg md:left-auto md:right-0 md:w-[420px] md:border-l md:border-line md:shadow-2xl [&[hidden]]:hidden"
+      className={(over ? "z-[210]" : "z-[85]") + " fixed inset-x-0 top-0 flex h-dvh flex-col bg-bg md:left-auto md:right-0 md:w-[420px] md:border-l md:border-line md:shadow-2xl [&[hidden]]:hidden"}
     >
       <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
             <SparkIcon size={18} className="flex-none text-accent" />
-            Ask NextResearch
+            NextResearch Intel Beta
           </h2>
-          {ctx && <p className="truncate text-xs text-ink-soft">{ctx.key === "platform" ? "Any covered company, industry or IPO" : `You're on ${ctx.title}`}</p>}
+          {ctx && <p className="truncate text-xs text-ink-soft">{ctx.key === "platform" ? "Any covered company, industry or IPO" : over ? `About ${ctx.title}` : `You're on ${ctx.title}`}</p>}
         </div>
         <button type="button" onClick={onClose} className="tap-target flex-none rounded-full border border-btn px-3 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10">
           Close
@@ -231,8 +272,8 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
             </div>
           </section>
         ))}
-        {!busy && !!last?.reply?.followups.length && <Chips label="Ask next" items={last.reply.followups.map((q) => ({ key: q, q, onClick: () => void ask(q, "followup") }))} />}
-        {!busy && waiting.length > 0 && !last?.reply?.followups.length && (
+        {!busy && next.length > 0 && <Chips label="Ask next" items={next.map((q) => ({ key: q, q, onClick: () => void ask(q, "followup") }))} />}
+        {!busy && waiting.length > 0 && !next.length && (
           <Chips label={ctx!.key === "platform" ? "Try one of these" : `About ${ctx!.title}`} items={waiting.map((x) => ({ key: x.id, q: x.q, onClick: () => askReady(x) }))} />
         )}
       </div>
@@ -265,7 +306,7 @@ export function AskPanel({ open, pageKey, sent, onTaken, pinned, onUse, onClose 
           </button>
         </form>
         <p className="mt-2 text-[11px] leading-snug text-ink-soft">
-          AI-written from NextResearch data. Not investment advice. Typed questions go to Anthropic, whose AI writes the answers.
+          In testing: answers can be wrong or missing. AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks or baskets once you ask about them, go to Anthropic, whose AI writes the answers.
           {left != null && left <= 5 && ` ${left} left today.`}
           {status && !status.signedIn && " A free account is needed to type your own."}
         </p>

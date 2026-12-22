@@ -1,4 +1,5 @@
 // Shapes shared by the server and the panel (no server imports).
+import type { SavedBasket } from "../baskets/store";
 
 /** A table drawn by our own code from a lookup's rows; the model only picks which one to show. */
 export type AskTable = {
@@ -30,6 +31,14 @@ export type ReadyQuestion = { id: string; q: string; a: string };
 export type ReadyContext = { key: string; title: string; asOf: string | null; questions: ReadyQuestion[] };
 export type AskStatus = { signedIn: boolean; ai: boolean };
 
+/** A stock on the reader's watchlist, with its price and the time it was saved (no price: not recorded yet). */
+export type Saved = { ticker: string; name: string; priceAtAdd?: number | null; addedAt?: string };
+export type OwnBasket = Pick<SavedBasket, "id" | "name" | "weighting" | "weights"> & { items: Pick<SavedBasket["items"][number], "ticker" | "priceAtAdd" | "addedAt">[] };
+/** What a signed-in reader has saved, newest first, each read only when a lookup asks for it; null when it can't be read. */
+export type Own = { watchlist: () => Promise<Saved[] | null>; baskets: () => Promise<OwnBasket[] | null> };
+
+/** The longest table an answer shows: a whole watchlist, up to this many. */
+export const MAX_TABLE_ROWS = 30;
 export const MAX_QUESTION_CHARS = 300;
 export const DAILY_LIMIT = 20;
 /** Across every reader. At Haiku's cost a question this keeps a month inside the $100 of API credits. */

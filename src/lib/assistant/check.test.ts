@@ -148,3 +148,117 @@ test("advice in other words is refused; a company's own plans are not", () => {
   for (const a of ["HBL Engineering is a strong buy.", "HBL Engineering is the better buy.", "Consider buying HBL Engineering on dips.", "HBL Engineering looks undervalued.", "HBL Engineering is worth adding.", "HBL Engineering should rise further.", "You should buy HBL Engineering, which has no debt.", "HBL Engineering doesn't have debt and is a strong buy.", "You should not sell Tata Steel.", "The stock could double."]) bad(a, /advice/);
   for (const a of ["Tata Steel will double capacity at Kalinganagar.", "If power prices rise, costs will rise.", "NextResearch doesn't say whether a stock is undervalued.", "No one can say whether the stock will rise."]) ok(a);
 });
+
+// Institutions' stakes: one line holds a company's foreign and domestic figures side by side.
+const stakes = {
+  names: ["Axis Bank", "Cupid", "HDFC Bank", "Adani Enterprises", "Hindustan Aeronautics"],
+  question: "fii/dii for my watchlist",
+  facts: [
+    "The reader's watchlist: 7 saved stocks.",
+    "Foreign institutions (FII): stake up in 3 of the 7 saved stocks.",
+    "Foreign institutions (FII): stake down in 4 of the 7 saved stocks.",
+    "Domestic institutions (DII): stake up in 7 of the 7 saved stocks.",
+    "Domestic institutions (DII): stake down in 0 of the 7 saved stocks.",
+    "Axis Bank: FII 38.0%, change −1.9 pts | DII 44.5%, change +1.9 pts | quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Cupid: FII 4.7%, change +0.5 pts | DII 1.2%, change +0.8 pts | quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "HDFC Bank: FII 43.4%, change −2.4 pts | DII 39.4%, change +1.7 pts | quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Hindustan Aeronautics: FII 9.4%, change +0.1 pts | DII 12.5%, change +0.6 pts | quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "21 Dec 2026: GOLDMAN SACHS TRUST II sold Adani Enterprises shares worth ₹4,838 Cr (bulk deal, from the exchanges' own records)",
+    "Whole market, cash, 1M to 21 Dec 2026 (20 sessions): foreign institutions (FII) net +₹25,190 Cr, domestic institutions (DII) net +₹36,752 Cr. A plus is net buying.",
+  ],
+};
+
+test("foreign and domestic figures, rises and falls, bought and sold are not swapped", () => {
+  for (const s of [
+    "FIIs cut their Cupid stake by 0.5 points.",
+    "FIIs reduced their stake in Hindustan Aeronautics by 0.1 points and DIIs trimmed 0.6 points.",
+    "FIIs raised their stake in Axis Bank by 1.9 points.",
+    "FIIs added 1.7 points to HDFC Bank.",
+    "Domestic institutions hold 39.5% of HDFC Bank.",
+    "Domestic institutions hold 43.4% of HDFC Bank and foreign institutions 39.4%.",
+    "HDFC Bank is 39.4% foreign-owned and 43.4% held by domestic institutions.",
+    "Goldman Sachs Trust bought ₹4,838 Cr of Adani Enterprises shares on 21 Dec 2026.",
+    "FIIs were net buyers of ₹25,190 Cr in the stocks on your watchlist.",
+  ]) assert.notDeepEqual(problemsWith(s, stakes), [], s);
+});
+
+test("counts of saved stocks must be the lookup's own, for the same institutions and direction", () => {
+  for (const s of [
+    "FIIs cut their stakes in 5 of your 7 stocks.",
+    "FIIs cut their stakes in 1 of your 7 stocks.",
+    "FIIs raised their stakes in 4 of your 7 stocks and cut them in 3.",
+    "DIIs cut their stakes in all 7 of your stocks.",
+    "FIIs cut their stakes in five of your seven stocks.",
+    "In 4 of your 7 stocks, FIIs raised their stake.",
+  ]) assert.notDeepEqual(problemsWith(s, stakes), [], s);
+});
+
+test("true sentences about stakes pass, however the fall is worded", () => {
+  for (const s of [
+    "FIIs cut their stakes in 4 of your 7 stocks and raised them in 3.",
+    "FIIs cut their stakes in four of your seven stocks.",
+    "DIIs raised their stakes in all 7 of your stocks.",
+    "Foreign institutions cut their stake in 4 of your 7 saved stocks, while domestic institutions added in all 7.",
+    "FIIs trimmed their HDFC Bank stake by 2.4 points.",
+    "FIIs lowered their HDFC Bank stake by 2.4 points.",
+    "FIIs' HDFC Bank stake decreased by 2.4 points.",
+    "FIIs' HDFC Bank stake narrowed by 2.4 points.",
+    "FIIs' stake in Axis Bank dipped 1.9 points to 38.0%.",
+    "The biggest FII reduction was HDFC Bank, by 2.4 points.",
+    "FIIs were net sellers of HDFC Bank, by 2.4 points.",
+    "FIIs cut Axis Bank by 1.9 points while DIIs added 1.9 points.",
+    "FIIs and DIIs hold 38.0% and 44.5% of Axis Bank.",
+    "Axis Bank is 38.0% held by foreign institutions and 44.5% by domestic institutions.",
+    "Goldman Sachs Trust sold ₹4,838 Cr of Adani Enterprises shares on 21 Dec 2026.",
+    "The largest deal was a ₹4,838 Cr bulk deal in Adani Enterprises.",
+    "Across the whole market, FIIs were net buyers of ₹25,190 Cr.",
+    "The changes are for the quarter ended 30 Sep 2026, against 30 Jun 2026.",
+  ]) assert.deepEqual(problemsWith(s, stakes), [], s);
+});
+
+// Market-wide flows, one company's holdings beside its P/E, and returns: the ways people really write them.
+const flows = {
+  names: ["MIC Electronics", "EPL", "Laxmi Dental", "Axis Bank", "Adani Enterprises", "Waaree Renewable"],
+  question: "q",
+  facts: [
+    "Whole market, cash, 1M to 21 Dec 2026 (20 sessions): foreign institutions (FII) net +₹25,190 Cr, domestic institutions (DII) net +₹36,752 Cr. A plus is net buying.",
+    "Foreign institutions added most in covered companies: MIC Electronics +14.78 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Foreign institutions added most in covered companies: EPL +9.63 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "Foreign institutions cut most in covered companies: Laxmi Dental −23.53 pts of the company, quarter ended 30 Sep 2026 against the quarter ended 30 Jun 2026",
+    "1. Axis Bank (Large banks) | FII holding 38.0% | P/E 14.5x | DII holding 44.5% | Return 1Y +12.9%",
+    "2. Waaree Renewable | Revenue growth +108%",
+    "21 Dec 2026: GOLDMAN SACHS TRUST II sold Adani Enterprises shares worth ₹4,838 Cr (bulk deal, from the exchanges' own records)",
+  ],
+};
+
+test("true sentences about flows, holdings and returns pass however they are put together", () => {
+  for (const s of [
+    "FIIs added most in two stocks: MIC Electronics (+14.78 pts) and EPL (+9.63 pts).",
+    "The two companies where FIIs added most are MIC Electronics (+14.78 pts) and EPL (+9.63 pts).",
+    "Net buying was ₹25,190 Cr (FII) and ₹36,752 Cr (DII).",
+    "₹25,190 Cr was bought by FIIs and ₹36,752 Cr was bought by DIIs.",
+    "38.0% of Axis Bank is held by FIIs and 44.5% is held by DIIs.",
+    "FIIs hold 38.0% of Axis Bank, less than the 44.5% that DIIs hold.",
+    "Axis Bank has an FII holding of 38.0%, a DII holding of 44.5% and a P/E of 14.5x.",
+    "Although FIIs cut their stake, Axis Bank returned 12.9% over one year.",
+    "Waaree Renewable has cut debt, with revenue growth of 108%.",
+    "FIIs added to Adani Enterprises last quarter, but a ₹4,838 Cr block was sold on 21 Dec 2026.",
+    "Though FIIs raised their stake last quarter, the latest deal was ₹4,838 Cr of selling by Goldman Sachs in Adani Enterprises.",
+  ]) assert.deepEqual(problemsWith(s, flows), [], s);
+});
+
+test("a swap is refused when it is said with a noun, or with another word for the holders", () => {
+  for (const s of [
+    "FII outflows were ₹25,190 Cr over the month.",
+    "FII selling came to ₹25,190 Cr over the month.",
+    "FIIs pulled out ₹25,190 Cr over the month.",
+    "FIIs offloaded ₹25,190 Cr of shares.",
+    "FIIs saw a net sale of ₹25,190 Cr.",
+    "FIIs exited 9.63 points of EPL.",
+    "Mutual funds and insurers bought ₹25,190 Cr net.",
+    "Overseas investors hold 44.5% of Axis Bank.",
+    "Goldman Sachs' purchase of ₹4,838 Cr of Adani Enterprises was the largest deal.",
+    "The largest deal was a ₹4,838 Cr buy in Adani Enterprises.",
+  ]) assert.notDeepEqual(problemsWith(s, flows), [], s);
+  for (const s of ["FII selling hit 3 of your 7 stocks.", "FII buying was seen in 4 of your 7 stocks."]) assert.notDeepEqual(problemsWith(s, stakes), [], s);
+});

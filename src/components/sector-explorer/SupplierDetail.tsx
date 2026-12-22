@@ -95,7 +95,7 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
                   type="button"
                   aria-haspopup="dialog"
                   aria-current={current || undefined}
-                  title={t.id === "intelligence" ? "Open NextResearch Intelligence in the stock pop-up" : `Open ${t.label.toLowerCase()} in the stock pop-up`}
+                  title={t.id === "intelligence" ? "Open NextResearch Intel in the stock pop-up" : `Open ${t.label.toLowerCase()} in the stock pop-up`}
                   onClick={() => setOpenTab(t.id)}
                   className={
                     "flex-auto whitespace-nowrap rounded-full border px-2 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-10 " +

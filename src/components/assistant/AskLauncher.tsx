@@ -5,10 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { AskStatus } from "@/lib/assistant/types";
 import { noPanelOn, pageKeyFor } from "@/lib/assistant/question";
-import { dropKeptQuestion, keptQuestion, onAsk } from "./ask-bus";
+import { dropKeptQuestion, keptQuestion, onAsk, onPopUpGone } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
 
-// Ask NextResearch on every page: a small button from tablet width up (phones have the tab bar there, and
+// NextResearch Intel on every page: a small button from tablet width up (phones have the tab bar there, and
 // ask from the header's search), and the answer panel, whose code loads the first time it is opened.
 const AskPanel = dynamic(() => import("./AskPanel").then((m) => m.AskPanel), { ssr: false });
 
@@ -25,6 +25,10 @@ export function AskLauncher() {
   const [pinned, setPinned] = useState(false);
   // A question from the search box, until the panel takes it.
   const [sent, setSent] = useState<{ q: string } | null>(null);
+  // Opened from a stock pop-up: what it is about, on top of the pop-up, until it is closed or the page changes.
+  const [over, setOver] = useState<{ about: string; path: string } | null>(null);
+  const about = over && over.path === pathname ? over.about : null;
+  const opener = useRef<HTMLElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const refocus = useRef(false);
@@ -39,6 +43,11 @@ export function AskLauncher() {
   const close = () => {
     setOpen(false);
     setPinned(false);
+    if (over) {
+      setOver(null);
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+      return;
+    }
     refocus.current = true;
     quietUntil.current = Date.now() + 600;
   };
@@ -51,14 +60,18 @@ export function AskLauncher() {
 
   useEffect(
     () =>
-      onAsk((q) => {
+      onAsk(({ question, about }) => {
+        opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         setLoaded(true);
         setOpen(true);
         setPinned(true);
-        setSent({ q });
+        setOver(about ? { about, path: window.location.pathname } : null);
+        if (question) setSent({ q: question });
       }),
     [],
   );
+
+  useEffect(() => onPopUpGone(() => setOver(null)), []);
 
   // Back from signing up with a question waiting: ask it.
   useEffect(() => {
@@ -100,14 +113,14 @@ export function AskLauncher() {
           onClick={() => show(true)}
           onMouseEnter={() => canHover() && Date.now() > quietUntil.current && later(150, () => show(false))}
           onMouseLeave={stay}
-          aria-label="Ask NextResearch"
+          aria-label="Ask NextResearch Intel Beta"
           aria-haspopup="dialog"
           className="fixed bottom-5 right-5 z-[60] hidden h-12 w-12 items-center justify-center rounded-full border border-btn bg-panel text-accent shadow-lg hover:bg-panel-2 md:flex"
         >
           <SparkIcon size={24} />
         </button>
       )}
-      {loaded && <AskPanel open={open && !hidden} pageKey={pageKeyFor(pathname, params)} sent={sent} onTaken={() => setSent(null)} pinned={pinned} onUse={() => setPinned(true)} onClose={close} />}
+      {loaded && <AskPanel open={open && (!hidden || !!about)} over={!!about} pageKey={about ?? pageKeyFor(pathname, params)} sent={sent} onTaken={() => setSent(null)} pinned={pinned} onUse={() => setPinned(true)} onClose={close} />}
     </div>
   );
 }

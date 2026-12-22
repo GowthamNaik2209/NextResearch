@@ -1,4 +1,4 @@
-// The stock pop-up's "NextResearch Intelligence" tab (docs/superpowers/specs/2026-12-15-intelligence-tab-design.md):
+// The stock pop-up's "NextResearch Intel" tab (docs/superpowers/specs/2026-12-15-intelligence-tab-design.md):
 // what has changed lately in one covered company and who is moving money, from the tables the platform
 // already keeps. Days travel as "YYYY-MM-DD" (the payload is JSON).
 import type { DealSide, PartyType } from "@/lib/flows/types";

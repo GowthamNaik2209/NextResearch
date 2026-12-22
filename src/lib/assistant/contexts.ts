@@ -1,4 +1,4 @@
-// What Ask NextResearch knows about the page a reader is on: a few ready-made questions, each answered
+// What NextResearch Intel knows about the page a reader is on: a few ready-made questions, each answered
 // by our own code from the authored content and the one company table, so the answers carry the same
 // figures as the rest of the site, and a new industry, company or IPO gets its questions with no extra
 // work. No model is involved: these work signed out and when the AI is down. The same `facts` lines are
