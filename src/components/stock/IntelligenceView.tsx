@@ -84,7 +84,7 @@ function AskIntel({ ticker, name }: { ticker: string; name: string }) {
         className="tap-target inline-flex min-h-9 flex-none items-center gap-1.5 rounded-full border border-btn px-3.5 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10 pointer-coarse:min-h-10"
       >
         <SparkIcon size={16} className="flex-none text-accent" />
-        Ask Intel
+        Ask Intel Beta
       </button>
     </div>
   );

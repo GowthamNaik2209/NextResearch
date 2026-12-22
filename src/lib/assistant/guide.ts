@@ -68,7 +68,7 @@ export const GUIDE: GuideTopic[] = [
       "Each industry has a ready-made basket of its listed stocks; copy it into your own and change it.",
       `To add stocks, pick an industry, then add its stocks one by one or all at once, or add from your watchlist. Switching industry keeps adding to the same basket, so one basket can mix several (up to ${MAX_BASKET_STOCKS} stocks).`,
       "A basket can be shared by link.",
-      "NextResearch Intel can read your own baskets when you ask: how each has done against the Nifty 50, or how one's stocks have done.",
+      "NextResearch Intel Beta can read your own baskets when you ask: how each has done against the Nifty 50, or how one's stocks have done.",
     ],
   },
   {
@@ -170,7 +170,7 @@ export const GUIDE: GuideTopic[] = [
     facts: [
       "Save any company to your watchlist with the heart button (you need to be logged in). The watchlist page shows your companies' figures and the news on them.",
       "You can add stocks to a basket straight from your watchlist.",
-      "NextResearch Intel can read it when you ask: the FII and DII moves in your watchlist, which of its stocks has the lowest P/E, the latest news on it, or how each stock has done since you saved it.",
+      "NextResearch Intel Beta can read it when you ask: the FII and DII moves in your watchlist, which of its stocks has the lowest P/E, the latest news on it, or how each stock has done since you saved it.",
     ],
   },
   {
@@ -192,7 +192,7 @@ export const GUIDE: GuideTopic[] = [
     asks: ["Where do your figures come from?", "How often is the data updated?"],
     facts: [
       "Company figures (market cap, P/E, ROCE, revenue and profit) come from public filings and are refreshed after each trading day; share prices and returns are refreshed after the market closes. Every page shows the date its figures are as of.",
-      "NextResearch Intel answers only from these figures and NextResearch's own research. It does not give investment advice.",
+      "NextResearch Intel Beta answers only from these figures and NextResearch's own research. It does not give investment advice.",
     ],
   },
 ];

@@ -10,7 +10,7 @@ function table(v: unknown): AskTable | null {
   const columns = t.columns.slice(0, 7).map((c) => str(c, 40));
   const rows = t.rows.slice(0, MAX_TABLE_ROWS).flatMap((r) => {
     const name = str(r?.name, 80);
-    return name && Array.isArray(r.cells) ? [{ name, href: /^\/(company|sector)\/[a-z0-9-]+$/.test(str(r.href, 80)) ? str(r.href, 80) : null, cells: r.cells.slice(0, columns.length - 1).map((c) => str(c, 40)) }] : [];
+    return name && Array.isArray(r.cells) ? [{ name, href: /^\/(?:(?:company|sector)\/[a-z0-9-]+|baskets\/[A-Za-z0-9_-]+)$/.test(str(r.href, 80)) ? str(r.href, 80) : null, cells: r.cells.slice(0, columns.length - 1).map((c) => str(c, 40)) }] : [];
   });
   return rows.length ? { title: str(t.title, 120), columns, rows, asOf: str(t.asOf, 20) || null, note: str(t.note, 300) || null } : null;
 }

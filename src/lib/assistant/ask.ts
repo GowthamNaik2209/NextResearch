@@ -35,7 +35,7 @@ export function pagesReply(question: string, pageKey: string, note: string): Ask
 const rowsOf = (t: AskTable): string[] => [`${t.title}${t.asOf ? `, as of ${t.asOf}` : ""}`, ...t.rows.map((r) => [r.name, ...r.cells.map((c, i) => `${t.columns[i + 1]} ${c}`)].join(" | ")), ...(t.note ? [t.note] : [])];
 
 /** Earlier exchanges as messages, each answer with the table shown under it. */
-function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: string[] } {
+function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: string[]; baskets: string[] } {
   const kept = turns.slice(-MAX_TURNS);
   return {
     messages: kept.flatMap((t): Msg[] => [
@@ -45,6 +45,7 @@ function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: s
     facts: kept.flatMap((t) => [t.answer, ...(t.table ? rowsOf(t.table) : [])]),
     // Industry tables name industries, which are not companies: only rows that link to a company page count.
     names: kept.flatMap((t) => t.table?.rows.filter((r) => r.href?.startsWith("/company/")).map((r) => r.name) ?? []),
+    baskets: kept.flatMap((t) => [...(t.table?.rows.filter((r) => r.href?.startsWith("/baskets/")).map((r) => r.name) ?? []), ...(/^(.+), stock by stock$/.exec(t.table?.title ?? "")?.slice(1) ?? [])]),
   };
 }
 
@@ -61,8 +62,8 @@ function parse(r: Reply): Written | null {
 }
 
 /** Follow-ups go straight back in as questions, so they are short, plain and free of advice and figures. */
-const goodFollowups = (xs: string[], asked: string) =>
-  [...new Set(xs.map((x) => x.trim()))].filter((x) => x.length > 8 && x.length <= 90 && x.toLowerCase() !== asked.toLowerCase() && !/\bshould (?:i|we|you|one)\b/i.test(x) && !problemsWith(x, { facts: [], names: [], question: "" }).length).slice(0, 2);
+const goodFollowups = (xs: string[], asked: string, baskets: string[]) =>
+  [...new Set(xs.map((x) => x.trim()))].filter((x) => x.length > 8 && x.length <= 90 && x.toLowerCase() !== asked.toLowerCase() && !/\bshould (?:i|we|you|one)\b/i.test(x) && !problemsWith(x, { facts: [], names: [], baskets, question: "" }).length).slice(0, 2);
 
 export async function askQuestion(o: { question: string; pageKey: string; turns: AskTurn[]; send: Send; signal: AbortSignal; onStep?: (s: string) => void; now?: Date; /** The signed-in reader's watchlist and baskets, read only if a lookup asks for them. */ own?: Own }): Promise<Outcome> {
   const { question, pageKey, send, signal } = o;
@@ -71,6 +72,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
   const spent: Spent = { calls: 0, input: 0, cachedInput: 0, cacheWrites: 0, output: 0 };
   const facts = [...past.facts];
   const names = [...past.names];
+  const baskets = [...past.baskets];
   const tables = new Map<string, AskTable>();
   const links = new Map<string, AskLink>();
   let problems: string[] = [];
@@ -122,6 +124,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
           if (!got) return { type: "tool_result" as const, tool_use_id: u.id, content: "No more lookups for this question: answer from what you have.", is_error: true };
           facts.push(...got.facts);
           names.push(...got.names);
+          baskets.push(...(got.baskets ?? []));
           got.links.forEach((l) => links.set(l.href, l));
           let id = "";
           if (got.table) tables.set((id = `t${tables.size + 1}`), got.table);
@@ -133,11 +136,11 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     if (r.stop_reason !== "end_turn") return give(String(r.stop_reason), UNSURE);
 
     const w = parse(r);
-    problems = w ? problemsWith(w.answer, { facts, names, covered: coveredNames(), question }) : ["The reply was not in the asked-for form."];
+    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }) : ["The reply was not in the asked-for form."];
     if (w && !problems.length) {
       const table = tables.get(w.table) ?? null;
       return {
-        reply: { answer: w.answer, ai: true, table, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question), note: null },
+        reply: { answer: w.answer, ai: true, table, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null },
         spent,
         failed: null,
         problems: [],

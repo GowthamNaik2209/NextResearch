@@ -29,3 +29,4 @@ A signed-in reader can ask about "my watchlist" and get their own saved stocks, 
 - **The reader's baskets:** every basket's return against the Nifty 50 as the Baskets page works it out, one basket
   stock by stock, and rankings, news and FII/DII moves inside a basket. Always described as a test on past prices.
 - **Faster first reads:** FII/DII figures for a few stocks read those stocks alone when the whole market's aren't in memory.
+- **Beta:** readers see "NextResearch Intel Beta" ("Ask Intel Beta" on the button), with "In testing" under the question box.

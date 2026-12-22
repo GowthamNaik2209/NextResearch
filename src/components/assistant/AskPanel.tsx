@@ -225,7 +225,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
       ref={box}
       role="dialog"
       aria-modal={over || undefined}
-      aria-label="NextResearch Intel"
+      aria-label="NextResearch Intel Beta"
       hidden={!open}
       className={(over ? "z-[210]" : "z-[85]") + " fixed inset-x-0 top-0 flex h-dvh flex-col bg-bg md:left-auto md:right-0 md:w-[420px] md:border-l md:border-line md:shadow-2xl [&[hidden]]:hidden"}
     >
@@ -233,7 +233,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
         <div className="min-w-0">
           <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
             <SparkIcon size={18} className="flex-none text-accent" />
-            NextResearch Intel
+            NextResearch Intel Beta
           </h2>
           {ctx && <p className="truncate text-xs text-ink-soft">{ctx.key === "platform" ? "Any covered company, industry or IPO" : over ? `About ${ctx.title}` : `You're on ${ctx.title}`}</p>}
         </div>
@@ -306,7 +306,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
           </button>
         </form>
         <p className="mt-2 text-[11px] leading-snug text-ink-soft">
-          AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks or baskets once you ask about them, go to Anthropic, whose AI writes the answers.
+          In testing: answers can be wrong or missing. AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks or baskets once you ask about them, go to Anthropic, whose AI writes the answers.
           {left != null && left <= 5 && ` ${left} left today.`}
           {status && !status.signedIn && " A free account is needed to type your own."}
         </p>

@@ -70,14 +70,14 @@ type Form = { name: string; text: string; re: RegExp };
  * ("Sun Pharma"), its ticker and other names, and for one the lookups gave, its first word alone
  * ("Polycab"). A short form counts only where no other covered company shares it.
  */
-function formsOf(looked: Set<string>, covered: Record<string, string[]>): Form[] {
+function formsOf(looked: Set<string>, covered: Record<string, string[]>, baskets: string[] = []): Form[] {
   const all = [...new Set([...looked, ...Object.keys(covered)])];
   const count = (f: (n: string) => string) => all.reduce((m, n) => m.set(f(n), (m.get(f(n)) ?? 0) + 1), new Map<string, number>());
   const first = (n: string) => parts(n)[0].toLowerCase();
   const firsts = count(first);
   const twos = count(two);
   const form = (name: string, text: string, src: string, anyCase: boolean): Form => ({ name, text: text.toLowerCase(), re: new RegExp(`(?<![\\w&])(?:${src})(?![\\w&])`, anyCase ? "gi" : "g") });
-  return all
+  const companies = all
     .flatMap((name) => {
       const out = [form(name, name, escape(name), true)];
       const plain = name.replace(/\s*\([^)]*\)/g, "").trim();
@@ -88,8 +88,34 @@ function formsOf(looked: Set<string>, covered: Record<string, string[]>): Form[]
       for (const x of covered[name] ?? []) out.push(form(name, x, escape(x), false));
       return out;
     })
+    .concat(basketForms(baskets, covered, false));
+  // A name said to be a basket's is the basket's, whatever company or industry it is called after.
+  return [
+    ...basketForms(baskets, covered, true),
     // The longest form claims its words first: "SBI Life Insurance" is not the State Bank.
-    .sort((x, y) => y.text.length - x.text.length);
+    ...companies.sort((x, y) => y.text.length - x.text.length),
+  ];
+}
+
+const OWN = "basket ";
+const isBasket = (name: string) => name.startsWith(OWN);
+/**
+ * How a sentence names one of the reader's baskets. `said`: in quotes or with the word basket, in full, without
+ * its "My ... basket", or by a word no other of them has ("your shipbuilding basket"). Otherwise by its bare name.
+ */
+function basketForms(baskets: string[], covered: Record<string, string[]>, said: boolean): Form[] {
+  const own = [...new Set(baskets)];
+  const core = (b: string) => b.replace(/^my\s+|\s*\bbasket$/gi, "").trim();
+  const form = (b: string, text: string, src: string, flags: string): Form => ({ name: OWN + b, text: text.toLowerCase(), re: new RegExp(src, flags) });
+  if (!said) {
+    const taken = new Set(Object.entries(covered).flatMap(([n, others]) => [n, ...others]).map((x) => x.toLowerCase()));
+    return own.filter((b) => !taken.has(b.toLowerCase())).map((b) => form(b, b, `(?<![\\w&])${escape(b)}(?![\\w&])`, "g"));
+  }
+  const full = own.flatMap((b) => [...new Set([b, core(b)])].filter(Boolean).map((v) => form(b, v, `["“'‘]${escape(v)}(?:\\s+basket)?["”'’](?:\\s+basket\\b)?|(?<![\\w&])${escape(v)}\\s+basket\\b`, "gi")));
+  const words = (b: string): string[] => core(b).toLowerCase().match(/\p{L}{4,}/gu) ?? [];
+  const part = own.flatMap((b) => [...new Set(words(b))].filter((w) => own.every((o) => o === b || !words(o).includes(w))).map((w) => form(b, w, `(?<![\\w&])${w}\\b[\\w\\s&'’-]{0,40}?\\bbasket\\b`, "gi")));
+  const long = (x: Form, y: Form) => y.text.length - x.text.length;
+  return [...full.sort(long), ...part.sort(long)];
 }
 
 type Read = { text: string; names: { name: string; at: number }[]; nums: Num[] };
@@ -148,7 +174,7 @@ const FELL = "fell|fallen|lost|down|dropped|declined|slid|shed|slipped|shrank|so
 const DIRECTION = new RegExp(`\\b(?:(${ROSE})|(${FELL}))\\b`, "gi");
 const AFTER_FALL = /^\s(?:fall|drop|decline|loss|lower|below)\b/i;
 const AFTER_RISE = /^\s(?:rise|gain|jump|increase|higher)\b/i;
-const ANY_FALL = new RegExp(`\\b(?:${FELL}|falls?|falling|declin\\w+|drops?|below|under|behind|trail\\w*|lag\\w*|lower|lowest|weak\\w*|worst|negative|loss(?:es)?|selling|sales|outflows?|pulled|withdrew|exited|cuts?|cutting|reduc\\w*|trim\\w*|pared|lowered|decreas\\w*|narrow\\w*|dip\\w*|eased|easing|sellers?|shrink\\w*|off)\\b`, "i");
+const ANY_FALL = new RegExp(`\\b(?:${FELL}|falls?|falling|declin\\w+|drops?|below|under|behind|trail\\w*|lag\\w*|lower|lowest|weak\\w*|worst|negative|loss(?:es)?|selling|sales|outflows?|pulled|withdrew|exited|cuts?|cutting|reduc\\w*|trim\\w*|pared|lowered|decreas\\w*|narrow\\w*|dip\\w*|eased|easing|sellers?|shrink\\w*|off|underperform\\w*|drawdowns?|red)\\b`, "i");
 // Said of institutions and of deals, nouns count too: "FII selling came to", "a ₹4,838 Cr buy", "was bought by".
 const IN = `${ROSE}|buy|buys|buying|buyers?|purchas(?:e|es|ed|ing)|inflows?|put(?:ting)? in|poured in|picked up|came in|uptick|increase|rise|gain`;
 const OUT = `${FELL}|sell|sells|selling|sellers?|sale|outflows?|pull(?:ed|ing) out|took out|withdrew|withdrawn|withdrawing|offload(?:ed|ing)|dump(?:ed|ing)|exit(?:ed|ing|s)?|cuts|reduction|decrease|fall|drop|decline|dip`;
@@ -217,8 +243,39 @@ function holdersOf(r: Read): (Holder | null)[] {
   });
 }
 
+// A basket's return, its lead over the Nifty 50, its deepest fall and a stock's move since it was added are all
+// percentages on one line, so each keeps its own kind.
+type Kind = "return" | "lead" | "fall" | "since";
+const KINDS = /\blargest fall on the way\b|\bsince it was added to the basket\b/;
+const LEADS = /\b(?:(ahead|beat(?:s|ing|en)?|outperform\w*|outpac\w*|more than|above|led)|(behind|trail\w*|lag\w*|underperform\w*|less than|below))\b/gi;
+const FALL_BEFORE = /\b(?:drawdown|(?:largest|biggest|deepest|steepest|worst|maximum|max)\s+(?:fall|drop|decline|dip)|fall on the way|at (?:its|the) worst|from (?:its|a|the) peak)\b/i;
+const FALL_AFTER = /^\s*(?:points?\s+)?(?:(?:largest|biggest|deepest|peak-to-trough|maximum|max)\s+)?(?:drawdown|fall|drop|dip)\b|^\s*(?:at (?:its|the) worst|on the way|at one point|from (?:its|a|the) peak)\b/i;
+const SINCE_ADDED = /\bsince\b[^.;,\d]*\b(?:add(?:ed|ing)|put|includ\w+|joined)\b/i;
+/** What each percentage in a sentence or line is of, for a basket or a stock in one. */
+function basketKinds(r: Read): Kind[] {
+  const opens = SINCE_ADDED.test(r.text.slice(0, r.nums[0]?.at ?? 0));
+  let spent = false;
+  return r.nums.map((n, i) => {
+    const before = gap(r, i);
+    const after = r.text.slice(n.end, r.nums[i + 1]?.at);
+    const since = SINCE_ADDED.exec(after);
+    const wasSpent = spent;
+    spent = !!since;
+    if (since && !/^\s*(?:over|in|across)\b/i.test(after)) return "since";
+    if (FALL_AFTER.test(after) || FALL_BEFORE.test(before)) return "fall";
+    if (/p(?:oin)?ts?\b/i.test(n.raw) || (/\bby\s*$/i.test(before) && before.search(LEADS) >= 0)) return "lead";
+    if (opens && !/^\s*(?:over|in the (?:past|last))\b/i.test(after)) return "since";
+    return !wasSpent && SINCE_ADDED.test(before) ? "since" : "return";
+  });
+}
+/** Ahead of the index or behind it, by the word nearest the figure. */
+function leadWay(r: Read, i: number): -1 | 0 | 1 {
+  const m = [...gap(r, i).matchAll(LEADS)].at(-1) ?? [...r.text.slice(r.nums[i].end, r.nums[i + 1]?.at).matchAll(LEADS)][0];
+  return !m ? 0 : m[1] ? 1 : -1;
+}
+
 // "FIIs cut their stakes in 4 of your 7 stocks": how many stocks, which is no percentage, and out of how many.
-const COUNTED = /^\s+(?:out\s+)?(?:of\s+(?:your|the|those|these|them|all|\d)|(?:of\s+)?(?:(?:your|saved|watchlist|covered|listed)\s+)*(?:stocks?|companies|names|holdings)\b)/i;
+const COUNTED = /^\s+(?:out\s+)?(?:of\s+(?:your|the|those|these|them|all|\d)|(?:of\s+)?(?:(?:your|saved|watchlist|covered|listed)\s+)*(?:stocks?|companies|names|holdings|baskets)\b)/i;
 const isTotal = (r: Read, i: number) => /\b(?:of|across|among|your)(?:\s+(?:the|your|these|those|all))*\s*$/i.test(r.text.slice(0, r.nums[i].at));
 function isCount(r: Read, i: number): boolean {
   const n = r.nums[i];
@@ -233,6 +290,17 @@ function countWay(r: Read, i: number): -1 | 0 | 1 {
   if (before) return before;
   const next = r.nums.findIndex((_, j) => j > i && !isTotal(r, j));
   const m = [...r.text.slice(r.nums[i].end, next < 0 ? undefined : r.nums[next].at).matchAll(FLOW)][0];
+  return !m ? 0 : m[1] ? 1 : -1;
+}
+// Our own counts of the reader's stocks and baskets: "4 of the 6 saved stocks are up since being saved."
+const OWN_COUNT = /^\d+ of the \d+ (?:saved )?(?:stocks?|baskets?) (?:is|are) (?:up|down)\b/;
+const OWN_WAYS = new RegExp(`\\b(?:(${ROSE}|higher|green|above|positive|in profit)|(${FELL}|lower|red|below|negative|at a loss))\\b`, "gi");
+/** Which way a count of the reader's stocks went: the first such word after it, or else the last before it. */
+function ownWay(r: Read, i: number): -1 | 0 | 1 {
+  if (isTotal(r, i)) return 0;
+  const next = r.nums.findIndex((_, j) => j > i && !isTotal(r, j));
+  const after = [...r.text.slice(r.nums[i].end, next < 0 ? undefined : r.nums[next].at).matchAll(OWN_WAYS)][0];
+  const m = after ?? [...gap(r, i).matchAll(OWN_WAYS)].at(-1);
   return !m ? 0 : m[1] ? 1 : -1;
 }
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -263,14 +331,14 @@ const AS_A_BAR = /\b(?:above|below|over|under|more|less|fewer|than|between|least
 const IT = /\b(?:it|its|it['’]s|the company|the stock|the share)\b/i;
 
 /** What is wrong with an answer, in words the model can act on; empty when it may be shown. */
-export function problemsWith(answer: string, given: { facts: string[]; names: string[]; question: string; /** Every covered company, with what else it is called. */ covered?: Record<string, string[]> }): string[] {
+export function problemsWith(answer: string, given: { facts: string[]; names: string[]; question: string; /** Every covered company, with what else it is called. */ covered?: Record<string, string[]>; /** The reader's baskets the facts are about, by name. */ baskets?: string[] }): string[] {
   const out: string[] = [];
   if (!answer.trim()) return ["The answer is empty."];
   if (answer.length > 1_200) out.push("The answer is too long: keep it under 120 words.");
   // Every covered company the answer or the facts name, not only the ones looked up: a figure pinned to
   // a company nobody looked up must fail.
   const everything = [answer, given.question, ...given.facts].join("\n").toLowerCase();
-  const forms = formsOf(new Set(given.names), given.covered ?? {}).filter((f) => everything.includes(f.text));
+  const forms = formsOf(new Set(given.names), given.covered ?? {}, given.baskets).filter((f) => everything.includes(f.text));
 
   // Each fact as who it is about and what it says. A line pairing several companies with their own figures
   // counts for each company separately. Row numbers and "5 shown" are the list's, not figures.
@@ -280,12 +348,14 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       const r = read(raw.replace(/^\d+\.\s/, "").replace(/, \d+ shown/, ""), forms);
       const holders = holdersOf(r);
       const market = WHOLE_MARKET.test(raw);
+      const kinds = KINDS.test(raw) ? basketKinds(r) : [];
+      const mine = OWN_COUNT.test(raw);
       const nums = r.nums.flatMap((n, i) => {
         const count = isCount(r, i);
         // A deal's value has no sign; the line says who bought and who sold.
         const deal = DEAL.test(raw);
-        const way = n.sign || (count ? countWay(r, i) : deal ? direction(r, i) : 0);
-        const x = { n, measure: measure(r, i, true), owner: ownerOf(r, n), holder: holders[i], count, total: count && isTotal(r, i), way, deal, market };
+        const way = n.sign || (mine ? ownWay(r, i) : count ? countWay(r, i) : deal ? direction(r, i) : 0);
+        const x = { n, measure: measure(r, i, true), owner: ownerOf(r, n), holder: holders[i], count, total: count && isTotal(r, i), way, deal, market, kind: kinds[i] ?? null, mine };
         // "Rs. 18,88,45,808" in a filing may be written as ₹18.9 crore.
         return n.unit === "rupee" && n.value >= 1_000_000 ? [x, { ...x, n: { ...n, unit: "money" as const, value: n.value / 1e7 } }] : [x];
       });
@@ -296,7 +366,10 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
   // Stock counts are held to the lookup's own only when it gave some.
   const heldCounts = lines.some((l) => l.nums.some((g) => g.count && g.holder));
   // "4 of the 6 saved stocks are up": counts that are no institution's.
-  const ownCounts = lines.some((l) => l.nums.some((g) => g.count && !g.holder && g.way));
+  const ownCounts = lines.some((l) => l.nums.some((g) => g.mine));
+  const ownTotals = new Set(lines.flatMap((l) => l.nums.filter((g) => g.mine && g.total).map((g) => g.n.value)));
+  const allBaskets = [...new Set(given.baskets)].map((b) => OWN + b);
+  const inBaskets = forms.filter((f) => isBasket(f.name));
   const counted = heldCounts || ownCounts;
 
   let before: string[] = [];
@@ -304,21 +377,31 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
     const r = read(s, forms);
     const holders = holdersOf(r);
     const theirs = THEIRS.test(s) && !/\bmarket\b/i.test(s);
-    const advice = ADVICE.exec(s) ?? FORECAST.exec(r.text);
+    // A basket called "Top buys" is a name, not advice.
+    const bare = inBaskets.reduce((x, f) => x.replace(f.re, (hit) => "_".repeat(hit.length)), s);
+    const advice = ADVICE.exec(bare) ?? FORECAST.exec(r.text);
     if (advice && !DECLINES.test(s.slice(0, advice.index))) out.push(`This reads as advice or a forecast, which NextResearch does not give: "${s.trim()}"`);
     const named = [...new Set(r.names.map((n) => n.name))];
     // "Its ROCE is 77.4%" is about whoever the sentence before named.
-    const whole = named.length ? named : IT.test(s) ? before : [];
+    const spoken = allBaskets.length && /\bbaskets?\b/i.test(s);
+    const last = before.filter(isBasket);
+    const whole = named.length ? named : spoken ? (/\bbasket\b/i.test(s) && last.length ? last : allBaskets) : IT.test(s) ? before : [];
     if (named.length) before = named;
+    const kinds = basketKinds(r);
+    const companies = whole.filter((x) => !isBasket(x));
     const each = paired(r) && r.nums.every((n) => n.at > r.names[0].at);
     r.nums.forEach((n, i) => {
-      const about = each ? [ownerOf(r, n)!] : whole;
+      const owner = ownerOf(r, n);
+      // "In your G1 basket, MTAR returned 197%": a stock's figure, and the basket's own only right after its name.
+      const about = each ? [owner!] : companies.length && companies.length < whole.length && !(owner && isBasket(owner)) ? companies : whole;
       if (asked.some((g) => same({ ...n, unit: "plain" }, g, null)) && (!about.length || AS_A_BAR.test(s))) return;
       const near = NEAR.exec(r.text.slice(0, n.at))?.[1] ?? null;
       const kind = measure(r, i, false);
       const count = (holders[i] ? heldCounts : ownCounts) && isCount(r, i);
       // A plain "(8 stocks)" says nothing of which way they went, so it fits a sentence that does.
-      const countFits = (g: { count: boolean; total: boolean; way: number }) => g.count && (holders[i] ? (total ? g.total : !flow || (flow === g.way && !g.total)) : total || (!g.total && (!flow || !g.way || flow === g.way)));
+      const mineWay = count && !holders[i] ? ownWay(r, i) : 0;
+      const countFits = (g: { count: boolean; total: boolean; way: number }) => g.count && (holders[i] ? (total ? g.total : !flow || (flow === g.way && !g.total)) : total || !mineWay || (!g.total && (g.way ? mineWay === g.way : !ownTotals.has(n.value))));
+      const ledBy = kinds[i] === "lead" ? leadWay(r, i) : 0;
       const total = count && isTotal(r, i);
       const flow = count ? countWay(r, i) : direction(r, i, true);
       const verb = count ? flow : direction(r, i);
@@ -326,7 +409,7 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       const fits = lines.some(
         (l) =>
           (!about.length || !l.about.size || about.some((x) => l.about.has(x))) &&
-          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && (!count || countFits(g)) && !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s))),
+          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && !(g.kind && n.unit === "pct" && g.kind !== kinds[i]) && (!count || countFits(g)) && (g.kind === "lead" && ledBy ? (n.sign || ledBy) === g.way && ledBy === g.way : count && !holders[i] ? true : !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s)))),
       );
       if (!fits) out.push(`${n.raw} in "${s.trim()}" is not a figure the lookups gave${about.length ? ` for ${about.join(" or ")}` : ""}${kind || flow || holders[i] ? ", as this sentence puts it" : ""}.`);
     });

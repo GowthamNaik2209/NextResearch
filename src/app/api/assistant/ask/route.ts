@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
   if (!aiConfigured()) return only(BUSY);
   if (user.email) await ensureProfile(user.id, user.email).catch(() => {});
   const slot = await takeQuestion(user.id);
-  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "NextResearch Intel has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
+  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "NextResearch Intel Beta has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
   if (!slot.ok) return only(FULL[slot.why]);
 
   const stop = AbortSignal.any([req.signal, AbortSignal.timeout(GIVE_UP_MS)]);

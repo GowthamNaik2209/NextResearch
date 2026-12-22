@@ -159,7 +159,7 @@ export function HeroSearch() {
       >
         <SparkIcon size={18} className="flex-none text-accent" />
         <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink">Ask NextResearch Intel</span>
+          <span className="block text-sm font-semibold text-ink">Ask NextResearch Intel Beta</span>
           <span className="block truncate text-xs text-ink-soft">{q.trim()}</span>
         </span>
       </button>

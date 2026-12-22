@@ -78,7 +78,7 @@ export async function GET() {
     `- [How basket projections are worked out](${SITE_URL}/baskets/projections): Bear, Base and Bull 1- and 2-year ranges from a market-implied return (RBI repo rate plus beta times India's equity risk premium) and each stock's volatility, with out-of-sample checks.`,
     `- [Trend and P/E in context](${SITE_URL}/baskets/signals): a stock's past-year return ranked among covered stocks, and today's P/E against its own history and its industry's median.`,
     `- [Technical indicators guide](${SITE_URL}/signals/indicators): what each indicator in the strategy tester (moving averages, RSI, MACD and others) measures, how it is worked out and where it misleads.`,
-    `- NextResearch Intel (the search box on every page): answers questions about covered companies, industries, policies, fund flows and IPOs from the site's own figures, with the table behind the answer. Signed-in readers can also ask about their own watchlist and baskets. Each page also has ready-made questions that need no account.`,
+    `- NextResearch Intel Beta (the search box on every page; in testing): answers questions about covered companies, industries, policies, fund flows and IPOs from the site's own figures, with the table behind the answer. Signed-in readers can also ask about their own watchlist and baskets. Each page also has ready-made questions that need no account.`,
   );
   if (daily) out.push(
     "",

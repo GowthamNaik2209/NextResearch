@@ -334,7 +334,7 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   `ProTablePref`.
 - **Follows** (`src/lib/follows.ts`, `/api/follows`): the industries, policies and indices a user
   follows (`IndustryFollow`); their headlines show on `/watchlist` beside the saved stocks' news.
-- **NextResearch Intel** (`src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
+- **NextResearch Intel** (shown as "NextResearch Intel Beta" while in testing; the stock pop-up's Intel tab is stored data, not this; `src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
   ready-made questions whose answers our code writes (`contexts.ts`), open to everyone. A typed question,
   from the search box or the panel, needs an account and goes to Claude (`claude.ts`: the instructions,
   the model and eight lookups; `lookups.ts`: what they read). Rankings, news and fund flows also take "watchlist" or

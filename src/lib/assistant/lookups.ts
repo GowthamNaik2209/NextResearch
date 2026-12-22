@@ -40,6 +40,8 @@ export type Lookup = {
   facts: string[];
   /** Companies the lines are about, as the lines name them. */
   names: string[];
+  /** The reader's baskets the lines are about, by name. */
+  baskets?: string[];
   table: AskTable | null;
   links: AskLink[];
   /** The lookup found nothing it can answer with; `facts` says why. */
@@ -72,10 +74,12 @@ const WATCHLIST: AskLink = { title: "Your watchlist", href: "/watchlist" };
 const BASKETS: AskLink = { title: "Your baskets", href: "/baskets" };
 /** "watchlist", "my watch list", "my saved stocks": the reader's own stocks as the place to look. */
 export const isWatchlist = (where: string) => /^\s*(?:(?:my|your|the|reader['’]?s?|saved)\s+)*(?:watch[-\s]?lists?(?:\s+(?:stocks|companies))?|(?<=\b(?:my|your|saved)\s+)(?:stocks|companies))\s*$/i.test(where);
-/** The basket "basket: Power bets" or "my Power bets basket" names ("" for "my basket"), or null for any other place. */
+const unquoted = (s: string) => s.trim().replace(/^["'“‘]+|["'”’]+$/g, "").trim();
+/** What a place calls a basket of the reader's ("basket: Power bets", "my Power bets basket", "the reader's basket "G1""), or null for any other place. */
 export function basketNamed(where: string): string | null {
-  const m = /^\s*basket\s*:\s*(.*?)\s*$/i.exec(where) ?? /^\s*(?:(?:my|your|the reader['’]?s)\s+)(?:(.*?)\s+)?baskets?\s*$/i.exec(where);
-  return m ? (m[1] ?? "").replace(/^["'“‘]+|["'”’]+$/g, "") : null;
+  const m = /^\s*(?:(?:my|your|the reader['’]?s)\s+)?baskets?\s*:\s*(.*)$/i.exec(where) ?? /^\s*the reader['’]?s\s+(?:own\s+)?baskets?\s+(.+)$/i.exec(where);
+  if (m) return unquoted(m[1]);
+  return /^\s*(?:my|your|the reader['’]?s)\s+(?:.*\s)?baskets?\s*$/i.test(where) ? unquoted(where) : null;
 }
 
 /** The reader's stocks in one place, and how the facts call them. */
@@ -90,8 +94,9 @@ async function ownStocks(where: string, own?: Own): Promise<Mine | Lookup | null
     return { stocks: list, place: "the reader's watchlist", title: "Your watchlist", kind: "saved ", link: WATCHLIST };
   }
   const name = basketNamed(where);
-  if (name == null) return null;
-  const b = await ownBasket(name, own);
+  // "Power bets" with nothing to say it is a basket: the reader's, unless a covered place or company is called just that.
+  const b = name != null ? await ownBasket(name, own) : /^\s*all\s*$/i.test(where) || isPlace(where) ? null : fullyNamed((own && (await within(own.baskets()))) || [], where)[0];
+  if (!b) return null;
   if ("facts" in b) return b;
   if (!b.items.length) return { ...NOTHING(`The reader's basket ${called(b)} has no stocks in it.`), links: [basketLink(b)] };
   return { stocks: b.items.map((i) => ({ ticker: i.ticker, name: getCompanyPage(companySlug(i.ticker))?.name ?? i.ticker })), place: `the reader's basket ${called(b)}`, title: asBasket(b), kind: "", link: basketLink(b) };
@@ -111,18 +116,40 @@ async function ownBaskets(own?: Own): Promise<OwnBasket[] | Lookup> {
   return list;
 }
 
+/** A covered industry, policy, index or company by its full name, slug, key or ticker. */
+function isPlace(where: string): boolean {
+  const w = where.trim().toLowerCase();
+  const key = resolveKey(where);
+  const p = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
+  return w === key || listSectors().some((s) => s.slug === w || s.name.toLowerCase() === w) || (!!p && [p.name, p.ticker, ...otherNames(p.ticker, p.name)].some((n) => n.toLowerCase() === w));
+}
+const spaced = (s: string) => s.toLowerCase().replace(/[<>|"\s]+/g, " ").trim();
+/** The baskets called exactly this, with or without the word basket after it. */
+const fullyNamed = (list: OwnBasket[], said: string): OwnBasket[] => {
+  const w = spaced(said);
+  const exact = list.filter((b) => spaced(b.name) === w);
+  return exact.length ? exact : list.filter((b) => `${spaced(b.name)} basket` === w);
+};
+
 /** The one basket a name means, or which ones there are. With one basket, no name is needed. */
 async function ownBasket(name: string, own?: Own): Promise<OwnBasket | Lookup> {
   const list = await ownBaskets(own);
   if (!Array.isArray(list)) return list;
-  const words = (s: string) => s.toLowerCase().replace(/\bbaskets?\b/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const want = words(name);
-  const exact = list.filter((b) => plain(b).toLowerCase() === name.toLowerCase());
-  const same = exact.length ? exact : list.filter((b) => words(b.name) === want);
-  const fits = !want ? list : same.length ? same : list.filter((b) => ` ${words(b.name)} `.includes(` ${want} `));
+  const words = (s: string) => s.toLowerCase().replace(/^\s*(?:my|your|the reader['’]?s)\b|\bbaskets?\b/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const said = name.trim();
+  const want = words(said);
+  // The name in full first ("My basket 1"), then without its "my ... basket", then as part of a name.
+  const tiers = [
+    () => fullyNamed(list, said),
+    () => fullyNamed(list, said.replace(/^(?:my|your|the reader['’]?s)\s+/i, "")),
+    () => (want ? list.filter((b) => words(b.name) === want) : []),
+    () => (want ? list.filter((b) => ` ${words(b.name)} `.includes(` ${want} `)) : []),
+  ];
+  const fits = tiers.reduce<OwnBasket[]>((got, tier) => (got.length ? got : tier()), []);
+  if (!fits.length && !want && list.length === 1) return list[0];
   if (fits.length === 1) return fits[0];
   const names = (fits.length ? fits : list).slice(0, 12).map(called).join(", ");
-  return { ...NOTHING(!want ? `The reader has ${list.length} baskets: ${names}. Ask for the one meant.` : fits.length ? `${fits.length} of the reader's baskets fit "${name.slice(0, 60)}": ${names}.` : `The reader has no basket called "${name.slice(0, 60)}". Their baskets: ${names}.`), links: [BASKETS] };
+  return { ...NOTHING(!want && !fits.length ? `The reader has ${list.length} baskets: ${names}. Ask for the one meant.` : fits.length ? `${fits.length} of the reader's baskets fit "${name.slice(0, 60)}": ${names}.` : `The reader has no basket called "${name.slice(0, 60)}". Their baskets: ${names}.`), links: [BASKETS] };
 }
 
 // ------------------------------------------------------------------ one page
@@ -313,12 +340,9 @@ export async function rankCompanies(i: RankInput, own?: Own): Promise<Lookup> {
   if (mine && got) {
     const want = [sort.id, ...i.columns, ...i.filters.map((f) => f.metric)];
     const stakes = want.some((id) => STAKES.has(id));
-    if (stakes) got = { ...got, rows: await withStakes(got.rows, mine.stocks) };
     const any = got.rows;
-    if (metricsFor(want).some((m) => !STAKES.has(m.id) && !any.some((r) => typeof r.values[m.id] === "number"))) {
-      const homes = await homeRows(mine.stocks);
-      got = stakes ? { ...homes, rows: await withStakes(homes.rows, mine.stocks) } : homes;
-    }
+    if (metricsFor(want).some((m) => !STAKES.has(m.id) && !any.some((r) => typeof r.values[m.id] === "number"))) got = await homeRows(mine.stocks);
+    if (stakes) got = { ...got, rows: await withStakes(got.rows, mine.stocks) };
   } else if (slug && got) got = await stakesIfBlank(got, [sort.id, ...i.columns, ...i.filters.map((f) => f.metric)]);
   if (!got) return NOTHING("Those companies could not be read just now.");
   const place = slug ? getSector(slug)!.name : mine ? mine.place : "all covered companies";
@@ -660,11 +684,13 @@ export async function fundFlows(period: string, where: string, own?: Own): Promi
 
 const priceOf = (ticker: string) => findSupplierByTicker(ticker)?.f ?? null;
 const hrefOf = (ticker: string) => (getCompanyPage(companySlug(ticker)) ? `/company/${companySlug(ticker)}` : null);
+/** "4 of the 6 saved stocks are up since being saved.", in the words ./check.ts counts by. */
 const upDown = (rows: { v: number | null }[], what: string, noun: string) => {
   // A move that shows as 0.0% is no move.
   const up = rows.filter((r) => (r.v ?? 0) >= 0.05).length;
   const down = rows.filter((r) => (r.v ?? 0) <= -0.05).length;
-  return [`${up} of the ${rows.length} ${noun} up ${what}.`, `${down} of the ${rows.length} ${noun} down ${what}.`];
+  const say = (n: number, way: string) => `${n} of the ${rows.length} ${noun}${rows.length === 1 ? "" : "s"} ${n === 1 ? "is" : "are"} ${way} ${what}.`;
+  return [say(up, "up"), say(down, "down")];
 };
 
 /** Each saved stock's price move since it was saved, the watchlist page's own figure, best first. */
@@ -687,7 +713,7 @@ export async function sinceSaved(own?: Own): Promise<Lookup> {
   return {
     facts: [
       `The reader's watchlist since each stock was saved, best first: price change from the day it was saved to the last close, ${asDay(asOf)}. Each was saved on its own day, so these are not one period's returns. Dividends are not counted.`,
-      ...upDown(rows, "since being saved", rows.length === 1 ? "saved stock is" : "saved stocks are"),
+      ...upDown(rows, "since being saved", "saved stock"),
       ...rows.map((r, n) => `${n + 1}. ${r.name}: ${signedPct(r.v)} since it was saved${r.day ? ` on ${fmtDay(r.day)}` : ""} at ${fmtPrice(r.priceAtAdd)}, last close ${fmtPrice(r.close)}`),
       ...(unknown ? [unknown] : []),
     ],
@@ -736,8 +762,9 @@ export async function ownBasketReturns(name: string, period: string, own?: Own):
   if (!Array.isArray(list)) return list;
   const bench = basketSymbolChart(BENCHMARKS.nifty50.symbol, PERIOD_SRC[period].range);
   bench.catch(() => {});
-  const asked = basketNamed(name) ?? name.trim();
-  if (asked && !/^(?:all|baskets?|my baskets?)$/i.test(asked)) {
+  const asked = basketNamed(name) ?? unquoted(name);
+  const every = !asked || /^(?:all(?: of)?\s*)?(?:(?:my|your|the|the reader['’]?s)\s+)*(?:all|baskets)?$/i.test(asked);
+  if (fullyNamed(list, asked).length || !every) {
     const b = await ownBasket(asked, own);
     return "facts" in b ? b : oneBasket(b, period, bench);
   }
@@ -749,14 +776,19 @@ export async function ownBasketReturns(name: string, period: string, own?: Own):
   const without = left.length ? `No return for ${left.join(", ")}.` : "";
   if (!done.length) return { ...NOTHING(`The reader's ${list.length === 1 ? "basket has" : "baskets have"} no return to show over ${period}. ${without}`), links: [BASKETS] };
   const asOf = asDay(done.map((r) => r.asOf).sort().at(-1)!);
+  const waiting = some.filter((b) => (by.get(b.id)?.why ?? "prices still loading") === "prices still loading" && !by.get(b.id)?.fig).length;
+  const soFar = waiting ? `Only ${done.length} of ${some.length} baskets worked out so far, so say that no best or worst of all of them can be named yet. ` : "";
+  const beat = done.filter((r) => (r.fig.vs ?? 0) > 0).length;
   const more = list.length > some.length ? `The ${some.length} newest of the reader's ${list.length} baskets.` : "";
   return {
     facts: [
-      `The reader's own baskets over ${period}, best first: what each would have returned bought at its own weights at the start of the period and held, whenever the reader made it. A test on past prices, not money the reader made. Prices as of ${asOf}.`,
+      `${soFar}The reader's own baskets over ${period}, best first: what each would have returned bought at its own weights at the start of the period and held, whenever the reader made it. A test on past prices, not money the reader made. Prices as of ${asOf}.`,
       ...done.map((r, n) => `${n + 1}. ${called(r.b)} (${r.tickers.length} stocks, ${HOW_WEIGHTED[r.b.weighting]}): return ${signedPct(r.fig.ret)}, ${versus(r.fig.vs)}, largest fall on the way ${signedPct(r.fig.maxDd)}`),
+      ...(done.length > 1 ? [...upDown(done.map((r) => ({ v: r.fig.ret })), `over ${period}`, "basket"), `${beat} of the ${done.length} baskets beat the Nifty 50 over ${period}.`] : []),
       ...[without, more].filter(Boolean),
     ],
     names: [],
+    baskets: some.map(plain),
     table: {
       title: `Your baskets, ${period} return`,
       columns: ["Basket", "Stocks", "Return", "vs Nifty 50", "Largest fall"],
@@ -773,13 +805,15 @@ async function oneBasket(b: OwnBasket, period: Period, bench: ReturnType<typeof 
   if (!b.items.length) return { ...NOTHING(`The reader's basket ${called(b)} has no stocks in it.`), links };
   const r = await within(runOwn(b, period, bench), HOMES_MS);
   const out = new Map((r?.bt?.excluded ?? []).map((x) => [x.ticker, x]));
+  // Over the ranges the basket's page charts, each stock's return is the page's own.
+  const held = new Map(PERIOD_SRC[period].days == null ? r?.bt?.holdings.map((h) => [h.ticker, h.ret]) : []);
   const stocks = b.items.map((i) => {
     const f = priceOf(i.ticker);
     const x = out.get(i.ticker);
     return {
       ticker: i.ticker,
       name: getCompanyPage(companySlug(i.ticker))?.name ?? i.ticker,
-      v: moverReturnsFromFigures(f?.priceRet)[period] ?? null,
+      v: held.get(i.ticker) ?? moverReturnsFromFigures(f?.priceRet)[period] ?? null,
       since: changePct(i.priceAtAdd, f?.close),
       weight: b.weighting === "custom" ? (b.weights?.[i.ticker] ?? null) : null,
       why: !basketStock(i.ticker) ? "no longer covered" : x?.reason === "late" ? "listed during the period" : x?.reason === "zero" ? "set to a 0% weight" : x ? "no prices here" : null,
@@ -797,12 +831,13 @@ async function oneBasket(b: OwnBasket, period: Period, bench: ReturnType<typeof 
       r?.fig
         ? `The reader's basket ${called(b)} over ${period}: return ${signedPct(r.fig.ret)}, ${versus(r.fig.vs)}, largest fall on the way ${signedPct(r.fig.maxDd)}. ${HOW_WEIGHTED[b.weighting].replace(/^./, (c) => c.toUpperCase())}, bought at the start of the period and held: a test on past prices, not money the reader made. Prices as of ${asOf}.`
         : `The reader's basket ${called(b)}: its return over ${period} can't be given (${r?.why ?? "prices still loading"}).`,
-      `${b.items.length} ${b.items.length === 1 ? "stock" : "stocks"} in it, best over ${period} first:`,
-      ...(known.length ? upDown(known, `over ${period}`, known.length === 1 ? "stock is" : "stocks are") : []),
+      ...(known.length ? upDown(known, `over ${period}`, "stock") : []),
+      "Its stocks, best first:",
       ...rows.map((x, n) => `${n + 1}. ${x.name}: ${x.v == null ? `no ${period} return` : `${signedPct(x.v)} over ${period}`}, ${x.since == null ? "its price when added isn't recorded" : `${signedPct(x.since)} since it was added to the basket`}${x.weight != null ? `, target weight ${x.weight}%` : ""}`),
       ...(notCounted ? [notCounted] : []),
     ],
     names: stocks.map((x) => x.name),
+    baskets: [plain(b)],
     table: {
       title: `${asBasket(b)}, stock by stock`,
       columns: ["Company", `${period} return`, "Since added", ...(custom ? ["Target weight"] : [])],

@@ -13,6 +13,7 @@ import { IndustryChips } from "@/components/baskets/IndustryChips";
 import { ensureFinancials } from "@/lib/financials/load";
 import { croreShort, fmtDay, NA, signedPct } from "@/lib/format";
 import { croreFromLabel, fmtPrice, rangePlace, pctTone } from "@/components/stock/merge";
+import { istIsoDate } from "@/lib/ist";
 import { changePct } from "@/lib/math";
 import { dataAsOf } from "@/lib/sector-content/insights";
 import { WatchlistRow } from "./WatchlistRow";
@@ -186,7 +187,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                       {(cap != null || pe != null) && <span>as of {asOf}</span>}
                     </div>
                     <span className="text-[10px]">
-                      added {fmtDay(row.addedAt)}
+                      added {fmtDay(istIsoDate(row.addedAt.getTime()))}
                       {priceAtAdd != null && ` at ${fmtPrice(priceAtAdd)}`}
                     </span>
                   </div>

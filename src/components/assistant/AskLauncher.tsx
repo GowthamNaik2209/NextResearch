@@ -113,7 +113,7 @@ export function AskLauncher() {
           onClick={() => show(true)}
           onMouseEnter={() => canHover() && Date.now() > quietUntil.current && later(150, () => show(false))}
           onMouseLeave={stay}
-          aria-label="Ask NextResearch Intel"
+          aria-label="Ask NextResearch Intel Beta"
           aria-haspopup="dialog"
           className="fixed bottom-5 right-5 z-[60] hidden h-12 w-12 items-center justify-center rounded-full border border-btn bg-panel text-accent shadow-lg hover:bg-panel-2 md:flex"
         >

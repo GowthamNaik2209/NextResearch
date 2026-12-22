@@ -219,9 +219,72 @@ test("since saved: the watchlist page's own figure, best first, with a stock tha
 });
 
 test("how many are up can't be told as how many are down", () => {
-  const given = { facts: ["4 of the 6 saved stocks are up since being saved.", "2 of the 6 saved stocks are down since being saved.", '1. "Mix" (8 stocks, equal weights): return +12.3%'], names: [], question: "" };
-  for (const ok of ["4 of your 6 saved stocks are up.", "Four of your six stocks are up and two are down.", "The 8 stocks in your Mix basket rose 12.3% together."]) assert.deepEqual(problemsWith(ok, given), [], ok);
-  for (const bad of ["4 of your 6 saved stocks are down.", "Two of your six stocks are up."]) assert.notDeepEqual(problemsWith(bad, given), [], bad);
+  const given = { facts: ["4 of the 6 saved stocks are up since being saved.", "2 of the 6 saved stocks are down since being saved."], names: [], question: "" };
+  for (const ok of ["4 of your 6 saved stocks are up.", "Four of your six stocks are up and two are down.", "Two of your six saved stocks are in the red.", "You have 6 saved stocks."]) assert.deepEqual(problemsWith(ok, given), [], ok);
+  for (const bad of ["4 of your 6 saved stocks are down.", "Two of your six stocks are up.", "4 of your 6 saved stocks are in the red.", "Four of your six saved stocks are below the price you saved them at.", "All 6 stocks are up.", "6 of your 6 stocks are up."]) assert.notDeepEqual(problemsWith(bad, given), [], bad);
+});
+
+test("a basket's figures stay with that basket and keep their own kind", () => {
+  const all = {
+    facts: [
+      "The reader's own baskets over 1Y, best first: what each would have returned.",
+      '1. "G1" (4 stocks, the reader\'s own weights): return +53.3%, ahead of the Nifty 50 by +55.6 pts, largest fall on the way −17.3%',
+      '2. "My Naval Shipbuilding & Defense Shipyards basket" (26 stocks, equal weights): return +37.8%, ahead of the Nifty 50 by +40.1 pts, largest fall on the way −23.8%',
+      '3. "My watchlist basket" (4 stocks, the reader\'s own weights): return −5.1%, behind the Nifty 50 by −2.8 pts, largest fall on the way −23.3%',
+      "2 of the 3 baskets are up over 1Y.", "1 of the 3 baskets is down over 1Y.", "2 of the 3 baskets beat the Nifty 50 over 1Y.",
+    ],
+    names: [], baskets: ["G1", "My Naval Shipbuilding & Defense Shipyards basket", "My watchlist basket"], covered: coveredNames(), question: "how are my baskets doing?",
+  };
+  for (const ok of [
+    "Your G1 basket did best over 1Y, returning 53.3%, which is 55.6 points ahead of the Nifty 50.",
+    "G1 returned 53.3% over 1Y and your shipbuilding basket returned 37.8%.",
+    "G1 rose 53.3% with a largest fall of 17.3% on the way.",
+    "G1 had a drawdown of 17.3%.",
+    "Your watchlist basket fell 5.1%, trailing the Nifty 50 by 2.8 points.",
+    "My watchlist basket returned −5.1% and underperformed the Nifty 50 by 2.8 points.",
+    "Your baskets returned between −5.1% and 53.3% over 1Y.",
+    "2 of your 3 baskets beat the Nifty 50.",
+    "G1 beat the Nifty 50 by 55.6 points.",
+  ]) assert.deepEqual(problemsWith(ok, all), [], ok);
+  for (const bad of [
+    "Your My watchlist basket did best, returning 53.3% over 1Y.",
+    "G1 returned 37.8% over 1Y and your shipbuilding basket returned 53.3%.",
+    "Your G1 basket fell 17.3% over 1Y.",
+    "Your G1 basket trailed the Nifty 50 by 55.6 points.",
+    "Your G1 basket was behind the Nifty 50 by 55.6 points.",
+    "Your watchlist basket was 2.8 points ahead of the Nifty 50.",
+    "Hindustan Aeronautics returned 53.3% over 1Y.",
+    "G1 returned 55.6%.",
+  ]) assert.notDeepEqual(problemsWith(bad, all), [], bad);
+});
+
+test("in one basket a stock's figures are its own, over the period or since it was added", () => {
+  const one = {
+    facts: [
+      'The reader\'s basket "Top buys" over 1Y: return +37.8%, ahead of the Nifty 50 by +40.1 pts, largest fall on the way −23.8%. Equal weights.',
+      "18 of the 26 stocks are up over 1Y.", "8 of the 26 stocks are down over 1Y.",
+      "1. MTAR Technologies: +197% over 1Y, +7.3% since it was added to the basket",
+      "2. Kirloskar Oil Engines: +27.8% over 1Y, −10.3% since it was added to the basket",
+    ],
+    names: ["MTAR Technologies", "Kirloskar Oil Engines"], baskets: ["Top buys"], covered: coveredNames(), question: "how is my top buys basket doing?",
+  };
+  for (const ok of [
+    "Your Top buys basket returned 37.8% over 1Y, led by MTAR Technologies at 197%.",
+    "MTAR Technologies is the best stock in your Top buys basket, up 197% over 1Y and 7.3% since you added it.",
+    "Kirloskar Oil Engines rose 27.8% over 1Y but is down 10.3% since you added it.",
+    "Since you added it, Kirloskar Oil Engines has fallen 10.3%.",
+    "18 of the 26 stocks in your basket are up over 1Y.",
+  ]) assert.deepEqual(problemsWith(ok, one), [], ok);
+  for (const bad of [
+    "MTAR Technologies returned 37.8% over 1Y.",
+    "In your Top buys basket, MTAR Technologies returned 37.8%.",
+    "Your basket returned 197% over 1Y.",
+    "MTAR Technologies has gained 197% since you added it to the basket.",
+    "Kirloskar Oil Engines is up 27.8% since you added it.",
+    "All 26 stocks in your basket are up over 1Y.",
+    "26 stocks in the basket fell over 1Y.",
+    "MTAR Technologies is a strong buy.",
+  ]) assert.notDeepEqual(problemsWith(bad, one), [], bad);
 });
 
 test("the reader's baskets: each as its row on the Baskets page, best first", async () => {
@@ -237,6 +300,11 @@ test("the reader's baskets: each as its row on the Baskets page, best first", as
 test("one basket is found by the name a reader would use, and gives its stocks", async () => {
   for (const n of ["power bets", "my Power bets basket", "basket: Power bets", "Power"]) assert.match((await ownBasketReturns(n, "1M", maker)).table?.title ?? n, /^Power bets basket, stock by stock$/, n);
   assert.match((await ownBasketReturns("My watchlist basket", "1M", maker)).table!.title, /^My watchlist basket, stock/);
+  // The names the site itself gives new baskets, each of which must open as itself.
+  const named = ["My basket", "My basket 1", "My Banks basket", "My Banks basket 1", "🚀🚀", "All"];
+  const many = own(async () => [], named.map((n) => basket(n, ["HAL", "BEL"])));
+  for (const n of named) for (const said of [n, `basket: ${n}`]) assert.equal((await ownBasketReturns(said, "1M", many)).baskets?.join(), n, said);
+  assert.equal((await ownBasketReturns("my baskets", "1M", many)).table!.rows.length, named.length);
   assert.match((await ownBasketReturns("pharma", "1M", maker)).facts[0], /no basket called "pharma".*"Power bets"/);
   assert.match((await ownBasketReturns("", "1M", own(async () => [], []))).facts[0], /no baskets of their own/);
   assert.match((await ownBasketReturns("", "1M", own(async () => [], null))).facts[0], /could not be read/);
@@ -248,6 +316,12 @@ test("a basket is a place to rank, read flows or news in, and only the reader's 
   const flows = await fundFlows("1M", "my watchlist basket", maker);
   assert.deepEqual(flows.table!.rows.map((x) => x.name), ["Axis Bank", "HDFC Bank"]);
   assert.doesNotMatch(flows.facts.join(" "), /saved/);
+  // However it is written, it is never answered for an industry whose name is close.
+  for (const w of ["Power bets", "Power bets basket", 'the reader\'s basket "Power bets"', "the reader's basket: Power bets", "basket: my power bets basket"]) {
+    assert.match((await rankCompanies({ ...RANK, where: w }, maker)).table!.title, /^Power bets basket/, w);
+    assert.match((await fundFlows("1M", w, maker)).table!.title, /^Power bets basket/, w);
+  }
+  assert.match((await rankCompanies({ ...RANK, where: "banks" }, own(async () => [], [basket("Banks", ["HAL"])]))).table!.title, /^Banks & NBFCs/);
   for (const w of ["banks", "the EV basket", "all", "defence"]) assert.equal(basketNamed(w), null, w);
   assert.equal((await fundFlows("1M", "basket: Power bets")).empty, true);
 });
