@@ -53,6 +53,23 @@ test("a wrong figure, place or layer says so instead of guessing", async () => {
   assert.equal((await compareCompanies({ companies: ["Quibi Streaming"], columns: [] })).empty, true);
 });
 
+test("one-off years stay out of every ranking and filter built on profit, and out of none built on price", async () => {
+  for (const [sort_by, order] of [["roce", "highest"], ["roe", "highest"], ["pe", "lowest"]] as const) {
+    const r = await rank({ sort_by, order, limit: 15 });
+    assert.ok(!r.table!.rows.some((x) => /SPARC|Salasar/.test(x.name)), sort_by);
+    assert.match(r.table!.note ?? "", /left out/);
+  }
+  const cheap = await rank({ sort_by: "mcap", order: "lowest", filters: [{ metric: "roce", op: "above", value: 150 }] });
+  assert.ok(!cheap.table?.rows.some((x) => /SPARC/.test(x.name)));
+  assert.equal((await rank({ sort_by: "mcap" })).table!.note, null);
+});
+
+test("a price reading that was not read is never called too new, and one kept per industry says so", async () => {
+  assert.match((await rank({ sort_by: "rsi14" })).facts.join(" "), /one industry/);
+  const r = await compareCompanies({ companies: ["HAL", "BEL"], columns: ["beta", "rsi14"] });
+  assert.doesNotMatch(r.facts.join(" "), /not enough price history/i);
+});
+
 test("a sentence built from a lookup passes the checks, and a swapped figure does not", async () => {
   const r = await rank({});
   const [a, b] = r.table!.rows;

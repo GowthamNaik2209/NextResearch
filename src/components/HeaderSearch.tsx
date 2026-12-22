@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
+import { onAsk } from "./assistant/ask-bus";
 import { HeroSearch } from "./HeroSearch";
 
 // The header's search button: on phones, and from laptop width up beside the light/dark toggle.
@@ -41,6 +42,9 @@ export function HeaderSearch() {
       if (button?.isConnected) button.focus();
     };
   }, [open]);
+
+  // A question sent from the box opens the answer panel in this overlay's place.
+  useEffect(() => onAsk(() => setOpen(false)), []);
 
   // Hidden at md only (768-1023 px): there the section links fill the row and a signed-out header
   // (heart + Sign up + account) already uses the rest; the light/dark toggle is hidden there too.
@@ -110,7 +114,7 @@ export function HeaderSearch() {
               >
                 <HeroSearch />
                 <p className="mt-4 text-xs text-ink-soft">
-                  Search covered companies, industries, policies and IPOs.
+                  Search covered companies, industries, policies and IPOs, or ask a question.
                 </p>
               </div>
             </div>

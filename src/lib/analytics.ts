@@ -42,6 +42,8 @@ export type EventParams = {
   view_stock: { ticker: string };
   /** A tab inside the stock pop-up other than the one it opened on. */
   view_stock_tab: { ticker: string; tab: string };
+  /** A question sent to Ask NextResearch: `kind` ready, typed or followup; `page` the page it was asked on. Never its text. */
+  ask_question: { kind: "ready" | "typed" | "followup"; page: string };
   // Blog
   /** A post's PDF started downloading (the button, or the automatic start after logging in). */
   blog_download: { post: string };

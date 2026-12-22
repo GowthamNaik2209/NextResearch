@@ -102,11 +102,20 @@ type Rows = { rows: Row[]; asOf: string; partial: boolean };
 /** One industry's rows, with everything its Pro table has when that is ready in time. */
 async function industryRows(slug: string): Promise<Rows | null> {
   const full = await within(buildProTable(slug).catch(() => null));
-  if (full) return { rows: full.rows, asOf: full.asOf.prices ?? full.asOf.figures, partial: full.partial };
+  if (full) {
+    // Volatility and beta arrive for every company at once: none at all means not loaded, whatever the blank says.
+    const risk = full.rows.some((r) => typeof r.values.vol === "number");
+    return { rows: risk ? full.rows : unread(full.rows, "still loading"), asOf: full.asOf.prices ?? full.asOf.figures, partial: full.partial || !risk };
+  }
   const rows = proTableCompanies(slug);
-  return rows ? { rows, asOf: dataAsOf(), partial: true } : null;
+  return rows ? { rows: unread(rows, "still loading"), asOf: dataAsOf(), partial: true } : null;
 }
 
+/** The company table alone can't tell "too new" from "prices not read here", so it must not claim the first. */
+const unread = (rows: Row[], reason: string): Row[] =>
+  rows.map((r) => ({ ...r, why: Object.fromEntries(Object.entries(r.why).map(([id, w]) => [id, /price history/i.test(w) ? reason : w])) }));
+
+const ONE_INDUSTRY = "worked out one industry at a time";
 /** Every covered company once, with the figures the company table itself carries. */
 function allRows(): Rows {
   const by = new Map<string, Row>();
@@ -114,7 +123,7 @@ function allRows(): Rows {
   const rank = { sector: 0, policy: 1, index: 2 } as const;
   const live = listSectors().filter((s) => !s.muted).sort((a, b) => rank[a.category ?? "sector"] - rank[b.category ?? "sector"]);
   for (const s of live) for (const r of proTableCompanies(s.slug) ?? []) if (!by.has(r.ticker)) by.set(r.ticker, r);
-  return { rows: [...by.values()], asOf: dataAsOf(), partial: false };
+  return { rows: unread([...by.values()], ONE_INDUSTRY), asOf: dataAsOf(), partial: false };
 }
 
 const metricsFor = (ids: string[]): ProMetric[] => [...new Set(ids)].map((id) => PRO_METRIC_BY_ID.get(id)).filter((m): m is ProMetric => !!m).slice(0, MAX_COLUMNS);
@@ -147,6 +156,18 @@ function drawTable(title: string, rows: ProRow[], cols: ProMetric[], asOf: strin
 const STILL_LOADING = "Some price readings are still loading; ask again in a minute for the full table.";
 
 /** The top (or bottom) covered companies of one industry, or of all of them, on one figure. */
+// Figures a one-off year or a changed financial year distorts. As on the site's screens, a company with such a
+// year is left out of any ranking or filter on them; it still shows, with the note, when asked for by name.
+const FROM_EARNINGS = new Set(["pe", "earningsYield", "peg3", "payout"]);
+const FROM_PROFIT = new Set([...FROM_EARNINGS, "roce", "roe", "revGrowth", "profitGrowth", "revGrowth3", "profitGrowth3", "revGrowth4", "profitGrowth4", "growthYears", "growthAccel", "netMargin", "marginChange", "margin3", "profitYears"]);
+/** A trailing profit this many times the last full year's is a one-off or a rebound from near zero, not a low P/E. */
+const PROFIT_JUMP = 5;
+function distorted(r: ProRow, ids: string[]): boolean {
+  if (ids.some((id) => FROM_PROFIT.has(id)) && (Object.keys(r.flag ?? {}).length > 0 || /year with a note/.test(r.why.peg3 ?? ""))) return true;
+  const { pe, mcap, netProfit } = r.values;
+  return ids.some((id) => FROM_EARNINGS.has(id)) && typeof pe === "number" && typeof mcap === "number" && typeof netProfit === "number" && netProfit > 0 && mcap / netProfit / pe > PROFIT_JUMP;
+}
+
 export async function rankCompanies(i: RankInput): Promise<Lookup> {
   const sort = PRO_METRIC_BY_ID.get(i.sort_by);
   if (!sort || sort.format === "text" || sort.format === "yesNo") return NOTHING(`"${i.sort_by}" is not a figure companies can be ranked by.`);
@@ -178,12 +199,14 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
     });
     facts.push(`Kept only companies with ${m.label} ${f.op} ${f.value}.`);
   }
-  // A year with a one-off in it would top or bottom a ranking on its own, so it is left out, as on the site's screens.
-  const oneOff = rows.filter((r) => r.flag?.[sort.id]);
+  const by = [sort.id, ...i.filters.map((f) => f.metric)];
+  const oneOff = rows.filter((r) => distorted(r, by));
   const blank = rows.filter((r) => typeof r.values[sort.id] !== "number" && !oneOff.includes(r));
   const ranked = rows
-    .filter((r) => typeof r.values[sort.id] === "number" && !r.flag?.[sort.id])
+    .filter((r) => typeof r.values[sort.id] === "number" && !oneOff.includes(r))
     .sort((a, b) => ((b.values[sort.id] as number) - (a.values[sort.id] as number)) * (i.order === "lowest" ? -1 : 1) || a.name.localeCompare(b.name));
+  if (!ranked.length && everywhere && !oneOff.length && !got.rows.some((r) => typeof r.values[sort.id] === "number")) return NOTHING(`${sort.label} is ${ONE_INDUSTRY}: rank it inside one industry.`);
+  if (!ranked.length && got.partial && waiting(got.rows, metricsFor([sort.id, ...i.filters.map((f) => f.metric)]))) return NOTHING(`${sort.label} for ${place} is still loading. Ask again in a minute.`);
   if (!ranked.length) return NOTHING(`No company in ${layer ? `the ${layer} layer of ` : ""}${place} has ${rows.length ? `a ${sort.label} figure` : "figures that pass those filters"}.`);
   const shown = ranked.slice(0, Math.min(MAX_ROWS, Math.max(1, Math.round(i.limit) || 5)));
   const cols = metricsFor([sort.id, ...i.columns]);
@@ -191,7 +214,7 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   const title = `${layer ? `${layer}, ` : ""}${slug ? place : "All covered companies"}: ${i.order} ${sort.label}`;
   facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. Figures as of ${asDay(got.asOf)}.`);
   shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols)}`));
-  if (oneOff.length) facts.push(`Left out for a one-off in the year: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
+  if (oneOff.length) facts.push(`Left out because a one-off or a changed financial year distorts the figure: ${oneOff.slice(0, 5).map((r) => r.name).join(", ")}${oneOff.length > 5 ? ` and ${oneOff.length - 5} more` : ""}.`);
   if (blank.length) facts.push(`Left out with no ${sort.label} figure: ${blank.length}${blank.length <= 5 ? ` (${blank.map((r) => `${r.name}: ${r.why[sort.id] ?? "not available"}`).join("; ")})` : ""}.`);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
   const partial = got.partial && waiting(shown, cols);
@@ -199,7 +222,7 @@ export async function rankCompanies(i: RankInput): Promise<Lookup> {
   return {
     facts,
     names: [...shown, ...oneOff.slice(0, 5), ...(blank.length <= 5 ? blank : [])].map((r) => r.name),
-    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out for a one-off in the year.` : partial ? STILL_LOADING : null),
+    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: a one-off or a changed financial year distorts the figure.` : partial ? STILL_LOADING : null),
     links: slug ? [sectorLink(slug)] : shown.slice(0, 2).map((r) => companyLink(r.ticker, r.name)),
   };
 }

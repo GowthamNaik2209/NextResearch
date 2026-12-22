@@ -13,6 +13,7 @@ import { Suspense } from "react";
 import { ReturnToStock } from "@/components/stock/ReturnToStock";
 import { NavTrail } from "@/components/BackLink";
 import { InlineScript } from "@/components/InlineScript";
+import { AskLauncher } from "@/components/assistant/AskLauncher";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { PhoneTabBar } from "@/components/PhoneTabBar";
 import { dailyEnabled } from "@/lib/daily/enabled";
@@ -167,6 +168,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <KeyboardShortcuts daily={dailyEnabled()} />
         {/* Phones: the bottom tab bar (Home, Themes, Baskets, Watchlist, Daily); not on the 3D explorer. */}
         <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
+        {/* Ask NextResearch: its button (tablet up) and answer panel; reads the URL to know the page it is about. */}
+        <Suspense fallback={null}>
+          <AskLauncher />
+        </Suspense>
         <AppResume />
         <Analytics />
         {GA_ID && <GoogleAnalytics id={GA_ID} />}

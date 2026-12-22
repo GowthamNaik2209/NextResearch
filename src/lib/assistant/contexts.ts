@@ -37,20 +37,6 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`);
 const ask = (id: string, q: string, a: string, facts: string[] = [a]): AssistantQuestion => ({ id, q, a, facts });
 
-// Which context a page gets. Pop-ups opened by a query (?ipo=, ?report=, charts' ?sector=) win,
-// because that is what the reader is looking at.
-export function contextKeyForPath(pathname: string, params: URLSearchParams): string {
-  const ipo = params.get("ipo");
-  if (ipo && getIpo(ipo)) return `ipo:${ipo}`;
-  const report = params.get("report") ?? (params.get("view") === "charts" ? params.get("sector") : null);
-  if (report && getSector(report)) return `sector:${report}`;
-  const [, first, slug] = pathname.split("/");
-  if (first === "sector" && slug) return `sector:${slug}`;
-  if (first === "company" && slug) return `company:${slug}`;
-  if (first === "ipos") return "ipos";
-  return "platform";
-}
-
 export function buildContext(key: string): AssistantContext | null {
   const [kind, slug] = key.split(":");
   if (kind === "platform" && !slug) return platformContext();

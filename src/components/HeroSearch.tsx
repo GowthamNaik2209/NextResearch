@@ -5,6 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { SearchEntry } from "@/lib/sector-content/stats";
 import { track } from "@/lib/analytics";
+import { looksLikeQuestion } from "@/lib/assistant/question";
+import { MAX_QUESTION_CHARS } from "@/lib/assistant/types";
+import { askAssistant } from "./assistant/ask-bus";
+import { SparkIcon } from "./assistant/SparkIcon";
 
 // Lower is better. The label leads: an exact name, then a name that starts with the term, then
 // one with a word that does ("steel" -> "Tata Steel"), then anywhere in it. Aliases (ticker,
@@ -28,6 +32,9 @@ const KIND_LABEL: Record<SearchEntry["kind"], string> = { sector: "Theme", ipo: 
 const unlisted = (e: SearchEntry) => (e.kind === "company" && e.sub.startsWith("Unlisted") ? 1 : 0);
 /** Results shown before "Show all": enough to scan, short enough to fit under the box on a phone. */
 const FIRST = 8;
+/** `active` when no row is highlighted, and when the "Ask NextResearch" row is. */
+const NONE = -1;
+const ASK = -2;
 
 // The index (~1,000 entries) is fetched the first time the box is touched or focused, not built
 // into the page: one request per visit, shared by every box on the page.
@@ -57,7 +64,7 @@ export function HeroSearch() {
   };
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState(-1);
+  const [active, setActive] = useState(NONE);
   // "Show all N results" lifts the cap until the term changes.
   const [all, setAll] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -72,6 +79,9 @@ export function HeroSearch() {
       .sort((a, b) => a.score - b.score || KIND_ORDER[a.e.kind] - KIND_ORDER[b.e.kind] || unlisted(a.e) - unlisted(b.e) || a.e.label.localeCompare(b.e.label))
       .map((x) => x.e);
   }, [term, index]);
+  // Any text can be asked. A question puts its row first and Enter asks it; a name keeps the row last.
+  const question = useMemo(() => looksLikeQuestion(q, { loaded: !!index, best: matches.length ? score(matches[0], term) : null }), [q, term, index, matches]);
+  const askable = term.length >= 3;
   const results = all ? matches : matches.slice(0, FIRST);
   const hidden = matches.length - results.length;
   const showList = open && term.length >= 2;
@@ -86,21 +96,35 @@ export function HeroSearch() {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [showList]);
 
+  const send = () => {
+    setOpen(false);
+    setActive(NONE);
+    askAssistant(q.trim());
+    setQ("");
+  };
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Escape") {
       if (showList) {
         e.preventDefault();
         setOpen(false);
-        setActive(-1);
+        setActive(NONE);
       }
       return;
     }
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!showList) setOpen(true);
-      if (!results.length) return;
-      const step = e.key === "ArrowDown" ? 1 : -1;
-      setActive((i) => (i + step + results.length) % results.length);
+      // The rows in the order they are drawn; ASK is the "Ask NextResearch" row.
+      const rows = [...(askable && question ? [ASK] : []), ...results.map((_, i) => i), ...(askable && !question ? [ASK] : [])];
+      if (!rows.length) return;
+      const at = rows.indexOf(active);
+      setActive(e.key === "ArrowDown" ? rows[(at + 1) % rows.length] : rows[at <= 0 ? rows.length - 1 : at - 1]);
+      return;
+    }
+    if (e.key === "Enter" && askable && (active === ASK || (active === NONE && question))) {
+      e.preventDefault();
+      send();
       return;
     }
     if (e.key === "Enter" && showList && results.length) {
@@ -118,8 +142,26 @@ export function HeroSearch() {
   const optionId = (i: number) => `${listId}-opt-${i}`;
   // Keep the arrow-key highlight in view once the list scrolls ("Show all").
   useEffect(() => {
-    if (active >= 0) document.getElementById(`${listId}-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+    if (active !== NONE) document.getElementById(`${listId}-opt-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, listId]);
+
+  const askRow = (
+    <li id={optionId(ASK)} role="option" aria-selected={active === ASK}>
+      <button
+        type="button"
+        tabIndex={-1}
+        onClick={send}
+        onMouseEnter={() => setActive(ASK)}
+        className={"flex w-full items-center gap-3 px-4 py-2.5 text-left " + (active === ASK || (question && active === NONE) ? "bg-accent/10 shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-panel-2")}
+      >
+        <SparkIcon size={18} className="flex-none text-accent" />
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-ink">Ask NextResearch</span>
+          <span className="block truncate text-xs text-ink-soft">{q.trim()}</span>
+        </span>
+      </button>
+    </li>
+  );
 
   return (
     <div ref={rootRef} className="relative w-full max-w-xl">
@@ -135,7 +177,7 @@ export function HeroSearch() {
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);
-            setActive(-1);
+            setActive(NONE);
             setAll(false);
           }}
           onFocus={() => {
@@ -147,23 +189,25 @@ export function HeroSearch() {
           type="search"
           enterKeyHint="go"
           autoComplete="off"
-          placeholder="Company, theme or IPO, e.g. L&T"
+          maxLength={MAX_QUESTION_CHARS}
+          placeholder="Search a name or ask a question"
           role="combobox"
-          aria-label="Search companies, industries, policies and IPOs"
+          aria-label="Search companies, industries, policies and IPOs, or ask a question"
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={showList && active >= 0 ? optionId(active) : undefined}
+          aria-activedescendant={showList && active !== NONE ? optionId(active) : undefined}
           className="w-full min-w-0 bg-transparent py-3 text-base text-ink outline-none placeholder:text-ink-soft sm:text-sm [&::-webkit-search-cancel-button]:hidden"
         />
       </div>
       {showList && (
         <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-line bg-panel shadow-xl">
         <ul id={listId} role="listbox" aria-label="Search results" className="max-h-[min(60vh,32rem)] overflow-y-auto overscroll-contain">
-          {results.length === 0 && (
+          {askable && question && askRow}
+          {results.length === 0 && !question && (
             <li role="presentation" className="px-4 py-3 text-sm text-ink-soft">
               {index
-                ? "No match — try a sector name, a ticker or part of a company name."
+                ? "No name matches. Ask it as a question, or try a ticker or part of a company name."
                 : failed
                   ? "Search couldn’t load. Check your connection and tap the box again."
                   : "Loading…"}
@@ -191,6 +235,7 @@ export function HeroSearch() {
               </Link>
             </li>
           ))}
+          {askable && !question && askRow}
         </ul>
         {hidden > 0 && (
           <button
