@@ -2094,3 +2094,9 @@ test("a stored headline is checked against its date: an old story re-dated by th
   assert.equal(isCompanyHeadline("KEI Industries Q1FY27 profit rises 20%", kei, "scanx.trade", Date.parse("2026-08-05T10:00:00+05:30")), true);
   assert.equal(isCompanyHeadline("KEI Industries wins ₹500 crore cable order", kei, "Mint", dec), true);
 });
+
+test("isAbout knows PRISM by its OYO name, and not Prism Johnson or a prism", () => {
+  const prism = { name: "PRISM (OYO)", ticker: "PRISMOYO" };
+  for (const h of ["Oyo opens 100 hotels in UP", "Oravel Stays shares hit upper circuit", "PRISM shares rise 5% after Q3 results", "OYO parent PRISM lists at a premium"]) assert.ok(isAbout(h, prism), h);
+  for (const h of ["Prism Johnson Q2 profit rises", "Prism Johnson shares rise on order", "Seeing the budget through a new prism"]) assert.ok(!isAbout(h, prism), h);
+});

@@ -247,6 +247,8 @@ const GROUP = new Set(
 // here ("Mahindra" = M&M).
 const ALIASES: Record<string, string[]> = {
   "M&M": ["mahindra"],
+  // Named PRISM since 2025; headlines still say OYO.
+  PRISMOYO: ["oyo", "oravel stays", "oravel"],
   // Recent listings (Nov 2026).
   BONFIG: ["bonfiglioli"],
   ACEVECTOR: ["snapdeal"],
@@ -816,7 +818,7 @@ const WORD_TICKERS = new Set(["EMBASSY", "ACI", "OIL", "ROUTE", "MEIL", "ARE&M",
 const OTHER_COMPANIES = [
   // Recent listings (Nov 2026): look-alikes outside our coverage.
   "Orient Paper", "Orient Bell", "Orient Technologies", "Bonfiglioli Riduttori", "Varmora Plastech",
-  "Manipal Technologies", "Sahajanand Laser",
+  "Manipal Technologies", "Sahajanand Laser", "Prism Johnson", "Prism Cement",
   "Mahindra Lifespace", "Mahindra Logistics", "Mahindra Susten", "Mahindra EPC", "Siemens Energy", "Borosil Ltd",
   "Kirloskar Industries", "Motherson Sumi Systems", "Indian Railway Catering",
   "Sun Pharma Advanced Research", "Torrent Power", "Zydus Wellness", "Piramal Enterprises",
@@ -952,6 +954,7 @@ export function isAbout(headline: string, company: { name: string; ticker: strin
 const WORD_NAMES: Record<string, string> = {
   SKIPPER: "skipper",
   SUPREMEIND: "supreme",
+  PRISMOYO: "prism",
   ETERNAL: "eternal",
   ASTRAL: "astral",
   // Names whose distinctive word is also everyday English ("Prince Harry", "a win for mankind",

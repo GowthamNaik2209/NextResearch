@@ -24,7 +24,7 @@ export function defineEcms(h) {
     ],
     thesisSummary: [
       "ECMS moves India's electronics story from assembly (thin margins) into components (higher margins, real moats).",
-      "Clearest listed winners: EMS firms integrating backwards into PCBs and modules (Kaynes, Amber, Syrma, Dixon).",
+      "Most direct listed exposure: EMS firms integrating backwards into PCBs and modules (Kaynes, Amber, Syrma, Dixon).",
       "Second wave: materials and equipment makers - laminate, capacitor film, battery chemicals, machine tools.",
       "The catch: most plants are pre-revenue, rely on Chinese, Korean or Japanese know-how, and the incentive is paid only on delivered sales or capex.",
     ],

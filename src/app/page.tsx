@@ -37,7 +37,7 @@ export const revalidate = 900;
 export default async function HomePage() {
   await ensureFinancials();
   const sectors = listSectors();
-  // A different thesis each day; the page is rebuilt within 15 minutes of midnight in India.
+  // A different thesis each day, from the first rebuild after midnight in India.
   const featured = featuredThesis(sectors);
 
   return (

@@ -46,7 +46,7 @@ export const HERO_QUESTION_LISTS: HeroQuestion[][] = [
   [
     { text: "Which companies supply several industries?", href: "/connections" },
     { text: "What are FIIs and DIIs buying?", href: "/updates?view=flows" },
-    { text: "Which IPOs are coming up?", href: "/ipos" },
+    { text: "What do the newest IPO companies do?", href: "/ipos" },
     { text: "What are companies telling the exchanges?", href: "/updates?view=filings" },
   ],
 ];
@@ -59,7 +59,8 @@ export const heroQuestions = (now = Date.now()): HeroQuestion[] => HERO_QUESTION
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 /**
- * Today's featured thesis: every live industry and policy that has one gets its day before any comes back.
+ * Today's featured thesis: every live industry and policy that has one gets its day before any comes back
+ * (a new industry reshuffles the order, so one may come back early after a release).
  * The step spreads them out, as neighbours in the list are often alike.
  */
 export function featuredThesis<T extends Pick<SectorWithSlug, "category" | "muted" | "thesisSummary" | "whyNow">>(sectors: T[], now = Date.now()): T | undefined {

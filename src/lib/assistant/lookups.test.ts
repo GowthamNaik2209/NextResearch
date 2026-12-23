@@ -167,7 +167,7 @@ test("a word several layers share ranks them all, and only them", async () => {
   assert.match(r.facts.join(" "), /Public-sector banks/);
 });
 
-test("the Nifty 50 page gives every one of its what-ifs, a cash crunch included", async () => {
+test("the Nifty 50 page gives every one of its what-ifs, past the first few", async () => {
   const facts = openPage("sector:nifty50").facts.join("\n");
   for (const t of ["NBFC funding freezes up", "Sudden cash crunch", "Crude oil spikes"]) assert.match(facts, new RegExp(`What-if "${t}"`));
 });

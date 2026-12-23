@@ -12,7 +12,7 @@ export const oyo: IpoReport = {
   legalName: "PRISM Limited (formerly Oravel Stays Limited)",
   icon: "OYO",
   sectorLabel: "Travel tech & hospitality platforms",
-  tagline: "Asset-light hotel and homes platform, now profitable, raising ₹3,350 Cr to cut debt",
+  tagline: "Asset-light hotel and homes platform, now profitable, raised ₹3,350 Cr to cut debt",
   asOf: "Dec 2026",
   ticker: "PRISMOYO",
 
