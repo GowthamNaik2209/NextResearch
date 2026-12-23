@@ -3,7 +3,7 @@
 // gets links to the pages that answer it. No question text is stored or logged.
 import { fmtDay } from "../format";
 import { istIsoDate } from "../ist";
-import { problemsWith } from "./check";
+import { LEAD_BY, problemsWith } from "./check";
 import { runTool, stepFor, type Msg, type Reply, type Send } from "./claude";
 import { buildContext } from "./contexts";
 import { findKeys, hrefForKey } from "./find";
@@ -42,16 +42,19 @@ function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: s
       { role: "user", content: t.q },
       { role: "assistant", content: [t.answer || "I could not answer that one.", ...(t.table ? ["Table shown:", ...rowsOf(t.table)] : [])].join("\n") },
     ]),
-    facts: kept.flatMap((t) => [t.answer, ...(t.table ? rowsOf(t.table) : [])]),
+    facts: kept.flatMap((t) => [asFact(t.answer), ...(t.table ? rowsOf(t.table) : [])]),
     // Industry tables name industries, which are not companies: only rows that link to a company page count.
     names: kept.flatMap((t) => t.table?.rows.filter((r) => r.href?.startsWith("/company/")).map((r) => r.name) ?? []),
     baskets: kept.flatMap((t) => [...(t.table?.rows.filter((r) => r.href?.startsWith("/baskets/")).map((r) => r.name) ?? []), ...(/^(.+), stock by stock$/.exec(t.table?.title ?? "")?.slice(1) ?? [])]),
   };
 }
 
+/** An earlier answer as a fact, with the sign that `tidy` took off put back. */
+export const asFact = (answer: string) => answer.replace(/\b(ahead|behind)\b([^.;,]{0,40}?\bby )(?=\d)/gi, (_, word: string, by: string) => `${word}${by}${word.toLowerCase() === "ahead" ? "+" : "−"}`);
+
 /** The checked answer as it is shown: "behind the Nifty 50 by −2.8 pts" says the minus twice, and a hyphen is no minus sign. */
 export const tidy = (answer: string) =>
-  answer.replace(/\b((?:ahead|behind)\b[^.;,]{0,40}?\bby )[+\-−–](?=\d)/gi, "$1").replace(/(^|[\s(])-(?=₹?\d)/g, "$1−");
+  answer.replace(LEAD_BY, "$1$2").replace(/(^|[\s(])-(?=₹?\d)/g, "$1−");
 
 type Written = { answer: string; table: string; followups: string[] };
 function parse(r: Reply): Written | null {

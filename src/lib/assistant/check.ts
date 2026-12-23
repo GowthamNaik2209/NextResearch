@@ -330,6 +330,9 @@ const DECLINES = /\b(?:i|we|nextresearch|no one|nobody)\b[^.;]*?\b(?:can(?:['’
 const AS_A_BAR = /\b(?:above|below|over|under|more|less|fewer|than|between|least|most|not|no|none|isn['’]t|cross\w*|exceed\w*|pass(?:es)?|meet)\b/i;
 const IT = /\b(?:it|its|it['’]s|the company|the stock|the share)\b/i;
 
+/** "ahead of the Nifty 50 by +55.6 pts": the word and the sign both say which way. */
+export const LEAD_BY = /\b(ahead|behind)\b([^.;,]{0,40}?\bby )([+\-−–])(?=\d)/gi;
+
 /** What is wrong with an answer, in words the model can act on; empty when it may be shown. */
 export function problemsWith(answer: string, given: { facts: string[]; names: string[]; question: string; /** Every covered company, with what else it is called. */ covered?: Record<string, string[]>; /** The reader's baskets the facts are about, by name. */ baskets?: string[] }): string[] {
   const out: string[] = [];
@@ -377,6 +380,7 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
     const r = read(s, forms);
     const holders = holdersOf(r);
     const theirs = THEIRS.test(s) && !/\bmarket\b/i.test(s);
+    for (const [hit, word, , sign] of s.matchAll(LEAD_BY)) if ((word.toLowerCase() === "ahead") !== (sign === "+")) out.push(`"${hit}" in "${s.trim()}" says one way in words and the other by its sign.`);
     // A basket called "Top buys" is a name, not advice.
     const bare = inBaskets.reduce((x, f) => x.replace(f.re, (hit) => "_".repeat(hit.length)), s);
     const advice = ADVICE.exec(bare) ?? FORECAST.exec(r.text);

@@ -8,9 +8,9 @@ import { periodFigures } from "@/lib/baskets/periods";
 import { basketSymbolChart } from "@/lib/prices/store";
 import { findSupplierByTicker, getSector } from "@/lib/sector-content";
 import { flowsForStocks, flowsOfStocks, getFlowsData } from "@/lib/flows/query";
-import { signedPct } from "@/lib/format";
+import { fmtDay, signedPct } from "@/lib/format";
 import { listCompanyPages } from "@/lib/sector-content/companies";
-import { askQuestion, tidy } from "./ask";
+import { asFact, askQuestion, tidy } from "./ask";
 import { problemsWith } from "./check";
 import { runTool, systemPrompt, type Msg, type Reply, type Send } from "./claude";
 import { compareCompanies, fundFlows, isWatchlist, latestNews, ownBasketReturns, rankCompanies, sinceSaved, basketNamed, type RankInput } from "./lookups";
@@ -351,22 +351,35 @@ test("a few stocks' stakes and deals read alone are the whole market's own", asy
 
 // ------------------------------------------------------------------ from the real-AI test of 23 Dec 2026
 
-test("stake changes among banks are the banks' own, not the NBFCs' beside them", async () => {
+test("stake changes in a layer are of every company in it, and of no other", async () => {
   // Read once first, as in before(): the lookup's own time limit is for a server beside the database.
-  await getFlowsData("3M", "banks");
-  const r = await fundFlows("3M", "banks", undefined, "bank");
-  const zones = new Set(["large_banks", "psu_banks", "midsize_private", "sfb"]);
-  const labels = new Set(getSector("banks")!.zones.filter((z) => zones.has(z.id)).map((z) => z.label));
-  const banks = new Set(listCompanyPages().filter((p) => p.appearances.some((a) => a.sectorSlug === "banks" && labels.has(a.zoneLabel))).map((p) => p.name));
-  assert.ok(r.names.length > 0);
-  assert.deepEqual(r.names.filter((n) => !banks.has(n)), []);
-  // The one named first is the site's own largest move among them.
-  const top = (await getFlowsData("3M", "banks"))!.stakes!.rows.filter((x) => banks.has(x.name) && x.dFii != null).sort((a, b) => b.dFii! - a.dFii!)[0];
-  assert.match(r.facts.find((f) => /^Foreign institutions added most/.test(f))!, new RegExp(`: ${top.name} `));
+  const page = new Map(listCompanyPages().map((p) => [p.ticker, p.name]));
+  const all = (await getFlowsData("3M"))!.stakes!.rows.map((x) => ({ ...x, name: page.get(x.ticker) ?? x.name }));
+  const inLayers = (slug: string, word: RegExp) => new Set(listCompanyPages().filter((p) => p.appearances.some((a) => a.sectorSlug === slug && word.test(a.zoneLabel))).map((p) => p.name));
+  for (const [slug, layer, word] of [["banks", "bank", /bank/i], ["fmcg", "Distributors, modern trade & quick commerce", /^Distributors, modern/], ["datacenter", "Structured & Power Cabling", /^Structured & Power/]] as const) {
+    const members = inLayers(slug, word);
+    const r = await fundFlows("3M", slug, undefined, layer);
+    const ranked = all.filter((x) => members.has(x.name) && x.dFii != null).sort((a, b) => b.dFii! - a.dFii!);
+    assert.ok(ranked.length > 0, slug);
+    assert.deepEqual(r.names.filter((n) => !members.has(n)), [], slug);
+    const added = r.facts.filter((f) => /^Foreign institutions added most/.test(f)).map((f) => /: (.+?) \+/.exec(f)![1]);
+    assert.deepEqual(added, ranked.filter((x) => x.dFii! > 0).slice(0, 5).map((x) => x.name), slug);
+  }
   assert.match((await fundFlows("3M", "banks", undefined, "shipyard")).facts[0], /has no layer called "shipyard"/);
-  assert.ok((await fundFlows("3M", "banks")).names.some((n) => !banks.has(n)));
-  assert.deepEqual((await fundFlows("1M", "watchlist", mine, "bank")).table!.rows.map((x) => x.name), ["Axis Bank"]);
+  const part = await fundFlows("1M", "watchlist", mine, "bank");
+  assert.deepEqual(part.table!.rows.map((x) => x.name), ["Axis Bank"]);
+  assert.match(part.table!.title, /^Your watchlist, bank: /);
+  assert.match(part.facts[0], /^The part of the reader's watchlist .*: 1 saved stock\./);
   assert.equal((await fundFlows("1M", "watchlist", mine, "steel")).empty, true);
+});
+
+test("a layer of insurers does not make foreign holders' figures anyone's", async () => {
+  const r = await fundFlows("3M", "insurance", undefined, "Standalone health insurers");
+  const line = r.facts.map((f) => /^Foreign institutions (added|cut) most in these companies: (.+?) ([+−])([\d.]+) pts/.exec(f)).find(Boolean)!;
+  const say = (who: string) => `${who} institutions ${line[1]} their stake in ${line[2]} by ${line[4]} pts.`;
+  const given = { facts: r.facts, names: r.names, question: "", covered: coveredNames() };
+  assert.deepEqual(problemsWith(say("Foreign"), given), []);
+  assert.notDeepEqual(problemsWith(say("Domestic"), given), []);
 });
 
 test("looking in the watchlist says so when the reader has a basket named after it", async () => {
@@ -383,14 +396,31 @@ test("looking in the watchlist says so when the reader has a basket named after 
 test("holdings carry their filing, not the day of the prices, and their changes are in points", async () => {
   const held = await compareCompanies({ companies: ["HAL"], columns: ["fii", "dii", "dFii"] });
   assert.equal(held.table!.asOf, null);
-  assert.match(held.table!.note!, /quarterly shareholding filing/);
+  const [row] = (await flowsOfStocks(pick("HAL"), "3M")).rows;
+  assert.equal(held.table!.note, `Holdings: quarter ended ${fmtDay(row.latest!.quarter)}.`);
+  assert.deepEqual(problemsWith(`FII holding in HAL is ${held.table!.rows[0].cells[0]}, as of the quarter ended ${fmtDay(row.latest!.quarter)}.`, { facts: held.facts, names: held.names, question: "", covered: coveredNames() }), []);
   assert.match(held.table!.rows[0].cells[2], / pts$/);
   assert.doesNotMatch(held.facts[0], /as of/);
   const both = await compareCompanies({ companies: ["HAL"], columns: ["pe", "fii"] });
   assert.ok(both.table!.asOf);
-  assert.match(both.table!.note!, /quarterly shareholding filing/);
+  assert.match(both.table!.note!, /^Holdings: quarter ended /);
   const prices = await compareCompanies({ companies: ["HAL"], columns: ["pe", "mcap"] });
   assert.equal(prices.table!.note, null);
+});
+
+test("a slow read of the baskets does not hold up the watchlist", async () => {
+  await fundFlows("1M", "watchlist", mine);
+  const from = Date.now();
+  const r = await runTool("fund_flows", { period: "1M", where: "watchlist", layer: "" }, { watchlist: mine.watchlist, baskets: () => new Promise(() => {}) });
+  assert.equal(r.table!.rows.length, MINE.length);
+  assert.ok(Date.now() - from < 5_000);
+});
+
+test("a lead whose word and sign disagree is refused, and an earlier answer keeps its direction", () => {
+  const given = { facts: ["Fino Payments Bank | 1Y vs Nifty 50 −55.1 pts", "Satin Creditcare | 1Y vs Nifty 50 +77.0 pts"], names: ["Fino Payments Bank", "Satin Creditcare"], question: "" };
+  for (const ok of ["Fino Payments Bank is behind the Nifty 50 by −55.1 pts.", "Satin Creditcare is ahead of the Nifty 50 by +77.0 pts."]) assert.deepEqual(problemsWith(ok, given), [], ok);
+  for (const bad of ["Fino Payments Bank is ahead of the Nifty 50 by −55.1 pts.", "Satin Creditcare is behind the Nifty 50 by +77.0 pts."]) assert.notDeepEqual(problemsWith(bad, given), [], bad);
+  for (const a of ["It is behind the Nifty 50 by −2.8 pts.", "It is ahead of the Nifty 50 by +55.6 pts."]) assert.equal(asFact(tidy(a)), a);
 });
 
 test("a lead is not given its sign twice, and nothing else in an answer changes", () => {
