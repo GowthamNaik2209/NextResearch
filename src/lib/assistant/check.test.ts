@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { numbersIn, problemsWith } from "./check";
+import { numbersIn, opensOnALack, problemsWith } from "./check";
 
 const names = ["GE Vernova T&D India", "HBL Engineering", "Polycab India", "20 Microns", "Tata Steel", "Tata Motors"];
 const facts = [
@@ -261,4 +261,33 @@ test("a swap is refused when it is said with a noun, or with another word for th
     "The largest deal was a ₹4,838 Cr buy in Adani Enterprises.",
   ]) assert.notDeepEqual(problemsWith(s, flows), [], s);
   for (const s of ["FII selling hit 3 of your 7 stocks.", "FII buying was seen in 4 of your 7 stocks."]) assert.notDeepEqual(problemsWith(s, stakes), [], s);
+});
+
+test("an answer that opens on what NextResearch lacks is spotted; one that opens on the answer is not", () => {
+  const q = "What will liquidity crunch with banks impact";
+  for (const s of [
+    "NextResearch has no liquidity-crunch scenario, so this is not a forecast. Its closest what-if is RBI raising rates.",
+    "NextResearch does not have this data. HAL's page has its order book.",
+    "NextResearch's figures don't cover that. The Banks page is close.",
+    "I can't predict that, but ROCE is 21%.",
+    "There is no such figure on NextResearch.",
+    "This is not a forecast, but lenders feel it first.",
+  ]) assert.ok(opensOnALack(s, q), s);
+  for (const s of [
+    "A liquidity squeeze usually reaches NBFCs first, because they borrow from banks and markets rather than from depositors. NextResearch has no what-if by that name.",
+    "No covered company trades below that P/E.",
+    "Your watchlist is empty.",
+    "HAL has no debt, and its ROCE is among the highest in Defence.",
+    "NextResearch Intel is here for Indian companies, industries and markets.",
+    "NextResearch has 29 industries.",
+  ]) assert.equal(opensOnALack(s, q), null, s);
+  // Asked about the site itself, "it doesn't" is the answer.
+  assert.equal(opensOnALack("NextResearch does not cover US stocks.", "Does NextResearch cover US stocks?"), null);
+});
+
+test("general knowledge in words passes, and a remembered figure does not", () => {
+  const given = { facts: ['Layer "Large banks": HDFC Bank, Axis Bank.'], names: ["HDFC Bank", "Axis Bank"], question: "What will liquidity crunch with banks impact" };
+  assert.deepEqual(problemsWith("A liquidity squeeze usually raises what lenders pay to borrow, so NBFCs and housing finance companies feel it first and loan growth slows. Banks with large deposit bases usually cope better. On the Banks & NBFCs page, compare the lenders layer by layer.", given), []);
+  assert.notDeepEqual(problemsWith("In a squeeze, overnight rates usually jump by 150 basis points.", given), []);
+  assert.notDeepEqual(problemsWith("In a squeeze, NBFC margins usually shrink by 2%.", given), []);
 });

@@ -116,3 +116,23 @@ test("the instructions hold steady between questions and name every live industr
   assert.doesNotMatch(systemPrompt(), /\b20\d\d-\d\d-\d\d\b/);
   for (const t of TOOLS) assert.deepEqual([...(t.input_schema.required ?? [])].sort(), Object.keys(t.input_schema.properties as object).sort());
 });
+
+const LACK = "NextResearch has no liquidity-crunch scenario. Its closest what-if is the RBI raising rates.";
+const LEADS_WELL = "A liquidity squeeze usually reaches NBFCs first, because they borrow from banks rather than from depositors.";
+
+test("an answer that opens on what is missing is sent back once, and the better one goes out", async () => {
+  const { send, seen } = script(says(LACK), says(LEADS_WELL));
+  const { reply } = await ask(send, { question: "What will liquidity crunch with banks impact" });
+  assert.equal(reply.answer, LEADS_WELL);
+  assert.match(JSON.stringify(seen[1].messages.at(-1)), /Open on the answer itself/);
+});
+
+test("when the rewrite is no better, breaks or never comes, the reader still gets the checked answer", async () => {
+  for (const second of [says(LACK), says("NBFC margins usually shrink by 91.7%."), stops("max_tokens"), stops("refusal"), new Error("timed out")]) {
+    const { reply, failed, spent } = await ask(script(says(LACK), second).send, { question: "What will liquidity crunch with banks impact" });
+    assert.equal(reply.ai, true);
+    assert.equal(reply.answer, LACK);
+    assert.equal(failed, null);
+    assert.ok(spent.calls <= 2);
+  }
+});

@@ -333,6 +333,14 @@ const IT = /\b(?:it|its|it['’]s|the company|the stock|the share)\b/i;
 /** "ahead of the Nifty 50 by +55.6 pts": the word and the sign both say which way. */
 export const LEAD_BY = /\b(ahead|behind)\b([^.;,]{0,40}?\bby )([+\-−–])(?=\d)/gi;
 
+const LACKS = /\b(?:nextresearch(?:['’]s(?: [\w-]+){1,3})?|i|we)(?: [\w-]+){0,2}? (?:ha(?:s|ve) no|do(?:es)?(?:n['’]t| not)|can(?:['’]t|not| not)|could(?:n['’]t| not)|is(?:n['’]t| not)|am not|lacks?)\b|\bthere(?: is|['’]s| are) no\b[^.]*\bnextresearch\b|\bthis is(?:n['’]t| not) (?:a |investment )?(?:forecast|advice)\b/i;
+const ABOUT_US = /\bnextresearch\b|\b(?:do|can) you (?:have|cover|give|show|track|offer)\b/i;
+/** An answer that opens on what NextResearch lacks rather than on the answer. True as it may be, it is worth one rewrite. */
+export function opensOnALack(answer: string, question: string): string | null {
+  const first = sentences(answer)[0]?.trim() ?? "";
+  return LACKS.test(first) && !ABOUT_US.test(question) ? `It opens on what NextResearch lacks or can't do: "${first}" Open on the answer itself.` : null;
+}
+
 /** What is wrong with an answer, in words the model can act on; empty when it may be shown. */
 export function problemsWith(answer: string, given: { facts: string[]; names: string[]; question: string; /** Every covered company, with what else it is called. */ covered?: Record<string, string[]>; /** The reader's baskets the facts are about, by name. */ baskets?: string[] }): string[] {
   const out: string[] = [];

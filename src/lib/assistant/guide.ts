@@ -192,7 +192,8 @@ export const GUIDE: GuideTopic[] = [
     asks: ["Where do your figures come from?", "How often is the data updated?"],
     facts: [
       "Company figures (market cap, P/E, ROCE, revenue and profit) come from public filings and are refreshed after each trading day; share prices and returns are refreshed after the market closes. Every page shows the date its figures are as of.",
-      "NextResearch Intel Beta answers only from these figures and NextResearch's own research. It does not give investment advice.",
+      "NextResearch Intel Beta takes every figure from here and from NextResearch's own research, and explains how things work from general public knowledge. Its answers are written by AI and are still being tested, and they are research, not investment advice.",
+      "A typed question, and your saved stocks or baskets when you ask about them, go to Anthropic, whose AI writes the answer. NextResearch counts typed questions but does not store their text.",
     ],
   },
 ];

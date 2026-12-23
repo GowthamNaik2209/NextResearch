@@ -344,7 +344,10 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   (`openAssistantOn`), the 3D explorer included. The loop is `ask.ts`. The model never draws a
   table: it names one a lookup returned. `check.ts` then holds the answer back unless every figure in it
   is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
-  links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
+  links to the pages instead. General public knowledge (how a liquidity squeeze reaches lenders) may be used in
+  words, never figures; an answer that opens on what NextResearch lacks (`opensOnALack`) is rewritten once, and shown
+  as it was if the rewrite is worse. The panel's one-line note is the owner's wording; that questions go to Anthropic
+  is in the guide's "Where the figures come from". `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
   `SITE_DAILY_LIMIT` across everyone), never their text; a question that reached the model stays counted
   even when its answer fails. Everyday names ("Airtel", "HUL") are in `names.ts`: add new ones there. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
   model (Haiku 5.5, the cheapest), run `scripts/ask-compare.ts --go --model=<name>` and set `MODEL`.

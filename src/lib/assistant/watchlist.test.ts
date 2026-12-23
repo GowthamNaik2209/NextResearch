@@ -6,7 +6,7 @@ import { backtestBasket } from "@/lib/baskets/run";
 import { heldStrategy } from "@/lib/baskets/strategy";
 import { periodFigures } from "@/lib/baskets/periods";
 import { basketSymbolChart } from "@/lib/prices/store";
-import { findSupplierByTicker, getSector } from "@/lib/sector-content";
+import { findSupplierByTicker } from "@/lib/sector-content";
 import { flowsForStocks, flowsOfStocks, getFlowsData } from "@/lib/flows/query";
 import { fmtDay, signedPct } from "@/lib/format";
 import { listCompanyPages } from "@/lib/sector-content/companies";
