@@ -20,7 +20,8 @@ export function validateIpo(r: IpoReport): string[] {
  * band yet" once a band is out), which wait for the deck to be rerun.
  */
 export function validateIpoParts(r: IpoReport): { structural: string[]; prose: string[] } {
-  const lp = liveProblems(r, JSON.stringify(r));
+  // Source titles are other people's headlines, true on their day ("Day 1: 0.44x Subscribed"), not our prose.
+  const lp = liveProblems(r, JSON.stringify({ ...r, sources: [] }));
   return { structural: [...shapeProblems(r), ...lp.structural], prose: lp.prose };
 }
 
