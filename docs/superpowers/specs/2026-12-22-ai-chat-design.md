@@ -17,7 +17,7 @@ the figures shown and links to the pages used. It has to be right more than it h
 - **Follow-ups:** the conversation is kept while the page is open, in the browser only.
 - **Signed out:** ready-made questions, answered by our own code, work for everyone. A typed question
   needs a free account; it is kept in the browser and asked once they are signed in.
-- **Always shown:** "Beta Stage, written from NextResearch Data, not investment advice." (owner, 23 Dec 2026). That questions go to Anthropic is in the "Where the figures come from" help topic.
+- **Always shown:** "Beta Stage, written from NextResearch Data, not investment advice." (owner, 23 Dec 2026). That questions go to Anthropic is said only by Intel itself when asked where its data comes from; no page shows it.
 - **Tone (owner, 23 Dec 2026):** answers open on the answer, never on what NextResearch lacks. General public knowledge may be used, in words only; every figure is still a lookup's. Off-area questions get a friendly line on what Intel is for.
 
 ## How it answers

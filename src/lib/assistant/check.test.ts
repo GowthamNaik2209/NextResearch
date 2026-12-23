@@ -272,6 +272,12 @@ test("an answer that opens on what NextResearch lacks is spotted; one that opens
     "I can't predict that, but ROCE is 21%.",
     "There is no such figure on NextResearch.",
     "This is not a forecast, but lenders feel it first.",
+    "A liquidity crunch isn't one of NextResearch's what-ifs, but the closest is the RBI raising rates.",
+    "No liquidity-crunch scenario is available on NextResearch.",
+    "NextResearch covers no such scenario.",
+    "There is no what-if for a liquidity crunch, so the closest is the RBI raising rates.",
+    "The Banks & NBFCs page does not have this.",
+    "Unfortunately, that figure isn't available.",
   ]) assert.ok(opensOnALack(s, q), s);
   for (const s of [
     "A liquidity squeeze usually reaches NBFCs first, because they borrow from banks and markets rather than from depositors. NextResearch has no what-if by that name.",
@@ -280,9 +286,14 @@ test("an answer that opens on what NextResearch lacks is spotted; one that opens
     "HAL has no debt, and its ROCE is among the highest in Defence.",
     "NextResearch Intel is here for Indian companies, industries and markets.",
     "NextResearch has 29 industries.",
+    "Tier I does not include such bonds.",
+    "No bank in your watchlist has gained this month.",
   ]) assert.equal(opensOnALack(s, q), null, s);
   // Asked about the site itself, "it doesn't" is the answer.
   assert.equal(opensOnALack("NextResearch does not cover US stocks.", "Does NextResearch cover US stocks?"), null);
+  assert.equal(opensOnALack("I can't see what you own, only what you saved here.", "Can you see my portfolio?"), null);
+  assert.equal(opensOnALack("This is not a forecast but a model's range.", "Is the bull case a forecast?"), null);
+  assert.ok(opensOnALack("NextResearch has no such scenario.", "Can you tell me what a crunch does to banks?"));
 });
 
 test("general knowledge in words passes, and a remembered figure does not", () => {
@@ -290,4 +301,35 @@ test("general knowledge in words passes, and a remembered figure does not", () =
   assert.deepEqual(problemsWith("A liquidity squeeze usually raises what lenders pay to borrow, so NBFCs and housing finance companies feel it first and loan growth slows. Banks with large deposit bases usually cope better. On the Banks & NBFCs page, compare the lenders layer by layer.", given), []);
   assert.notDeepEqual(problemsWith("In a squeeze, overnight rates usually jump by 150 basis points.", given), []);
   assert.notDeepEqual(problemsWith("In a squeeze, NBFC margins usually shrink by 2%.", given), []);
+});
+
+test("a figure can't slip into general knowledge just because some lookup line has the same number", () => {
+  const given = { facts: ["Banks & NBFCs: return +10.0%, largest fall on the way −6.0%.", "Axis Bank | P/E 14.5x | Return 1Y +12.9%"], names: ["Axis Bank"], question: "What will liquidity crunch with banks impact" };
+  for (const s of [
+    "A liquidity squeeze usually lifts borrowing costs by 10%.",
+    "A liquidity squeeze usually lasts 6 weeks.",
+    "Squeezes typically ease within three months.",
+    "Loan growth usually halves in a squeeze.",
+  ]) assert.notDeepEqual(problemsWith(s, given), [], s);
+  for (const s of ["Banks usually cope better than NBFCs. Axis Bank trades at a P/E of 14.5x.", "Stocks near their 52-week high often draw more buyers.", "5G rollouts usually need more fibre."]) assert.deepEqual(problemsWith(s, given), [], s);
+});
+
+test("a nearby figure can't be given as a measure no lookup mentioned", () => {
+  const given = { facts: ["HDFC Bank | FII holding 39.4% | P/E 18.2x | ROE 14.1%"], names: ["HDFC Bank"], question: "HDFC Bank CASA ratio?" };
+  for (const s of ["HDFC Bank's CASA ratio is 39.4%.", "HDFC Bank has a capital adequacy ratio of 39.4%.", "Promoters hold 39.4% of HDFC Bank.", "HDFC Bank trades at a price-to-sales of 18.2x.", "HDFC Bank has a 39.4% CASA ratio."]) assert.notDeepEqual(problemsWith(s, given), [], s);
+  assert.deepEqual(problemsWith("HDFC Bank earns an ROE of 14.1%, and its CASA ratio is published with its quarterly results.", given), []);
+  assert.deepEqual(problemsWith("HDFC Bank's CASA ratio is in its quarterly results, and its ROE is 14.1%.", given), []);
+  assert.deepEqual(problemsWith("Promoters hold 45.0% of EPL.", { facts: ["EPL | Promoter holding 45.0%"], names: ["EPL"], question: "" }), []);
+});
+
+test("a holding's quarter must be the one it was filed for", () => {
+  const given = { facts: ["Karnataka Bank | FII change +3.20 pts. Holdings: quarter ended 30 Sep 2026.", "Prices as of 22 Dec 2026."], names: ["Karnataka Bank"], question: "Which bank did FIIs add most in last quarter?" };
+  for (const q of ["the March 2026 quarter", "the quarter ended 30 Jun 2026", "the September 2025 quarter"]) assert.notDeepEqual(problemsWith(`FIIs raised their stake in Karnataka Bank by 3.20 pts in ${q}.`, given), [], q);
+  for (const q of ["the September 2026 quarter", "the quarter ended 30 Sep 2026", "the last quarter"]) assert.deepEqual(problemsWith(`FIIs raised their stake in Karnataka Bank by 3.20 pts in ${q}.`, given), [], q);
+});
+
+test("ahead of or behind the Nifty 50 must match the lookup, whatever the verb", () => {
+  const given = { facts: ["Satin Creditcare | Return 1Y +74.3% | vs Nifty 50 +77.0 pts", "Fino Payments Bank | Return 1Y −57.8% | vs Nifty 50 −55.1 pts"], names: ["Satin Creditcare", "Fino Payments Bank"], question: "" };
+  for (const s of ["Satin Creditcare is behind the Nifty 50 by 77.0 pts.", "Satin Creditcare trailed the Nifty 50 by 77.0 pts.", "Satin Creditcare lagged the Nifty 50 by +77.0 pts.", "Fino Payments Bank beat the Nifty 50 by −55.1 pts.", "Fino Payments Bank beat the Nifty 50 by 55.1 pts."]) assert.notDeepEqual(problemsWith(s, given), [], s);
+  for (const s of ["Satin Creditcare beat the Nifty 50 by 77.0 pts.", "Satin Creditcare is ahead of the Nifty 50 by +77.0 pts.", "Fino Payments Bank trailed the Nifty 50 by 55.1 pts.", "Fino Payments Bank is behind the Nifty 50 by 55.1 pts."]) assert.deepEqual(problemsWith(s, given), [], s);
 });
