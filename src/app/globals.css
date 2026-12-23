@@ -51,24 +51,19 @@
   color-scheme: light;
 }
 
-/* The landing page's featured thesis: the purple the FII / DII charts use for DII (--dii, lighter in the
-   dark theme), set by giving the card its own values for the shared colours. Each theme's text and
-   button colours keep at least 4.5:1 contrast on it. */
+/* The landing page's featured thesis: a soft lavender from the DII purple of the flows charts, dustier on
+   the dark page so it doesn't glow, set by giving the card its own values for the shared colours. Dark text and a dark button,
+   each at least 4.5:1 on it. */
 .thesis-card {
-  --panel: var(--dii);
-  --line: var(--dii);
+  --panel: #9d97c6;
+  --line: var(--panel);
   --bg: #ffffff;
-  --ink: #0d0922;
-  --ink-soft: #1d1546;
-  --accent: #1d1546;
+  --ink: #15102e;
+  --ink-soft: #2a2350;
+  --accent: #2a2350;
   --btn-line: var(--accent);
 }
-:root[data-theme="light"] .thesis-card {
-  --bg: #1d1546;
-  --ink: #ffffff;
-  --ink-soft: #dcd7f8;
-  --accent: #f0b53f;
-}
+:root[data-theme="light"] .thesis-card { --panel: #b4aedb; }
 
 /* Grows a small control's hit area to at least 40x40px (centred, invisible) without changing
    how it looks: header icons, the compact "Sign up" button and pill tabs. Keep at least 8px
