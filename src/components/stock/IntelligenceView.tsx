@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { InfoTip } from "@/components/InfoTip";
+import { useSegmentTip } from "@/components/charts/SegmentTip";
 import { fmtDay } from "@/lib/format";
 import { openAssistantOn } from "@/components/assistant/ask-bus";
 import { SparkIcon } from "@/components/assistant/SparkIcon";
@@ -201,19 +202,19 @@ function streakLine(s: StakeTrend): string {
 function HoldingRow({ label, color, values, change }: { label: string; color: string; values: { quarter: string; v: number | null }[]; change: number | null }) {
   const max = Math.max(0.01, ...values.map((x) => x.v ?? 0));
   const latest = values.at(-1)?.v ?? null;
+  const { tipFor, tipNode } = useSegmentTip();
   return (
     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.5rem_3.5rem] items-end gap-2 text-xs">
       <span className="pb-0.5 text-ink-soft">{label}</span>
-      <div className="flex h-7 items-end gap-[3px]" role="img" aria-label={`${label} holding by quarter: ${values.map((x) => `${quarterShort(x.quarter)} ${x.v ?? "n/a"}%`).join(", ")}`}>
+      <div className="-mx-[1.5px] flex h-7" role="img" aria-label={`${label} holding by quarter: ${values.map((x) => `${quarterShort(x.quarter)} ${x.v ?? "n/a"}%`).join(", ")}`}>
         {values.map((x, i) => (
-          <div
-            key={x.quarter}
-            title={`${quarterShort(x.quarter)}: ${x.v == null ? "—" : `${x.v}%`}`}
-            className={"min-w-0 max-w-4 flex-1 rounded-sm " + color + (i === values.length - 1 ? "" : " opacity-45")}
-            style={{ height: `${Math.max(6, ((x.v ?? 0) / max) * 100)}%` }}
-          />
+          // The whole column answers the pointer, not just the bar, with no gap between columns.
+          <div key={x.quarter} {...tipFor(`${label}, ${quarterLong(x.quarter)}: ${x.v == null ? "not filed" : `${x.v.toFixed(2)}%`}`)} className="group flex min-w-0 max-w-[19px] flex-1 items-end px-[1.5px]">
+            <div className={"w-full rounded-sm " + color + (i === values.length - 1 ? "" : " opacity-45 group-hover:opacity-100")} style={{ height: `${Math.max(6, ((x.v ?? 0) / max) * 100)}%` }} />
+          </div>
         ))}
       </div>
+      {tipNode}
       <span className="pb-0.5 text-right font-mono text-ink">{latest == null ? "—" : `${latest.toFixed(2)}%`}</span>
       <span className={"pb-0.5 text-right font-mono " + tone(change)}>{change == null ? "" : pts(change)}</span>
     </div>
@@ -279,20 +280,22 @@ function SectorMoney({ sector }: { sector: NonNullable<IntelligencePayload["sect
   const up = Math.max(0, ...s.map((x) => x.netCr));
   const down = Math.max(0, ...s.map((x) => -x.netCr));
   const last = s.at(-1)!;
+  const { tipFor, tipNode } = useSegmentTip();
   return (
     <Panel
       title={`Sector money · ${sector.name}`}
       info={`Net foreign portfolio (FPI) investment in listed equity of the whole ${sector.name} sector, per fortnight, from NSDL's reports (BSE's sector list). It is the sector's flow, not this company's.`}
     >
-      <div className="flex h-16 items-stretch gap-1.5" role="img" aria-label={`FPI net flow into ${sector.name} by fortnight: ${s.map((x) => `${x.label} ${croreText(x.netCr)} ${x.netCr >= 0 ? "in" : "out"}`).join(", ")}`}>
+      <div className="-mx-[3px] flex h-16 items-stretch" role="img" aria-label={`FPI net flow into ${sector.name} by fortnight: ${s.map((x) => `${x.label} ${croreText(x.netCr)} ${x.netCr >= 0 ? "in" : "out"}`).join(", ")}`}>
         {s.map((x) => (
-          <div key={x.periodEnd} className="flex min-w-0 flex-1 flex-col" title={`${x.label}: ${x.netCr >= 0 ? "+" : "−"}${croreText(x.netCr)}`}>
-            <div className="flex items-end" style={{ flex: up || 0.001 }}>{x.netCr > 0 && <div className="w-full rounded-t-sm bg-pos" style={{ height: `${Math.max(4, (x.netCr / up) * 100)}%` }} />}</div>
+          <div key={x.periodEnd} {...tipFor(`${x.label}: ${croreText(x.netCr)} ${x.netCr >= 0 ? "in" : "out"}`)} className="group flex min-w-0 flex-1 flex-col px-[3px]">
+            <div className="flex items-end" style={{ flex: up || 0.001 }}>{x.netCr > 0 && <div className="w-full rounded-t-sm bg-pos group-hover:brightness-110" style={{ height: `${Math.max(4, (x.netCr / up) * 100)}%` }} />}</div>
             <div className="h-px bg-line" />
-            <div className="flex items-start" style={{ flex: down || 0.001 }}>{x.netCr < 0 && <div className="w-full rounded-b-sm bg-danger" style={{ height: `${Math.max(4, (-x.netCr / down) * 100)}%` }} />}</div>
+            <div className="flex items-start" style={{ flex: down || 0.001 }}>{x.netCr < 0 && <div className="w-full rounded-b-sm bg-danger group-hover:brightness-110" style={{ height: `${Math.max(4, (-x.netCr / down) * 100)}%` }} />}</div>
           </div>
         ))}
       </div>
+      {tipNode}
       <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-soft">
         <span>{s[0].label}</span>
         <span>{last.label}</span>
