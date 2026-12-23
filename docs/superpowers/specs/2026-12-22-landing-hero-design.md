@@ -23,7 +23,7 @@ map) beside it, and gives a first step to someone who has nothing to search for.
 - Phones: three steps, headline, one line, search, questions in a sideways row, one sign-up line.
 - Sign-up lines are for signed-out visitors only.
 - Below, on tablet and desktop: a featured thesis (owner, 23 Dec 2026), a different industry or
-  policy each day until all have had a turn, on a green and gold card of its own (`.thesis-card`).
+  policy each day until all have had a turn, on a card in the DII purple of the FII / DII charts (`.thesis-card`).
   The hero's buttons stay on the data center map.
 - "Today" is the day in India. The page rebuilds when someone visits and the copy is over 15 minutes
   old, so the first visitor after midnight can still get yesterday's; the next one gets today's.

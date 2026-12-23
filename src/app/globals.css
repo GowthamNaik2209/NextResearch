@@ -51,16 +51,23 @@
   color-scheme: light;
 }
 
-/* The landing page's featured thesis: deep green with gold, the same in both themes, set by giving the
-   card its own values for the shared colours. Text on it keeps at least 4.5:1 contrast. */
+/* The landing page's featured thesis: the purple the FII / DII charts use for DII (--dii, lighter in the
+   dark theme), set by giving the card its own values for the shared colours. Each theme's text and
+   button colours keep at least 4.5:1 contrast on it. */
 .thesis-card {
-  --bg: #0b2a22;
-  --panel: #0d4a3c;
-  --ink: #f3f6ee;
-  --ink-soft: #bfd3c9;
-  --line: #1f6a57;
-  --accent: #f0b53f;
+  --panel: var(--dii);
+  --line: var(--dii);
+  --bg: #ffffff;
+  --ink: #0d0922;
+  --ink-soft: #1d1546;
+  --accent: #1d1546;
   --btn-line: var(--accent);
+}
+:root[data-theme="light"] .thesis-card {
+  --bg: #1d1546;
+  --ink: #ffffff;
+  --ink-soft: #dcd7f8;
+  --accent: #f0b53f;
 }
 
 /* Grows a small control's hit area to at least 40x40px (centred, invisible) without changing
