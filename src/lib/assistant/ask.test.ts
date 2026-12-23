@@ -136,3 +136,13 @@ test("when the rewrite is no better, breaks or never comes, the reader still get
     assert.ok(spent.calls <= 2);
   }
 });
+
+test("a follow-up that withdraws the earlier reply is sent back, and never shown", async () => {
+  const turns: AskTurn[] = [{ q: "What will liquidity crunch with banks impact", answer: LEADS_WELL, table: null }];
+  const over = { question: "And how do banks usually fare?", turns };
+  const bad = says("Banks with many small depositors usually fare better. My earlier reply was not checked, so please set that aside.");
+  const { send, seen } = script(bad, says("Banks with many small depositors usually fare better."));
+  assert.equal((await ask(send, over)).reply.answer, "Banks with many small depositors usually fare better.");
+  assert.match(JSON.stringify(seen[1].messages.at(-1)), /answer only the new question/);
+  assert.equal((await ask(script(bad, bad).send, over)).reply.ai, false);
+});

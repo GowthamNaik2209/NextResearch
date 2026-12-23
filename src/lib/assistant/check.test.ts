@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { numbersIn, opensOnALack, problemsWith } from "./check";
+import { numbersIn, opensOnALack, problemsWith, takesBack } from "./check";
 
 const names = ["GE Vernova T&D India", "HBL Engineering", "Polycab India", "20 Microns", "Tata Steel", "Tata Motors"];
 const facts = [
@@ -332,4 +332,16 @@ test("ahead of or behind the Nifty 50 must match the lookup, whatever the verb",
   const given = { facts: ["Satin Creditcare | Return 1Y +74.3% | vs Nifty 50 +77.0 pts", "Fino Payments Bank | Return 1Y −57.8% | vs Nifty 50 −55.1 pts"], names: ["Satin Creditcare", "Fino Payments Bank"], question: "" };
   for (const s of ["Satin Creditcare is behind the Nifty 50 by 77.0 pts.", "Satin Creditcare trailed the Nifty 50 by 77.0 pts.", "Satin Creditcare lagged the Nifty 50 by +77.0 pts.", "Fino Payments Bank beat the Nifty 50 by −55.1 pts.", "Fino Payments Bank beat the Nifty 50 by 55.1 pts."]) assert.notDeepEqual(problemsWith(s, given), [], s);
   for (const s of ["Satin Creditcare beat the Nifty 50 by 77.0 pts.", "Satin Creditcare is ahead of the Nifty 50 by +77.0 pts.", "Fino Payments Bank trailed the Nifty 50 by 55.1 pts.", "Fino Payments Bank is behind the Nifty 50 by 55.1 pts."]) assert.deepEqual(problemsWith(s, given), [], s);
+});
+
+test("a reply that takes back an earlier one unasked is caught", () => {
+  const q = "Which bank did FIIs add most in last quarter?";
+  for (const s of [
+    "My earlier reply on the liquidity crunch gave what-if details I had not checked against NextResearch's lookups, so please set those aside.",
+    "Karnataka Bank led. Please set that aside and open the Nifty 50 page.",
+    "I haven't verified the figures above.",
+  ]) assert.ok(takesBack(s, q), s);
+  for (const s of ["Karnataka Bank saw the largest addition, against an earlier quarter.", "ITC's previous quarter was weaker, and lenders set aside more for bad loans."]) assert.equal(takesBack(s, q), null, s);
+  assert.equal(takesBack("My earlier answer used the Nifty 50 page.", "Where did your earlier answer come from?"), null);
+  assert.equal(takesBack("The previous reply gave the 1Y return.", "Are you sure? That looks wrong"), null);
 });

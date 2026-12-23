@@ -352,6 +352,17 @@ export function opensOnALack(answer: string, question: string): string | null {
   return LACKS.test(first) && !ABOUT_US.test(question) ? `It opens on what NextResearch lacks or can't do: "${first}" Open on the answer itself.` : null;
 }
 
+// Earlier replies go back to the model without the lookups behind them, so it can take one it wrote from a
+// lookup for a guess and tell the reader to ignore it.
+const EARLIER_REPLY = /\b(?:earlier|previous|prior|last|first) (?:reply|answer|response|message)\b/i;
+const TAKES_BACK = /\b(?:my|the) (?:earlier|previous|prior|last|first) (?:reply|answer|response|message)\b|\b(?:set|put|leave) (?:that|those|these|them|it) aside\b|\bI (?:had|have|did)(?: not|n't) (?:actually )?(?:check|verif|look)\w*/i;
+/** A reply that comments on or withdraws an earlier one the reader didn't ask about. */
+export function takesBack(answer: string, question: string): string | null {
+  return TAKES_BACK.test(answer) && !EARLIER_REPLY.test(question) && !/\byou (?:said|told|just|sure)\b|\bwrong\b|\bmistake|\bcorrect\b/i.test(question)
+    ? "It comments on an earlier reply. Earlier replies were checked against the lookups when they were shown: answer only the new question."
+    : null;
+}
+
 // How things usually go comes from general knowledge, which may carry no figure: a number beside it would pass
 // for one of ours. "52-week high" and "5G" are names, not figures.
 const GENERAL = /\b(?:usually|typically|generally|normally|often|tends? to|in general|as a rule|historically)\b/i;

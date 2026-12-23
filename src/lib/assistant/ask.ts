@@ -3,7 +3,7 @@
 // gets links to the pages that answer it. No question text is stored or logged.
 import { fmtDay } from "../format";
 import { istIsoDate } from "../ist";
-import { LEAD_BY, opensOnALack, problemsWith } from "./check";
+import { LEAD_BY, opensOnALack, problemsWith, takesBack } from "./check";
 import { runTool, stepFor, type Msg, type Reply, type Send } from "./claude";
 import { buildContext } from "./contexts";
 import { findKeys, hrefForKey } from "./find";
@@ -145,7 +145,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     if (r.stop_reason !== "end_turn") return give(String(r.stop_reason), UNSURE);
 
     const w = parse(r);
-    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }) : ["The reply was not in the asked-for form."];
+    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }).concat(takesBack(w.answer, question) ?? []) : ["The reply was not in the asked-for form."];
     if (w && !problems.length) {
       const reply: AskReply = { answer: tidy(w.answer), ai: true, table: tables.get(w.table) ?? null, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null };
       const lack = rewrites === 0 ? opensOnALack(w.answer, question) : null;
