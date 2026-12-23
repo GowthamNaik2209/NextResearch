@@ -3,7 +3,7 @@
 // gets links to the pages that answer it. No question text is stored or logged.
 import { fmtDay } from "../format";
 import { istIsoDate } from "../ist";
-import { problemsWith } from "./check";
+import { LEAD_BY, opensOnALack, problemsWith, takesBack } from "./check";
 import { runTool, stepFor, type Msg, type Reply, type Send } from "./claude";
 import { buildContext } from "./contexts";
 import { findKeys, hrefForKey } from "./find";
@@ -42,12 +42,19 @@ function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: s
       { role: "user", content: t.q },
       { role: "assistant", content: [t.answer || "I could not answer that one.", ...(t.table ? ["Table shown:", ...rowsOf(t.table)] : [])].join("\n") },
     ]),
-    facts: kept.flatMap((t) => [t.answer, ...(t.table ? rowsOf(t.table) : [])]),
+    facts: kept.flatMap((t) => [asFact(t.answer), ...(t.table ? rowsOf(t.table) : [])]),
     // Industry tables name industries, which are not companies: only rows that link to a company page count.
     names: kept.flatMap((t) => t.table?.rows.filter((r) => r.href?.startsWith("/company/")).map((r) => r.name) ?? []),
     baskets: kept.flatMap((t) => [...(t.table?.rows.filter((r) => r.href?.startsWith("/baskets/")).map((r) => r.name) ?? []), ...(/^(.+), stock by stock$/.exec(t.table?.title ?? "")?.slice(1) ?? [])]),
   };
 }
+
+/** An earlier answer as a fact, with the sign that `tidy` took off put back. */
+export const asFact = (answer: string) => answer.replace(/\b(ahead|behind)\b([^.;,]{0,40}?\bby )(?=\d)/gi, (_, word: string, by: string) => `${word}${by}${word.toLowerCase() === "ahead" ? "+" : "−"}`);
+
+/** The checked answer as it is shown: "behind the Nifty 50 by −2.8 pts" says the minus twice, and a hyphen is no minus sign. */
+export const tidy = (answer: string) =>
+  answer.replace(LEAD_BY, "$1$2").replace(/(^|[\s(])-(?=₹?\d)/g, "$1−");
 
 type Written = { answer: string; table: string; followups: string[] };
 function parse(r: Reply): Written | null {
@@ -76,10 +83,12 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
   const tables = new Map<string, AskTable>();
   const links = new Map<string, AskLink>();
   let problems: string[] = [];
+  // An answer that passed every check but opens on what is missing: shown if its rewrite turns out worse.
+  let fallback: AskReply | null = null;
 
-  const give = (failed: string, note: string): Outcome => ({ reply: pagesReply(question, pageKey, note), spent, failed, problems });
+  const give = (failed: string, note: string): Outcome => (fallback ? { reply: fallback, spent, failed: null, problems: [] } : { reply: pagesReply(question, pageKey, note), spent, failed, problems });
   const BUSY = "AI answers aren't available right now. These pages cover your question.";
-  const UNSURE = "I couldn't write an answer I could check against NextResearch's figures. These pages cover your question.";
+  const UNSURE = "These pages cover your question best. For a written answer, try asking it another way.";
 
   const today = fmtDay(istIsoDate((o.now ?? new Date()).getTime()));
   const messages: Msg[] = [
@@ -105,7 +114,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     spent.cacheWrites += r.usage.cache_creation_input_tokens ?? 0;
     spent.output += r.usage.output_tokens;
 
-    if (r.stop_reason === "refusal") return give("refusal", "I can't answer that one. These pages may help.");
+    if (r.stop_reason === "refusal") return give("refusal", "NextResearch Intel is here for Indian companies, industries and markets. These pages are a good place to start.");
     if (r.stop_reason === "schema_enforcement_failed" && resends++ === 0) continue;
     if (r.stop_reason === "tool_use") {
       const uses = r.content.filter((b) => b.type === "tool_use");
@@ -136,19 +145,17 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     if (r.stop_reason !== "end_turn") return give(String(r.stop_reason), UNSURE);
 
     const w = parse(r);
-    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }) : ["The reply was not in the asked-for form."];
+    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }).concat((past.messages.length ? takesBack(w.answer, question) : null) ?? []) : ["The reply was not in the asked-for form."];
     if (w && !problems.length) {
-      const table = tables.get(w.table) ?? null;
-      return {
-        reply: { answer: w.answer, ai: true, table, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null },
-        spent,
-        failed: null,
-        problems: [],
-      };
+      const reply: AskReply = { answer: tidy(w.answer), ai: true, table: tables.get(w.table) ?? null, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null };
+      const lack = rewrites === 0 ? opensOnALack(w.answer, question) : null;
+      if (!lack) return { reply, spent, failed: null, problems: [] };
+      fallback = reply;
+      problems = [lack];
     }
     if (rewrites++ > 0) return give("checks", UNSURE);
     messages.push({ role: "assistant", content: r.content } as Msg);
-    messages.push({ role: "user", content: `That answer can't be shown to the reader:\n${problems.map((p) => `- ${p}`).join("\n")}\nWrite it again with only figures the lookups gave, each in a sentence naming its company. Look something up if you need to. Don't mention this message.` });
+    messages.push({ role: "user", content: `That answer can't be shown to the reader:\n${problems.map((p) => `- ${p}`).join("\n")}\nWrite it again with only figures the lookups gave, each in a sentence naming its company, and general knowledge in words alone. Look something up if you need to. Don't mention this message.` });
   }
   return give("rounds", UNSURE);
 }

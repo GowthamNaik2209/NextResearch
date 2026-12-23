@@ -71,6 +71,8 @@ Two rules shape most decisions:
   layer where that part is visible. Views may carry `layer` too ("Underground" -> Land & Capital).
   `validate:content` requires a valid `layer` on every zone of a live sector.
 - `exposure.ts` - cross-sector footprint (same ticker joined across sectors; also returned by `/api/stock/[ticker]` as `footprint`). `scenarios.ts` - authored "what if" shocks per sector (zone severity + headwind/tailwind) and the ranking of exposed companies; the explorer lights the zones via `controller.setImpact`. Zone ids are checked by `validate:content`.
+- `landing/hero.ts` - the hero's maps, and what changes daily by the date in India: the three example
+  questions and the featured thesis.
 - `stats.ts` - landing numbers and the search index; `insights.ts` - per-sector medians, the
   rule-based "idea" screens, and the news feed; `docs.ts` - the curated reading list;
   `companies.ts` - company pages and `sectorCompanies()` (one card per *ticker* on a sector page).
@@ -344,7 +346,10 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   (`openAssistantOn`), the 3D explorer included. The loop is `ask.ts`. The model never draws a
   table: it names one a lookup returned. `check.ts` then holds the answer back unless every figure in it
   is in a lookup, beside the right company, and it gives no advice; after one rewrite the reader gets
-  links to the pages instead. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
+  links to the pages instead. General public knowledge (how a liquidity squeeze reaches lenders) may be used in
+  words, never figures; an answer that opens on what NextResearch lacks (`opensOnALack`) is rewritten once, and shown
+  as it was if the rewrite is worse. The panel's one-line note is the owner's wording. That questions go to Anthropic
+  is only in the `data` guide topic, which Intel reads when asked; no page shows it. `AskUsage` counts typed questions per reader per IST day (`DAILY_LIMIT`;
   `SITE_DAILY_LIMIT` across everyone), never their text; a question that reached the model stays counted
   even when its answer fails. Everyday names ("Airtel", "HUL") are in `names.ts`: add new ones there. Without `ANTHROPIC_API_KEY` everything but typed questions works. To change the
   model (Haiku 5.5, the cheapest), run `scripts/ask-compare.ts --go --model=<name>` and set `MODEL`.

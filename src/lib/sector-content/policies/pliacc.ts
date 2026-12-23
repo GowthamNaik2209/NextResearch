@@ -23,7 +23,7 @@ export function definePliacc(h) {
     ],
     thesisSummary: [
       "Demand is not the problem: EVs and grid storage need more cells than India can make.",
-      "All three awardees missed the Dec 2024 milestone, so execution is the stock-picking question.",
+      "All three awardees missed the Dec 2024 milestone, so watch who gets cells out of the factory.",
       "Exide, Amara Raja and others build without PLI; materials stay >90% Chinese-processed.",
     ],
     featuredSignals: ["MHI award of the 10 GWh grid-storage re-tender (22 bids; technical bids opened 11 Nov 2026)", "First PLI-ACC incentive disbursement (Ola's revised schedule pays quarterly) and penalty settlements (Reliance, Rajesh Exports)", "MHI decision on Rajesh Exports' award after SEBI's Jun 2026 interim order", "Reliance Jamnagar 40 GWh phase-1 start-up (BESS assembly first) and its first cell output", "Monthly Li-ion cell imports (commerce ministry data)", "BESS tender awards and VGF-backed commissioning (GUVNL, NTPC, state discoms)", "EFC and Cabinet approval of the reported ~₹13,000 Cr battery-components scheme"],

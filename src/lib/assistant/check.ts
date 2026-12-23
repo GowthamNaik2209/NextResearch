@@ -330,6 +330,66 @@ const DECLINES = /\b(?:i|we|nextresearch|no one|nobody)\b[^.;]*?\b(?:can(?:['’
 const AS_A_BAR = /\b(?:above|below|over|under|more|less|fewer|than|between|least|most|not|no|none|isn['’]t|cross\w*|exceed\w*|pass(?:es)?|meet)\b/i;
 const IT = /\b(?:it|its|it['’]s|the company|the stock|the share)\b/i;
 
+/** "ahead of the Nifty 50 by +55.6 pts": the word and the sign both say which way. */
+export const LEAD_BY = /\b(ahead|behind)\b([^.;,]{0,40}?\bby )([+\-−–])(?=\d)/gi;
+
+// "NextResearch has no...", "I can't...", "isn't available", "there is no what-if for...": the site or its data falling short.
+const FALLS_SHORT = "(?:ha(?:s|ve) no|covers? no|do(?:es)?(?:n['’]t| not)|can(?:['’]t|not| not)|could(?:n['’]t| not)|is(?:n['’]t| not)|am not|lacks?)";
+const LACKS = new RegExp(
+  [
+    `\\b(?:NextResearch(?:['’]s(?: [\\w-]+){1,3})?|(?<!Tier )I|[Ww]e|[Tt]he (?:[\\w&-]+ ){1,5}page)(?: [\\w-]+){0,2}? ${FALLS_SHORT}\\b`,
+    "\\b(?:[Tt]here(?: is|['’]s| are) no|[Nn]o)\\b[^.]*\\b(?:NextResearch|what-ifs?|scenarios?)\\b",
+    `\\b${FALLS_SHORT} (?:one of|in|on|part of|covered by|available on) NextResearch\\b`,
+    "\\b(?:data|figures?|information|scenario|what-if)\\b(?: [\\w-]+){0,2}? (?:is|are)(?:n['’]t| not) (?:available|covered|given|listed)\\b",
+    "\\b[Tt]his is(?:n['’]t| not) (?:a |investment )?(?:forecast|advice)\\b",
+  ].join("|"),
+);
+// Asked about the site, the assistant or its models, "it doesn't" is the answer.
+const ABOUT_US = /\bnextresearch\b|\bintel\b|\b(?:do|can|are|will|could) you\b(?! (?:please )?(?:tell|explain|show|give|list|compare|rank|help|find|name|say))|\b(?:forecast|advice|predict\w*|what-if|scenarios?)\b/i;
+/** An answer that opens on what NextResearch lacks rather than on the answer. True as it may be, it is worth one rewrite. */
+export function opensOnALack(answer: string, question: string): string | null {
+  const first = sentences(answer)[0]?.trim() ?? "";
+  return LACKS.test(first) && !ABOUT_US.test(question) ? `It opens on what NextResearch lacks or can't do: "${first}" Open on the answer itself.` : null;
+}
+
+// Earlier replies go back to the model without the lookups behind them, so it can take one it wrote from a
+// lookup for a guess and tell the reader to ignore it.
+const TAKES_BACK = /\bmy (?:\w+ ){0,2}(?:reply|replies|answers?|response|message)\b|\bthe (?:earlier|previous|prior) (?:reply|answer)\b|\bI (?:said|told you|gave|wrote|mentioned)\b|\bplease (?:set|put|leave|ignore|disregard)\b|\bI(?: had| have| did|['’]ve|['’]d)(?: not|n['’]t| never) (?:actually |yet )?(?:check|verif|look)\w*/i;
+const ASKS_ABOUT_IT = /\byour (?:\w+ ){0,2}(?:reply|answers?|response|message)\b|\b(?:earlier|previous|prior|last|first) (?:reply|answer|response|message)\b|\byou (?:said|say|told|just|sure|mean|meant|mention(?:ed)?|check(?:ed)?|get|got)\b|\bis that (?:right|true|correct)\b|\bdouble[- ]check\b|\bwrong\b|\bmistake|\bcorrect\b/i;
+/** A reply that comments on or withdraws an earlier one the reader didn't ask about. */
+export function takesBack(answer: string, question: string): string | null {
+  return TAKES_BACK.test(answer) && !ASKS_ABOUT_IT.test(question)
+    ? "It comments on an earlier reply. Earlier replies were checked against the lookups when they were shown: answer only the new question."
+    : null;
+}
+
+// How things usually go comes from general knowledge, which may carry no figure: a number beside it would pass
+// for one of ours. "52-week high" and "5G" are names, not figures.
+const GENERAL = /\b(?:usually|typically|generally|normally|often|tends? to|in general|as a rule|historically)\b/i;
+const A_SPAN = new RegExp(`\\b(?:\\d+|${SOME})[- ](?:days|weeks|months|quarters|years)\\b|\\b(?:halv|doubl|tripl)(?:e|es|ed|ing)\\b`, "i");
+
+// Measures a nearby figure is easily passed off as. One may be stated only if a lookup spoke of it.
+const ALSO = [
+  "CASA", "capital adequacy|CRAR", "NPAs?|non-performing", "NIMs?|net interest margins?", "promoters?", "P\\/?S|price[- ]to[- ]sales", "order ?books?|order backlog|backlog",
+  "EBITDA", "ARPU", "AUM|assets under management", "provision coverage", "cost[- ]to[- ]income", "cash flows?", "dividends?", "debt|D\\/E|leverage", "interest cover(?:age)?", "market share", "P\\/?B|price[- ]to[- ]book", "PEG",
+].map((x) => ({ on: new RegExp(`\\b(?:${x})\\b`, "i"), next: new RegExp(`^\\s*(?:of\\s+)?(?:${x})\\b`, "i") }));
+/** A measure the sentence puts on this figure that no lookup mentioned. */
+function unheardOf(r: Read, i: number, facts: string): string | null {
+  const clause = gap(r, i).split(/[;,]|\b(?:and|while|but)\b/i).at(-1)!;
+  const after = r.text.slice(r.nums[i].end);
+  const hit = ALSO.find((x) => (x.on.test(clause) || x.next.test(after)) && !x.on.test(facts));
+  return hit ? (hit.on.exec(clause) ?? hit.next.exec(after))![0].trim() : null;
+}
+
+// "the September 2026 quarter", "the quarter ended 30 Sep 2026", as "sep 2026".
+const MONTH = "(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*";
+const QUARTERS = new RegExp(`\\b${MONTH}\\s+(\\d{4})\\s+quarter\\b|\\bquarter\\s+(?:ended|ending|to)\\s+(?:in\\s+)?(?:\\d{1,2}\\s+)?${MONTH}\\s+(\\d{4})`, "gi");
+const MONTHS = new RegExp(`\\b${MONTH}\\s+(\\d{4})\\b`, "gi");
+const monthsIn = (s: string) => new Set([...s.matchAll(MONTHS)].map((m) => `${m[1]} ${m[2]}`.toLowerCase()));
+
+// "beat the Nifty 50 by 55.1 pts", "trails the Nifty 50 by 77.0 pts": which way, and where the figure starts.
+const LED = /\b(?:(ahead|beat\w*|outperform\w*|outpac\w*)|behind|trail\w*|lag\w*|underperform\w*)\b[^.;,\d]{0,20}?\bnifty\s*50\b[^.;,\d]{0,20}?\bby\s+(?:about\s+)?[+\-−–]?(?=\d)/gi;
+
 /** What is wrong with an answer, in words the model can act on; empty when it may be shown. */
 export function problemsWith(answer: string, given: { facts: string[]; names: string[]; question: string; /** Every covered company, with what else it is called. */ covered?: Record<string, string[]>; /** The reader's baskets the facts are about, by name. */ baskets?: string[] }): string[] {
   const out: string[] = [];
@@ -368,6 +428,8 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
   // "4 of the 6 saved stocks are up": counts that are no institution's.
   const ownCounts = lines.some((l) => l.nums.some((g) => g.mine));
   const ownTotals = new Set(lines.flatMap((l) => l.nums.filter((g) => g.mine && g.total).map((g) => g.n.value)));
+  const factText = given.facts.join("\n");
+  const factMonths = monthsIn(factText);
   const allBaskets = [...new Set(given.baskets)].map((b) => OWN + b);
   const inBaskets = forms.filter((f) => isBasket(f.name));
   const counted = heldCounts || ownCounts;
@@ -377,10 +439,14 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
     const r = read(s, forms);
     const holders = holdersOf(r);
     const theirs = THEIRS.test(s) && !/\bmarket\b/i.test(s);
+    for (const [hit, word, , sign] of s.matchAll(LEAD_BY)) if ((word.toLowerCase() === "ahead") !== (sign === "+")) out.push(`"${hit}" in "${s.trim()}" says one way in words and the other by its sign.`);
     // A basket called "Top buys" is a name, not advice.
     const bare = inBaskets.reduce((x, f) => x.replace(f.re, (hit) => "_".repeat(hit.length)), s);
     const advice = ADVICE.exec(bare) ?? FORECAST.exec(r.text);
     if (advice && !DECLINES.test(s.slice(0, advice.index))) out.push(`This reads as advice or a forecast, which NextResearch does not give: "${s.trim()}"`);
+    if (GENERAL.test(s) && (r.nums.length || A_SPAN.test(s))) out.push(`"${s.trim()}" puts a figure on how things usually go. General knowledge goes in words alone, and a lookup's figure in a sentence of its own.`);
+    if (factMonths.size) for (const m of s.matchAll(QUARTERS)) if (!factMonths.has(`${m[1] ?? m[3]} ${m[2] ?? m[4]}`.toLowerCase())) out.push(`"${m[0]}" is not a quarter the lookups gave.`);
+    const led = [...s.matchAll(LED)].map((m) => ({ at: m.index + m[0].length, way: m[1] ? 1 : -1 }));
     const named = [...new Set(r.names.map((n) => n.name))];
     // "Its ROCE is 77.4%" is about whoever the sentence before named.
     const spoken = allBaskets.length && /\bbaskets?\b/i.test(s);
@@ -395,6 +461,10 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       // "In your G1 basket, MTAR returned 197%": a stock's figure, and the basket's own only right after its name.
       const about = each ? [owner!] : companies.length && companies.length < whole.length && !(owner && isBasket(owner)) ? companies : whole;
       if (asked.some((g) => same({ ...n, unit: "plain" }, g, null)) && (!about.length || AS_A_BAR.test(s))) return;
+      const strange = unheardOf(r, i, factText);
+      if (strange) return void out.push(`The lookups gave no ${strange} figure, so ${n.raw} can't be one: "${s.trim()}"`);
+      const lead = led.find((l) => l.at >= n.at && l.at <= n.end)?.way ?? 0;
+      if (lead && n.sign && n.sign !== lead) return void out.push(`${n.raw} in "${s.trim()}" says one way in words and the other by its sign.`);
       const near = NEAR.exec(r.text.slice(0, n.at))?.[1] ?? null;
       const kind = measure(r, i, false);
       const count = (holders[i] ? heldCounts : ownCounts) && isCount(r, i);
@@ -409,7 +479,7 @@ export function problemsWith(answer: string, given: { facts: string[]; names: st
       const fits = lines.some(
         (l) =>
           (!about.length || !l.about.size || about.some((x) => l.about.has(x))) &&
-          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && !(g.kind && n.unit === "pct" && g.kind !== kinds[i]) && (!count || countFits(g)) && (g.kind === "lead" && ledBy ? (n.sign || ledBy) === g.way && ledBy === g.way : count && !holders[i] ? true : !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s)))),
+          l.nums.some((g) => same(n, g.n, near) && (!kind || !g.measure || kind === g.measure) && !(holders[i] && g.holder && holders[i] !== g.holder) && !(theirs && g.market) && !(lead && g.n.sign && g.n.sign !== lead) && !(g.kind && n.unit === "pct" && g.kind !== kinds[i]) && (!count || countFits(g)) && (g.kind === "lead" && ledBy ? (n.sign || ledBy) === g.way && ledBy === g.way : count && !holders[i] ? true : !(g.way && wayFor(g.deal) && wayFor(g.deal) !== g.way) && !(g.n.sign < 0 && !wayFor(g.deal) && !ANY_FALL.test(s)))),
       );
       if (!fits) out.push(`${n.raw} in "${s.trim()}" is not a figure the lookups gave${about.length ? ` for ${about.join(" or ")}` : ""}${kind || flow || holders[i] ? ", as this sentence puts it" : ""}.`);
     });

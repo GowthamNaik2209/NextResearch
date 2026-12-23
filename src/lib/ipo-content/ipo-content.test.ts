@@ -131,6 +131,8 @@ test("the validator catches prose the live facts have overtaken", () => {
   assert.match(deck((d) => { d.stance.line = "Hard to judge until the price band is set."; }), /until the price band/);
   assert.match(deck((d) => { d.valuationNote = "At the ₹10-11 band it looks cheap."; }), /₹10-11 band/);
   assert.match(deck((d) => { d.live!.subscription = { asOf: "15 Dec", final: true, overall: 12.5 }; d.keyStats[0].sub = "subscribed 9x"; }), /prose says 9x/);
+  // A source's headline is not our prose: a day-1 story keeps its day-1 figure.
+  assert.doesNotMatch(deck((d) => { d.live!.subscription = { asOf: "15 Dec", final: true, overall: 12.5 }; d.sources[0].title = "Day 1: 0.44x Subscribed"; }), /prose says/);
   assert.match(deck((d) => { d.timeline.push({ date: "11 Dec 2026", event: "Issue opens", done: false }); }), /built from live.dates/);
   assert.match(deck((d) => { d.live!.dates.close = "9 Dec 2026"; }), /out of order/);
   // A stored row that dates a deck with no opening or closing day is ignored, not shown broken.

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SignupLink } from "@/components/SignupLink";
 import { track } from "@/lib/analytics";
 import { useSession } from "@/lib/auth-session";
-import { MAX_QUESTION_CHARS, MAX_TURNS, type AskEvent, type AskReply, type AskStatus, type AskTable, type AskTurn, type ReadyContext } from "@/lib/assistant/types";
+import { MAX_QUESTION_CHARS, MAX_TURNS, type AskEvent, type AskReply, type AskTable, type AskTurn, type ReadyContext } from "@/lib/assistant/types";
 import { dropKeptQuestion, keepQuestion, keptQuestion } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
 
@@ -195,19 +195,6 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per question sent, not per render
   }, [sent]);
 
-  const [status, setStatus] = useState<AskStatus | null>(null);
-  useEffect(() => {
-    if (!open) return;
-    let gone = false;
-    fetch("/api/assistant/ask", { cache: "no-store" })
-      .then((r) => r.json() as Promise<AskStatus>)
-      .then((s) => !gone && setStatus(s))
-      .catch(() => {});
-    return () => {
-      gone = true;
-    };
-  }, [open]);
-
   const ctx = ready?.ctx ?? null;
   const asked = new Set(turns.map((t) => t.q));
   const waiting = ctx?.questions.filter((x) => !asked.has(x.q)) ?? [];
@@ -306,9 +293,8 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
           </button>
         </form>
         <p className="mt-2 text-[11px] leading-snug text-ink-soft">
-          In testing: answers can be wrong or missing. AI-written from NextResearch data. Not investment advice. What you type, and your saved stocks or baskets once you ask about them, go to Anthropic, whose AI writes the answers.
+          Beta Stage, written from NextResearch Data, not investment advice.
           {left != null && left <= 5 && ` ${left} left today.`}
-          {status && !status.signedIn && " A free account is needed to type your own."}
         </p>
       </div>
     </div>

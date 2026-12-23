@@ -9,6 +9,7 @@ import { IdeasSection } from "@/components/IdeasSection";
 import { Hero } from "@/components/landing/Hero";
 import { StatsStrip } from "@/components/landing/StatsStrip";
 import { FeaturedThesis } from "@/components/landing/FeaturedThesis";
+import { featuredThesis } from "@/lib/landing/hero";
 import { UpdatesSection } from "@/components/landing/UpdatesSection";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { CompanyFeatures } from "@/components/landing/CompanyFeatures";
@@ -36,9 +37,8 @@ export const revalidate = 900;
 export default async function HomePage() {
   await ensureFinancials();
   const sectors = listSectors();
-  // The sector the hero's buttons open, featured below: Data Center if it has a thesis,
-  // otherwise the first live sector that does.
-  const featured = sectors.find((s) => s.slug === "datacenter" && s.thesisSummary?.length) ?? sectors.find((s) => s.thesisSummary?.length && !s.muted);
+  // A different thesis each day, from the first rebuild after midnight in India.
+  const featured = featuredThesis(sectors);
 
   return (
     <>
@@ -49,7 +49,7 @@ export default async function HomePage() {
       <IndustrySheetProvider items={sheetIndustries()}>
       <main className="flex-1">
         <section className="border-b border-line">
-          <Hero slug={featured?.slug ?? "datacenter"} staging={stagingSessionUser()} />
+          <Hero slug="datacenter" staging={stagingSessionUser()} />
           <div className="max-md:hidden">
             <StatsStrip stats={getPlatformStats()} staging={stagingSessionUser()} />
           </div>

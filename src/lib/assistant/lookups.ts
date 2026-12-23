@@ -85,6 +85,17 @@ export function basketNamed(where: string): string | null {
 /** The reader's stocks in one place, and how the facts call them. */
 type Mine = { stocks: Saved[]; place: string; title: string; /** "saved stocks" on the watchlist. */ kind: "saved " | ""; link: AskLink };
 
+/**
+ * What to tell the model when it looked in the watchlist and the reader has a basket named after it: "my watchlist
+ * basket" (the name the site itself gives a basket made from the watchlist) is that basket, not the watchlist.
+ */
+const POINTER_MS = 1_500;
+export async function alsoABasket(where: string, own?: Own): Promise<string | null> {
+  if (!own || !isWatchlist(where)) return null;
+  const named = ((await within(own.baskets(), POINTER_MS)) ?? []).filter((b) => /\bwatch[-\s]?lists?\b/i.test(b.name));
+  return named.length ? `These are the saved stocks on the watchlist. The reader also has ${named.length === 1 ? "a basket" : "baskets"} called ${named.slice(0, 5).map(called).join(", ")}: if the question says basket, this is the wrong list, so look again with "basket: ${plain(named[0])}" as the place.` : null;
+}
+
 /** The saved stocks or one basket's, or why there are none to look at: never the whole market in their place. Null: `where` is no list of the reader's. */
 async function ownStocks(where: string, own?: Own): Promise<Mine | Lookup | null> {
   if (isWatchlist(where)) {
@@ -188,7 +199,7 @@ function sectorFacts(slug: string, facts: string[], names: Set<string>) {
     const shown = listed.slice(0, 12);
     facts.push(`${s.category === "index" ? "Industry group" : "Layer"} "${z.label}"${shown.length ? `: ${shown.join(", ")}${listed.length > shown.length ? ` and ${listed.length - shown.length} more` : ""}` : ": no listed covered company"}.`);
   }
-  for (const sc of listScenarios(slug).slice(0, 8)) {
+  for (const sc of listScenarios(slug)) {
     const zones = scenarioZoneImpacts(s, sc).slice(0, 3).map((z) => `${z.label} (${z.effect})`);
     const cs = scenarioCompanies(s, sc).slice(0, 5);
     cs.forEach((c) => names.add(c.name));
@@ -281,30 +292,60 @@ function partOfMarket(word: string): { has: (ticker: string) => boolean; what: s
   return { has: inLayer(narrow ? slug! : undefined), what: `in a layer called "${w}"${narrow ? ` of ${name}` : ""}` };
 }
 
+/** An industry's layers a word names. One several layers share takes them all: "bank" is the large, public-sector, private and small finance banks. */
+function layersCalled(slug: string, word: string) {
+  const want = word.trim().toLowerCase();
+  const zones = getSector(slug)!.zones;
+  const one = zones.find((x) => x.id === want || x.label.toLowerCase() === want);
+  return one ? [one] : zones.filter((x) => x.label.toLowerCase().includes(want.replace(/s$/, "")));
+}
+const noLayer = (slug: string, word: string) => NOTHING(`${getSector(slug)!.name} has no layer called "${word.slice(0, 60)}". Its layers: ${getSector(slug)!.zones.map((x) => x.label).join(", ")}.`);
+
 const metricsFor = (ids: string[]): ProMetric[] => [...new Set(ids)].map((id) => PRO_METRIC_BY_ID.get(id)).filter((m): m is ProMetric => !!m).slice(0, MAX_COLUMNS);
-const cell = (m: ProMetric, r: ProRow) => formatCell(m, r.values[m.id] ?? null).text;
+/** A figure as an answer shows it: a change measured in percentage points says points, never "%". */
+const shownAs = (m: ProMetric, v: ProRow["values"][string]) => formatCell(m.format === "signedPct" && /percentage points/i.test(m.note) ? { ...m, format: "signedPts" } : m, v).text;
+const cell = (m: ProMetric, r: ProRow) => shownAs(m, r.values[m.id] ?? null);
 const asDay = (iso: string) => (/^\d{4}-\d\d-\d\d/.test(iso) ? fmtDay(iso) : iso);
 
 /** A shown figure is blank only because the table was not finished. */
 const waiting = (rows: ProRow[], cols: ProMetric[]) => rows.some((r) => cols.some((m) => cell(m, r) === NA && (!r.why[m.id] || /loading/i.test(r.why[m.id]))));
 
 /** "HBL Engineering (Backup power) | ROCE 59.3% | P/E 34.5x": its layer in the industry, with why a figure is blank and any one-off note. */
-function rowLine(r: ProRow, cols: ProMetric[]): string {
+function rowLine(r: ProRow, cols: ProMetric[], filed?: string): string {
   const parts = cols.map((m) => {
     const t = cell(m, r);
     if (t === NA) return `${m.label}: none (${r.why[m.id] ?? "still loading"})`;
     return `${m.label} ${t}${r.flag?.[m.id] ? ` (one-off: ${r.flag[m.id]})` : ""}`;
   });
-  return [r.layer ? `${r.name} (${r.layer})` : r.name, ...parts].join(" | ");
+  return [r.layer ? `${r.name} (${r.layer})` : r.name, ...parts, ...(filed ? [`holdings filed for: ${filed}`] : [])].join(" | ");
 }
 
-function drawTable(title: string, rows: ProRow[], cols: ProMetric[], asOf: string, note: string | null): AskTable {
+// Who holds a company comes from its quarterly filing, not from the day of the prices beside it.
+const FILED = "Holdings are from each company's latest quarterly shareholding filing.";
+const isHolding = (m: ProMetric) => m.group === "own";
+/** The day a list of figures is as of, in words. */
+const datedAs = (cols: ProMetric[], asOf: string) => [...(cols.every(isHolding) ? [] : [`Figures as of ${asDay(asOf)}.`]), ...(cols.some(isHolding) ? [FILED] : [])].join(" ");
+
+/** The quarter each company's shown holdings were filed for, in words; without those that can't be told. */
+async function filedFor(rows: ProRow[], cols: ProMetric[]): Promise<Map<string, string>> {
+  if (!cols.some(isHolding)) return new Map();
+  const got = await within(flowsOfStocks(rows, "3M"), FILED_MS);
+  const by = new Map(rows.map((r) => [r.ticker, r]));
+  // The table and this read keep their own copies: a quarter is given only where both hold the same filing.
+  const agrees = (a: unknown, b: number | null) => typeof a !== "number" || (b != null && Math.abs(a - b) < 0.05);
+  return new Map((got?.rows ?? []).flatMap((r) => { const v = by.get(r.ticker)?.values; return r.latest && v && agrees(v.fii, r.latest.fii) && agrees(v.dii, r.latest.dii) ? [[r.ticker, filedIn(r.latest.quarter)] as const] : []; }));
+}
+const FILED_MS = 3_000;
+
+function drawTable(title: string, rows: ProRow[], cols: ProMetric[], asOf: string, note: string | null, filed: Map<string, string>): AskTable {
+  const quarters = new Set(rows.map((r) => filed.get(r.ticker)));
+  const [quarter] = quarters;
   return {
     title,
     columns: ["Company", ...cols.map((m) => m.label)],
     rows: rows.map((r) => ({ name: r.name, href: getCompanyPage(companySlug(r.ticker)) ? `/company/${companySlug(r.ticker)}` : null, cells: cols.map((m) => cell(m, r)) })),
-    asOf: asDay(asOf),
-    note,
+    asOf: cols.every(isHolding) ? null : asDay(asOf),
+    note: [cols.some(isHolding) ? (quarters.size === 1 && quarter ? `Holdings: ${quarter}.` : FILED) : "", note].filter(Boolean).join(" ") || null,
   };
 }
 
@@ -366,11 +407,8 @@ export async function rankCompanies(i: RankInput, own?: Own): Promise<Lookup> {
   let layer: string | null = null;
   if (slug && i.layer.trim()) {
     const want = i.layer.trim().toLowerCase();
-    const zones = getSector(slug)!.zones;
-    const one = zones.find((x) => x.id === want || x.label.toLowerCase() === want);
-    // A word several layers share takes them all: "bank" is the large, public-sector, private and small finance banks.
-    const some = one ? [one] : zones.filter((x) => x.label.toLowerCase().includes(want.replace(/s$/, "")));
-    if (!some.length) return NOTHING(`${place} has no layer called "${i.layer.slice(0, 60)}". Its layers: ${getSector(slug)!.zones.map((x) => x.label).join(", ")}.`);
+    const some = layersCalled(slug, i.layer);
+    if (!some.length) return noLayer(slug, i.layer);
     const by = new Map<string, Row>();
     for (const z of some) for (const r of layerRows(rows, z.id).rows) if (!by.has(r.ticker)) by.set(r.ticker, { ...r, layer: z.label });
     rows = [...by.values()];
@@ -389,7 +427,7 @@ export async function rankCompanies(i: RankInput, own?: Own): Promise<Lookup> {
       const v = FALLS.has(m.id) && f.value >= 0 ? Math.abs(raw) : raw;
       return f.op === "above" ? v > f.value : v < f.value;
     });
-    facts.push(`Kept only companies with ${m.label} ${f.op} ${formatCell(m, f.value).text}.`);
+    facts.push(`Kept only companies with ${m.label} ${f.op} ${shownAs(m, f.value)}.`);
   }
   const fall = FALLS.has(sort.id);
   const size = (r: ProRow) => (fall ? Math.abs(r.values[sort.id] as number) : (r.values[sort.id] as number));
@@ -411,10 +449,11 @@ export async function rankCompanies(i: RankInput, own?: Own): Promise<Lookup> {
   }
   const shown = ranked.slice(0, Math.min(MAX_ROWS, Math.max(1, Math.round(i.limit) || 5)));
   const cols = metricsFor([sort.id, ...i.columns]);
+  const filed = await filedFor(shown, cols);
 
   const title = `${layer ? `${layer}, ` : ""}${slug ? place : mine ? mine.title : "All covered companies"}: ${fall ? (i.order === "lowest" ? "smallest" : "deepest") : i.order} ${sort.label}`;
-  facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. Figures as of ${asDay(got.asOf)}.`);
-  shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols)}`));
+  facts.unshift(`${title}. ${from} listed covered companies looked at, ${ranked.length} ranked, ${shown.length} shown. ${datedAs(cols, got.asOf)}`);
+  shown.forEach((r, n) => facts.push(`${n + 1}. ${rowLine(r, cols, filed.get(r.ticker))}`));
   facts.push(...leftOut);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
   const partial = got.partial && waiting(shown, cols);
@@ -422,7 +461,7 @@ export async function rankCompanies(i: RankInput, own?: Own): Promise<Lookup> {
   return {
     facts,
     names: [...shown, ...oneOff.slice(0, 5), ...(blank.length <= 5 ? blank : [])].map((r) => r.name),
-    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: ${DISTORTED}.` : partial ? STILL_LOADING : null),
+    table: drawTable(title, shown, cols, got.asOf, oneOff.length ? `${oneOff.length} left out: ${DISTORTED}.` : partial ? STILL_LOADING : null, filed),
     links: slug ? [sectorLink(slug)] : mine ? [mine.link] : shown.slice(0, 2).map((r) => companyLink(r.ticker, r.name)),
   };
 }
@@ -463,7 +502,8 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
     partial ||= t.partial;
   }
   if (!rows.length) return NOTHING("Those companies could not be read just now.");
-  const facts = [`${rows.length} covered companies side by side. Figures as of ${asDay(asOf)}.`, ...rows.map((r) => rowLine(r, cols)), ...notes];
+  const filed = await filedFor(rows, cols);
+  const facts = [`${rows.length} covered companies side by side. ${datedAs(cols, asOf)}`, ...rows.map((r) => rowLine(r, cols, filed.get(r.ticker))), ...notes];
   if (missing.length) facts.push(`No covered company matched ${missing.map((x) => `"${x}"`).join(", ")}: try the full name or ticker.`);
   if (unreadable.length) facts.push(`Could not be read just now: ${unreadable.join(", ")}.`);
   for (const m of cols) facts.push(`${m.label}: ${m.note}`);
@@ -472,7 +512,7 @@ export async function compareCompanies(i: CompareInput): Promise<Lookup> {
   return {
     facts,
     names: rows.map((r) => r.name),
-    table: drawTable(rows.map((r) => r.name).join(" vs "), rows, cols, asOf, partial ? STILL_LOADING : null),
+    table: drawTable(rows.map((r) => r.name).join(" vs "), rows, cols, asOf, partial ? STILL_LOADING : null, filed),
     links: rows.slice(0, 3).map((r) => companyLink(r.ticker, r.name)),
   };
 }
@@ -623,11 +663,18 @@ async function stockFlows(period: Period, stocks: Saved[], company: AskLink | nu
   };
 }
 
-/** Foreign and domestic institutions' net buying, and whose stakes moved most in an industry. */
-export async function fundFlows(period: string, where: string, own?: Own): Promise<Lookup> {
+/** Foreign and domestic institutions' net buying, and whose stakes moved most in an industry or in the `layer` of it asked about. */
+export async function fundFlows(period: string, where: string, own?: Own, layer = ""): Promise<Lookup> {
   if (!isPeriod(period)) return NOTHING(`The period must be one of ${PERIODS.join(", ")}.`);
   const mine = await ownStocks(where, own);
-  if (mine) return "facts" in mine ? mine : stockFlows(period, mine.stocks, null, mine);
+  if (mine) {
+    if ("facts" in mine) return mine;
+    if (!layer.trim()) return stockFlows(period, mine.stocks, null, mine);
+    const part = partOfMarket(layer);
+    const stocks = mine.stocks.filter((s) => part.has(s.ticker));
+    if (!stocks.length) return { ...NOTHING(`No stock in ${mine.place} is ${part.what}.`), links: [mine.link] };
+    return stockFlows(period, stocks, null, { ...mine, title: `${mine.title}, ${layer.trim().slice(0, 40)}`, place: `the part of ${mine.place} ${part.what}` });
+  }
   const key = resolveKey(where);
   const page = key?.startsWith("company:") ? getCompanyPage(key.slice(8)) : null;
   const slugOf = /^all$/i.test(where.trim()) ? null : resolveSector(where);
@@ -647,9 +694,16 @@ export async function fundFlows(period: string, where: string, own?: Own): Promi
     const fits = couldBe(where).map((f) => f.name);
     return NOTHING(fits.length ? `"${where.slice(0, 80)}" could be ${fits.join(", ")}: ask for the one meant.` : `"${where.slice(0, 80)}" is not a covered company, industry, policy or index.`);
   }
-  const d = await within(getFlowsData(period, slug));
+  const some = slug && layer.trim() ? layersCalled(slug, layer) : [];
+  if (slug && layer.trim() && !some.length) return noLayer(slug, layer);
+  const part = slug || !layer.trim() ? null : partOfMarket(layer);
+  const inside = (ticker: string) => (part ? part.has(ticker) : !some.length || (getCompanyPage(companySlug(ticker))?.appearances ?? []).some((a) => a.sectorSlug === slug && some.some((z) => z.label === a.zoneLabel)));
+  // An industry's view leaves out companies on its edge, some of them in the very layer asked about: with a layer, that alone decides.
+  const d = await within(getFlowsData(period, some.length ? undefined : slug));
   if (!d) return NOTHING("Fund flows could not be read just now.");
   const facts: string[] = [];
+  if (some.length) facts.push(`Only the companies of ${getSector(slug!)!.name} in ${some.map((z) => z.label).join(", ")}; the whole market's figures are not theirs.`);
+  if (part) facts.push(`Only the companies ${part.what}; the whole market's figures are not theirs.`);
   const names = new Set<string>();
   if (page) facts.push(`"${where.slice(0, 60)}" is read as the industry ${getSector(slug!)!.name}; the company ${page.name} can be asked for by its full name.`);
   if (d.cash) {
@@ -661,9 +715,12 @@ export async function fundFlows(period: string, where: string, own?: Own): Promi
     const say = (x: (typeof r)[number]) => `${x.sector} ${signedCroreShort(x.netCr)}`;
     facts.push(`Foreign investors by sector (NSDL's own sector names), ${fmtDay(d.sectors.from)} to ${fmtDay(d.sectors.to)}: most bought ${r.slice(0, 5).map(say).join(", ")}; most sold ${r.slice(-5).reverse().map(say).join(", ")}.`);
   }
-  const place = slug ? getSector(slug)!.name : "covered companies";
+  // A layer's name stays out of the companies' own lines: "insurers" in one would read as the holder of the stake.
+  const place = some.length || part ? "these companies" : slug ? getSector(slug)!.name : "covered companies";
+  const stakes = (d.stakes?.rows ?? []).filter((r) => inside(r.ticker)).map((r) => ({ ...r, name: ourName(r.ticker, r.name) }));
+  if ((some.length || part) && d.stakes && !stakes.length) facts.push(`No shareholding filing to compare over ${period} in ${place}.`);
   for (const [who, get] of [["Foreign", (r: { dFii: number | null }) => r.dFii], ["Domestic", (r: { dDii: number | null }) => r.dDii]] as const) {
-    const moved = (d.stakes?.rows ?? []).filter((r) => get(r as never) != null).sort((a, b) => get(b as never)! - get(a as never)!);
+    const moved = stakes.filter((r) => get(r as never) != null).sort((a, b) => get(b as never)! - get(a as never)!);
     if (!moved.length) continue;
     for (const [word, list] of [["added", moved.filter((r) => get(r as never)! > 0).slice(0, 5)], ["cut", moved.filter((r) => get(r as never)! < 0).slice(-5).reverse()]] as const) {
       for (const r of list) {
@@ -672,7 +729,7 @@ export async function fundFlows(period: string, where: string, own?: Own): Promi
       }
     }
   }
-  for (const x of (d.deals ?? []).slice(0, 6)) {
+  for (const x of (d.deals ?? []).filter((x) => inside(x.ticker)).slice(0, 6).map((x) => ({ ...x, name: ourName(x.ticker, x.name) }))) {
     names.add(x.name);
     facts.push(dealLine(x));
   }

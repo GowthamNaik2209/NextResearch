@@ -8,12 +8,12 @@ import { periodFigures } from "@/lib/baskets/periods";
 import { basketSymbolChart } from "@/lib/prices/store";
 import { findSupplierByTicker } from "@/lib/sector-content";
 import { flowsForStocks, flowsOfStocks, getFlowsData } from "@/lib/flows/query";
-import { signedPct } from "@/lib/format";
+import { fmtDay, signedPct } from "@/lib/format";
 import { listCompanyPages } from "@/lib/sector-content/companies";
-import { askQuestion } from "./ask";
+import { asFact, askQuestion, tidy } from "./ask";
 import { problemsWith } from "./check";
-import { systemPrompt, type Msg, type Reply, type Send } from "./claude";
-import { fundFlows, isWatchlist, latestNews, ownBasketReturns, rankCompanies, sinceSaved, basketNamed, type RankInput } from "./lookups";
+import { runTool, systemPrompt, type Msg, type Reply, type Send } from "./claude";
+import { compareCompanies, fundFlows, isWatchlist, latestNews, ownBasketReturns, rankCompanies, sinceSaved, basketNamed, type RankInput } from "./lookups";
 import { coveredNames } from "./names";
 import { MAX_TABLE_ROWS, type Own, type OwnBasket, type Saved } from "./types";
 import { ownOf } from "./own";
@@ -347,4 +347,84 @@ test("a few stocks' stakes and deals read alone are the whole market's own", asy
   } finally {
     Date.now = now;
   }
+});
+
+// ------------------------------------------------------------------ from the real-AI test of 23 Dec 2026
+
+test("stake changes in a layer are of every company in it, and of no other", async () => {
+  // Read once first, as in before(): the lookup's own time limit is for a server beside the database.
+  const page = new Map(listCompanyPages().map((p) => [p.ticker, p.name]));
+  const all = (await getFlowsData("3M"))!.stakes!.rows.map((x) => ({ ...x, name: page.get(x.ticker) ?? x.name }));
+  const inLayers = (slug: string, word: RegExp) => new Set(listCompanyPages().filter((p) => p.appearances.some((a) => a.sectorSlug === slug && word.test(a.zoneLabel))).map((p) => p.name));
+  for (const [slug, layer, word] of [["banks", "bank", /bank/i], ["fmcg", "Distributors, modern trade & quick commerce", /^Distributors, modern/], ["datacenter", "Structured & Power Cabling", /^Structured & Power/]] as const) {
+    const members = inLayers(slug, word);
+    const r = await fundFlows("3M", slug, undefined, layer);
+    const ranked = all.filter((x) => members.has(x.name) && x.dFii != null).sort((a, b) => b.dFii! - a.dFii!);
+    assert.ok(ranked.length > 0, slug);
+    assert.deepEqual(r.names.filter((n) => !members.has(n)), [], slug);
+    const added = r.facts.filter((f) => /^Foreign institutions added most/.test(f)).map((f) => /: (.+?) \+/.exec(f)![1]);
+    assert.deepEqual(added, ranked.filter((x) => x.dFii! > 0).slice(0, 5).map((x) => x.name), slug);
+  }
+  assert.match((await fundFlows("3M", "banks", undefined, "shipyard")).facts[0], /has no layer called "shipyard"/);
+  const part = await fundFlows("1M", "watchlist", mine, "bank");
+  assert.deepEqual(part.table!.rows.map((x) => x.name), ["Axis Bank"]);
+  assert.match(part.table!.title, /^Your watchlist, bank: /);
+  assert.match(part.facts[0], /^The part of the reader's watchlist .*: 1 saved stock\./);
+  assert.equal((await fundFlows("1M", "watchlist", mine, "steel")).empty, true);
+});
+
+test("a layer of insurers does not make foreign holders' figures anyone's", async () => {
+  const r = await fundFlows("3M", "insurance", undefined, "Standalone health insurers");
+  const line = r.facts.map((f) => /^Foreign institutions (added|cut) most in these companies: (.+?) ([+−])([\d.]+) pts/.exec(f)).find(Boolean)!;
+  const say = (who: string) => `${who} institutions ${line[1]} their stake in ${line[2]} by ${line[4]} pts.`;
+  const given = { facts: r.facts, names: r.names, question: "", covered: coveredNames() };
+  assert.deepEqual(problemsWith(say("Foreign"), given), []);
+  assert.notDeepEqual(problemsWith(say("Domestic"), given), []);
+});
+
+test("looking in the watchlist says so when the reader has a basket named after it", async () => {
+  for (const [name, input] of [["fund_flows", { period: "1M", where: "watchlist", layer: "" }], ["rank_companies", RANK], ["latest_news", { about: "watchlist", kind: "news" }]] as const) {
+    assert.match((await runTool(name, input, maker)).facts[0], /called "My watchlist basket".*"basket: My watchlist basket"/, name);
+    assert.doesNotMatch((await runTool(name, input, mine)).facts.join(" "), /wrong list/, name);
+  }
+  assert.doesNotMatch((await runTool("fund_flows", { period: "1M", where: "basket: watchlist", layer: "" }, maker)).facts.join(" "), /wrong list/);
+  assert.match((await runTool("fund_flows", { period: "1M", where: "basket: watchlist", layer: "" }, maker)).table!.title, /^My watchlist basket/);
+  // Unreadable baskets don't take the watchlist's answer with them.
+  assert.equal((await runTool("fund_flows", { period: "1M", where: "watchlist", layer: "" }, own(async () => pick(...MINE), null))).table!.rows.length, MINE.length);
+});
+
+test("holdings carry their filing, not the day of the prices, and their changes are in points", async () => {
+  const held = await compareCompanies({ companies: ["HAL"], columns: ["fii", "dii", "dFii"] });
+  assert.equal(held.table!.asOf, null);
+  const [row] = (await flowsOfStocks(pick("HAL"), "3M")).rows;
+  assert.equal(held.table!.note, `Holdings: quarter ended ${fmtDay(row.latest!.quarter)}.`);
+  assert.deepEqual(problemsWith(`FII holding in HAL is ${held.table!.rows[0].cells[0]}, as of the quarter ended ${fmtDay(row.latest!.quarter)}.`, { facts: held.facts, names: held.names, question: "", covered: coveredNames() }), []);
+  assert.match(held.table!.rows[0].cells[2], / pts$/);
+  assert.doesNotMatch(held.facts[0], /as of/);
+  const both = await compareCompanies({ companies: ["HAL"], columns: ["pe", "fii"] });
+  assert.ok(both.table!.asOf);
+  assert.match(both.table!.note!, /^Holdings: quarter ended /);
+  const prices = await compareCompanies({ companies: ["HAL"], columns: ["pe", "mcap"] });
+  assert.equal(prices.table!.note, null);
+});
+
+test("a slow read of the baskets does not hold up the watchlist", async () => {
+  await fundFlows("1M", "watchlist", mine);
+  const from = Date.now();
+  const r = await runTool("fund_flows", { period: "1M", where: "watchlist", layer: "" }, { watchlist: mine.watchlist, baskets: () => new Promise(() => {}) });
+  assert.equal(r.table!.rows.length, MINE.length);
+  assert.ok(Date.now() - from < 5_000);
+});
+
+test("a lead whose word and sign disagree is refused, and an earlier answer keeps its direction", () => {
+  const given = { facts: ["Fino Payments Bank | 1Y vs Nifty 50 −55.1 pts", "Satin Creditcare | 1Y vs Nifty 50 +77.0 pts"], names: ["Fino Payments Bank", "Satin Creditcare"], question: "" };
+  for (const ok of ["Fino Payments Bank is behind the Nifty 50 by −55.1 pts.", "Satin Creditcare is ahead of the Nifty 50 by +77.0 pts."]) assert.deepEqual(problemsWith(ok, given), [], ok);
+  for (const bad of ["Fino Payments Bank is ahead of the Nifty 50 by −55.1 pts.", "Satin Creditcare is behind the Nifty 50 by +77.0 pts."]) assert.notDeepEqual(problemsWith(bad, given), [], bad);
+  for (const a of ["It is behind the Nifty 50 by −2.8 pts.", "It is ahead of the Nifty 50 by +55.6 pts."]) assert.equal(asFact(tidy(a)), a);
+});
+
+test("a lead is not given its sign twice, and nothing else in an answer changes", () => {
+  assert.equal(tidy("It returned -5.1%, behind the Nifty 50 by -2.8 pts."), "It returned −5.1%, behind the Nifty 50 by 2.8 pts.");
+  assert.equal(tidy("G1 returned +53.3%, ahead of the Nifty 50 by +55.6 pts."), "G1 returned +53.3%, ahead of the Nifty 50 by 55.6 pts.");
+  for (const same of ["Its FII stake fell by −3.2 points.", "FY22-26 growth was 12%, over a 3-year period.", "Net selling was −₹2,534 Cr on 22 Dec 2026."]) assert.equal(tidy(same), same);
 });
