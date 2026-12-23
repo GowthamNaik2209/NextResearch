@@ -199,7 +199,7 @@ function sectorFacts(slug: string, facts: string[], names: Set<string>) {
     const shown = listed.slice(0, 12);
     facts.push(`${s.category === "index" ? "Industry group" : "Layer"} "${z.label}"${shown.length ? `: ${shown.join(", ")}${listed.length > shown.length ? ` and ${listed.length - shown.length} more` : ""}` : ": no listed covered company"}.`);
   }
-  for (const sc of listScenarios(slug).slice(0, 8)) {
+  for (const sc of listScenarios(slug)) {
     const zones = scenarioZoneImpacts(s, sc).slice(0, 3).map((z) => `${z.label} (${z.effect})`);
     const cs = scenarioCompanies(s, sc).slice(0, 5);
     cs.forEach((c) => names.add(c.name));
