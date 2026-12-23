@@ -13,16 +13,19 @@ map) beside it, and gives a first step to someone who has nothing to search for.
 - Headline "Who gets paid when India builds?" and one line under it (a shorter one on phones).
 - Tablet and desktop: "Explore an industry" (the featured map with its switcher open), "See how it
   works" (`#how`), "Free to explore, no sign-up needed."
-- Search, then three example questions that link to pages which answer them:
-  - Who gets paid for AI data centers? -> `/sector/datacenter` (owner's choice over the what-if map)
-  - Who is exposed if China curbs rare earths? -> `/sector/rareearth/explore?scenario=china-curbs-return`
-  - Which companies supply several industries? -> `/connections`
+- Search, then three example questions that link to pages which answer them. A new set each day
+  (owner, 23 Dec 2026): one "who gets paid" industry, one what-if, one tool, each from its own list
+  in `lib/landing/hero.ts`.
 - "Jump to" links in place of the five quick buttons.
 - On the right, still pictures of three live maps with tabs. Not on phones.
 - One strip in place of the four big numbers: listed companies and themes (computed), and the 8 am
   weekday email as the reason to sign up. No line about price refreshes (owner).
 - Phones: three steps, headline, one line, search, questions in a sideways row, one sign-up line.
 - Sign-up lines are for signed-out visitors only.
+- Below, on tablet and desktop: today's featured thesis (owner, 23 Dec 2026), a different industry or
+  policy each day until all have had a turn, on a green and gold card of its own (`.thesis-card`).
+  The hero's buttons stay on the data center map.
+- "Today" is the day in India. The page rebuilds every 15 minutes, so both change soon after midnight.
 - The share card and link preview use the new headline. The search-engine title does not change.
 
 ## Approaches considered

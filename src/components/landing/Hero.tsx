@@ -4,7 +4,7 @@ import { SignedOutOnly } from "@/components/SignedOutOnly";
 import { SignupLink } from "@/components/SignupLink";
 import { HIDE_WHEN_HINTED_IN } from "@/lib/auth-hint";
 import type { SessionUser } from "@/lib/auth-session";
-import { HERO_QUESTIONS } from "@/lib/landing/hero";
+import { heroQuestions } from "@/lib/landing/hero";
 import { SITE_HEADLINE } from "@/lib/site";
 import { HeroMaps } from "./HeroMaps";
 
@@ -57,7 +57,7 @@ export function Hero({ slug, staging = null }: Props) {
         </div>
         {/* Phones: one row that scrolls sideways, to the edge of the screen. */}
         <nav aria-label="Example questions" className="scrollbar-none -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-          {HERO_QUESTIONS.map((q) => (
+          {heroQuestions().map((q) => (
             <Link key={q.href} href={q.href} className="inline-flex min-h-11 flex-none items-center rounded-full border border-btn px-3.5 text-sm font-medium text-ink hover:bg-accent/10 md:min-h-9">
               {q.text}
             </Link>
