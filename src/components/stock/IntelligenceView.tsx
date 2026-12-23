@@ -199,10 +199,9 @@ function streakLine(s: StakeTrend): string {
     .join(" · ");
 }
 
-function HoldingRow({ label, color, values, change }: { label: string; color: string; values: { quarter: string; v: number | null }[]; change: number | null }) {
+function HoldingRow({ label, color, values, change, tipFor }: { tipFor: ReturnType<typeof useSegmentTip>["tipFor"]; label: string; color: string; values: { quarter: string; v: number | null }[]; change: number | null }) {
   const max = Math.max(0.01, ...values.map((x) => x.v ?? 0));
   const latest = values.at(-1)?.v ?? null;
-  const { tipFor, tipNode } = useSegmentTip();
   return (
     <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_3.5rem_3.5rem] items-end gap-2 text-xs">
       <span className="pb-0.5 text-ink-soft">{label}</span>
@@ -214,7 +213,6 @@ function HoldingRow({ label, color, values, change }: { label: string; color: st
           </div>
         ))}
       </div>
-      {tipNode}
       <span className="pb-0.5 text-right font-mono text-ink">{latest == null ? "—" : `${latest.toFixed(2)}%`}</span>
       <span className={"pb-0.5 text-right font-mono " + tone(change)}>{change == null ? "" : pts(change)}</span>
     </div>
@@ -227,6 +225,8 @@ function dealWho(g: DealGroup): string {
 
 function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: DealGroup[] }) {
   const [all, setAll] = useState(false);
+  // One label for all four rows, so a second tap moves it.
+  const { tipFor, tipNode } = useSegmentTip();
   const shown = all ? deals : deals.slice(0, 5);
   const q = stakes?.quarters ?? [];
   return (
@@ -238,11 +238,12 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
         <>
           <p className="mb-3 text-[13px] leading-snug text-ink">{streakLine(stakes)}</p>
           <div className="flex flex-col gap-2">
-            <HoldingRow label="FII" color="bg-fii" values={q.map((x) => ({ quarter: x.quarter, v: x.fii }))} change={stakes.change.fii} />
-            <HoldingRow label="DII" color="bg-dii" values={q.map((x) => ({ quarter: x.quarter, v: x.dii }))} change={stakes.change.dii} />
-            {q.some((x) => x.promoters != null) && <HoldingRow label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
-            {q.some((x) => x.public != null) && <HoldingRow label="Public" color="bg-ink-soft" values={q.map((x) => ({ quarter: x.quarter, v: x.public }))} change={stakes.change.public} />}
+            <HoldingRow tipFor={tipFor} label="FII" color="bg-fii" values={q.map((x) => ({ quarter: x.quarter, v: x.fii }))} change={stakes.change.fii} />
+            <HoldingRow tipFor={tipFor} label="DII" color="bg-dii" values={q.map((x) => ({ quarter: x.quarter, v: x.dii }))} change={stakes.change.dii} />
+            {q.some((x) => x.promoters != null) && <HoldingRow tipFor={tipFor} label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
+            {q.some((x) => x.public != null) && <HoldingRow tipFor={tipFor} label="Public" color="bg-ink-soft" values={q.map((x) => ({ quarter: x.quarter, v: x.public }))} change={stakes.change.public} />}
           </div>
+          {tipNode}
           <p className="mt-1.5 text-[10.5px] text-ink-soft">
             {q.length > 1 ? `Quarters ${quarterLong(q[0].quarter)} to ${quarterLong(stakes.latest.quarter)}` : `${quarterLong(stakes.latest.quarter)} quarter`}. Each row&rsquo;s bars show that holder&rsquo;s own trend; the change is in percentage points vs the quarter before.
           </p>

@@ -145,7 +145,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     if (r.stop_reason !== "end_turn") return give(String(r.stop_reason), UNSURE);
 
     const w = parse(r);
-    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }).concat(takesBack(w.answer, question) ?? []) : ["The reply was not in the asked-for form."];
+    problems = w ? problemsWith(w.answer, { facts, names, baskets, covered: coveredNames(), question }).concat((past.messages.length ? takesBack(w.answer, question) : null) ?? []) : ["The reply was not in the asked-for form."];
     if (w && !problems.length) {
       const reply: AskReply = { answer: tidy(w.answer), ai: true, table: tables.get(w.table) ?? null, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null };
       const lack = rewrites === 0 ? opensOnALack(w.answer, question) : null;

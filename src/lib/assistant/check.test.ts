@@ -339,9 +339,13 @@ test("a reply that takes back an earlier one unasked is caught", () => {
   for (const s of [
     "My earlier reply on the liquidity crunch gave what-if details I had not checked against NextResearch's lookups, so please set those aside.",
     "Karnataka Bank led. Please set that aside and open the Nifty 50 page.",
-    "I haven't verified the figures above.",
+    "I haven’t verified the figures above.",
+    "Please ignore what I said earlier about NBFCs.",
+    "My answer above was not checked.",
+    "I've not verified those details.",
   ]) assert.ok(takesBack(s, q), s);
-  for (const s of ["Karnataka Bank saw the largest addition, against an earlier quarter.", "ITC's previous quarter was weaker, and lenders set aside more for bad loans."]) assert.equal(takesBack(s, q), null, s);
+  for (const s of ["Karnataka Bank saw the largest addition, against an earlier quarter.", "ITC's previous quarter was weaker, and lenders set aside more for bad loans.", "Banks earn less on those reserves because they must set them aside.", "The first response to a rate cut is usually a fall in deposit rates."]) assert.equal(takesBack(s, q), null, s);
   assert.equal(takesBack("My earlier answer used the Nifty 50 page.", "Where did your earlier answer come from?"), null);
+  for (const asks of ["Why did you say NBFCs get hurt?", "Is that right?", "Where did you get that figure?"]) assert.equal(takesBack("My earlier answer used the Nifty 50 page.", asks), null, asks);
   assert.equal(takesBack("The previous reply gave the 1Y return.", "Are you sure? That looks wrong"), null);
 });
