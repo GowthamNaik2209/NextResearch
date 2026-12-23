@@ -6,14 +6,14 @@ import { backtestBasket } from "@/lib/baskets/run";
 import { heldStrategy } from "@/lib/baskets/strategy";
 import { periodFigures } from "@/lib/baskets/periods";
 import { basketSymbolChart } from "@/lib/prices/store";
-import { findSupplierByTicker } from "@/lib/sector-content";
+import { findSupplierByTicker, getSector } from "@/lib/sector-content";
 import { flowsForStocks, flowsOfStocks, getFlowsData } from "@/lib/flows/query";
 import { signedPct } from "@/lib/format";
 import { listCompanyPages } from "@/lib/sector-content/companies";
-import { askQuestion } from "./ask";
+import { askQuestion, tidy } from "./ask";
 import { problemsWith } from "./check";
-import { systemPrompt, type Msg, type Reply, type Send } from "./claude";
-import { fundFlows, isWatchlist, latestNews, ownBasketReturns, rankCompanies, sinceSaved, basketNamed, type RankInput } from "./lookups";
+import { runTool, systemPrompt, type Msg, type Reply, type Send } from "./claude";
+import { compareCompanies, fundFlows, isWatchlist, latestNews, ownBasketReturns, rankCompanies, sinceSaved, basketNamed, type RankInput } from "./lookups";
 import { coveredNames } from "./names";
 import { MAX_TABLE_ROWS, type Own, type OwnBasket, type Saved } from "./types";
 import { ownOf } from "./own";
@@ -347,4 +347,54 @@ test("a few stocks' stakes and deals read alone are the whole market's own", asy
   } finally {
     Date.now = now;
   }
+});
+
+// ------------------------------------------------------------------ from the real-AI test of 23 Dec 2026
+
+test("stake changes among banks are the banks' own, not the NBFCs' beside them", async () => {
+  // Read once first, as in before(): the lookup's own time limit is for a server beside the database.
+  await getFlowsData("3M", "banks");
+  const r = await fundFlows("3M", "banks", undefined, "bank");
+  const zones = new Set(["large_banks", "psu_banks", "midsize_private", "sfb"]);
+  const labels = new Set(getSector("banks")!.zones.filter((z) => zones.has(z.id)).map((z) => z.label));
+  const banks = new Set(listCompanyPages().filter((p) => p.appearances.some((a) => a.sectorSlug === "banks" && labels.has(a.zoneLabel))).map((p) => p.name));
+  assert.ok(r.names.length > 0);
+  assert.deepEqual(r.names.filter((n) => !banks.has(n)), []);
+  // The one named first is the site's own largest move among them.
+  const top = (await getFlowsData("3M", "banks"))!.stakes!.rows.filter((x) => banks.has(x.name) && x.dFii != null).sort((a, b) => b.dFii! - a.dFii!)[0];
+  assert.match(r.facts.find((f) => /^Foreign institutions added most/.test(f))!, new RegExp(`: ${top.name} `));
+  assert.match((await fundFlows("3M", "banks", undefined, "shipyard")).facts[0], /has no layer called "shipyard"/);
+  assert.ok((await fundFlows("3M", "banks")).names.some((n) => !banks.has(n)));
+  assert.deepEqual((await fundFlows("1M", "watchlist", mine, "bank")).table!.rows.map((x) => x.name), ["Axis Bank"]);
+  assert.equal((await fundFlows("1M", "watchlist", mine, "steel")).empty, true);
+});
+
+test("looking in the watchlist says so when the reader has a basket named after it", async () => {
+  for (const [name, input] of [["fund_flows", { period: "1M", where: "watchlist", layer: "" }], ["rank_companies", RANK], ["latest_news", { about: "watchlist", kind: "news" }]] as const) {
+    assert.match((await runTool(name, input, maker)).facts[0], /called "My watchlist basket".*"basket: My watchlist basket"/, name);
+    assert.doesNotMatch((await runTool(name, input, mine)).facts.join(" "), /wrong list/, name);
+  }
+  assert.doesNotMatch((await runTool("fund_flows", { period: "1M", where: "basket: watchlist", layer: "" }, maker)).facts.join(" "), /wrong list/);
+  assert.match((await runTool("fund_flows", { period: "1M", where: "basket: watchlist", layer: "" }, maker)).table!.title, /^My watchlist basket/);
+  // Unreadable baskets don't take the watchlist's answer with them.
+  assert.equal((await runTool("fund_flows", { period: "1M", where: "watchlist", layer: "" }, own(async () => pick(...MINE), null))).table!.rows.length, MINE.length);
+});
+
+test("holdings carry their filing, not the day of the prices, and their changes are in points", async () => {
+  const held = await compareCompanies({ companies: ["HAL"], columns: ["fii", "dii", "dFii"] });
+  assert.equal(held.table!.asOf, null);
+  assert.match(held.table!.note!, /quarterly shareholding filing/);
+  assert.match(held.table!.rows[0].cells[2], / pts$/);
+  assert.doesNotMatch(held.facts[0], /as of/);
+  const both = await compareCompanies({ companies: ["HAL"], columns: ["pe", "fii"] });
+  assert.ok(both.table!.asOf);
+  assert.match(both.table!.note!, /quarterly shareholding filing/);
+  const prices = await compareCompanies({ companies: ["HAL"], columns: ["pe", "mcap"] });
+  assert.equal(prices.table!.note, null);
+});
+
+test("a lead is not given its sign twice, and nothing else in an answer changes", () => {
+  assert.equal(tidy("It returned -5.1%, behind the Nifty 50 by -2.8 pts."), "It returned −5.1%, behind the Nifty 50 by 2.8 pts.");
+  assert.equal(tidy("G1 returned +53.3%, ahead of the Nifty 50 by +55.6 pts."), "G1 returned +53.3%, ahead of the Nifty 50 by 55.6 pts.");
+  for (const same of ["Its FII stake fell by −3.2 points.", "FY22-26 growth was 12%, over a 3-year period.", "Net selling was −₹2,534 Cr on 22 Dec 2026."]) assert.equal(tidy(same), same);
 });

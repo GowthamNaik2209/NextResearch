@@ -49,6 +49,10 @@ function history(turns: AskTurn[]): { messages: Msg[]; facts: string[]; names: s
   };
 }
 
+/** The checked answer as it is shown: "behind the Nifty 50 by −2.8 pts" says the minus twice, and a hyphen is no minus sign. */
+export const tidy = (answer: string) =>
+  answer.replace(/\b((?:ahead|behind)\b[^.;,]{0,40}?\bby )[+\-−–](?=\d)/gi, "$1").replace(/(^|[\s(])-(?=₹?\d)/g, "$1−");
+
 type Written = { answer: string; table: string; followups: string[] };
 function parse(r: Reply): Written | null {
   const body = r.content.map((b) => (b.type === "text" ? b.text : "")).join("");
@@ -140,7 +144,7 @@ export async function askQuestion(o: { question: string; pageKey: string; turns:
     if (w && !problems.length) {
       const table = tables.get(w.table) ?? null;
       return {
-        reply: { answer: w.answer, ai: true, table, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null },
+        reply: { answer: tidy(w.answer), ai: true, table, links: [...links.values()].slice(0, MAX_LINKS), followups: goodFollowups(w.followups, question, baskets), note: null },
         spent,
         failed: null,
         problems: [],
