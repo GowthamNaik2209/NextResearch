@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { historyChanged, rollUp, splitLike, sinceDays, storedRange, toCandles, toPoints, STORE_DAYS, type StoredBar } from "./bars";
+import { historyChanged, keepMissing, rollUp, splitLike, sinceDays, storedRange, toCandles, toPoints, STORE_DAYS, type StoredBar } from "./bars";
 
 const bar = (t: string, c: number, extra: Partial<StoredBar> = {}): StoredBar => ({ t, o: c, h: c + 1, l: c - 1, c, v: 100, ...extra });
 
@@ -67,4 +67,27 @@ test("the Nifty 50's series keep their history back to 2000, the rest five years
   const now = Date.parse("2026-10-29T00:00:00Z");
   assert.equal(keepDays(false, now), STORE_DAYS);
   assert.equal(keepDays(true, now), 9798);
+});
+
+test("a day the source leaves out of its reply keeps its stored bar", () => {
+  const stored = [bar("2026-12-18", 25728.6), bar("2026-12-21", 25562.6), bar("2026-12-22", 25465.2)];
+  // 23 Dec 2026: Yahoo's reply had 21 and 23 Dec but not the 22nd, and the store lost it.
+  const got = [bar("2026-12-18", 25728.6), bar("2026-12-21", 25562.6), bar("2026-12-23", 25526)];
+  assert.deepEqual(keepMissing(stored, got).map((b) => b.t), ["2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23"]);
+  assert.equal(keepMissing(stored, got)[2], stored[2]);
+  // The newest stored day too (Yahoo dropping yesterday's close, today's not out yet).
+  assert.deepEqual(keepMissing(stored, got.slice(0, 2)).map((b) => b.t), ["2026-12-18", "2026-12-21", "2026-12-22"]);
+});
+
+test("the source's own bars win, and bars it can't vouch for aren't kept", () => {
+  const stored = [bar("2026-12-17", 99), bar("2026-12-18", 100), bar("2026-12-21", 101), bar("2026-12-22", 102)];
+  // A corrected close replaces the stored one.
+  assert.equal(keepMissing(stored, [bar("2026-12-18", 100.5), bar("2026-12-22", 102)])[0].c, 100.5);
+  // Days before the reply starts are outside what it replaces.
+  assert.equal(keepMissing(stored, [bar("2026-12-18", 100), bar("2026-12-22", 102)])[0].t, "2026-12-18");
+  // Changed history (a split): the stored bar is on the old scale.
+  assert.deepEqual(keepMissing(stored, [bar("2026-12-18", 50), bar("2026-12-22", 51)]).map((b) => b.t), ["2026-12-18", "2026-12-22"]);
+  // A market holiday Yahoo first filled in and then dropped (15 Jan 2026).
+  assert.deepEqual(keepMissing([bar("2026-01-14", 10), bar("2026-01-15", 10)], [bar("2026-01-14", 10), bar("2026-01-16", 11)]).map((b) => b.t), ["2026-01-14", "2026-01-16"]);
+  assert.deepEqual(keepMissing(stored, []), []);
 });

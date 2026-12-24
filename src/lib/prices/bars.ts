@@ -4,6 +4,7 @@
 // starts inside a range (a recent listing), which the Yahoo charts and the stock pop-up's chart
 // share. No I/O, so they are unit-tested (and the client can import them).
 import type { ChartRange, PricePoint } from "@/lib/live/yahoo";
+import { NSE_HOLIDAYS } from "@/lib/financials/trading-day";
 import { periodStart, type BarInterval, type OhlcBar } from "@/lib/live/ohlc-format";
 
 const DAY = 86_400_000;
@@ -132,6 +133,21 @@ export function historyChanged(stored: Map<string, number>, fresh: { t: string; 
     if (old != null && old > 0 && Math.abs(b.c / old - 1) > CHANGED) return true;
   }
   return false;
+}
+
+/**
+ * The fetched bars, plus the stored bar of every day the source left out of its reply (Yahoo can blank a
+ * day for hours: 22 Dec 2026 went missing from every index the evening after), so a write that replaces
+ * the days a reply spans never loses a close. The source's own bars always win. Nothing is kept from
+ * before the reply's first day (the write leaves those alone), on an NSE holiday (Yahoo sometimes fills
+ * one in, then drops it), or when the history changed (the stored bars are on the old scale). Both lists
+ * oldest first.
+ */
+export function keepMissing(stored: StoredBar[], fresh: StoredBar[]): StoredBar[] {
+  if (!fresh.length || historyChanged(new Map(stored.map((b) => [b.t, b.c])), fresh)) return fresh;
+  const have = new Set(fresh.map((b) => b.t));
+  const kept = stored.filter((b) => b.t > fresh[0].t && !have.has(b.t) && !NSE_HOLIDAYS.has(b.t));
+  return kept.length ? [...fresh, ...kept].sort((a, b) => (a.t < b.t ? -1 : 1)) : fresh;
 }
 
 // A day-to-day move this large is treated as a possible unadjusted split (Yahoo can date the event
