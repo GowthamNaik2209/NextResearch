@@ -14,6 +14,7 @@
 // A series with no bars yet is fetched whole (five years of daily bars). After that only the last
 // couple of weeks are fetched; when those disagree with what is stored on a day both have (a split
 // or bonus Yahoo adjusted after we stored the old prices) the whole series is fetched again and replaced.
+// A stored day the source leaves out of its reply is kept (keepMissing in ./bars.ts).
 //
 // The Nifty 500's stocks (the Nifty 50 included) and the broad indices keep their whole daily history (from 2000, or their
 // listing), for the explorer's what-if episodes (2008, 2013, 2020...). Their weekly re-read covers the
@@ -26,7 +27,7 @@ import { listCompanyPages } from "@/lib/sector-content/companies";
 import { latestClosedTradingDay } from "@/lib/financials/trading-day";
 import { IST_OFFSET_MS, istDayUtc } from "@/lib/ist";
 import { hasQuote } from "@/lib/financials/no-quote";
-import { historyChanged, splitLike, STORE_DAYS, type StoredBar } from "./bars";
+import { historyChanged, keepMissing, splitLike, STORE_DAYS, type StoredBar } from "./bars";
 
 const DAY = 86_400_000;
 // A top-up re-reads this many days before the last stored bar, so a late correction is picked up
@@ -224,9 +225,12 @@ async function topUp(prisma: PrismaClient, key: string, benchmark: boolean, s: S
   // Up to the day being topped up: a run during market hours must not store today's live price as a close.
   // An index with imported older bars: only the days from where NSE's file ends.
   const keepFrom = Object.hasOwn(KEEP_BEFORE, key) ? KEEP_BEFORE[key] : "";
-  const bars = got.bars.filter((b) => b.t >= iso(cutoff) && b.t >= keepFrom && b.t <= iso(target));
-  if (!bars.length) return "none";
-  const first = dateOf(bars[0].t);
+  const fetched = got.bars.filter((b) => b.t >= iso(cutoff) && b.t >= keepFrom && b.t <= iso(target));
+  if (!fetched.length) return "none";
+  const first = dateOf(fetched[0].t);
+  // The write below replaces every day from `first` on: a day the reply left out keeps its stored bar.
+  const before = await prisma.priceBar.findMany({ where: { key, day: { gte: first, lte: target } }, orderBy: { day: "asc" } });
+  const bars = keepMissing(before.map((r) => ({ t: iso(r.day), o: r.open, h: r.high, l: r.low, c: r.close, v: r.volume })), fetched);
   const last = dateOf(bars[bars.length - 1].t);
   // (An index with imported older bars never replaces all: its oldest stored bar stays its first.)
   const replaceAll = whole && !recent && !Object.hasOwn(KEEP_BEFORE, key);

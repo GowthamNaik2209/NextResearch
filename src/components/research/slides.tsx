@@ -299,7 +299,7 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
               <div
                 className={
                   "w-full max-w-[56px] rounded-t-[4px] transition-opacity group-hover:opacity-80 " +
-                  (c.p.projected ? "border border-dashed border-accent bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--accent)_35%,transparent)_4px_6px)]" : "bg-accent")
+                  (c.p.projected ? "border border-dashed border-chart bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--chart)_35%,transparent)_4px_6px)]" : "bg-chart")
                 }
                 style={{ height: `${Math.max(2, (c.p.value / max) * 100)}%` }}
               />
@@ -328,10 +328,10 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
           {hasProj && (
             <>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Actual
+                <span className="h-2.5 w-2.5 rounded-sm bg-chart" /> Actual
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-accent" /> Projected (P)
+                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-chart" /> Projected (P)
               </span>
             </>
           )}
@@ -367,7 +367,7 @@ export function CategoryBars({ points, unit }: { points: SeriesPoint[]; unit: st
               <div
                 className={
                   "h-full rounded-full transition-opacity group-hover:opacity-80 " +
-                  (p.projected ? "border border-dashed border-accent bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--accent)_35%,transparent)_4px_6px)]" : "bg-accent")
+                  (p.projected ? "border border-dashed border-chart bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--chart)_35%,transparent)_4px_6px)]" : "bg-chart")
                 }
                 style={{ width: `${(p.value / max) * 100}%`, minWidth: 3 }}
               />
@@ -378,10 +378,10 @@ export function CategoryBars({ points, unit }: { points: SeriesPoint[]; unit: st
       {hasProj && (
         <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-accent" /> Actual
+            <span className="h-2.5 w-2.5 rounded-sm bg-chart" /> Actual
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-accent" /> Projection or target (whose: see source)
+            <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-chart" /> Projection or target (whose: see source)
           </span>
         </figcaption>
       )}
@@ -519,7 +519,7 @@ export function MixChart({ mix }: { mix: { slices: { label: string; value: numbe
   // One hue, stepped by share: parts of a single whole, already ranked by the author. Steps of 20%,
   // closer together past five slices, so the last never fades into the empty track (20% at least).
   const step = Math.min(20, 80 / Math.max(1, mix.slices.length - 1));
-  const shade = (i: number) => `color-mix(in srgb, var(--accent) ${100 - i * step}%, var(--panel-2))`;
+  const shade = (i: number) => `color-mix(in srgb, var(--chart) ${100 - i * step}%, var(--panel-2))`;
   const { tipFor, tipNode } = useSegmentTip();
   return (
     <figure>
@@ -688,7 +688,7 @@ function MiniBar({ value, max, tone }: { value: number | null; max: number; tone
     <div className="flex items-center gap-2">
       <div className="h-2 w-20 flex-none rounded-full bg-panel-2 sm:w-28">
         <div
-          className={"h-full rounded-full " + (neg ? "bg-danger" : tone === "accent" ? "bg-accent" : "bg-amber")}
+          className={"h-full rounded-full " + (neg ? "bg-danger" : tone === "accent" ? "bg-chart" : "bg-amber")}
           style={{ width: `${Math.max(3, Math.min(100, (Math.abs(value) / max) * 100))}%` }}
         />
       </div>

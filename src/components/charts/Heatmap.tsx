@@ -43,9 +43,9 @@ export function heatScale(values: (number | null)[]): number {
 const depth = (abs: number, scale: number) => (abs <= scale ? (0.8 * abs) / scale : 0.8 + 0.2 * Math.min(1, Math.log(abs / scale) / Math.log(4)));
 
 export function heatStyle(v: number | null, scale: number): CSSProperties {
-  if (v == null || !Number.isFinite(v)) return { background: "var(--panel-2)" };
+  if (v == null || !Number.isFinite(v)) return { background: "var(--tile-2)" };
   const pct = Math.round(8 + depth(Math.abs(v), scale) * 42);
-  return { background: `color-mix(in srgb, var(${v >= 0 ? "--pos" : "--danger"}) ${pct}%, var(--panel))` };
+  return { background: `color-mix(in srgb, var(${v >= 0 ? "--pos" : "--danger"}) ${pct}%, var(--tile))` };
 }
 
 export const heatFmt = (v: number) => {
@@ -92,7 +92,7 @@ function Tile({ cell: c, scale }: { cell: HeatCell; scale: number }) {
         <span className={"flex-none font-mono font-bold tabular-nums tracking-tight text-ink " + (big ? "text-sm sm:text-base" : "text-[11px] sm:text-xs")}>
           {c.value != null ? heatFmt(c.value) : (c.pending ?? true) ? <span aria-label="Loading" className="inline-block h-2.5 w-8 animate-pulse rounded bg-line/80 align-middle" /> : <span className="font-normal text-ink-soft">—</span>}
         </span>
-        {c.sub && <span className="min-w-0 truncate text-[9px] tracking-tight text-ink-soft sm:text-[10px]">{c.sub}</span>}
+        {c.sub && <span className="min-w-0 truncate text-[9px] tracking-tight text-ink sm:text-[10px]">{c.sub}</span>}
       </span>
     </>
   );

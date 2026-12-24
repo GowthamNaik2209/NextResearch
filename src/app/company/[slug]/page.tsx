@@ -424,7 +424,7 @@ function AppearanceCard({ a, showRole, peersLabel, linkLabel, index = false }: {
           <span className="text-ink-soft">&rsaquo; {a.zoneLabel}</span>
         </h3>
         {a.exposure && !index && (
-          <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">{a.exposure}</span>
+          <span className="rounded-full bg-accent/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">{a.exposure}</span>
         )}
       </div>
       {showRole && <p className="mt-2 text-sm text-ink-soft">{a.role}</p>}

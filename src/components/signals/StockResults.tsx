@@ -81,7 +81,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
   const growth = useMemo((): ChartLine[] => {
     const nifty = r.curve.filter((p) => p.nifty != null).map((p) => ({ t: p.t, v: p.nifty as number }));
     return [
-      { id: "rules", label: "Rules", color: "--accent", width: 2, points: r.curve.map((p) => ({ t: p.t, v: p.rules })) },
+      { id: "rules", label: "Rules", color: "--chart", width: 2, points: r.curve.map((p) => ({ t: p.t, v: p.rules })) },
       { id: "hold", label: "Held", color: "--ink-soft", width: 1, points: r.curve.map((p) => ({ t: p.t, v: p.hold })) },
       ...(nifty.length ? [{ id: "nifty", label: "Nifty 50", color: slots[0], width: 1 as const, dash: "dash" as const, points: nifty }] : []),
     ];
@@ -99,7 +99,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
   const [groupAt, setGroupAt] = useState(0);
   const group = useMemo(() => groups[Math.min(groupAt, groups.length - 1)] ?? [], [groups, groupAt]);
   const groupLabel = (g: typeof group) => g.map((o) => METRIC_BY_ID.get(o.id)?.label ?? o.id).join(" + ");
-  const oscLines = useMemo((): ChartLine[] => group.map((o, i) => ({ id: o.id, label: METRIC_BY_ID.get(o.id)?.label ?? o.id, color: i === 0 ? "--accent" : slots[(i + 1) % slots.length], width: 1, points: o.points })), [group, slots]);
+  const oscLines = useMemo((): ChartLine[] => group.map((o, i) => ({ id: o.id, label: METRIC_BY_ID.get(o.id)?.label ?? o.id, color: i === 0 ? "--chart" : slots[(i + 1) % slots.length], width: 1, points: o.points })), [group, slots]);
   const oscDef = group[0] ? METRIC_BY_ID.get(group[0].id) : undefined;
   const oscLevels = useMemo(
     () => (oscDef?.id === "rsi14" || oscDef?.id === "mfi14" ? [30, 70] : oscDef?.kind === "stoch" || oscDef?.id === "stochRsi" ? [20, 80] : oscDef?.kind === "willr" ? [-80, -20] : oscDef?.kind === "cci" ? [-100, 100] : oscDef?.kind === "pct" || oscDef?.kind === "macdh" ? [0] : []),

@@ -66,7 +66,7 @@ export default async function HomePage() {
 
         {/* The Analysis block, the same one as /docs (Deep dive, Reports, the Charts pop-up). It keeps the old
             Themes section's #themes anchor, so shared links still land here. */}
-        <section id="themes" aria-labelledby="analysis-heading" className="mx-auto flex max-w-page scroll-mt-20 flex-col gap-6 px-5 pb-20">
+        <section id="themes" data-section="gold" aria-labelledby="analysis-heading" className="mx-auto flex max-w-page scroll-mt-20 flex-col gap-6 px-5 pb-20">
           {/* Old shared links point at #sectors. */}
           <span id="sectors" aria-hidden className="block scroll-mt-20" />
           <div>
@@ -90,7 +90,7 @@ export default async function HomePage() {
           </Link>
         </section>
 
-        <section className="mx-auto max-w-page px-5 pb-20">
+        <section data-section="lavender" className="mx-auto max-w-page px-5 pb-20">
           <IdeasSection ideas={buildIdeas()} asOf={dataAsOfRange()} />
         </section>
 

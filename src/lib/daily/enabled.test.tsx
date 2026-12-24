@@ -22,7 +22,7 @@ test("the Daily is on unless DAILY_ENABLED is \"0\"", () => {
 test("off: no Daily in the nav pill, the phone menu (same list) or the keyboard shortcuts", () => {
   assert.ok(sectionsFor(true).some((s) => s.href === "/daily"));
   assert.ok(!sectionsFor(false).some((s) => s.href.startsWith("/daily")));
-  assert.deepEqual(sectionsFor(false).map((s) => s.label), ["Analysis", "Baskets", "Connections", "Updates", "How it works"]);
+  assert.deepEqual(sectionsFor(false).map((s) => s.label), ["Analysis", "Baskets", "Connections", "Updates"]);
   assert.equal(routesFor(true).KeyD, "/daily");
   assert.equal(routesFor(false).KeyD, undefined);
   assert.equal(routesFor(false).KeyU, "/updates", "the other shortcuts stay");

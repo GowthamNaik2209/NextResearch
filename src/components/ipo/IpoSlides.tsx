@@ -50,11 +50,11 @@ const keepUnits = (t: string) => t.replace(/ (lakh|Cr|bn|mn)\b/g, "\u00a0$1");
 const fmtPct = (n: number | null) => (n == null ? "—" : `${n.toFixed(1)}%`);
 // Holder colours: four distinct hues, then the same hues lighter, then grey for the remainder.
 const HOLDER_COLORS = [
-  "var(--accent)",
+  "var(--chart)",
   "var(--pos)",
   "var(--amber)",
   "var(--ink-soft)",
-  "color-mix(in srgb, var(--accent) 45%, var(--panel-2))",
+  "color-mix(in srgb, var(--chart) 45%, var(--panel-2))",
   "color-mix(in srgb, var(--pos) 45%, var(--panel-2))",
   "color-mix(in srgb, var(--amber) 45%, var(--panel-2))",
   "color-mix(in srgb, var(--ink-soft) 45%, var(--panel-2))",
@@ -185,7 +185,7 @@ function SummarySlide({ deck, openStock }: SlideProps) {
 function IssueSplit({ deck }: { deck: IpoDeck }) {
   const { freshCr, ofsCr, ofsShares, totalCr } = deck.issue;
   const parts = [
-    { label: "Fresh issue", sub: "New shares; money goes to the company", value: freshCr, color: "var(--accent)" },
+    { label: "Fresh issue", sub: "New shares; money goes to the company", value: freshCr, color: "var(--chart)" },
     { label: "Offer for sale", sub: "Existing holders sell; company gets nothing", value: ofsCr, color: "var(--amber)", text: ofsCr == null ? ofsShares : undefined },
   ].filter((p) => (p.value ?? 0) > 0 || p.text);
   const known = parts.reduce((a, p) => a + (p.value ?? 0), 0);
@@ -379,8 +379,8 @@ function IndustrySlide({ deck }: SlideProps) {
 // ---------- 5. Financials ----------
 
 const SERIES = [
-  { key: "revenue", label: "Revenue", color: "var(--accent)", loss: "var(--danger)" },
-  { key: "ebitda", label: "EBITDA", color: "color-mix(in srgb, var(--accent) 45%, var(--panel-2))", loss: "color-mix(in srgb, var(--danger) 50%, var(--panel-2))" },
+  { key: "revenue", label: "Revenue", color: "var(--chart)", loss: "var(--danger)" },
+  { key: "ebitda", label: "EBITDA", color: "color-mix(in srgb, var(--chart) 45%, var(--panel-2))", loss: "color-mix(in srgb, var(--danger) 50%, var(--panel-2))" },
   { key: "pat", label: "PAT", color: "var(--series-3)", loss: "var(--danger)" },
 ] as const;
 
@@ -615,7 +615,7 @@ function ProceedsSlide({ deck }: SlideProps) {
                     </span>
                   </div>
                   <div className="mt-1 h-2 w-full rounded-full bg-panel-2">
-                    <div className="h-full rounded-full bg-accent" style={{ width: `${Math.min(100, Math.max(2, (u.valueCr / base) * 100))}%` }} />
+                    <div className="h-full rounded-full bg-chart" style={{ width: `${Math.min(100, Math.max(2, (u.valueCr / base) * 100))}%` }} />
                   </div>
                 </li>
               ))}
@@ -705,7 +705,7 @@ function PeersSlide({ deck, openStock }: SlideProps) {
     ) : (
       <div className="flex items-center gap-2">
         <div className="h-2 w-20 flex-none rounded-full bg-panel-2 sm:w-32">
-          <div className={"h-full rounded-full " + (self ? "bg-accent" : "bg-ink-soft/60")} style={{ width: `${Math.max(2, (n / max) * 100)}%` }} />
+          <div className={"h-full rounded-full " + (self ? "bg-chart" : "bg-ink-soft/60")} style={{ width: `${Math.max(2, (n / max) * 100)}%` }} />
         </div>
         <span className="font-mono tabular-nums text-ink">{fmtCr(n)}</span>
       </div>

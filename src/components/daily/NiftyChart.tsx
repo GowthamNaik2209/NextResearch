@@ -68,9 +68,9 @@ export function NiftyChart({ points, label }: { points: { day: string; close: nu
             {tick(day)}
           </text>
         ))}
-        <polygon points={`${x(0)},${H - pad.b} ${pts} ${x(n - 1)},${H - pad.b}`} fill="var(--accent)" opacity={0.1} />
-        <polyline points={pts} fill="none" stroke="var(--accent)" strokeWidth={2.5} strokeLinejoin="round" />
-        <circle cx={x(n - 1)} cy={y(last.close)} r={4.5} fill="var(--accent)" />
+        <polygon points={`${x(0)},${H - pad.b} ${pts} ${x(n - 1)},${H - pad.b}`} fill="var(--chart)" opacity={0.1} />
+        <polyline points={pts} fill="none" stroke="var(--chart)" strokeWidth={2.5} strokeLinejoin="round" />
+        <circle cx={x(n - 1)} cy={y(last.close)} r={4.5} fill="var(--chart)" />
         <text x={x(n - 1) - 8} y={y(last.close) + (above ? 20 : -10)} textAnchor="end" fontSize={13} fontWeight={600} fill="var(--ink)" className="font-mono">
           {fmt(last.close)}
         </text>

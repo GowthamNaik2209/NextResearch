@@ -48,7 +48,7 @@ const Formula = ({ children }: { children: ReactNode }) => (
 
 export function HowItWorks() {
   return (
-    <section id="how" className="scroll-mt-20 border-y border-line">
+    <section id="how" data-section="mint" className="scroll-mt-20 border-y border-line">
       <div className="mx-auto flex max-w-page flex-col gap-7 px-5 py-16">
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Start with a question. We&rsquo;ll show you the path.</h2>

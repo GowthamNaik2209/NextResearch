@@ -41,7 +41,7 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
   const growth = useMemo((): ChartLine[] => {
     const nifty = r.curve.filter((p) => p.nifty != null).map((p) => ({ t: p.t, v: p.nifty as number }));
     return [
-      { id: "rules", label: "Rules", color: "--accent", width: 2, points: r.curve.map((p) => ({ t: p.t, v: p.rules })) },
+      { id: "rules", label: "Rules", color: "--chart", width: 2, points: r.curve.map((p) => ({ t: p.t, v: p.rules })) },
       { id: "hold", label: "Held", color: "--ink-soft", width: 1, points: r.curve.map((p) => ({ t: p.t, v: p.hold })) },
       ...(nifty.length ? [{ id: "nifty", label: "Nifty 50", color: slots[0], width: 1 as const, dash: "dash" as const, points: nifty }] : []),
     ];

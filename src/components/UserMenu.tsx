@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { logout, updateDisplayName } from "@/app/auth/actions";
 import { forgetFollows } from "@/components/FollowIndustryButton";
 import { ThemeToggle } from "./ThemeToggle";
-import { ACCOUNT_MENU_EVENT, useShortcutHint, withHint } from "./KeyboardShortcuts";
+import { ACCOUNT_MENU_EVENT, ShortcutLink, useShortcutHint, withHint } from "./KeyboardShortcuts";
 import { markSignedOut, patchDisplayName, refreshSession } from "@/lib/auth-session";
 
 type Props = {
@@ -81,6 +81,13 @@ export function UserMenu({ email, displayName }: Props) {
               <span className="text-xs font-semibold text-ink-soft">Appearance</span>
               <ThemeToggle />
             </div>
+            <ShortcutLink
+              href="/#how"
+              shortcut="/"
+              label="How it works"
+              onClick={() => setOpen(false)}
+              className="mt-2 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
+            />
             <Link
               href="/blog"
               onClick={() => setOpen(false)}
@@ -194,6 +201,13 @@ export function UserMenu({ email, displayName }: Props) {
               >
                 My baskets
               </Link>
+              <ShortcutLink
+                href="/#how"
+                shortcut="/"
+                label="How it works"
+                onClick={() => setOpen(false)}
+                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
+              />
               <Link
                 href="/blog"
                 onClick={() => setOpen(false)}

@@ -27,10 +27,10 @@ export function PeContextView({ ctx, ticker, className = "" }: { ctx: PeContext;
         </InfoTip>
       </div>
       <div className="relative mt-3 h-2 rounded-full bg-line" role="img" aria-label={`P/E ${x(pe)}${h ? `, its usual range ${x(h.p25)} to ${x(h.p75)}` : ""}${ind ? `, ${peMedianLabel(ind).toLowerCase()} ${x(ind.median)}` : ""}`}>
-        {h && <div className="absolute inset-y-0 rounded-full bg-accent/35" style={{ left: at(h.p25), right: `calc(100% - ${at(h.p75)})` }} />}
+        {h && <div className="absolute inset-y-0 rounded-full bg-chart/35" style={{ left: at(h.p25), right: `calc(100% - ${at(h.p75)})` }} />}
         {h && <div className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 bg-ink-soft" style={{ left: at(h.median) }} />}
         {ind && <div className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 border-l-2 border-dotted border-ink" style={{ left: at(ind.median) }} />}
-        <div className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-accent ring-1 ring-line" style={{ left: at(pe) }} />
+        <div className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-chart ring-1 ring-line" style={{ left: at(pe) }} />
       </div>
       <ul className="mt-2.5 space-y-1 text-xs leading-snug text-ink">
         {h && (
@@ -51,8 +51,8 @@ export function PeContextView({ ctx, ticker, className = "" }: { ctx: PeContext;
         {!h && <li className="text-ink-soft">No usual range of its own yet: that needs {MIN_MONTHS / 12} years of month-end P/Es.</li>}
       </ul>
       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-ink-soft">
-        <span><span aria-hidden className="mr-1 inline-block h-2 w-2 rounded-full bg-accent align-middle" />Today</span>
-        {h && <span><span aria-hidden className="mr-1 inline-block h-2 w-3 rounded-sm bg-accent/35 align-middle" />Usual range</span>}
+        <span><span aria-hidden className="mr-1 inline-block h-2 w-2 rounded-full bg-chart align-middle" />Today</span>
+        {h && <span><span aria-hidden className="mr-1 inline-block h-2 w-3 rounded-sm bg-chart/35 align-middle" />Usual range</span>}
         {h && <span><span aria-hidden className="mr-1 inline-block h-2.5 w-0.5 bg-ink-soft align-middle" />Own median</span>}
         {ind && <span><span aria-hidden className="mr-1 inline-block h-2.5 border-l-2 border-dotted border-ink align-middle" />{peMedianLabel(ind)}</span>}
       </div>

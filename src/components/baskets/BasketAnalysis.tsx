@@ -232,7 +232,7 @@ function MonthlyView({ points, bench, benchName, name }: { points: PricePoint[];
   const bg = (v: number | null) => {
     if (v == null) return undefined;
     const pctMix = Math.round(10 + Math.min(Math.abs(v) / scale, 1) * 55);
-    return `color-mix(in srgb, ${v >= 0 ? "var(--pos)" : "var(--danger)"} ${pctMix}%, var(--panel))`;
+    return `color-mix(in srgb, ${v >= 0 ? "var(--pos)" : "var(--danger)"} ${pctMix}%, var(--tile))`;
   };
   // Cells are tight: the number alone (no "+" or "%"), a fall in red with a typographic minus.
   const fmt = (v: number) => pct(v).replace("%", "");
@@ -295,7 +295,7 @@ function RollingView({ points, bench, benchName, range, name }: { points: PriceP
     return {
       dates: a.map((p) => p.t),
       series: [
-        { name, color: "var(--accent)", values: a.map((p) => p.ret) },
+        { name, color: "var(--chart)", values: a.map((p) => p.ret) },
         ...(bench.length ? [{ name: benchName, color: "var(--ink-soft)", dash: true, values: a.map((p) => bMap.get(p.t) ?? null) }] : []),
       ],
     };

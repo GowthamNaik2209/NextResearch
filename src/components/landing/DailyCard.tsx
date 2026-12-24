@@ -12,7 +12,7 @@ const THEMED = { dark: "block [[data-theme=light]_&]:hidden", light: "hidden [[d
 
 export function DailyCard() {
   return (
-    <section aria-labelledby="daily-card-h" className="mx-auto max-w-page px-5 pb-12 md:pb-16">
+    <section data-section="sand" aria-labelledby="daily-card-h" className="mx-auto max-w-page px-5 pb-12 md:pb-16">
       <div className="grid grid-cols-[minmax(0,1fr)_120px] items-center gap-4 overflow-hidden rounded-2xl border border-line bg-panel p-4 min-[400px]:grid-cols-[minmax(0,1fr)_136px] md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 md:p-6 lg:grid-cols-[minmax(0,1fr)_460px]">
         <div className="min-w-0">
           <p className="text-xs font-semibold text-ink-soft">NextResearch Daily</p>
