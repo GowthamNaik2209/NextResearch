@@ -119,7 +119,7 @@ export function SignalChart({
     });
     seriesRef.current = new Map(lines.map((ln, i) => [ln.id, made[i]]));
     if (bars) {
-      const h = chart.addSeries(HistogramSeries, { color: cssVar("--accent", "#888"), priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "price", precision: 0, minMove: 1 } });
+      const h = chart.addSeries(HistogramSeries, { color: cssVar("--chart", "#888"), priceLineVisible: false, lastValueVisible: false, priceFormat: { type: "price", precision: 0, minMove: 1 } });
       h.setData(bars.map((p) => ({ time: p.t as Time, value: p.v })));
       made.push(h as unknown as (typeof made)[number]);
     }

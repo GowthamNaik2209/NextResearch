@@ -5,6 +5,7 @@ import { SignupLink } from "@/components/SignupLink";
 import { HIDE_WHEN_HINTED_IN } from "@/lib/auth-hint";
 import type { SessionUser } from "@/lib/auth-session";
 import { heroQuestions } from "@/lib/landing/hero";
+import type { Hue } from "@/lib/section-colour";
 import { SITE_HEADLINE } from "@/lib/site";
 import { HeroMaps } from "./HeroMaps";
 
@@ -14,6 +15,9 @@ type Props = {
   /** Staging's skip-login test user, always signed in there. */
   staging?: SessionUser | null;
 };
+
+// The three example questions, a colour each.
+const QUESTION_HUES: Hue[] = ["sky", "lavender", "pink"];
 
 const CTA = "inline-flex items-center justify-center rounded-lg border border-btn px-5 py-3 text-base font-semibold";
 
@@ -57,8 +61,8 @@ export function Hero({ slug, staging = null }: Props) {
         </div>
         {/* Phones: one row that scrolls sideways, to the edge of the screen. */}
         <nav aria-label="Example questions" className="scrollbar-none -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-          {heroQuestions().map((q) => (
-            <Link key={q.href} href={q.href} className="inline-flex min-h-11 flex-none items-center rounded-full border border-btn px-3.5 text-sm font-medium text-ink hover:bg-accent/10 md:min-h-9">
+          {heroQuestions().map((q, i) => (
+            <Link key={q.href} href={q.href} data-hue={QUESTION_HUES[i % QUESTION_HUES.length]} className="inline-flex min-h-11 flex-none items-center rounded-full border border-btn bg-accent/10 px-3.5 text-sm font-medium text-ink hover:bg-accent/20 md:min-h-9">
               {q.text}
             </Link>
           ))}

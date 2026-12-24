@@ -3,7 +3,7 @@ import { NewsFeed } from "@/components/NewsFeed";
 
 export function UpdatesSection() {
   return (
-    <section className="border-t border-line bg-panel">
+    <section data-section="pink" className="border-t border-line bg-panel">
       {/* minmax(0, …) tracks + min-w-0: a grid item's default min width is its min-content, and a
           headline row (company · sector · time on one nowrap line) is wider than a phone, which
           pushed the whole page sideways. Zero minimums let the rows truncate instead. */}

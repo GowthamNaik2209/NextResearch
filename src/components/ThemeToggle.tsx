@@ -21,7 +21,7 @@ const getServerTheme = () => null;
 export function setTheme(next: "light" | "dark") {
   document.documentElement.setAttribute("data-theme", next);
   // The status bar / browser bar follows the page background (--bg; layout.tsx's viewport).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0c1110" : "#f8f4ea");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0c1110" : "#fffdf6");
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {}

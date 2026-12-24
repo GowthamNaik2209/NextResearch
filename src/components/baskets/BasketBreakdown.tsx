@@ -231,7 +231,7 @@ function WeightBars({ rows, stockOf, ahead = false }: { rows: BarRow[]; stockOf:
     <>
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-soft">
       <span className="flex items-center gap-1.5">
-        <span aria-hidden className="h-2.5 w-4 rounded-sm bg-accent/70" />
+        <span aria-hidden className="h-2.5 w-4 rounded-sm bg-chart/70" />
         {ahead ? "Weight at the end" : "Weight now"}
       </span>
       <span className="flex items-center gap-1.5">
@@ -246,7 +246,7 @@ function WeightBars({ rows, stockOf, ahead = false }: { rows: BarRow[]; stockOf:
             <Label row={r} stockOf={stockOf} />
             <span className="relative h-7">
               <span aria-hidden className="absolute inset-x-0 top-1 h-5 rounded-sm bg-line/50" />
-              <span className="absolute left-0 top-1 h-5 rounded-r-sm bg-accent/70" style={{ width: at(r.value) }} />
+              <span className="absolute left-0 top-1 h-5 rounded-r-sm bg-chart/70" style={{ width: at(r.value) }} />
               {r.start != null && <span aria-hidden title={`Started at ${r.start.toFixed(1)}%`} className="absolute -top-1 h-9 border-l-2 border-dashed border-ink-soft" style={{ left: `calc(${at(r.start)} - 1px)` }} />}
             </span>
             <span className="whitespace-nowrap text-right font-mono text-[11px] font-semibold text-ink">

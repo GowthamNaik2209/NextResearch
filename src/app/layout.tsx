@@ -16,6 +16,7 @@ import { InlineScript } from "@/components/InlineScript";
 import { AskLauncher } from "@/components/assistant/AskLauncher";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { PhoneTabBar } from "@/components/PhoneTabBar";
+import { SectionColour } from "@/components/SectionColour";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { AppResume } from "@/components/AppResume";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -133,7 +134,7 @@ const SITE_JSON_LD = {
 // tells React to accept whatever this script leaves in the DOM instead of
 // treating the dark->light rewrite as a mismatch. Keep the storage key and
 // values in sync with ThemeToggle.tsx.
-const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("nr-theme");if(t==="light"){document.documentElement.setAttribute("data-theme","light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#f8f4ea")}}catch(e){}`;
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("nr-theme");if(t==="light"){document.documentElement.setAttribute("data-theme","light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#fffdf6")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -154,6 +155,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(SITE_JSON_LD) }} />
       </head>
       <body className="min-h-full flex flex-col bg-bg text-ink">
+        {/* The section's colour, before the page itself so its first paint already has it. */}
+        <SectionColour />
         {children}
         {/* Reads ?stock= (useSearchParams), so it needs its own Suspense boundary to keep
             the rest of every page prerenderable. */}

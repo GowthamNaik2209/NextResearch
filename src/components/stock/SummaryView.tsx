@@ -211,7 +211,7 @@ export function SummaryView({
               <div key={r.label} className="flex flex-1 flex-col items-center justify-end gap-1">
                 <span className="font-mono text-[9px] font-semibold text-ink">{r.revenue != null ? fmtNum(r.revenue, 0) : "n/a"}</span>
                 <div
-                  className={"w-full rounded-t " + (i === rev.length - 1 ? "bg-amber" : "bg-accent")}
+                  className={"w-full rounded-t " + (i === rev.length - 1 ? "bg-amber" : "bg-chart")}
                   style={{ height: `${r.revenue != null ? Math.max(4, (r.revenue / maxRev) * 72) : 4}px` }}
                 />
                 <span className="font-mono text-[9px] text-ink-soft">{r.label}</span>
@@ -270,7 +270,7 @@ export function SummaryView({
           <div className="relative mt-3 h-2 rounded-full bg-gradient-to-r from-danger/50 via-line to-pos/50">
             {place && (
               <div
-                className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-accent ring-1 ring-line"
+                className="absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-panel bg-chart ring-1 ring-line"
                 style={{ left: `${place.pos * 100}%` }}
               />
             )}

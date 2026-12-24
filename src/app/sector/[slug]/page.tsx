@@ -301,7 +301,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                         <span
                           className={
                             "flex-none rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide " +
-                            (company.listed ? "bg-accent/15 text-accent" : "bg-amber/15 text-amber-ink")
+                            (company.listed ? "bg-accent/10 text-accent" : "bg-amber/15 text-amber-ink")
                           }
                         >
                           {company.listed ? "Listed" : "Unlisted"}
@@ -390,7 +390,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                     <span
                       className={
                         "flex-none rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide " +
-                        (company.listed ? "bg-accent/15 text-accent" : "bg-amber/15 text-amber-ink")
+                        (company.listed ? "bg-accent/10 text-accent" : "bg-amber/15 text-amber-ink")
                       }
                     >
                       {company.listed ? "Listed" : "Unlisted"}

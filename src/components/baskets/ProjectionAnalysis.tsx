@@ -163,9 +163,9 @@ function PathsView({ view, it }: { view: ProjectionView; it: string }) {
     const steps = view.dates.length - 1;
     const chosen = view.settings.scenario;
     const sim = view.simState === "ok" ? view.sim : null;
-    const out: Line[] = [{ name: `${SCENARIO_LABEL[chosen]} case`, color: "var(--accent)", values: view.path }];
+    const out: Line[] = [{ name: `${SCENARIO_LABEL[chosen]} case`, color: "var(--chart)", values: view.path }];
     if (sim) {
-      const faint = "color-mix(in srgb, var(--accent) 55%, transparent)";
+      const faint = "color-mix(in srgb, var(--chart) 55%, transparent)";
       out.push({ name: "Likely range high (around Base)", color: faint, dash: true, values: sim.hi }, { name: "Likely range low (around Base)", color: faint, dash: true, values: sim.lo });
     }
     SCENARIOS.filter((s): s is Scenario => s !== chosen).forEach((s) => {

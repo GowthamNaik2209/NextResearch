@@ -179,7 +179,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                         <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} – ₹${high!.toLocaleString("en-IN")}, last close ₹${close!.toLocaleString("en-IN")}${closeDay ? ` (${fmtDay(closeDay)})` : ""}`}>
                           52W
                           <span aria-hidden className="relative h-1.5 w-16 rounded-full bg-line">
-                            <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-accent" style={{ left: `${pos * 100}%` }} />
+                            <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-chart" style={{ left: `${pos * 100}%` }} />
                           </span>
                           <span className="sr-only">{Math.round(pos * 100)}% of the way from the 52-week low to the high</span>
                         </span>

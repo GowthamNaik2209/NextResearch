@@ -240,7 +240,7 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
           <div className="flex flex-col gap-2">
             <HoldingRow tipFor={tipFor} label="FII" color="bg-fii" values={q.map((x) => ({ quarter: x.quarter, v: x.fii }))} change={stakes.change.fii} />
             <HoldingRow tipFor={tipFor} label="DII" color="bg-dii" values={q.map((x) => ({ quarter: x.quarter, v: x.dii }))} change={stakes.change.dii} />
-            {q.some((x) => x.promoters != null) && <HoldingRow tipFor={tipFor} label="Promoters" color="bg-accent" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
+            {q.some((x) => x.promoters != null) && <HoldingRow tipFor={tipFor} label="Promoters" color="bg-chart" values={q.map((x) => ({ quarter: x.quarter, v: x.promoters }))} change={stakes.change.promoters} />}
             {q.some((x) => x.public != null) && <HoldingRow tipFor={tipFor} label="Public" color="bg-ink-soft" values={q.map((x) => ({ quarter: x.quarter, v: x.public }))} change={stakes.change.public} />}
           </div>
           {tipNode}

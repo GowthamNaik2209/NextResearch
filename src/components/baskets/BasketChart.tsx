@@ -183,13 +183,13 @@ export function BasketChart({
     };
   }, [menu]);
   const lines: Line[] = useMemo(() => {
-    const out: Line[] = [{ key: basketKey, name: basketName, note: single ? "this stock" : "this basket", color: "var(--accent)", token: "--accent", width: 3, dash: "solid" }];
+    const out: Line[] = [{ key: basketKey, name: basketName, note: single ? "this stock" : "this basket", color: "var(--chart)", token: "--chart", width: 3, dash: "solid" }];
     // Projections: the basket's likely range in its place, and no unrebalanced line (a projection is held).
     if (projection?.band) {
-      out.push({ key: HI, name: "Likely range, top", note: "8 in 10 simulated paths are between top and bottom", color: "var(--accent)", token: "--accent", width: 2, dash: "dot" });
-      out.push({ key: LO, name: "Likely range, bottom", note: "1 in 10 are below the bottom, 1 in 10 above the top", color: "var(--accent)", token: "--accent", width: 2, dash: "dot" });
+      out.push({ key: HI, name: "Likely range, top", note: "8 in 10 simulated paths are between top and bottom", color: "var(--chart)", token: "--chart", width: 2, dash: "dot" });
+      out.push({ key: LO, name: "Likely range, bottom", note: "1 in 10 are below the bottom, 1 in 10 above the top", color: "var(--chart)", token: "--chart", width: 2, dash: "dot" });
     }
-    if (held && !projection) out.push({ key: held.key, name: held.name, note: "same stocks, no rebalancing", color: "var(--accent)", token: "--accent", width: 2, dash: "dot" });
+    if (held && !projection) out.push({ key: held.key, name: held.name, note: "same stocks, no rebalancing", color: "var(--chart)", token: "--chart", width: 2, dash: "dot" });
     compare.forEach((slug, i) => {
       const b = industries.find((x) => x.slug === slug);
       if (b) out.push({ key: `x:sector=${slug}&${strategy}`, name: `${b.name} basket`, note: "industry basket", color: SLOTS[theme][6], width: 2, dash: COMPARE_DASH[i % 3] });

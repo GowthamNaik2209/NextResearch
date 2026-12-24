@@ -1,17 +1,8 @@
-/* --panel-2 (not just --panel) matters here even though explorer.css's own
-    rules never read it directly - Tailwind-styled descendants inside the
-    explorer (UserMenu, the watchlist heart link) compile to `var(--color-panel-2)`,
-    which is itself `var(--panel-2)` at :root, resolved live against whatever
-    --panel-2 is in scope at the consuming element. A name that doesn't match
-    the global token (this used to be the dead, never-read `--panel2`) means
-    that lookup falls through to :root's value instead of this scope's - i.e.
-    those elements silently pick up the page's light/dark theme regardless of
-    the canvas's own always-dark-or-grey palette. Every token below must keep
-    matching its globals.css counterpart for the same reason. */
+/* The page's own colours (background, panels, text, the industry pages' accent and tints) come from
+    :root in globals.css, so the explorer matches the rest of the site in both themes and there is no
+    second copy to keep in step. Only what the canvas adds is set here. */
 .nr-explorer {
- --bg:#0C1110; --panel:#121A17; --panel-2:#18231F; --ink:#EEF2EA; --ink-soft:#93A399;
- --line:#25342D; --grid:#1A2721; --accent:#F0B53F; --amber:#E08A3C; --amber-ink:#EB9A52; --danger:#E8705E;
- --chip:#1B2823; --callout-bg:rgba(12,17,16,.88); --callout-bg-strong:rgba(12,17,16,.92); --shadow:0 20px 50px -24px rgba(0,0,0,.7);
+ --chip:color-mix(in srgb, var(--accent) 15%, var(--bg)); --callout-bg:rgba(12,17,16,.88); --callout-bg-strong:rgba(12,17,16,.92); --shadow:0 20px 50px -24px rgba(0,0,0,.7);
  background:var(--bg); color:var(--ink);
  font-family:'IBM Plex Sans',Arial,sans-serif;
  display:flex; flex-direction:column;
@@ -39,8 +30,8 @@
  header .user-nav > a{ flex:none }
  header .title-block{ display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 auto }
  .brand{
- flex:none; font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--accent); text-transform:uppercase;
- background:color-mix(in srgb, var(--accent) 14%, transparent); border:1px solid var(--accent);
+ flex:none; font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--brand); text-transform:uppercase;
+ background:color-mix(in srgb, var(--brand) 14%, transparent); border:1px solid var(--brand);
  border-radius:5px; padding:3px 7px; white-space:nowrap; font-family:'Space Grotesk',Arial,sans-serif;
  }
  .brand .brand-mark{ display:none }
@@ -508,17 +499,11 @@
 .nr-explorer { color-scheme: dark }
 :root[data-theme="light"] .nr-explorer { color-scheme: light }
 
-/* Light mode: the explorer's own chrome (header/rail/panel) matches the same
-   light palette as the rest of the app now - it's the 3D stage specifically
-   (not this chrome) that stays a distinct grey, since relighting every
-   sector's three.js materials for a white backdrop is a separate job. See the
-   `.stage` and `.stage canvas` overrides further down for that. Every token
-   here must keep matching its global counterpart - see the long comment on
-   .nr-explorer's base declaration above for why that matters for
-   Tailwind-styled descendants. */
+/* Light mode: the chrome (header/rail/panel) follows the site's light palette; the 3D stage stays a
+   distinct grey (see `.stage` below), since relighting every sector's three.js materials for a white
+   backdrop is a separate job. */
 :root[data-theme="light"] .nr-explorer {
- --bg:#F8F4EA; --panel:#EFE9D9; --panel-2:#E5DEC9; --ink:#14201A; --ink-soft:#536157;
- --line:#D4CAB0; --grid:#DDD5BD; --accent:#0F5C4A; --amber:#A8650A; --amber-ink:#7A4703; --danger:#AC3628; --chip:#E8E1CD; --callout-bg:rgba(248,244,234,.9); --callout-bg-strong:rgba(248,244,234,.95);
+ --chip:color-mix(in srgb, var(--accent) 11%, var(--bg)); --callout-bg:rgba(255,253,246,.9); --callout-bg-strong:rgba(255,253,246,.95);
 }
 /* The stage viewport in light mode: a pale, cool studio-grey sweep (like a
    product-photography backdrop) - light enough to sit with the cream chrome,

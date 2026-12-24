@@ -21,19 +21,33 @@
   --fii: #3987e5;
   --dii: #9085e9;
   /* Outline of a clickable button: the theme's full accent (yellow in dark, green in light), the same
-     on every button so they read as one set. Set from --accent, so it follows light and dark. */
+     on every button so they read as one set. Set from --accent, so it follows light and dark (and a section's colour). */
   --btn-line: var(--accent);
+  /* Colours that must not follow a section's (see "Section colours" below): the brand mark and Sign up,
+     the main line or bar of a chart, and what a heatmap's green and red tiles are mixed into. */
+  --brand: #f0b53f;
+  --chart: var(--brand);
+  --tile: #121a17;
+  --tile-2: #18231f;
+  /* The section colours, and how much of one goes into its cards. */
+  --hue-gold: #f0b53f;
+  --hue-lavender: #b9b1e6;
+  --hue-sky: #94c5f0;
+  --hue-pink: #f2a9c9;
+  --hue-sand: #dcc9a3;
+  --hue-mint: #8fd6ae;
+  --tint: 11%;
+  --tint-2: 15%;
   color-scheme: dark;
 }
 
 /* Light theme (opt-in; dark is the default) — a warm "research paper" surface with a deep
    green accent, deliberately away from the usual cold-blue fintech look.
    Toggled via a `data-theme` attribute on <html> (see ThemeToggle.tsx and the
-   inline script in layout.tsx). The 3D explorer mirrors these values in
-   explorer.css's `[data-theme="light"] .nr-explorer` block; keep them in sync.
+   inline script in layout.tsx).
    --ink-soft and --pos are dark enough for 4.5:1 text contrast even on --panel-2. */
 :root[data-theme="light"] {
-  --bg: #f8f4ea;
+  --bg: #fffdf6;
   --panel: #efe9d9;
   --panel-2: #e5dec9;
   --ink: #14201a;
@@ -48,8 +62,45 @@
   --series-3: var(--amber);
   --fii: #2a78d6;
   --dii: #4a3aa7;
+  --brand: #0f5c4a;
+  --tile: #efe9d9;
+  --tile-2: #e5dec9;
+  --hue-gold: #855600;
+  --hue-lavender: #5a46b0;
+  --hue-sky: #1d5fa8;
+  --hue-pink: #a52f68;
+  --hue-sand: #6f5a33;
+  --hue-mint: #0f6b46;
+  --tint: 8%;
+  --tint-2: 13%;
   color-scheme: light;
 }
+
+/* Section colours. Each part of the site has its own (src/lib/section-colour.ts maps the pages):
+   - data-hue on an element: the buttons, links and accents inside it take that colour (a nav link).
+   - data-section on an element: its cards and lines are tinted too (a section of the home page).
+   - the marker SectionColour renders in the layout: the whole page, pop-ups included, as they sit on <body>.
+     :has() reads it, so the colour is in the cached HTML's first paint, with no script.
+   Data never follows them: --pos, --danger, --fii, --dii, --chart and --tile stay the same everywhere. */
+[data-hue="gold"], [data-section="gold"], :root:has([data-page-hue="gold"]) { --hue: var(--hue-gold); }
+[data-hue="lavender"], [data-section="lavender"], :root:has([data-page-hue="lavender"]) { --hue: var(--hue-lavender); }
+[data-hue="sky"], [data-section="sky"], :root:has([data-page-hue="sky"]) { --hue: var(--hue-sky); }
+[data-hue="pink"], [data-section="pink"], :root:has([data-page-hue="pink"]) { --hue: var(--hue-pink); }
+[data-hue="sand"], [data-section="sand"], :root:has([data-page-hue="sand"]) { --hue: var(--hue-sand); }
+[data-hue="mint"], [data-section="mint"], :root:has([data-page-hue="mint"]) { --hue: var(--hue-mint); }
+[data-hue="brand"] { --hue: var(--brand); }
+[data-hue], [data-section], :root:has([data-page-hue]) {
+  --accent: var(--hue);
+  --btn-line: var(--hue);
+}
+[data-section], :root:has([data-page-hue]) {
+  --panel: color-mix(in srgb, var(--hue) var(--tint), var(--bg));
+  --panel-2: color-mix(in srgb, var(--hue) var(--tint-2), var(--bg));
+  --line: color-mix(in srgb, var(--hue) 30%, var(--bg));
+  --grid: color-mix(in srgb, var(--hue) 20%, var(--bg));
+}
+/* The page title, and a home page section's heading, in the section's colour. */
+:root:has([data-page-hue]) main h1, [data-section] h2 { color: var(--accent); }
 
 /* The landing page's featured thesis: a soft lavender from the DII purple of the flows charts, dustier on
    the dark page so it doesn't glow, set by giving the card its own values for the shared colours. Dark text and a dark button,
@@ -130,6 +181,8 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-btn: var(--btn-line);
+  --color-brand: var(--brand);
+  --color-chart: var(--chart);
   --color-amber: var(--amber);
   --color-amber-ink: var(--amber-ink);
   --color-danger: var(--danger);
@@ -474,24 +527,6 @@ select {
 }
 @media (prefers-reduced-motion: reduce) {
   .nr-slide-next, .nr-slide-prev { animation: none; }
-}
-
-/* Frosted "liquid glass" surface for chrome that floats over content (the header's section pill).
-   Not for tables or charts: see-through backgrounds cost contrast on numbers. Falls back to a
-   solid panel when the device asks for less transparency or more contrast. */
-@utility glass {
-  background: color-mix(in srgb, var(--panel) 62%, transparent);
-  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, white 10%, transparent),
-    0 4px 16px -6px color-mix(in srgb, black 25%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    background: var(--panel);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
 }
 
 /* Connections search: the row a company result jumped to glows briefly. */

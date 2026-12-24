@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { navHue } from "@/lib/section-colour";
 import { useSession, type SessionUser } from "@/lib/auth-session";
 import { phoneTabActive, phoneTabsFor, type PhoneTab } from "./NavPill";
 import { subscribeWatchlist, watchlistSnapshot } from "./sector-explorer/WatchlistButton";
@@ -31,6 +32,7 @@ function TabLink({ tab, active, staging }: { tab: PhoneTab; active: boolean; sta
   return (
     <Link
       href={tab.href}
+      data-hue={navHue(tab.href)}
       aria-current={active ? "page" : undefined}
       aria-label={count ? `${tab.label}, ${count} saved` : undefined}
       className={
@@ -38,10 +40,12 @@ function TabLink({ tab, active, staging }: { tab: PhoneTab; active: boolean; sta
         (active ? "font-semibold text-accent" : "font-medium text-ink-soft")
       }
     >
-      <Icon name={tab.icon} active={active} />
+      <span className="text-accent">
+        <Icon name={tab.icon} active={active} />
+      </span>
       <span>{tab.label}</span>
       {count > 0 && (
-        <span aria-hidden className="absolute left-1/2 top-1 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-bold leading-none text-bg">
+        <span aria-hidden className="absolute left-1/2 top-1 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-mono text-[10px] font-bold leading-none text-bg">
           {count > 99 ? "99+" : count}
         </span>
       )}
