@@ -20,7 +20,7 @@ test("each page takes its section's colour, and pages outside the sections keep 
     ["/baskets/ideas/x", "lavender"],
     ["/signals/indicators", "lavender"],
     ["/connections", "sky"],
-    ["/updates?view=flows", "pink"],
+    ["/updates?view=flows", null],
     ["/daily/2026-12-23", "sand"],
     ["/", null],
     ["/watchlist", null],
@@ -60,7 +60,7 @@ const share = (src: string, name: string) => {
   return Number(m[1]) / 100;
 };
 
-const HUES = ["gold", "lavender", "sky", "pink", "sand", "mint"];
+const HUES = ["gold", "lavender", "sky", "sand", "mint"];
 for (const [theme, start] of [["dark", ":root {"], ["light", ':root[data-theme="light"] {']] as const) {
   test(`${theme}: text reads at 4.5:1 or better on every section's page and cards`, () => {
     const src = block(start);

@@ -17,7 +17,7 @@ type Props = {
 };
 
 // The three example questions, a colour each.
-const QUESTION_HUES: Hue[] = ["sky", "lavender", "pink"];
+const QUESTION_HUES: Hue[] = ["sky", "lavender", "brand"];
 
 const CTA = "inline-flex items-center justify-center rounded-lg border border-btn px-5 py-3 text-base font-semibold";
 

@@ -33,7 +33,6 @@
   --hue-gold: #f0b53f;
   --hue-lavender: #b9b1e6;
   --hue-sky: #94c5f0;
-  --hue-pink: #f2a9c9;
   --hue-sand: #dcc9a3;
   --hue-mint: #8fd6ae;
   --tint: 11%;
@@ -68,7 +67,6 @@
   --hue-gold: #855600;
   --hue-lavender: #5a46b0;
   --hue-sky: #1d5fa8;
-  --hue-pink: #a52f68;
   --hue-sand: #6f5a33;
   --hue-mint: #0f6b46;
   --tint: 8%;
@@ -85,7 +83,6 @@
 [data-hue="gold"], [data-section="gold"], :root:has([data-page-hue="gold"]) { --hue: var(--hue-gold); }
 [data-hue="lavender"], [data-section="lavender"], :root:has([data-page-hue="lavender"]) { --hue: var(--hue-lavender); }
 [data-hue="sky"], [data-section="sky"], :root:has([data-page-hue="sky"]) { --hue: var(--hue-sky); }
-[data-hue="pink"], [data-section="pink"], :root:has([data-page-hue="pink"]) { --hue: var(--hue-pink); }
 [data-hue="sand"], [data-section="sand"], :root:has([data-page-hue="sand"]) { --hue: var(--hue-sand); }
 [data-hue="mint"], [data-section="mint"], :root:has([data-page-hue="mint"]) { --hue: var(--hue-mint); }
 [data-hue="brand"] { --hue: var(--brand); }
