@@ -79,7 +79,7 @@ export function InfoTip({ label, children, wide = false }: { label: string; chil
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="tap-target inline-flex h-5 w-5 flex-none items-center justify-center rounded-full border border-btn font-serif text-[11px] font-bold italic leading-none text-ink-soft hover:border-accent hover:text-ink aria-expanded:border-accent aria-expanded:text-accent"
+        className="tap-target inline-flex h-5 w-5 flex-none items-center justify-center rounded-full bg-ink/10 font-display text-[13px] font-semibold italic leading-none text-ink-soft hover:bg-accent/20 hover:text-ink aria-expanded:bg-ink aria-expanded:text-bg"
       >
         i
       </button>
@@ -89,7 +89,7 @@ export function InfoTip({ label, children, wide = false }: { label: string; chil
           id={id}
           role="note"
           style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width, maxHeight: pos.maxHeight }}
-          className="fixed z-50 overflow-y-auto overscroll-contain rounded-md border border-line bg-panel p-3 text-left text-xs font-normal normal-case leading-relaxed tracking-normal text-ink shadow-lg"
+          className="fixed z-50 overflow-y-auto overscroll-contain border border-btn bg-bg p-3 text-left font-sans text-[13px] font-normal normal-case leading-relaxed tracking-normal text-ink"
         >
           {children}
         </div>

@@ -12,7 +12,6 @@ type Props = {
   type?: FilingType;
   limit: number;
   showSector?: boolean;
-  twoColumns?: boolean;
   /** Classes for the box around the list (a max height that scrolls in place). */
   listClassName?: string;
   /** Above the list once filings have loaded: gets each type's count (the type filter). */
@@ -33,7 +32,7 @@ export function FilingsFeed(props: Props) {
   );
 }
 
-async function FilingsFeedContent({ sectorSlug, tickers, type, limit, showSector = true, twoColumns = false, listClassName, header }: Props) {
+async function FilingsFeedContent({ sectorSlug, tickers, type, limit, showSector = true, listClassName, header }: Props) {
   let res: FilingsResult;
   let counts: Record<FilingType, number> | null = null;
   if (tickers) res = await getFilingsForTickers(tickers, limit);
@@ -43,15 +42,17 @@ async function FilingsFeedContent({ sectorSlug, tickers, type, limit, showSector
     counts = latest.counts;
   }
   const days = tickers ? WATCHLIST_DAYS : UPDATES_DAYS;
-  const box = "rounded-2xl border border-line bg-panel px-5 py-6 text-sm text-ink-soft";
+  // How many filings the filter matches in all, where that is known: the list shows the newest `limit`.
+  const matching = counts ? (type ? counts[type] : Object.values(counts).reduce((a, b) => a + b, 0)) : null;
+  const box = "border-y border-line py-6 text-[15px] text-ink-soft";
   return (
-    <div className="flex flex-col gap-3">
-      {/* No chips when NSE didn't answer: every count would read 0. */}
+    <div className="flex flex-col gap-4">
+      {/* No filter when NSE didn't answer: every count would read 0. */}
       {counts && res.live && header?.(counts)}
       {!res.live ? (
         <p className={box}>
           NSE&rsquo;s filings aren&rsquo;t answering right now. Try again in a few minutes, or see them on{" "}
-          <a href={NSE_FILINGS} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+          <a href={NSE_FILINGS} target="_blank" rel="noopener noreferrer" className="tap-y text-ink underline underline-offset-[3px] hover:text-accent">
             nseindia.com
           </a>
           .
@@ -67,9 +68,12 @@ async function FilingsFeedContent({ sectorSlug, tickers, type, limit, showSector
       ) : (
         <div>
           <div className={listClassName}>
-            <FilingsList items={res.items} showSector={showSector} twoColumns={twoColumns} />
+            <FilingsList items={res.items} showSector={showSector} />
           </div>
-          <p className="mt-2 text-[11px] text-ink-soft">Material filings from NSE over the last {days} days, refreshed every 15 minutes.</p>
+          <p className="mt-3 max-w-[51rem] text-[13px] text-ink-soft sm:text-sm">
+            Material filings from NSE over the last {days} days, refreshed every 15 minutes.
+            {matching != null && matching > res.items.length && ` The newest ${res.items.length} of ${matching.toLocaleString("en-IN")} are shown.`} Each line is NSE&rsquo;s own summary of the filing; open the PDF for the full text.
+          </p>
         </div>
       )}
     </div>
@@ -78,15 +82,15 @@ async function FilingsFeedContent({ sectorSlug, tickers, type, limit, showSector
 
 function FilingsSkeleton({ rows, withHeader, className }: { rows: number; withHeader: boolean; className?: string }) {
   return (
-    <div className="flex flex-col gap-3">
-      {withHeader && <div aria-hidden="true" className="h-9 w-80 max-w-full animate-pulse rounded-full bg-panel" />}
-      <div aria-busy="true" aria-label="Loading filings" className={"divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel " + (className ?? "")}>
+    <div className="flex flex-col gap-4">
+      {withHeader && <div aria-hidden="true" className="h-9 w-96 max-w-full animate-pulse bg-panel" />}
+      <div aria-busy="true" aria-label="Loading filings" className={"border-t-2 border-ink " + (className ?? "")}>
         {Array.from({ length: rows }, (_, i) => (
-          <div key={i} className="animate-pulse space-y-2 px-5 py-4">
-            <div className="h-3 w-1/3 rounded bg-panel-2" />
-            <div className="h-4 w-full rounded bg-panel-2" />
-            <div className="h-4 w-3/5 rounded bg-panel-2" />
-            <div className="h-3 w-1/4 rounded bg-panel-2" />
+          <div key={i} className="animate-pulse space-y-2.5 border-b border-line py-4">
+            <div className="h-3 w-1/3 bg-panel-2" />
+            <div className="h-4 w-full bg-panel-2" />
+            <div className="h-4 w-3/5 bg-panel-2" />
+            <div className="h-3 w-1/4 bg-panel-2" />
           </div>
         ))}
       </div>

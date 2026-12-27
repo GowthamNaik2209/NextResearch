@@ -71,8 +71,11 @@ Two rules shape most decisions:
   layer where that part is visible. Views may carry `layer` too ("Underground" -> Land & Capital).
   `validate:content` requires a valid `layer` on every zone of a live sector.
 - `exposure.ts` - cross-sector footprint (same ticker joined across sectors; also returned by `/api/stock/[ticker]` as `footprint`). `scenarios.ts` - authored "what if" shocks per sector (zone severity + headwind/tailwind) and the ranking of exposed companies; the explorer lights the zones via `controller.setImpact`. Zone ids are checked by `validate:content`.
-- `landing/hero.ts` - the hero's maps, and what changes daily by the date in India: the three example
-  questions and the featured thesis.
+- `landing/hero.ts` - the home hero's three maps and the line under each. Their pictures
+  (`components/landing/hero-map-*.jpg`, with an upright `-phone` one for phones) are retaken by
+  `scripts/capture-hero-maps.mjs`; the industry pages' map pictures (`app/sector/[slug]/maps/`) by
+  `scripts/capture-sector-maps.mjs`. `landing/account.ts` - the one sentence on what a free account
+  is for, shared by the About page and the home page's questions.
 - `stats.ts` - landing numbers and the search index; `insights.ts` - per-sector medians, the
   rule-based "idea" screens, and the news feed; `docs.ts` - the curated reading list;
   `companies.ts` - company pages and `sectorCompanies()` (one card per *ticker* on a sector page).
@@ -100,8 +103,8 @@ Two rules shape most decisions:
   (`npx tsx scripts/check-ipo.ts [slug]`, also run by `ipo-content.test.ts`).
 - Shown by `components/ipo/*` (cards, `IpoSlides` - ten slides, `IpoDeckView`) inside the shared
   pop-up shell `components/research/Presentation.tsx`, which the sector decks use too. They
-  appear in the landing page's third tab (Industries / Policies / IPOs), the reading list's IPOs
-  tab, `/ipos`, and search.
+  appear under the IPOs tab of the Analysis block (the home page and `/docs`), on `/ipos`, and in
+  search.
 
 ### Live data - `src/lib/live/`
 
@@ -367,9 +370,9 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 | 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
 | 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
 | 15:45, 15:55, 16:05 | 10:15, 10:25, 10:35 | `/api/prices/indices` | the indices' close into the price store, ahead of the stocks |
-| 16:00-20:00 every 30 min, 21:00, 23:00 | 10:30-14:30, 15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
+| 16:02-20:02 every 30 min, 21:02, 23:02 | 10:32-14:32, 15:32, 17:32 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
 | 16:15, 16:25, 16:35, 16:41; backup 19:30, 19:40, 19:50, 19:56 | 10:45, 10:55, 11:05, 11:11; 14:00, 14:10, 14:20, 14:26 | `/api/prices/refresh` | price store top-up and price figures (later slots finish the day) |
-| 17:00; backup 20:00 | 11:30; 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
+| 17:04; backup 20:04 | 11:34; 14:34 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
 | 17:15; backup 20:15 | 11:45; 14:45 | `/api/landing/refresh` | landing per-stock figures |
 | 17:30; backup 20:30 | 12:00; 15:00 | `/api/signals/alerts` | signal check (only on a finished day's prices) and alert emails |
 | 18:30-19:20 every 10 min, 20:00-23:00 hourly | 13:00-13:50, 14:30-17:30 | `/api/financials/refresh` | company figures run, one chunk a call (one query once published) |
@@ -459,7 +462,7 @@ after checking no watchlist references it (children cascade).
 
 | Route | Type | Notes |
 | --- | --- | --- |
-| `/` | server | Landing page, composed of `components/landing/*` |
+| `/` | server | Landing page, composed of `components/landing/*`: the hero (`Hero`, `HeroMaps`), `TrustStrip`, the market by industry (`MarketPulse`), the featured blog note, the Analysis block (`research/ReadingList`), the Daily block (`DailyCard`, with `DailyFront`: the latest edition's front page drawn small from the stored edition), `HowPeopleUseIt` and `FaqSection` |
 | `/sector/[slug]` | server | Sector overview; company cards open the stock pop-up directly |
 | `/sector/[slug]/explore` | server shell + client | 3D explorer; deep links via `?zone=&company=&scenario=` |
 | `/company/[slug]`, `/companies` | server | One indexable page per listed company; A-Z list |
@@ -481,7 +484,8 @@ after checking no watchlist references it (children cascade).
 ## Frontend structure
 
 - **Server vs client.** Pages are server components. Client components are the interactive
-  islands: `HeroSearch`, `SectorBrowser`, `IdeasSection`, the explorer, and the stock pop-up.
+  islands: `HeroSearch`, `HeroMaps`, `MarketPulse`, the Analysis block (`research/ReadingList`), the
+  explorer, and the stock pop-up.
   Props crossing the boundary must be plain data (the explorer re-looks-up its sector on the
   client because `SectorDef` carries functions).
 - **Stock pop-up (`components/stock/`).** `StockModal` is the shell (portal, blur backdrop,
@@ -519,7 +523,7 @@ after checking no watchlist references it (children cascade).
   together**. Use the semantic Tailwind colours (`bg-panel`, `text-ink`, `text-pos`, ...), never
   hex values.
 - **Responsive.** Mobile-first breakpoints at 640 / 700 / 1000 / 1280 px. In the explorer on
-  phones the Layers/Systems/Camera controls float over the stage and long write-ups collapse
+  phones the What if/Systems/Bottlenecks/Camera controls float over the stage and long write-ups collapse
   (see the phone block at the end of `explorer.css`). Site-wide: inputs are 16 px on phones (iOS
   zooms smaller ones), touch targets get a 40 px hit area via the `tap-target` utility in
   `globals.css`, and the header must fit at 360-390 px. The account button shows the user's name

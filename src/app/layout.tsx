@@ -1,6 +1,6 @@
 import { stagingSessionUser } from "@/lib/staging-user";
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
+import { IBM_Plex_Mono, Source_Serif_4 } from "next/font/google";
 import localFont from "next/font/local";
 // The documented `@vercel/analytics/next` entry point fails to resolve under
 // this project's Turbopack dev server ("Module not found", reproducible even
@@ -45,6 +45,15 @@ const ibmPlexSans = localFont({
   display: "swap",
 });
 
+// The heading face. Latin only, upright and italic, weights 400 to 700.
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   subsets: ["latin"],
@@ -54,7 +63,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — ${SITE_TAGLINE}`,
+    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -64,7 +73,7 @@ export const metadata: Metadata = {
   keywords: [
     "thematic research India",
     "thematic investing India",
-    "theme stocks India",
+    "industry stocks India",
     "Indian stock market research",
     "supply chain stocks India",
     "sector analysis India",
@@ -95,10 +104,10 @@ export const metadata: Metadata = {
   },
 };
 
-// The browser bar / status bar colour: the dark page background (dark is the default). ThemeToggle's
-// setTheme (and the init script below) switch it to the light one when light mode is chosen.
+// The browser bar / status bar colour: the white page background (light is the default). ThemeToggle's
+// setTheme (and the init script below) switch it to the dark one when dark mode is chosen.
 export const viewport: Viewport = {
-  themeColor: "#0c1110",
+  themeColor: "#ffffff",
 };
 
 const SITE_JSON_LD = {
@@ -128,21 +137,21 @@ const SITE_JSON_LD = {
 };
 
 // Applied synchronously during HTML parsing, before first paint, so a saved
-// "light" choice never flashes the server-rendered dark default (see Next's
+// "dark" choice never flashes the server-rendered light default (see Next's
 // "preventing flash before hydration" guide — useEffect runs too late). The
-// `<html>` below renders a literal data-theme="dark" default; suppressHydrationWarning
+// `<html>` below renders a literal data-theme="light" default; suppressHydrationWarning
 // tells React to accept whatever this script leaves in the DOM instead of
-// treating the dark->light rewrite as a mismatch. Keep the storage key and
+// treating the light->dark rewrite as a mismatch. Keep the storage key and
 // values in sync with ThemeToggle.tsx.
-const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("nr-theme");if(t==="light"){document.documentElement.setAttribute("data-theme","light");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#fffdf6")}}catch(e){}`;
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem("nr-theme");if(t==="dark"){document.documentElement.setAttribute("data-theme","dark");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0c1110")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
-      className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
+      className={`${sourceSerif.variable} ${spaceGrotesk.variable} ${ibmPlexSans.variable} ${ibmPlexMono.variable} h-full antialiased`}
     >
       <head>
         {/* Runs once, synchronously, during the server HTML's parse; InlineScript flips its
@@ -169,7 +178,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         {/* ⌥/Alt + letter top-bar shortcuts, on every page. */}
         <KeyboardShortcuts daily={dailyEnabled()} />
-        {/* Phones: the bottom tab bar (Home, Themes, Baskets, Watchlist, Daily); not on the 3D explorer. */}
+        {/* Phones: the bottom tab bar (Home, Analysis, Baskets, Watchlist, Daily); not on the 3D explorer. */}
         <PhoneTabBar daily={dailyEnabled()} staging={stagingSessionUser()} />
         {/* NextResearch Intel: its button (tablet up) and answer panel; reads the URL to know the page it is about. */}
         <Suspense fallback={null}>

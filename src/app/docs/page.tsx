@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
 import { analysisProps } from "@/lib/analysis-props";
 import { ensureFinancials } from "@/lib/financials/load";
-import { themeNames, shareMeta } from "@/lib/site";
+import { shareMeta } from "@/lib/site";
 import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { listSectors } from "@/lib/sector-content";
 import { buildDeck } from "@/lib/sector-content/reports";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   await ensureFinancials();
   return {
     title: "Analysis: deep dives, research reports and stock charts for Indian industries, policies and IPOs",
-    description: `Every industry and policy NextResearch maps - ${themeNames(10)} - as a deep dive into its supply chain and listed companies, a curated 10-slide research report, and a chart of its listed stocks' past performance as a basket against the Nifty 50, plus prospectus summaries of upcoming IPOs.`,
+    description: "A supply-chain deep dive, a 10-slide research report and a basket chart against the Nifty 50 for every covered industry and policy, plus upcoming IPO summaries.",
     alternates: { canonical: "/docs" },
     ...shareMeta({ title: "Analysis: industries, policies and IPOs", line: "Deep dives, 10-slide reports and basket charts.", path: "/docs" }),
   };
@@ -32,8 +32,12 @@ export default async function DocsPage() {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-6 pb-14 sm:py-14">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Analysis</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl">Analysis</h1>
+          {/* Phones get the one-line version; the full account of the views starts at tablet width. */}
+          <p className="mt-3 text-base leading-relaxed text-ink-soft md:hidden">
+            Every covered industry and policy: its supply chain, a ten-slide report and its stocks&rsquo; charts.
+          </p>
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-soft max-md:hidden">
             Every covered industry and policy, two ways. Deep dive maps its supply chain: the layers, who supplies them and
             which companies are listed. Reports are ten-slide summaries for investors: latest developments, value chain, PESTLE,
             the listed beneficiaries and their financials, and the research behind it. Each industry&rsquo;s Charts button shows the

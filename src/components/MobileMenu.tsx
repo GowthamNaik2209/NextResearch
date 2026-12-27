@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navHue } from "@/lib/section-colour";
 import { ACCOUNT_MENU_EVENT } from "./KeyboardShortcuts";
 import { isSectionActive, phoneMenuFor, sectionsFor } from "./NavPill";
 
@@ -71,31 +70,29 @@ export function MobileMenu({ hideFrom = "md:hidden", daily, full = false }: { hi
         aria-label="Menu"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="tap-target flex h-8 w-8 items-center sm:h-9 sm:w-9 justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:border-accent hover:text-ink"
+        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
       >
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>
       </button>
       {open && (
-        // Below sm the ☰ sits mid-header, so a 208px dropdown right-aligned to it ran off the left
-        // edge at 360px: there it spans the screen with a 12px gutter instead.
-        <div role="menu" className="absolute right-0 top-11 z-50 flex w-52 flex-col rounded-xl border border-line bg-panel p-1.5 shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto">
+        // Below sm the ☰ sits mid-header, so a dropdown right-aligned to it ran off the left
+        // edge at 360px: there it spans the screen with a 12px gutter, just under the header bar.
+        <div role="menu" className="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col border border-btn bg-bg max-sm:fixed max-sm:inset-x-3 max-sm:top-[61px] max-sm:mt-0 max-sm:w-auto">
           {(full ? sectionsFor(daily) : phoneMenuFor(daily)).map((s) => {
             const active = isSectionActive(s.match, pathname);
             return (
+              // A ruled list; the open section is bold with a gold line down its left edge.
               <Link
                 key={s.href}
                 href={s.href}
                 role="menuitem"
-                data-hue={navHue(s.href)}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-ink ${active ? "bg-accent/15 ring-1 ring-accent/40" : "hover:bg-panel-2"}`}
+                className={"flex min-h-11 items-center border-b border-line px-4 text-[15px] text-ink last:border-b-0 hover:bg-panel " + (active ? "font-semibold shadow-[inset_3px_0_0_var(--gold)]" : "font-medium")}
               >
-                {/* The phone tab bar calls Analysis "Themes"; the explorer's full list says the same. */}
-                {full && s.href === "/docs" ? "Themes" : s.label}
-                <span aria-hidden="true" className={"rounded-full bg-accent " + (active ? "h-2.5 w-2.5" : "h-1.5 w-1.5")} />
+                {s.label}
               </Link>
             );
           })}

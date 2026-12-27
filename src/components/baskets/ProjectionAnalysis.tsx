@@ -76,7 +76,7 @@ export function ProjectionAnalysis({
           {scopeTools}
           <div role="tablist" aria-label="Analysis view" className={MINI_SEG}>
             {VIEWS.map((v) => (
-              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={miniSegBtn(view === v.id)}>
+              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={miniSegBtn()}>
                 {v.label}
               </button>
             ))}
@@ -85,7 +85,7 @@ export function ProjectionAnalysis({
       }
     >
       {empty || nothing ? (
-        <div className="flex h-[13rem] items-center justify-center px-4 text-center text-xs text-ink-soft">{empty ? (single ? "The projection couldn’t load right now." : "Add stocks to see the projection analysis.") : single ? "This stock doesn’t have the 3 years of results and trading a projection needs, so it isn’t projected." : NOTHING}</div>
+        <div className="flex h-[13rem] items-center justify-center px-4 text-center text-[13px]/[18px] text-ink-soft">{empty ? (single ? "The projection couldn’t load right now." : "Add stocks to see the projection analysis.") : single ? "This stock doesn’t have the 3 years of results and trading a projection needs, so it isn’t projected." : NOTHING}</div>
       ) : !data ? (
         <div aria-busy className="h-[13rem] animate-pulse bg-line/40" />
       ) : view === "dd" ? (
@@ -103,7 +103,7 @@ export function ProjectionAnalysis({
 function SimPending({ view, it }: { view: ProjectionView; it: string }) {
   if (view.simState === "loading") return <div aria-busy className="h-[13rem] animate-pulse bg-line/40" />;
   return (
-    <div className="flex h-[13rem] items-center justify-center px-4 text-center text-xs text-ink-soft">
+    <div className="flex h-[13rem] items-center justify-center px-4 text-center text-[13px]/[18px] text-ink-soft">
       The simulated paths need the {it}&rsquo;s prices over the past year, which couldn&rsquo;t be loaded. The projection itself still shows.
     </div>
   );
@@ -133,8 +133,8 @@ function DrawdownView({ view, it }: { view: ProjectionView; it: string }) {
       <div className="min-w-0">
         <SubTitle>Falls from a high · around the base case</SubTitle>
         <div className="overflow-x-auto">
-          <table className="w-full text-[11px]">
-            <thead className="text-[10px] text-ink-soft">
+          <table className="w-full text-[13px]">
+            <thead className="text-[13px] text-ink-soft">
               <tr className="border-b border-line">
                 <Th left>Measure</Th>
                 <Th>Figure</Th>
@@ -142,15 +142,15 @@ function DrawdownView({ view, it }: { view: ProjectionView; it: string }) {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.label} title={r.title} className="border-b border-line/60 last:border-b-0">
+                <tr key={r.label} title={r.title} className="border-b border-line last:border-b-0">
                   <td className="px-2 py-1 text-ink-soft">{r.label}</td>
-                  <td className={"px-2 py-1 text-right font-mono font-semibold " + r.cls}>{r.value}</td>
+                  <td className={"px-2 py-1 text-right num font-semibold " + r.cls}>{r.value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="px-3 py-1.5 text-[10px] leading-snug text-ink-soft">From 1,000 simulated paths around Base. The chart shows each week&rsquo;s fall from the high; the table, the deepest over the year.</p>
+        <p className="px-3 py-1.5 text-[13px] leading-snug text-ink-soft">From 1,000 simulated paths around Base. The chart shows each week&rsquo;s fall from the high; the table, the deepest over the year.</p>
       </div>
     </div>
   );
@@ -179,7 +179,7 @@ function PathsView({ view, it }: { view: ProjectionView; it: string }) {
       <SubTitle>The chosen case&rsquo;s path, the other cases, and the range 8 in 10 simulated paths stay within</SubTitle>
       <LineChart dates={view.dates} series={series} dateLabel={week} />
       {view.simState !== "ok" && (
-        <p className="border-t border-line px-3 py-1 text-[10px] text-ink-soft">
+        <p className="border-t border-line px-3 py-1 text-[13px] text-ink-soft">
           {view.simState === "loading" ? "The likely range is on its way." : `The likely range needs the ${it}’s prices over the past year, which couldn’t be loaded.`}
         </p>
       )}
@@ -192,7 +192,7 @@ function PathsView({ view, it }: { view: ProjectionView; it: string }) {
 const why = (reason: string) => (/^[A-Z][a-z]/.test(reason) ? reason[0].toLowerCase() + reason.slice(1) : reason);
 /** A small grey line under a cell's figure. */
 const Note = ({ children, title }: { children: ReactNode; title?: string }) => (
-  <span title={title} className="block font-sans text-[10px] font-normal text-ink-soft">
+  <span title={title} className="block font-sans text-[13px] font-normal text-ink-soft">
     {children}
   </span>
 );
@@ -207,8 +207,8 @@ function AssumptionsView({ view, single }: { view: ProjectionView; single: boole
       <SubTitle>{single ? "Assumptions" : <>Each stock&rsquo;s assumptions</>} · next {HORIZON_LONG[h]} · bear / base / bull</SubTitle>
       {/* Wide on a phone: the table scrolls inside its own box, never the page. */}
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[46rem] text-[11px]">
-          <thead className="text-[10px] text-ink-soft">
+        <table className="w-full min-w-[46rem] text-[13px]">
+          <thead className="text-[13px] text-ink-soft">
             <tr className="border-b border-line">
               <Th left sticky>Stock</Th>
               <Th left title="Fiscal years of results used">Years</Th>
@@ -226,7 +226,7 @@ function AssumptionsView({ view, single }: { view: ProjectionView; single: boole
           </tbody>
         </table>
       </div>
-      <ul className="flex flex-col gap-0.5 border-t border-line px-3 py-1.5 text-[10px] leading-snug text-ink-soft">
+      <ul className="flex flex-col gap-0.5 border-t border-line px-3 py-1.5 text-[13px] leading-snug text-ink-soft">
         <li>
           <b className="font-semibold text-ink">Market return</b>: the return the market prices in for the stock&rsquo;s risk: the RBI repo rate ({rf}, {MARKET.rfAsOf}) plus its beta times
           India&rsquo;s equity risk premium ({erp}, Damodaran, {MARKET.erpAsOf}), less its dividend yield, since this is a price projection.
@@ -255,16 +255,16 @@ function AssumptionsView({ view, single }: { view: ProjectionView; single: boole
 function Row({ ticker, name, proj, view, cols, notHeld }: { ticker: string; name: string; proj: StockProjection | undefined; view: ProjectionView; cols: number; notHeld: boolean }) {
   const { h, scenario } = view.settings;
   const stock = (
-    <td className="sticky left-0 z-[1] bg-panel px-1.5 py-1 align-middle">
-      <StockLink ticker={ticker} className="block min-w-[7.5rem] max-w-[11rem] font-semibold pointer-coarse:flex pointer-coarse:min-h-9 pointer-coarse:items-center leading-snug text-ink break-words hover:text-accent hover:underline">
+    <td className="sticky left-0 z-[1] bg-bg px-1.5 py-1 align-middle">
+      <StockLink ticker={ticker} className="block min-w-[7.5rem] max-w-[11rem] break-words font-semibold leading-snug text-ink hover:underline pointer-coarse:flex pointer-coarse:min-h-9 pointer-coarse:items-center">
         {name}
       </StockLink>
-      <span className="font-mono text-[10px] text-ink-soft">{ticker}</span>
+      <span className="num text-[13px] text-ink-soft">{ticker}</span>
     </td>
   );
   if (!proj || !proj.ok)
     return (
-      <tr className="border-b border-line/60 last:border-b-0">
+      <tr className="border-b border-line last:border-b-0">
         {stock}
         <td colSpan={cols - 1} className="px-1.5 py-1 align-middle text-ink-soft">
           Left out: {proj ? why(proj.reason) : "no figures in our last data update"}
@@ -273,11 +273,11 @@ function Row({ ticker, name, proj, view, cols, notHeld }: { ticker: string; name
     );
   const cases = proj.ret[`${h}`];
   const chosen = SCENARIOS.indexOf(scenario);
-  const cell = "whitespace-nowrap px-1.5 py-1 text-right align-middle font-mono";
+  const cell = "whitespace-nowrap px-1.5 py-1 text-right align-middle num";
   return (
-    <tr className="border-b border-line/60 last:border-b-0">
+    <tr className="border-b border-line last:border-b-0">
       {stock}
-      <td className="whitespace-nowrap px-1.5 py-1 align-middle font-mono">
+      <td className="whitespace-nowrap px-1.5 py-1 align-middle num">
         {proj.span}
         {proj.skipped && <Note>{proj.skipped} left out of margins</Note>}
       </td>
@@ -332,12 +332,12 @@ function Row({ ticker, name, proj, view, cols, notHeld }: { ticker: string; name
 /* ---------------------------------------------------------------- Shared bits (as in BasketAnalysis) */
 
 function SubTitle({ children }: { children: ReactNode }) {
-  return <h4 className="px-3 pt-1.5 text-[10px] font-semibold text-ink-soft">{children}</h4>;
+  return <h4 className="px-3 pt-2 text-[13px] font-semibold text-ink">{children}</h4>;
 }
 
 function Th({ children, left, title, sticky }: { children: ReactNode; left?: boolean; title?: string; /** Kept in view while the table scrolls sideways (the stock names). */ sticky?: boolean }) {
   return (
-    <th scope="col" title={title} className={"whitespace-nowrap px-1.5 py-1 font-semibold " + (left ? "text-left" : "text-right") + (sticky ? " sticky left-0 z-[1] bg-panel" : "")}>
+    <th scope="col" title={title} className={"whitespace-nowrap px-1.5 py-1 font-semibold " + (left ? "text-left" : "text-right") + (sticky ? " sticky left-0 z-[1] bg-bg" : "")}>
       {children}
     </th>
   );
@@ -394,10 +394,10 @@ function LineChart({ dates, series, height = 150, dateLabel = day }: { dates: st
 
   return (
     <div className="px-3 pb-2">
-      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] sm:text-[11px]" aria-live="polite">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]" aria-live="polite">
         {/* Fixed widths for the date and each figure (as wide as the longest they can be), so the
             row never re-wraps, and the chart below never moves, as the crosshair moves. */}
-        <span className="inline-block font-mono tabular-nums text-ink-soft" style={{ minWidth: `${dateLabel("2000-12-31").length}ch` }}>
+        <span className="inline-block num text-ink-soft" style={{ minWidth: `${dateLabel("2000-12-31").length}ch` }}>
           {dates[at] ? dateLabel(dates[at]) : ""}
         </span>
         {series.map((s) => {
@@ -406,7 +406,7 @@ function LineChart({ dates, series, height = 150, dateLabel = day }: { dates: st
             <span key={s.name} className="inline-flex items-center gap-1">
               <span className="inline-block h-0.5 w-3" style={{ background: s.color }} aria-hidden />
               <span className="text-ink-soft">{s.name}</span>
-              <span className="inline-block min-w-[6ch] text-right font-mono font-semibold tabular-nums text-ink">{v == null ? NA : fmt(v)}</span>
+              <span className="inline-block min-w-[6ch] text-right num font-semibold tabular-nums text-ink">{v == null ? NA : fmt(v)}</span>
             </span>
           );
         })}
@@ -445,15 +445,19 @@ function LineChart({ dates, series, height = 150, dateLabel = day }: { dates: st
             {hover != null && <line x1={xs(hover)} x2={xs(hover)} y1={0} y2={H} stroke="var(--ink-soft)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
           </svg>
         </div>
-        <div className="relative w-11 flex-none font-mono text-[10px] text-ink-soft" style={{ height }} aria-hidden>
-          {ticks.map((v) => (
-            <span key={v} className="absolute right-0 -translate-y-1/2" style={{ top: `${(ys(v) / H) * 100}%` }}>
-              {fmt(v)}
-            </span>
-          ))}
+        <div className="num relative w-11 flex-none text-xs text-ink-soft" style={{ height }} aria-hidden>
+          {/* A label at the chart's top or bottom edge sits inside the chart, clear of the dates below. */}
+          {ticks.map((v) => {
+            const at = ys(v) / H;
+            return (
+              <span key={v} className={"absolute right-0 leading-4 " + (at > 0.9 ? "-translate-y-full" : at < 0.1 ? "" : "-translate-y-1/2")} style={{ top: `${at * 100}%` }}>
+                {fmt(v)}
+              </span>
+            );
+          })}
         </div>
       </div>
-      <div className="mr-11 flex justify-between font-mono text-[10px] text-ink-soft" aria-hidden>
+      <div className="num mr-11 mt-1 flex justify-between pr-2 text-xs text-ink-soft" aria-hidden>
         <span>{dates[0] ? day(dates[0]) : ""}</span>
         <span>{dates[last] ? day(dates[last]) : ""}</span>
       </div>

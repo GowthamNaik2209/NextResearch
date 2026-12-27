@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, dropSpot, dropIndex, layerRows, nextProSort, applyTable, parsePref, mergePrefs,
+  DEFAULT_PREF, addChip, removeChip, toggleChip, moveChip, dropSpot, dropIndex, layerRows, nextProSort, applyTable, parsePref, mergePrefs, phonePref,
   type ProPref, type ProRow,
 } from "./state";
 
@@ -206,4 +206,15 @@ test("layerRows works out Share of revenue and Size rank within the layer", () =
   const t = layerRows([a, b, c], "track");
   assert.deepEqual(t.rows.map((r) => [r.ticker, r.values.revShare, r.values.sizeRank]), [["A", 75, 2], ["B", 25, 1]]);
   assert.equal(a.values.sizeRank, 4, "the input rows are not changed");
+});
+
+test("phonePref: four columns; price to book where most have no ROCE", () => {
+  const row = (ticker: string, lender: boolean): ProRow => ({ ticker, name: ticker, layer: "", values: { roce: lender ? null : 12 }, why: lender ? { roce: "Not meaningful for a lender" } : {} });
+  const on = (p: ProPref) => p.chips.filter((c) => c.on).map((c) => c.id);
+  assert.deepEqual(on(phonePref([row("A", false), row("B", false), row("C", true)])), ["mcap", "pe", "roce", "ret1y"]);
+  assert.deepEqual(on(phonePref([])), ["mcap", "pe", "roce", "ret1y"]);
+  const lenders = phonePref([row("A", true), row("B", true), row("C", false)]);
+  assert.deepEqual(on(lenders), ["mcap", "pe", "pb", "ret1y"]);
+  assert.equal(lenders.chips.length, 4);
+  assert.deepEqual(lenders.sort, DEFAULT_PREF.sort);
 });

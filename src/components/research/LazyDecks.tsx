@@ -144,12 +144,12 @@ function DeckLoading({ failed = false, onClose }: { failed?: boolean; onClose?: 
   if (typeof document === "undefined") return null;
   return createPortal(
     <div className="nr-pop-backdrop fixed inset-0 z-[200] flex items-center justify-center p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div role="status" className="flex items-center gap-3 rounded-2xl border border-line bg-panel px-5 py-4 text-sm text-ink shadow-xl">
+      <div role="status" className="flex items-center gap-3 rounded-sm border border-line bg-bg px-5 py-4 text-sm text-ink">
         {failed ? (
           <>
             <span>Couldn&rsquo;t load this deck. Check your connection and try again.</span>
             {onClose && (
-              <button type="button" onClick={onClose} className="rounded-lg border border-btn px-3 py-1.5 text-xs font-semibold text-ink-soft hover:bg-accent/10 hover:text-ink">
+              <button type="button" onClick={onClose} className="btn btn-sm">
                 Close
               </button>
             )}

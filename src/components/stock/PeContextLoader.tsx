@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { PeContext } from "@/lib/valuation/pe-context";
 import { PeContextView } from "./PeContextView";
 
-// The pop-up's copy of "P/E in context", fetched once per ticker (the company page renders it on the
+// The pop-up's copy of the P/E bar, fetched once per ticker (the company page renders it on the
 // server). Nothing shows while it loads or when there is none (a REIT, a loss-maker, too little history).
 const cache = new Map<string, PeContext | null>();
 // One request per stock however many times the Summary mounts (pop-up re-renders, a second view).
@@ -27,7 +27,7 @@ function loadContext(ticker: string): Promise<PeContext | null> {
   return p;
 }
 
-export function PeContextLoader({ ticker, className }: { ticker: string; className?: string }) {
+export function PeContextLoader({ ticker, className, small }: { ticker: string; className?: string; small?: boolean }) {
   const [ctx, setCtx] = useState<PeContext | null>(() => cache.get(ticker) ?? null);
   // The parent keys this by ticker, so a new stock starts from its own cached copy.
   useEffect(() => {
@@ -40,5 +40,5 @@ export function PeContextLoader({ ticker, className }: { ticker: string; classNa
       live = false;
     };
   }, [ticker]);
-  return ctx ? <PeContextView ctx={ctx} ticker={ticker} className={className} /> : null;
+  return ctx ? <PeContextView ctx={ctx} ticker={ticker} className={className} small={small} /> : null;
 }

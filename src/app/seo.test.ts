@@ -18,6 +18,15 @@ function pages(dir: string): string[] {
   });
 }
 
+/** Every share-card route under src/app. */
+function images(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) return images(p);
+    return /^(opengraph|twitter)-image\.tsx$/.test(name) ? [p] : [];
+  });
+}
+
 /** The file's path under src/app with "/" separators, on any OS. */
 const relPath = (file: string) => relative(APP, file).split(sep).join("/");
 
@@ -78,6 +87,18 @@ test("every page is noindex, a redirect, or wired for search and answer engines"
   assert.deepEqual(problems, [], `Pages not wired for SEO/AEO (see docs/SOP-NEW-MODULE.md):\n${problems.join("\n")}`);
 });
 
+test("the About page is indexable, listed, and says NextResearch is not SEBI registered", () => {
+  const about = code(readFileSync(join(APP, "about", "page.tsx"), "utf8"));
+  assert.ok(/alternates:\s*\{[^}]*canonical/.test(about) && /shareMeta\(/.test(about) && /<JsonLd/.test(about), "/about: canonical, link-preview tags and structured data");
+  assert.ok(!/index:\s*false/.test(about), "/about: indexable");
+  assert.ok(listed(sitemap, "/about") && listed(llms, "/about"), "/about: sitemap and llms.txt");
+  // The anchors the footer's Trust links open.
+  for (const id of ["about", "numbers", "sources", "disclaimer", "corrections"]) assert.ok(about.includes(`["${id}",`), `/about#${id}`);
+  const line = "not registered with SEBI as a research analyst or investment adviser";
+  assert.ok(about.includes(line), "/about states it");
+  assert.ok(readFileSync(join(process.cwd(), "src", "components", "SiteFooter.tsx"), "utf8").replace(/\s+/g, " ").includes(line), "the footer states it on every page");
+});
+
 test("robots.txt keeps account and API pages out, and nothing indexable", () => {
   const robots = readFileSync(join(APP, "robots.ts"), "utf8");
   for (const p of ["/api/", "/auth/", "/watchlist", "/login", "/signup"]) assert.ok(robots.includes(`"${p}"`), p);
@@ -124,4 +145,79 @@ test("NextResearch Daily: DAILY_ENABLED=0 leaves /daily and its editions out of 
     assert.ok(/daily\s*\?\s*await\s+[\w.]+\(/.test(src) || /if\s*\(\s*daily\s*\)/.test(src), `${name}: lists editions only when the Daily is on`);
   }
   assert.ok(/\.\.\.\(daily\s*\?/.test(sitemap), "sitemap: the /daily and /daily/editions entries only when the Daily is on");
+});
+
+test("the About page's anchors that the site links to all exist", () => {
+  const about = code(readFileSync(join(APP, "about", "page.tsx"), "utf8"));
+  assert.ok(about.includes('["contact",'), "/about#contact");
+});
+
+test("icons: the gold square on deep green in every size, and no letter mark", () => {
+  const svg = readFileSync(join(APP, "icon.svg"), "utf8");
+  assert.ok(svg.includes("#0f5c4a") && svg.includes("#f0b53f"), "icon.svg: deep green and gold");
+  assert.ok(!/<path|<text/.test(svg), "icon.svg: two squares, no drawn letter");
+  // A PNG's width and height are the two 4-byte numbers after its 16-byte header.
+  const pngSize = (file: string) => {
+    const b = readFileSync(file);
+    assert.equal(b.toString("latin1", 1, 4), "PNG", `${file}: a PNG`);
+    return `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
+  };
+  assert.equal(pngSize(join(APP, "apple-icon.png")), "180x180", "apple-icon.png");
+  const ico = readFileSync(join(APP, "favicon.ico"));
+  const icoSizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico.readUInt8(6 + 16 * i));
+  for (const s of [16, 32]) assert.ok(icoSizes.includes(s), `favicon.ico holds ${s}px`);
+  // Every icon the manifest names is a file of the size it says; one of them is maskable.
+  const manifest = readFileSync(join(APP, "manifest.ts"), "utf8");
+  const icons = [...manifest.matchAll(/src: "(\/icons\/[^"]+)", sizes: "(\d+x\d+)"/g)];
+  assert.ok(icons.length >= 3 && /purpose: "maskable"/.test(manifest), "manifest: 192, 512 and a maskable icon");
+  for (const [, src, sizes] of icons) assert.equal(pngSize(join(process.cwd(), "public", ...src.split("/"))), sizes, src);
+  for (const size of ["192x192", "512x512"]) assert.ok(icons.some((i) => i[2] === size), `manifest: ${size}`);
+  // The logo search engines are given is one of those files.
+  const logo = /logo: `\$\{SITE_URL\}(\/icons\/[^`]+)`/.exec(readFileSync(join(APP, "layout.tsx"), "utf8"));
+  assert.ok(logo && icons.some((i) => i[1] === logo[1]), "layout.tsx: the Organization logo is a manifest icon");
+  // The script that draws them and the files agree on the mark.
+  const script = readFileSync(join(process.cwd(), "scripts", "make-icons.mjs"), "utf8");
+  assert.ok(script.includes("#0f5c4a") && script.includes("#f0b53f"), "scripts/make-icons.mjs draws the same colours");
+});
+
+test("share cards: the white look, the wordmark with no letter tile, and plain wording", () => {
+  const og = readFileSync(join(process.cwd(), "src", "lib", "og.tsx"), "utf8");
+  assert.ok(!/>\s*N\s*</.test(code(og)), "og.tsx: no lone N tile");
+  assert.ok(/SITE_NAME\}/.test(og) && /BRAND\.gold/.test(og), "og.tsx: the name, then the gold square");
+  const site = readFileSync(join(process.cwd(), "src", "lib", "site.ts"), "utf8");
+  assert.ok(/bg: "#ffffff"/.test(site) && /accent: "#0f5c4a"/.test(site) && /gold: "#f0b53f"/.test(site), "site.ts BRAND: white, deep green and gold");
+  // Every card's own words (its quoted text): "industries", never "themes", and no long dashes.
+  const cards = [join(process.cwd(), "src", "lib", "og.tsx"), ...images(APP)];
+  assert.ok(cards.length >= 7, "og.tsx and each opengraph-image route");
+  for (const file of cards) {
+    const words = [...code(readFileSync(file, "utf8")).matchAll(/"([^"\n]*)"|`([^`]*)`/g)].map((m) => (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, "")).join("\n");
+    assert.ok(!/\bthemes?\b/i.test(words), `${file}: says "themes"`);
+    assert.ok(!/[\u2013\u2014]/.test(words), `${file}: has a long dash`);
+  }
+});
+
+test("page descriptions and link-preview lines: no long dashes, no spaced hyphens, no \"themes\"", () => {
+  const problems: string[] = [];
+  for (const file of pages(APP)) {
+    const src = code(readFileSync(file, "utf8"));
+    for (const m of src.matchAll(/\b(?:description|DESCRIPTION|line|INTRO)\s*[:=]\s*(?:\n\s*)?(?:metaDescription\(\s*)?("[^"\n]*"|`[^`]*`)/g)) {
+      const text = m[1];
+      if (/[\u2013\u2014]| - /.test(text)) problems.push(`${relPath(file)}: a dash in ${text.slice(0, 60)}`);
+      if (/\bthemes?\b/i.test(text.replace(/\$\{[^}]*\}/g, ""))) problems.push(`${relPath(file)}: "theme" in ${text.slice(0, 60)}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});
+
+test("/updates: a filter or the watchlist view is never a page of its own", () => {
+  const page = code(readFileSync(join(APP, "updates", "page.tsx"), "utf8"));
+  const canonicals = [...page.matchAll(/canonical: "([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(canonicals, ["/updates", "/updates?view=filings", "/updates?view=flows"], "only the three views have a canonical");
+  for (const [name, list] of [["sitemap", sitemap], ["llms.txt", llms]] as const) assert.ok(!/updates\?(?!view=(filings|flows))/.test(list), `${name}: no filtered /updates URL`);
+});
+
+test("sitemap and llms.txt list no page that is kept out of search or only forwards", () => {
+  for (const [name, list] of [["sitemap", sitemap], ["llms.txt", llms]] as const)
+    for (const p of ["/login", "/signup", "/watchlist", "/baskets/new", "/baskets/ideas`", "/blog/moderation", "/brief/unsubscribe", "/signals/unsubscribe", "/daily/fixture", "/api/"])
+      assert.ok(!list.includes(`\${SITE_URL}${p}`), `${name}: lists ${p}`);
 });

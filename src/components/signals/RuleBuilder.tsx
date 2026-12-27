@@ -10,8 +10,8 @@ import { MetricPicker } from "./MetricPicker";
 // give (no high/low for a Screener-priced stock) are listed but can't be picked. The panel's one "i"
 // links to the indicators guide; the picker shows each indicator's note under its name.
 
-const FIELD = "min-h-9 rounded border border-line bg-panel-2 px-1.5 font-mono text-xs font-semibold text-ink sm:min-h-8";
-const ADD = "inline-flex min-h-9 items-center rounded border border-btn bg-bg px-2 font-mono text-[11px] font-semibold text-accent hover:bg-accent/10 disabled:opacity-50 sm:min-h-7";
+const FIELD = "num min-h-9 rounded-sm border border-line bg-bg px-1.5 text-[13px]/[18px] font-medium text-ink sm:min-h-8";
+const ADD = "btn btn-sm px-2";
 
 function ConditionRow({ c, onChange, onRemove, unavailable, n, side }: { c: Condition; onChange: (c: Condition) => void; onRemove: () => void; unavailable: Record<string, string>; n: number; /** "Entry" or "Exit", so a screen reader tells the two lists apart. */ side: string }) {
   const def = METRIC_BY_ID.get(c.m);
@@ -34,7 +34,7 @@ function ConditionRow({ c, onChange, onRemove, unavailable, n, side }: { c: Cond
   const ops = OPS.filter((o) => o.id !== "within" || sameKind.length > 0);
   const vsMetric = !!c.r;
   return (
-    <li className="flex flex-wrap items-center gap-1.5 rounded border border-line bg-bg p-1.5">
+    <li className="flex flex-wrap items-center gap-1.5 border-b border-line py-1.5">
       <MetricPicker label={`${side} condition ${n}: indicator`} value={c.m} onChange={setMetric} unavailable={unavailable} />
       <select aria-label={`${side} condition ${n}: comparison`} value={c.op} onChange={(e) => setOp(e.target.value as Op)} className={FIELD}>
         {ops.map((o) => (
@@ -44,14 +44,14 @@ function ConditionRow({ c, onChange, onRemove, unavailable, n, side }: { c: Cond
         ))}
       </select>
       {c.op === "rising" || c.op === "falling" ? (
-        <label className="flex items-center gap-1 text-[11px] text-ink-soft">
+        <label className="flex items-center gap-1 text-[13px] text-ink-soft">
           <input aria-label={`${side} condition ${n}: days`} type="number" min={1} max={250} value={c.n ?? 5} onChange={(e) => onChange({ ...c, n: Number(e.target.value) })} className={FIELD + " w-16"} />
           days
         </label>
       ) : (
         <>
           {c.op === "within" && (
-            <label className="flex items-center gap-1 text-[11px] text-ink-soft">
+            <label className="flex items-center gap-1 text-[13px] text-ink-soft">
               <input aria-label={`${side} condition ${n}: percent`} type="number" step="0.5" min={0.1} max={50} value={c.v ?? 2} onChange={(e) => onChange({ ...c, v: Number(e.target.value) })} className={FIELD + " w-16"} />% of
             </label>
           )}
@@ -72,7 +72,7 @@ function ConditionRow({ c, onChange, onRemove, unavailable, n, side }: { c: Cond
           )}
         </>
       )}
-      <button type="button" onClick={onRemove} aria-label={`Remove ${side.toLowerCase()} condition ${n}`} className="ml-auto inline-flex min-h-9 min-w-9 items-center justify-center rounded border border-btn text-ink-soft hover:text-ink sm:min-h-7 sm:min-w-7">
+      <button type="button" onClick={onRemove} aria-label={`Remove ${side.toLowerCase()} condition ${n}`} className="ml-auto inline-flex min-h-9 min-w-9 items-center justify-center rounded-sm border border-btn text-ink-soft hover:text-ink sm:min-h-7 sm:min-w-7">
         ×
       </button>
     </li>
@@ -84,16 +84,16 @@ export function RuleSetEditor({ title, rules, onChange, max, unavailable, note }
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{title}</span>
+        <span className="text-[13px] font-semibold text-ink">{title}</span>
         <div className={MINI_SEG} role="group" aria-label={`${title}: how conditions join`}>
-          <button type="button" aria-pressed={rules.all} onClick={() => onChange({ ...rules, all: true })} className={miniSegBtn(rules.all)}>
+          <button type="button" aria-pressed={rules.all} onClick={() => onChange({ ...rules, all: true })} className={miniSegBtn()}>
             All
           </button>
-          <button type="button" aria-pressed={!rules.all} onClick={() => onChange({ ...rules, all: false })} className={miniSegBtn(!rules.all)}>
+          <button type="button" aria-pressed={!rules.all} onClick={() => onChange({ ...rules, all: false })} className={miniSegBtn()}>
             Any
           </button>
         </div>
-        <span className="text-[11px] text-ink-soft">{note}</span>
+        <span className="text-[13px] text-ink-soft">{note}</span>
       </div>
       {rules.conds.length > 0 && (
         <ol className="flex flex-col gap-1.5">
@@ -130,12 +130,12 @@ const STOP_ROWS: { key: keyof Stops; label: string; unit: string; def: number; s
 export function StopsEditor({ stops, onChange, atrUnavailable }: { stops: Stops; onChange: (s: Stops) => void; atrUnavailable: string | null }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft">Exit controls · checked every close</span>
+      <span className="text-[13px] font-semibold text-ink">Exit controls · checked every close</span>
       {STOP_ROWS.map((r) => {
         const on = stops[r.key] != null;
         const off = r.key === "atr" && !!atrUnavailable;
         return (
-          <div key={r.key} className="flex flex-wrap items-center gap-1.5 rounded border border-line bg-bg p-1.5 text-xs">
+          <div key={r.key} className="flex flex-wrap items-center gap-1.5 border-b border-line py-1.5 text-[13px]/[18px]">
             <label className="flex min-h-8 items-center gap-1.5 font-semibold text-ink">
               <input
                 type="checkbox"
@@ -162,7 +162,7 @@ export function StopsEditor({ stops, onChange, atrUnavailable }: { stops: Stops;
               onChange={(e) => onChange({ ...stops, [r.key]: Number(e.target.value) })}
               className={FIELD + " w-16 disabled:opacity-50"}
             />
-            <span className="text-[11px] text-ink-soft">{off ? `n/a: ${atrUnavailable}` : r.unit}</span>
+            <span className="text-[13px] text-ink-soft">{off ? `n/a: ${atrUnavailable}` : r.unit}</span>
           </div>
         );
       })}

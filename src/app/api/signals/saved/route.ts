@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureFinancials } from "@/lib/financials/load";
 import { deleteSaved, listSaved, MAX_SAVED, saveSignal, setAlerts } from "@/lib/signals/saved";
-import { parseStrategy } from "@/lib/signals/strategy";
+import { parseStrategy, tidyStrategy } from "@/lib/signals/strategy";
 import { isScope, resolveTarget } from "@/lib/signals/targets";
 
 // A user's saved signals (docs/SIGNALS.md section 6). GET: all of them, newest first. PUT { scope,
@@ -36,7 +36,7 @@ export async function PUT(req: Request) {
   try {
     const target = await resolveTarget(body.scope, body.target, user.id);
     if (!target) return fail(404, "That stock or basket isn't available");
-    const saved = await saveSignal(user.id, target.scope, target.target, target.name, parsed.strategy, body.alerts === true);
+    const saved = await saveSignal(user.id, target.scope, target.target, target.name, tidyStrategy(parsed.strategy, target.scope), body.alerts === true);
     if (!saved) return fail(409, `You can keep up to ${MAX_SAVED} saved strategies. Delete one to save another.`);
     return NextResponse.json({ saved }, { headers: NO_STORE });
   } catch (e) {

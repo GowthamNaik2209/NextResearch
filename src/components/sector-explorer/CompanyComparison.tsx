@@ -60,7 +60,7 @@ export function CompanyComparison({ sector, zone, onClose }: Props) {
         <div className="compare-head">
           <h2 id="nrCompareTitle">
             <span className="zc-tag" style={{ background: zone.color }} />
-            Compare companies &mdash; {zone.label}
+            Compare companies: {zone.label}
           </h2>
           <button className="panel-close-btn" type="button" aria-label="Close" onClick={onClose}>
             &times;

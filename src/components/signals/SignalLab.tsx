@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CHECKS, COSTS, MAX_ENTRY, MAX_EXIT, PRESETS, RANGES, conditionFor, encodeStrategy, type Strategy } from "@/lib/signals/strategy";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { CHECKS, COSTS, MAX_ENTRY, MAX_EXIT, PRESETS, RANGES, conditionFor, encodeStrategy, rebalanceOf, tidyStrategy, type Strategy } from "@/lib/signals/strategy";
+import { BAND_CHOICES, REBALANCE_RULES, SCHEME_SHORT, WEIGHT_SCHEMES, type RebalanceRule, type WeightScheme } from "@/lib/baskets/strategy";
+import { REBALANCE_BUTTON } from "@/components/baskets/labels";
 import { describeStrategy } from "@/lib/signals/describe";
 import type { SavedSignal } from "@/lib/signals/saved";
 import type { Scope, TargetChoices } from "@/lib/signals/targets";
@@ -15,24 +18,45 @@ import { StarterCards } from "./StarterCards";
 import { StockResults, Readings } from "./StockResults";
 import { BasketResults } from "./BasketResults";
 import { SavedPanel } from "./SavedPanel";
+import { SignalReport } from "./SignalReport";
 import { BTN, FIELD, ctlLabel, segBtn, type Answer } from "./ui";
 import { track } from "@/lib/analytics";
 
 // The signal backtest (docs/SIGNALS.md): pick a stock or basket, start from an idea or build rules,
-// and see how they would have traded. Changing the stock, basket, range, check or costs runs again at
-// once; rule edits wait for Run, so a half-made rule isn't sent. Saved rules (one set per stock or
+// and see how they would have traded. It runs by itself when it opens, when another stock or basket
+// is picked and when an idea card or saved rules are opened. Any other change (a control or a rule)
+// only marks the results out of date: they stay on screen, dimmed, until Run backtest (or Enter in a
+// rule's field), so a half-made rule isn't sent. A basket also takes the basket page's weighting and
+// rebalancing choices; left alone they are the basket's saved weighting, never rebalanced. Download
+// PDF prints the report (SignalReport) for the result on screen. Saved rules (one set per stock or
 // basket) open where they were left, and their email switch turns on the nightly alert. `locked`: it
 // was opened for one stock or basket (its pop-up or page), so there is no Stock/Basket switch or
 // picker; opening another stock or saved signal goes to that one's own Signals page.
 
 type Where = { scope: Scope; target: string };
 
-const sameRules = (a: Strategy, b: Strategy) => JSON.stringify(a) === JSON.stringify(b);
+/** The strategy as it is sent, saved and compared for a stock or a basket (a stock has no basket settings). */
+const rulesFor = (w: Where, s: Strategy) => tidyStrategy(s, w.scope);
+const sameRules = (a: Strategy, b: Strategy) => JSON.stringify(tidyStrategy(a)) === JSON.stringify(tidyStrategy(b));
 
-export function SignalLab({ choices, initial, initialStrategy, initialSaved, notFound, locked = false }: { choices: TargetChoices; initial: Where; initialStrategy: Strategy; initialSaved: SavedSignal[]; /** The link named a stock or basket that isn't available here. */ notFound?: string | null; locked?: boolean }) {
+const WEIGHT_HELP: Record<WeightScheme, string> = { equal: "Every stock's slot the same size", mcap: "Slots sized by market cap", custom: "The % you set for each stock on the basket's page" };
+const RULE_HELP: Record<RebalanceRule, string> = {
+  never: "No rebalancing: slots are set on the first day, then left to move",
+  monthly: "Every slot back to its target on the first trading day of each month",
+  quarterly: "Every slot back to its target on the first trading day of each quarter",
+  drift: "Every slot back to its target once any slot drifts past the band",
+};
+
+/** Where the page keeps the tester's tools beside its heading. */
+const TOOLS_ID = "signal-tools";
+const never = () => () => {};
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function SignalLab({ choices, initial, initialStrategy, initialSaved, notFound, locked = false, siteUrl }: { choices: TargetChoices; initial: Where; initialStrategy: Strategy; initialSaved: SavedSignal[]; /** The link named a stock or basket that isn't available here. */ notFound?: string | null; locked?: boolean; /** The site's public address, for the report's method link. */ siteUrl: string }) {
   const [where, setWhere] = useState<Where>(initial);
   const [strategy, setStrategy] = useState<Strategy>(initialStrategy);
-  const [ran, setRan] = useState<{ key: string; answer: Answer } | null>(null);
+  // The last answer, with the strategy it was run on (what the report prints).
+  const [ran, setRan] = useState<{ key: string; answer: Answer; strategy: Strategy } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(notFound ? `${notFound} isn't a covered stock or one of your baskets, so this opened instead.` : null);
@@ -44,37 +68,40 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   const [deleting, setDeleting] = useState<SavedSignal | null>(null);
   const req = useRef(0);
 
-  const keyOf = (w: Where, s: Strategy) => `${w.scope}|${w.target}|${JSON.stringify(s)}`;
-  const run = useCallback(async (w: Where, s: Strategy) => {
+  const keyOf = (w: Where, s: Strategy) => `${w.scope}|${w.target}|${JSON.stringify(rulesFor(w, s))}`;
+  /** Runs the backtest; true once its answer is on screen. */
+  const run = useCallback(async (w: Where, s: Strategy): Promise<boolean> => {
     const id = ++req.current;
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch("/api/signals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: w.scope, target: w.target, strategy: s }) });
+      const res = await fetch("/api/signals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: w.scope, target: w.target, strategy: rulesFor(w, s) }) });
       const body = await res.json().catch(() => null);
-      if (id !== req.current) return;
+      if (id !== req.current) return false;
       if (!res.ok) {
         setError(body?.error ?? "The backtest couldn't run right now. Try again shortly.");
-        return;
+        return false;
       }
-      setRan({ key: keyOf(w, s), answer: body as Answer });
+      setRan({ key: keyOf(w, s), answer: body as Answer, strategy: rulesFor(w, s) });
       // Only while this page is the one showing: an answer that lands after leaving must not write
       // its stock and rules into another page's address.
-      if (window.location.pathname !== "/signals") return;
+      if (window.location.pathname !== "/signals") return true;
       const url = new URL(window.location.href);
       url.searchParams.delete(w.scope === "stock" ? "b" : "t");
       url.searchParams.set(w.scope === "stock" ? "t" : "b", w.target);
-      url.searchParams.set("s", encodeStrategy(s));
+      url.searchParams.set("s", encodeStrategy(rulesFor(w, s)));
       window.history.replaceState(null, "", url);
+      return true;
     } catch {
       if (id === req.current) setError("The backtest couldn't run right now. Check your connection and try again.");
+      return false;
     } finally {
       if (id === req.current) setBusy(false);
     }
   }, []);
 
-  // The first run, and again whenever the stock/basket or a setting outside the rules changes.
-  const outer = `${where.scope}|${where.target}|${strategy.range}|${strategy.check}|${strategy.cost}`;
+  // The first run, and again whenever another stock or basket is opened.
+  const outer = `${where.scope}|${where.target}`;
   const latest = useRef({ where, strategy });
   // Kept current before the run below reads it (effects run in order).
   useEffect(() => {
@@ -85,7 +112,8 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   }, [outer, run]);
 
   const answer = ran?.answer ?? null;
-  const stale = !!ran && ran.key !== keyOf(where, strategy);
+  // Not while a run is in flight: opening another stock or basket runs by itself, and the note would be wrong.
+  const stale = !busy && !!ran && ran.key !== keyOf(where, strategy);
   const here = saved.find((s) => s.scope === where.scope && s.target === where.target) ?? null;
   const dirty = !here || !sameRules(here.strategy, strategy);
   const stockAnswer = answer?.kind === "stock" && answer.target === where.target ? answer : null;
@@ -98,7 +126,14 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   const sentence = describeStrategy(strategy);
 
   // The idea whose rules are on screen (range and costs aside), highlighted in the cards; none once edited.
-  const preset = PRESETS.find((p) => sameRules({ ...p.strategy, range: strategy.range, cost: strategy.cost }, strategy))?.id ?? "";
+  const kept = { range: strategy.range, cost: strategy.cost, weighting: strategy.weighting, rebalance: strategy.rebalance, band: strategy.band };
+  const preset = PRESETS.find((p) => sameRules({ ...p.strategy, ...kept }, strategy))?.id ?? "";
+
+  // A basket's weighting: the one picked here, else its saved one (an industry basket's is equal).
+  // Custom is the basket's own %, so it is offered only for a basket saved with them.
+  const savedWeighting: WeightScheme = where.scope === "basket" ? (choices.baskets.find((b) => b.target === where.target)?.weighting ?? "equal") : "equal";
+  const weighting: WeightScheme = strategy.weighting && (strategy.weighting !== "custom" || savedWeighting === "custom") ? strategy.weighting : savedWeighting;
+  const rebalance = rebalanceOf(strategy);
 
   const set = (patch: Partial<Strategy>) => {
     // An edit makes the last note (added, saved, emails on) out of date.
@@ -108,11 +143,18 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   /** Opens a stock or basket: with its saved rules if it has some, else with the rules on screen. */
   const go = (w: Where, rules?: Strategy) => {
     const mine = rules ?? saved.find((s) => s.scope === w.scope && s.target === w.target)?.strategy;
+    const moved = w.scope !== where.scope || w.target !== where.target;
     setWhere(w);
     if (mine) {
       setStrategy(mine);
       setNote(rules ? null : "Your saved rules for this one are loaded.");
-    } else setNote(null);
+      // The same stock or basket with other rules (its saved ones): nothing else would run them.
+      if (!moved) void run(w, mine);
+    } else {
+      setNote(null);
+      // A weighting picked for one basket isn't carried to the next: that one opens at its own.
+      if (moved) setStrategy((s) => ({ ...s, weighting: undefined }));
+    }
   };
   /** A link to another stock's or basket's Signals: locked to it with Back to this page, or the full page. */
   const elsewhere = (w: Where, rules: Strategy, lockHere: boolean) => {
@@ -124,15 +166,14 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
     setNote(null);
-    const next = { ...p.strategy, range: strategy.range, cost: strategy.cost };
+    const next = { ...p.strategy, ...kept };
     setStrategy(next);
-    // A different check makes the settings effect run it; running here as well would ask twice.
-    if (next.check === strategy.check) void run(where, next);
+    void run(where, next);
   };
   const addReading = (id: string) => {
     if (strategy.entry.conds.length >= MAX_ENTRY) return;
     set({ entry: { ...strategy.entry, conds: [...strategy.entry.conds, conditionFor(id)] } });
-    setNote(`Added to the entry rules: run the backtest to see the result.`);
+    setNote("Added to the entry rules.");
     rulesRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
@@ -140,15 +181,15 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch("/api/signals/saved", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: where.scope, target: where.target, strategy, alerts }) });
+      // Results out of date: run first, so what is saved is what the results on screen describe.
+      if (stale && !(await run(where, strategy))) return;
+      const res = await fetch("/api/signals/saved", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: where.scope, target: where.target, strategy: rulesFor(where, strategy), alerts }) });
       const body = await res.json().catch(() => null);
       if (!res.ok) return setError(body?.error ?? "Couldn't save right now. Try again shortly.");
       const s = body.saved as SavedSignal;
       track("save_signal", { scope: where.scope, target: where.target, alerts: alerts ? "on" : "off" });
       setSaved((list) => [s, ...list.filter((x) => x.id !== s.id)]);
       setNote(alerts ? "Saved, and emails are on: you'll get one when these rules are met on a close." : "Saved. These rules open here next time.");
-      // Rules saved before they were run: run them, so the status and results describe what was saved.
-      if (stale) void run(where, strategy);
     } catch {
       setError("Couldn't save right now. Check your connection and try again.");
     } finally {
@@ -172,12 +213,37 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     else setError("Couldn't delete right now. Try again shortly.");
   };
 
-  const r = stockAnswer?.result ?? null;
+  // Download PDF: the report is for the result on screen, so out-of-date results are run first; the
+  // print dialog opens once the fresh answer (and with it the report) is drawn.
+  const [printedOn, setPrintedOn] = useState(today);
+  const tools = useSyncExternalStore(never, () => document.getElementById(TOOLS_ID), () => null);
   const noEntry = !strategy.entry.conds.length;
+  const runNow = () => {
+    if (!busy && !noEntry) void run(where, strategy);
+  };
+  const download = async () => {
+    const day = today();
+    setPrintedOn(day);
+    if ((stale || !answer) && !(await run(where, strategy))) return;
+    const name = where.scope === "stock" ? where.target : ([...choices.baskets, ...choices.industries].find((x) => x.target === where.target)?.name ?? "basket");
+    // Two frames on, the new answer and its report are on the page.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        // The browser offers the page's title as the PDF's file name.
+        const title = document.title;
+        document.title = `NextResearch strategy test - ${name} - ${day}`;
+        window.addEventListener("afterprint", () => (document.title = title), { once: true });
+        window.print();
+      }),
+    );
+  };
+  const fresh = !!answer && !stale && !busy;
+
+  const r = stockAnswer?.result ?? null;
   const status = noEntry
     ? "Add an entry condition to run or save these rules."
     : stale
-    ? "Your rules changed: run the backtest to see where they stand."
+    ? "Settings changed. Run the backtest to update the results."
     : stockAnswer
     ? r!.pending
       ? `${r!.pending === "entry" ? "Entry rules" : "An exit"} met on the ${fmtDay(stockAnswer.lastDay, { short: true })} close: the rules would trade at the next close.`
@@ -192,7 +258,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     <div ref={top} className="flex scroll-mt-16 flex-col gap-3">
       {/* What is being tested comes first: the stock or basket, then range, check and costs. Under the
           idea cards it sat a screen down, so the page didn't say whose backtest it was. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-line bg-panel px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-b border-line border-t-ink py-2">
         {locked ? (
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={ctlLabel}>{where.scope === "stock" ? "Stock" : "Basket"}</span>
@@ -209,7 +275,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
               type="button"
               aria-pressed={where.scope === sc}
               onClick={() => sc !== where.scope && go(sc === "stock" ? { scope: "stock", target: choices.stocks.find((x) => x.ticker === "BEL")?.ticker ?? choices.stocks[0].ticker } : { scope: "basket", target: choices.baskets[0]?.target ?? choices.industries[0].target })}
-              className={segBtn(where.scope === sc) + " px-3"}
+              className={segBtn() + " px-3"}
             >
               {sc === "stock" ? "Stock" : "Basket"}
             </button>
@@ -248,11 +314,49 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
         </label>
           </>
         )}
+        {where.scope === "basket" && (
+          <>
+            <div className="flex items-center gap-1.5">
+              <span className={ctlLabel}>Weighting</span>
+              <div className={MINI_SEG} role="group" aria-label="Weighting">
+                {WEIGHT_SCHEMES.filter((w) => w !== "custom" || savedWeighting === "custom").map((w) => (
+                  <button key={w} type="button" aria-pressed={weighting === w} title={WEIGHT_HELP[w]} onClick={() => set({ weighting: w === savedWeighting ? undefined : w })} className={segBtn()}>
+                    {SCHEME_SHORT[w]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className={ctlLabel}>Rebalancing</span>
+              <div className={MINI_SEG} role="group" aria-label="Rebalancing">
+                {REBALANCE_RULES.map((x) => (
+                  <button key={x} type="button" aria-pressed={rebalance.rule === x} title={RULE_HELP[x]} onClick={() => set({ rebalance: x === "never" ? undefined : x, band: x === "drift" ? rebalance.band : undefined })} className={segBtn()}>
+                    {REBALANCE_BUTTON[x]}
+                  </button>
+                ))}
+              </div>
+              {rebalance.rule === "drift" && (
+                <label className="flex items-center gap-1">
+                  <span className={ctlLabel}>Band</span>
+                  <select value={rebalance.band} onChange={(e) => set({ band: Number(e.target.value) })} className={FIELD}>
+                    {[...new Set([...BAND_CHOICES, rebalance.band])]
+                      .sort((a, b) => a - b)
+                      .map((c) => (
+                        <option key={c} value={c}>
+                          {c} pts
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          </>
+        )}
         <div className="flex items-center gap-1.5">
           <span className={ctlLabel}>Range</span>
           <div className={MINI_SEG} role="group" aria-label="Range">
             {RANGES.map((x) => (
-              <button key={x} type="button" aria-pressed={strategy.range === x} onClick={() => set({ range: x })} className={segBtn(strategy.range === x)}>
+              <button key={x} type="button" aria-pressed={strategy.range === x} onClick={() => set({ range: x })} className={segBtn()}>
                 {x}
               </button>
             ))}
@@ -262,7 +366,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           <span className={ctlLabel}>Check rules</span>
           <div className={MINI_SEG} role="group" aria-label="Check rules">
             {CHECKS.map((x) => (
-              <button key={x.id} type="button" aria-pressed={strategy.check === x.id} onClick={() => set({ check: x.id })} className={segBtn(strategy.check === x.id)}>
+              <button key={x.id} type="button" aria-pressed={strategy.check === x.id} onClick={() => set({ check: x.id })} className={segBtn()}>
                 {x.label}
               </button>
             ))}
@@ -282,33 +386,36 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
 
       <StarterCards active={preset} onPick={applyPreset} />
 
-      {(status || note) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-accent/50 bg-accent/5 px-3 py-2 text-xs">
-          <span className="font-semibold text-ink">{status}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-2 text-[13px]/[18px]">
+          <span role="status" className={"font-semibold " + (stale && !noEntry ? "text-amber-ink" : "text-ink")}>
+            {status ?? (busy ? "Running the backtest…" : "")}
+          </span>
           {note && <span className="text-ink-soft">{note}</span>}
           <span className="ml-auto flex flex-wrap items-center gap-2">
-            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(here?.alerts ?? false)} className={BTN + " text-ink hover:bg-accent/10 disabled:opacity-50"}>
+            <button type="button" onClick={runNow} disabled={busy || noEntry} className={BTN + " btn-solid"}>
+              {busy ? "Running…" : "Run backtest"}
+            </button>
+            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(here?.alerts ?? false)} className={BTN}>
               {!here ? "Save these rules" : dirty ? "Update saved rules" : "Saved"}
             </button>
             {!here?.alerts ? (
-              <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " border-accent bg-accent text-bg hover:opacity-90 disabled:opacity-60"}>
+              <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " font-semibold"}>
                 {here && !dirty ? "Email me when they trigger" : "Save and email me when they trigger"}
               </button>
             ) : (
-              <button type="button" onClick={() => void toggleAlerts(here, false)} className={BTN + " text-ink hover:bg-accent/10"}>
+              <button type="button" onClick={() => void toggleAlerts(here, false)} className={BTN}>
                 Emails on · turn off
               </button>
             )}
           </span>
-        </div>
-      )}
+      </div>
       {error && (
-        <p role="alert" className="rounded-md border border-line bg-panel px-3 py-1.5 text-xs text-danger">
+        <p role="alert" className="py-1 text-[13px]/[18px] text-danger">
           {error}
         </p>
       )}
       {stockAnswer && (stockAnswer.gaps.hl || stockAnswer.gaps.vol) && (
-        <p className="rounded-md border border-line bg-panel px-3 py-1.5 text-[11px] text-ink-soft">
+        <p className="py-1 text-[13px] text-ink-soft">
           {stockAnswer.name}&rsquo;s stored prices have {stockAnswer.gaps.hl && stockAnswer.gaps.vol ? "closes only" : stockAnswer.gaps.hl ? "closes and volumes but no daily high or low" : "no volume"}, so indicators that need{" "}
           {stockAnswer.gaps.hl && stockAnswer.gaps.vol ? "the rest" : stockAnswer.gaps.hl ? "the high and low" : "volume"} are marked n/a.
         </p>
@@ -317,11 +424,12 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0">
           {stockAnswer ? (
-            <StockResults answer={stockAnswer} strategy={strategy} busy={busy} />
+            <StockResults answer={stockAnswer} strategy={ran?.strategy ?? strategy} busy={busy} stale={stale} />
           ) : basketAnswer ? (
             <BasketResults
               answer={basketAnswer}
               busy={busy}
+              stale={stale}
               onOpenStock={(t) => {
                 if (locked) return elsewhere({ scope: "stock", target: t }, strategy, true);
                 go({ scope: "stock", target: t }, strategy);
@@ -329,7 +437,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
               }}
             />
           ) : (
-            <div className={"flex min-h-64 items-center justify-center rounded-md border border-line bg-panel text-xs text-ink-soft " + (busy ? "animate-pulse" : "")}>
+            <div className={"flex min-h-64 items-center justify-center border-t border-ink border-b border-b-line text-sm text-ink-soft " + (busy ? "animate-pulse" : "")}>
               {busy ? (where.scope === "basket" ? "Running the rules on every stock in the basket…" : "Running the backtest…") : "No result yet."}
             </div>
           )}
@@ -349,7 +457,16 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             }
             bodyClassName="flex flex-col gap-3 p-2.5"
           >
-            <div ref={rulesRef} className="scroll-mt-20 rounded border border-line bg-bg px-2.5 py-2 text-xs leading-relaxed text-ink">
+            {/* Enter in a rule's number field runs the backtest (menus and the indicator search keep Enter for themselves). */}
+            <div
+              className="contents"
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement) || e.target.type !== "number") return;
+                e.preventDefault();
+                runNow();
+              }}
+            >
+            <div ref={rulesRef} className="scroll-mt-20 bg-panel px-3 py-2 text-[13px]/[18px] leading-relaxed text-ink">
               {strategy.entry.conds.length ? (
                 <>
                   <p>{sentence.entry}</p>
@@ -362,11 +479,12 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             <RuleSetEditor title="Entry when" note="are true" rules={strategy.entry} max={MAX_ENTRY} unavailable={unavailable} onChange={(entry) => set({ entry })} />
             <RuleSetEditor title="Exit when" note="are true" rules={strategy.exit} max={MAX_EXIT} unavailable={unavailable} onChange={(exit) => set({ exit })} />
             <StopsEditor stops={strategy.stops} onChange={(stops) => set({ stops })} atrUnavailable={unavailable.atrPct ?? null} />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void run(where, strategy)} disabled={busy || !strategy.entry.conds.length} className={BTN + " border-accent bg-accent text-bg hover:opacity-90 disabled:opacity-60"}>
+              <button type="button" onClick={runNow} disabled={busy || noEntry} className={BTN}>
                 {busy ? "Running…" : "Run backtest"}
               </button>
-              {stale && !busy && <span className="text-[11px] text-amber-ink">Rules changed: run to update the results</span>}
+              <span className="text-[13px] text-ink-soft">or press Enter in a rule&rsquo;s field</span>
             </div>
           </Panel>
 
@@ -387,9 +505,18 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-ink-soft">
+      <p className="text-[13px] leading-relaxed text-ink-soft">
         Past prices only: no taxes, dividends not added, costs as set above. Rules describe what prices did; they are not buy or sell calls. A research tool, not investment advice.
       </p>
+
+      {tools &&
+        createPortal(
+          <button type="button" onClick={() => void download()} disabled={busy || noEntry} title="Opens the print dialog with a short report of this result: choose Save as PDF there" className={BTN}>
+            Download PDF
+          </button>,
+          tools,
+        )}
+      {ran && fresh && <SignalReport answer={ran.answer} strategy={ran.strategy} printedOn={printedOn} siteUrl={siteUrl} />}
 
       <ConfirmDialog open={!!deleting} title="Delete saved strategy?" confirmLabel="Delete" danger onConfirm={() => void remove()} onCancel={() => setDeleting(null)}>
         The saved rules for {deleting?.name} and their email alert are removed. This can&rsquo;t be undone.

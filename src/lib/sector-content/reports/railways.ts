@@ -13,8 +13,8 @@ export const railways: SectorReport = {
   },
   keyStats: [
     { label: "Railway capex, FY27 BE", value: "~₹2.93L Cr", sub: "record; ₹1.15L Cr (39%) spent by July (Lok Sabha reply, 5 Aug 2026)" },
-    { label: "Freight loading, Apr-Oct 2026", value: "~979 Mt", sub: "+4.7% YoY; Oct a record 145 Mt (Ministry of Railways)" },
-    { label: "Kavach 4.0 commissioned", value: "2,633 route km", sub: "by 31 Jul 2026; trackside work on 21,794 rkm (Lok Sabha)" },
+    { label: "Freight loading, Apr-Nov 2026", value: "~1,119 Mt", sub: "+4.5% YoY; Nov 140.6 Mt, +3.6% (Ministry of Railways)" },
+    { label: "Kavach 4.0 commissioned", value: "3,085 route km", sub: "by 14 Dec 2026, from 2,633 at end-July (Lok Sabha, 23 Dec)" },
     { label: "Broad-gauge electrified", value: "~99%", sub: "of the BG network" },
   ],
   thesis: [
@@ -34,18 +34,32 @@ export const railways: SectorReport = {
 
   developments: [
     {
+      date: "23 Dec 2026",
+      title: "Kavach 4.0 reaches 3,085 route km",
+      body: "The Railway Minister told the Lok Sabha that Kavach 4.0 had been commissioned on 3,085 route km by 14 Dec 2026, on the Delhi-Mumbai and Delhi-Howrah corridors and South Central Railway, up from 2,633 route km at end-July. With older versions the system covers 4,309 route km.",
+      impact: "pos",
+      tag: "Safety",
+    },
+    {
+      date: "9 Dec 2026",
+      title: "Cabinet clears ₹5,451 Cr Gumani-Malda Town lines",
+      body: "The Cabinet Committee on Economic Affairs approved third and fourth lines between Gumani in Jharkhand and Malda Town in West Bengal, about 59 km with a new four-line bridge over the Ganga, at an estimated ₹5,451 Cr and due by 2029-30.",
+      impact: "pos",
+      tag: "Capacity",
+    },
+    {
+      date: "5 Dec 2026",
+      title: "November freight up 3.6% after a record October",
+      body: "Indian Railways loaded 140.63 Mt in November 2026, up 3.63%, led by raw materials for steel plants (+11.5%), domestic coal and domestic containers (+8.6% each). April-November loading reached 1,119.41 Mt, up 4.54%, and crossed 1,000 Mt on 5 November; October's 145.07 Mt (+8.3%) was the best October on record (Ministry of Railways via DD News).",
+      impact: "pos",
+      tag: "Freight",
+    },
+    {
       date: "Nov 2026",
       title: "H1 capex runs ahead of last year",
       body: "Press reports in November put April-September 2026 rail capex at roughly ₹1.9-2.15L Cr, against ~₹1.4L Cr in H1 FY26; sources differ on the exact figure. The Railway Minister told the Lok Sabha that ₹1,14,973 Cr (39% of the ₹2,93,030 Cr budget) had been spent by July.",
       impact: "pos",
       tag: "Capex",
-    },
-    {
-      date: "4 Nov 2026",
-      title: "Record October freight of 145 Mt",
-      body: "Indian Railways loaded 145.07 Mt in October 2026, up 8.3% on a year earlier and its best October, led by food grains (+26%), domestic coal (+16%) and clinker. April-October loading reached ~979 Mt, up ~4.7% (Ministry of Railways via All India Radio and press).",
-      impact: "pos",
-      tag: "Freight",
     },
     {
       date: "9 Sep 2026",
@@ -60,20 +74,6 @@ export const railways: SectorReport = {
       body: "Indian Railways loaded a record 1,670 MT of freight in FY26, up 3.25% on FY25 (Ministry of Railways, 1 Apr 2026), led by coal, iron ore and cement; rail's share of freight is still ~27%.",
       impact: "pos",
       tag: "Freight",
-    },
-    {
-      date: "Feb 2026",
-      title: "Budget lifts rail capex to a record ₹2.93L Cr",
-      body: "Union Budget 2026-27 set FY27 rail capex at ₹2,93,030 Cr, ~10.5% above FY26 RE, with ~95% from budget support. It proposed seven high-speed rail corridors (~4,000 km, ~₹16L Cr of investment) and a new east-west Dankuni-Surat dedicated freight corridor (PRS, Feb 2026).",
-      impact: "pos",
-      tag: "Budget",
-    },
-    {
-      date: "Jan 2026",
-      title: "First Vande Bharat sleeper enters service",
-      body: "The BEML-built sleeper rake began commercial runs after 2025 trials, opening the long-haul overnight segment to semi-high-speed trainsets; ICF is building further 24-coach sleeper sets.",
-      impact: "pos",
-      tag: "Rolling stock",
     },
   ],
 
@@ -101,7 +101,7 @@ export const railways: SectorReport = {
       { label: "Operating ratio", value: "~98%", tone: "neg" },
       { label: "Rail share of freight", value: "~27%", tone: "neg" },
       { label: "High-density corridors to four-lane", value: "~11,000 km (~2,000 km done)", tone: "pos" },
-      { label: "Kavach 4.0 live / locos fitted", value: "2,633 rkm / 6,290 locos (Jul 2026)", tone: "neutral" },
+      { label: "Kavach 4.0 live (14 Dec 2026) / locos fitted (Jul 2026)", value: "3,085 rkm / 6,290 locos", tone: "neutral" },
       { label: "Metro network", value: "~1,000 km", tone: "pos" },
     ],
   },

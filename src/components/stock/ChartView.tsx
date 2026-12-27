@@ -146,7 +146,7 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
     if (!el) return;
     const chart = createChart(el, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
       grid: { vertLines: { visible: false }, horzLines: { color: withAlpha(cssVar("--line", "#444444"), 0.6) } },
       // A slim bottom margin: the default 10% pushed the axis under ₹0 on long, steep histories.
       // (Widened below while the volume bars are on, so they never sit under the price.)
@@ -249,21 +249,15 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
 
   const controls = (
     <>
-          <div className="inline-flex rounded-full border border-btn bg-panel p-0.5" role="group" aria-label="Time range">
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Time range">
             {RANGES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => pick(r.id)}
-                aria-pressed={range === r.id}
-                className={"min-h-8 min-w-9 rounded-full px-2.5 text-xs pointer-coarse:min-h-10 font-semibold transition-colors " + (range === r.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
-              >
+              <button key={r.id} type="button" onClick={() => pick(r.id)} aria-pressed={range === r.id} title={r.long} className="seg num min-w-10">
                 {r.label}
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2 lg:flex-nowrap">
-            <div className="inline-flex rounded-full border border-btn bg-panel p-0.5" role="group" aria-label="Chart type">
+          <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
+            <div className="flex gap-1" role="group" aria-label="Chart type">
               {(["line", "candles"] as const).map((m) => {
                 const disabled = m === "candles" && noCandles;
                 const on = m === "candles" ? candles : !candles;
@@ -275,10 +269,7 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
                     aria-pressed={on}
                     aria-disabled={disabled || undefined}
                     title={disabled ? noCandlesNote : undefined}
-                    className={
-                      "min-h-8 rounded-full px-3 text-xs font-semibold transition-colors pointer-coarse:min-h-10 " +
-                      (on ? "bg-accent text-bg" : disabled ? "cursor-not-allowed text-ink-soft opacity-45" : "text-ink-soft hover:text-ink")
-                    }
+                    className={"seg " + (disabled ? "cursor-not-allowed opacity-45" : "")}
                   >
                     {m === "line" ? "Line" : "Candles"}
                   </button>
@@ -291,10 +282,10 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
                 role="switch"
                 aria-checked={showVol}
                 onClick={() => setShowVol((v) => !v)}
-                className="flex min-h-9 items-center gap-2 rounded-full px-2 text-xs pointer-coarse:min-h-10 font-semibold text-ink-soft transition-colors hover:text-ink"
+                className="flex min-h-9 items-center gap-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink pointer-coarse:min-h-10"
               >
-                <span aria-hidden className={"relative h-5 w-9 shrink-0 rounded-full border transition-colors " + (showVol ? "border-transparent bg-accent" : "border-line bg-bg")}>
-                  <span className={"absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full shadow transition-all " + (showVol ? "left-[18px] bg-bg" : "left-0.5 bg-ink-soft")} />
+                <span aria-hidden className={"keep-round relative h-5 w-9 shrink-0 rounded-full border transition-colors " + (showVol ? "border-transparent bg-accent" : "border-line bg-bg")}>
+                  <span className={"keep-round absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full transition-all " + (showVol ? "left-[18px] bg-bg" : "left-0.5 bg-ink-soft")} />
                 </span>
                 Volume
               </button>
@@ -312,25 +303,25 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
             change width as the crosshair moves, and the controls must not move with them. */}
         <div className="relative flex flex-wrap items-end justify-between gap-3">
           <div className="order-1">
-            <div className="font-mono text-3xl font-bold text-ink">{shown ? fmtPrice(shown.c) : "—"}</div>
-            <div className="mt-0.5 font-mono text-xs text-ink-soft">{shownDate}</div>
+            <div className="num text-3xl font-semibold text-ink">{shown ? fmtPrice(shown.c) : "—"}</div>
+            <div className="num mt-0.5 text-sm text-ink-soft">{shownDate}</div>
           </div>
           <div className="order-3 flex basis-full flex-wrap items-center gap-2 lg:absolute lg:bottom-0 lg:left-1/2 lg:w-max lg:-translate-x-1/2 lg:flex-nowrap">{controls}</div>
           {change != null && changePct != null && (
-            <div className={"order-2 text-right font-mono text-sm font-semibold tabular-nums " + (shownUp ? "text-pos" : "text-danger")}>
+            <div className={"num order-2 text-right text-[15px] font-semibold " + (shownUp ? "text-pos" : "text-danger")}>
               {shownUp ? "▲" : "▼"} {Math.abs(change).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (
               {range === "MAX" && first && shown && shown.c / first.c >= 10 ? `${fmtNum(shown.c / first.c, 0)}×` : fmtSigned(changePct, 1)})
               {/* The chart's own move from its first bar, which can differ a little from Summary's
                   period returns (those start on the same date a period earlier): a stored range
                   names its first day, so the two never read as one figure; "All" is the live
                   history. One decimal, like every other return in the pop-up. */}
-              <div className="text-[11px] font-normal text-ink-soft">
+              <div className="text-[13px] font-normal text-ink-soft">
                 {stored ? (
                   first && basis === "month" && !hover ? `Since ${fmtMonth(first.t)}` : first ? `Since ${fmtDay(first.t)}` : null
                 ) : (
                   <>
                     {first && (basis === "day" || hover) ? `Since ${fmtDay(first.t)}` : first && basis === "month" ? `Since ${fmtMonth(first.t)}` : `Past ${range}`},{" "}
-                    <span className="text-pos">live</span>
+live
                   </>
                 )}
               </div>
@@ -341,7 +332,7 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
             figures (today's live bar has no volume yet): a missing figure is hidden, not
             unmounted, so the chart below never jumps as the cursor moves. */}
         {status === "ok" && (candles || volOn) && (
-          <dl className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] tabular-nums text-ink-soft">
+          <dl className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[13px] tabular-nums text-ink-soft">
             {candles &&
               (
                 [
@@ -368,20 +359,20 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
         )}
       </div>
 
-      <div className={"relative rounded-2xl border border-line bg-panel p-2 " + height}>
+      <div className={"relative border border-line p-2 " + height}>
         <div className="relative h-full w-full">
           <div ref={boxRef} className="h-full w-full" />
           {volOn && volHover && (
             <div aria-hidden className="pointer-events-none absolute inset-0">
               <div className="absolute left-0 border-t border-dashed border-ink/60" style={{ top: volHover.y, width: volHover.paneW }} />
-              <span className="absolute z-10 -translate-y-1/2 rounded bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold text-bg" style={{ top: volHover.y, right: 2 }}>
+              <span className="absolute z-10 -translate-y-1/2 rounded-sm bg-ink px-1.5 py-0.5 num text-xs font-semibold text-bg" style={{ top: volHover.y, right: 2 }}>
                 {fmtVolume(volHover.v)}
               </span>
             </div>
           )}
         </div>
         {status !== "ok" && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-panel/80 text-sm text-ink-soft">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-bg/85 text-[15px] text-ink-soft">
             {status === "loading" ? (
               "Loading price history…"
             ) : (
@@ -393,7 +384,7 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
                     setStatus("loading");
                     setAttempt((n) => n + 1);
                   }}
-                  className="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-bg"
+                  className="btn btn-sm"
                 >
                   Retry
                 </button>
@@ -405,7 +396,7 @@ export function ChartView({ ticker, quote, height = PLOT_HEIGHT }: { ticker: str
       {status === "ok" && <ZoomControls zoom={zoom} />}
 
       <div className="flex flex-col gap-2">
-        <p className="text-[11px] text-ink-soft">
+        <p className="text-[13px] leading-relaxed text-ink-soft sm:text-sm">
           {stored ? "Price store" : data?.source === "screener" ? "Screener.in" : "Yahoo Finance"} · {candles ? "candles" : "closing prices"}
           {coarse}
           {volOn ? " and volume" : ""} · {otherExchange ? `${chartExchange} prices, which go back further than ${quote!.exchange}'s` : chartExchange}

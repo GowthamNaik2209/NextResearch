@@ -12,7 +12,8 @@ export type Target = { scope: Scope; target: string; name: string; tickers: stri
 export type TargetChoices = {
   stocks: { ticker: string; name: string }[];
   industries: { target: string; name: string; size: number }[];
-  baskets: { target: string; name: string; size: number }[];
+  /** `weighting`: the basket's saved one, the tester's default; Custom can be picked only where it is "custom". */
+  baskets: { target: string; name: string; size: number; weighting: SignalWeighting["scheme"] }[];
 };
 
 export const isScope = (v: unknown): v is Scope => v === "stock" || v === "basket";
@@ -25,6 +26,9 @@ export const isScope = (v: unknown): v is Scope => v === "stock" || v === "baske
  * have dropped banks, real estate, autos and consumer brands.)
  */
 export const signalIndustry = (b: Pick<IndustryBasket, "slug" | "stocks">): boolean => b.stocks.length > 1 && !isBroadIndex(b.slug);
+
+/** As the basket's page reads it (lib/baskets/store.ts toSaved): custom wins, then market cap. */
+const savedScheme = (row: { weighting: string; customWeighting: boolean }): SignalWeighting["scheme"] => (row.customWeighting ? "custom" : row.weighting === "MCAP" ? "mcap" : "equal");
 
 /** The stock or basket a request names, or null when it doesn't exist or isn't the user's. */
 export async function resolveTarget(scope: Scope, target: string, userId: string): Promise<Target | null> {
@@ -40,19 +44,15 @@ export async function resolveTarget(scope: Scope, target: string, userId: string
   const row = await prisma.basket.findFirst({ where: { id: target, userId }, select: { name: true, weighting: true, customWeighting: true, items: { select: { ticker: true, weight: true } } } });
   const tickers = row?.items.map((i) => i.ticker).filter((t) => basketStock(t)) ?? [];
   if (!row || !tickers.length) return null;
-  // As the basket's page reads it (lib/baskets/store.ts toSaved): custom wins, then market cap.
-  const weighting: SignalWeighting = row.customWeighting
-    ? { scheme: "custom", weights: Object.fromEntries(row.items.filter((i) => i.weight != null).map((i) => [i.ticker, i.weight!])) }
-    : row.weighting === "MCAP"
-      ? { scheme: "mcap" }
-      : EQUAL;
+  const scheme = savedScheme(row);
+  const weighting: SignalWeighting = scheme === "custom" ? { scheme, weights: Object.fromEntries(row.items.filter((i) => i.weight != null).map((i) => [i.ticker, i.weight!])) } : scheme === "mcap" ? { scheme } : EQUAL;
   return { scope, target, name: row.name, tickers, weighting };
 }
 
 /** Everything the picker offers this user: covered stocks, industry baskets, and their own baskets. */
 export async function listTargets(userId: string): Promise<TargetChoices> {
   const own = await prisma.basket
-    .findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true, items: { select: { ticker: true } } } })
+    .findMany({ where: { userId }, orderBy: { updatedAt: "desc" }, select: { id: true, name: true, weighting: true, customWeighting: true, items: { select: { ticker: true } } } })
     .catch((e) => (console.error("signals: own baskets read failed", e), []));
   return {
     stocks: listBasketUniverse()
@@ -62,6 +62,6 @@ export async function listTargets(userId: string): Promise<TargetChoices> {
       .filter(signalIndustry)
       .map((b) => ({ target: `industry:${b.slug}`, name: b.name, size: b.stocks.length }))
       .sort((a, b) => a.name.localeCompare(b.name)),
-    baskets: own.map((b) => ({ target: b.id, name: b.name, size: b.items.length })).filter((b) => b.size > 0),
+    baskets: own.map((b) => ({ target: b.id, name: b.name, size: b.items.length, weighting: savedScheme(b) })).filter((b) => b.size > 0),
   };
 }

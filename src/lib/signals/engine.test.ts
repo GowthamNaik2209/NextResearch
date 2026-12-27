@@ -302,3 +302,115 @@ test("market cap slots: equal and custom weights are untouched by the move back 
   // A plain map of the same figures (not TodayCaps) is taken as given.
   near(run(new Map([["A", 300], ["B", 100]])).weights[0].share, 75);
 });
+
+// Rebalancing a basket's slots (basket.ts walkSlots, the basket page's rules).
+// 320 weekdays from 6 Jan 2025 span 15 month starts and 5 quarter starts after the first day.
+const wave = (n: number, base: number, drift: number, swing: number, period: number) => Array.from({ length: n }, (_, i) => base * (1 + drift * i) * (1 + swing * Math.sin(i / period)));
+const rebFixture = () => {
+  const a = bars(wave(320, 100, 0.004, 0.12, 9));
+  const b = bars(wave(320, 50, -0.0005, 0.2, 14));
+  const c = bars(wave(320, 200, 0.001, 0.05, 23));
+  // In above the 20-day average, out below it: slots move between stock and cash many times.
+  const s = strat({ entry: { all: true, conds: [{ m: "close", op: "above", r: "sma20" }] }, exit: { all: false, conds: [{ m: "close", op: "below", r: "sma20" }] }, cost: 0.2 });
+  const stocks = [{ ticker: "A", mx: metrics(a) }, { ticker: "B", mx: metrics(b) }, { ticker: "C", mx: metrics(c) }];
+  return { a, b, c, s, stocks, days: a.t, nifty: a.c.map((_, i) => 100 + i) };
+};
+
+test("slot weights sum to 100% under every weighting, and the last day's shares too", () => {
+  const { s, stocks, days, nifty } = rebFixture();
+  const list = [{ ticker: "A", mcapCr: 900 }, { ticker: "B", mcapCr: 100 }, { ticker: "C", mcapCr: null }];
+  for (const w of [null, slotWeights(list, { scheme: "mcap" }), slotWeights(list, { scheme: "custom", weights: { A: 50, B: 30, C: 20 } })]) {
+    for (const rule of ["never", "monthly", "quarterly", "drift"] as const) {
+      const r = runBasketSignals(stocks, s, 0, days, nifty, w ?? undefined, { rule, band: 5 })!;
+      near(r.weights.reduce((n, x) => n + x.share, 0), 100);
+      near(r.stocks.reduce((n, x) => n + x.shareNow, 0), 100);
+    }
+  }
+});
+
+test("rebalancing off is the basket as it has always been: the weighted average of its slots", () => {
+  const { s, stocks, days, nifty } = rebFixture();
+  const w = slotWeights([{ ticker: "A", mcapCr: 900 }, { ticker: "B", mcapCr: 100 }, { ticker: "C", mcapCr: 300 }], { scheme: "custom", weights: { A: 50, B: 30, C: 20 } })!;
+  const plain = runBasketSignals(stocks, s, 0, days, nifty, w)!;
+  const never = runBasketSignals(stocks, s, 0, days, nifty, w, { rule: "never", band: 5 })!;
+  assert.deepEqual(never, plain);
+  assert.equal(plain.rebalances.length, 0);
+  // Each day: 50/30/20 of the three one-stock backtests, to the last digit.
+  const one = stocks.map((x) => runSignals(x.mx, s, 0)!);
+  plain.curve.forEach((p, i) => {
+    assert.equal(p.rules, one[0].curve[i].rules * 0.5 + one[1].curve[i].rules * 0.3 + one[2].curve[i].rules * 0.2);
+    assert.equal(p.hold, one[0].curve[i].hold * 0.5 + one[1].curve[i].hold * 0.3 + one[2].curve[i].hold * 0.2);
+  });
+});
+
+test("monthly and quarterly rebalancing set every slot back to its target on the first trading day of the period", () => {
+  const { s, stocks, days, nifty } = rebFixture();
+  const one = stocks.map((x) => runSignals(x.mx, s, 0)!);
+  for (const rule of ["monthly", "quarterly"] as const) {
+    const r = runBasketSignals(stocks, s, 0, days, nifty, undefined, { rule, band: 5 })!;
+    const firsts = days.filter((t, i) => i > 0 && (rule === "monthly" ? t.slice(0, 7) !== days[i - 1].slice(0, 7) : Math.floor((Number(t.slice(5, 7)) - 1) / 3) !== Math.floor((Number(days[i - 1].slice(5, 7)) - 1) / 3)));
+    // A rebalance is listed on each of those days that had something to move: none while every slot
+    // is still in cash at its target (the first weeks, before the 20-day average exists).
+    const entered = [...one.map((x) => x.trades[0].entryT)].sort()[0];
+    assert.deepEqual(r.rebalances.map((x) => x.t), firsts.filter((t) => t > entered));
+    assert.ok(r.rebalances.length >= (rule === "monthly" ? 12 : 3));
+    // Walked by hand: slots move with their own one-stock backtest, and are equal again after each of those days.
+    let v = [1 / 3, 1 / 3, 1 / 3];
+    days.forEach((t, i) => {
+      if (i > 0) v = v.map((x, k) => (x * one[k].curve[i].rules) / one[k].curve[i - 1].rules);
+      const total = v[0] + v[1] + v[2];
+      if (firsts.includes(t)) v = v.map(() => total / 3);
+      near(r.curve[i].rules, total * 100, 1e-9);
+    });
+    // It differs from the basket left alone, and no money is made or lost by the rebalance itself.
+    const left = runBasketSignals(stocks, s, 0, days, nifty)!;
+    assert.ok(Math.abs(left.curve.at(-1)!.rules - r.curve.at(-1)!.rules) > 1e-6);
+  }
+});
+
+test("the held line is rebalanced the same way, and matches the basket page's rebalanced backtest", async () => {
+  const { runRebalanced } = await import("@/lib/baskets/rebalance");
+  const { a, b, c, s, stocks, days, nifty } = rebFixture();
+  const pts = (x: DailyBars) => x.t.map((t, i) => ({ t, c: x.c[i] as number }));
+  for (const rule of ["monthly", "quarterly", "drift"] as const) {
+    const r = runBasketSignals(stocks, s, 0, days, nifty, undefined, { rule, band: 5 })!;
+    const page = runRebalanced([{ ticker: "A", weight: 1, points: pts(a) }, { ticker: "B", weight: 1, points: pts(b) }, { ticker: "C", weight: 1, points: pts(c) }], 10, rule, 5);
+    assert.equal(page.points.length, r.curve.length);
+    page.points.forEach((p, i) => near(r.curve[i].hold, p.c, 1e-8));
+  }
+  // By market cap the held basket stays at its caps, so rebalancing it changes nothing.
+  const caps = slotWeights([{ ticker: "A", mcapCr: 900 }, { ticker: "B", mcapCr: 100 }, { ticker: "C", mcapCr: 300 }], { scheme: "mcap" })!;
+  const left = runBasketSignals(stocks, s, 0, days, nifty, caps)!;
+  const reb = runBasketSignals(stocks, s, 0, days, nifty, caps, { rule: "monthly", band: 5 })!;
+  left.curve.forEach((p, i) => near(reb.curve[i].hold, p.hold, 1e-8));
+});
+
+test("drift rebalancing waits for a slot to leave the band, then trades on the next close", () => {
+  const { s, stocks, days, nifty } = rebFixture();
+  const wide = runBasketSignals(stocks, s, 0, days, nifty, undefined, { rule: "drift", band: 50 })!;
+  const left = runBasketSignals(stocks, s, 0, days, nifty)!;
+  assert.equal(wide.rebalances.length, 0);
+  wide.curve.forEach((p, i) => near(p.rules, left.curve[i].rules, 1e-9));
+  const tight = runBasketSignals(stocks, s, 0, days, nifty, undefined, { rule: "drift", band: 2 })!;
+  assert.ok(tight.rebalances.length > 0);
+  assert.ok(tight.rebalances.every((x) => x.turnover > 0 && x.t > days[1]));
+});
+
+test("basket settings ride in the strategy only when set, and a stock's strategy drops them", async () => {
+  const { tidyStrategy, rebalanceOf } = await import("./strategy");
+  const base = { entry: { all: true, conds: [{ m: "close", op: "above", r: "sma200" }] }, exit: { all: false, conds: [] }, stops: {}, check: "d", cost: 0.2, range: "5Y" };
+  // Rules saved before these settings existed read as they did: no weighting, never rebalanced.
+  const old = parseStrategy(base);
+  assert.ok(old.ok);
+  assert.deepEqual(Object.keys(old.strategy), ["entry", "exit", "stops", "check", "cost", "range"]);
+  assert.deepEqual(rebalanceOf(old.strategy), { rule: "never", band: 5 });
+  const set = parseStrategy({ ...base, weighting: "mcap", rebalance: "drift", band: 10 });
+  assert.ok(set.ok);
+  assert.deepEqual([set.strategy.weighting, set.strategy.rebalance, set.strategy.band], ["mcap", "drift", 10]);
+  assert.deepEqual(decodeStrategy(encodeStrategy(set.strategy)), set.strategy);
+  // Junk and the defaults are left out; a band without the drift rule too.
+  const junk = parseStrategy({ ...base, weighting: "biggest", rebalance: "never", band: 10 });
+  assert.ok(junk.ok);
+  assert.deepEqual(junk.strategy, old.strategy);
+  assert.deepEqual(tidyStrategy(set.strategy, "stock"), old.strategy);
+});

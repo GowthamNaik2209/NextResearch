@@ -34,9 +34,9 @@ export function BriefToggle({ initial }: { initial: boolean }) {
         aria-checked={on}
         disabled={busy}
         onClick={toggle}
-        className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-btn px-3 text-sm font-semibold text-ink hover:bg-accent/10 disabled:opacity-60"
+        className="btn gap-2 px-3"
       >
-        <span aria-hidden className={"relative h-5 w-9 rounded-full transition " + (on ? "bg-accent" : "bg-line")}>
+        <span aria-hidden className={"relative h-5 w-9 rounded-full transition " + (on ? "bg-accent" : "bg-ink-soft/50")}>
           <span className={"absolute top-0.5 h-4 w-4 rounded-full bg-bg transition-all " + (on ? "left-[18px]" : "left-0.5")} />
         </span>
         8 am brief email
@@ -45,11 +45,11 @@ export function BriefToggle({ initial }: { initial: boolean }) {
         Every trading day at 8 am: the market close, FII / DII flows, the best and worst baskets, your watchlist&rsquo;s moves, key dates and
         upcoming IPOs.
       </InfoTip>
-      <a href="/api/brief/preview" target="_blank" rel="noopener" className="text-xs text-accent hover:underline">
+      <a href="/api/brief/preview" target="_blank" rel="noopener" className="tap-y text-sm text-ink underline underline-offset-4 hover:text-accent">
         Preview
       </a>
       {error && (
-        <span role="alert" className="w-full text-xs text-danger">
+        <span role="alert" className="w-full text-[13px]/[18px] text-danger">
           {error}
         </span>
       )}

@@ -14,17 +14,17 @@ export const autos: SectorReport = {
   keyStats: [
     { label: "Domestic vehicle sales, FY26", value: "2.83 crore", sub: "+10.4%, highest ever; every segment a record (SIAM)" },
     { label: "Festive-season retail, 2026", value: "55.25 lakh", sub: "+2.2% on a GST-boosted 2025; 11 Oct-21 Nov (FADA)" },
-    { label: "Passenger-vehicle dispatches, Oct 2026", value: "5.19 lakh", sub: "+12.4%, best October ever; two-wheelers 25.78 lakh, +16.1% (SIAM)" },
+    { label: "Passenger-vehicle dispatches, Nov 2026", value: "4.36 lakh", sub: "+5.5%, best November ever; two-wheelers 19.49 lakh, -0.3% (SIAM)" },
     { label: "EV retail, festive season 2026", value: "5.10 lakh", sub: "+52.6%, close to 1 in 10 vehicles sold (FADA)" },
   ],
   thesis: [
     {
       title: "The GST cut reset demand",
-      body: "From 22 Sep 2025 small cars, bikes up to 350cc, trucks and buses moved from 28% to 18% GST, tractors to 5% and all parts to 18%. FY26 set records in every segment and 2026 kept going: car registrations rose 17% in Jan-Nov (Vahan) and FADA expects India to cross 3 crore registrations in a calendar year for the first time.",
+      body: "From 22 Sep 2025 small cars, bikes up to 350cc, trucks and buses moved from 28% to 18% GST, tractors to 5% and all parts to 18%. FY26 set records in every segment and 2026 kept going: car registrations rose 17% in Jan-Nov (Vahan) and India crossed 3 crore registrations in a calendar year for the first time by November (FADA).",
     },
     {
       title: "Costs, not demand, are the issue",
-      body: "West Asia-linked inflation in aluminium, copper, steel and rubber hit 2026 margins: Maruti's Jul-Sep 2026 profit fell 27% on record volumes and CEAT's margin fell about 4 points. Loan rates are now rising too (repo 6.00% from 4 Dec 2026). Makers with pricing power (SUVs, premium bikes, replacement brands) hold up best.",
+      body: "West Asia-linked inflation in aluminium, copper, steel and rubber hit 2026 margins: Maruti's Jul-Sep 2026 profit fell 27% on record volumes and CEAT's margin fell about 4 points. Loan rates are now rising too (repo 6.00% from 4 Dec 2026), and carmakers have announced another round of price rises for January 2027. Makers with pricing power (SUVs, premium bikes, replacement brands) hold up best.",
     },
     {
       title: "The fleet on the road is the steadier earner",
@@ -34,18 +34,32 @@ export const autos: SectorReport = {
 
   developments: [
     {
-      date: "Dec 2026",
-      title: "Car registrations up 10.5% in November",
-      body: "Vahan data for the major carmakers showed 4.62 lakh passenger vehicles registered in November 2026, up 10.5% on a year earlier (when GST cuts had lifted sales) and taking Jan-Nov to 48.8 lakh, up 17%. Maruti (+15.4%) and Tata (+16%) led; Toyota fell 18.6% (Autocar Professional, 1 Dec).",
-      impact: "pos",
-      tag: "Demand",
+      date: "24 Dec 2026",
+      title: "Carmakers line up January price rises",
+      body: "Maruti Suzuki (up to ₹30,000 on select models), Hyundai (up to ₹30,000) and Mahindra (up to 3.5%, about 1.5% on average) have all announced price rises for January 2027, citing input and commodity costs (Autocar India, 24 Dec; Cars24, 16 Dec). For Maruti it is the fifth rise of 2026.",
+      impact: "neutral",
+      tag: "Prices",
     },
     {
-      date: "Nov 2026",
-      title: "US trade deal still not in force",
-      body: "The February interim framework promised duty-free or low-duty quotas for many Indian car parts, but by late November it had not been formalised, and on 25 Nov the US trade office proposed new Section 301 tariffs on 14 economies including India (Bloomberg; Deccan Herald). Until it takes effect, parts shipped to the US keep paying the US auto-parts tariff.",
-      impact: "neg",
+      date: "14 Dec 2026",
+      title: "November dispatches: cars at a record, bikes flat",
+      body: "SIAM: passenger-vehicle dispatches rose 5.5% to 4.36 lakh in November 2026, the best November on record, and three-wheelers rose 17.1% to 84,961, also a November high. Two-wheelers slipped 0.3% to 19.49 lakh against last year's GST-boosted base (SIAM via DD News, 14 Dec).",
+      impact: "neutral",
+      tag: "Volumes",
+    },
+    {
+      date: "14 Dec 2026",
+      title: "India and the US conclude an interim trade deal",
+      body: "At the G20 summit in Florida the two governments said they had concluded an interim trade agreement. Reported terms give Indian auto parts a preferential tariff-rate quota and cap the US tariff on eligible Indian goods at 17%, against 25% without a deal. It takes effect only after the final text is signed and both sides complete legal steps, and the final rate depends on a US excess-capacity probe (Khaleej Times; Gulf News, 15 Dec).",
+      impact: "pos",
       tag: "Trade",
+    },
+    {
+      date: "7 Dec 2026",
+      title: "Record November at dealers; 3 crore crossed for the year",
+      body: "FADA: 41.72 lakh vehicles were registered in November 2026, up 21.2% and a monthly record. Two-wheelers rose 28% to 33.85 lakh and cars 10.7% to 4.74 lakh, while tractors fell 39.7% against a high base. Registrations for 2026 passed 3 crore for the first time. Car stock at dealers eased to 41-43 days, still about twice FADA's 21-day guide, and FADA expects a lighter December.",
+      impact: "pos",
+      tag: "Demand",
     },
     {
       date: "Nov 2026",
@@ -55,31 +69,17 @@ export const autos: SectorReport = {
       tag: "Demand",
     },
     {
-      date: "Nov 2026",
-      title: "Best-ever October for factory dispatches",
-      body: "SIAM: passenger-vehicle dispatches rose 12.4% to a record 5.19 lakh in October 2026, two-wheelers 16.1% to 25.78 lakh (scooters +31.6%) and three-wheelers 25.7%; vehicle exports rose 26.1% to 6.82 lakh (13 Nov).",
-      impact: "pos",
-      tag: "Volumes",
-    },
-    {
       date: "Oct-Nov 2026",
       title: "Jul-Sep 2026 results: volumes up, margins squeezed",
       body: "Maruti sold a record 6.97 lakh vehicles but its standalone profit fell 27% (27 Oct). Bajaj's profit rose 35% on exports, Mahindra's 25% on SUVs (5 Nov), and Hero's rose 41% with a one-time gain; CEAT's margin fell about 4 points on rubber costs.",
       impact: "neutral",
       tag: "Results",
     },
-    {
-      date: "Sep 2026",
-      title: "CAFE III fuel-efficiency rules notified",
-      body: "Notified 30 Sep 2026 for 1 Apr 2027-31 Mar 2032: a reference fleet's limit tightens from about 94.8 to 78.9 g CO2/km; EVs get 3x credit, strong hybrids 1.6x, credits can be traded, and the proposed small-car relief was dropped.",
-      impact: "neg",
-      tag: "Policy",
-    },
   ],
 
   overview: {
     narrative: [
-      "India sold a record 2.83 crore vehicles in FY26 (SIAM). Two-wheelers are about three-quarters of units; cars and SUVs (46.43 lakh) carry most of the value, with utility vehicles driving growth. Sales stayed strong into FY27: October 2026 was the best October ever for car and bike dispatches, and the 2026 festive season set a registration record (FADA).",
+      "India sold a record 2.83 crore vehicles in FY26 (SIAM). Two-wheelers are about three-quarters of units; cars and SUVs (46.43 lakh) carry most of the value, with utility vehicles driving growth. Sales stayed strong into FY27: October 2026 was the best October ever for car and bike dispatches, the 2026 festive season set a registration record (FADA), and November car dispatches were the best for that month while two-wheelers slipped 0.3% (SIAM).",
       "The chain runs from the vehicle makers through system suppliers (lighting, brakes, steering, modules, glass), engine and driveline makers (pistons, crankshafts, fuel injection, bearings, axles), to tyres, batteries, oils and the dealers and used-car platforms that serve the fleet on the road.",
       "The open question is margins: metal and rubber inflation linked to the West Asia conflict forced repeated price rises, loan rates are rising again, and CAFE III (from Apr 2027) and safety rules add cost. EVs are growing fast - about 7% of car registrations in November 2026 and 2.2 lakh electric two-wheelers a month (Vahan) - led by the incumbents rather than start-ups.",
     ],
@@ -134,7 +134,7 @@ export const autos: SectorReport = {
   pestle: {
     political: [
       { point: "GST 2.0 (22 Sep 2025) cut taxes on mass vehicles, tractors and parts, lifting demand across segments.", impact: "pos" },
-      { point: "Trade deals with the US (interim, Feb 2026) and the EU (Jan 2026) are not yet in force, and the US proposed new Section 301 tariffs on India in Nov 2026.", impact: "neutral" },
+      { point: "India and the US concluded an interim trade deal on 14 Dec 2026 with a preferential quota for auto parts, but neither it nor the EU deal (Jan 2026) is in force yet.", impact: "neutral" },
     ],
     economic: [
       { point: "The RBI raised the repo rate to 6.00% on 4 Dec 2026 (from 5.50% in Oct), lifting car and bike loan costs after the cuts that helped FY26.", impact: "neg" },
@@ -196,6 +196,6 @@ export const autos: SectorReport = {
     { title: "Government notifies CAFE III norms: EVs get 3x credit, credit trading allowed", source: "Autocar Professional", url: "https://www.autocarpro.in/news/government-notifies-cafe-iii-norms-evs-get-3x-credit-credit-trading-allowed-134984", year: "2026" },
     { title: "Maruti Suzuki Q2 net profit drops 27% to Rs 2,415 crore amid input cost inflation", source: "Autocar Professional", url: "https://www.autocarpro.in/news/maruti-suzuki-q2-net-profit-drops-27-percent-to-rs-2415-crore-amid-input-cost-inflation-135496", year: "2026" },
     { title: "Festive 2026 vehicle retail hits record 55.25 lakh units", source: "Autocar Professional (FADA data)", url: "https://www.autocarpro.in/news/festive-2026-vehicle-retail-hits-record-5525-lakh-units-fada-136083", year: "2026" },
-    { title: "India's PV retail sales rise 10.5% in November despite GST 2.0-led high base", source: "Autocar Professional (Vahan data)", url: "https://www.autocarpro.in/news/indias-pv-retail-sales-rise-105-percent-in-november-despite-gst-20-led-high-base-136264", year: "2026" },
+    { title: "India PV retail sales rise 10.74% to 4.74 lakh in November: FADA", source: "Autocar Professional (FADA data)", url: "https://www.autocarpro.in/news/india-passenger-vehicle-retail-sales-rise-1074-percent-to-474-lakh-units-in-november-136398", year: "2026" },
   ],
 };

@@ -1,15 +1,24 @@
 import type { ReactNode } from "react";
 import { InfoTip } from "@/components/InfoTip";
 
-// The dense layout's building block on the basket pages: a flat panel (1px border, small radius)
-// with a small-caps header line holding a title and, on the right, its controls. Everything on
-// the baskets and backtest pages sits in one of these so the pages read as one terminal-like grid.
-export const PANEL = "min-w-0 rounded-md border border-line bg-panel";
+// The dense layout's building block on the basket pages: a ruled panel (an ink rule on top, hairlines
+// between its rows, no box around it) with a header line holding a title and, on the right, its
+// controls. Everything on the baskets and backtest pages sits in one of these so the pages read as
+// one set of ruled tables.
+export const RULED = "min-w-0 border-t border-ink bg-bg";
+/** A card (a rule-based basket on /baskets): the same ink rule on top, boxed by hairlines. */
+export const PANEL = "min-w-0 border border-line border-t-ink bg-bg";
 // Titles wrap on a narrow phone rather than cut off ("Backtest analysis · 1Y · Equal, monthly · daily bars").
-export const PANEL_TITLE = "min-w-0 text-balance break-words leading-snug text-[10px] font-semibold uppercase tracking-wider text-ink-soft sm:text-[11px]";
-/** A small segmented control inside a panel header (Table / Breakdown, All / Your picks). */
-export const MINI_SEG = "inline-flex flex-none overflow-hidden rounded border border-btn bg-bg";
-export const miniSegBtn = (on: boolean) => "min-h-9 px-2 text-[11px] font-semibold sm:min-h-6 pointer-coarse:min-h-9 pointer-coarse:min-w-9 " + (on ? "bg-ink text-bg" : "text-ink-soft hover:text-ink");
+export const PANEL_TITLE = "min-w-0 text-balance break-words text-[13px] font-semibold leading-snug text-ink";
+/** A row of key figures between two rules (an ink rule above, a hairline below), with no fill: add the
+ * grid's column classes. */
+export const FIGURE_STRIP = "grid gap-x-5 gap-y-3 border-t border-b border-line border-t-ink py-2.5 sm:gap-x-8";
+/** A small set of options inside a panel header (Table / Breakdown, All / Your picks): the shared `seg`
+ * boxes side by side. The chosen one is filled from its aria-pressed or aria-selected, so every option
+ * must carry one of them. */
+export const MINI_SEG = "inline-flex flex-none gap-1";
+/** One option. Its look comes from the aria attribute, not the argument (kept for callers that pass it). */
+export const miniSegBtn = (on?: boolean) => (on ? "seg" : "seg");
 
 export function Panel({
   title,
@@ -44,7 +53,7 @@ export function Panel({
   toolsInline?: boolean;
 }) {
   return (
-    <Tag aria-label={label ?? (typeof title === "string" ? title : undefined)} className={PANEL + " " + className}>
+    <Tag aria-label={label ?? (typeof title === "string" ? title : undefined)} className={RULED + " " + className}>
       {(title || tools) && (
         <div className={"flex min-h-8 items-center justify-between gap-x-2 gap-y-1 border-b border-line px-3 py-1 " + (toolsInline ? "flex-nowrap" : "flex-wrap")}>
           {title ? (

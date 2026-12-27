@@ -16,11 +16,11 @@ export function BacktestButton({ onClick, variant }: { onClick: () => void; vari
       onClick={onClick}
       title="See this stock's past performance against the Nifty 50, and project it 1 or 2 years ahead"
       className={
-        "inline-flex flex-none items-center gap-1.5 border border-accent bg-accent font-semibold text-bg hover:opacity-90 " +
+        "btn flex-none " +
         (tab
-          ? // Phones: its own full-width row under the five tabs (StockModal), so the name fits whole there.
-            "tap-target justify-center rounded-full px-2.5 py-1 text-xs max-sm:w-full sm:px-4 sm:py-1.5 sm:text-sm pointer-coarse:min-h-10"
-          : "min-h-9 justify-center self-end rounded-lg px-3 text-xs sm:min-h-[38px] sm:text-sm pointer-coarse:min-h-10")
+          ? // Phones: its own full-width row under the tabs (StockModal), so the name fits whole there.
+            "btn-sm my-1.5 max-sm:mb-2.5 max-sm:w-full"
+          : "btn-sm self-end sm:min-h-[38px]")
       }
     >
       <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="max-sm:hidden">
@@ -41,7 +41,7 @@ export function BackToChartButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Back to chart"
-      className="flex h-10 flex-none items-center gap-1 rounded-full border border-btn bg-panel-2 pl-2 pr-3 text-sm font-semibold text-ink hover:bg-accent/10"
+      className="btn h-10 flex-none gap-1 pl-2 pr-3 sm:h-11"
     >
       <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M15 18l-6-6 6-6" />

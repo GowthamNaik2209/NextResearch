@@ -27,7 +27,7 @@ function WhyCard({ pick, strategy, onClose }: { pick: Pick; strategy: Strategy; 
   const sig = pick.side === "entry" ? pick.trade.entrySignal : pick.trade.exitSignal;
   const traded = pick.side === "entry" ? { t: pick.trade.entryT, px: pick.trade.entryPx } : { t: pick.trade.exitT!, px: pick.trade.exitPx };
   return (
-    <div className="rounded-md border border-accent/60 bg-panel-2 px-3 py-2 text-xs">
+    <div className="border border-line bg-bg px-3 py-2 text-[13px]/[18px]">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-semibold text-ink">
@@ -38,12 +38,12 @@ function WhyCard({ pick, strategy, onClose }: { pick: Pick; strategy: Strategy; 
             {describeTrigger(strategy, pick.side, pick.side === "exit" ? pick.trade.reason : null)}
           </div>
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded border border-btn text-ink-soft hover:text-ink">
+        <button type="button" onClick={onClose} aria-label="Close" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-sm border border-btn text-ink-soft hover:text-ink">
           ×
         </button>
       </div>
       {sig && (
-        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 font-mono">
+        <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 num">
           {Object.entries(sig.values).map(([id, v]) => {
             const def = METRIC_BY_ID.get(id);
             return def ? (
@@ -58,7 +58,7 @@ function WhyCard({ pick, strategy, onClose }: { pick: Pick; strategy: Strategy; 
   );
 }
 
-export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; strategy: Strategy; busy: boolean }) {
+export function StockResults({ answer, strategy, busy, stale = false }: { answer: StockAnswer; strategy: Strategy; busy: boolean; /** The settings changed since this ran: shown dimmed until the next run. */ stale?: boolean }) {
   const theme = useSiteTheme();
   const slots = SLOTS[theme];
   const r = answer.result;
@@ -134,12 +134,12 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
     if (pick) whyRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [pick]);
   const last = r.curve[r.curve.length - 1];
-  const rangeLabel = `${fmtDay(r.from)} – ${fmtDay(r.to)}`;
+  const rangeLabel = `${fmtDay(r.from)} to ${fmtDay(r.to)}`;
 
   return (
-    <div className={"flex min-w-0 flex-col gap-3 " + (busy ? "opacity-60" : "")} aria-busy={busy}>
+    <div className={"flex min-w-0 flex-col gap-3 " + (busy || stale ? "opacity-60" : "")} aria-busy={busy} data-stale={stale || undefined}>
       <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
-      <div className="grid grid-cols-2 overflow-hidden rounded-md border border-line bg-panel sm:grid-cols-4">
+      <div className="grid grid-cols-2 overflow-hidden border-t border-ink border-b border-b-line sm:grid-cols-4">
         <Tile
           label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
           value={signedPct(rangeReturn(r.rules), 1)}
@@ -162,7 +162,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
 
       <Panel title={`${answer.ticker} · price, the rules' indicators and trades · ${rangeLabel}`} info="Click a green or red arrow to see why the rules traded there. A rule met on a close trades at the next close." bodyClassName="p-2">
         <SignalChart label={`${answer.ticker} price with trades`} lines={priceLines} marks={marks} height={300} onPick={onPick} />
-        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 px-1 font-mono text-[11px] text-ink-soft">
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 px-1 text-[13px] text-ink-soft">
           <span className="text-pos">▲ entry</span>
           <span className="text-danger">▼ exit</span>
           <span>click an arrow: why it traded</span>
@@ -179,13 +179,13 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
         )}
         {oscDef && (
           <div className="mt-2 border-t border-line pt-1">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 text-[13px] font-semibold text-ink">
               {groups.length > 1 ? (
                 <select
                   aria-label="Indicator shown under the chart"
                   value={Math.min(groupAt, groups.length - 1)}
                   onChange={(e) => setGroupAt(Number(e.target.value))}
-                  className="min-h-8 rounded border border-btn bg-panel-2 px-1.5 font-mono text-[11px] font-semibold normal-case tracking-normal text-ink sm:min-h-7"
+                  className="num min-h-8 rounded-sm border border-line bg-bg px-1.5 text-[13px] font-medium text-ink sm:min-h-7"
                 >
                   {groups.map((g, i) => (
                     <option key={i} value={i}>
@@ -209,7 +209,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
         {r.trades.length ? (
           <TradeTable trades={r.trades} onPick={setPick} />
         ) : (
-          <p className="px-3 py-3 text-xs text-ink-soft">The entry rules weren&rsquo;t met in this range.</p>
+          <p className="px-3 py-3 text-[13px]/[18px] text-ink-soft">The entry rules weren&rsquo;t met in this range.</p>
         )}
       </Panel>
     </div>
@@ -218,7 +218,7 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
 
 export function SplitRow({ split }: { split: StockAnswer["result"]["split"] }) {
   return (
-    <div className="mt-2 grid gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-2">
+    <div className="mt-2 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2">
       {(
         [
           ["first", `Before ${fmtDay(split.at, { short: true })}`],
@@ -227,11 +227,11 @@ export function SplitRow({ split }: { split: StockAnswer["result"]["split"] }) {
       ).map(([k, label]) => {
         const p = split[k];
         return (
-          <div key={k} className="bg-panel px-2.5 py-1.5">
-            <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
+          <div key={k} className="bg-bg px-2.5 py-1.5">
+            <div className="flex items-center gap-1 text-[13px] font-semibold text-ink-soft">
               {label}
             </div>
-            <div className="font-mono text-xs">
+            <div className="num text-[13px]/[18px]">
               {p.cagr != null ? "CAGR" : `Return over ${Math.max(1, Math.round(p.years * 12))} months`} <b className={tone(p.cagr ?? p.ret)}>{signedPct(p.cagr ?? p.ret, 1)}</b> · {p.closed} trade{p.closed === 1 ? "" : "s"}
               {p.winRate != null ? ` · win ${Math.round(p.winRate)}%` : ""}
             </div>
@@ -244,9 +244,9 @@ export function SplitRow({ split }: { split: StockAnswer["result"]["split"] }) {
 
 function TradeTable({ trades, onPick }: { trades: Trade[]; onPick: (p: Pick) => void }) {
   return (
-    <table className="w-full min-w-[36rem] text-xs">
+    <table className="w-full min-w-[36rem] text-[13px]/[18px]">
       <thead>
-        <tr className="border-b border-line text-left text-[10px] uppercase tracking-wider text-ink-soft">
+        <tr className="border-b border-line text-left text-[13px] text-ink-soft">
           <th className="px-2 py-1.5 font-semibold">#</th>
           <th className="px-2 py-1.5 font-semibold">Entry</th>
           <th className="px-2 py-1.5 text-right font-semibold">Price</th>
@@ -257,12 +257,12 @@ function TradeTable({ trades, onPick }: { trades: Trade[]; onPick: (p: Pick) => 
           <th className="px-2 py-1.5 text-right font-semibold">Return</th>
         </tr>
       </thead>
-      <tbody className="font-mono">
+      <tbody className="num">
         {trades
           .slice()
           .reverse()
           .map((t, i) => (
-            <tr key={t.entryT} className="cursor-pointer border-b border-grid last:border-b-0 hover:bg-accent/5" onClick={() => onPick({ trade: t, side: t.exitT ? "exit" : "entry" })}>
+            <tr key={t.entryT} className="cursor-pointer border-b border-line last:border-b-0 hover:bg-panel" onClick={() => onPick({ trade: t, side: t.exitT ? "exit" : "entry" })}>
               <td className="px-2 py-1 text-ink-soft">{trades.length - i}</td>
               <td className="px-2 py-1">
                 <button type="button" className="underline decoration-dotted underline-offset-2" onClick={(e) => (e.stopPropagation(), onPick({ trade: t, side: "entry" }))}>
@@ -294,7 +294,7 @@ function TradeTable({ trades, onPick }: { trades: Trade[]; onPick: (p: Pick) => 
 export function Readings({ answer, onAdd, full }: { answer: StockAnswer; onAdd: (id: string) => void; full: boolean }) {
   const byId = new Map(answer.readings.map((x) => [x.id, x]));
   return (
-    <table className="w-full table-fixed text-xs">
+    <table className="w-full table-fixed text-[13px]/[18px]">
       <colgroup>
         <col className="w-[36%]" />
         <col className="w-[22%]" />
@@ -313,8 +313,8 @@ export function Readings({ answer, onAdd, full }: { answer: StockAnswer; onAdd: 
 function ReadingGroup({ group, byId, onAdd, full }: { group: string; byId: Map<string, StockAnswer["readings"][number]>; onAdd: (id: string) => void; full: boolean }) {
   return (
     <>
-      <tr className="bg-panel-2">
-        <td colSpan={4} className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
+      <tr className="bg-panel">
+        <td colSpan={4} className="px-2 py-1 text-[13px] font-semibold text-ink">
           {group}
         </td>
       </tr>
@@ -322,16 +322,16 @@ function ReadingGroup({ group, byId, onAdd, full }: { group: string; byId: Map<s
         const x = byId.get(def.id);
         const na = !!x?.unavailable;
         return (
-          <tr key={def.id} className="border-b border-grid last:border-b-0">
+          <tr key={def.id} className="border-b border-line last:border-b-0">
             <td className="px-2 py-1" title={def.note}>
               <Link href={`/signals/indicators#${def.id}`} className="decoration-dotted underline-offset-2 hover:underline">
                 {def.label}
               </Link>
             </td>
-            <td className="px-2 py-1 text-right font-mono">{na ? "n/a" : fmtValue(def, x?.value ?? null)}</td>
+            <td className="px-2 py-1 text-right num">{na ? "n/a" : fmtValue(def, x?.value ?? null)}</td>
             <td className="px-2 py-1">
               {x?.state && (
-                <span className={"inline-block whitespace-nowrap rounded border px-1 font-mono text-[10.5px] leading-snug " + (x.tone === "up" ? "border-pos/50 text-pos" : x.tone === "down" ? "border-danger/50 text-danger" : "border-line text-ink-soft")}>{x.state}</span>
+                <span className={"inline-block whitespace-nowrap text-[13px] leading-snug " + (x.tone === "up" ? "text-pos" : x.tone === "down" ? "text-danger" : "text-ink-soft")}>{x.state}</span>
               )}
             </td>
             <td className="px-1 py-0.5 text-right">
@@ -340,7 +340,7 @@ function ReadingGroup({ group, byId, onAdd, full }: { group: string; byId: Map<s
                 disabled={na || full}
                 onClick={() => onAdd(def.id)}
                 aria-label={`Add ${def.label} to the entry rules`}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded border border-btn font-mono text-xs font-semibold text-accent hover:bg-accent/10 disabled:opacity-40 sm:min-h-6 sm:min-w-6"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-sm border border-btn text-[13px]/[18px] font-semibold text-ink hover:bg-accent/10 disabled:opacity-40 sm:min-h-6 sm:min-w-6"
               >
                 +
               </button>

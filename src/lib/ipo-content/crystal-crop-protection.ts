@@ -61,7 +61,7 @@ export const crystalCropProtection: IpoReport = {
   thesis: [
     {
       title: "A buyer of global brands",
-      body: "Since 2016 Crystal has bought Indian brands from BASF (Bavistin), Syngenta (Tilt, Proclaim), FMC (Furadan), Dow (Dursban) and Bayer (cotton, pearl millet and mustard seeds); these earned ₹642 Cr in FY26, about a fifth of revenue. In May 2026 it agreed to buy FMC India itself for $252 million.",
+      body: "Since 2016 Crystal has bought Indian brands from BASF (Bavistin), Syngenta (Tilt, Proclaim), FMC (Furadan), Dow (Dursban) and Bayer (cotton, pearl millet and mustard seeds); these earned ₹642 Cr in FY26, about a fifth of revenue. In May 2026 it agreed to buy FMC India itself for $252 million, and it announced the purchase complete on 22 Dec 2026.",
     },
     {
       title: "Margins are rising",
@@ -84,7 +84,7 @@ export const crystalCropProtection: IpoReport = {
       { title: "Saffire (value brands)", metric: "₹292 Cr · 14% of FY26 branded sales", body: "A subsidiary that sells lower-priced crop protection products through its own dealer network; revenue roughly doubled from ₹142 Cr in FY24." },
       { title: "Branded seeds", metric: "₹528 Cr · 25% of FY26 branded sales", body: "111 field-crop hybrids (cotton, mustard, pearl millet, maize, wheat, rice) and vegetable and flower seeds from the I&B Seeds purchase in Oct 2024." },
       { title: "B2B and exports", metric: "₹939 Cr · 31% of FY26 sales", body: "Bulk technicals and formulations sold to other agrochemical companies in India and abroad, mainly to Bangladesh, Nepal and Indonesia; lower margin than the branded business." },
-      { title: "Pending: FMC India", metric: "$252 million deal", body: "Signed 7 May 2026 and cleared by the Competition Commission on 29 Sep 2026, but not completed at the RHP date; brings a licence to FMC's India brands and preferred access to its new molecules." },
+      { title: "FMC India (completed Dec 2026)", metric: "$252 million deal", body: "Signed 7 May 2026 and cleared by the Competition Commission on 29 Sep 2026, not completed at the RHP date, and announced complete on 22 Dec 2026; brings a licence to FMC's India brands and preferred access to its new molecules." },
     ],
     mix: {
       title: "Share of FY26 revenue from sales by channel",
@@ -160,7 +160,7 @@ export const crystalCropProtection: IpoReport = {
     { label: "Invest in subsidiary Saffire Crop Science to repay its debt", valueCr: 22.06 },
   ],
   proceedsNote:
-    "The rest of the ₹355 Cr fresh issue, after issue expenses, goes to unnamed acquisitions, strategic initiatives and general corporate purposes (capped together at 35% of gross proceeds). The FMC India purchase is not among the named objects and needs separate funding. The ₹101 Cr offer for sale goes to promoter Ankur Aggarwal, not the company; an ₹84.29 Cr pre-IPO placement (mainly WhiteOak Capital) at ₹272.07 a share was already used to repay debt.",
+    "The rest of the ₹355 Cr fresh issue, after issue expenses, goes to unnamed acquisitions, strategic initiatives and general corporate purposes (capped together at 35% of gross proceeds). The FMC India purchase is not among the named objects; it was announced complete on 22 Dec 2026, and how it was paid for has not been disclosed. The ₹101 Cr offer for sale goes to promoter Ankur Aggarwal, not the company; an ₹84.29 Cr pre-IPO placement (mainly WhiteOak Capital) at ₹272.07 a share was already used to repay debt.",
   shareholding: [
     { holder: "Promoters (Nand Kishore, Ankur and Komal Aggarwal, family trust)", pct: 80.19 },
     { holder: "Other promoter group", pct: 4.73 },

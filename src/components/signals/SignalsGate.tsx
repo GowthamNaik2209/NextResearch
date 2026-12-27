@@ -31,10 +31,10 @@ export function SignalsGate({ children, what = "build and backtest entry and exi
 /** What a phone sees instead of Signals. `className` lets a page show it by CSS alone (the guide, whose text is in the HTML). */
 export function SignalsPhoneNote({ what, className = "" }: { what: string; className?: string }) {
   return (
-    <div className={`rounded-md border border-line bg-panel px-4 py-5 text-sm text-ink-soft ${className}`}>
-      <p className="font-semibold text-ink">The strategy tester works on a tablet or computer for now.</p>
+    <div className={`border-t border-ink py-5 text-sm text-ink-soft ${className}`}>
+      <p className="font-display text-lg font-semibold text-ink">The strategy tester works on a tablet or computer for now.</p>
       <p className="mt-1">Open this page on a larger screen to {what}.</p>
-      <Link href="/baskets" className="mt-3 inline-flex min-h-10 items-center rounded border border-btn px-3 text-xs font-semibold text-accent">
+      <Link href="/baskets" className="btn mt-3">
         Go to Baskets
       </Link>
     </div>

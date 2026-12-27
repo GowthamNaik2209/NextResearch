@@ -34,18 +34,32 @@ export const solarmodules: SectorReport = {
 
   developments: [
     {
+      date: "22 Dec 2026",
+      title: "Rooftop scheme passes 7.5 million homes",
+      body: "PM Surya Ghar, which requires domestic cells and modules, had covered 75.13 lakh households and about 22 GW of rooftop capacity by 22 Dec 2026, with over 41 lakh homes added in Apr-Dec (PIB, via Business Today, 23 Dec 2026). The scheme's target is one crore homes.",
+      impact: "pos",
+      tag: "Demand",
+    },
+    {
+      date: "16 Dec 2026",
+      title: "No extension of the cell deadline",
+      body: "An MNRE memorandum kept 31 Dec 2026 as the last date for net-metering and open-access projects to be commissioned with non-listed cells; the cell list (ALMM List-II) has applied to government-backed projects since 1 Jun. Projects that had finished module installation or taken effective steps can claim case-by-case relief on a National Institute of Solar Energy portal by 15 Jan 2027, and homes that give up the rooftop subsidy are exempt until 31 Mar 2027 (PV Tech, 21 Dec 2026; Energetica India).",
+      impact: "pos",
+      tag: "Policy",
+    },
+    {
+      date: "1 Dec 2026",
+      title: "Cell lines run near full, module lines half idle",
+      body: "JMK Research put cell capacity at 57 GW and module capacity at 272 GW at end-Sep 2026, after 7.1 GW of cells and 39 GW of modules were added in Jul-Sep. Cell lines ran at about 90% utilisation in the quarter and module lines at about 54% (JMK Research, Q3 2026 update).",
+      impact: "neutral",
+      tag: "Capacity",
+    },
+    {
       date: "27 Nov 2026",
       title: "Listed cell capacity reaches ~49 GW",
       body: "MNRE's 15th revision of ALMM List-II took enlisted cell capacity to 49,007 MW, adding 2 GW of TOPCon cells from Gopin Semicon; on 6 Nov Reliance added 2.1 GW of heterojunction cells (Energetica India). The list started at 13 GW in Jul 2025.",
       impact: "pos",
       tag: "Capacity",
-    },
-    {
-      date: "Nov 2026",
-      title: "Rooftop scheme passes 6.9 million homes",
-      body: "PM Surya Ghar, which requires domestic cells and modules, covered 6.91 million households by 26 Nov 2026 (MNRE data via Business Standard). MNRE began archiving inactive applications from 30 Nov, and officials expect a second phase around Mar 2027.",
-      impact: "pos",
-      tag: "Demand",
     },
     {
       date: "Nov 2026",
@@ -60,20 +74,6 @@ export const solarmodules: SectorReport = {
       body: "IEEFA estimated module capacity at ~233 GW by Jun 2026, running at about 35-40% utilisation against the 50-65% needed to be sustainable, and expects overcapacity to persist to 2030. Mercom put H1 2026 additions at 50.6 GW of modules and 9.7 GW of cells.",
       impact: "neg",
       tag: "Capacity",
-    },
-    {
-      date: "Jul 2026",
-      title: "Cell mandate live; last window to 31 Dec",
-      body: "ALMM List-II took effect on 1 Jun 2026 for government-backed projects. On 18 Jul MNRE let net-metering and open-access projects commissioned by 31 Dec 2026 use non-listed cells and ruled out any blanket extension.",
-      impact: "pos",
-      tag: "Policy",
-    },
-    {
-      date: "Mar 2026",
-      title: "Ingots and wafers join ALMM from 2028",
-      body: "MNRE extended ALMM to ingots and wafers (List-III) from 1 Jun 2028. The list will be issued only once at least three independent makers with 15 GW a year are enlisted, and wafer makers must own matching ingot capacity.",
-      impact: "pos",
-      tag: "Policy",
     },
   ],
 
@@ -120,7 +120,7 @@ export const solarmodules: SectorReport = {
   drivers: [
     { title: "Mandated domestic sourcing", metric: "ALMM I + II, III from 2028", body: "Government-linked, rooftop and net-metered projects must buy listed modules and listed cells; wafers follow from Jun 2028." },
     { title: "Renewable build-out", metric: "20.8 GW in Apr-Sep 2026", body: "The 500 GW non-fossil target needs 40-50 GW of solar a year, set by SECI, NTPC and state tenders." },
-    { title: "Rooftop and farm schemes", metric: "6.9 million homes", body: "PM Surya Ghar (₹75,021 Cr) and PM-KUSUM require domestic cells and modules, giving listed makers a retail and farm channel." },
+    { title: "Rooftop and farm schemes", metric: "7.5 million homes", body: "PM Surya Ghar (₹75,021 Cr) and PM-KUSUM require domestic cells and modules, giving listed makers a retail and farm channel." },
     { title: "Production incentives and duties", metric: "₹24,000 Cr PLI", body: "The high-efficiency module PLI and 40%/25% customs duties reward integrated capacity over imports." },
   ],
   mix: {

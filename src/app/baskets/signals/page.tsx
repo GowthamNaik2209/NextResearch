@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "How Trend and P/E in context are worked out",
   description:
-    "The method behind NextResearch's Trend percentile (a stock's past-year return ranked among covered stocks) and P/E in context (today's P/E against the stock's own past P/Es and its industry's median), the evidence, and a worked example for any stock.",
+    "How Trend (a stock's past-year return ranked among covered stocks) and P/E in context (today's P/E against its own history and industry) are worked out.",
   alternates: { canonical: "/baskets/signals" },
   ...shareMeta({ title: "Trend and P/E in context", line: "Two stock signals, explained.", path: "/baskets/signals" }),
 };
@@ -76,23 +76,23 @@ export default async function SignalsMethodPage({ searchParams }: { searchParams
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col gap-6 px-4 pt-6 pb-14 sm:py-14 sm:px-5">
-        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-4 text-xs font-semibold text-accent">
-          <Link href="/baskets" className="inline-flex min-h-8 items-center hover:underline pointer-coarse:min-h-9">
+        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-5 text-sm text-ink-soft">
+          <Link href="/baskets" className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             &larr; Baskets
           </Link>
-          <Link href="/baskets/projections" className="inline-flex min-h-8 items-center hover:underline pointer-coarse:min-h-9">
+          <Link href="/baskets/projections" className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             How projections are worked out
           </Link>
         </nav>
         <header className="flex flex-col gap-2">
-          <h1 className="text-balance font-display text-2xl font-bold text-ink sm:text-3xl">How Trend and P/E in context are worked out</h1>
+          <h1 className="text-balance font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">How Trend and P/E in context are worked out</h1>
           <P>
             Two signals on every stock pop-up and company page. Both describe the stock; neither is a forecast or a call.
           </P>
-          <ol className="mt-1 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+          <ol className="mt-1 grid gap-x-6 border-t border-line pt-2 text-sm sm:grid-cols-2">
             {SECTIONS.map(([id, label], i) => (
               <li key={id}>
-                <a href={`#${id}`} className="tap-y text-accent hover:underline">
+                <a href={`#${id}`} className="tap-y inline-block py-1 text-ink underline decoration-line underline-offset-4 hover:decoration-ink pointer-coarse:py-2">
                   {i + 1}. {label}
                 </a>
               </li>
@@ -106,7 +106,7 @@ export default async function SignalsMethodPage({ searchParams }: { searchParams
             Where the stock&rsquo;s 1-year price return ranks among the {ranked} covered stocks that have one: the 90th percentile beat 90% of
             them. A stock listed under a year ago has none.
           </P>
-          <Formula>percentile = (stocks with a lower return + ½ × ties) ÷ (stocks ranked − 1) × 100, within 1–99</Formula>
+          <Formula>percentile = (stocks with a lower return + ½ × ties) ÷ (stocks ranked − 1) × 100, within 1 to 99</Formula>
           <P>
             Tested at every month-end since Oct 2022, past-year return (with or without the latest month) was the only simple signal that ranked the next 3 months&rsquo; returns
             (rank correlation, 0 = no link):
@@ -150,10 +150,10 @@ export default async function SignalsMethodPage({ searchParams }: { searchParams
               <Row key={r.ticker} last={i === ranking.length - 1}>
                 <Td>{i + 1}</Td>
                 <Td left wrap>
-                  <Link href={`${PATH}?t=${encodeURIComponent(r.ticker)}#example`} className={"hover:underline " + (r.ticker === stock?.ticker ? "font-semibold text-accent" : "")}>
+                  <Link href={`${PATH}?t=${encodeURIComponent(r.ticker)}#example`} className={"underline decoration-line underline-offset-4 hover:decoration-ink " + (r.ticker === stock?.ticker ? "font-semibold text-ink decoration-ink" : "")}>
                     {r.name}
                   </Link>{" "}
-                  <span className="font-mono text-[10px] text-ink-soft max-sm:block">{r.ticker}</span>
+                  <span className="num text-[13px] text-ink-soft max-sm:block">{r.ticker}</span>
                 </Td>
                 <Td tone={r.ret}>{ret1y(r.ret)}</Td>
                 <Td>{ordinal(r.pct)}</Td>
@@ -244,7 +244,7 @@ function TrendExample({ name, trend }: { name: string; trend: ReturnType<typeof 
       </P>
       <Formula>
         ({trend.below} + ½ × {others}) ÷ ({trend.n} − 1) × 100 = {(((trend.below + others / 2) / (trend.n - 1)) * 100).toFixed(1)} → {ordinal(trend.pct)}{" "}
-        percentile{trend.pct === 1 || trend.pct === 99 ? " (kept within 1–99)" : ""}
+        percentile{trend.pct === 1 || trend.pct === 99 ? " (kept within 1 to 99)" : ""}
       </Formula>
       <P>
         Trend: <B>{trendLabel(trend.pct)}</B>.
@@ -337,7 +337,7 @@ function PeExample({ name, w }: { name: string; w: PeWorking }) {
             {w.group ? `Compared with its own kind (a ${w.group}'s P/E says little beside its industry's other companies)` : w.bracket ? "Nifty 50 bracket" : "Primary industry"}: <B>{w.homeName}</B>,{" "}
             {w.peers.filter((p) => p.pe != null).length} of {w.peers.length} covered {w.group ? `${w.group}s` : "stocks"} with a P/E, low to high:
           </P>
-          <div className="max-h-[20rem] overflow-y-auto rounded border border-line">
+          <div className="max-h-[20rem] max-w-3xl overflow-y-auto border-t border-b border-line border-t-ink">
             <Table
               min="min-w-[20rem]"
               head={
@@ -350,7 +350,7 @@ function PeExample({ name, w }: { name: string; w: PeWorking }) {
               {w.peers.map((p, i) => (
                 <Row key={p.ticker} last={i === w.peers.length - 1}>
                   <Td left wrap>
-                    {p.name === name ? <B>{p.name}</B> : p.name} <span className="font-mono text-[10px] text-ink-soft">{p.ticker}</span>
+                    {p.name === name ? <B>{p.name}</B> : p.name} <span className="num text-[13px] text-ink-soft">{p.ticker}</span>
                   </Td>
                   <Td>{p.pe != null ? x1(p.pe) : NA}</Td>
                 </Row>
@@ -370,7 +370,7 @@ function PeExample({ name, w }: { name: string; w: PeWorking }) {
       {w.pe != null && (h || w.industry) && (
         <>
           <P>What the pop-up and company page show for it:</P>
-          <PeContextView ctx={{ pe: w.pe, history: h, industry: w.industry }} className="max-w-md rounded-xl border border-line bg-panel p-4" />
+          <PeContextView ctx={{ pe: w.pe, history: h, industry: w.industry }} className="max-w-md border border-line border-t-ink p-4" />
         </>
       )}
     </div>

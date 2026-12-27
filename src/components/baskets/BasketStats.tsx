@@ -189,9 +189,9 @@ export function BasketStats({
   ];
 
   return (
-    <section aria-label="Performance statistics" className="rounded-md border border-line bg-panel">
+    <section aria-label="Performance statistics" className="border-t border-ink bg-bg">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
-        <H className="min-w-0 flex-1 text-balance text-[10px] font-semibold uppercase tracking-wider text-ink-soft sm:text-[11px]">
+        <H className="min-w-0 flex-1 text-balance text-[13px] font-semibold leading-snug text-ink">
           <span className="whitespace-nowrap">Performance statistics</span>
           {scope ? ` · ${scope}` : ""} · {period ?? (
             <>
@@ -201,7 +201,7 @@ export function BasketStats({
           )}
           {/* The side column is narrow: the settings take their own line there rather than breaking mid-title. */}
           {!single && (
-            <span title={`${weightingLabel(strategy)}, ${rebalanceLabel(strategy)}`} className={compact ? "block truncate text-[9px] tracking-wide" : ""}>
+            <span title={`${weightingLabel(strategy)}, ${rebalanceLabel(strategy)}`} className={compact ? "block truncate font-normal text-ink-soft" : ""}>
               {compact ? "" : " · "}
               {basisLabel(strategy)}
             </span>
@@ -214,19 +214,19 @@ export function BasketStats({
       {/* The same grid of cells whatever the state (loading, no stocks, a failed load, too short a
           range), each cell a fixed height, so the panel never changes size; a message sits over it. */}
       <div className="relative overflow-hidden" aria-busy={loading || undefined}>
-        <dl className={"-mb-px -mr-px grid " + (compact ? "grid-cols-2" : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6") + (s ? "" : " opacity-40")}>
+        <dl className={"-mb-px -mr-px grid " + (compact ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4 lg:grid-cols-6") + (s ? "" : " opacity-40")}>
           {cells.map((c) => (
-            <div key={c.label} title={c.help} className="h-[4.5rem] min-w-0 overflow-hidden border-b border-r border-line/70 px-2.5 py-1.5">
-              <dt className="truncate text-[10px] leading-snug text-ink-soft sm:text-[11px]">{c.label}</dt>
-              <dd className={"font-mono text-sm font-semibold " + (c.cls ?? "text-ink")}>
-                {loading ? <span className="inline-block h-4 w-12 animate-pulse rounded bg-line/70 align-middle" /> : c.value}
+            <div key={c.label} title={c.help} className="h-[5.5rem] min-w-0 overflow-hidden border-b border-r border-line px-2.5 py-1.5">
+              <dt className="truncate text-[13px] leading-[1.125rem] text-ink-soft">{c.label}</dt>
+              <dd className={"num text-[15px] font-semibold leading-5 " + (c.cls ?? "text-ink")}>
+                {loading ? <span className="inline-block h-4 w-12 animate-pulse bg-line/70 align-middle" /> : c.value}
               </dd>
-              {c.sub && <dd className="line-clamp-2 text-[10px] leading-snug text-ink-soft">{c.sub}</dd>}
+              {c.sub && <dd className="line-clamp-2 text-[13px] leading-[1.125rem] text-ink-soft">{c.sub}</dd>}
             </div>
           ))}
         </dl>
         {(empty || failed || (!loading && !s)) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-panel/70 px-4 text-center text-xs text-ink-soft">
+          <div className="absolute inset-0 flex items-center justify-center bg-bg/70 px-4 text-center text-[13px]/[18px] text-ink-soft">
             {empty ? (
               "Add stocks to see the statistics."
             ) : failed ? (
@@ -247,10 +247,10 @@ export function BasketStats({
           </div>
         )}
       </div>
-      <details className="group px-3 pb-1.5 text-[11px] text-ink-soft">
+      <details className="group px-3 pb-1.5 text-[13px] text-ink-soft">
         {/* A flex summary drops the browser's triangle, so it draws its own; tall enough to tap. */}
         <summary className="flex min-h-8 cursor-pointer select-none list-none items-center gap-1 pointer-coarse:min-h-9 [&::-webkit-details-marker]:hidden">
-          <span aria-hidden className="inline-block text-[9px] transition-transform group-open:rotate-90">
+          <span aria-hidden className="inline-block text-[13px] transition-transform group-open:rotate-90">
             ▶
           </span>
           What these mean

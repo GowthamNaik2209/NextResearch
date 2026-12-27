@@ -85,8 +85,8 @@ export function IpoGrid({ ipos, initial, initialDeck, slider = false, show }: {
       {empty}
       {groups.map((g) => (
         <section key={g.id} aria-label={g.label}>
-          {groups.length > 1 && <h3 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-ink-soft">{g.label}</h3>}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {groups.length > 1 && <h3 className="mb-4 font-display text-2xl font-semibold tracking-tight text-ink">{g.label}</h3>}
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {g.items.map((d) => (
               <IpoCard key={d.slug} deck={d} onOpen={() => openFromCard(d.slug)} />
             ))}
@@ -125,42 +125,30 @@ function IpoCard({ deck, onOpen, compact = false }: { deck: IpoCardData; onOpen:
         ["Valuation", i.valuationCr != null ? fmtCr(i.valuationCr) : "Not yet set"],
       ];
   return (
-    <article className="group/card flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)]">
+    <article className="flex min-w-0 flex-col border border-line border-t-ink bg-bg">
     <button
       type="button"
       onClick={onOpen}
       {...intentProps(() => prefetchIpo(deck.slug))}
       aria-haspopup="dialog"
-      className="group flex flex-1 flex-col text-left"
+      className="group flex flex-1 flex-col gap-2.5 px-5 pt-4 pb-4 text-left"
     >
-      <span className="relative block border-b border-line bg-panel-2 p-5">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{ backgroundImage: "linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(90deg, transparent 35%, #000 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 35%, #000 100%)" }}
-        />
-        <span className="relative flex items-center gap-2.5">
-          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line bg-bg font-mono text-[11px] font-bold text-accent">{deck.icon}</span>
-          <span className={"min-w-0 text-[10px] font-bold uppercase leading-snug tracking-wider text-accent" + (compact ? " truncate" : "")}>{deck.sectorLabel}</span>
-        </span>
-        <span className={"relative mt-3 block font-display text-lg font-bold leading-snug text-ink" + (compact ? " truncate" : "")}>{deck.name}</span>
-        <span className={"relative mt-1 text-xs leading-relaxed text-ink-soft " + (compact ? "line-clamp-3 min-h-[3lh]" : "block")}>{deck.tagline}</span>
+      <span className={"eyebrow min-w-0" + (compact ? " truncate" : " block")}>{deck.sectorLabel}</span>
+      <span className={"block font-display text-[22px] leading-tight font-semibold text-ink underline-offset-4 group-hover:underline" + (compact ? " truncate" : "")}>{deck.name}</span>
+      <span className={"text-[15px] leading-normal text-ink-soft " + (compact ? "line-clamp-3 min-h-[3lh]" : "block")}>{deck.tagline}</span>
+      <StageChip deck={deck} className="self-start" />
+      <span className="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-3">
+        {stats.map(([k, v, sub]) => (
+          <span key={k} className="min-w-0">
+            <span className="block text-[13px] leading-snug text-ink-soft">{k}</span>
+            <span className="num mt-0.5 line-clamp-2 text-base leading-snug font-semibold text-ink">{v}</span>
+            {(sub || compact) && <span className="num block text-[13px] leading-snug text-ink-soft">{sub ?? "\u00a0"}</span>}
+          </span>
+        ))}
       </span>
-      <span className="flex flex-1 flex-col gap-3 p-5">
-        <StageChip deck={deck} className="self-start" />
-        <span className="grid grid-cols-2 gap-2">
-          {stats.map(([k, v, sub]) => (
-            <span key={k} className="min-w-0 rounded-lg border border-line bg-bg/60 p-2.5">
-              <span className="block text-[9.5px] uppercase leading-tight tracking-wide text-ink-soft">{k}</span>
-              <span className="mt-0.5 line-clamp-2 font-display text-[15px] font-bold leading-snug text-ink tabular-nums">{v}</span>
-              {(sub || compact) && <span className="mt-0.5 block text-[11px] leading-snug text-ink-soft tabular-nums">{sub ?? "\u00a0"}</span>}
-            </span>
-          ))}
-        </span>
-        <span className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs">
-          <span className="text-ink-soft">10 slides · prospectus summary</span>
-          <span className="font-semibold text-accent group-hover:underline">Read IPO deck &rarr;</span>
-        </span>
+      <span className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px]">
+        <span className="text-ink-soft">10 slides · prospectus summary</span>
+        <span className="font-semibold text-ink underline underline-offset-4 group-hover:text-accent">Read IPO deck</span>
       </span>
     </button>
     {s && !compact && <StockLinks stock={s} />}
@@ -172,20 +160,16 @@ function IpoCard({ deck, onOpen, compact = false }: { deck: IpoCardData; onOpen:
 // company page. Figures above are the company table's, as of its snapshot date.
 function StockLinks({ stock }: { stock: IpoCardStock }) {
   return (
-    <div className="flex flex-col gap-2.5 border-t border-line px-5 py-4">
+    <div className="flex flex-col gap-2 border-t border-line px-5 py-3 text-[13px]">
       {stock.industries.length > 0 && (
         <div>
-          <p className="text-[9.5px] uppercase tracking-wide text-ink-soft">On the platform</p>
-          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+          <p className="text-ink-soft">On the platform</p>
+          <ul className="mt-0.5 flex flex-col">
             {stock.industries.map((x) => (
-              <li key={x.slug} className="min-w-0 max-w-full">
-                <Link
-                  href={x.href}
-                  title={`${x.name}: ${x.zone}`}
-                  className="tap-y flex max-w-full min-w-0 items-center whitespace-nowrap rounded-full border border-accent px-2.5 py-1 text-[11.5px] font-medium text-ink transition-colors hover:bg-accent/10"
-                >
-                  <span className="min-w-0 truncate">
-                    {x.name} <span className="text-ink-soft">· {x.zone}</span>
+              <li key={x.slug} className="min-w-0">
+                <Link href={x.href} title={`${x.name}: ${x.zone}`} className="tap-y inline-flex max-w-full min-w-0 py-0.5 font-medium text-ink hover:text-accent">
+                  <span className="min-w-0 truncate underline underline-offset-4">
+                    {x.name} <span className="font-normal text-ink-soft">· {x.zone}</span>
                   </span>
                 </Link>
               </li>
@@ -193,14 +177,14 @@ function StockLinks({ stock }: { stock: IpoCardStock }) {
           </ul>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
-        <span className="text-ink-soft">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="num text-ink-soft">
           {stock.ticker}
           {stock.asOf ? ` · as of ${stock.asOf}` : ""}
         </span>
         {stock.companySlug && (
-          <Link href={`/company/${stock.companySlug}`} className="tap-y inline-flex items-center py-1 font-semibold text-accent hover:underline">
-            Company page &rsaquo;
+          <Link href={`/company/${stock.companySlug}`} className="tap-y inline-flex items-center py-1 font-semibold text-ink underline underline-offset-4 hover:text-accent">
+            Company page
           </Link>
         )}
       </div>

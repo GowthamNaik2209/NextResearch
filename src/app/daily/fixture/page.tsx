@@ -52,26 +52,25 @@ export default async function DailyFixturePage({ searchParams }: Props) {
   const personal: PersonalProp = reader === "out" ? "signed-out" : reader === "past" ? "archive" : reader === "failed" ? null : f.personal;
   const href = (c: string | undefined, r: string) =>
     `/daily/fixture?${new URLSearchParams({ ...(c === "1" || c === "preview" ? { closed: c } : {}), ...(r !== "in" ? { reader: r } : {}) })}`;
-  const chip = (on: boolean) => `inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-accent px-3.5 ${on ? "bg-accent text-bg" : "text-ink"}`;
   return (
     <>
-      <div className="border-b border-line bg-panel-2 text-label">
+      <div className="border-b border-line bg-panel text-sm">
         <div className="mx-auto flex max-w-page flex-wrap items-center gap-x-3.5 gap-y-2 px-4 py-2 sm:px-5">
           <span>
             <b>Fixture</b>: the edition of {f.editionDate}, covering {f.covers}. The watchlist, follows and baskets are samples.
           </span>
           <span className="flex flex-wrap gap-1.5 sm:ml-auto">
-            <Link href={href(undefined, reader)} className={chip(closed !== "1" && closed !== "preview")}>
+            <Link href={href(undefined, reader)} className="seg" aria-current={closed !== "1" && closed !== "preview" ? "true" : undefined}>
               Market day
             </Link>
-            <Link href={href("1", reader)} className={chip(closed === "1")}>
+            <Link href={href("1", reader)} className="seg" aria-current={closed === "1" ? "true" : undefined}>
               Closed day
             </Link>
-            <Link href={href("preview", reader)} className={chip(closed === "preview")}>
+            <Link href={href("preview", reader)} className="seg" aria-current={closed === "preview" ? "true" : undefined}>
               Preview day
             </Link>
             {READERS.map(([r, label]) => (
-              <Link key={r} href={href(closed, r)} className={chip(reader === r)}>
+              <Link key={r} href={href(closed, r)} className="seg" aria-current={reader === r ? "true" : undefined}>
                 {label}
               </Link>
             ))}

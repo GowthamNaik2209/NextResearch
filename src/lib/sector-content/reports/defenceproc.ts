@@ -35,6 +35,20 @@ export const defenceproc: SectorReport = {
 
   developments: [
     {
+      date: "25 Dec 2026",
+      title: "Bharat Forge group is lowest bidder for the AMCA fighter",
+      body: "Bharat Forge and BEML told the exchanges that their consortium with Data Patterns was selected as lowest bidder (L1) for the Advanced Medium Combat Aircraft by the Aeronautical Development Agency, after price bids were opened on 7 Dec. It was up against Tata Advanced Systems and a Larsen & Toubro-led group. The order is to be placed on a new company the three will set up; no value was disclosed and no contract is signed yet.",
+      impact: "pos",
+      tag: "Contracts",
+    },
+    {
+      date: "Dec 2026",
+      title: "Three smaller contracts, all Indian-made",
+      body: "The MoD signed about ₹767 Cr with BEML for self-propelled mine buriers for the Army (3 Dec), ₹650 Cr with HAL for upgraded electro-optical infra-red systems on 32 Coast Guard Dornier aircraft (9 Dec) and about ₹440 Cr with BEL for two Shakti electronic warfare systems for the Navy (22 Dec).",
+      impact: "pos",
+      tag: "Contracts",
+    },
+    {
       date: "2 Nov 2026",
       title: "₹53,866 Cr signed for eight corvettes",
       body: "The MoD signed contracts with GRSE (five ships) and Goa Shipyard (three) for eight Next Generation Corvettes - the first Navy-designed warships whose builders were picked by competitive bid. GRSE's share was reported at ~₹32,000 Cr; the ministry did not publish the split.",
@@ -61,20 +75,6 @@ export const defenceproc: SectorReport = {
       body: "The Department of Defence Production listed 405 more items (389 DPSU, 16 Coast Guard) worth ~₹3,070 Cr that must be bought from Indian suppliers, on top of 5,012 items in the first five DPSU lists.",
       impact: "pos",
       tag: "Import ban",
-    },
-    {
-      date: "2 Apr 2026",
-      title: "FY26: ₹6.81L Cr approved, ₹2.28L Cr contracted",
-      body: "The MoD signed 503 capital contracts and spent its full FY26 capital outlay of ₹1.86L Cr (revised estimate; FY27 budgets ₹2.19L Cr), while approvals (109 AoNs) were nearly four times FY25's ₹1.76L Cr - a large pipeline still to be converted.",
-      impact: "neutral",
-      tag: "Contracts",
-    },
-    {
-      date: "Feb 2026",
-      title: "114 Rafale approval and draft DAP 2026",
-      body: "On 12 Feb the DAC approved ~₹3.60L Cr including 114 Rafale fighters (about 90 to be built in India) and six P-8I aircraft. The draft Defence Acquisition Procedure 2026 (10 Feb) promises fewer categories, long-term bulk buys and higher indigenous content; its final notification had not been confirmed by early Dec 2026.",
-      impact: "neutral",
-      tag: "Policy",
     },
   ],
 
@@ -167,7 +167,7 @@ export const defenceproc: SectorReport = {
     { key: "bdl", tier: "core", why: "Missile programmes from the 2026 approvals (MRSAM, MPATGM, VSHORADS, Astra) land in its range." },
     { key: "solar", tier: "core", why: "Pinaka rockets, ammunition and loitering munitions; drones and kamikaze systems feature in 2026 approvals." },
     { key: "grse", tier: "direct", why: "Won five of the eight Next Generation Corvettes (~₹32,000 Cr reported), a multi-year order book refill." },
-    { key: "bharatforge", tier: "direct", why: "Private artillery leader (ATAGS 60%); self-propelled guns in the Oct 2026 AoN and an AMCA bid." },
+    { key: "bharatforge", tier: "direct", why: "Private artillery leader (ATAGS 60%); self-propelled guns in the Oct 2026 AoN; its consortium is lowest bidder for AMCA (Dec 2026)." },
     { key: "mazdock", tier: "direct", why: "Preferred yard for the P75(I) submarines (about ₹70,000-80,000 Cr, reported), awaiting Cabinet approval." },
     { key: "datapatterns", tier: "direct", why: "Design-led radar and EW electronics supplier to BEL, HAL and DRDO." },
     { key: "astra", tier: "direct", why: "RF sub-systems for radars; expects QRSAM production orders a few months after BEL's contract." },
@@ -179,7 +179,7 @@ export const defenceproc: SectorReport = {
     { key: "bel", date: "Oct 2026", development: "Q2 FY27 revenue rose ~26.5% but the order book slipped to ₹68,717 Cr on 1 Oct from ₹72,258 Cr on 1 Jul; it kept >₹55,000 Cr FY27 inflow guidance including QRSAM.", impact: "Shows how much of a year's orders can hang on one Cabinet approval.", tone: "neutral" },
     { key: "hal", date: "Nov 2026", development: "Q2 FY27 revenue rose ~15% with margins below guidance; on 16 Nov it committed 16-18 Tejas Mk1A to the IAF by 31 Mar 2027.", impact: "Aircraft primes are limited by engine supply and deliveries, not by orders.", tone: "neutral" },
     { key: "mazdock", date: "Nov 2026", development: "Q2 FY27 order book fell to ₹16,443 Cr (30 Sep) from ₹27,415 Cr a year earlier; the P75(I) deal (about ₹70,000-80,000 Cr, reported) remained unsigned.", impact: "A textbook case of the gap between approval and contract.", tone: "neutral" },
-    { key: "bharatforge", date: "Nov 2026", development: "Its consortium with BEML and Data Patterns is one of three AMCA bidders; the Defence Secretary said on 16 Nov the winner would be named within a month.", impact: "Private primes are moving from land systems into fighter programmes.", tone: "pos" },
+    { key: "bharatforge", date: "Dec 2026", development: "Its consortium with BEML and Data Patterns was selected as lowest bidder (L1) for the AMCA fighter, disclosed on 25 Dec after price bids were opened on 7 Dec; the order goes to a new company the three will form. No value was disclosed and the contract is not yet signed.", impact: "Private primes are moving from land systems into fighter programmes.", tone: "pos" },
     { key: "solar", date: "Aug 2026", development: "Defence revenue rose 123% YoY in Q1 FY27; order book ₹21,350 Cr, ~₹18,000 Cr of it defence.", impact: "Ammunition is converting fastest of any procurement line.", tone: "pos" },
   ],
 

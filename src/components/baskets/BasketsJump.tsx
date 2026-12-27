@@ -12,7 +12,7 @@ const SECTIONS = [
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"];
 
-// The page's sticky bar, held under the site header while the page scrolls: each segment scrolls to
+// The page's sticky bar, held under the site header while the page scrolls: each text tab scrolls to
 // its section (clearing the header and this bar through the sections' scroll-mt) and the one in view
 // stays marked. Create basket sits at its end as the page's only Create button.
 export function BasketsJump({ createHref }: { createHref: string }) {
@@ -70,25 +70,22 @@ export function BasketsJump({ createHref }: { createHref: string }) {
   };
 
   return (
-    <div className="flex w-full min-w-0 items-center justify-between gap-2">
-      <nav aria-label="Jump to a section" className="flex min-w-0 flex-1 overflow-hidden rounded-md border border-btn bg-bg sm:flex-none">
-        {SECTIONS.map((s, i) => {
+    <div className="flex w-full min-w-0 items-center justify-between gap-3">
+      <nav aria-label="Jump to a section" className="flex min-w-0 flex-1 gap-4 sm:flex-none sm:gap-6">
+        {SECTIONS.map((s) => {
           const on = s.id === current;
           return (
             <a
               key={s.id}
               href={`#${s.id}`}
               aria-current={on ? "location" : undefined}
+              data-on={on}
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
                 go(s.id);
               }}
-              className={
-                "flex min-h-9 flex-auto items-center justify-center whitespace-nowrap px-2 text-center text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:min-h-10 sm:px-3 sm:text-sm " +
-                (i ? "border-l border-btn " : "") +
-                (on ? "bg-ink text-bg" : "text-ink-soft hover:bg-panel hover:text-ink")
-              }
+              className="tab"
             >
               <span className="sm:hidden">{s.tiny}</span>
               <span className="hidden sm:inline xl:hidden">{s.short}</span>
@@ -97,12 +94,10 @@ export function BasketsJump({ createHref }: { createHref: string }) {
           );
         })}
       </nav>
-      <Link
-        href={createHref}
-        className="inline-flex min-h-9 flex-none items-center justify-center gap-1.5 rounded-md border border-btn bg-accent px-3 text-xs font-semibold text-bg shadow-sm hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:min-h-10 sm:px-4 sm:text-sm"
-      >
-        <span aria-hidden className="text-base leading-none">+</span>
-        Create<span className="max-sm:hidden"> basket</span>
+      <Link href={createHref} className="btn btn-solid btn-sm flex-none sm:min-h-10 sm:px-4 sm:text-[15px]">
+        <span>
+          Create<span className="max-sm:hidden"> basket</span>
+        </span>
       </Link>
     </div>
   );

@@ -10,7 +10,7 @@ export function FeedToggle({ feed }: { feed: WatchlistFeed }) {
     { feed: "filings", label: "Filings", href: "/watchlist?feed=filings" },
   ];
   return (
-    <nav aria-label="Stock updates view" className="-my-1 inline-flex flex-none rounded-full border border-btn bg-panel p-[3px]">
+    <nav aria-label="Stock updates view" className="-my-1 inline-flex flex-none gap-4">
       {views.map((v) => {
         const on = v.feed === feed;
         return (
@@ -19,7 +19,7 @@ export function FeedToggle({ feed }: { feed: WatchlistFeed }) {
             href={v.href}
             scroll={false}
             aria-current={on ? "page" : undefined}
-            className={"tap-y inline-flex h-7 items-center whitespace-nowrap rounded-full px-3 text-xs font-semibold " + (on ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+            className="tab min-h-9"
           >
             {v.label}
           </Link>

@@ -34,6 +34,13 @@ export const itservices: SectorReport = {
 
   developments: [
     {
+      date: "17 Dec 2026",
+      title: "Accenture grows 5% and keeps its 3-6% guidance",
+      body: "Accenture's revenue for Sep-Nov 2026 rose 5% in local currency to $19.44 bn and new bookings 4% to $21.45 bn; consulting bookings rose 9% while managed services bookings fell 4%. It kept FY27 growth guidance at 3-6% in local currency, but its $17.85-18.5 bn revenue range for Dec-Feb was below analysts' estimates (company results via Upstox, 18 Dec; Stock Analysis, 17 Dec).",
+      impact: "neutral",
+      tag: "Demand",
+    },
+    {
       date: "Nov 2026",
       title: "IT shares lag a rising market",
       body: "The Nifty IT index fell about 4-6% in November, giving back part of October's rally, even as foreign investors bought a record $14.3 bn of Indian shares in the month (Business Standard; Reuters). Market commentary expects low single-digit growth for the large firms for two to three years as AI resets contract prices (Kotak Neo, 17 Nov).",
@@ -67,13 +74,6 @@ export const itservices: SectorReport = {
       body: "A federal judge in Boston struck down the fee on new H-1B petitions on 8 Jun 2026, and the appeals court refused to pause that ruling on 24 Jul; the government's appeal is pending and a separate challenge is before the D.C. Circuit. A wage-weighted H-1B lottery, favouring higher-paid roles, applies from the FY2027 cap season.",
       impact: "pos",
       tag: "Visas",
-    },
-    {
-      date: "May 2026",
-      title: "GCCs reach $98.4 bn of revenue",
-      body: "The Nasscom-Zinnov GCC Landscape report counted 2,117 GCCs with 3,728 units and about 2.36 million employees in FY26, with revenue of $98.4 bn against $64.6 bn in FY24 - close to the $100 bn once expected by 2030.",
-      impact: "pos",
-      tag: "GCCs",
     },
   ],
 

@@ -134,23 +134,23 @@ test("news lists saved stocks' headlines only", () => {
 });
 
 test("followed industries and baskets carry their day moves", () => {
-  const p = personalPart(base({ follows: [{ slug: "autos", ret: 1.25 }, { slug: "itservices", ret: -0.5 }], baskets: [{ name: "My basket", ret: 0.8 }] }));
+  const p = personalPart(base({ follows: [{ slug: "autos", ret: 1.25 }, { slug: "itservices", ret: -0.5 }], baskets: [{ name: "My basket", ret: 0.8, week: 1.2, month: 3.4 }], basketsAsOf: D }));
   assert.ok(!p.empty);
   if (p.empty) return;
   assert.deepEqual(p.industries, [{ slug: "autos", ret: 1.25 }, { slug: "itservices", ret: -0.5 }]);
-  assert.deepEqual(p.baskets, [{ name: "My basket", ret: 0.8 }]);
+  assert.deepEqual(p.baskets, [{ name: "My basket", ret: 0.8, week: 1.2, month: 3.4 }]);
 });
 
 test("a closed day: no day move for stocks, followed industries or baskets, so the last session's is never shown as the day's", () => {
   // Sunday 6 Dec: the last bar is Friday 4 Dec's, a 10% move on its own day.
   const bars = new Map([["AAA", [...series(100, 100, 100).slice(0, -2), bar("2026-12-03", 100), bar("2026-12-04", 110)]]]);
-  const p = personalPart(base({ day: "2026-12-06", marketDay: false, bars, follows: [{ slug: "autos", ret: 1.25 }], baskets: [{ name: "My basket", ret: 0.8 }] }));
+  const p = personalPart(base({ day: "2026-12-06", marketDay: false, bars, follows: [{ slug: "autos", ret: 1.25 }], baskets: [{ name: "My basket", ret: 0.8, week: null, month: null }] }));
   assert.ok(!p.empty);
   if (p.empty) return;
   assert.equal(p.stocks[0].close, 110, "the last close still shows");
   assert.equal(p.stocks[0].dayPct, null);
   assert.deepEqual(p.industries, [{ slug: "autos", ret: null }]);
-  assert.deepEqual(p.baskets, [{ name: "My basket", ret: null }]);
+  assert.deepEqual(p.baskets, [{ name: "My basket", ret: null, week: null, month: null }]);
 });
 
 test("ahead: only saved stocks' dates, within the next 14 days, soonest first", () => {
@@ -210,4 +210,85 @@ test("a zero previous close cannot produce NaN or Infinity", () => {
   if (p.empty) return;
   assert.equal(p.stocks[0].dayPct, null);
   assert.ok(p.alerts.map((a) => a.text).every((a) => !/NaN|Infinity/.test(a)));
+});
+
+import { basketPeriodReturns } from "./personal";
+import { runBacktest, slackDaysFor } from "@/lib/baskets/backtest";
+import { periodFigures } from "@/lib/baskets/periods";
+import { onBenchWindow } from "@/lib/baskets/run";
+
+// Sessions of the month to D (7 Dec): the index and both stocks trade on each. 30 Nov is the last close on or
+// before 7 days back, so 1W runs from it; 9 Nov is the first close of the 31 days, so 1M runs from it.
+const SESSIONS = ["2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-03", "2026-12-04", D];
+const on = (cs: number[], ds = SESSIONS) => ds.map((d, i) => bar(d, cs[i]));
+const NIFTY = on([100, 101, 102, 103, 104, 105, 106]);
+const eq = (t: string[]) => t.map((ticker) => ({ ticker, mcapCr: null as number | null }));
+
+test("basketPeriodReturns: an equal-weight held basket's 1W and 1M, by hand and as the basket backtest's own steps give them", () => {
+  const bars = new Map([["A", on([100, 100, 100, 110, 110, 110, 121])], ["B", on([200, 200, 200, 200, 200, 200, 200])]]);
+  const got = basketPeriodReturns(eq(["A", "B"]), "equal", undefined, bars, NIFTY, D);
+  // Bought 9 Nov at half each: value 1 then; 1.05 on 30 Nov (A +10%); 1.105 on D (A +21%).
+  // 1M = 1.105 / 1 = +10.5%; 1W = 1.105 / 1.05 = +5.24%.
+  assert.deepEqual(got, { week: 5.24, month: 10.5, asOf: D });
+  // The basket page's route for the 1M range: stocks on the Nifty's window, bought and held, periods cut from it.
+  const bench = NIFTY.map((b) => ({ t: b.day, c: b.close }));
+  const cal = bench.map((p) => p.t);
+  const input = ["A", "B"].map((t) => ({ ticker: t, weight: 1, points: onBenchWindow(bars.get(t)!.map((b) => ({ t: b.day, c: b.close })), cal, "1M") }));
+  const bt = runBacktest(input, slackDaysFor("1M"));
+  assert.equal(got.month, Math.round(periodFigures(bt.points, bench, "1M")!.ret * 100) / 100);
+  assert.equal(got.week, Math.round(periodFigures(bt.points, bench, "1W")!.ret * 100) / 100);
+});
+
+test("basketPeriodReturns: market cap weights are the caps of the first day, custom weights the saved shares", () => {
+  const bars = new Map([["A", on([100, 100, 100, 100, 100, 100, 200])], ["B", on([100, 100, 100, 100, 100, 100, 100])]]);
+  // Today's caps 200 and 100; A doubled, so on day one both were 100: half each, +50% over the month.
+  const mcap = basketPeriodReturns([{ ticker: "A", mcapCr: 200 }, { ticker: "B", mcapCr: 100 }], "mcap", undefined, bars, NIFTY, D);
+  assert.equal(mcap.month, 50);
+  // Custom 80/20: 0.8 * 2 + 0.2 * 1 = 1.8.
+  const custom = basketPeriodReturns(eq(["A", "B"]), "custom", { A: 80, B: 20 }, bars, NIFTY, D);
+  assert.equal(custom.month, 80);
+  assert.equal(custom.week, 80);
+});
+
+test("basketPeriodReturns: on a closed day the returns run to the last session before it", () => {
+  const sessions = SESSIONS.slice(0, 6); // to Fri 4 Dec
+  const bars = new Map([["A", on([100, 100, 100, 100, 100, 120], sessions)]]);
+  const got = basketPeriodReturns(eq(["A"]), "equal", undefined, bars, on([100, 101, 102, 103, 104, 105], sessions), "2026-12-06");
+  assert.equal(got.asOf, "2026-12-04");
+  assert.equal(got.month, 20);
+  // 1W from the last close on or before 27 Nov (23 Nov).
+  assert.equal(got.week, 20);
+});
+
+test("basketPeriodReturns: null when it cannot be told, never a partial basket's figure", () => {
+  const full = on([100, 100, 100, 100, 100, 100, 110]);
+  const none = { week: null, month: null };
+  // No index closes: no window, no date.
+  assert.deepEqual(basketPeriodReturns(eq(["A"]), "equal", undefined, new Map([["A", full]]), [], D), { ...none, asOf: null });
+  // A stock with no closes, one listed inside the month, one that is not covered, an empty basket.
+  assert.deepEqual(basketPeriodReturns(eq(["A", "B"]), "equal", undefined, new Map([["A", full]]), NIFTY, D), { ...none, asOf: D });
+  assert.deepEqual(basketPeriodReturns(eq(["A", "B"]), "equal", undefined, new Map([["A", full], ["B", full.slice(4)]]), NIFTY, D), { ...none, asOf: D });
+  assert.deepEqual(basketPeriodReturns([{ ticker: "A", mcapCr: null, known: false }], "equal", undefined, new Map([["A", full]]), NIFTY, D), { ...none, asOf: D });
+  assert.deepEqual(basketPeriodReturns([], "equal", undefined, new Map(), NIFTY, D), { ...none, asOf: D });
+});
+
+test("baskets: a closed day keeps 1W and 1M with their date and drops the day move; an older edition is marked", () => {
+  const baskets = [{ name: "My basket", ret: 1.5, week: 2.5, month: -4 }];
+  const closed = personalPart(base({ day: "2026-12-06", marketDay: false, baskets, basketsAsOf: "2026-12-04", past: true }));
+  assert.ok(!closed.empty);
+  if (closed.empty) return;
+  assert.deepEqual(closed.baskets, [{ name: "My basket", ret: null, week: 2.5, month: -4 }]);
+  assert.equal(closed.basketsAsOf, "2026-12-04");
+  assert.equal(closed.past, true);
+  const open = personalPart(base({ baskets, basketsAsOf: D }));
+  assert.ok(!open.empty);
+  if (open.empty) return;
+  assert.deepEqual(open.baskets, baskets);
+  assert.equal(open.past, undefined);
+  // A market day whose index close is not stored yet: the period returns wait, the day move stands.
+  const short = personalPart(base({ baskets, basketsAsOf: "2026-12-04" }));
+  assert.ok(!short.empty);
+  if (short.empty) return;
+  assert.deepEqual(short.baskets, [{ name: "My basket", ret: 1.5, week: null, month: null }]);
+  assert.equal(short.basketsAsOf, null);
 });

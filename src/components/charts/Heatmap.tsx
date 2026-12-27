@@ -59,9 +59,9 @@ export const heatFmt = (v: number) => {
 const SPAN = { 1: "", 2: "col-span-2", 3: "col-span-3 sm:col-span-2 sm:row-span-2", 4: "col-span-4 sm:col-span-3 sm:row-span-2" } as const;
 
 /** The default grid: four across on a phone, six on a tablet, eight from desktop. */
-export const HEAT_GRID = "grid grid-flow-row-dense grid-cols-4 auto-rows-[3.25rem] gap-1 sm:grid-cols-6 sm:auto-rows-[3.5rem] lg:grid-cols-8";
+export const HEAT_GRID = "grid grid-flow-row-dense grid-cols-4 auto-rows-[3.5rem] gap-0.5 sm:grid-cols-6 sm:auto-rows-[3.75rem] lg:grid-cols-8";
 /** A full-screen heatmap's grid: the phone's four across, then more and taller tiles as the screen grows. */
-export const HEAT_GRID_FULL = "grid grid-flow-row-dense grid-cols-4 auto-rows-[3.25rem] gap-1 sm:grid-cols-6 sm:auto-rows-[3.75rem] sm:gap-1.5 lg:grid-cols-10 lg:auto-rows-[4.25rem] 2xl:grid-cols-12";
+export const HEAT_GRID_FULL = "grid grid-flow-row-dense grid-cols-4 auto-rows-[3.5rem] gap-0.5 sm:grid-cols-6 sm:auto-rows-[3.75rem] lg:grid-cols-10 lg:auto-rows-[4.25rem] 2xl:grid-cols-12";
 
 export function HeatGrid({ cells, scale, className = HEAT_GRID, label }: { cells: HeatCell[]; scale: number; className?: string; label: string }) {
   return (
@@ -80,7 +80,7 @@ function Tile({ cell: c, scale }: { cell: HeatCell; scale: number }) {
   const body: ReactNode = (
     <>
       {/* Breaks only between words: each word is unbreakable, and one too long for the tile ends in an ellipsis (the full name is in the title). */}
-      <span className={"line-clamp-2 flex-none font-semibold leading-[1.2] text-ink " + (big ? "text-xs sm:text-sm" : "text-[10px] sm:text-[11px]")}>
+      <span className={"line-clamp-2 flex-none font-semibold leading-[1.2] text-ink " + (big ? "text-[13px] sm:text-sm" : "text-[13px]")}>
         {c.label.split(" ").map((w, i) => (
           <Fragment key={i}>
             {i > 0 && " "}
@@ -89,14 +89,16 @@ function Tile({ cell: c, scale }: { cell: HeatCell; scale: number }) {
         ))}
       </span>
       <span className="mt-auto flex items-baseline justify-between gap-0.5 leading-none">
-        <span className={"flex-none font-mono font-bold tabular-nums tracking-tight text-ink " + (big ? "text-sm sm:text-base" : "text-[11px] sm:text-xs")}>
+        <span className={"num flex-none font-semibold tracking-tight text-ink " + (big ? "text-sm sm:text-base" : "text-[13px]")}>
           {c.value != null ? heatFmt(c.value) : (c.pending ?? true) ? <span aria-label="Loading" className="inline-block h-2.5 w-8 animate-pulse rounded bg-line/80 align-middle" /> : <span className="font-normal text-ink-soft">—</span>}
         </span>
-        {c.sub && <span className="min-w-0 truncate text-[9px] tracking-tight text-ink sm:text-[10px]">{c.sub}</span>}
+        {/* Shares the tile's last line with the figure, and cuts off before it would push it. */}
+        {c.sub && <span className="min-w-0 truncate text-[13px] tracking-tight text-ink">{c.sub}</span>}
       </span>
     </>
   );
-  const cls = "flex h-full w-full flex-col overflow-hidden rounded-md border border-line/60 text-left transition hover:border-accent hover:ring-1 hover:ring-accent focus-visible:outline-2 focus-visible:outline-accent";
+  // A flat squared tile: the colour is the figure, so it carries no border of its own.
+  const cls = "flex h-full w-full flex-col overflow-hidden text-left transition hover:ring-1 hover:ring-inset hover:ring-ink";
   const pad = " p-1 sm:p-1.5";
   const style = heatStyle(c.value, scale);
   const title = c.title ?? c.label;
@@ -132,15 +134,15 @@ function TileFill({ style, children }: { style: CSSProperties; children: ReactNo
 export function HeatLegend({ scale, note, format = heatFmt }: { scale: number; note?: ReactNode; format?: (v: number) => string }) {
   const steps = [-1, -0.5, 0, 0.5, 1];
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-ink-soft sm:text-[11px]">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
       <span className="flex items-center gap-1">
-        <span aria-hidden className="h-2.5 w-4 rounded-sm border border-line/60" style={heatStyle(-scale * 4, scale)} />
-        <span className="font-mono">{format(-scale)}</span>
+        <span aria-hidden className="h-2.5 w-4" style={heatStyle(-scale * 4, scale)} />
+        <span className="num">{format(-scale)}</span>
         {steps.map((s) => (
-          <span key={s} aria-hidden className="h-2.5 w-4 rounded-sm border border-line/60" style={heatStyle(s * scale, scale)} />
+          <span key={s} aria-hidden className="h-2.5 w-4" style={heatStyle(s * scale, scale)} />
         ))}
-        <span className="font-mono">{format(scale)}</span>
-        <span aria-hidden className="h-2.5 w-4 rounded-sm border border-line/60" style={heatStyle(scale * 4, scale)} />
+        <span className="num">{format(scale)}</span>
+        <span aria-hidden className="h-2.5 w-4" style={heatStyle(scale * 4, scale)} />
         <span>and beyond</span>
       </span>
       {note && <span>{note}</span>}

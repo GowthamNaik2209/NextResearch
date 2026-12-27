@@ -11,10 +11,10 @@ export function PeriodSelect({ period, sector }: { period: Period; sector?: stri
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <form method="get" action="/updates" className="flex flex-wrap items-center gap-2">
+    <form method="get" action="/updates" className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <input type="hidden" name="view" value="flows" />
       {sector && <input type="hidden" name="sector" value={sector} />}
-      <label htmlFor="period" className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+      <label htmlFor="period" className="text-sm text-ink-soft">
         Period
       </label>
       <select
@@ -23,10 +23,7 @@ export function PeriodSelect({ period, sector }: { period: Period; sector?: stri
         defaultValue={period}
         aria-busy={pending}
         onChange={(e) => start(() => router.replace(updatesHref({ sector, view: "flows", period: e.target.value as Period }), { scroll: false }))}
-        className={
-          "h-9 cursor-pointer appearance-none rounded-full border border-line bg-panel pl-3.5 pr-8 text-base font-semibold text-ink hover:border-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm " +
-          (pending ? "opacity-70" : "")
-        }
+        className={"h-10 cursor-pointer rounded-sm border border-btn bg-bg pl-3 text-base text-ink hover:border-accent sm:text-[15px] " + (pending ? "opacity-70" : "")}
       >
         {PERIODS.map((p) => (
           <option key={p} value={p}>
@@ -34,11 +31,11 @@ export function PeriodSelect({ period, sector }: { period: Period; sector?: stri
           </option>
         ))}
       </select>
-      <span role="status" className="text-xs text-ink-soft">
+      <span role="status" className="text-[13px] text-ink-soft">
         {pending ? "Updating…" : ""}
       </span>
       <noscript>
-        <button type="submit" className="inline-flex min-h-9 items-center rounded-full bg-accent px-4 text-sm font-semibold text-bg">
+        <button type="submit" className="btn btn-sm">
           Show
         </button>
       </noscript>

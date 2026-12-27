@@ -59,6 +59,12 @@ export async function GET() {
     out.push("", "## Research reports", "");
     for (const s of reports) out.push(`- [${s.name}: research report](${SITE_URL}/docs/${s.slug}): a 10-slide report with its primary sources.`);
   }
+  out.push(
+    "",
+    "## About and trust",
+    "",
+    `- [About NextResearch](${SITE_URL}/about): what the site is, how each kind of figure is made and how often it updates, the public sources behind the figures, why it is research and not investment advice (NextResearch is not registered with SEBI as a research analyst or investment adviser), and how to report a wrong figure.`,
+  );
   out.push("", "## Stock baskets", "");
   out.push(`- [Build a basket](${SITE_URL}/baskets): mix stocks from any covered industry or policy, with past performance against the Nifty 50 and Bear, Base and Bull projections.`);
   for (const s of sectors)

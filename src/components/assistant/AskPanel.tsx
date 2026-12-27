@@ -214,25 +214,26 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
       aria-modal={over || undefined}
       aria-label="NextResearch Intel Beta"
       hidden={!open}
-      className={(over ? "z-[210]" : "z-[85]") + " fixed inset-x-0 top-0 flex h-dvh flex-col bg-bg md:left-auto md:right-0 md:w-[420px] md:border-l md:border-line md:shadow-2xl [&[hidden]]:hidden"}
+      className={(over ? "z-[210]" : "z-[85]") + " fixed inset-x-0 top-0 flex h-dvh flex-col bg-bg md:left-auto md:right-0 md:w-[420px] md:border-l md:border-ink [&[hidden]]:hidden"}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-ink px-4 py-3">
         <div className="min-w-0">
-          <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink">
-            <SparkIcon size={18} className="flex-none text-accent" />
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-ink">
+            <SparkIcon size={16} className="flex-none text-accent" />
             NextResearch Intel Beta
           </h2>
-          {ctx && <p className="truncate text-xs text-ink-soft">{ctx.key === "platform" ? "Any covered company, industry or IPO" : over ? `About ${ctx.title}` : `You're on ${ctx.title}`}</p>}
+          {ctx && <p className="truncate text-[13px] text-ink-soft">{ctx.key === "platform" ? "Any covered company, industry or IPO" : over ? `About ${ctx.title}` : `You're on ${ctx.title}`}</p>}
         </div>
-        <button type="button" onClick={onClose} className="tap-target flex-none rounded-full border border-btn px-3 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10">
+        <button type="button" onClick={onClose} className="btn btn-sm flex-none">
           Close
         </button>
       </div>
 
-      <div ref={log} className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4">
+      <div ref={log} className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 py-4">
         {turns.map((t) => (
           <section key={t.id} data-turn aria-label={t.q} className="flex flex-col gap-2.5">
-            <p className="ml-auto max-w-[88%] rounded-2xl rounded-br-md bg-accent/15 px-3 py-2 text-sm font-medium text-ink [overflow-wrap:anywhere]">{t.q}</p>
+            {/* The question, as a heading line with a gold rule down its left; the answer follows as plain text. */}
+            <p className="border-l-2 border-gold pl-3 text-[15px] font-semibold leading-snug text-ink [overflow-wrap:anywhere]">{t.q}</p>
             <div aria-live="polite" className="flex flex-col gap-2.5">
               {t.reply ? (
                 <Reply reply={t.reply} onLink={follow} />
@@ -240,10 +241,10 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
                 <Note>
                   <p>A free account lets you ask your own questions. This one is kept and asked once you&rsquo;re in.</p>
                   <p className="mt-2.5 flex flex-wrap gap-2">
-                    <SignupLink from="ask" href={`/signup?next=${encodeURIComponent(here)}`} className="rounded-lg border border-btn px-3 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10">
+                    <SignupLink from="ask" href={`/signup?next=${encodeURIComponent(here)}`} className="btn btn-solid btn-sm">
                       Sign up free
                     </SignupLink>
-                    <Link href={`/login?next=${encodeURIComponent(here)}`} className="rounded-lg border border-btn px-3 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10">
+                    <Link href={`/login?next=${encodeURIComponent(here)}`} className="btn btn-sm">
                       Log in
                     </Link>
                   </p>
@@ -252,7 +253,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
                 <Note>{t.error}</Note>
               ) : (
                 <p className="flex items-center gap-2 text-sm text-ink-soft">
-                  <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />
+                  <span aria-hidden className="h-2 w-2 animate-pulse bg-gold motion-reduce:animate-none" />
                   {t.step}&hellip;
                 </p>
               )}
@@ -286,13 +287,13 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
             autoComplete="off"
             placeholder={turns.length ? "Ask a follow-up" : "Ask your own question"}
             aria-label="Your question"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-panel px-3 py-2.5 text-base text-ink outline-none placeholder:text-ink-soft focus:border-accent sm:text-sm"
+            className="h-11 min-w-0 flex-1 rounded-sm border border-line bg-bg px-3 text-base text-ink outline-none placeholder:text-ink-soft focus:border-accent sm:text-[15px]"
           />
-          <button type="submit" disabled={busy || draft.trim().length < 3} className="rounded-xl border border-btn px-4 py-2.5 text-sm font-semibold text-ink hover:bg-accent/10 disabled:opacity-50">
+          <button type="submit" disabled={busy || draft.trim().length < 3} className="btn btn-solid h-11">
             Ask
           </button>
         </form>
-        <p className="mt-2 text-[11px] leading-snug text-ink-soft">
+        <p className="mt-2 text-[13px] leading-snug text-ink-soft">
           Beta Stage, written from NextResearch Data, not investment advice.
           {left != null && left <= 5 && ` ${left} left today.`}
         </p>
@@ -301,18 +302,18 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
   );
 }
 
-const Note = ({ children }: { children: ReactNode }) => <div className="rounded-xl border border-line bg-panel px-3 py-2.5 text-sm leading-relaxed text-ink">{children}</div>;
+const Note = ({ children }: { children: ReactNode }) => <div className="bg-panel px-3 py-2.5 text-sm leading-relaxed text-ink">{children}</div>;
 
 function Reply({ reply, onLink }: { reply: AskReply; onLink: () => void }) {
   return (
     <>
       {reply.note && <Note>{reply.note}</Note>}
-      {reply.answer && <p className="text-sm leading-relaxed text-ink [overflow-wrap:anywhere]">{reply.answer}</p>}
+      {reply.answer && <p className="text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]">{reply.answer}</p>}
       {reply.table && <Rows table={reply.table} onLink={onLink} />}
       {reply.links.length > 0 && (
         <p className="flex flex-wrap gap-2">
           {reply.links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={onLink} className="rounded-full border border-btn px-3 py-1 text-xs font-semibold text-ink hover:bg-accent/10">
+            <Link key={l.href} href={l.href} onClick={onLink} className="btn btn-sm">
               {l.title}
             </Link>
           ))}
@@ -325,14 +326,14 @@ function Reply({ reply, onLink }: { reply: AskReply; onLink: () => void }) {
 /** The figures under an answer, drawn from the lookup's own rows. Names stay in view when the columns scroll. */
 function Rows({ table: t, onLink }: { table: AskTable; onLink: () => void }) {
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-panel">
-      <figcaption className="px-3 pt-2.5 pb-1.5 text-xs font-semibold text-ink">{t.title}</figcaption>
+    <figure className="border-t border-ink pt-2">
+      <figcaption className="pb-1 text-[13px] font-semibold text-ink">{t.title}</figcaption>
       <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={t.title}>
         <table className="w-full border-collapse text-left text-[13px]">
           <thead>
-            <tr className="text-[11px] text-ink-soft">
+            <tr className="border-b border-ink text-ink-soft">
               {t.columns.map((c, i) => (
-                <th key={c} scope="col" className={i ? "min-w-[4.5rem] px-2.5 py-1.5 text-right align-bottom font-medium last:pr-3" : "sticky left-0 bg-panel px-3 py-1.5 align-bottom font-medium"}>
+                <th key={c} scope="col" className={i ? "min-w-[4.5rem] py-1.5 pl-3 text-right align-bottom font-semibold" : "sticky left-0 bg-bg py-1.5 pr-2 align-bottom font-semibold"}>
                   {c}
                 </th>
               ))}
@@ -340,10 +341,10 @@ function Rows({ table: t, onLink }: { table: AskTable; onLink: () => void }) {
           </thead>
           <tbody>
             {t.rows.map((r) => (
-              <tr key={r.name} className="border-t border-line">
-                <th scope="row" className="sticky left-0 max-w-[11rem] bg-panel px-3 py-2 font-medium text-ink">
+              <tr key={r.name} className="border-b border-line">
+                <th scope="row" className="sticky left-0 max-w-[11rem] bg-bg py-2 pr-2 font-medium text-ink">
                   {r.href ? (
-                    <Link href={r.href} onClick={onLink} className="hover:text-accent hover:underline">
+                    <Link href={r.href} onClick={onLink} className="underline decoration-line decoration-1 underline-offset-4 hover:text-accent hover:decoration-accent">
                       {r.name}
                     </Link>
                   ) : (
@@ -351,7 +352,7 @@ function Rows({ table: t, onLink }: { table: AskTable; onLink: () => void }) {
                   )}
                 </th>
                 {r.cells.map((c, i) => (
-                  <td key={i} className="whitespace-nowrap px-2.5 py-2 text-right font-mono text-ink last:pr-3">
+                  <td key={i} className="num whitespace-nowrap py-2 pl-3 text-right text-ink">
                     {c}
                   </td>
                 ))}
@@ -360,18 +361,19 @@ function Rows({ table: t, onLink }: { table: AskTable; onLink: () => void }) {
           </tbody>
         </table>
       </div>
-      {(t.asOf || t.note) && <p className="border-t border-line px-3 py-1.5 text-[11px] text-ink-soft">{[t.asOf && `As of ${t.asOf}.`, t.note].filter(Boolean).join(" ")}</p>}
+      {(t.asOf || t.note) && <p className="pt-1.5 text-[13px] text-ink-soft">{[t.asOf && `As of ${t.asOf}.`, t.note].filter(Boolean).join(" ")}</p>}
     </figure>
   );
 }
 
+// Ready-made and follow-up questions: a ruled list of outlined buttons, one question a row.
 function Chips({ label, items }: { label: string; items: { key: string; q: string; onClick: () => void }[] }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs text-ink-soft">{label}</p>
-      <div className="flex flex-wrap gap-2">
+      <p className="text-[13px] font-semibold text-ink-soft">{label}</p>
+      <div className="flex flex-col items-start gap-2">
         {items.map((x) => (
-          <button key={x.key} type="button" onClick={x.onClick} className="rounded-2xl border border-btn px-3 py-1.5 text-left text-[13px] font-medium text-ink hover:bg-accent/10">
+          <button key={x.key} type="button" onClick={x.onClick} className="btn btn-sm h-auto justify-start py-2 text-left leading-snug">
             {x.q}
           </button>
         ))}

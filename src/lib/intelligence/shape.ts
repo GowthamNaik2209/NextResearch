@@ -177,6 +177,6 @@ export function sectorSeries(rows: { periodEnd: Date; netEquityCr: number }[], n
       const day = r.periodEnd.getUTCDate();
       const mon = MONTHS[r.periodEnd.getUTCMonth()];
       // Word joiner after the dash and a no-break space: "16–30 Nov" never splits across lines.
-      return { periodEnd: ymd(r.periodEnd), label: day <= 15 ? `1–\u206015\u00a0${mon}` : `16–\u2060${day}\u00a0${mon}`, netCr: r.netEquityCr };
+      return { periodEnd: ymd(r.periodEnd), label: day <= 15 ? `1-\u206015\u00a0${mon}` : `16-\u2060${day}\u00a0${mon}`, netCr: r.netEquityCr };
     });
 }

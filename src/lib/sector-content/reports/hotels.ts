@@ -14,7 +14,7 @@ export const hotels: SectorReport = {
   keyStats: [
     { label: "India hotel RevPAR, CY2025", value: "₹5,400-5,600", sub: "occupancy 63-65%, ADR ₹8,500-8,700 (HVS Anarock)" },
     { label: "Premium hotel occupancy, H1 FY27", value: "67-69%", sub: "vs 65-67% in H1 FY26; FY27E 72-74% (ICRA)" },
-    { label: "Domestic air passengers, CY2025", value: "16.69 crore", sub: "+3.5%; Jan-Sep 2026 -0.8% (DGCA)" },
+    { label: "Domestic air passengers, CY2025", value: "16.69 crore", sub: "+3.5%; Jan-Oct 2026 -1.3% (DGCA)" },
     { label: "Foreign tourist arrivals, 2025", value: "~9.0 million", sub: "-9.4% vs 2024 (Ministry of Tourism via CAPA)" },
   ],
   thesis: [
@@ -34,11 +34,25 @@ export const hotels: SectorReport = {
 
   developments: [
     {
+      date: "24 Dec 2026",
+      title: "Air traffic falls 8.7% in November",
+      body: "ICRA said domestic air passenger traffic in November 2026 was 8.7% lower than a year earlier (24 Dec). Its late-November update put Apr-Oct traffic at 919.1 lakh, down 2.4%, cut the FY27 forecast to a 1-3% decline from 3-6% growth, and raised its estimate of the airlines' FY27 net loss to ₹40,000-42,000 Cr with jet fuel still costly. DGCA counted 13.56 crore passengers in Jan-Oct 2026, 1.27% fewer, with IndiGo at 66.2% of the market in October and the Air India group at 24.5%.",
+      impact: "neg",
+      tag: "Aviation",
+    },
+    {
       date: "4 Dec 2026",
       title: "Strong growth, but money costs more",
       body: "GDP grew 7.9% in Q2 FY27 (NSO) and the RBI raised its FY27 forecast to 7.5%, supporting leisure and business travel, but lifted the repo rate 50 bps to 6.00% - its second hike since October - raising borrowing costs for hotel owners building new rooms (RBI).",
       impact: "neutral",
       tag: "Macro",
+    },
+    {
+      date: "27 Nov 2026",
+      title: "ICRA: fuller, pricier hotels in November",
+      body: "ICRA estimated November 2026 hotel occupancy at 79-81%, against 77-79% a year earlier, and average room rates at ₹9,400-9,500, against ₹8,900-9,100. It kept its FY27 forecasts of 72-74% premium occupancy and 7-9% industry revenue growth, with premium room rates of ₹8,600-8,800 against ₹8,200-8,500 in FY26.",
+      impact: "pos",
+      tag: "Demand",
     },
     {
       date: "Oct 2026",
@@ -61,27 +75,13 @@ export const hotels: SectorReport = {
       impact: "pos",
       tag: "Outlook",
     },
-    {
-      date: "Feb 2026",
-      title: "Foreign tourist arrivals fall 9.4% in 2025",
-      body: "India received about 9 million foreign tourists in 2025, down from 9.7 million in 2024 (Ministry of Tourism via CAPA), as conflict, flight disruptions and visa issues weighed on inbound travel.",
-      impact: "neg",
-      tag: "Tourism",
-    },
-    {
-      date: "Jan 2026",
-      title: "Lemon Tree splits off its owned hotels",
-      body: "Lemon Tree's board approved a scheme on 9 Jan to move owned hotels into Fleur Hotels, with Warburg Pincus investing up to ₹960 Cr; CCI approved it in Apr and the NCLT application followed in Oct. Fleur's listing is targeted for 2027.",
-      impact: "neutral",
-      tag: "Restructuring",
-    },
   ],
 
   overview: {
     narrative: [
       "HVS Anarock puts CY2025 India hotel occupancy at 63-65%, room rates (ADR) at ₹8,500-8,700 and RevPAR at ₹5,400-5,600. Premium hotels did better: ICRA sees 67-69% occupancy in H1 FY27 and 72-74% for the full year, with rates rising.",
       "The chain runs from hotel brands and owners through holidays and theme parks, to the airlines and airports that bring guests, and the wholesalers, online agents and visa desks that sell and process trips. Domestic travellers drive most of it; foreign arrivals (~9 million in 2025) are a small, volatile slice.",
-      "Air capacity is the weak link: domestic passengers grew 3.5% in 2025 but fell 0.8% in Jan-Sep 2026 as SpiceJet shrank and airlines waited for aircraft and engines. New airports at Navi Mumbai and Noida add slots for when fleets catch up.",
+      "Air capacity is the weak link: domestic passengers grew 3.5% in 2025 but fell 1.3% in Jan-Oct 2026 as SpiceJet shrank and airlines waited for aircraft and engines. New airports at Navi Mumbai and Noida add slots for when fleets catch up.",
     ],
     chart: {
       title: "Domestic air passengers, calendar years",
@@ -99,7 +99,7 @@ export const hotels: SectorReport = {
       { label: "Premium occupancy, FY27E (ICRA)", value: "72-74%", tone: "pos" },
       { label: "Hotel industry revenue growth, FY27E (ICRA)", value: "7-9%", tone: "pos" },
       { label: "GST on rooms up to ₹7,500 a night", value: "5% since 22 Sep 2025", tone: "pos" },
-      { label: "Domestic air passengers, Jan-Sep 2026 (DGCA)", value: "-0.8% YoY", tone: "neg" },
+      { label: "Domestic air passengers, Jan-Oct 2026 (DGCA)", value: "-1.3% YoY", tone: "neg" },
       { label: "Foreign tourist arrivals, 2025", value: "-9.4% YoY", tone: "neg" },
     ],
   },

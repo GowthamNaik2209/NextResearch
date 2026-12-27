@@ -24,7 +24,7 @@ export const banks: SectorReport = {
     },
     {
       title: "Niche lenders earn more per loan, and feel rate hikes first",
-      body: "NBFCs earned a 6.09% net interest margin in Sep 2026 against 3.22% for banks (RBI), by lending to borrowers banks avoid - gold, vehicles, small business, affordable homes. But they borrow from banks and bond markets, so the 75 bps of hikes since October reach their funding cost first.",
+      body: "NBFCs earned a 5.62% net interest margin in Sep 2026 against 3.22% for banks (RBI), by lending to borrowers banks avoid - gold, vehicles, small business, affordable homes. But they borrow from banks and bond markets, so the 75 bps of hikes since October reach their funding cost first.",
     },
     {
       title: "Clean balance sheets and new owners",
@@ -33,6 +33,13 @@ export const banks: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "15 Dec 2026",
+      title: "Credit growth tops 20%; banks pass on the rate rise",
+      body: "Bank credit grew 20.3% in the year to 30 Nov 2026, above 20% for the first time since March 2024, while deposits grew 16.8%, a gap of 3.5 points (RBI data, via Free Press Journal, 12 Dec). After the 4 Dec hike SBI raised its repo-linked loan benchmark from 8.15% to 8.65%, PNB, Bank of Baroda and Canara Bank raised theirs by 50 bps, and SBI revised fixed-deposit rates from 15 Dec.",
+      impact: "neutral",
+      tag: "Credit",
+    },
     {
       date: "4 Dec 2026",
       title: "RBI raises the repo rate 50 bps to 6.00%",
@@ -43,7 +50,7 @@ export const banks: SectorReport = {
     {
       date: "4 Dec 2026",
       title: "Banks' margins and bad loans in good shape",
-      body: "RBI's policy statement put banks' Sep 2026 gross NPA at 1.52%, capital at 17.63%, net interest margin at 3.22% and return on equity at 13.59%. NBFCs reported gross NPA of 2.65% and capital of 25.09%. Banks may now also raise money through general-purpose bonds issued in India.",
+      body: "RBI's policy statement put banks' Sep 2026 gross NPA at 1.52%, capital at 17.63%, net interest margin at 3.22% and return on equity at 13.59%. NBFCs reported gross NPA of 2.65% and capital of 25.05%. RBI also proposed letting banks raise money through general-purpose bonds issued in India, subject to conditions.",
       impact: "pos",
       tag: "Asset quality",
     },
@@ -67,13 +74,6 @@ export const banks: SectorReport = {
       body: "CRIF put the microfinance portfolio at ₹3.28L Cr in Sep 2026, down 5% a year, with loans 31-90 and 91-180 days overdue steady at 0.8% each. Average loan size rose 17.5% to about ₹63,000 as lenders favour fewer, larger borrowers (CRIF, 6 Nov 2026).",
       impact: "neutral",
       tag: "Microfinance",
-    },
-    {
-      date: "7 Oct 2026",
-      title: "RBI starts hiking: repo to 5.50%",
-      body: "The MPC raised the repo rate 25 bps, its first hike since Feb 2023, and changed its stance to 'calibrated tightening'. Since then, rates on fresh term deposits have risen 21 bps and on fresh loans 12 bps (RBI, Dec 2026).",
-      impact: "neg",
-      tag: "Rates",
     },
   ],
 
@@ -103,7 +103,7 @@ export const banks: SectorReport = {
     snapshot: [
       { label: "Banks' capital adequacy (CRAR), Sep 2026 (RBI)", value: "17.63%", tone: "pos" },
       { label: "Banks' net interest margin and RoA, Sep 2026 (RBI)", value: "3.22%; 1.35%", tone: "pos" },
-      { label: "NBFCs' gross NPA and CRAR, Sep 2026 (RBI)", value: "2.65%; 25.09%", tone: "pos" },
+      { label: "NBFCs' gross NPA and CRAR, Sep 2026 (RBI)", value: "2.65%; 25.05%", tone: "pos" },
       { label: "Bank credit vs deposit growth, 15 Nov 2026 (RBI)", value: "19.3% vs 16.4%", tone: "neg" },
       { label: "Microfinance loans 31-90 days overdue, Sep 2026 (CRIF)", value: "0.8%", tone: "pos" },
       { label: "Repo rate after the 4 Dec 2026 hike (RBI)", value: "6.00%", tone: "neg" },
@@ -157,7 +157,7 @@ export const banks: SectorReport = {
     ],
     environmental: [
       { point: "Renewable and green-hydrogen lending (IREDA, PFC, REC) grows with India's energy transition.", impact: "pos" },
-      { point: "El Niño, low reservoirs and other climate events hit farm incomes and rural repayments; RBI asked banks to offer relief to borrowers hit by natural calamities (Dec 2026).", impact: "neg" },
+      { point: "El Niño, low reservoirs and other climate events hit farm incomes and rural repayments; RBI said on 4 Dec 2026 that strong El Niño conditions are likely to weigh on the rabi crop and rural demand.", impact: "neg" },
     ],
   },
 

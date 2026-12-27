@@ -302,7 +302,7 @@ export function BasketChart({
     const map = seriesRef.current;
     const chart = createChart(el, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
       grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--grid", "#ddd") } },
       // entireTextOnly: no half-cut "+400%" at the top or bottom edge; the label goes when it can't fit.
       rightPriceScale: { borderVisible: false, entireTextOnly: true },
@@ -314,13 +314,9 @@ export function BasketChart({
     chartRef.current = chart;
     // Phones: a narrower price axis. The axis is as wide as its widest label, and the crosshair's
     // price label ("+100.4%") is wider than the ticks ("+100%"); the readout under the chart already
-    // gives the day's figures, so that label goes, and the text is a size smaller.
+    // gives the day's figures, so that label goes.
     const phone = window.matchMedia(PHONE_QUERY);
-    const fit = () =>
-      chart.applyOptions({
-        layout: { fontSize: phone.matches ? 10 : 11 },
-        crosshair: { horzLine: { labelVisible: !phone.matches } },
-      });
+    const fit = () => chart.applyOptions({ crosshair: { horzLine: { labelVisible: !phone.matches } } });
     fit();
     phone.addEventListener("change", fit);
     zeroRef.current = chart.addSeries(LineSeries, { lineWidth: 1, lineStyle: LineStyle.Solid, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
@@ -469,12 +465,12 @@ export function BasketChart({
             style={{ left: menuLeft }}
             role="dialog"
             aria-label={menu === "compare" ? "Choose what to compare with" : "Choose stocks to show on the chart"}
-            className="absolute top-full z-20 mt-2 flex max-h-[min(60vh,440px)] w-full flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] sm:w-96"
+            className="absolute top-full z-20 mt-2 flex max-h-[min(60vh,440px)] w-full flex-col overflow-hidden rounded-sm border border-btn bg-bg sm:w-96"
           >
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               {menu === "compare" ? (
                 <>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Indices</div>
+                  <div className="text-[13px] font-semibold text-ink-soft">Indices</div>
                   <div className="mt-1 flex flex-col">
                     {indices.map((b, i) => (
                       <Switch key={b.id} on={benches.includes(b.id)} onToggle={() => toggleBench(b.id)} label={b.name} sub={(b.via ? "Industry index · via ETF" : "Industry index") + (projection ? " · not projected" : "")} swatch={{ color: "var(--ink)", width: 2, dash: i === 0 ? "solid" : "long" }} />
@@ -486,12 +482,12 @@ export function BasketChart({
                   {!single && (
                   <>
                   <div className="mt-3 flex items-baseline justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Industry baskets</span>
-                    <span className="font-mono text-[11px] text-ink-soft">
+                    <span className="text-[13px] font-semibold text-ink-soft">Industry baskets</span>
+                    <span className="num text-[13px] text-ink-soft">
                       {compare.length}/{MAX_COMPARE} on
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] leading-snug text-ink-soft">Every listed stock on an industry&rsquo;s map, at this basket&rsquo;s settings (equal weight when this one is custom).</p>
+                  <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">Every listed stock on an industry&rsquo;s map, at this basket&rsquo;s settings (equal weight when this one is custom).</p>
                   <div className="mt-1 flex flex-col">
                     {industries.map((b) => {
                       const i = compare.indexOf(b.slug);
@@ -517,8 +513,8 @@ export function BasketChart({
               ) : (
                 <>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Show on chart</span>
-                    <span className="font-mono text-[11px] text-ink-soft">
+                    <span className="text-[13px] font-semibold text-ink-soft">Show on chart</span>
+                    <span className="num text-[13px] text-ink-soft">
                       {picked === stocks.length ? `all ${picked} on` : `${picked} of ${stocks.length} on`}
                     </span>
                   </div>
@@ -529,7 +525,7 @@ export function BasketChart({
                       onClick={onPickAll}
                       disabled={allOn}
                       title={capped ? `Draws the first ${MAX_CHART_STOCKS}: the chart's line limit` : undefined}
-                      className="inline-flex min-h-9 items-center rounded border border-btn bg-bg px-2.5 text-xs font-semibold text-ink hover:bg-accent/10 disabled:cursor-default disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent sm:min-h-7 pointer-coarse:min-h-9"
+                      className="btn btn-sm px-2.5 pointer-coarse:min-h-9"
                     >
                       Select all
                     </button>
@@ -537,13 +533,13 @@ export function BasketChart({
                       type="button"
                       onClick={onPickNone}
                       disabled={picked === 0}
-                      className="inline-flex min-h-9 items-center rounded border border-btn bg-bg px-2.5 text-xs font-semibold text-ink hover:bg-accent/10 disabled:cursor-default disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent sm:min-h-7 pointer-coarse:min-h-9"
+                      className="btn btn-sm px-2.5 pointer-coarse:min-h-9"
                     >
                       Clear all
                     </button>
                   </div>
                   {/* Visibility only: these switch a stock's line on or off; they don't change the basket. */}
-                  <p className={"mt-1.5 text-[11px] leading-snug " + (full ? "text-ink" : "text-ink-soft")}>
+                  <p className={"mt-1.5 text-[13px] leading-snug " + (full ? "text-ink" : "text-ink-soft")}>
                     {full && capped ? `First ${MAX_CHART_STOCKS} shown · chart limit. Switch one off to show another.` : full ? LINES_FULL : `Lines only: the ${stocks.length} stocks stay in the basket either way.`}
                   </p>
                   {stocks.length > 12 && (
@@ -553,7 +549,7 @@ export function BasketChart({
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search stocks"
                       aria-label="Search this basket's stocks"
-                      className="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-2 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none sm:text-sm"
+                      className="mt-2 w-full rounded-sm border border-line bg-bg px-3 py-2 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none sm:text-sm"
                     />
                   )}
                   <div className="mt-2 flex flex-col">
@@ -574,13 +570,13 @@ export function BasketChart({
                         />
                       );
                     })}
-                    {visible.length === 0 && <p className="py-2 text-xs text-ink-soft">No stock matches &ldquo;{query}&rdquo;.</p>}
+                    {visible.length === 0 && <p className="py-2 text-[13px]/[18px] text-ink-soft">No stock matches &ldquo;{query}&rdquo;.</p>}
                   </div>
                 </>
               )}
             </div>
             <div className="border-t border-line p-2">
-              <button type="button" onClick={() => setMenu(null)} className="min-h-9 w-full rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-bg">
+              <button type="button" onClick={() => setMenu(null)} className="btn btn-sm btn-solid min-h-9 w-full">
                 Done
               </button>
             </div>
@@ -608,13 +604,13 @@ export function BasketChart({
       <ZoomControls zoom={zoom} />
 
       <div>
-        <div className="mb-1.5 flex items-baseline justify-between text-[11px] uppercase tracking-wide text-ink-soft">
+        <div className="mb-1.5 flex items-baseline justify-between text-[13px] text-ink-soft">
           <span>{hover ? `${series.step === "1wk" ? "Week of" : series.step === "1mo" ? "Month of" : "On"} ${fmtDay(hover.t)}` : projection ? `Projected, ${projection.label}` : `Return, ${rangeLong.startsWith("since ") ? rangeLong : `past ${rangeLong}`}`}</span>
-          {anyLoading && series.list.length > 0 && <span className="normal-case tracking-normal">Loading…</span>}
+          {anyLoading && series.list.length > 0 && <span>Loading…</span>}
         </div>
         {/* Sized to its rows plus one, only ever growing (see legendH), so switching lines on or off rarely moves what is below. */}
         {/* A single stock's lines are fixed (its own, the Nifty 50, the projection's range): the box fits them exactly. */}
-        <ul ref={legendRef} style={{ height: single ? undefined : legendH }} className="divide-y divide-line overflow-y-auto overscroll-contain rounded-xl border border-line bg-bg/60">
+        <ul ref={legendRef} style={{ height: single ? undefined : legendH }} className="divide-y divide-line overflow-y-auto overscroll-contain border-t border-b border-line border-t-ink">
           {rows.map(({ line, value, late, short, load, why }) => {
             const failed = !projection && load?.status === "error";
             const sub = [line.note, why, short && late ? `history from ${fmtMonth(late)}, pick a shorter range` : late ? `data from ${fmtMonth(late)}` : null, failed ? "no price data available" : null]
@@ -628,7 +624,7 @@ export function BasketChart({
                 key={line.key}
                 onMouseEnter={() => setHovered(line.key)}
                 onMouseLeave={() => setHovered((f) => (f === line.key ? null : f))}
-                className={"flex items-center gap-3 px-3 py-2 text-sm " + (focus === line.key ? "bg-accent/10" : mine ? "bg-accent/5" : "")}
+                className={"flex items-center gap-3 px-3 py-2 text-sm " + (focus === line.key ? "bg-panel-2" : mine ? "bg-panel" : "")}
               >
                 {/* Tap (or Enter) the swatch to pick its line out on the chart; again to let it go. */}
                 <button
@@ -637,7 +633,7 @@ export function BasketChart({
                   aria-label={`Pick out ${line.name}'s line on the chart`}
                   title="Pick out this line"
                   onClick={() => setPinned((f) => (f === line.key ? null : line.key))}
-                  className="-my-1 flex h-7 w-8 flex-none items-center justify-center rounded pointer-coarse:h-9 pointer-coarse:w-9 hover:bg-line/40 aria-pressed:bg-accent/15"
+                  className="-my-1 flex h-7 w-8 flex-none items-center justify-center rounded-sm hover:bg-line/40 aria-pressed:outline aria-pressed:outline-1 aria-pressed:outline-ink pointer-coarse:h-9 pointer-coarse:w-9"
                 >
                   <svg aria-hidden width="22" height="10" className={"shrink-0 " + (short || failed ? "opacity-30" : "")}>
                     <line x1="2" y1="5" x2="20" y2="5" stroke={line.color} strokeWidth={line.width} strokeDasharray={DASHARRAY[line.dash]} strokeLinecap="round" />
@@ -651,13 +647,13 @@ export function BasketChart({
                   ) : (
                     <span className={"block text-balance break-words leading-snug text-ink " + (mine ? "font-semibold" : "")}>{line.name}</span>
                   )}
-                  {sub && <span className="block text-[10px] leading-snug text-ink-soft">{sub}</span>}
+                  {sub && <span className="block text-[13px] leading-snug text-ink-soft">{sub}</span>}
                 </span>
                 {/* A fixed minimum width: the figure follows the crosshair, and a wider one must not re-wrap the name beside it. */}
-                <span className="min-w-[7ch] shrink-0 text-right font-mono text-sm font-semibold tabular-nums text-ink">
+                <span className="num min-w-[7ch] shrink-0 text-right text-sm font-semibold text-ink">
                   {/* A single stock's view has one Retry for all its panels (StockBacktest). */}
                   {failed && !single ? (
-                    <button type="button" onClick={() => retry(line.key)} className="text-xs font-semibold text-accent underline">
+                    <button type="button" onClick={() => retry(line.key)} className="text-[13px]/[18px] font-semibold text-accent underline">
                       Retry
                     </button>
                   ) : value != null ? (
@@ -671,7 +667,7 @@ export function BasketChart({
           })}
         </ul>
       </div>
-      <p className="text-[11px] leading-relaxed text-ink-soft">
+      <p className="text-[13px] leading-relaxed text-ink-soft">
         {projection ? (
           <>
             Each line runs from 0% today to its projected return; the likely range is from 1,000 simulated paths around Base. Indices aren&rsquo;t projected.

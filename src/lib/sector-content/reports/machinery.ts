@@ -28,7 +28,7 @@ export const machinery: SectorReport = {
     },
     {
       title: "Consumables ride steel and mining",
-      body: "Refractories, graphite electrodes, mill liners and grinding media are used up with every tonne of steel made and ore ground. India's finished-steel use rose 7.5% in April-October 2026, and Indian wear-part makers now lead globally after Tega bought Molycop.",
+      body: "Refractories, graphite electrodes, mill liners and grinding media are used up with every tonne of steel made and ore ground. India's finished-steel use rose 7.6% in April-November 2026, and Indian wear-part makers now lead globally after Tega bought Molycop.",
     },
   ],
 
@@ -101,7 +101,7 @@ export const machinery: SectorReport = {
       { label: "Domestic CE sales, Q2 FY27 (ICEMA)", value: "29,289 units, +23%", tone: "pos" },
       { label: "Machine tool imports, FY26 (IMTMA)", value: "₹21,628 Cr, +16%", tone: "neg" },
       { label: "China's share of machinery and computer imports, FY26 (GTRI)", value: "~40%", tone: "neg" },
-      { label: "Finished-steel consumption, Apr-Oct 2026 (JPC)", value: "+7.5% YoY", tone: "pos" },
+      { label: "Finished-steel consumption, Apr-Nov 2026 (JPC)", value: "+7.6% YoY", tone: "pos" },
       { label: "Union capex budget, FY27", value: "₹12.2 lakh crore", tone: "pos" },
     ],
   },
@@ -118,7 +118,7 @@ export const machinery: SectorReport = {
     { title: "Public capex", metric: "₹12.2 lakh crore budgeted for FY27", body: "Roads, rail, metros, water and power projects drive cranes, earthmovers, pumps and engines - when execution keeps pace with the budget." },
     { title: "Import substitution", metric: "Imports ~60% of FY26 machine-tool demand", body: "IMTMA data show imports of ₹21,628 Cr vs local output of ₹17,387 Cr; the CIE scheme pays 13% to 8% on extra local construction-equipment sales." },
     { title: "Private factory capex", metric: "Capital goods +16.2% Apr-Oct 2026", body: "Autos, electronics, chemicals, steel and cement capacity additions order machine tools, automation and process plant first (MoSPI IIP)." },
-    { title: "Steel and mining throughput", metric: "Finished steel use +7.5% Apr-Oct 2026", body: "Refractories, electrodes, mill liners and grinding media are consumed per tonne of steel made and ore ground (JPC; AIA Engineering, Tega)." },
+    { title: "Steel and mining throughput", metric: "Finished steel use +7.6% Apr-Nov 2026", body: "Refractories, electrodes, mill liners and grinding media are consumed per tonne of steel made and ore ground (JPC; AIA Engineering, Tega)." },
   ],
   mix: {
     title: "What India's construction equipment market sells: units by category, FY26",

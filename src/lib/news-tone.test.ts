@@ -370,8 +370,51 @@ const QA_CASES: Case[] = [
 ];
 test("QA misreads from the live page", () => check(QA_CASES));
 
+// 27 Dec 2026, live Updates page: "Tata Steel receives NCLT order copy ..." was tagged "Order win". An order
+// from a court, tribunal, regulator or tax authority is a ruling, not a customer's order.
+const LEGAL_ORDER_CASES: Case[] = [
+  ["Merger News: Tata Steel receives NCLT order copy approving Neelachal Ispat merger with itself", "neu", "Merger approved"],
+  ["Tata Steel receives NCLT order approving merger of Neelachal Ispat Nigam", "neu", "Merger approved"],
+  ["Jindal Stainless gets NCLT order sanctioning scheme of amalgamation with two units", "neu", "Merger approved"],
+  ["HUL receives order from Bombay High Court in trademark dispute", "neu", "Legal order"],
+  ["ITC gets order from Income Tax Appellate Tribunal on Rs 250 crore dispute", "neu", "Legal order"],
+  ["Adani Power receives APTEL order in Rajasthan tariff matter", "neu", "Legal order"],
+  ["Reliance Infra receives certified copy of the order in Delhi Metro arbitration", "neu", "Legal order"],
+  ["LIC receives demand order of Rs 480 crore from GST authority", "neg", "Tax or legal notice"],
+  ["Zomato receives GST demand order of Rs 803 crore", "neg", "Tax or legal notice"],
+  ["Vodafone Idea gets order from GST department imposing Rs 27 crore penalty", "neg", "Penalty"],
+  ["Paytm receives SEBI order over related-party lapses", "neg", "Regulatory action"],
+  // From the live feed the same week, all tagged "Order win" before.
+  ["ONGC Receives GST Adjudication Order of ₹52.23 Crore for FY 2022-23", "neu", "Legal order"],
+  ["Godrej Properties receives NCLT order dispensing with shareholder meetings", "neu", "Legal order"],
+  ["MosChip Technologies Receives Certified Copy of NCLT Amalgamation Order", "neu", "Legal order"],
+  ["EPL receives NCLT order for merger with Indovida India", "neu", "Legal order"],
+  ["Bajaj Electricals Receives Rs 19.93 Crore GST Assessment Orders from Tamil Nadu", "neg", "Tax or legal notice"],
+  ["JSW Cement Limited (NSE:JSWCEMENT) Receives ₹2.21 Crore ITC Demand Order, Plans Appeal", "neg", "Tax or legal notice"],
+  ["Patanjali Foods gets FSSAI order banning sale of Ruchi No. 1 Vanaspati batch over safety concerns", "neg", "Regulatory action"],
+  // ...and a regulator taking its own order back is relief, not action.
+  ["FSSAI revokes June 29 order on United Spirits Baramati unit products", "pos", "Legal relief"],
+  ["Tata Steel NCLT order clears Neelachal Ispat merger", "neu", "Merger approved"],
+];
+// Customers' orders, including from government bodies whose names sound official, are still order wins.
+const REAL_ORDER_CASES: Case[] = [
+  ["RVNL bags Rs 500 crore order from National Highways Authority of India", "pos", "Order win"],
+  ["BEL receives Rs 2,000 crore order from Ministry of Defence", "pos", "Order win"],
+  ["Tata Steel receives order for 5,000 tonnes of rails from Indian Railways", "pos", "Order win"],
+  ["HG Infra gets work order from Central Railway", "pos", "Order win"],
+  ["Infosys bags order from Income Tax Department for new e-filing portal", "pos", "Order win"],
+  ["Kalpataru Projects receives orders worth Rs 2,273 crore", "pos", "Order win"],
+  ["Skipper bags ₹740 crore transmission tower orders", "pos", "Order win"],
+  ["Power Mech gets Rs 1,200 crore order from Telangana Power Generation Corporation", "pos", "Order win"],
+  ["Tata Steel bags order after High Court clears tender award", "pos", "Order win"],
+  // A court as the customer.
+  ["RailTel Bags Rs 40.50 Crore Order from Punjab and Haryana High Court for Judicial Records Digitisation", "pos", "Order win"],
+];
+test("an order from a court, tribunal, regulator or tax authority is not an order win", () => check(LEGAL_ORDER_CASES));
+test("customers' orders are still order wins, also from government bodies", () => check(REAL_ORDER_CASES));
+
 test("every returned reason is short Title-case text", () => {
-  for (const [headline] of [...ALL, ...RULE_CASES, ...QA_CASES]) {
+  for (const [headline] of [...ALL, ...RULE_CASES, ...QA_CASES, ...LEGAL_ORDER_CASES, ...REAL_ORDER_CASES]) {
     const { tone, reason } = classifyTone(headline);
     // The only empty reason is the plain amber fallback.
     if (reason === "") {

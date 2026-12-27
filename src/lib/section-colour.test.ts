@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import { navHue, sectionHue } from "./section-colour";
+import { sectionHue } from "./section-colour";
 
 const read = (f: string) => readFileSync(path.join(import.meta.dirname, "..", f), "utf8");
 const css = read("app/globals.css");
@@ -29,8 +29,6 @@ test("each page takes its section's colour, and pages outside the sections keep 
     ["/dailyfoo", null],
   ];
   for (const [p, hue] of cases) assert.equal(sectionHue(p), hue, p);
-  assert.equal(navHue("/"), "brand");
-  assert.equal(navHue("/watchlist"), "brand");
 });
 
 // ---------------------------------------------------------------- readability
@@ -49,10 +47,11 @@ const block = (start: string) => {
   assert.ok(i >= 0, `${start} not found`);
   return css.slice(i, css.indexOf("\n}", i));
 };
-const token = (src: string, name: string) => {
-  const m = new RegExp(`--${name}: (#[0-9a-f]{6});`).exec(src);
+// A value may point at another token of the same theme ("--hue-gold: var(--brand)").
+const token = (src: string, name: string): Rgb => {
+  const m = new RegExp(`--${name}: (?:(#[0-9a-f]{6})|var\\(--([a-z0-9-]+)\\));`).exec(src);
   assert.ok(m, `--${name} not found`);
-  return rgb(m[1]);
+  return m[1] ? rgb(m[1]) : token(src, m[2]);
 };
 const share = (src: string, name: string) => {
   const m = new RegExp(`--${name}: ([\\d.]+)%;`).exec(src);

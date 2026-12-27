@@ -20,7 +20,7 @@ export const pliacc: SectorReport = {
   thesis: [
     {
       title: "Demand is outrunning local supply",
-      body: "Cell imports rose 64% in FY26 and 94% in Q1 FY27, and India added 8.2 GWh of grid batteries in Jan-Jun 2026 alone (Mercom). EVs (~8% of cars, ~11% of two-wheelers) and VGF-backed grid storage both need cells India barely makes, so every new gigafactory has buyers waiting.",
+      body: "Cell imports rose 64% in FY26 and 94% in Q1 FY27, and India added 13.8 GWh of grid batteries in Jan-Sep 2026 (Mercom). EVs (~8% of cars, ~11% of two-wheelers) and VGF-backed grid storage both need cells India barely makes, so every new gigafactory has buyers waiting.",
     },
     {
       title: "The PLI has under-delivered; execution decides winners",
@@ -33,6 +33,13 @@ export const pliacc: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "Dec 2026",
+      title: "Record 13.8 GWh of batteries added in nine months",
+      body: "Mercom India (11 Dec) counted 13.8 GWh of battery storage added in January-September 2026, 5.7 GWh of it in the third quarter, taking the installed total to 14.9 GWh, with 47% of it in Gujarat and 35% in Rajasthan. Another 112.6 GWh is in the development pipeline, and Mercom expects 2027 additions of nearly three times 2026.",
+      impact: "pos",
+      tag: "Demand",
+    },
     {
       date: "Nov 2026",
       title: "₹14,500 Cr for 92 GWh of storage; local-content rules proposed",
@@ -68,13 +75,6 @@ export const pliacc: SectorReport = {
       impact: "pos",
       tag: "Policy",
     },
-    {
-      date: "3 Jun 2026",
-      title: "SEBI order puts Rajesh Exports' award in doubt",
-      body: "A SEBI interim order alleged ~₹15.15 lakh Cr of overstated subsidiary revenue and fund diversion involving ACC Energy Storage, the arm holding its 5 GWh PLI-ACC award, and barred the company and its chairman from the market pending investigation. MHI said it is reviewing the award; the company denies the allegations.",
-      impact: "neg",
-      tag: "Enforcement",
-    },
   ],
 
   overview: {
@@ -101,7 +101,7 @@ export const pliacc: SectorReport = {
       { label: "PLI-ACC incentive paid", value: "Nil so far", tone: "neg" },
       { label: "Cell imports, Q1 FY27", value: "₹15,721 Cr (up 94%)", tone: "neg" },
       { label: "Battery storage needed by FY32 (CEA NEP)", value: "~236 GWh", tone: "pos" },
-      { label: "Grid batteries added, Jan-Jun 2026", value: "8.2 GWh (Mercom)", tone: "pos" },
+      { label: "Grid batteries added, Jan-Sep 2026", value: "13.8 GWh (Mercom)", tone: "pos" },
     ],
   },
 

@@ -2,7 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { GLOBAL_SYMBOLS, lastCompleted, moveBetween, parseIndiaVix } from "./global";
+import { GLOBAL_SYMBOLS, carriesStrip, lastCompleted, moveBetween, nyDay, parseIndiaVix, refreshedStrip, usThrough } from "./global";
+import { istDay } from "./dates";
+import type { GlobalRow } from "./types";
 import { isNewHigh, isNewLow, tape, volumeMultiple, type Bar } from "./tape";
 
 const bar = (day: string, close: number, o: Partial<Bar> = {}): Bar => ({ day, close, high: close, low: close, volume: 1_000_000, ...o });
@@ -19,6 +21,69 @@ test("lastCompleted: US symbol skips the session dated on the build day, Brent d
 
 test("GLOBAL_SYMBOLS marks the US rows", () => {
   assert.deepEqual(GLOBAL_SYMBOLS.filter((s) => s.us).map((s) => s.symbol), ["^TNX", "^GSPC", "^IXIC"]);
+});
+
+test("usThrough: a US session counts from 4:15 pm in New York, winter and summer", () => {
+  // Monday 28 Dec 2026, New York is UTC-5: 4:14 pm is 21:14 UTC.
+  assert.equal(usThrough(new Date("2026-12-28T21:14:00Z")), "2026-12-27");
+  assert.equal(usThrough(new Date("2026-12-28T21:15:00Z")), "2026-12-28");
+  // 2:30 am IST on Tuesday is still Monday's finished session.
+  assert.equal(usThrough(new Date("2026-12-28T23:50:00Z")), "2026-12-28");
+  // Monday 6 Jul 2026, New York is UTC-4: 4:15 pm is 20:15 UTC.
+  assert.equal(usThrough(new Date("2026-07-06T20:14:00Z")), "2026-07-05");
+  assert.equal(usThrough(new Date("2026-07-06T20:15:00Z")), "2026-07-06");
+});
+
+test("nyDay: a US bar is the same day whether Yahoo stamps it at the open or at the last trade", () => {
+  const atOpen = new Date("2026-12-28T14:30:00Z"); // 9:30 am New York
+  const atClose = new Date("2026-12-28T21:00:00Z"); // 4:00 pm New York, 2:30 am on the 29th in IST
+  assert.equal(nyDay(atOpen), "2026-12-28");
+  assert.equal(nyDay(atClose), "2026-12-28");
+  assert.equal(istDay(atClose.getTime()), "2026-12-29", "filed by IST day, the bar would look like tomorrow's and be left out");
+  // The 2:50 am IST run right after the bell: Monday's close is shown under either stamp.
+  const through = usThrough(new Date("2026-12-28T21:20:00Z"));
+  for (const stamp of [atOpen, atClose]) {
+    const points = [{ t: "2026-12-24", c: 100 }, { t: nyDay(stamp), c: 101 }];
+    assert.deepEqual(lastCompleted(points, through, false), { day: "2026-12-28", close: 101, prev: 100 });
+  }
+  // Summer time: 4:00 pm New York is 20:00 UTC.
+  assert.equal(nyDay(new Date("2026-07-06T20:00:00Z")), "2026-07-06");
+  assert.equal(nyDay(new Date("2026-07-07T03:59:00Z")), "2026-07-06");
+});
+
+test("lastCompleted with usThrough: the session still trading is skipped, the finished one is shown", () => {
+  const pts = [{ t: "2026-12-24", c: 100 }, { t: "2026-12-28", c: 110 }, { t: "2026-12-29", c: 111 }];
+  // 11:20 pm IST on Tuesday 29 Dec: Tuesday's US session is open, so Monday's close stands.
+  assert.deepEqual(lastCompleted(pts, usThrough(new Date("2026-12-29T17:50:00Z")), false), { day: "2026-12-28", close: 110, prev: 100 });
+  // 3:20 am IST on Wednesday: Tuesday's session has closed.
+  assert.deepEqual(lastCompleted(pts, usThrough(new Date("2026-12-29T21:50:00Z")), false), { day: "2026-12-29", close: 111, prev: 110 });
+});
+
+test("refreshedStrip: new readings replace stored rows, a failed one keeps the stored row, no change is null", () => {
+  const row = (key: string, value: number | null, change: number | null = 1, day: string | null = "2026-12-28"): GlobalRow => ({ key, label: key, value, change, day, unit: "" });
+  const stored = [row("brent", 80), row("sp500", 6000), row("repo", 5.25, null, null)];
+  // Same readings: nothing to write.
+  assert.equal(refreshedStrip(stored, [row("brent", 80), row("sp500", 6000), row("repo", 5.25, null, null)]), null);
+  // Yahoo answered for nothing: nothing to write, the stored strip stays.
+  assert.equal(refreshedStrip(stored, [row("brent", null, null, null), row("sp500", null, null, null), row("repo", 5.25, null, null)]), null);
+  // One new reading, one failure: the new one is taken and the failed row keeps what was stored.
+  assert.deepEqual(refreshedStrip(stored, [row("brent", 81, 1.25, "2026-12-29"), row("sp500", null, null, null), row("repo", 5.25, null, null)]), [
+    row("brent", 81, 1.25, "2026-12-29"),
+    row("sp500", 6000),
+    row("repo", 5.25, null, null),
+  ]);
+  // Yahoo repeats the stored figure as a newer bar with no move: the stored reading, with its move and day, stays.
+  assert.equal(refreshedStrip(stored, [row("brent", 80), row("sp500", 6000, null, "2026-12-29"), row("repo", 5.25, null, null)]), null);
+  assert.deepEqual(refreshedStrip(stored, [row("brent", 81, 1.25, "2026-12-29"), row("sp500", 6000, null, "2026-12-29"), row("repo", 5.25, null, null)])?.[1], row("sp500", 6000));
+  // An edition built without a strip gets one.
+  assert.deepEqual(refreshedStrip([], [row("brent", 81), row("repo", 5.25, null, null)]), [row("brent", 81), row("repo", 5.25, null, null)]);
+});
+
+test("carriesStrip: a market day's edition has the strip, a closed day's does not", () => {
+  assert.equal(carriesStrip(true, undefined), true, "a market day whose build could not read Yahoo still gets its strip later");
+  assert.equal(carriesStrip(false, undefined), false);
+  assert.equal(carriesStrip(false, []), false);
+  assert.equal(carriesStrip(false, [{ key: "brent", label: "Brent crude", value: 80, change: 1, day: "2026-12-28", unit: "$/bbl" }]), true);
 });
 
 test("isNewHigh needs 200 prior bars and a close above the highest high", () => {

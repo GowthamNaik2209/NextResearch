@@ -24,6 +24,7 @@ import { QUESTIONS, type Ask } from "./ask-questions";
 // $ per million tokens: input, output, cache read, cache write (5 minutes). Prompts here stay under Haiku's 100K step.
 const PRICE: Record<AskModel, [number, number, number, number]> = {
   "claude-opus-5-6": [4, 20, 0.2, 5],
+  "claude-opus-5-5": [4, 20, 0.2, 5],
   "claude-sonnet-5-6": [2, 10, 0.1, 2.5],
   "claude-haiku-5-5": [0.1, 0.5, 0.01, 0.125],
 };

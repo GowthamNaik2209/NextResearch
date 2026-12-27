@@ -27,10 +27,31 @@ import { monomarkEngineering } from "./monomark-engineering";
 import { encubeEthicals } from "./encube-ethicals";
 import { svatantraMicrofin } from "./svatantra-microfin";
 import { applContainers } from "./appl-containers";
+import { sagarDefenceEngineering } from "./sagar-defence-engineering";
+import { anjaliLabtech } from "./anjali-labtech";
+import { supreetChemicals } from "./supreet-chemicals";
+import { abakkusAssetManager } from "./abakkus-asset-manager";
+import { baangangaGoldDiamond } from "./baanganga-gold-diamond";
+import { carlsbergIndia } from "./carlsberg-india";
+import { ekkaaElectronics } from "./ekkaa-electronics";
+import { geminiEdiblesFats } from "./gemini-edibles-fats";
+import { hotelPoloTowers } from "./hotel-polo-towers";
+import { krishnaBuildspace } from "./krishna-buildspace";
+import { madhurIronSteel } from "./madhur-iron-steel";
+import { oswalCables } from "./oswal-cables";
+import { razorpay } from "./razorpay";
+import { shriramFoodIndustry } from "./shriram-food-industry";
+import { sillvertonIndustries } from "./sillverton-industries";
+import { tablespaceTechnologies } from "./tablespace-technologies";
+import { translineTechnologies } from "./transline-technologies";
+import { ujinPharma } from "./ujin-pharma";
+import { vardaanBiotech } from "./vardaan-biotech";
 
 export type { IpoReport, IpoStage } from "./types";
 
 const IPOS: IpoReport[] = [
+  sagarDefenceEngineering, anjaliLabtech, supreetChemicals,
+  abakkusAssetManager, baangangaGoldDiamond, carlsbergIndia, ekkaaElectronics, geminiEdiblesFats, hotelPoloTowers, krishnaBuildspace, madhurIronSteel, oswalCables, razorpay, shriramFoodIndustry, sillvertonIndustries, tablespaceTechnologies, translineTechnologies, ujinPharma, vardaanBiotech,
   svatantraMicrofin, applContainers,
   foodlink, integrisMedtech, matangiRubber, monomarkEngineering, encubeEthicals,
   mahanadiCoalfields, crystalCropProtection,

@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // AVIF first (smaller than WebP for the map pictures), WebP for browsers without it.
+  images: { formats: ["image/avif", "image/webp"] },
+  poweredByHeader: false,
   // The blog PDFs live outside public/ and are streamed by the download route handler, so tell
   // the file tracer to ship them with it. Keys are picomatch route globs: brackets are escaped.
   outputFileTracingIncludes: {

@@ -17,6 +17,3 @@ export function sectionHue(path: string): Hue | null {
   const p = path.split(/[?#]/)[0];
   return SECTION_HUES.find((s) => s.match.some((m) => p === m || p.startsWith(`${m}/`)))?.hue ?? null;
 }
-
-/** The colour of a link in the header, the ☰ menu or the phone tab bar. */
-export const navHue = (href: string): Hue => sectionHue(href) ?? "brand";

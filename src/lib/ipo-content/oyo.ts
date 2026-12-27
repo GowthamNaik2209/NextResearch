@@ -88,7 +88,7 @@ export const oyo: IpoReport = {
     narrative: [
       "PRISM does not own hotels. It signs up independent hotel and home owners ('patrons'), gives them OYO's software, brands and demand, and earns commissions, franchise fees and subscriptions. Brands include OYO, Townhouse, Sunday, Palette, Motel 6, Studio 6, Belvilla and DanCenter.",
       "Bookings are increasingly direct: ~67-68% of demand comes through its own apps and sites, supported by the OYO Wizard (19 million members) and My6 (7.4 million) loyalty programmes, which keeps online-travel-agency commissions down.",
-      "SoftBank's Vision Fund is the largest shareholder (~40%) and founder Ritesh Agarwal controls ~27% directly and through RA Hospitality. No existing shareholder is selling in the IPO.",
+      "SoftBank's Vision Fund is the largest shareholder (~40%) and founder Ritesh Agarwal controls ~27% directly and through RA Hospitality. No existing shareholder sold in the IPO.",
     ],
     segments: [
       { title: "Hotels (ex-G6)", metric: "GBV ₹10,939 Cr, FY26 (+36.5%)", body: "22,769 hotel storefronts across India, Southeast Asia, the UK and the Middle East, including 1,573 company-serviced premium hotels in India (Dec 2025)." },

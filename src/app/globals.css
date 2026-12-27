@@ -20,9 +20,9 @@
      so neither series reads as the red/green of a loss or gain. */
   --fii: #3987e5;
   --dii: #9085e9;
-  /* Outline of a clickable button: the theme's full accent (yellow in dark, green in light), the same
-     on every button so they read as one set. Set from --accent, so it follows light and dark (and a section's colour). */
-  --btn-line: var(--accent);
+  /* Outline of a clickable button: a soft tint of the theme's accent (yellow in dark, green in light), the
+     same on every button so they read as one set without the outlines shouting. 60% keeps a 3:1 edge on white for inputs and selects. */
+  --btn-line: color-mix(in srgb, var(--accent) 60%, var(--bg));
   /* Colours that must not follow a section's (see "Section colours" below): the brand mark and Sign up,
      the main line or bar of a chart, and what a heatmap's green and red tiles are mixed into. */
   --brand: #f0b53f;
@@ -30,29 +30,37 @@
   --tile: #121a17;
   --tile-2: #18231f;
   /* The section colours, and how much of one goes into its cards. */
-  --hue-gold: #f0b53f;
-  --hue-lavender: #b9b1e6;
-  --hue-sky: #94c5f0;
-  --hue-sand: #dcc9a3;
-  --hue-mint: #8fd6ae;
-  --tint: 11%;
-  --tint-2: 15%;
+  --hue-gold: var(--brand);
+  --hue-lavender: var(--brand);
+  --hue-sky: var(--brand);
+  --hue-sand: var(--brand);
+  --hue-mint: var(--brand);
+  --tint: 0%;
+  --tint-2: 0%;
+  /* The gold of the underline under the open tab, the focus ring and the marker stroke; the same in both themes. */
+  --gold: #f0b53f;
+  /* The gold on the deep green band: lighter on the light theme's brighter green, so gold text there is 4.5:1. */
+  --gold-on-deep: #f0b53f;
+  --mark: #6b5416;
+  /* The deep green band (the home page's opening section, the footer) and the text on it. */
+  --deep: #0e3b31;
+  --on-deep: #ffffff;
+  --on-deep-soft: #d5e2db;
+  --deep-line: #2f6657;
   color-scheme: dark;
 }
 
-/* Light theme (opt-in; dark is the default) — a warm "research paper" surface with a deep
-   green accent, deliberately away from the usual cold-blue fintech look.
-   Toggled via a `data-theme` attribute on <html> (see ThemeToggle.tsx and the
-   inline script in layout.tsx).
+/* Light theme, the default (the <html> tag starts as data-theme="light"; the reader can switch to dark):
+   white paper, near-black ink, one deep green and one gold. Cards are ruled, not tinted.
    --ink-soft and --pos are dark enough for 4.5:1 text contrast even on --panel-2. */
 :root[data-theme="light"] {
-  --bg: #fffdf6;
-  --panel: #efe9d9;
-  --panel-2: #e5dec9;
+  --bg: #ffffff;
+  --panel: #f3f5f0;
+  --panel-2: #e8ebe5;
   --ink: #14201a;
-  --ink-soft: #536157;
-  --line: #d4cab0;
-  --grid: #ddd5bd;
+  --ink-soft: #4d5a52;
+  --line: #d9ddd5;
+  --grid: #e8ebe5;
   --accent: #0f5c4a;
   --amber: #a8650a;
   --amber-ink: #7a4703;
@@ -62,24 +70,28 @@
   --fii: #2a78d6;
   --dii: #4a3aa7;
   --brand: #0f5c4a;
-  --tile: #efe9d9;
-  --tile-2: #e5dec9;
-  --hue-gold: #855600;
-  --hue-lavender: #5a46b0;
-  --hue-sky: #1d5fa8;
-  --hue-sand: #6f5a33;
-  --hue-mint: #0f6b46;
-  --tint: 8%;
-  --tint-2: 13%;
+  --tile: #f3f5f0;
+  --tile-2: #e8ebe5;
+  --hue-gold: var(--brand);
+  --hue-lavender: var(--brand);
+  --hue-sky: var(--brand);
+  --hue-sand: var(--brand);
+  --hue-mint: var(--brand);
+  --tint: 0%;
+  --tint-2: 0%;
+  --mark: #ffe08a;
+  --gold-on-deep: #f5c768;
+  --deep: #0f5c4a;
+  --on-deep-soft: #e3ece7;
+  --deep-line: #3d7a69;
   color-scheme: light;
 }
 
-/* Section colours. Each part of the site has its own (src/lib/section-colour.ts maps the pages):
-   - data-hue on an element: the buttons, links and accents inside it take that colour (a nav link).
-   - data-section on an element: its cards and lines are tinted too (a section of the home page).
-   - the marker SectionColour renders in the layout: the whole page, pop-ups included, as they sit on <body>.
-     :has() reads it, so the colour is in the cached HTML's first paint, with no script.
-   Data never follows them: --pos, --danger, --fii, --dii, --chart and --tile stay the same everywhere. */
+/* One identity: every section of the site uses the brand colour (green on white, gold on dark). The
+   wiring for a colour per section is kept (src/lib/section-colour.ts maps the pages; data-hue on an element,
+   data-section on a home page section, and the marker SectionColour renders in the layout), so giving the
+   --hue-* values above their own colours brings it back. Data never follows a hue: --pos, --danger, --fii,
+   --dii, --chart and --tile stay the same everywhere. */
 [data-hue="gold"], [data-section="gold"], :root:has([data-page-hue="gold"]) { --hue: var(--hue-gold); }
 [data-hue="lavender"], [data-section="lavender"], :root:has([data-page-hue="lavender"]) { --hue: var(--hue-lavender); }
 [data-hue="sky"], [data-section="sky"], :root:has([data-page-hue="sky"]) { --hue: var(--hue-sky); }
@@ -88,30 +100,25 @@
 [data-hue="brand"] { --hue: var(--brand); }
 [data-hue], [data-section], :root:has([data-page-hue]) {
   --accent: var(--hue);
-  --btn-line: var(--hue);
+  --btn-line: color-mix(in srgb, var(--hue) 60%, var(--bg));
 }
-[data-section], :root:has([data-page-hue]) {
-  --panel: color-mix(in srgb, var(--hue) var(--tint), var(--bg));
-  --panel-2: color-mix(in srgb, var(--hue) var(--tint-2), var(--bg));
-  --line: color-mix(in srgb, var(--hue) 30%, var(--bg));
-  --grid: color-mix(in srgb, var(--hue) 20%, var(--bg));
-}
-/* The page title, and a home page section's heading, in the section's colour. */
-:root:has([data-page-hue]) main h1, [data-section] h2 { color: var(--accent); }
 
-/* The landing page's featured thesis: a soft lavender from the DII purple of the flows charts, dustier on
-   the dark page so it doesn't glow, set by giving the card its own values for the shared colours. Dark text and a dark button,
-   each at least 4.5:1 on it. */
-.thesis-card {
-  --panel: #9d97c6;
-  --line: var(--panel);
-  --bg: #ffffff;
-  --ink: #15102e;
-  --ink-soft: #2a2350;
-  --accent: #2a2350;
-  --btn-line: var(--accent);
+/* A deep green band with white text (the home page's opening section, the footer): inside it the shared
+   colours are the band's own, so any component placed there reads correctly. Gold is the accent on green. */
+.on-deep {
+  --bg: var(--deep);
+  --panel: color-mix(in srgb, #ffffff 8%, var(--deep));
+  --panel-2: color-mix(in srgb, #ffffff 14%, var(--deep));
+  --ink: var(--on-deep);
+  --ink-soft: var(--on-deep-soft);
+  --line: var(--deep-line);
+  --grid: var(--deep-line);
+  --gold: var(--gold-on-deep);
+  --accent: var(--gold-on-deep);
+  --btn-line: color-mix(in srgb, var(--on-deep) 45%, var(--deep));
+  background: var(--deep);
+  color: var(--on-deep);
 }
-:root[data-theme="light"] .thesis-card { --panel: #b4aedb; }
 
 /* Grows a small control's hit area to at least 40x40px (centred, invisible) without changing
    how it looks: header icons, the compact "Sign up" button and pill tabs. Keep at least 8px
@@ -186,7 +193,22 @@
   --color-pos: var(--pos);
   --color-fii: var(--fii);
   --color-dii: var(--dii);
-  --font-display: var(--font-space-grotesk);
+  --color-gold: var(--gold);
+  --color-mark: var(--mark);
+  --color-deep: var(--deep);
+  /* Headings are set in Source Serif 4. Space Grotesk stays loaded for the few places that ask for it by name. */
+  --font-display: var(--font-source-serif), Georgia, "Times New Roman", serif;
+  --font-grotesk: var(--font-space-grotesk);
+  /* Squared corners: cards, inputs and buttons are ruled boxes, not rounded tiles. rounded-full is untouched
+     (avatars, dots, switches). */
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 3px;
+  --radius-3xl: 4px;
+  --radius-4xl: 4px;
   --font-sans: var(--font-ibm-plex-sans);
   --font-mono: var(--font-ibm-plex-mono);
   /* NextResearch Daily's six text sizes (text-mast ... text-label); phone values, desktop below. */
@@ -252,7 +274,212 @@ body {
   font-family: var(--font-sans), Arial, sans-serif;
 }
 
-/* Phones: the bottom tab bar (PhoneTabBar) is --tabbar-h tall, home indicator included. The page
+/* Keyboard focus: one gold ring everywhere. */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Nothing you can press is a pill: buttons, links, tabs and inputs written with rounded-full get the squared
+   corner. Round stays for what is not a control (dots, count badges, avatars inside a control) and for the
+   few controls that ask for it with keep-round (a switch's track and knob). */
+:where(button, a, label, summary, select, input, [role="button"], [role="tab"], [role="switch"]).rounded-full:not(.keep-round) {
+  border-radius: 2px;
+}
+
+/* The shared pieces of the look. Use these instead of restyling each button, tab or table by hand.
+   - font-display: a heading (Source Serif 4). Figures stay in the sans face: add `num`.
+   - btn / btn-solid / btn-sm / btn-lg: a button (40px). Outlined by default; btn-solid is the one main action of a
+     view; btn-lg (46px) is for the home and industry page heroes only.
+   - tab: a text tab; the open one (aria-current, aria-selected or aria-pressed) gets the gold underline.
+   - seg: one option of a small set (a period, a filter); the chosen one is filled.
+   - eyebrow: the small label above a heading.   - mk: the gold marker stroke behind a key sentence.
+   - ruled: a table with a ruled head and rows.   - band: a full-width soft-grey section. */
+@utility num {
+  font-family: var(--font-sans), Arial, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+@utility rounded {
+  border-radius: 2px;
+}
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--btn-line);
+  border-radius: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  &:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  /* A button that can't be used keeps its border colour; only its strength drops. */
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: transparent;
+  }
+}
+@utility btn-solid {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  &:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+}
+/* The large main button, for the home and industry page heroes only. */
+@utility btn-lg {
+  min-height: 2.875rem;
+  padding: 0 1.25rem;
+}
+@utility btn-sm {
+  min-height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.8125rem;
+  @media (pointer: coarse) {
+    min-height: 2.5rem;
+  }
+}
+@utility tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  border-bottom: 2px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+  &:hover {
+    color: var(--ink);
+  }
+  &[aria-current="page"],
+  &[aria-current="true"],
+  &[aria-selected="true"],
+  &[aria-pressed="true"],
+  &[data-on="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--gold);
+    font-weight: 600;
+  }
+}
+@utility seg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--btn-line);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+  &:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  &[aria-current="page"],
+  &[aria-current="true"],
+  &[aria-selected="true"],
+  &[aria-pressed="true"],
+  &[aria-checked="true"],
+  &[data-on="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+  @media (pointer: coarse) {
+    min-height: 2.5rem;
+  }
+}
+@utility eyebrow {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--accent);
+}
+@utility mk {
+  background: linear-gradient(var(--mark), var(--mark)) no-repeat 0 88% / 100% 44%;
+}
+@utility band {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.ruled {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+.ruled th {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-align: left;
+  white-space: nowrap;
+}
+.ruled td {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.ruled th:last-child,
+.ruled td:last-child {
+  padding-right: 0;
+}
+.ruled .r {
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Sections rise into view once, as the page is scrolled to them (browsers without scroll timelines show them
+   in place); the marker stroke draws itself. Never when the reader asks for less motion. */
+@keyframes nr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes nr-mark {
+  from {
+    background-size: 0 44%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sr {
+      animation: nr-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    .sr .mk,
+    .mk.sr-mk {
+      animation: nr-mark linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 35%;
+    }
+  }
+}
+
+/* Phones: the bottom tab bar (PhoneTabBar) floats: a rounded block of icons clear of the screen
+   edges. It takes --tabbar-h of the screen, home indicator included. The page
    ends that far above the screen's bottom, and fixed toasts sit above it. The 3D explorer has no
    tab bar, so there it is 0. */
 :root {
@@ -260,7 +487,7 @@ body {
 }
 @media (max-width: 767.98px) {
   :root {
-    --tabbar-h: calc(57px + env(safe-area-inset-bottom, 0px));
+    --tabbar-h: calc(76px + env(safe-area-inset-bottom, 0px));
   }
   :root:has(.nr-explorer) {
     --tabbar-h: 0px;
@@ -269,7 +496,7 @@ body {
     padding-bottom: var(--tabbar-h);
   }
   .phone-tabbar {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -401,7 +628,7 @@ select {
   min-height: 28px;
   padding: 0 11px 0 9px;
   border: 1px solid var(--btn-line);
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--panel-2);
   color: var(--ink-soft);
   font-size: 12px;
@@ -480,7 +707,7 @@ select {
   animation: nr-pop-fade 0.22s ease-out;
 }
 .nr-pop-card {
-  box-shadow: 0 50px 120px -30px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--line);
+  box-shadow: 0 0 0 1px var(--line);
   animation: nr-pop-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1);
   transform-origin: 50% 60%;
 }

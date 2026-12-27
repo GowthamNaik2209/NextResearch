@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore, type ReactNode } from "react";
 
-// The /blog tag chips. Every card is in the server HTML; the filter only hides cards in the browser,
+// The /blog tag tabs. Every card is in the server HTML; the filter only hides cards in the browser,
 // so the page stays static. The chosen tag lives in ?tag= (shareable) and is read straight from the
 // address bar, not useSearchParams, which would make this part render only in the browser.
 
@@ -32,11 +32,6 @@ function chooseTag(tag: string) {
   window.dispatchEvent(new Event(TAG_EVENT));
 }
 
-const CHIP =
-  "tap-y rounded-full border px-3.5 py-1.5 text-xs font-semibold transition";
-const ON = "border-accent bg-accent text-bg";
-const OFF =
-  "border-btn bg-panel text-ink-soft hover:bg-accent/10 hover:text-ink";
 
 export function TagFilter({
   tags,
@@ -52,12 +47,12 @@ export function TagFilter({
 
   return (
     <>
-      {/* With one tag every post carries, the chips would change nothing: they show from the second tag on. */}
+      {/* With one tag every post carries, the tabs would change nothing: they show from the second tag on. */}
       {tags.length > 1 && (
         <div
           role="group"
           aria-label="Filter posts by tag"
-          className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0"
+          className="scrollbar-none -mx-5 flex gap-6 overflow-x-auto border-b border-line px-5 sm:mx-0 sm:flex-wrap sm:px-0"
         >
           {["", ...tags].map((t) => (
             <button
@@ -65,7 +60,7 @@ export function TagFilter({
               type="button"
               aria-pressed={tag === t}
               onClick={() => chooseTag(t)}
-              className={`${CHIP} ${tag === t ? ON : OFF} flex-none`}
+              className="tab -mb-px flex-none text-[15px]"
             >
               {t || "All"}
             </button>
@@ -75,7 +70,7 @@ export function TagFilter({
       <p className="sr-only" aria-live="polite">
         {shown} {shown === 1 ? "post" : "posts"}
       </p>
-      <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
         {items.map((i) => (
           <li
             key={i.slug}

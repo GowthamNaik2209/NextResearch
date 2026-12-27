@@ -8,8 +8,8 @@ import { relativeTime } from "@/lib/blog/format";
 type Row = { id: string; postSlug: string; postTitle: string; name: string; body: string; createdAt: string; status: string };
 type Action = "approve" | "reject" | "hide";
 
-const BTN = "tap-y rounded-md border border-btn px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-accent/10 hover:text-ink disabled:opacity-50";
-const SESSION_ERROR = "Couldn't update — your session may have ended. Reload and try again.";
+const BTN = "btn btn-sm";
+const SESSION_ERROR = "Couldn't update: your session may have ended. Reload and try again.";
 
 export function ModerationList({ held: initialHeld, recent: initialRecent }: { held: Row[]; recent: Row[] }) {
   const [held, setHeld] = useState(initialHeld);
@@ -46,8 +46,8 @@ export function ModerationList({ held: initialHeld, recent: initialRecent }: { h
 
   const item = (r: Row, actions: [Action, string][]) => (
     <li key={r.id} className="flex flex-col gap-2 py-4">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-        <Link href={`/blog/${r.postSlug}`} className="font-semibold text-accent hover:underline">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+        <Link href={`/blog/${r.postSlug}`} className="font-semibold text-accent underline-offset-4 hover:underline">
           {r.postTitle}
         </Link>
         <span aria-hidden className="text-ink-soft">
@@ -70,7 +70,7 @@ export function ModerationList({ held: initialHeld, recent: initialRecent }: { h
         ))}
       </div>
       {errors[r.id] && (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" className="text-[13px] text-danger">
           {errors[r.id]}
         </p>
       )}
@@ -80,19 +80,19 @@ export function ModerationList({ held: initialHeld, recent: initialRecent }: { h
   return (
     <>
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold text-ink">Waiting for review ({held.length})</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">Waiting for review <span className="num">({held.length})</span></h2>
         {held.length === 0 ? (
           <p className="text-sm text-ink-soft">Nothing is waiting.</p>
         ) : (
-          <ol className="flex flex-col divide-y divide-line border-y border-line">{held.map((r) => item(r, [["approve", "Approve"], ["reject", "Reject"]]))}</ol>
+          <ol className="flex flex-col divide-y divide-line border-t border-ink border-b border-b-line">{held.map((r) => item(r, [["approve", "Approve"], ["reject", "Reject"]]))}</ol>
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h2 className="font-display text-lg font-bold text-ink">Live, last 7 days ({recent.length})</h2>
+        <h2 className="font-display text-xl font-semibold text-ink">Live, last 7 days <span className="num">({recent.length})</span></h2>
         {recent.length === 0 ? (
           <p className="text-sm text-ink-soft">No live comments in the last 7 days.</p>
         ) : (
-          <ol className="flex flex-col divide-y divide-line border-y border-line">{recent.map((r) => item(r, [["hide", "Hide"]]))}</ol>
+          <ol className="flex flex-col divide-y divide-line border-t border-ink border-b border-b-line">{recent.map((r) => item(r, [["hide", "Hide"]]))}</ol>
         )}
       </section>
     </>

@@ -1,19 +1,20 @@
 import type { IpoDeck } from "@/lib/ipo-content";
 import type { IpoStage } from "@/lib/ipo-content/types";
 
-// The IPO status chip, shared by the cards and the deck's slides. Kept apart from IpoSlides so the
-// card grids don't pull the slide code into the page bundle.
+// The IPO status tag, shared by the cards and the deck's slides. Kept apart from IpoSlides so the
+// card grids don't pull the slide code into the page bundle. A small squared tag: filled while bidding
+// is open, outlined in the accent when dated, plain for the rest.
 export const STAGE_TEXT: Record<IpoStage, string> = {
-  open: "bg-pos text-bg",
-  upcoming: "bg-accent text-bg",
-  approved: "border border-accent text-accent",
+  open: "border border-accent bg-accent text-bg",
+  upcoming: "border border-btn text-accent",
+  approved: "border border-line text-ink",
   filed: "border border-line text-ink-soft",
-  listed: "bg-panel-2 text-ink",
+  listed: "border border-line bg-panel text-ink-soft",
 };
 
 export function StageChip({ deck, className = "" }: { deck: Pick<IpoDeck, "status">; className?: string }) {
   return (
-    <span className={"inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " + STAGE_TEXT[deck.status.stage] + " " + className}>
+    <span className={"inline-flex items-center rounded-sm px-1.5 py-px text-[13px] leading-snug font-medium " + STAGE_TEXT[deck.status.stage] + " " + className}>
       {deck.status.label}
     </span>
   );

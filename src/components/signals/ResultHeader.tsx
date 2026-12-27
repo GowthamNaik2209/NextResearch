@@ -18,8 +18,8 @@ export function ResultHeader({ rules, hold, figures, closed, split }: { rules: n
   const a = split.first.cagr, b = split.last.cagr;
   const weaker = a != null && b != null && a - b >= WEAKER_BY;
   return (
-    <div className="flex flex-col gap-1.5 rounded-md border border-line bg-panel px-3 py-2">
-      <p className="text-sm text-ink">{v.text}</p>
+    <div className="flex flex-col gap-2 border-t border-b border-line border-t-ink py-2.5">
+      <p className="text-[15px] leading-snug text-ink">{v.text}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <Badge kind={v.beat ? "good" : "plain"}>{v.beat ? "Beat holding" : "Didn't beat holding"}</Badge>
         {closed < FEW_TRADES && <Badge kind="warn">Too few trades to trust ({closed})</Badge>}

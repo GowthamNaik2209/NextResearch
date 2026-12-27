@@ -21,12 +21,16 @@ export function PriceTag({
   price,
   quote: rawQuote,
   size = "md",
+  align = "right",
   closeDay,
   close1d,
 }: {
   price: number | null;
   quote: Quote | null;
-  size?: "sm" | "md";
+  /** "lg": a pop-up's header, set left with the full timing line under it. */
+  size?: "sm" | "md" | "lg";
+  /** Which side the small tag's lines sit on (right, beside a name, unless told otherwise). */
+  align?: "left" | "right";
   /** The day of the last stored close (YYYY-MM-DD) `price` is when there is no live quote. */
   closeDay?: string | null;
   /** The store's 1-day return to that close, %. */
@@ -39,23 +43,44 @@ export function PriceTag({
   if (price == null && !quote) return null;
   const up = (quote?.changePct ?? 0) >= 0;
   const tone = pctTone(quote?.changePct, 2);
+  if (size === "lg") {
+    const timing = quote ? quoteTiming(quote) : null;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <span className="num text-[34px] font-semibold leading-none text-ink sm:text-[42px]">{fmtPrice(quote?.price ?? price)}</span>
+        {quote ? (
+          quote.change != null && quote.changePct != null ? (
+            <span className={"num text-base font-semibold " + tone}>
+              {up ? "+" : MINUS}
+              {Math.abs(quote.change).toFixed(2)} ({fmtSigned(quote.changePct, 2)})
+            </span>
+          ) : null
+        ) : close1d != null ? (
+          <span className={"num text-base font-semibold " + pctTone(close1d, 2)}>{fmtSigned(close1d, 2)}</span>
+        ) : null}
+        <span className="text-sm text-ink-soft">
+          {timing ? (timing.startsWith("last trade") ? `Last trade ${timing.slice(11)}` : timing === "live" ? `Live price, ${quote!.exchange}` : `Live price, ${timing}`) : closeDay ? `Last close, ${fmtDay(closeDay)}` : "Last close"}
+        </span>
+      </div>
+    );
+  }
   return (
-    <div className="text-right">
-      <div className={"font-mono font-semibold text-ink " + (size === "md" ? "text-lg" : "text-sm")}>{fmtPrice(quote?.price ?? price)}</div>
+    <div className={align === "left" ? "text-left" : "text-right"}>
+      <div className={"num font-semibold text-ink " + (size === "md" ? "text-lg" : "text-[15px]")}>{fmtPrice(quote?.price ?? price)}</div>
       {quote ? (
         quote.change != null && quote.changePct != null ? (
-          <div className={"font-mono text-xs " + tone}>
+          <div className={"num text-[13px] " + tone}>
             {up ? "+" : MINUS}
             {Math.abs(quote.change).toFixed(2)} ({fmtSigned(quote.changePct, 2)})
           </div>
         ) : null
       ) : close1d != null ? (
-        <div className={"font-mono text-xs " + pctTone(close1d, 2)}>{fmtSigned(close1d, 2)}</div>
+        <div className={"num text-[13px] " + pctTone(close1d, 2)}>{fmtSigned(close1d, 2)}</div>
       ) : null}
-      <div className="text-[10px] text-ink-soft" title={quote ? `Yahoo Finance, ${quoteTiming(quote)}` : closeDay ? `Last stored close, ${fmtDay(closeDay)}` : undefined}>
+      <div className="text-[13px] text-ink-soft" title={quote ? `Yahoo Finance, ${quoteTiming(quote)}` : closeDay ? `Last stored close, ${fmtDay(closeDay)}` : undefined}>
         {quote ? (
           <>
-            <span className="text-pos">live</span> · {liveWhen(quote.asOf)}
+            <span className="font-semibold text-ink">live</span> · {liveWhen(quote.asOf)}
           </>
         ) : closeDay ? (
           `close · ${shortDay(closeDay)}`

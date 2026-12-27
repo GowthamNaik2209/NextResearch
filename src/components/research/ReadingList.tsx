@@ -162,9 +162,9 @@ export function ReadingList({
       <Suspense fallback={null}>
         <DeepLink onLink={onLink} />
       </Suspense>
-      <div ref={blockRef} className="flex scroll-mt-20 flex-col gap-3">
+      <div ref={blockRef} className="mb-4 flex scroll-mt-20 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-      <div role="tablist" aria-label="Report type" className="flex gap-1 self-start rounded-full border border-btn bg-panel p-1">
+      <div role="tablist" aria-label="Report type" className="flex gap-5 self-start text-[15px]">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -172,7 +172,7 @@ export function ReadingList({
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (tab === t.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+            className="tab"
           >
             {t.label}
           </button>
@@ -181,7 +181,7 @@ export function ReadingList({
       <div className="flex items-center gap-2">
       {tab === "ipo" ? (
         <>
-          <div role="tablist" aria-label="IPO status" className="flex gap-1 rounded-full border border-btn bg-panel p-1">
+          <div role="tablist" aria-label="IPO status" className="flex gap-1.5">
             {IPO_VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -189,7 +189,7 @@ export function ReadingList({
                 role="tab"
                 aria-selected={ipoView === v.id}
                 onClick={() => setIpoView(v.id)}
-                className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (ipoView === v.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+                className="seg"
               >
                 {v.label}
               </button>
@@ -203,7 +203,7 @@ export function ReadingList({
         </>
       ) : (
         <>
-          <div role="tablist" aria-label="View" className="flex gap-1 rounded-full border border-btn bg-panel p-1">
+          <div role="tablist" aria-label="View" className="flex gap-1.5">
             {VIEWS.map((v) => (
               <button
                 key={v.id}
@@ -211,7 +211,7 @@ export function ReadingList({
                 role="tab"
                 aria-selected={view === v.id}
                 onClick={() => setView(v.id)}
-                className={"inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (view === v.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+                className="seg"
               >
                 {v.label}
               </button>
@@ -228,7 +228,7 @@ export function ReadingList({
       </div>
       {view === "deep" && tab !== "ipo" && <ThemeCards sectors={sectorCards} filter={tab} onCharts={setChartSlug} slider={slider} />}
       {view === "reports" && tab !== "ipo" && (
-        <CardRow slider={slider} label="Reports" grid="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <CardRow slider={slider} label="Reports" grid="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {shown.map((d) => (
             <ReportCard key={d.slug} deck={d} compact={slider} onOpen={() => {
               setAdopt(false);
@@ -238,7 +238,7 @@ export function ReadingList({
         </CardRow>
       )}
       {/* The slider (home page) shows IPOs only under their own toggle; the full page lists them under All too. */}
-      {tab === "all" && !slider && <h2 className="mt-4 font-display text-xl font-bold text-ink">IPOs</h2>}
+      {tab === "all" && !slider && <h2 className="mt-6 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">IPOs</h2>}
       {(tab === "ipo" || (tab === "all" && !slider)) && <IpoGrid ipos={ipos} initial={initialIpo} initialDeck={initialIpoDeck} slider={slider} show={tab === "ipo" ? ipoView : undefined} />}
       {chartSlug !== null && <StockChartPopup initialSlug={chartSlug || undefined} initialIndustries={chartIndustries} order={sectorCards.map((s) => s.slug)} onSlug={syncChartUrl} onClose={closeCharts} />}
       {open && <LazyResearchDeck key={open.slug} slug={open.slug} initialDeck={initialDeck} onClose={closeDeck} urlParam="report" adoptHistoryEntry={adopt} />}
@@ -257,42 +257,28 @@ function ReportCard({ deck, onOpen, compact = false }: { deck: DeckCard; onOpen:
       onClick={onOpen}
       {...intentProps(() => prefetchReport(deck.slug))}
       aria-haspopup="dialog"
-      className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-panel text-left transition hover:-translate-y-0.5 hover:border-accent hover:shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)]"
+      className="group flex flex-col gap-2.5 border border-line border-t-ink px-5 pt-3 pb-4 text-left transition-colors hover:border-ink"
     >
-      {/* Mini "cover slide" */}
-      <span className="relative block border-b border-line bg-panel-2 p-5">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{ backgroundImage: "linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px)", backgroundSize: "22px 22px", maskImage: "linear-gradient(90deg, transparent 35%, #000 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 35%, #000 100%)" }}
-        />
-        <span className="relative flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-line bg-bg font-mono text-sm font-bold text-accent">{deck.icon}</span>
-          <span className="whitespace-nowrap text-[10px] font-bold uppercase tracking-wider text-accent">{deck.category === "policy" ? "Policy report" : "Industry report"}</span>
-          <span className={"ml-auto font-mono text-[10px] text-ink-soft" + (compact ? " min-w-0 truncate" : "")}>{r.asOf}</span>
-        </span>
-        <span className={"relative mt-3 font-display text-lg font-bold leading-snug text-ink " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.title}</span>
-        <span className={"relative mt-1 text-xs leading-relaxed text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.subtitle}</span>
+      <span className="flex min-h-10 items-center justify-between gap-3 text-sm">
+        <span className="whitespace-nowrap font-semibold text-accent">{deck.category === "policy" ? "Policy report" : "Industry report"}</span>
+        <span className={"num text-[13px] text-ink-soft" + (compact ? " min-w-0 truncate" : "")}>{r.asOf}</span>
       </span>
-      <span className="flex flex-1 flex-col gap-3 p-5">
-        <span
-          title={compact ? r.stance.label : undefined}
-          className={"inline-flex items-center gap-1.5 self-start rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " + TONE_TEXT[r.stance.tone] + (compact ? " max-w-full" : "")}
-        >
-          {compact ? <span className="min-w-0 truncate">{r.stance.label}</span> : r.stance.label}
-        </span>
-        <span className="grid grid-cols-2 gap-2">
-          {r.keyStats.map((s) => (
-            <span key={s.label} className="rounded-lg border border-line bg-bg/60 p-2.5">
-              <span className={"text-[9.5px] uppercase leading-tight tracking-wide text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.label}</span>
-              <span className={"mt-0.5 font-display text-base font-bold text-ink " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.value}</span>
-            </span>
-          ))}
-        </span>
-        <span className="mt-auto flex items-center justify-between pt-1 text-xs">
-          <span className="text-ink-soft">10 slides · {deck.beneficiaries} beneficiaries</span>
-          <span className="font-semibold text-accent group-hover:underline">Read curated report &rarr;</span>
-        </span>
+      <span className={"font-display text-[1.375rem] font-semibold leading-[1.2] text-ink " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.title}</span>
+      <span className={"text-[15px] leading-normal text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{r.subtitle}</span>
+      <span title={compact ? r.stance.label : undefined} className={"text-sm font-semibold " + TONE_TEXT[r.stance.tone] + (compact ? " block max-w-full truncate" : "")}>
+        {r.stance.label}
+      </span>
+      <span className="num grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-line pt-3">
+        {r.keyStats.map((s) => (
+          <span key={s.label} className="flex min-w-0 flex-col">
+            <span className={"text-[13px] leading-snug text-ink-soft " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.label}</span>
+            <span className={"text-[15px] font-semibold leading-snug text-ink [overflow-wrap:anywhere] " + (compact ? "line-clamp-2 min-h-[2lh]" : "block")}>{s.value}</span>
+          </span>
+        ))}
+      </span>
+      <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-1 text-[13px]">
+        <span className="num text-ink-soft">10 slides · {deck.beneficiaries} beneficiaries</span>
+        <span className="text-sm font-semibold text-ink underline decoration-ink underline-offset-4 group-hover:text-accent group-hover:decoration-accent">Read the report</span>
       </span>
     </button>
   );

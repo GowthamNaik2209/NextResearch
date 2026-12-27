@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { editionOrError, editionView, isCanonicalDate, personalOn, type EditionView } from "./page-data";
-import { publishAtFor } from "./dates";
+import { KEEP_DAYS, publishAtFor } from "./dates";
 import type { EditionRow, PersonalPart } from "./types";
 
 test("only real calendar dates written as YYYY-MM-DD are edition dates", () => {
@@ -54,18 +54,37 @@ test("/daily/[date]: a failed read (tables not migrated, database down) is \"err
 
 const ROW: EditionRow = { covers: "2026-12-08", editionDate: "2026-12-09", publishAt: publishAtFor("2026-12-09"), marketDay: true, spotlight: null, data: {}, notes: [] };
 const PART: PersonalPart = { empty: true, line: "x" };
+const OLD: EditionRow = { ...ROW, covers: "2026-12-01", editionDate: "2026-12-02", publishAt: publishAtFor("2026-12-02") };
 const personalReads = (o: Partial<Parameters<typeof personalOn>[3]> = {}) => ({
   latestEditionDate: async () => "2026-12-09",
   latestPublished: async () => ROW,
+  editionByDate: async (d: string): Promise<EditionRow | null> => (d === OLD.editionDate ? OLD : null),
   personalFor: async () => PART,
   ...o,
 });
 
-test("personalOn: the reader's section on the latest edition, the sign-up card signed out, today's pointer on past ones", async () => {
+test("personalOn: the reader's section on the latest edition, the sign-up card signed out", async () => {
   const now = new Date("2026-12-09T10:00:00Z");
   assert.equal(await personalOn("2026-12-09", "u1", now, personalReads()), PART);
   assert.equal(await personalOn("2026-12-09", null, now, personalReads()), "signed-out");
+  // An older date with no published row keeps today's pointer.
   assert.equal(await personalOn("2026-12-08", "u1", now, personalReads()), "archive");
+});
+
+test("personalOn: an older edition inside the kept days builds the reader's section as of that edition; past them it is the pointer", async () => {
+  const calls: unknown[][] = [];
+  const reads = personalReads({ personalFor: async (...a: unknown[]) => (calls.push(a), PART) });
+  // 2 Dec's edition covers 1 Dec: 8 days back on 9 Dec.
+  assert.equal(await personalOn("2026-12-02", "u1", new Date("2026-12-09T10:00:00Z"), reads), PART);
+  assert.deepEqual(calls, [["u1", OLD, { past: true }]], "built from that edition's own row, marked as past");
+  // The covered day starts 12:00 am IST on 1 Dec; it leaves the kept days 14 days later to the minute.
+  const edge = Date.parse("2026-12-01T00:00:00+05:30") + KEEP_DAYS * 86_400_000;
+  assert.equal(await personalOn("2026-12-02", "u1", new Date(edge), reads), PART);
+  assert.equal(await personalOn("2026-12-02", "u1", new Date(edge + 60_000), reads), "expired");
+  assert.equal(calls.length, 2, "nothing is read for an edition past the kept days");
+  // Signed out on an older edition: today's pointer, and no reader's data read.
+  const none = personalReads({ editionByDate: async () => assert.fail("not read signed out"), personalFor: async () => assert.fail("not read signed out") });
+  assert.equal(await personalOn("2026-12-02", null, new Date("2026-12-09T10:00:00Z"), none), "archive");
 });
 
 test("personalOn fails soft: a database error is the could-not-load state (signed in) or today's pointer, never a crash", async (t) => {
@@ -78,5 +97,7 @@ test("personalOn fails soft: a database error is the could-not-load state (signe
   assert.equal(await personalOn("2026-12-09", null, now, personalReads({ latestEditionDate: boom })), "archive");
   assert.equal(await personalOn("2026-12-09", "u1", now, personalReads({ latestPublished: boom })), null);
   assert.equal(await personalOn("2026-12-09", "u1", now, personalReads({ personalFor: boom })), null);
-  assert.equal(logged.mock.callCount(), 4);
+  assert.equal(await personalOn("2026-12-02", "u1", now, personalReads({ editionByDate: boom })), null);
+  assert.equal(await personalOn("2026-12-02", "u1", now, personalReads({ personalFor: boom })), null);
+  assert.equal(logged.mock.callCount(), 6);
 });

@@ -1817,13 +1817,18 @@
     "baskets": [
       {
         "name": "IT leaders",
-        "ret": 4.86
+        "ret": 4.86,
+        "week": 2.31,
+        "month": 6.4
       },
       {
         "name": "Defence picks",
-        "ret": null
+        "ret": null,
+        "week": null,
+        "month": null
       }
     ],
+    "basketsAsOf": "2026-12-07",
     "ahead": []
   }
 }

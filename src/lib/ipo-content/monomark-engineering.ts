@@ -9,7 +9,7 @@ export const monomarkEngineering: IpoReport = {
   legalName: "Monomark Engineering (India) Limited",
   icon: "MEI",
   sectorLabel: "Industrial O&M & engineering services",
-  tagline: "A Chittorgarh-based plant operations and maintenance contractor, mostly for Vedanta group metal plants, raising ₹175.5 Cr for working capital",
+  tagline: "A Chittorgarh-based plant operations and maintenance contractor, mostly for Vedanta group metal plants, which raised ₹175.5 Cr for working capital",
   asOf: "Dec 2026",
   ticker: "MONOMARK",
 

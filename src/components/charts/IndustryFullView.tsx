@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { ChartRange } from "@/lib/live/yahoo";
 import type { BacktestHolding } from "@/lib/baskets/backtest";
 import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/baskets/series";
@@ -9,7 +9,7 @@ import { CloseButton } from "@/components/stock/StockModal";
 import { InfoTip } from "@/components/InfoTip";
 import { cameFrom } from "@/lib/return-to";
 import { HEAT_GRID_FULL, HeatGrid, HeatLegend, heatScale, type HeatCell } from "./Heatmap";
-import { actionClass } from "./action-class";
+import { MINI_SEG, miniSegBtn } from "@/components/baskets/Panel";
 import { IndustryPools, type PoolsView } from "./IndustryPools";
 import { IndustryPicker } from "./IndustryPicker";
 import { ProTablesView } from "@/components/protables/ProTablesView";
@@ -156,17 +156,17 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
   const name = data?.name ?? options.find((o) => o.slug === slug)?.name ?? "";
   return (
     <div ref={card} role="dialog" aria-modal="true" aria-label={`${LABEL[view]}: ${name}`} className="fixed inset-0 z-[150] flex flex-col bg-bg text-ink">
-      <header className="flex flex-none items-center gap-3 border-b border-line bg-panel px-4 py-2.5 sm:px-6 sm:py-3">
+      <header className="flex flex-none items-center gap-3 border-b border-line bg-bg px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-          <span className="flex flex-none items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
+          <span className="eyebrow flex flex-none items-center gap-2">
             {LABEL[view]}
+            {view !== "pools" && (
             <InfoTip label={`About the ${LABEL[view].toLowerCase()}`}>
               {view === "heatmap"
                 ? "Each listed stock in the industry, grouped by layer and coloured by its price change over the period. Pick another industry above."
-                : view === "pro"
-                ? "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it to read it. Tap a heading to sort. Pick another industry above."
-                : "How the industry’s revenue, profit and value split across its layers and companies, from the covered companies’ latest results. Tap a layer to see who earns it; pick another industry above."}
+                : "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it, or tap it on a phone, to read it. Tap a heading to sort. Pick another industry above."}
             </InfoTip>
+            )}
           </span>
           <IndustryPicker options={options} current={slug} onPick={pick} openOnMount={pickOnArrival} />
         </div>
@@ -174,15 +174,16 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
       </header>
       {/* Pro tables: the table box scrolls both ways inside the screen (header row and company column
           fixed), so the body fills the height instead of growing with the table. Below 480 px of room
-          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. */}
+          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. On a phone the body
+          always scrolls as a whole and the table's heading row stays at its top. */}
       <div ref={body} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain" + (view === "pro" ? " flex flex-col" : "")}>
-        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1" : "")}>
+        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1 max-sm:pb-[calc(12px+env(safe-area-inset-bottom,0px))]" : "")}>
           {data === undefined ? (
             <p className="text-sm text-ink-soft">Loading {name}&hellip;</p>
           ) : data === null ? (
             <p className="text-sm text-ink-soft">{name} couldn&rsquo;t load right now. Try again in a moment, or pick another industry.</p>
           ) : view === "pro" ? (
-            <ProBody key={data.slug} slug={data.slug} name={data.name} layer={layer} onWholeIndustry={wholeIndustry} onClose={close} />
+            <ProBody key={data.slug} slug={data.slug} name={data.name} layer={layer} onWholeIndustry={wholeIndustry} />
           ) : view === "heatmap" ? (
             <IndustryHeatmap key={data.slug} slug={data.slug} name={data.name} stocks={data.stocks} basketHref={data.basketHref} range={range} onRange={setRange} />
           ) : (
@@ -196,28 +197,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
   );
 }
 
-// Pro tables is for tablets and computers: on a phone the view says so and the table isn't mounted
-// (no fetch). The site's phone width, as SignalsGate's.
-const PHONE_QUERY = "(max-width: 639px)";
-function subscribePhone(onChange: () => void) {
-  const mq = window.matchMedia(PHONE_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-function ProBody({ slug, name, layer, onWholeIndustry, onClose }: { slug: string; name: string; layer: string | null; onWholeIndustry: () => void; onClose: () => void }) {
-  // Unknown on the server: nothing is drawn until the browser says which it is.
-  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => null);
-  if (phone === null) return null;
-  if (phone)
-    return (
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-panel p-4">
-        <p className="text-sm text-ink-soft">Pro tables needs a wider screen. Open this page on a tablet or a computer to build your table.</p>
-        <button type="button" onClick={onClose} className={actionClass(false)}>
-          Back to the industry
-        </button>
-      </div>
-    );
+function ProBody({ slug, name, layer, onWholeIndustry }: { slug: string; name: string; layer: string | null; onWholeIndustry: () => void }) {
   return (
     <Suspense fallback={<p className="text-sm text-ink-soft">Loading&hellip;</p>}>
       <ProTablesView slug={slug} name={name} layer={layer} onWholeIndustry={onWholeIndustry} />
@@ -285,9 +265,9 @@ function IndustryHeatmap({ slug, name, stocks, basketHref, range, onRange }: { s
   const known = all.filter((c) => c.value != null).length;
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-panel p-2.5 sm:gap-3 sm:p-4 lg:p-5">
+    <div className="flex flex-col gap-2.5 sm:gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="min-w-0 text-xs text-ink-soft sm:text-sm">
+        <p className="min-w-0 text-[13px]/[18px] text-ink-soft sm:text-sm">
           {got === "error" ? (
             "The prices couldn’t load right now. Try again in a moment."
           ) : loading ? (
@@ -303,14 +283,14 @@ function IndustryHeatmap({ slug, name, stocks, basketHref, range, onRange }: { s
             </>
           )}
         </p>
-        <div role="group" aria-label="Period" className="flex flex-none gap-0.5 rounded-full border border-btn p-0.5">
+        <div role="group" aria-label="Period" className={MINI_SEG}>
           {RANGES.map((r) => (
             <button
               key={r.id}
               type="button"
               aria-pressed={range === r.id}
               onClick={() => onRange(r.id)}
-              className={"min-h-7 rounded-full px-2.5 text-[11px] font-semibold transition pointer-coarse:min-h-8 sm:text-xs " + (range === r.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+              className={miniSegBtn()}
             >
               {r.label}
             </button>
@@ -320,8 +300,8 @@ function IndustryHeatmap({ slug, name, stocks, basketHref, range, onRange }: { s
       <div className="flex flex-col gap-2 sm:gap-2.5">
         {groups.map((g) => (
           <div key={g.layer} className="flex flex-col gap-1">
-            <h3 className="text-[10px] font-bold uppercase tracking-wider text-ink-soft sm:text-[11px]">
-              {g.layer} <span className="font-normal normal-case tracking-normal">· {g.cells.length}</span>
+            <h3 className="text-[13px] font-semibold text-ink">
+              {g.layer} <span className="font-normal text-ink-soft">· {g.cells.length}</span>
             </h3>
             <HeatGrid cells={g.cells} scale={scale} className={HEAT_GRID_FULL} label={`${g.layer} stocks`} />
           </div>
@@ -330,7 +310,7 @@ function IndustryHeatmap({ slug, name, stocks, basketHref, range, onRange }: { s
       <div className="flex flex-wrap items-center justify-between gap-2">
         <HeatLegend scale={scale} note="Bigger tile = bigger company · tap one for the stock" />
         {basketHref && (
-          <Link href={basketHref} className="text-xs font-semibold text-accent hover:underline">
+          <Link href={basketHref} className="text-sm font-semibold text-ink underline underline-offset-4 hover:text-accent">
             Open as a basket &rarr;
           </Link>
         )}

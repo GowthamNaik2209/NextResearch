@@ -47,7 +47,7 @@ export const maxDuration = 300;
 export const metadata = {
   title: "How basket projections are worked out",
   description:
-    "The method behind NextResearch's 1- and 2-year basket projections: a Base that is each stock's typical outcome around a market-implied return (the RBI repo rate plus beta times India's equity risk premium, less dividend yield) tilted slightly by fundamentals, a Bear–Bull range from each stock's own volatility, the out-of-sample evidence, and a worked example for any stock.",
+    "How the 1- and 2-year Bear, Base and Bull basket projections are worked out: a market-implied return, each stock's own volatility and out-of-sample checks.",
   alternates: { canonical: "/baskets/projections" },
   ...shareMeta({ title: "How basket projections work", line: "Bear, Base and Bull, explained.", path: "/baskets/projections" }),
 };
@@ -96,20 +96,20 @@ export default async function ProjectionMethodPage({ searchParams }: { searchPar
       <SiteHeader />
       <main className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col gap-6 px-4 pt-6 pb-14 sm:py-14 sm:px-5">
         {statsLoading && <ProjectionStatsPending />}
-        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-4 text-xs font-semibold text-accent">
-          <Link href="/baskets" className="inline-flex min-h-8 items-center hover:underline pointer-coarse:min-h-9">
+        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-5 text-sm text-ink-soft">
+          <Link href="/baskets" className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             &larr; Baskets
           </Link>
         </nav>
         <header className="flex flex-col gap-2">
-          <h1 className="text-balance font-display text-2xl font-bold text-ink sm:text-3xl">How basket projections are worked out</h1>
+          <h1 className="text-balance font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">How basket projections are worked out</h1>
           <P>
             The <B>Projections</B> switch on a basket page projects the basket and its stocks 1 or 2 years ahead in a Bear, Base and Bull case.
           </P>
-          <ol className="mt-1 grid gap-x-6 gap-y-1 text-xs sm:grid-cols-2">
+          <ol className="mt-1 grid gap-x-6 border-t border-line pt-2 text-sm sm:grid-cols-2">
             {SECTIONS.map(([id, label], i) => (
               <li key={id}>
-                <a href={`#${id}`} className="tap-y text-accent hover:underline">
+                <a href={`#${id}`} className="tap-y inline-block py-1 text-ink underline decoration-line underline-offset-4 hover:decoration-ink pointer-coarse:py-2">
                   {i + 1}. {label}
                 </a>
               </li>
@@ -556,7 +556,7 @@ function Example({ name, home, ctx, input, riskAsOf }: { name: string; home: str
         </>
       ) : (
         <div className="flex flex-col gap-1">
-          <H3>4–5. Fundamentals score, z and the tilt</H3>
+          <H3>4 and 5. Fundamentals score, z and the tilt</H3>
           <Formula>no fundamentals score ({noScoreWhy}) → z = 0, tilt = 0</Formula>
         </div>
       )}

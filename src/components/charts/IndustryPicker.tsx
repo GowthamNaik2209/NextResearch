@@ -71,15 +71,15 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => (open ? close() : setOpen(true))}
-        className={"flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-lg border px-3 text-left text-sm font-semibold text-ink transition sm:min-h-10 sm:text-base " + (open ? "border-accent bg-accent/15" : "border-btn hover:bg-accent/10")}
+        className={"flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-sm border px-3 text-left font-display text-base font-semibold text-ink transition sm:min-h-10 sm:text-lg " + (open ? "border-btn bg-panel" : "border-btn hover:bg-accent/10")}
       >
         <span className="truncate">{name}</span>
-        <span aria-hidden className={"flex-none text-[10px] text-ink-soft transition-transform " + (open ? "rotate-180" : "")}>
+        <span aria-hidden className={"flex-none text-[13px] text-ink-soft transition-transform " + (open ? "rotate-180" : "")}>
           &#9662;
         </span>
       </button>
       {open && (
-        <div id={id} className="absolute left-0 z-30 mt-1.5 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-lg border border-line bg-panel p-2 shadow-lg">
+        <div id={id} className="absolute left-0 z-30 mt-1.5 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-sm border border-btn bg-bg p-2">
           <input
             ref={input}
             type="search"
@@ -93,7 +93,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
             }}
             placeholder="Search industries and policies"
             aria-label="Search industries and policies"
-            className="min-h-9 w-full rounded-md border border-line bg-bg px-2.5 text-sm text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none"
+            className="min-h-9 w-full rounded-sm border border-line bg-bg px-2.5 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none sm:text-sm"
           />
           <ul ref={list} role="listbox" aria-label="Industries and policies" className="mt-1.5 max-h-[min(60vh,26rem)] overflow-y-auto overscroll-contain">
             {GROUPS.map((g) => {
@@ -101,7 +101,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
               if (!opts.length) return null;
               return (
                 <li key={g.id} role="presentation">
-                  <p className="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft">{g.label}</p>
+                  <p className="px-2 pt-2 pb-1 text-[13px] font-semibold text-ink-soft">{g.label}</p>
                   <ul role="presentation">
                     {opts.map((o) => {
                       const on = o.slug === current;
@@ -113,10 +113,10 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
                             role="option"
                             aria-selected={on}
                             onClick={() => pick(o.slug)}
-                            className={"flex min-h-9 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-[13px] transition hover:bg-accent/10 focus-visible:bg-accent/10 focus-visible:outline-none " + (on ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}
+                            className={"flex min-h-9 w-full items-center justify-between gap-2 px-2 text-left text-sm transition hover:bg-panel focus-visible:bg-panel focus-visible:outline-none " + (on ? "font-semibold text-ink" : "text-ink")}
                           >
                             <span className="min-w-0 truncate">{o.name}</span>
-                            {on && <span className="flex-none text-[10px] font-semibold uppercase tracking-wide text-accent">Current</span>}
+                            {on && <span className="flex-none text-[13px] font-semibold text-accent">Current</span>}
                           </button>
                         </li>
                       );
@@ -125,7 +125,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
                 </li>
               );
             })}
-            {!shown.length && <li className="px-2 py-3 text-xs text-ink-soft">No industry or policy matches &ldquo;{q.trim()}&rdquo;.</li>}
+            {!shown.length && <li className="px-2 py-3 text-[13px]/[18px] text-ink-soft">No industry or policy matches &ldquo;{q.trim()}&rdquo;.</li>}
           </ul>
         </div>
       )}

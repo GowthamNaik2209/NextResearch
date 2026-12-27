@@ -1,6 +1,6 @@
 import type { EditionData, ResultRow } from "@/lib/daily/types";
 import { signedPct } from "@/lib/daily/format";
-import { CompanyName, Label, Num, Pct, Section, company, dayMid, dayShort, grouped, industryName, stack } from "./ui";
+import { CompanyName, Label, Num, Pct, Scroll, Section, company, dayMid, dayShort, grouped, industryName } from "./ui";
 
 /** "Sep 2026" (Screener's quarter label) as India's fiscal quarter, "Q2 FY27"; other labels pass through. */
 function fiscalQuarter(q: string): string {
@@ -11,11 +11,10 @@ function fiscalQuarter(q: string): string {
   return `Q${n} FY${String(fy).slice(2)}`;
 }
 
-function Figure({ label, cr, yoy }: { label: string; cr: number | null; yoy: number | null }) {
+function Figure({ cr, yoy }: { cr: number | null; yoy: number | null }) {
   return (
     <>
-      <Label className="sm:hidden">{label} </Label>
-      {cr != null ? <Num>₹{grouped(cr)} cr</Num> : <Label>not available</Label>}
+      {cr != null ? <Num>₹{grouped(cr)} Cr</Num> : <Label>not available</Label>}
       {yoy != null && (
         <span className="block whitespace-nowrap">
           <Pct v={yoy} d={1} /> <Label>YoY</Label>
@@ -29,9 +28,9 @@ function Row({ r }: { r: ResultRow }) {
   const home = company(r.ticker).home;
   const margin = r.opMarginYoyPts;
   return (
-    <tr className={stack.tr}>
-      <td className={stack.td}>
-        <CompanyName name={r.companyName} slug={r.slug} className="font-display font-bold" />
+    <tr>
+      <td>
+        <CompanyName name={r.companyName} slug={r.slug} className="font-semibold" />
         <br />
         <Label>
           {fiscalQuarter(r.quarter)}
@@ -41,11 +40,10 @@ function Row({ r }: { r: ResultRow }) {
       </td>
       {r.figuresReady ? (
         <>
-          <td className={stack.tdR}>
-            <Figure label="Revenue" cr={r.revenue} yoy={r.revenueYoyPct} />
+          <td className="r">
+            <Figure cr={r.revenue} yoy={r.revenueYoyPct} />
           </td>
-          <td className={stack.tdR}>
-            <Label className="sm:hidden">Operating margin </Label>
+          <td className="r">
             {r.opMarginPct != null ? <Num>{r.opMarginPct.toFixed(0)}%</Num> : <Label>not available</Label>}
             {margin != null && (
               <Label className="block whitespace-nowrap">
@@ -53,18 +51,17 @@ function Row({ r }: { r: ResultRow }) {
               </Label>
             )}
           </td>
-          <td className={stack.tdR}>
-            <Figure label="Net profit" cr={r.netProfit} yoy={r.netProfitYoyPct} />
+          <td className="r">
+            <Figure cr={r.netProfit} yoy={r.netProfitYoyPct} />
           </td>
         </>
       ) : (
-        <td colSpan={3} className={stack.tdR}>
+        <td colSpan={3} className="r">
           <Label>Figures not yet available</Label>
         </td>
       )}
-      <td className={stack.tdR}>
-        <Label className="sm:hidden">Stock on the day </Label>
-        {r.stockPct != null ? <Pct v={r.stockPct} /> : <Label>no trade</Label>}
+      <td className="r">
+        {r.stockPct != null ? <Pct v={r.stockPct} className="font-semibold" /> : <Label>no trade</Label>}
         {r.volumeMultiple != null && <Label className="block whitespace-nowrap">volume {grouped(r.volumeMultiple, r.volumeMultiple < 10 ? 1 : 0)}× normal</Label>}
       </td>
     </tr>
@@ -79,22 +76,24 @@ export function Results({ results, covers }: { results: NonNullable<EditionData[
   return (
     <Section id="res" title="Results" sub={sub}>
       {results.reported.length > 0 ? (
-        <table className={stack.table}>
-          <thead className={stack.thead}>
-            <tr>
-              <th className={stack.th}>Company</th>
-              <th className={stack.thR}>Revenue</th>
-              <th className={stack.thR}>Operating margin</th>
-              <th className={stack.thR}>Net profit</th>
-              <th className={stack.thR}>Stock on the day</th>
-            </tr>
-          </thead>
-          <tbody>
-            {results.reported.map((r) => (
-              <Row key={`${r.ticker}-${r.quarter}`} r={r} />
-            ))}
-          </tbody>
-        </table>
+        <Scroll min="min-w-[42rem]">
+          <table className="ruled">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th className="r">Revenue</th>
+                <th className="r">Operating margin</th>
+                <th className="r">Net profit</th>
+                <th className="r">Stock on the day</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.reported.map((r) => (
+                <Row key={`${r.ticker}-${r.quarter}`} r={r} />
+              ))}
+            </tbody>
+          </table>
+        </Scroll>
       ) : null}
       {clar.length > 0 && (
         <p className="mt-3 [overflow-wrap:anywhere]">
@@ -102,7 +101,7 @@ export function Results({ results, covers }: { results: NonNullable<EditionData[
           {clar.map((f, i) => (
             <span key={f.key}>
               {i > 0 && (i === clar.length - 1 ? " and " : ", ")}
-              <CompanyName name={f.companyName} slug={f.slug} />
+              <CompanyName name={f.companyName} slug={f.slug} underline />
             </span>
           ))}
           . <Label>Usually a format or disclosure gap, not a restatement.</Label>

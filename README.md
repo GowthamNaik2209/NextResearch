@@ -54,7 +54,7 @@ src/app/                    Routes (server components) + API routes
   api/assistant/            NextResearch Intel: ready-made questions, and /ask for typed ones
   api/watchlist/            Auth'd watchlist CRUD (Supabase + Prisma)
 src/components/
-  landing/                  Home-page sections (Hero, HeroMaps, StatsStrip, FaqSection, ...)
+  landing/                  Home-page sections (Hero, HeroMaps, TrustStrip, MarketPulse, DailyCard, FaqSection, ...)
   assistant/                NextResearch Intel: the button and the answer panel
   stock/                    The stock pop-up: Summary / Chart / News / Fundamentals
   sector-explorer/          3D explorer (React shell + three.js engine + CSS)

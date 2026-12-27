@@ -7,7 +7,7 @@ import { CloseButton, ModalShell } from "./StockModal";
 import { PriceTag } from "./PriceTag";
 import { freshQuote, mergeStats } from "./merge";
 import { useStockData } from "./useStockData";
-import { WatchlistButton } from "@/components/sector-explorer/WatchlistButton";
+import { SaveToWatchlist } from "./SaveToWatchlist";
 import { BackToChartButton, BacktestButton } from "./BacktestButtons";
 import { useFullView } from "./useFullView";
 import type { SectorCategory } from "@/lib/sector-content/core";
@@ -20,7 +20,7 @@ const ChartView = dynamic(() => import("./ChartView").then((m) => m.ChartView), 
 // The full-screen Backtest view loads only when it is opened.
 const StockBacktest = dynamic(() => import("./StockBacktest").then((m) => m.StockBacktest), {
   ssr: false,
-  loading: () => <p className="p-6 text-sm text-ink-soft">Loading past performance…</p>,
+  loading: () => <p className="py-6 text-sm text-ink-soft">Loading past performance…</p>,
 });
 
 /** One industry or policy in the picker: its layers (in the map's order) and listed stocks, biggest first. */
@@ -102,13 +102,13 @@ export function StockChartPopup({
           <Picker industries={sorted(industries, order)} initialSlug={initialSlug} onSlug={onSlug} closeRef={closeRef} onClose={fv.close} fv={fv} />
         ) : (
           <>
-            <div className="flex flex-none items-center gap-3 border-b border-line bg-panel px-4 py-4 sm:px-6">
-              <h2 className="min-w-0 flex-1 font-display text-base font-bold sm:text-xl">Stock charts</h2>
-              <CloseButton closeRef={closeRef} onClose={fv.close} />
+            <div className="flex flex-none items-center gap-3 border-b border-line bg-bg py-2 pl-4 pr-2 sm:pl-8 sm:pr-3">
+              <h2 className="min-w-0 flex-1 font-display text-lg font-semibold tracking-tight sm:text-xl">Stock charts</h2>
+              <CloseButton closeRef={closeRef} onClose={fv.close} label />
             </div>
-            <div className="p-4 sm:p-6">
+            <div className="px-4 py-6 sm:px-8">
               {failed ? (
-                <p className="rounded-2xl border border-line bg-panel p-6 text-sm text-ink-soft">The stock lists couldn&rsquo;t load. Check your connection and try again.</p>
+                <p className="text-[15px] text-ink-soft">The stock lists couldn&rsquo;t load. Check your connection and try again.</p>
               ) : (
                 <ChartLoading />
               )}
@@ -177,58 +177,60 @@ function Picker({
   const sectors = industries.filter((x) => x.category === "sector");
   const policies = industries.filter((x) => x.category === "policy");
   const count = (l: string) => ind.stocks.filter((s) => s.layer === l).length;
-  const select = "w-full min-w-0 truncate rounded-lg border border-line bg-panel px-3 py-1.5 text-base font-semibold text-ink sm:py-2 sm:text-sm";
-  const label = "flex min-w-0 flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-ink-soft";
+  const select = "w-full min-w-0 truncate rounded-sm border border-line bg-bg px-3 py-2 text-base font-medium text-ink sm:text-[15px]";
+  const label = "flex min-w-0 flex-col gap-1 text-[13px] font-medium text-ink-soft";
 
   return (
     <>
-      <div className="flex flex-none items-start gap-3 border-b border-line bg-panel px-4 pt-4 pb-3 sm:px-6 sm:pt-5">
-        {full && <BackToChartButton onClick={fv.exit} />}
-        {/* Phones: a grid, so the heart sits beside the name and the ticker line below has the full width
-            (beside the ticker, a wide price left the ticker too little room and the heart covered it). */}
-        <div className="min-w-0 flex-1 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-start max-sm:gap-x-2">
-          {/* Full view on a phone: the scrip is the title (Back shares the row), the name under it, cut to fit. */}
-          <h2 className="min-w-0 break-words font-display text-base font-bold leading-snug sm:text-xl">
-            {full && stock ? (
-              <>
-                <span className="sm:hidden">{stock.ticker}</span>
-                <span className="max-sm:hidden">{stock.name}</span>
-              </>
-            ) : (
-              (stock?.name ?? ind.name)
-            )}
-          </h2>
-          {stock && (
-            <div className="mt-1 flex items-center gap-2 max-sm:contents">
-              {/* The ticker never truncates; only the layer gives way to the Watch pill. */}
-              <p className="flex min-w-0 text-xs text-ink-soft max-sm:col-span-2 max-sm:mt-1">
+      <div className="flex-none border-b border-line bg-bg">
+        <div className="flex items-center gap-2 py-2 pl-4 pr-2 sm:gap-3 sm:pl-8 sm:pr-3">
+          {full && <BackToChartButton onClick={fv.exit} />}
+          <div className="min-w-0 flex-1">
+            {/* Long names wrap. Full view on a phone: the scrip is the title (Back shares the row), the name under it, cut to fit. */}
+            <h2 className="break-words font-display text-lg font-semibold leading-tight tracking-tight sm:text-2xl">
+              {full && stock ? (
+                <>
+                  <span className="num sm:hidden">{stock.ticker}</span>
+                  <span className="max-sm:hidden">{stock.name}</span>
+                </>
+              ) : (
+                (stock?.name ?? ind.name)
+              )}
+            </h2>
+            {stock && (
+              <p className="mt-0.5 flex min-w-0 text-[13px] text-ink-soft sm:text-sm">
                 {full && <span className="min-w-0 truncate sm:hidden">{stock.name}</span>}
-                <span className={"flex-none font-mono" + (full ? " max-sm:hidden" : "")}>
-                  {quote?.exchange ?? "NSE"}: {stock.ticker}
+                <span className={"num flex-none" + (full ? " max-sm:hidden" : "")}>
+                  {stock.ticker} &middot; {quote?.exchange ?? "NSE"}
                 </span>
-                <span className={"min-w-0 truncate" + (full ? " max-sm:hidden" : "")}>&nbsp;· {stock.layer}</span>
+                <span className={"min-w-0 truncate" + (full ? " max-sm:hidden" : "")}>&nbsp;&middot; {stock.layer}</span>
               </p>
-              <span className="flex-none max-sm:col-start-2 max-sm:row-start-1 max-sm:-mt-1.5">
-                <WatchlistButton key={stock.ticker} ticker={stock.ticker} name={stock.name} variant="pill" />
-              </span>
+            )}
+          </div>
+          {stock && (
+            <div className="flex items-center gap-3 max-sm:hidden">
+              <PriceTag price={mergeStats(undefined, data).price} quote={quote} />
+              <SaveToWatchlist key={stock.ticker} ticker={stock.ticker} name={stock.name} className="btn-sm" />
             </div>
           )}
+          <CloseButton closeRef={closeRef} onClose={onClose} label />
         </div>
+        {/* A phone's top row has room for the name and Close only: the price and the watchlist control take a row of their own. */}
         {stock && (
-          <div className={full ? "max-sm:hidden" : undefined}>
-            <PriceTag price={mergeStats(undefined, data).price} quote={quote} />
+          <div className="flex items-center justify-between gap-3 px-4 pb-2.5 sm:hidden">
+            {full ? <span /> : <PriceTag price={mergeStats(undefined, data).price} quote={quote} align="left" />}
+            <SaveToWatchlist key={stock.ticker} ticker={stock.ticker} name={stock.name} className="btn-sm" />
           </div>
         )}
-        <CloseButton closeRef={closeRef} onClose={onClose} />
       </div>
 
       {full && stock ? (
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-6">
           <StockBacktest key={stock.ticker} ticker={stock.ticker} name={stock.name} />
         </div>
       ) : (
       <>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-6">
         {/* Phones: Industry with Backtest beside it, Layer and Stock side by side, so the chart starts
             in view. Wider: one row, Backtest last (the wrapper drops out of the grid there). */}
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:gap-3">
@@ -296,16 +298,16 @@ function Picker({
           {stock ? (
             <ChartView key={stock.ticker} ticker={stock.ticker} quote={quote} height={PLOT_HEIGHT} />
           ) : (
-            <p className="rounded-2xl border border-line bg-panel p-6 text-sm text-ink-soft">No listed stocks here yet.</p>
+            <p className="text-[15px] text-ink-soft">No listed stocks here yet.</p>
           )}
         </div>
       </div>
 
-      <div className="flex flex-none items-center justify-between gap-3 border-t border-line bg-panel px-4 py-2.5 text-xs font-semibold sm:px-6 sm:py-3">
+      <div className="flex flex-none items-center justify-between gap-3 border-t border-line bg-panel px-4 py-2.5 text-sm font-semibold sm:px-8 sm:py-3">
         {stock ? (
-          <button type="button" onClick={openDetails} className="text-left text-accent hover:underline pointer-coarse:min-h-9">
+          <button type="button" onClick={openDetails} className="text-left text-ink underline underline-offset-2 hover:text-accent pointer-coarse:min-h-9">
             <span className="sm:hidden">Stock details</span>
-            <span className="hidden sm:inline">Full stock details</span> &rarr;
+            <span className="hidden sm:inline">Full stock details</span>
           </button>
         ) : (
           <span />
@@ -313,9 +315,9 @@ function Picker({
         <Link
           href={`/baskets/industry/${ind.slug}`}
           title={`${ind.name} basket: past performance and projections`}
-          className="text-right text-ink-soft hover:text-accent hover:underline pointer-coarse:inline-flex pointer-coarse:min-h-9 pointer-coarse:items-center"
+          className="text-right text-ink underline underline-offset-2 hover:text-accent pointer-coarse:inline-flex pointer-coarse:min-h-9 pointer-coarse:items-center"
         >
-          Industry basket analysis &rarr;
+          Industry basket analysis
         </Link>
       </div>
       </>
@@ -332,7 +334,7 @@ function sorted(list: ChartPickerIndustry[], order?: string[]) {
 
 function ChartLoading() {
   return (
-    <div role="status" className="flex h-[34vh] min-h-[200px] items-center justify-center gap-3 rounded-2xl border border-line bg-panel text-sm text-ink-soft sm:h-[min(340px,34vh)]">
+    <div role="status" className="flex h-[34vh] min-h-[200px] items-center justify-center gap-3 border border-line text-[15px] text-ink-soft sm:h-[min(340px,34vh)]">
       <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-accent" />
       Loading chart&hellip;
     </div>

@@ -2,6 +2,7 @@
 // backtest range (docs/SIGNALS.md section 3). Pure: the rule builder, the URL (`?s=`) and the API all
 // read one through `parseStrategy`, so a strategy is checked the same way wherever it comes from.
 import { METRIC_BY_ID, defaultLevel } from "./metrics";
+import { DEFAULT_BAND, REBALANCE_RULES, WEIGHT_SCHEMES, type RebalanceRule, type WeightScheme } from "@/lib/baskets/strategy";
 
 export type Op = "above" | "below" | "crossAbove" | "crossBelow" | "rising" | "falling" | "within";
 
@@ -46,7 +47,35 @@ export const CHECKS: { id: Check; label: string }[] = [
 ];
 export const COSTS = [0, 0.1, 0.2, 0.5];
 
-export type Strategy = { entry: RuleSet; exit: RuleSet; stops: Stops; check: Check; cost: number; range: SignalRange };
+/**
+ * The last three apply to a basket only (docs/SIGNALS.md section 4b), and each is left out at its
+ * default, so rules saved without them read as they always did. `weighting`: how the slots are sized
+ * (missing: the basket's saved weighting). `rebalance`: when every slot is set back to its target
+ * (missing: never). `band`: the drift rule's, in percentage points.
+ */
+export type Strategy = { entry: RuleSet; exit: RuleSet; stops: Stops; check: Check; cost: number; range: SignalRange; weighting?: WeightScheme; rebalance?: Exclude<RebalanceRule, "never">; band?: number };
+
+/** A strategy's basket settings in full: the rule ("never" when none is set) and the drift band. */
+export const rebalanceOf = (s: Pick<Strategy, "rebalance" | "band">): { rule: RebalanceRule; band: number } => ({ rule: s.rebalance ?? "never", band: s.band ?? DEFAULT_BAND });
+
+/**
+ * The same strategy with its parts in one fixed order and the basket settings left out at their
+ * defaults (and altogether for one stock), so two that mean the same compare and encode the same.
+ */
+export function tidyStrategy(s: Strategy, scope: "stock" | "basket" = "basket"): Strategy {
+  const basket = scope === "basket";
+  return {
+    entry: s.entry,
+    exit: s.exit,
+    stops: s.stops,
+    check: s.check,
+    cost: s.cost,
+    range: s.range,
+    ...(basket && s.weighting ? { weighting: s.weighting } : {}),
+    ...(basket && s.rebalance ? { rebalance: s.rebalance } : {}),
+    ...(basket && s.rebalance === "drift" ? { band: s.band ?? DEFAULT_BAND } : {}),
+  };
+}
 
 export const MAX_ENTRY = 8;
 export const MAX_EXIT = 8;
@@ -121,7 +150,10 @@ export function parseStrategy(raw: unknown): { ok: true; strategy: Strategy } | 
   const check: Check = s.check === "w" || s.check === "m" ? s.check : "d";
   const cost = clamp(num(s.cost) ?? 0.2, 0, 2);
   const range: SignalRange = RANGES.includes(s.range as SignalRange) ? (s.range as SignalRange) : "5Y";
-  return { ok: true, strategy: { entry: entry.rules, exit: exit.rules, stops, check, cost, range } };
+  const weighting = (WEIGHT_SCHEMES as unknown[]).includes(s.weighting) ? (s.weighting as WeightScheme) : undefined;
+  const rebalance = s.rebalance !== "never" && (REBALANCE_RULES as unknown[]).includes(s.rebalance) ? (s.rebalance as Exclude<RebalanceRule, "never">) : undefined;
+  const band = rebalance === "drift" ? clamp(Math.round(num(s.band) ?? DEFAULT_BAND), 1, 50) : undefined;
+  return { ok: true, strategy: tidyStrategy({ entry: entry.rules, exit: exit.rules, stops, check, cost, range, weighting, rebalance, band }) };
 }
 
 /** Every metric a strategy reads (entry, exit, and ATR for the Chandelier stop). */

@@ -2,9 +2,12 @@
     :root in globals.css, so the explorer matches the rest of the site in both themes and there is no
     second copy to keep in step. Only what the canvas adds is set here. */
 .nr-explorer {
- --chip:color-mix(in srgb, var(--accent) 15%, var(--bg)); --callout-bg:rgba(12,17,16,.88); --callout-bg-strong:rgba(12,17,16,.92); --shadow:0 20px 50px -24px rgba(0,0,0,.7);
+ --chip:transparent; --callout-bg:rgba(12,17,16,.88); --callout-bg-strong:rgba(12,17,16,.92); --shadow:none;
+ /* A pressed or chosen control: the same soft wash of the accent the site's buttons use on hover. */
+ --wash:color-mix(in srgb, var(--accent) 12%, transparent);
+ --sans:var(--font-ibm-plex-sans), Arial, sans-serif; --serif:var(--font-source-serif), Georgia, 'Times New Roman', serif;
  background:var(--bg); color:var(--ink);
- font-family:'IBM Plex Sans',Arial,sans-serif;
+ font-family:var(--sans);
  display:flex; flex-direction:column;
  height:100%;
 }
@@ -13,8 +16,8 @@
    rule, so in dark mode the explorer's tokens (label backgrounds, chips) were undefined. */
 .nr-explorer {
  *{box-sizing:border-box}
- h1,h2,h3{font-family:'Space Grotesk',Arial,sans-serif; margin:0}
- .mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+ h1,h2,h3{font-family:var(--serif); font-weight:600; letter-spacing:-.01em; margin:0}
+ .mono{font-family:var(--font-ibm-plex-mono), monospace; font-variant-numeric:tabular-nums}
 
  /* One thin row at every width: [brand] [title] [subtitle?] [badge]  ...  [Overview] [hint?] [watchlist] [account].
     Lower-priority items drop out as the viewport narrows (see the media queries below)
@@ -24,35 +27,35 @@
     header's dropdowns (account, site menu) are never covered; the Compare modal (30) stays on top. */
  position:relative; flex:none; z-index:25;
  display:flex; align-items:center; gap:14px; flex-wrap:nowrap;
- height:52px; padding:0 16px; border-bottom:1px solid var(--line); background:var(--panel);
+ height:52px; padding:0 16px; border-bottom:1px solid var(--line); background:var(--bg);
  }
  header .user-nav{ display:flex; align-items:center; gap:8px; flex:none }
  header .user-nav > a{ flex:none }
  header .title-block{ display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 auto }
+ /* The site's wordmark: the name in the heading face, then the small gold square. */
  .brand{
- flex:none; font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--brand); text-transform:uppercase;
- background:color-mix(in srgb, var(--brand) 14%, transparent); border:1px solid var(--brand);
- border-radius:5px; padding:3px 7px; white-space:nowrap; font-family:'Space Grotesk',Arial,sans-serif;
+ flex:none; display:flex; align-items:baseline; gap:5px; font-family:var(--serif); font-size:19px; font-weight:600; letter-spacing:-.01em;
+ color:var(--ink); white-space:nowrap;
  }
- .brand .brand-mark{ display:none }
- header h1{ font-size:15px; letter-spacing:1.6px; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto }
- header .sub{ font-size:12px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 0 }
+ .brand .brand-dot{ flex:none; width:6px; height:6px; background:var(--gold) }
+ header h1{ font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:0 1 auto }
+ header .sub{ font-size:13px; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 0 }
  header .badge{ flex:none; white-space:nowrap }
  header .badge .short{ display:none }
  header .right{ display:flex; align-items:center; gap:12px; flex:none; min-width:0 }
  header .status{
- font-size:11px; color:var(--accent); display:flex; align-items:center; gap:6px;
+ font-size:13px; font-weight:500; color:var(--ink-soft); display:flex; align-items:center; gap:6px;
  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%;
  }
- header .status i{width:7px;height:7px;border-radius:50%;background:var(--accent); display:inline-block; box-shadow:0 0 8px var(--accent)}
+ header .status i{width:7px;height:7px;border-radius:50%;background:var(--accent); display:inline-block}
  .hdr-btn{
- background:var(--chip); border:1px solid var(--line); border-radius:8px; color:var(--ink);
- font-family:inherit; font-size:11.5px; font-weight:600; padding:7px 12px; cursor:pointer; white-space:nowrap;
+ display:inline-flex; align-items:center; gap:6px; min-height:34px; background:transparent; border:1px solid var(--btn-line); border-radius:2px; color:var(--ink);
+ font-family:inherit; font-size:13px; font-weight:600; padding:0 12px; cursor:pointer; white-space:nowrap; text-decoration:none;
  }
- .hdr-btn:hover{border-color:var(--accent)}
+ .hdr-btn:hover{ background:var(--wash) }
  /* The way back to the industry page: filled, so it reads as the main way out of the explorer. */
- .hdr-btn-primary{ background:var(--accent); border-color:var(--accent); color:var(--bg) }
- .hdr-btn-primary:hover{ opacity:.9 }
+ .hdr-btn-primary{ background:var(--ink); border-color:var(--ink); color:var(--bg) }
+ .hdr-btn-primary:hover{ background:var(--accent); border-color:var(--accent) }
  /* Drop the long subtitle and the usage hint first as space gets tight... */
  @media (max-width:1280px){ header .sub, header .status{ display:none } }
  /* ...then shorten the provenance badge and the account pill. */
@@ -63,48 +66,51 @@
 
  .app{ flex:1; display:flex; min-height:0; position:relative }
  .rail{
- width:180px; flex:none; background:var(--panel); border-right:1px solid var(--line);
+ width:180px; flex:none; background:var(--bg); border-right:1px solid var(--line);
  padding:14px 10px; display:flex; flex-direction:column; gap:14px; overflow-y:auto; min-height:0;
  }
  /* Children must keep their natural height so a long rail scrolls instead of squashing
     (the Camera view buttons at the bottom were being clipped on 800px-tall screens). */
  .rail > *{ flex:none }
- .rail-label{font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--ink-soft); padding:0 6px}
- .layer-btn{
- display:flex; align-items:center; gap:10px; width:100%; text-align:left;
- background:transparent; border:1px solid transparent; border-radius:8px; padding:9px 10px;
- color:var(--ink-soft); font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;
- }
- .layer-btn .n{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); border:1px solid var(--line); border-radius:4px; width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex:none}
- .layer-btn.active{ background:var(--chip); border-color:var(--accent); color:var(--ink) }
- .layer-btn.active .n{ border-color:var(--accent); color:var(--accent) }
- .layer-btns{ display:flex; flex-direction:column; gap:2px }
- .layer-btn > span:last-child{ min-width:0; line-height:1.25 }
- .layer-slider-wrap{padding:4px 6px 0}
- input[type="range"]{ width:100%; accent-color:var(--accent) }
+ .rail-label{font-size:13px; font-weight:600; color:var(--ink); padding:0 2px}
  .view-btn{
- background:var(--chip); border:1px solid var(--line); border-radius:7px; color:var(--ink-soft);
- font-family:inherit; font-size:11.5px; font-weight:600; padding:7px 4px; cursor:pointer; text-align:center;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px; color:var(--ink);
+ font-family:inherit; font-size:13px; font-weight:500; padding:7px 4px; cursor:pointer; text-align:center;
  }
- .view-btn:hover{border-color:var(--accent); color:var(--ink)}
- .view-btn.active{background:color-mix(in srgb, var(--accent) 18%, var(--chip)); border-color:var(--accent); color:var(--ink)}
+ .view-btn:hover{ background:var(--wash) }
+ .view-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
  /* minmax(0,...) so a long one-word label ("Underground") can't push the grid past the rail. */
- .view-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px}
- /* Short desktop screens: tighten the rail so Layers, Systems and Camera view fit (a sector
-    with four layers, four scenarios and seven camera views ran past the fold at 900px). */
+ .view-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-flow:dense; gap:6px}
+ /* Every rail button follows one set of rules: the rail's full width (camera views two to a row),
+    the same padding and least height, and a label that wraps to two lines at most. */
+ @media (min-width:1001px){
+ .rail :is(.scn-btn, .zone-more-btn, .zone-btn, .bn-btn){ width:100%; min-height:36px; padding:7px 9px; line-height:1.3 }
+ .rail .view-btn{ min-height:36px; padding:7px 4px; line-height:1.3; overflow-wrap:anywhere }
+ .rail .view-btn.wide{ grid-column:1 / -1 }
+ }
+ .rail .btn-text{ min-width:0; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere }
+ /* Short desktop screens: tighten the rail so What if, Systems, Bottlenecks and Camera view fit (a sector
+    with four scenarios and seven camera views ran past the fold at 900px); past that it scrolls. */
  @media (max-height:960px) and (min-width:1001px){
  .rail{ gap:9px; padding:10px 10px }
- .layer-btn{ padding:5px 10px }
- .view-btn{ padding:5px 4px }
- .zone-more-btn{ padding:6px 10px }
+ .rail :is(.scn-btn, .zone-more-btn, .zone-btn, .bn-btn, .view-btn){ padding-top:5px; padding-bottom:5px; min-height:32px }
  .view-grid{ gap:5px }
  }
+ .bn-btn{
+ display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px;
+ color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer;
+ }
+ .bn-btn:hover{ background:var(--wash) }
+ .bn-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
+ .bn-count{ flex:none; font-variant-numeric:tabular-nums; color:var(--ink-soft) }
+ .bn-btn.active .bn-count{ color:inherit }
  .zone-more-btn{
  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
- background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:7px 10px;
- color:var(--ink); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; text-align:left;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 10px;
+ color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; text-align:left;
  }
- .zone-more-btn:hover{ border-color:var(--accent) }
+ .zone-more-btn:hover{ background:var(--wash) }
  .zone-more-btn .chev{ color:var(--ink-soft); transition:transform .15s; flex:none }
  .zone-more-btn.open .chev{ transform:rotate(180deg) }
  .zone-btns{ display:none; flex-direction:column; gap:5px }
@@ -113,15 +119,16 @@
  @media (min-width:1001px){ .zone-btns.expanded{ max-height:min(440px, 52vh); overflow-y:auto; padding-right:2px } }
  .zone-btn{
  display:flex; align-items:center; gap:8px; width:100%; text-align:left;
- background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:7px 9px;
- color:var(--ink-soft); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 9px;
+ color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer;
  transition:opacity .15s, border-color .15s, background .15s;
  }
- .zone-btn .dot{ width:8px; height:8px; border-radius:50%; background:var(--zc, var(--accent)); flex:none; box-shadow:0 0 6px var(--zc, var(--accent)) }
+ .zone-btn .dot{ width:8px; height:8px; border-radius:50%; background:var(--zc, var(--accent)); flex:none }
  /* Long system names wrap to a second line rather than being cut mid-word. */
  .zone-btn span:last-child{ overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-height:1.3 }
- .zone-btn:hover{ border-color:var(--zc, var(--accent)); color:var(--ink) }
- .zone-btn.active{ background:color-mix(in srgb, var(--zc, var(--accent)) 20%, var(--chip)); border-color:var(--zc, var(--accent)); color:var(--ink) }
+ .zone-btn:hover{ background:var(--wash) }
+ /* The picked system keeps its own colour (the same as its label on the model). */
+ .zone-btn.active{ background:color-mix(in srgb, var(--zc, var(--accent)) 16%, transparent); border-color:var(--zc, var(--accent)); font-weight:600 }
  /* Others fade back while one system is picked, but stay readable. */
  .zone-btn.dimmed{ opacity:0.72 }
 
@@ -140,8 +147,8 @@
  .breadcrumb{
  position:absolute; top:12px; left:12px; z-index:5; display:flex; align-items:center; gap:6px;
  max-width:calc(100% - 72px); white-space:nowrap;
- background:var(--callout-bg-strong); border:1px solid var(--line); border-radius:999px; padding:6px 12px;
- font-size:11.5px; color:var(--ink-soft); backdrop-filter:blur(6px);
+ background:var(--callout-bg-strong); border:1px solid var(--line); border-radius:2px; padding:6px 10px;
+ font-size:13px; color:var(--ink-soft); backdrop-filter:blur(6px);
  }
  .breadcrumb > *{ flex:none }
  /* The engine keeps the system part of the crumb in the DOM and hides it with [hidden]. */
@@ -150,37 +157,39 @@
  /* "Zoom out to the starting view" - for anyone who has orbited or zoomed deep into the model. */
  .reset-btn{
  display:flex; position:absolute; top:12px; right:12px; z-index:5;
- width:36px; height:36px; border-radius:50%; background:var(--callout-bg-strong); border:1px solid var(--line);
+ width:36px; height:36px; border-radius:2px; background:var(--callout-bg-strong); border:1px solid var(--btn-line);
  color:var(--ink); align-items:center; justify-content:center; cursor:pointer; padding:0; backdrop-filter:blur(6px);
  }
- .reset-btn:hover{ border-color:var(--accent); color:var(--accent) }
+ .reset-btn:hover{ color:var(--accent) }
  .controls-btn{
  display:none; position:absolute; top:56px; right:12px; z-index:7;
- width:36px; height:36px; border-radius:50%; background:var(--callout-bg-strong); border:1px solid var(--line);
+ width:36px; height:36px; border-radius:2px; background:var(--callout-bg-strong); border:1px solid var(--btn-line);
  color:var(--ink); align-items:center; justify-content:center; cursor:pointer; padding:0; backdrop-filter:blur(6px);
  }
- .controls-btn.on{ background:var(--accent); border-color:var(--accent); color:var(--bg) }
- .breadcrumb b{color:var(--accent); font-weight:600}
+ .controls-btn.on{ background:var(--ink); border-color:var(--ink); color:var(--bg) }
+ .breadcrumb b{color:var(--ink); font-weight:600}
  /* Until the engine's first frames are up (building a model can take seconds on a phone). */
  .stage-loading{
  position:absolute; inset:0; z-index:6; display:flex; align-items:center; justify-content:center; gap:10px;
- font-size:12.5px; font-weight:600; color:var(--ink-soft); pointer-events:none;
+ padding:0 24px; text-align:center; line-height:1.5;
+ font-size:14px; font-weight:500; color:var(--ink-soft); pointer-events:none;
  }
  .stage-loading .spinner{
  width:18px; height:18px; border-radius:50%; border:2px solid var(--line); border-top-color:var(--accent);
  animation:nr-spin .8s linear infinite;
  }
  @media (prefers-reduced-motion: reduce){ .stage-loading .spinner{ animation-duration:2.4s } }
+ /* The deep-dive buttons float over the model, so they keep a solid backing. */
  .tbtn{
- background:var(--chip); border:1px solid var(--line); border-radius:9px; color:var(--ink-soft);
- font-family:inherit; font-size:12px; font-weight:600; padding:8px 12px; cursor:pointer; white-space:nowrap;
+ background:var(--callout-bg-strong); border:1px solid var(--btn-line); border-radius:2px; color:var(--ink);
+ font-family:inherit; font-size:13px; font-weight:600; padding:8px 12px; cursor:pointer; white-space:nowrap; backdrop-filter:blur(6px);
  }
- .tbtn:hover{border-color:var(--accent); color:var(--ink)}
- .tbtn.active{background:color-mix(in srgb, var(--accent) 20%, var(--chip)); border-color:var(--accent); color:var(--ink)}
- .tbtn.danger.active{background:color-mix(in srgb, var(--danger) 22%, var(--chip)); border-color:var(--danger); color:var(--ink)}
+ .tbtn:hover{ color:var(--accent) }
+ .tbtn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg) }
+ .tbtn.danger.active{ background:var(--callout-bg-strong); border-color:var(--btn-line); color:var(--ink) }
 
  .panel-wrap{
- width:460px; flex:none; background:var(--panel); border-left:1px solid var(--line);
+ width:460px; flex:none; background:var(--bg); border-left:1px solid var(--line);
  display:flex; flex-direction:column; min-height:0;
  }
  .panel-handle{ display:none }
@@ -191,7 +200,7 @@
  flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
  padding:12px 12px 12px 18px; border-bottom:1px solid var(--line);
  }
- .panel-bar h2{ font-size:16.5px; line-height:1.3; min-width:0 }
+ .panel-bar h2{ font-size:20px; line-height:1.25; min-width:0 }
  .panel .zone-title{ display:none }
  /* Base look for the "x" close button shared by the mobile panel sheet (see the
     @media max-width:1000px block below, which only overrides position to pin it
@@ -199,34 +208,64 @@
     button in normal flow at every width — without a base rule here it fell back
     to an unstyled native <button> (no size, no background) above 700px. */
  .panel-close-btn{
- flex:none; width:40px; height:40px; border-radius:50%; background:var(--chip); border:1px solid var(--line);
- color:var(--ink); font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center;
+ flex:none; width:40px; height:40px; border-radius:2px; background:transparent; border:1px solid var(--btn-line);
+ color:var(--ink); font-size:20px; line-height:1; display:flex; align-items:center; justify-content:center;
  cursor:pointer; padding:0;
  }
- .panel-close-btn:hover{ border-color:var(--accent); color:var(--accent) }
+ .panel-close-btn:hover{ background:var(--wash) }
  .panel{
  flex:1; min-height:0; background:transparent; border:none;
  padding:18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px;
  }
- .panel-intro{ font-size:12.5px; color:var(--ink-soft); line-height:1.55 }
+ .panel-intro{ font-size:14px; color:var(--ink-soft); line-height:1.55 }
  /* Nothing picked: the model's systems as a list (layer and listed-company count under each). */
- .sys-list{ display:flex; flex-direction:column; gap:5px; margin-top:6px }
+ /* A ruled list: one row a system, a hairline between rows. */
+ .sys-list{ display:flex; flex-direction:column; margin-top:6px; border-top:1px solid var(--line) }
  .sys-row{
- display:grid; grid-template-columns:auto 1fr; column-gap:9px; align-items:center; width:100%; text-align:left;
- background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:8px 10px;
- color:var(--ink); font-family:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+ display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; width:100%; text-align:left;
+ background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:9px 4px;
+ color:var(--ink); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
  }
- .sys-row:hover{ border-color:var(--zc, var(--accent)) }
+ .sys-row:hover{ background:var(--wash) }
  .sys-row .dot{ width:8px; height:8px; border-radius:50%; background:var(--zc, var(--accent)); grid-row:span 2 }
- .sys-row small{ grid-column:2; font-size:10.5px; font-weight:400; color:var(--ink-soft); margin-top:1px }
- .panel h2{ font-size:16.5px; line-height:1.3 }
+ .sys-row small{ grid-column:2; font-size:13px; font-weight:400; color:var(--ink-soft); margin-top:1px }
+ /* Bottlenecks view. The key: a mark and plain words, so the colour never stands alone. A filled
+    square is "sits here" (the loss colour), a hollow one "no effect recorded" (grey). */
+ .bn-key{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; line-height:1.4; color:var(--ink-soft) }
+ .bn-key li{ display:flex; align-items:baseline; gap:8px }
+ .bn-mark{ flex:none; width:10px; height:10px; border-radius:1px; border:2px solid var(--ink-soft); background:transparent; transform:translateY(1px) }
+ .bn-mark.here{ border-color:var(--danger); background:var(--danger) }
+ /* Rows of one height: the sentence on two lines at most, its step on one. */
+ .bn-list{ display:flex; flex-direction:column; margin-top:6px; border-top:1px solid var(--line) }
+ .bn-row{
+ display:flex; flex-direction:column; justify-content:center; gap:2px; width:100%; min-width:0; height:76px; text-align:left;
+ background:transparent; border:0; border-bottom:1px solid var(--line); border-left:2px solid transparent; border-radius:0;
+ padding:6px 4px 6px 8px; color:var(--ink); font-family:inherit; cursor:pointer;
+ }
+ .bn-row:hover{ background:var(--wash) }
+ .bn-row.active{ border-left-color:var(--danger); background:var(--wash) }
+ .bn-name{ font-size:14px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere }
+ .bn-row small{ display:block; font-size:13px; font-weight:400; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+ .bn-detail{ display:flex; flex-direction:column; gap:10px; border-left:2px solid var(--danger); padding-left:12px }
+ .bn-text{ font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere }
+ .bn-group{ display:flex; align-items:baseline; gap:8px; font-size:13px; font-weight:600; color:var(--ink-soft) }
+ .bn-group.here{ color:var(--danger) }
+ .bn-steps{ display:flex; flex-direction:column; margin-top:4px }
+ .bn-step{
+ width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0;
+ padding:7px 4px; color:var(--ink-soft); font-family:inherit; font-size:14px; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;
+ }
+ .bn-step.here{ color:var(--ink); font-weight:600 }
+ .bn-step:hover{ background:var(--wash) }
+ .panel h2{ font-size:20px; line-height:1.25 }
  .zc-tag{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; vertical-align:middle }
- .role{ font-size:12.5px; color:var(--ink-soft); line-height:1.5 }
- .zdesc{ font-size:12.5px; color:var(--ink-soft); line-height:1.55; border-bottom:1px solid var(--line); padding-bottom:12px }
- .chips{ display:flex; flex-direction:column; gap:6px }
+ .role{ font-size:14px; color:var(--ink-soft); line-height:1.5 }
+ .zdesc{ font-size:14px; color:var(--ink-soft); line-height:1.55; border-bottom:1px solid var(--line); padding-bottom:12px }
+ /* The companies of a system (and the lists like it) as ruled rows; the open one carries a gold bar. */
+ .chips{ display:flex; flex-direction:column; border-top:1px solid var(--line) }
  .chip{
- background:var(--chip); border:1px solid var(--line); border-radius:8px; padding:9px 11px;
- cursor:pointer; font-size:12.5px; font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;
+ background:transparent; border:0; border-left:2px solid transparent; border-bottom:1px solid var(--line); border-radius:0; padding:10px 6px 10px 8px;
+ cursor:pointer; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;
  }
  /* Row = [name over exposure][badge][heart]. The text block takes the slack and wraps on its own;
     the badge and the heart (a 40px button on touch, globals.css) keep fixed columns at the end, so
@@ -237,26 +276,26 @@
  .chip > .badge, .chip > .watch-wrap{ flex:none }
  .chip-heart-gap{ flex:none; width:25px }
  @media (pointer: coarse){ .chip-heart-gap{ width:40px } .chip{ padding-right:4px } }
- .chip:hover{border-color:var(--accent)}
- .chip.active{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--chip))}
- .badge{ font-size:9.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 6px; border-radius:5px }
- /* Light tints so the label text keeps 4.5:1 contrast (also on an active chip). */
- .badge.listed{ background:color-mix(in srgb, var(--accent) 14%, var(--chip)); color:var(--accent) }
- .badge.unlisted{ background:color-mix(in srgb, var(--amber) 14%, var(--chip)); color:var(--amber-ink) }
+ .chip:hover{ background:var(--wash) }
+ .chip.active{ border-left-color:var(--gold); background:var(--panel) }
+ /* Listed / unlisted and the header's data note: a plain word in its colour, no pill. */
+ .badge{ font-size:13px; font-weight:500 }
+ .badge.listed{ color:var(--accent) }
+ .badge.unlisted{ color:var(--amber-ink) }
  .supplier-detail{ border-top:1px solid var(--line); padding-top:12px; display:flex; flex-direction:column; gap:12px }
  .supplier-head{ display:flex; align-items:flex-start; gap:10px }
  .supplier-head-title{ flex:1; min-width:0 }
  .nav-arrow{
- flex:none; width:40px; height:40px; border-radius:8px; background:var(--chip); border:1px solid var(--line);
+ flex:none; width:40px; height:40px; border-radius:2px; background:transparent; border:1px solid var(--btn-line);
  color:var(--ink); font-size:17px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
  }
- .nav-arrow:hover{ border-color:var(--accent); color:var(--accent) }
- .nav-arrow:active{ background:color-mix(in srgb, var(--accent) 18%, var(--chip)) }
- .chart-label{ font-size:10px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.5px }
- .fine{ font-size:11px; color:var(--ink-soft); line-height:1.5 }
- .fine a{ color:var(--accent) }
- .unlisted-facts{ display:flex; flex-direction:column; gap:6px; font-size:12.5px; line-height:1.5; padding-left:16px; margin:0 }
- .source-line{ font-size:10.5px; color:var(--ink-soft); border-top:1px dashed var(--line); padding-top:8px }
+ .nav-arrow:hover{ background:var(--wash) }
+ .nav-arrow:active{ background:color-mix(in srgb, var(--accent) 20%, transparent) }
+ .chart-label{ font-size:13px; font-weight:600; color:var(--ink) }
+ .fine{ font-family:var(--sans); font-size:13px; letter-spacing:0; color:var(--ink-soft); line-height:1.5 }
+ .fine a{ color:var(--accent); text-underline-offset:3px }
+ .unlisted-facts{ display:flex; flex-direction:column; gap:6px; font-size:14px; line-height:1.5; padding-left:16px; margin:0 }
+ .source-line{ font-size:13px; color:var(--ink-soft); border-top:1px solid var(--line); padding-top:8px }
  .leader-svg{ position:absolute; inset:0; pointer-events:none; z-index:3 }
  .callout-rail{ position:absolute; display:flex; gap:10px; z-index:4; pointer-events:none }
  .callout-rail.rail-left{ left:12px; top:76px; bottom:96px; flex-direction:column; justify-content:space-evenly; align-items:flex-start }
@@ -266,12 +305,12 @@
  .callout-rail.rail-top{ top:52px; left:12px; right:12px; flex-direction:row; flex-wrap:wrap; justify-content:center }
  .callout-rail.rail-bottom{ bottom:76px; left:12px; right:12px; flex-direction:row; flex-wrap:wrap; justify-content:center }
  .callout{
- pointer-events:auto; cursor:pointer; background:var(--callout-bg); border:1.5px solid var(--zc, var(--line));
- border-radius:9px; padding:8px 12px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:13.5px;
+ pointer-events:auto; cursor:pointer; background:var(--callout-bg); border:1px solid var(--zc, var(--line));
+ border-radius:2px; padding:8px 12px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:13.5px;
  color:var(--ink); white-space:nowrap; backdrop-filter:blur(6px); transition:transform .15s, background .15s, opacity .2s;
  text-align:left; line-height:1.25; margin:0;
  }
- .callout:focus-visible, .mtag:focus-visible, .chip:focus-visible, .panel-handle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px }
+ .callout:focus-visible, .mtag:focus-visible, .chip:focus-visible, .panel-handle:focus-visible{ outline:2px solid var(--gold); outline-offset:2px }
  .callout:hover{ transform:scale(1.05); background:color-mix(in srgb, var(--zc) 20%, var(--callout-bg-strong)) }
  .callout.selected{ background:color-mix(in srgb, var(--zc) 30%, var(--callout-bg-strong)); transform:scale(1.08) }
  .rail-left .callout, .rail-right .callout{ max-width:200px; white-space:normal; line-height:1.25 }
@@ -283,8 +322,8 @@
  .mtag, .callout{ touch-action:none }
  .mtag{
  position:absolute; transform:translate(-50%,-138%); pointer-events:auto; cursor:pointer;
- background:var(--callout-bg-strong); border:1.5px solid var(--zc, var(--line)); border-radius:7px;
- padding:3px 8px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:10.5px; line-height:1.3;
+ background:var(--callout-bg-strong); border:1px solid var(--zc, var(--line)); border-radius:2px;
+ padding:3px 8px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:13px; line-height:1.3;
  color:var(--ink); white-space:nowrap; backdrop-filter:blur(4px); transition:transform .15s, opacity .2s;
  max-width:min(150px, 40vw); display:flex; margin:0;
  /* Hidden until the engine's first frame decides which tags show (it sets opacity inline every
@@ -293,8 +332,8 @@
  }
  .mtag-t{ min-width:0; overflow:hidden; text-overflow:ellipsis }
  /* Set by the engine when the tags can't all fit the strip above the sheet without overlapping:
-    smaller unpicked tags (still at least 9.5px text), so every name stays readable and clear. */
- .mobile-tags.compact .mtag:not(.selected){ font-size:9.5px; padding:2px 6px; max-width:min(128px, 34vw) }
+    tighter unpicked tags (the text keeps its size), so every name stays readable and clear. */
+ .mobile-tags.compact .mtag:not(.selected){ padding:1px 5px; max-width:min(128px, 34vw) }
  .mtag.selected{ background:color-mix(in srgb, var(--zc) 32%, var(--callout-bg-strong)); transform:translate(-50%,-138%) scale(1.08); max-width:calc(100% - 24px) }
  /* Tablets have the width for longer names before truncating. */
  @media (min-width:600px){ .mtag{ max-width:240px } }
@@ -310,14 +349,15 @@
  border-color:color-mix(in srgb, var(--zc, var(--line)) 40%, var(--line));
  }
  .deepdive-btn{
- margin-top:2px; background:color-mix(in srgb, var(--accent) 14%, var(--chip)); border:1px solid var(--accent);
- color:var(--ink); font-family:inherit; font-weight:700; font-size:12px; padding:9px 12px; border-radius:8px; cursor:pointer;
+ margin-top:2px; background:var(--ink); border:1px solid var(--line);
+ color:var(--bg); font-family:inherit; font-weight:600; font-size:14px; padding:9px 12px; border-radius:2px; cursor:pointer;
  }
+ .deepdive-btn:hover{ background:var(--accent); border-color:var(--accent) }
  .compare-btn{
- background:var(--chip); border:1px solid var(--line); border-radius:8px; color:var(--ink-soft);
- font-family:inherit; font-weight:600; font-size:11.5px; padding:7px 11px; cursor:pointer; align-self:flex-start;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px; color:var(--ink);
+ font-family:inherit; font-weight:500; font-size:13px; padding:7px 11px; cursor:pointer; align-self:flex-start;
  }
- .compare-btn:hover{ border-color:var(--accent); color:var(--ink) }
+ .compare-btn:hover{ background:var(--wash) }
 
  /* .watch-* (the watchlist heart button) lives in globals.css, not here — it's
  used on the sector overview page too, which doesn't load this stylesheet. */
@@ -329,18 +369,18 @@
  }
  .compare-box{
  width:100%; max-width:860px; max-height:84vh; display:flex; flex-direction:column;
- background:var(--panel); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
+ background:var(--bg); border:1px solid var(--line); border-radius:3px;
  }
  .compare-head{
  display:flex; align-items:center; justify-content:space-between; gap:12px;
  padding:16px 18px; border-bottom:1px solid var(--line); flex:none;
  }
- .compare-head h2{ font-size:15px; display:flex; align-items:center }
+ .compare-head h2{ font-size:20px; display:flex; align-items:center }
  .compare-table-wrap{ overflow:auto; padding:0 18px 18px }
- .compare-table{ width:100%; border-collapse:collapse; font-size:12px }
+ .compare-table{ width:100%; border-collapse:collapse; font-size:14px }
  .compare-table th{
- position:sticky; top:0; background:var(--panel); text-align:left; font-size:10px; text-transform:uppercase;
- letter-spacing:.5px; color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
+ position:sticky; top:0; background:var(--bg); text-align:left; font-size:13px; font-weight:600;
+ color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
  }
  .compare-table td{ padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink) }
  .compare-table tr:last-child td{ border-bottom:none }
@@ -348,13 +388,13 @@
 
  @media (max-width:700px){
  .compare-box{ max-height:90vh }
- .compare-table{ font-size:11px }
+ .compare-table{ font-size:13px }
  .compare-table td, .compare-table th{ padding:7px 8px }
  /* Phones: the table keeps readable columns and scrolls sideways in its box, the company column
     held on the left with a hairline where the rest passes under it. */
  .compare-table{ min-width:640px }
  .compare-table th:first-child, .compare-table td:first-child{
- position:sticky; left:0; z-index:1; background:var(--panel); min-width:8.5rem; max-width:8.5rem;
+ position:sticky; left:0; z-index:1; background:var(--bg); min-width:8.5rem; max-width:8.5rem;
  }
  /* The edge line: a collapsed table doesn't paint a cell's box-shadow. */
  .compare-table th:first-child::after, .compare-table td:first-child::after{
@@ -377,30 +417,31 @@
  @media (max-width: 1200px) and (min-width: 1001px){
  .rail{ width:156px }
  .panel-wrap{ width:320px }
- .callout{ font-size:12px; padding:6px 9px }
+ .callout{ font-size:13px; padding:6px 9px }
  .rail-left .callout, .rail-right .callout{ max-width:150px }
  }
 
  /* ===== Phone header (the stage/panel layout for phones and tablets follows) ===== */
  @media (max-width: 700px){
- /* Phone: a 46px bar - logo mark, title, short badge, and icon-only buttons. */
+ /* Phone: a 46px bar - the wordmark, title, and icon-only buttons. */
  header{ height:46px; padding:0 10px; gap:8px }
  header .title-block{ gap:8px }
- .brand{ padding:0; width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:14px; letter-spacing:0; border-radius:7px }
- .brand .brand-full{ display:none }
- .brand .brand-mark{ display:block }
+ .brand{ font-size:17px; gap:4px }
+ .brand .brand-dot{ width:5px; height:5px }
+ /* Under 480px the map's own name needs the room: the wordmark shortens to its initial and the gold square. */
+ @media (max-width: 479px){ .brand{ font-size:20px; gap:3px } .brand .brand-rest{ display:none } }
  /* Title may wrap to two lines inside the fixed-height bar instead of truncating. */
- header h1{ font-size:11.5px; letter-spacing:.5px; line-height:1.15; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+ header h1{ font-size:14px; line-height:1.15; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
  /* Provenance badge is dropped on phones (the overview page carries the full data-status note). */
  header .badge{ display:none }
  header .right{ gap:6px }
- .hdr-btn{ padding:0; width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-size:15px }
+ .hdr-btn{ padding:0; width:34px; height:34px; min-height:0; display:flex; align-items:center; justify-content:center; font-size:15px }
  .hdr-btn .lbl{ display:none }
  header .user-nav{ gap:6px }
  /* Direct children only - a bare `.user-nav a` also caught the "My watchlist"
     link inside the account dropdown and squeezed it into a 34px box. */
  header .user-nav > a, header .user-nav > div > button{ width:34px; height:34px }
- .breadcrumb{ font-size:10px; padding:5px 8px; gap:5px }
+ .breadcrumb{ font-size:13px; padding:4px 8px; gap:5px }
  /* "Product ›" is implied on a phone; the room goes to the system's name. */
  .breadcrumb .bc-root{ display:none }
  }
@@ -412,7 +453,7 @@
  &.controls-open .mobile-tags{ opacity:0; pointer-events:none }
  /* Portrait tablets: the sector name may take two lines rather than being cut off. */
  @media (max-width: 1000px) and (min-width: 701px){
- header h1{ font-size:13px; letter-spacing:1px; line-height:1.2; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
+ header h1{ font-size:15px; line-height:1.2; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden }
  }
  /* Phones/tablets close from the bottom sheet's handle instead, and the name heads the sheet. */
  @media (max-width: 1000px){ .panel-bar{ display:none } .panel .zone-title{ display:block } }
@@ -421,24 +462,22 @@
  .mobile-tags{ display:block }
  .app{ flex-direction:column; position:relative }
  .controls-btn{ display:flex }
- /* Layers / Systems / Camera float over the stage (opened from .controls-btn) instead of
+ /* What if / Systems / Bottlenecks / Camera float over the stage (opened from .controls-btn) instead of
     stacking above it - the stage keeps the whole screen under the thin header. */
  .rail{
  display:none; position:absolute; top:52px; left:8px; right:56px; z-index:8; width:auto; max-width:560px;
  flex-direction:row; flex-wrap:wrap; align-items:center; overflow-x:hidden; overflow-y:auto;
- max-height:calc(100% - 130px); border:1px solid var(--line); border-radius:14px; padding:10px; gap:6px;
- background:var(--callout-bg-strong); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:var(--shadow);
+ max-height:calc(100% - 130px); border:1px solid var(--line); border-radius:2px; padding:10px; gap:6px;
+ background:var(--bg);
  }
  &.controls-open .rail{ display:flex }
  .rail-label{ display:none }
- .layer-slider-wrap{ display:none }
- .layer-btns{ display:flex; flex-direction:row; flex-wrap:wrap; flex:1 1 100%; gap:6px }
- .layer-btn{ flex:none; width:auto; white-space:nowrap; padding:6px 8px; font-size:11.5px; gap:6px }
- .layer-btn .n{ width:16px; height:16px; font-size:9.5px }
+ .bn-btn{ flex:1 1 100%; margin-top:6px; padding:7px 10px }
+ .scn-btn{ max-width:100% }
  .zone-more-btn{
  display:flex; align-items:center; justify-content:space-between; gap:8px; flex:1 1 100%;
- background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:7px 10px; margin-top:6px;
- color:var(--ink); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; text-align:left;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 10px; margin-top:6px;
+ color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; text-align:left;
  }
  .zone-more-btn .chev{ color:var(--ink-soft); transition:transform .15s; flex:none }
  .zone-more-btn.open .chev{ transform:rotate(180deg) }
@@ -448,18 +487,18 @@
  }
  .zone-btns.expanded{ display:flex }
  /* Chips wrap their own label (up to 2 lines, base rule) rather than clipping it mid-word. */
- .zone-btn{ flex:0 1 auto; width:auto; max-width:100%; white-space:normal; padding:6px 8px; font-size:10.5px }
+ .zone-btn{ flex:0 1 auto; width:auto; max-width:100%; white-space:normal; padding:6px 8px; font-size:13px }
  .zone-btn span:last-child{ max-width:none }
  .view-grid{
  display:flex; flex-wrap:wrap; flex:1 1 100%; gap:6px;
  padding:6px 0 0; margin:2px 0 0; border-left:none; border-top:1px solid var(--line);
  }
- .view-btn{ flex:none; white-space:nowrap; padding:6px 8px; font-size:10.5px }
+ .view-btn{ flex:none; white-space:nowrap; padding:6px 9px; font-size:13px }
  .stage{ flex:1; min-height:0 }
  .panel-wrap{
  position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; height:auto; max-height:72vh;
- border-left:none; border-top:1px solid var(--line); border-radius:16px 16px 0 0; z-index:20;
- box-shadow:var(--shadow); transition:transform .28s cubic-bezier(.22,.7,.32,1); transform:translateY(0);
+ border-left:none; border-top:1px solid var(--line); border-radius:0; z-index:20;
+ transition:transform .28s cubic-bezier(.22,.7,.32,1); transform:translateY(0);
  }
  .panel-wrap.collapsed{ transform:translateY(calc(100% - 52px)) }
  /* Opened by a pick: only the top ~40% of the screen's height shows, so the selected part
@@ -474,7 +513,7 @@
  .panel-handle{
  display:flex; align-items:center; justify-content:center; gap:8px; position:relative; flex:none;
  padding:14px 52px 10px; cursor:pointer; border-bottom:1px solid var(--line); touch-action:none; user-select:none;
- font-size:11.5px; color:var(--ink-soft); text-align:center; white-space:nowrap; overflow:hidden;
+ font-size:13px; color:var(--ink-soft); text-align:center; white-space:nowrap; overflow:hidden;
  }
  .panel-handle-text{ min-width:0; overflow:hidden; text-overflow:ellipsis }
  .panel-handle .grip{ position:absolute; top:6px; left:50%; transform:translateX(-50%); width:36px; height:4px; border-radius:2px; background:var(--line) }
@@ -503,10 +542,10 @@
    distinct grey (see `.stage` below), since relighting every sector's three.js materials for a white
    backdrop is a separate job. */
 :root[data-theme="light"] .nr-explorer {
- --chip:color-mix(in srgb, var(--accent) 11%, var(--bg)); --callout-bg:rgba(255,253,246,.9); --callout-bg-strong:rgba(255,253,246,.95);
+ --callout-bg:rgba(255,255,255,.9); --callout-bg-strong:rgba(255,255,255,.95);
 }
 /* The stage viewport in light mode: a pale, cool studio-grey sweep (like a
-   product-photography backdrop) - light enough to sit with the cream chrome,
+   product-photography backdrop) - light enough to sit with the white chrome,
    but cool and slightly darker toward the edges so white bodies (the car, the
    airliner) and the coloured systems both keep their contrast. The models
    render in full colour; the engine matches its fog to this backdrop. */
@@ -520,34 +559,39 @@
 .nr-explorer {
  .mtag[data-impact="headwind"], .callout[data-impact="headwind"] { border-color:#E8705E; box-shadow:0 0 0 1px #E8705E inset }
  .mtag[data-impact="tailwind"], .callout[data-impact="tailwind"] { border-color:#3FBF8A; box-shadow:0 0 0 1px #3FBF8A inset }
+ /* Not affected (a picked bottleneck's other steps): plain grey, whatever the system's own colour. */
+ .mtag[data-impact="neutral"], .callout[data-impact="neutral"] { border-color:color-mix(in srgb, var(--ink-soft) 45%, var(--line)); color:var(--ink-soft) }
  .scn-more{ display:none; margin-top:6px }
  .scn-list{ display:flex; flex-direction:column; gap:5px }
  .scn-btn{
-  text-align:left; background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:7px 9px;
-  color:var(--ink-soft); font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer; line-height:1.35;
+  text-align:left; background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 9px;
+  color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer; line-height:1.35;
   transition:border-color .15s, background .15s;
  }
- .scn-btn:hover{ border-color:var(--accent); color:var(--ink) }
- .scn-btn.active{ background:color-mix(in srgb, var(--accent) 18%, var(--chip)); border-color:var(--accent); color:var(--ink) }
- .scn-btn small{ display:block; font-weight:400; font-size:10.5px; color:var(--ink-soft) }
+ .scn-btn:hover{ background:var(--wash) }
+ .scn-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
+ .scn-btn small{ display:block; font-weight:400; font-size:13px; color:var(--ink-soft) }
+ .scn-btn.active small{ color:inherit }
  /* Desktop: bottom-centre of the stage, clear of the callout rails (top-left, it sat on the
     first top callout). Phones/tablets put it under the breadcrumb, where tags are kept off. */
  .scn-pill{
   position:absolute; bottom:16px; left:50%; transform:translateX(-50%); z-index:6; display:flex; align-items:center; gap:8px; max-width:calc(100% - 70px);
-  background:var(--callout-bg-strong); border:1px solid var(--accent); border-radius:999px; padding:5px 10px;
-  color:var(--ink); font:inherit; font-size:11px; font-weight:600; cursor:pointer; backdrop-filter:blur(6px);
+  background:var(--callout-bg-strong); border:1px solid var(--btn-line); border-radius:2px; padding:5px 10px;
+  color:var(--ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer; backdrop-filter:blur(6px);
  }
  .scn-pill span:first-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
  .scn-pill b{ color:var(--accent); font-size:14px; line-height:1 }
- .scn-clear{ margin-top:2px; background:none; border:none; color:var(--accent); font:inherit; font-size:11px; font-weight:600; cursor:pointer; text-align:left; padding:2px 0 }
+ .scn-clear{ margin-top:2px; background:none; border:none; color:var(--ink); font:inherit; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; text-align:left; padding:2px 0 }
+ .scn-clear:hover{ color:var(--accent) }
  .scn-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; text-align:left;
-  background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:7px 9px; color:var(--ink); font-family:inherit; font-size:12px; cursor:pointer }
- .scn-row:hover{ border-color:var(--accent) }
- .scn-row small{ display:block; color:var(--ink-soft); font-size:10.5px; margin-top:1px }
- .scn-tag{ flex:none; font-size:9.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; padding:2px 6px; border-radius:5px }
- .scn-tag.headwind{ background:color-mix(in srgb, #E8705E 24%, var(--chip)); color:var(--danger) }
- .scn-tag.tailwind{ background:color-mix(in srgb, #3FBF8A 24%, var(--chip)); color:#2E9E71 }
- .scn-banner{ border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:11.5px; line-height:1.5; color:var(--ink-soft); background:var(--panel-2) }
+  background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:9px 4px; color:var(--ink); font-family:inherit; font-size:14px; cursor:pointer }
+ .scn-row:hover{ background:var(--wash) }
+ .scn-row small{ display:block; color:var(--ink-soft); font-size:13px; margin-top:1px }
+ /* Headwind / tailwind: a plain word in the loss or gain colour. */
+ .scn-tag{ flex:none; font-size:13px; font-weight:600 }
+ .scn-tag.headwind{ color:var(--danger) }
+ .scn-tag.tailwind{ color:var(--pos) }
+ .scn-banner{ border-left:2px solid var(--gold); padding:2px 0 2px 10px; font-size:13px; line-height:1.5; color:var(--ink-soft) }
  .scn-banner b{ color:var(--ink) }
 
  /* Phones/tablets: scenarios collapse behind one dropdown button, like Systems. */
@@ -555,7 +599,7 @@
   .scn-more{ display:flex }
   .scn-list{ display:none; flex-direction:row; flex-wrap:wrap; flex:1 1 100%; padding:6px 0 0; border-top:1px solid var(--line) }
   .scn-list.expanded{ display:flex }
-  .scn-btn{ flex:none; padding:6px 8px; font-size:10.5px }
+  .scn-btn{ flex:none; padding:6px 9px; font-size:13px }
   .scn-clear{ flex:1 1 100% }
   .scn-pill{ bottom:auto; top:52px; left:12px; transform:none }
  }
@@ -567,12 +611,12 @@
  .heat-stage .scn-pill{ position:static; transform:none; align-self:flex-start; margin:10px 14px 0; max-width:calc(100% - 28px) }
  .heat-stage-inner{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:12px; padding:12px 14px 16px }
  .heat-top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
- .heat-summary{ margin:0; min-width:0; font-size:12.5px; color:var(--ink-soft) }
+ .heat-summary{ margin:0; min-width:0; font-size:14px; color:var(--ink-soft) }
  .heat-summary b{ color:var(--ink); font-weight:600 }
- .heat-ranges{ display:flex; flex:none; gap:2px; border:1px solid var(--line); border-radius:999px; padding:2px }
- .heat-ranges button{ min-height:28px; border:none; border-radius:999px; padding:0 10px; background:none; color:var(--ink-soft); font:inherit; font-size:11.5px; font-weight:600; cursor:pointer }
- .heat-ranges button:hover{ color:var(--ink) }
- .heat-ranges button[aria-pressed="true"]{ background:var(--accent); color:var(--bg) }
+ .heat-ranges{ display:flex; flex:none; gap:4px }
+ .heat-ranges button{ min-height:30px; border:1px solid var(--btn-line); border-radius:2px; padding:0 9px; background:none; color:var(--ink); font:inherit; font-size:13px; font-weight:500; font-variant-numeric:tabular-nums; cursor:pointer }
+ .heat-ranges button:hover{ background:var(--wash) }
+ .heat-ranges button[aria-pressed="true"]{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
  .heat-groups{ display:flex; flex-direction:column; gap:12px }
  .heat-group{ display:flex; flex-direction:column; gap:5px; transition:opacity .2s }
  /* Another industry picked, or one a scenario leaves untouched: faded back but still readable and tappable. */
@@ -580,40 +624,40 @@
  .heat-group.dim:hover{ opacity:.75 }
  .heat-group-head{
   display:flex; align-items:center; gap:6px; width:100%; min-height:28px; padding:2px 8px 2px 0; text-align:left;
-  background:none; border:none; border-radius:6px; color:var(--ink); font:inherit; cursor:pointer;
+  background:none; border:none; border-radius:2px; color:var(--ink); font:inherit; cursor:pointer;
  }
  .heat-group-head .dot{ width:9px; height:9px; border-radius:50%; flex:none; background:var(--zc) }
  .heat-group-head{ flex-wrap:wrap; row-gap:3px }
- .heat-group-head .name{ font-size:11px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; min-width:0 }
- .heat-group-head .count{ font-weight:400; letter-spacing:0; color:var(--ink-soft); white-space:nowrap }
- .heat-group-head .avg{ margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--ink-soft) }
+ .heat-group-head .name{ font-size:14px; font-weight:600; min-width:0 }
+ .heat-group-head .count{ font-weight:400; color:var(--ink-soft); white-space:nowrap }
+ .heat-group-head .avg{ margin-left:auto; font-variant-numeric:tabular-nums; font-size:13px; font-weight:600; color:var(--ink-soft) }
  .heat-group-head:hover .name, .heat-group.hover .heat-group-head .name{ color:var(--accent) }
  .heat-group.picked .heat-group-head{ background:color-mix(in srgb, var(--zc) 16%, transparent); padding-left:8px }
  .heat-grid{
   list-style:none; margin:0; padding:0; display:grid; grid-auto-flow:row dense; gap:4px;
-  grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); grid-auto-rows:62px;
+  grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); grid-auto-rows:68px;
  }
  .heat-grid li{ min-width:0 }
  .heat-grid li.s2{ grid-column:span 2 }
  .heat-grid li.s3{ grid-column:span 2; grid-row:span 2 }
  .heat-tile{
   display:flex; flex-direction:column; gap:2px; width:100%; height:100%; overflow:hidden; padding:6px 7px; text-align:left;
-  border:1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius:7px; color:var(--ink); font:inherit; cursor:pointer;
+  border:1px solid color-mix(in srgb, var(--line) 60%, transparent); border-radius:2px; color:var(--ink); font:inherit; cursor:pointer;
   transition:border-color .15s, box-shadow .15s;
  }
  .heat-tile:hover{ border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) }
- .heat-tile:focus-visible{ outline:2px solid var(--accent); outline-offset:1px }
+ .heat-tile:focus-visible{ outline:2px solid var(--gold); outline-offset:1px }
  .heat-tile[aria-pressed="true"]{ border-color:var(--accent); box-shadow:0 0 0 2px var(--accent) }
  .heat-tile.headwind{ box-shadow:inset 0 0 0 2px #E8705E }
  .heat-tile.tailwind{ box-shadow:inset 0 0 0 2px #3FBF8A }
- .heat-tile .nm{ flex:none; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:11px; font-weight:600; line-height:1.2; word-break:break-word }
+ .heat-tile .nm{ flex:none; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:13px; font-weight:600; line-height:1.2; word-break:break-word }
  /* The big indices' small tiles: a word too long for the tile is hyphenated ("Carbo-rundum"), not cut mid-word. */
  .heat-groups.big .heat-tile .nm{ word-break:normal; overflow-wrap:break-word; -webkit-hyphens:auto; hyphens:auto }
- .heat-tile .v{ margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:-.2px }
- .heat-grid li.s3 .heat-tile .nm{ font-size:13px }
+ .heat-tile .v{ margin-top:auto; font-variant-numeric:tabular-nums; font-size:13px; font-weight:600 }
+ .heat-grid li.s3 .heat-tile .nm{ font-size:14px }
  .heat-grid li.s3 .heat-tile .v{ font-size:16px }
  .heat-tile .na{ font-weight:400; color:var(--ink-soft) }
- .heat-tile .sk{ display:inline-block; width:34px; height:10px; border-radius:3px; background:color-mix(in srgb, var(--line) 80%, transparent); animation:nr-pulse 1.4s ease-in-out infinite }
+ .heat-tile .sk{ display:inline-block; width:34px; height:10px; border-radius:1px; background:color-mix(in srgb, var(--line) 80%, transparent); animation:nr-pulse 1.4s ease-in-out infinite }
  .heat-foot{ padding-top:2px }
  @media (max-width: 1000px){
   /* The round controls button sits at the stage's top-right corner (no reset button here). */
@@ -621,55 +665,54 @@
   .heat-top{ padding-right:48px }
   .heat-stage .scn-pill{ margin-right:60px; max-width:calc(100% - 74px) }
   .heat-stage-inner{ padding:10px 10px 96px }
-  .heat-grid{ grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); grid-auto-rows:60px }
+  .heat-grid{ grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); grid-auto-rows:66px }
   .heat-tile{ padding:5px 6px }
-  .heat-tile .nm{ font-size:10.5px }
  }
 }
 /* ---- Macro what-ifs (the Nifty 50): grouped multi-select scenarios, the combined panel ---- */
 .nr-explorer {
  .heat-switches{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end }
- .heat-note{ margin:0; font-size:11px; color:var(--ink-soft) }
- .scn-tag.mixed{ background:var(--chip); color:var(--ink-soft) }
+ .heat-note{ margin:0; font-size:13px; color:var(--ink-soft) }
+ .scn-tag.mixed{ color:var(--ink-soft) }
  .scn-list.grouped{ gap:4px }
- .scn-sec{ border:1px solid var(--line); border-radius:8px; background:var(--panel) }
+ .scn-sec{ border:1px solid var(--btn-line); border-radius:2px }
  .scn-sec > summary{
   display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; list-style:none;
-  padding:7px 9px; font-size:11px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft);
+  padding:7px 9px; font-size:13px; font-weight:500; color:var(--ink);
  }
  .scn-sec > summary::-webkit-details-marker{ display:none }
  .scn-sec > summary::after{ content:"\25BE"; font-size:10px; transition:transform .15s }
  .scn-sec[open] > summary::after{ transform:rotate(180deg) }
- .scn-sec > summary b{ margin-left:auto; min-width:18px; padding:0 5px; border-radius:9px; background:var(--accent); color:var(--bg); font-size:10px; text-align:center }
+ .scn-sec > summary b{ margin-left:auto; min-width:18px; padding:0 5px; border-radius:2px; background:var(--ink); color:var(--bg); font-size:13px; font-variant-numeric:tabular-nums; text-align:center }
  .scn-sec[open] > summary{ color:var(--ink) }
  .scn-sec > .scn-btn{ display:flex; align-items:flex-start; gap:7px; width:calc(100% - 12px); margin:0 6px 5px }
- .scn-check{ flex:none; width:13px; height:13px; margin-top:1px; border:1.5px solid var(--ink-soft); border-radius:3px }
- .scn-btn.active .scn-check{ background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 2px var(--chip) }
+ .scn-check{ flex:none; width:13px; height:13px; margin-top:2px; border:1.5px solid var(--ink-soft); border-radius:1px }
+ .scn-btn.active .scn-check{ background:var(--gold); border-color:var(--bg) }
  .macro-picked{ display:flex; flex-direction:column; gap:5px; padding-bottom:12px; border-bottom:1px solid var(--line) }
- .macro-chip{ display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--chip); border:1px solid var(--line); border-radius:7px; padding:6px 6px 6px 9px; font-size:12px; color:var(--ink) }
- .macro-chip small{ display:block; font-size:9.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--ink-soft) }
- .macro-chip button{ flex:none; width:26px; height:26px; border:none; border-radius:50%; background:none; color:var(--ink-soft); font-size:16px; cursor:pointer }
+ .macro-chip{ display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid var(--line); border-radius:2px; padding:6px 6px 6px 9px; font-size:14px; color:var(--ink) }
+ .macro-chip small{ display:block; font-size:13px; font-weight:500; color:var(--ink-soft) }
+ .macro-chip button{ flex:none; width:32px; height:32px; border:1px solid var(--btn-line); border-radius:2px; background:none; color:var(--ink); font-size:16px; cursor:pointer }
  .macro-chip button:hover{ color:var(--danger) }
- .macro-split{ display:flex; height:8px; margin-top:6px; border-radius:4px; overflow:hidden; background:var(--chip) }
+ .macro-split{ display:flex; height:8px; margin-top:6px; overflow:hidden; background:var(--panel-2) }
  .macro-split .hw{ background:#E8705E }
  .macro-split .tw{ background:#3FBF8A }
  .macro-split .nt{ background:var(--line) }
- .macro-episodes{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:11.5px; color:var(--ink-soft) }
+ .macro-episodes{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--ink-soft) }
  .macro-episodes b{ color:var(--ink) }
- .macro-episodes small{ display:block; margin-top:1px; font-size:10.5px }
- .macro-rank{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; gap:4px }
- .macro-rank li.gap{ margin-top:10px; padding-top:8px; border-top:1px dashed var(--line) }
+ .macro-episodes small{ display:block; margin-top:1px; font-size:13px }
+ .macro-rank{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; border-top:1px solid var(--line) }
+ .macro-rank li.gap{ margin-top:14px; border-top:1px solid var(--line) }
  .macro-rank .scn-row{ gap:8px }
- .macro-rank .rk{ flex:none; width:20px; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-soft); text-align:right }
+ .macro-rank .rk{ flex:none; width:20px; font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink-soft); text-align:right }
  .macro-rank .nm{ flex:1; min-width:0 }
- .macro-rank .vs{ flex:none; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700 }
- .macro-rank .vs.up{ color:#2E9E71 }
+ .macro-rank .vs{ flex:none; font-variant-numeric:tabular-nums; font-size:14px; font-weight:600 }
+ .macro-rank .vs.up{ color:var(--pos) }
  .macro-rank .vs.down{ color:var(--danger) }
  @media (max-width: 1000px){
   /* The open menu sits above the bottom sheet (20), which covered its lower sections once a pick had opened it. */
   &.controls-open .rail{ z-index:21 }
   .scn-list.grouped.expanded{ flex-direction:column; flex-wrap:nowrap }
-  .scn-sec > .scn-btn{ font-size:11px }
+  .scn-sec > .scn-btn{ font-size:13px }
  }
 }
 
@@ -680,10 +723,9 @@
 /* Touch screens: rail controls at least 36px tall for a reliable tap - on phones and tablets,
    and on a tablet held sideways, which gets the desktop rail. Mouse users keep the dense rail. */
 @media (pointer: coarse) {
- .nr-explorer :is(.layer-btn, .view-btn, .zone-more-btn, .zone-btn, .scn-btn, .compare-btn){ min-height:36px }
+ .nr-explorer :is(.view-btn, .zone-more-btn, .zone-btn, .scn-btn, .bn-btn, .bn-step, .compare-btn){ min-height:40px }
  /* The stage's round zoom-out and controls buttons: a full 40px target for a thumb. */
  .nr-explorer :is(.reset-btn, .controls-btn){ width:40px; height:40px }
- .nr-explorer input[type="range"]{ height:36px }
 }
 
 /* Keyframes can't live inside the nested .nr-explorer block (the CSS compiler drops them there). */
@@ -697,54 +739,54 @@
  header h1.map-title{ display:flex; min-width:0; max-width:100%; overflow:visible; -webkit-line-clamp:unset; white-space:nowrap; font-size:inherit; letter-spacing:normal; line-height:normal }
  .map-switch-btn{
   display:flex; align-items:center; gap:7px; min-width:0; max-width:100%;
-  background:transparent; border:1px solid var(--btn-line); border-radius:8px; padding:4px 8px 4px 10px;
+  background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:4px 8px 4px 10px;
   color:var(--ink); cursor:pointer; font:inherit; text-align:left;
  }
- .map-switch-btn:hover, .map-switch-btn[aria-expanded="true"]{ background:color-mix(in srgb, var(--accent) 10%, transparent); border-color:var(--accent) }
+ .map-switch-btn:hover, .map-switch-btn[aria-expanded="true"]{ background:var(--wash) }
  .map-switch-btn .t{
-  font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:15px; letter-spacing:1.6px; text-transform:uppercase;
+  font-family:var(--serif); font-weight:600; font-size:18px; letter-spacing:-.01em; line-height:1.3;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;
  }
  .map-switch-btn .chev{ flex:none; color:var(--accent); transition:transform .15s }
  .map-switch-btn[aria-expanded="true"] .chev{ transform:rotate(180deg) }
  @media (max-width: 1000px) and (min-width: 701px){
-  .map-switch-btn .t{ font-size:13px; letter-spacing:1px; line-height:1.2; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2 }
+  .map-switch-btn .t{ font-size:15px; line-height:1.2; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2 }
  }
  @media (max-width: 700px){
-  .map-switch-btn{ padding:3px 6px 3px 8px; gap:5px; border-radius:7px }
-  .map-switch-btn .t{ font-size:11.5px; letter-spacing:.5px; line-height:1.15; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2 }
+  .map-switch-btn{ padding:3px 6px 3px 8px; gap:5px }
+  .map-switch-btn .t{ font-size:14px; line-height:1.15; white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2 }
  }
 
  .map-switch-backdrop{ display:none }
  .map-switch-panel{
   position:absolute; top:calc(100% + 8px); left:0; z-index:2; width:340px; max-width:calc(100vw - 32px);
   display:flex; flex-direction:column; gap:8px; padding:10px;
-  background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow), 0 8px 24px -12px rgba(0,0,0,.35);
+  background:var(--bg); border:1px solid var(--line); border-radius:2px;
   outline:none;
  }
  .map-switch-grab{ display:none }
- .map-switch-head{ display:none; align-items:center; justify-content:space-between; gap:8px; font-family:'Space Grotesk',Arial,sans-serif; font-size:14px; font-weight:700; color:var(--ink) }
+ .map-switch-head{ display:none; align-items:center; justify-content:space-between; gap:8px; font-family:var(--serif); font-size:20px; font-weight:600; color:var(--ink) }
  .map-switch-close{
-  flex:none; width:34px; height:34px; border-radius:50%; background:var(--chip); border:1px solid var(--btn-line);
-  color:var(--ink); font-size:18px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  flex:none; width:40px; height:40px; border-radius:2px; background:transparent; border:1px solid var(--btn-line);
+  color:var(--ink); font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;
  }
  .map-switch-search{
-  width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:8px 10px;
-  color:var(--ink); font-family:inherit; font-size:13px; outline:none;
+  width:100%; background:var(--bg); border:1px solid var(--line); border-radius:2px; padding:8px 10px;
+  color:var(--ink); font-family:inherit; font-size:14px; outline:none;
  }
  .map-switch-search:focus{ border-color:var(--accent) }
  .map-switch-search::placeholder{ color:var(--ink-soft) }
  .map-switch-list{ max-height:min(420px, calc(100dvh - 140px)); overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:2px }
- .map-switch-group{ padding:8px 8px 4px; font-size:10.5px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--ink-soft) }
+ .map-switch-group{ padding:10px 8px 4px; font-size:13px; font-weight:600; color:var(--ink-soft) }
  .map-switch-opt{
-  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:7px;
-  font-size:13px; color:var(--ink); cursor:pointer; border:1px solid transparent;
+  display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:2px;
+  font-size:14px; color:var(--ink); cursor:pointer; border-left:2px solid transparent;
  }
- .map-switch-opt.active{ background:color-mix(in srgb, var(--accent) 12%, var(--chip)) }
- .map-switch-opt.current{ border-color:var(--accent) }
- .map-switch-opt.current .nm{ font-weight:700 }
- .map-switch-opt .cur{ flex:none; font-size:10px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--accent) }
- .map-switch-empty{ margin:0; padding:14px 10px; font-size:12.5px; color:var(--ink-soft) }
+ .map-switch-opt.active{ background:var(--wash) }
+ .map-switch-opt.current{ border-left-color:var(--gold) }
+ .map-switch-opt.current .nm{ font-weight:600 }
+ .map-switch-opt .cur{ flex:none; font-size:13px; font-weight:500; color:var(--ink-soft) }
+ .map-switch-empty{ margin:0; padding:14px 10px; font-size:14px; color:var(--ink-soft) }
  @media (pointer: coarse){ .map-switch-opt{ min-height:42px } }
 
  /* Phones: the same list as a bottom sheet over a dimmed screen. */
@@ -752,7 +794,7 @@
   .map-switch-backdrop{ display:block; position:fixed; inset:0; z-index:1; background:rgba(0,0,0,.45) }
   .map-switch-panel{
    position:fixed; top:auto; left:0; right:0; bottom:0; width:auto; max-width:none; max-height:82dvh;
-   border-radius:16px 16px 0 0; border-bottom:none; padding:6px 16px calc(14px + env(safe-area-inset-bottom,0px));
+   border-radius:0; border-width:1px 0 0; padding:6px 16px calc(14px + env(safe-area-inset-bottom,0px));
   }
   .map-switch-grab{ display:block; align-self:center; width:40px; height:4px; border-radius:2px; background:var(--line); margin:2px 0 4px }
   .map-switch-head{ display:flex }

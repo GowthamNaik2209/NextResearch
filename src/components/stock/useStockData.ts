@@ -35,10 +35,11 @@ function peekStock(ticker: string): StockApi | null {
 }
 
 // The authored supplier record never changes during a visit, so cache it for the page's life.
-// `from` names one sector's record (a sector page's card); without it, the company's home record.
+// `from` names one sector's record (a sector page's card; with no `key`, that sector's record of
+// the ticker when it has one); without it, the company's home record.
 const supplierReqs = new Map<string, Promise<SectorSupplier | null>>();
-export function fetchSupplier(ticker: string, from?: { sector: string; key: string }): Promise<SectorSupplier | null> {
-  const query = from ? `?${new URLSearchParams({ sector: from.sector, key: from.key })}` : "";
+export function fetchSupplier(ticker: string, from?: { sector: string; key?: string }): Promise<SectorSupplier | null> {
+  const query = from ? `?${new URLSearchParams(from.key ? { sector: from.sector, key: from.key } : { sector: from.sector })}` : "";
   const id = ticker + query;
   let p = supplierReqs.get(id);
   if (!p) {

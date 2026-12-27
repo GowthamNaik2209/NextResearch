@@ -81,7 +81,7 @@ export default async function IdeaPage({ params }: { params: Promise<{ id: strin
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl lg:max-w-page flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14">
         {statsLoading && <ProjectionStatsPending />}
-        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-xs font-semibold text-accent hover:underline pointer-coarse:min-h-9">
+        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-sm text-ink-soft underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
           &larr; Rule-based baskets
         </Link>
         <BasketDetail
@@ -125,16 +125,16 @@ function EmptyToday({ title, blurb, rule, awaiting }: { title: string; blurb: st
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 px-5 pt-6 pb-14 sm:py-14">
-        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-xs font-semibold text-accent hover:underline pointer-coarse:min-h-9">
+        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-sm text-ink-soft underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
           &larr; Rule-based baskets
         </Link>
-        <h1 className="font-display text-2xl font-bold text-ink">{title}</h1>
-        <p className="max-w-xl text-sm leading-relaxed text-ink-soft">{blurb}</p>
-        <div className="flex max-w-xl flex-col gap-1 rounded-lg border border-line px-3 py-2.5">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-ink-soft">The rule</h2>
-          <p className="text-sm leading-relaxed text-ink">{rule}</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        <p className="max-w-xl text-base leading-relaxed text-ink-soft">{blurb}</p>
+        <div className="flex max-w-xl flex-col gap-1 border-t border-b border-line border-t-ink py-3">
+          <h2 className="eyebrow">The rule</h2>
+          <p className="text-base leading-relaxed text-ink">{rule}</p>
         </div>
-        <p className="max-w-xl text-sm leading-relaxed text-ink-soft">
+        <p className="max-w-xl text-base leading-relaxed text-ink-soft">
           {awaiting ?? "No covered company meets this rule today."} The list is re-ranked after each trading day.
         </p>
       </main>
@@ -148,11 +148,11 @@ function Updating() {
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-3 px-5 pt-6 pb-14 sm:py-14">
-        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-xs font-semibold text-accent hover:underline pointer-coarse:min-h-9">
+        <Link href="/baskets#ideas" className="-my-1 inline-flex min-h-8 items-center self-start text-sm text-ink-soft underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
           &larr; Rule-based baskets
         </Link>
-        <h1 className="font-display text-2xl font-bold text-ink">Today&rsquo;s list is being updated</h1>
-        <p className="max-w-xl text-sm leading-relaxed text-ink-soft">The rule-based baskets are re-ranked from the latest closing prices. Reload in a minute to see this one.</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Today&rsquo;s list is being updated</h1>
+        <p className="max-w-xl text-base leading-relaxed text-ink-soft">The rule-based baskets are re-ranked from the latest closing prices. Reload in a minute to see this one.</p>
       </main>
       <SiteFooter />
     </>

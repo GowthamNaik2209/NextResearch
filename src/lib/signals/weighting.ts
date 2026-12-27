@@ -7,6 +7,15 @@ export type SignalWeighting = { scheme: "equal" | "mcap" | "custom"; weights?: R
 
 export const EQUAL: SignalWeighting = { scheme: "equal" };
 
+/**
+ * The weighting a backtest runs at: the one picked on the tester, else the basket's saved one.
+ * Custom is the basket's own %, so it can only be picked for a basket saved with them.
+ */
+export function pickWeighting(saved: SignalWeighting, asked?: SignalWeighting["scheme"]): SignalWeighting {
+  if (!asked || asked === saved.scheme || asked === "custom") return saved;
+  return { scheme: asked };
+}
+
 export const WEIGHTING_LABEL: Record<SignalWeighting["scheme"], string> = { equal: "Equal", mcap: "Market cap", custom: "Your own %" };
 
 /**

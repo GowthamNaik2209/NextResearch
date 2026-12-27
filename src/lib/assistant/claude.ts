@@ -14,10 +14,10 @@ export type Reply = Pick<Beta, "content" | "stop_reason" | "usage">;
 /** One request to the model; tests pass a stand-in. `last`: no more lookups, answer now. */
 export type Send = (messages: Msg[], o: { last: boolean; signal: AbortSignal }) => Promise<Reply>;
 
-export const ASK_MODELS = ["claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5"] as const;
+export const ASK_MODELS = ["claude-opus-5-6", "claude-opus-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"] as const;
 export type AskModel = (typeof ASK_MODELS)[number];
-/** The model readers get: the cheapest first (owner, 22 Dec 2026). scripts/ask-compare.ts puts the same questions to any of them. */
-export const MODEL: AskModel = "claude-haiku-5-5";
+/** The model readers get: Opus 5.5 (owner, 27 Dec 2026: few users and a 20-a-day cap; Haiku 5.5 before). scripts/ask-compare.ts puts the same questions to any of them. */
+export const MODEL: AskModel = "claude-opus-5-5";
 
 export const aiConfigured = () => !!process.env.ANTHROPIC_API_KEY;
 

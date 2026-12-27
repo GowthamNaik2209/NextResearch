@@ -745,9 +745,12 @@
     "baskets": [
       {
         "name": "IT leaders",
-        "ret": null
+        "ret": null,
+        "week": 1.12,
+        "month": 5.05
       }
     ],
+    "basketsAsOf": "2026-12-04",
     "ahead": [
       {
         "day": "2026-12-11",

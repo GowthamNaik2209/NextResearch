@@ -5,11 +5,12 @@ import { notFound, redirect } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd, breadcrumbLd, itemListLd, webPageLd } from "@/components/JsonLd";
-import { Txt, dayLong, dayMid } from "@/components/daily/ui";
+import { LINK, Txt, dayLong, dayMid } from "@/components/daily/ui";
 import { coversFor } from "@/lib/daily/dates";
 import { listEditions } from "@/lib/daily/read";
 import { byMonth, pickEdition, validDay } from "@/lib/daily/archive";
 import { dailyEnabled } from "@/lib/daily/enabled";
+import { displayLine } from "@/lib/daily/display";
 import { NOT_FOUND_METADATA, UNAVAILABLE_ROBOTS, shareMeta } from "@/lib/site";
 
 // Every published edition, newest first. Dynamic: a new edition joins the list at midnight IST.
@@ -62,12 +63,12 @@ export default async function EditionsPage({ searchParams }: Props) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-14 pt-6 text-body sm:px-5">
-        <h1 className="font-display text-sec font-bold">All editions of NextResearch Daily</h1>
-        <p className="mt-2 max-w-[66ch] text-ink-soft">
+      <main className="mx-auto w-full min-w-0 max-w-page flex-1 px-4 pb-14 pt-6 text-body [--daily-label:0.875rem] sm:px-5 sm:pt-8">
+        <h1 className="border-y border-t-4 border-double border-ink pb-3 pt-2.5 font-display text-lead font-semibold tracking-tight text-balance">All editions of NextResearch Daily</h1>
+        <p className="border-b-4 border-double border-ink py-3 text-ink-soft">
           Each edition covers one day in Indian markets and is published at midnight IST.{" "}
-          <Link href="/daily" className="whitespace-nowrap font-medium text-accent hover:underline">
-            Today&apos;s edition ›
+          <Link href="/daily" className={`whitespace-nowrap font-semibold text-ink ${LINK}`}>
+            Today&apos;s edition
           </Link>
         </p>
         {editions == null ? (
@@ -84,49 +85,50 @@ export default async function EditionsPage({ searchParams }: Props) {
                   min={oldest}
                   max={newest}
                   defaultValue={want ?? newest}
-                  className="min-h-10 rounded-lg border border-line bg-panel px-3 font-mono text-body text-ink [color-scheme:light_dark]"
+                  className="num min-h-10 rounded-sm border border-line bg-bg px-3 text-body text-ink [color-scheme:light_dark]"
                 />
               </label>
-              <button type="submit" className="tap-target min-h-10 rounded-full border border-accent px-4 text-label font-medium text-accent hover:bg-panel-2">
+              <button type="submit" className="btn">
                 Open edition
               </button>
             </form>
             <p className="mt-2 text-label text-ink-soft">
-              {oldest === newest ? `The first edition came out on ${dayLong(oldest)}.` : `Editions run from ${dayLong(oldest)} to ${dayLong(newest)}.`} Each is
-              dated the morning it came out and covers the day before.
+              {oldest === newest ? `The first edition came out on ${dayLong(oldest)}.` : `Editions run from ${dayLong(oldest)} to ${dayLong(newest)}.`}
+              <span className="max-md:hidden"> Each is dated the morning it came out and covers the day before.</span>
             </p>
             {raw != null && !pick ? (
-              <p role="status" className="mt-4 rounded-lg border border-line bg-panel px-4 py-3">
+              <p role="status" className="mt-4 border-y border-line py-3 font-medium">
                 That is not a date. Pick a day from the calendar.
               </p>
             ) : pick && !pick.exact ? (
-              <p role="status" className="mt-4 rounded-lg border border-line bg-panel px-4 py-3">
+              <p role="status" className="mt-4 border-y border-line py-3 font-medium">
                 No edition is dated {dayLong(want!)}.
                 {pick.before || pick.after ? " Nearest: " : " "}
                 {pick.before ? (
-                  <Link href={`/daily/${pick.before}`} className="font-medium text-accent hover:underline">
+                  <Link href={`/daily/${pick.before}`} className={`font-semibold ${LINK}`}>
                     {dayMid(pick.before)}
                   </Link>
                 ) : null}
                 {pick.before && pick.after ? " or " : null}
                 {pick.after ? (
-                  <Link href={`/daily/${pick.after}`} className="font-medium text-accent hover:underline">
+                  <Link href={`/daily/${pick.after}`} className={`font-semibold ${LINK}`}>
                     {dayMid(pick.after)}
                   </Link>
                 ) : null}
               </p>
             ) : null}
             {byMonth(editions).map((g) => (
-              <section key={g.month} aria-label={monthName(g.month)} className="mt-8">
-                <h2 className="font-display text-story font-bold">{monthName(g.month)}</h2>
-                <ol className="mt-2 list-none border-t border-line p-0">
+              <section key={g.month} aria-label={monthName(g.month)} className="mt-9">
+                <h2 className="border-b-2 border-ink pb-2 font-display text-sec font-semibold tracking-tight">{monthName(g.month)}</h2>
+                <ol className="m-0 list-none p-0">
                   {g.items.map((e) => (
-                    <li key={e.editionDate} className="border-b border-line py-3">
-                      <Link href={`/daily/${e.editionDate}`} className="group block">
-                        <span className="block text-label text-ink-soft">
-                          {dayLong(e.editionDate)} · covers {dayMid(coversFor(e.editionDate))}
+                    <li key={e.editionDate} className="border-b border-line">
+                      <Link href={`/daily/${e.editionDate}`} className="group grid grid-cols-1 gap-x-8 gap-y-0.5 py-3 hover:bg-panel sm:grid-cols-[15rem_minmax(0,1fr)]">
+                        <span className="text-label">
+                          <span className="block font-semibold">{dayLong(e.editionDate)}</span>
+                          <span className="block text-ink-soft">Covers {dayMid(coversFor(e.editionDate))}</span>
                         </span>
-                        <span className="font-display text-story font-medium group-hover:underline group-hover:decoration-accent [overflow-wrap:anywhere]">
+                        <span className="font-display text-story font-medium group-hover:underline group-hover:decoration-accent group-hover:underline-offset-4 [overflow-wrap:anywhere]">
                           <Txt>{e.headline}</Txt>
                         </span>
                       </Link>
@@ -146,7 +148,7 @@ export default async function EditionsPage({ searchParams }: Props) {
               ["All editions", "/daily/editions"],
             ]),
             webPageLd({ type: "CollectionPage", path: "/daily/editions", name: "All editions of NextResearch Daily", description: DESCRIPTION }),
-            itemListLd("NextResearch Daily editions", (editions ?? []).map((e) => ({ name: e.headline, path: `/daily/${e.editionDate}` }))),
+            itemListLd("NextResearch Daily editions", (editions ?? []).map((e) => ({ name: displayLine(e.headline), path: `/daily/${e.editionDate}` }))),
           ]}
         />
       </main>

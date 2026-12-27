@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { EditionData, PersonalPart } from "@/lib/daily/types";
 import { Edition, type PersonalProp } from "./Edition";
+import { FILINGS_SHOWN } from "./FilingsDesk";
 import { pickSpikes } from "./Tape";
 import { brief30 } from "@/lib/daily/stories";
 import type { PreviewPart } from "@/lib/daily/types";
@@ -17,8 +18,8 @@ const load = (covers: string): Fixture => JSON.parse(readFileSync(join(process.c
 const OPEN = load("2026-12-07");
 const CLOSED = load("2026-12-06");
 
-const render = (f: Fixture, personal: PersonalProp) =>
-  renderToStaticMarkup(<Edition meta={{ editionDate: f.editionDate, covers: f.covers, marketDay: f.marketDay, prev: null }} data={f.data} personal={personal} />);
+const render = (f: Fixture, personal: PersonalProp, latest = false) =>
+  renderToStaticMarkup(<Edition meta={{ editionDate: f.editionDate, covers: f.covers, marketDay: f.marketDay, prev: null }} data={f.data} personal={personal} latest={latest} />);
 
 /** The page's text, tags out. */
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
@@ -72,7 +73,7 @@ test("a watchlist that could not be loaded says so; an empty one says how to fil
 
 test("one <h1>, one i button (in the masthead), no NaN or undefined, no link from an empty slug", () => {
   for (const f of [OPEN, CLOSED]) {
-    for (const personal of ["signed-out", "archive", null, f.personal] as PersonalProp[]) {
+    for (const personal of ["signed-out", "archive", "expired", null, f.personal] as PersonalProp[]) {
       const html = render(f, personal);
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, "one <h1>");
       assert.match(html, /<h1[^>]*>NextResearch Daily<\/h1>/);
@@ -140,6 +141,54 @@ test("a closed day's watchlist: no Day column and no day moves for industries or
   assert.match(watchlistSection(render(OPEN, OPEN.personal)), /<th[^>]*>Day<\/th>/);
 });
 
+/** The "Your baskets" table's own HTML inside the watchlist section. */
+function basketTable(yours: string): string {
+  const start = yours.indexOf("Your baskets");
+  assert.ok(start >= 0, "the baskets block is in the section");
+  return yours.slice(start, yours.indexOf("</table>", start));
+}
+
+test("your baskets: a table of each basket's day, 1-week and 1-month figures; a basket with none says so once", () => {
+  const t = basketTable(watchlistSection(render(OPEN, OPEN.personal)));
+  assert.deepEqual([...t.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ["Basket", "Day", "1W", "1M"]);
+  assert.match(text(t), /IT leaders\+4\.86%\+2\.3%\+6\.4%/);
+  assert.match(t, /Defence picks<\/b><\/td><td class="r" colSpan="3"><span[^>]*>not known from stored prices/i);
+  assert.ok(!text(t).includes("as of"), "a market day's returns are the covered day's: no date line");
+  // One figure missing: marked in its cell, explained once under the table.
+  const p = OPEN.personal;
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  const part = watchlistSection(render(OPEN, { ...p, baskets: [{ name: "Half", ret: null, week: 1.25, month: -2 }] }));
+  assert.match(text(basketTable(part)), /Halfnot known\+1\.3%\S2\.0%/);
+  assert.equal(text(part).split("Not known: the figure cannot be told from stored prices.").length - 1, 1);
+});
+
+test("a closed day's baskets: 1W and 1M with their date said once, no Day column", () => {
+  const yours = watchlistSection(render(CLOSED, CLOSED.personal));
+  const t = basketTable(yours);
+  assert.deepEqual([...t.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ["Basket", "1W", "1M"]);
+  assert.match(text(t), /IT leaders\+1\.1%\+5\.1%/);
+  assert.equal(text(yours).split("Returns as of Fri 4 Dec").length - 1, 1, "the date once for the block");
+});
+
+test("an older edition: the reader's section says it uses today's watchlist; one past the kept days says why it is not shown", () => {
+  const p = OPEN.personal;
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  const past = watchlistSection(render(OPEN, { ...p, past: true }));
+  assert.match(text(past), /uses your watchlist as it is today/);
+  assert.match(text(past), /No results or dividend dates in the 14 days from this edition\./);
+  for (const name of stockNames(p)) assert.ok(past.includes(name), name);
+  const latest = watchlistSection(render(OPEN, p));
+  assert.ok(!text(latest).includes("as it is today"));
+  assert.match(text(latest), /No results or dividend dates in the next 14 days\./);
+  const old = watchlistSection(render(OPEN, "expired"));
+  assert.match(text(old), /This edition is more than 14 days old/);
+  assert.match(old, /href="\/daily"/);
+  for (const name of stockNames(p)) assert.ok(!old.includes(name), name);
+  for (const html of [past, old]) assert.ok(!/[\u2013\u2014]/.test(text(html)), "no dashes in the copy");
+});
+
 test("the closed day's spotlight links to the industry's Pro tables", () => {
   const spot = section(render(CLOSED, "signed-out"), "spotlight");
   assert.match(spot, /href="\/sector\/aerospace\?view=pro"/);
@@ -160,6 +209,20 @@ test("late filings sit in the Filings desk under their own block, out of the day
   assert.ok(!/<tr[^>]*data-type="deals"/.test(desk), "late rows carry no data-type");
   // A day with no late arrivals has no late block in the desk.
   assert.ok(!text(section(render(OPEN, "signed-out"), "fil")).includes("Filed late"));
+});
+
+test("the Filings desk on a long day: every filing is in the HTML, the rows past the first ten folded behind Show all; a short day has no fold", () => {
+  const desk = section(render(OPEN, "signed-out"), "fil");
+  const rows = desk.match(/<tr data-type="[a-z]+"[^>]*>/g) ?? [];
+  assert.equal(rows.length, OPEN.data.filings!.length, "every filing of the day has its row");
+  assert.equal(rows.filter((r) => /class="hidden /.test(r)).length, OPEN.data.filings!.length - FILINGS_SHOWN, "the rows past the first ten are folded");
+  // A folded row comes back when Show all is ticked or a type is picked.
+  for (const r of rows.filter((x) => /class="hidden /.test(x))) assert.match(r, /group-has-\[\.fd-all:checked\]\/fd:table-row group-has-\[\.fd-type:checked\]\/fd:table-row/);
+  assert.match(text(desk), new RegExp(`Show all ${OPEN.data.filings!.length} filings`));
+  assert.match(desk, /<input type="checkbox" class="fd-all sr-only"\/>/);
+  assert.match(desk, /<input type="radio" class="fd-type sr-only" name="daily-ftype" value="orders"\/>|<input type="radio" name="daily-ftype" class="fd-type sr-only" value="orders"\/>/);
+  const short = section(render(CLOSED, "signed-out"), "fil");
+  assert.ok(!short.includes("Show all") && !/class="hidden /.test(short), "two filings: nothing folded");
 });
 
 test("volume spikes: all listed up to the cap; a reader's own stock beyond the cap replaces the smallest, order kept", () => {
@@ -197,17 +260,18 @@ test("a preview edition opens on What to expect: first chip and first section, l
   assert.ok(!none.includes('id="expect"') && !none.includes(">What to expect<"));
 });
 
-test("the masthead's Today button: filled and current on the latest edition, an outline link back to /daily on older ones", () => {
+test("the masthead's Today link: the open tab (the current page) on the latest edition, a plain tab back to /daily on older ones", () => {
   const meta = { editionDate: OPEN.editionDate, covers: OPEN.covers, marketDay: OPEN.marketDay, prev: "2026-12-06" };
   const todayLink = (html: string) => html.match(/<a[^>]*href="\/daily"[^>]*>Today<\/a>/)?.[0] ?? "";
   const latest = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" latest />));
   assert.ok(latest, "Today links to /daily on the latest edition");
   assert.match(latest, /aria-current="page"/);
-  assert.match(latest, /bg-accent/);
+  // A text tab: the underline of the open tab comes with aria-current (globals.css, the tab utility).
+  assert.match(latest, /class="tab"/);
   const older = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />));
   assert.ok(older, "Today links to /daily on an older edition");
   assert.doesNotMatch(older, /aria-current/);
-  assert.doesNotMatch(older, /bg-accent/);
+  assert.match(older, /class="tab"/);
   // Order: the previous edition, then Today, then All editions.
   const html = renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />);
   const at = (s: string) => html.indexOf(s);
@@ -295,4 +359,35 @@ test("After the bell: rows group by today's home industries, so a home fixed aft
   assert.match(group("Retail &amp; Consumer Brands"), /V-Guard Industries Q2/, "V-Guard under its hand-set home");
   assert.doesNotMatch(html, />Real Estate</);
   assert.doesNotMatch(html, />Chemicals &amp; Agrochem</);
+});
+
+test("global strip: an edition re-read after publishing says when, and which US close it shows", () => {
+  const before = text(render(OPEN, null));
+  assert.match(before, /as read at the night\S+ build/, "an edition the hourly job has not touched keeps the build's note");
+  assert.match(before, /checked again every hour/, "the footer says the strip is re-read");
+  // 3:20 am IST on Tuesday 8 Dec: Monday's US session has closed and is now on the strip.
+  const global = OPEN.data.global!.map((r) => (r.key === "sp500" || r.key === "nasdaq" || r.key === "us10y" ? { ...r, day: "2026-12-07" } : { ...r, day: r.day ? "2026-12-08" : null }));
+  const reread = { ...OPEN, data: { ...OPEN.data, global, globalAt: "2026-12-07T21:50:00.000Z" } };
+  const after = text(render(reread, null, true));
+  assert.match(after, /Checked every hour: figures last changed at 3:20 am IST, Tue 8 Dec\. US markets show Mon\S+ close\./);
+  assert.doesNotMatch(after, /as read at the night/);
+  assert.doesNotMatch(after, /session on the covered day is still open/);
+  assert.doesNotMatch(after, /%, (Mon|Tue)|bp, (Mon|Tue)/, "rows read together carry no day of their own");
+  // Once a newer edition is out this one is no longer re-read, and says so.
+  const archived = text(render(reread, null));
+  assert.match(archived, /Figures as last read at 3:20 am IST, Tue 8 Dec\. US markets show Mon\S+ close\./);
+  assert.doesNotMatch(archived, /Checked every hour/);
+});
+
+test("global strip: a row kept from an earlier reading says which day it is from", () => {
+  // The FTSE did not answer (or London was shut) on Tuesday: its Monday figure stays, and is marked.
+  const global = OPEN.data.global!.map((r) => (r.key === "sp500" || r.key === "nasdaq" || r.key === "us10y" || r.key === "ftse" ? { ...r, day: "2026-12-07" } : { ...r, day: r.day ? "2026-12-08" : null }));
+  const html = text(render({ ...OPEN, data: { ...OPEN.data, global, globalAt: "2026-12-07T21:50:00.000Z" } }, null, true));
+  assert.equal((html.match(/, Mon/g) ?? []).length, 1, "only the FTSE row is marked: the US rows share Monday's session");
+});
+
+test("global strip: an edition without one does not speak of it in the footer", () => {
+  const data = { ...OPEN.data };
+  delete data.global;
+  assert.doesNotMatch(text(render({ ...OPEN, data }, null)), /checked again every hour/);
 });

@@ -4,18 +4,22 @@ import type { StockApi } from "./types";
 import { fmtNum, fmtSigned, fmtYield, mergeStats, REIT_NOTE } from "./merge";
 import { croreShort, fmtDay, NA, pct, sep } from "@/lib/format";
 import { companyKind, notMeaningfulNote } from "@/lib/financials/kinds";
+import { SectionHead, SourceLine } from "./parts";
 
 // `text` replaces the company's number where a rate would mislead (profit growth off a loss); `muted`
 // marks it as a note ("Not meaningful for lenders") rather than a figure.
 // `peer` marks an industry figure that is the median of covered companies of the same kind (a lender's P/B and ROE).
 type Row = { label: string; company: number | null; industry: number | null; unit: string; better: "low" | "high" | null; digits?: number; text?: string; muted?: boolean; peer?: boolean };
 
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-  <section>
-    <h3 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{title}</h3>
+const Section = ({ title, sub, children }: { title: string; sub?: React.ReactNode; children: React.ReactNode }) => (
+  <section className="flex flex-col gap-3">
+    <SectionHead sub={sub}>{title}</SectionHead>
     {children}
   </section>
 );
+
+// A notice above the figures (a source that is down, why a ratio is left out): a ruled box, not a tinted one.
+const Notice = ({ children }: { children: React.ReactNode }) => <p className="border-l-2 border-gold pl-3 text-sm leading-relaxed text-ink">{children}</p>;
 
 function verdict(r: Row): "better" | "worse" | null {
   if (!r.better || r.text || r.company == null || r.industry == null || r.company === r.industry) return null;
@@ -24,7 +28,7 @@ function verdict(r: Row): "better" | "worse" | null {
 
 // Percentages with the site's typographic minus; multiples with "x"; crore with Indian grouping.
 const fmtRow = (v: number | null, r: Row) =>
-  v == null ? NA : r.label === "Market cap" ? croreShort(v) : r.label === "Dividend yield" ? fmtYield(v) : r.unit === "%" ? pct(v, r.digits ?? 1) : `${fmtNum(v, r.digits ?? 1)}${r.unit}`;
+  v == null ? NA : r.label === "Market value" ? croreShort(v) : r.label === "Dividend yield" ? fmtYield(v) : r.unit === "%" ? pct(v, r.digits ?? 1) : `${fmtNum(v, r.digits ?? 1)}${r.unit}`;
 
 const fmtFetched = (iso: string) =>
   !Number.isFinite(Date.parse(iso)) ? "recently" : sep(new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })) + " IST";
@@ -68,7 +72,7 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
     // Not in the company table: these two come from Screener live (the footnote says so).
     { label: "Qtr sales growth (YoY)*", company: self?.qtrSalesVarPct ?? null, industry: med?.qtrSalesVarPct ?? null, unit: "%", better: "high", digits: 1 },
     { label: "Qtr profit growth (YoY)*", company: self?.qtrProfitVarPct ?? null, industry: med?.qtrProfitVarPct ?? null, unit: "%", better: "high", digits: 1, text: qtrProfitText },
-    { label: "Market cap", company: s.marketCapCr, industry: med?.marketCapCr ?? null, unit: "", better: null, digits: 0 },
+    { label: "Market value", company: s.marketCapCr, industry: med?.marketCapCr ?? null, unit: "", better: null, digits: 0 },
   ];
   // REITs: P/E, ROE and dividend yield are equity-company ratios that misread a trust (see
   // REIT_NOTE) - drop them rather than print a "0.05% yield" or a 168x P/E.
@@ -105,66 +109,65 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
   const basis = fund?.basis ?? "consolidated";
 
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        {cls?.sector || cls?.industry ? (
-          <p className="text-sm text-ink">
-            <span className="text-ink-soft">Industry:</span> {[cls.broadSector, cls.sector, cls.industry].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" › ")}
-          </p>
-        ) : loading ? (
-          <p className="text-sm text-ink-soft">Fetching live fundamentals…</p>
-        ) : null}
-        {fund?.source === "yahoo" && (
-          <p className="mt-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-ink">
-            Screener.in isn&rsquo;t reachable right now, so the live sections below come from Yahoo Finance. Industry medians are unavailable until Screener.in responds.
-          </p>
-        )}
-        {!fund && !loading && (
-          <p className="mt-2 rounded-lg border border-amber/40 bg-amber/10 px-3 py-2 text-xs text-ink">
-            Live Screener.in data isn&rsquo;t reachable right now, so industry medians and growth are unavailable. Company ratios below are the company snapshot. Try again shortly.
-          </p>
-        )}
-      </div>
-
-      {s.reit && (
-        <p className="-mt-3 rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs leading-relaxed text-ink">
-          <b>REIT:</b> P/E, ROE and dividend yield are left out. {REIT_NOTE}
-        </p>
+    <div className="flex flex-col gap-8">
+      {(cls?.sector || cls?.industry || loading || fund?.source === "yahoo" || (!fund && !loading) || s.reit) && (
+        <div className="flex flex-col gap-3">
+          {cls?.sector || cls?.industry ? (
+            <p className="text-[15px] text-ink">
+              <span className="text-ink-soft">Industry:</span> {[cls.broadSector, cls.sector, cls.industry].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" › ")}
+            </p>
+          ) : loading ? (
+            <p className="text-[15px] text-ink-soft">Fetching live fundamentals…</p>
+          ) : null}
+          {fund?.source === "yahoo" && <Notice>Screener.in isn&rsquo;t reachable right now, so the live sections below come from Yahoo Finance. Industry medians are unavailable until Screener.in responds.</Notice>}
+          {!fund && !loading && (
+            <Notice>Live Screener.in data isn&rsquo;t reachable right now, so industry medians and growth are unavailable. Company ratios below are the company snapshot. Try again shortly.</Notice>
+          )}
+          {s.reit && (
+            <Notice>
+              <b>REIT:</b> P/E, ROE and dividend yield are left out. {REIT_NOTE}
+            </Notice>
+          )}
+        </div>
       )}
 
       {shown.length > 0 && (
-      <Section title={ind && hasIndustry ? `Key ratios — company vs industry median (${ind.peerCount ?? "—"} companies)` : "Key ratios"}>
-        <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-          <table className="w-full text-sm">
+      <Section title="Key ratios" sub={ind && hasIndustry ? `The company against its industry's median (${ind.peerCount ?? NA} companies)` : undefined}>
+        <div className="overflow-x-auto [scrollbar-width:thin]">
+          <table className="ruled border-t-2 border-ink">
             <thead>
-              <tr className="bg-panel-2 text-[11px] uppercase tracking-wide text-ink-soft">
-                <th className="px-3 py-2.5 text-left font-semibold">Ratio</th>
-                <th className="px-3 py-2.5 text-right font-semibold">
-                  Company<span className="block text-[9px] font-normal normal-case tracking-normal">snapshot {asOf}</span>
+              <tr>
+                <th scope="col">Ratio</th>
+                <th scope="col" className="r !whitespace-normal">
+                  Company<span className="block font-normal">snapshot {asOf}</span>
                 </th>
                 {hasIndustry && (
-                  <th className="px-3 py-2.5 text-right font-semibold">
-                    Industry<span className="block text-[9px] font-normal normal-case tracking-normal">median, live</span>
+                  <th scope="col" className="r !whitespace-normal">
+                    Industry<span className="block font-normal">median, live</span>
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {shown.map((r) => {
                 const v = verdict(r);
                 return (
                   <tr key={r.label}>
-                    <td className="px-3 py-3 text-ink">{r.label}</td>
-                    <td className="px-3 py-3 text-right font-mono">
-                      <span className={r.muted ? "font-sans text-[12px] text-ink-soft" : v === "better" ? "text-pos" : v === "worse" ? "text-danger" : "text-ink"}>
+                    <td className="text-ink">{r.label}</td>
+                    <td className="r num whitespace-nowrap">
+                      <span className={r.muted ? "whitespace-normal text-[13px] text-ink-soft" : "font-semibold " + (v === "better" ? "text-pos" : v === "worse" ? "text-danger" : "text-ink")}>
                         {r.text ?? fmtRow(r.company, r)}
                       </span>
-                      {v && <span className={"ml-1.5 text-[10px] " + (v === "better" ? "text-pos" : "text-danger")}>{v === "better" ? "▲" : "▼"}</span>}
+                      {v && (
+                        <span aria-label={v === "better" ? "better than the industry median" : "worse than the industry median"} className={"ml-1.5 text-[13px] " + (v === "better" ? "text-pos" : "text-danger")}>
+                          {v === "better" ? "▲" : "▼"}
+                        </span>
+                      )}
                     </td>
                     {hasIndustry && (
-                      <td className="px-3 py-3 text-right font-mono text-ink-soft" title={r.industry == null && !r.muted ? "No industry median available" : undefined}>
+                      <td className="r num whitespace-nowrap text-ink-soft" title={r.industry == null && !r.muted ? "No industry median available" : undefined}>
                         {r.muted ? "" : r.industry == null ? "n/a" : fmtRow(r.industry, r)}
-                        {r.peer && <span className="ml-0.5 font-sans">†</span>}
+                        {r.peer && <span className="ml-0.5">†</span>}
                       </td>
                     )}
                   </tr>
@@ -174,21 +177,21 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
           </table>
         </div>
         {hasIndustry ? (
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-soft">
-            <span><span className="text-pos">▲</span> better than industry median</span>
-            <span><span className="text-danger">▼</span> worse than industry median</span>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] leading-relaxed text-ink-soft sm:text-sm">
+            <span><span className="text-pos">▲</span> better than the industry median</span>
+            <span><span className="text-danger">▼</span> worse than the industry median</span>
             <span>Lower is better for P/E and P/B. n/a = no industry median.</span>
             {kp && (peerPe != null || peerPb != null || peerRoe != null) && (
               <span>
-                † P/E, P/B and ROE: the median of {kp.n} covered {kp.kind === "lender" ? "banks and NBFCs" : "life and general insurers"} with a P/E (company snapshot), the same peers as P/E in context, as {kp.kind === "lender" ? "a lender" : "an insurer"} is set against its own kind.
+                † P/E, P/B and ROE: the median of {kp.n} covered {kp.kind === "lender" ? "banks and NBFCs" : "life and general insurers"} with a P/E (company snapshot), the same peers as the P/E bar on Summary, as {kp.kind === "lender" ? "a lender" : "an insurer"} is set against its own kind.
               </span>
             )}
           </p>
         ) : (
-          fund && <p className="mt-2 text-[11px] text-ink-soft">Industry medians aren&rsquo;t available for this company right now.</p>
+          fund && <p className="text-[13px] text-ink-soft sm:text-sm">Industry medians aren&rsquo;t available for this company right now.</p>
         )}
         {hasLiveRows && (
-          <p className="mt-1 text-[11px] text-ink-soft">
+          <p className="text-[13px] leading-relaxed text-ink-soft sm:text-sm">
             * Latest quarter, live from Screener.in (not in the company snapshot).
             {qtrProfitText === "loss" && " Profit growth reads “loss”: the latest quarter was a loss, so a growth rate would mislead."}
             {qtrProfitText === "—" && " Profit growth is not shown: the year-ago quarter was a loss, so a growth rate would mislead."}
@@ -198,28 +201,27 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
       )}
 
       {growth.length > 0 && (
-        <Section title="Compounded growth">
-          <p className="-mt-1 mb-2 text-[11px] text-ink-soft">
-            {hasLiveGrowth && (
-              <>
-                Sales, profit and ROE: <span className="text-pos">live</span>, Screener.in.{" "}
-              </>
-            )}
-            Stock price: {s.pricesAsOf ? "stored daily closes" : "company snapshot"} {pricesTo}.
-          </p>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <Section
+          title="Compounded growth"
+          sub={
+            <>
+              {hasLiveGrowth && "Sales, profit and ROE: live, Screener.in. "}
+              Stock price: {s.pricesAsOf ? "stored daily closes" : "company snapshot"} {pricesTo}.
+            </>
+          }
+        >
+          <div className="grid grid-cols-2 gap-x-8 gap-y-6 lg:grid-cols-4">
             {growth.map((g) => (
-              <div key={g.title} className="rounded-xl border border-line bg-panel p-3">
-                <div className="mb-1.5 text-[11px] font-semibold text-ink">
-                  {g.title}
-                  {g.snapshot && <span className="font-normal text-ink-soft"> · {pricesTo}</span>}
-                </div>
-                {g.rows.map((r) => (
-                  <div key={r.period} className="flex justify-between font-mono text-xs leading-6 text-ink-soft">
-                    <span>{r.period}</span>
-                    <span className={r.value.startsWith("−") ? "text-danger" : "text-ink"}>{r.value}</span>
-                  </div>
-                ))}
+              <div key={g.title} className="min-w-0">
+                <h4 className="border-b border-ink pb-2 text-sm font-semibold text-ink">{g.title}</h4>
+                <dl>
+                  {g.rows.map((r) => (
+                    <div key={r.period} className="flex justify-between gap-3 border-b border-line py-2 text-sm">
+                      <dt className="text-ink-soft">{r.period}</dt>
+                      <dd className={"num font-semibold " + (r.value.startsWith("−") ? "text-danger" : "text-ink")}>{r.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
             ))}
           </div>
@@ -227,25 +229,25 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
       )}
 
       {fund?.annual && annualSeries.length > 0 && (
-        <Section title="Annual performance (₹ Cr)">
+        <Section title="Annual performance, ₹ crore">
           {/* Where the years don't fit, they scroll sideways in the box (opening on the latest) while the row names stay put. */}
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-            <ScrollX startAtEnd heldWidth="left-[8.5rem]">
-            <table className="w-full min-w-[480px] text-xs">
+          <div className="border-t-2 border-ink">
+            <ScrollX fade="from-bg" startAtEnd heldWidth="left-[8.5rem]">
+            <table className="w-full min-w-[480px] border-collapse text-sm">
               <thead>
-                <tr className="bg-panel-2 text-ink-soft">
-                  <th className="sticky left-0 z-[1] w-[8.5rem] min-w-[8.5rem] bg-panel-2 px-3 py-2.5 text-left font-semibold after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line" />
+                <tr className="text-ink-soft">
+                  <th className="sticky left-0 z-[1] w-[8.5rem] min-w-[8.5rem] border-b border-ink bg-bg py-2.5 pr-3 text-left font-semibold" />
                   {fund.annual.years.map((y) => (
-                    <th key={y} className="whitespace-nowrap px-3 py-2.5 text-right font-mono font-semibold">{y}</th>
+                    <th key={y} scope="col" className="num whitespace-nowrap border-b border-ink px-3 py-2.5 text-right text-[13px] font-semibold last:pr-0">{y}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line">
+              <tbody>
                 {annualSeries.map((r) => (
                   <tr key={r.label}>
-                    <td className="sticky left-0 z-[1] bg-panel px-3 py-2.5 text-ink after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line">{r.label.replace(/ in Rs\.?$/i, " (₹)")}</td>
+                    <th scope="row" className="sticky left-0 z-[1] border-b border-line bg-bg py-2.5 pr-3 text-left font-normal text-ink">{r.label.replace(/ in Rs\.?$/i, " (₹)")}</th>
                     {r.values.map((v, i) => (
-                      <td key={i} className={"whitespace-nowrap px-3 py-2.5 text-right font-mono " + (v != null && v < 0 ? "text-danger" : "text-ink")}>{fmtNum(v, r.label === "OPM %" || r.label.startsWith("EPS") ? 1 : 0)}</td>
+                      <td key={i} className={"num whitespace-nowrap border-b border-line px-3 py-2.5 text-right last:pr-0 " + (v != null && v < 0 ? "text-danger" : "text-ink")}>{fmtNum(v, r.label === "OPM %" || r.label.startsWith("EPS") ? 1 : 0)}</td>
                     ))}
                   </tr>
                 ))}
@@ -256,18 +258,13 @@ export function FundamentalsView({ supplier, api, loading }: { supplier: SectorS
         </Section>
       )}
 
-      <p className="border-t border-dashed border-line pt-2 text-[10.5px] text-ink-soft">
-        Ratios and market cap: snapshot {asOf}. Medians and growth:{" "}
-        {fund ? (
-          <>
-            <span className="text-pos">live</span> from {fund.source === "yahoo" ? "Yahoo Finance" : `Screener.in (${basis}${basis === "standalone" ? " — the company reports no consolidated accounts" : ""})`}, fetched{" "}
-            {fmtFetched(fund.fetchedAt)}
-            .
-          </>
-        ) : (
-          "unavailable right now."
-        )}
-      </p>
+      <SourceLine bleed>
+        Ratios and market value: company snapshot {asOf}. Medians and growth:{" "}
+        {fund
+          ? `live from ${fund.source === "yahoo" ? "Yahoo Finance" : `Screener.in (${basis}${basis === "standalone" ? ", as the company reports no consolidated accounts" : ""})`}, fetched ${fmtFetched(fund.fetchedAt)}.`
+          : "unavailable right now."}{" "}
+        For research only, not investment advice.
+      </SourceLine>
     </div>
   );
 }

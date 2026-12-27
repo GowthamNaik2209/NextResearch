@@ -34,6 +34,20 @@ export const datacenter: SectorReport = {
 
   developments: [
     {
+      date: "9 Dec 2026",
+      title: "Record equity raised, almost all by operators",
+      body: "Tracxn counted US$1.6 bn of equity raised by Indian data-centre infrastructure companies in Jan-Nov 2026, about 60 times the 2025 total, led by a US$1 bn round for Airtel's Nxtra in March. Nxtra, CtrlS, Sify Infinit Spaces and Yotta took 97% of the equity raised since 2021; equipment suppliers raised very little (Dataquest, 12 Dec; Telangana Today, 9 Dec).",
+      impact: "pos",
+      tag: "Funding",
+    },
+    {
+      date: "7 Dec 2026",
+      title: "Adani plans 1.5 GW in Telangana",
+      body: "At the Invest Telangana Global Summit in Hyderabad, the Adani Group said it would invest about ₹1L Cr (US$10.8 bn) over five years in data centres in the state through AdaniConneX, targeting 1.5 GW run on renewable power. No site-wise schedule was given (Khaleej Times, 8 Dec; Free Press Journal).",
+      impact: "pos",
+      tag: "Investment",
+    },
+    {
       date: "29 Nov 2026",
       title: "Pipeline shifts to 100 MW+ campuses",
       body: "Knight Frank counts 80 data-centre projects in the pipeline across seven cities in Q3 2026; those above 100 MW rose to 27 from 15 in 2025. Mumbai has 34 projects and Hyderabad 15, together over 60% of the pipeline (Business Today).",
@@ -60,20 +74,6 @@ export const datacenter: SectorReport = {
       body: "TCS's data-centre arm and partners plan up to ₹70,000 Cr for a liquid-cooled AI campus of up to 1 GW on 264 acres, built in phases (exchange filing, via Inc42).",
       impact: "pos",
       tag: "Investment",
-    },
-    {
-      date: "Feb 2026",
-      title: "Budget: tax holiday to 2047 for global cloud firms",
-      body: "The Union Budget 2026-27 proposed a tax holiday until 2047 for foreign companies that serve customers worldwide from data centres in India (Indian customers through an Indian reseller), plus a 15%-on-cost safe-harbour margin for related-party data-centre services.",
-      impact: "pos",
-      tag: "Policy",
-    },
-    {
-      date: "Dec 2025",
-      title: "Microsoft and Amazon scale up India pledges",
-      body: "Microsoft announced ~$17.5 bn for India cloud and AI, and Amazon ~$35 bn across its India businesses by 2030, including AWS regions; Google's $15 bn Visakhapatnam AI hub (Oct 2025) is its largest India investment.",
-      impact: "pos",
-      tag: "Demand",
     },
   ],
 
@@ -175,7 +175,7 @@ export const datacenter: SectorReport = {
   ],
 
   companyNews: [
-    { key: "bhartiairtel", date: "Oct 2025", development: "Airtel's Nxtra named a partner on Google's $15 bn Visakhapatnam AI hub (Google, Oct 2025).", impact: "Puts an Indian operator inside a gigawatt hyperscaler build.", tone: "pos" },
+    { key: "bhartiairtel", date: "Mar 2026", development: "Airtel's Nxtra raised US$1 bn of equity in March 2026, the largest part of the US$1.6 bn Indian data-centre firms raised in Jan-Nov 2026 (Tracxn, Dec 2026); it is also a partner on Google's $15 bn Visakhapatnam AI hub.", impact: "Gives an Indian operator the capital to build at hyperscale alongside a gigawatt hyperscaler project.", tone: "pos" },
     { key: "netweb", date: "2025", development: "Won large sovereign AI infrastructure orders and launched Blackwell-based servers made in India.", impact: "Shows local server assembly can capture part of the AI compute spend.", tone: "pos" },
     { key: "hitachiEnergy", date: "2024-26", development: "Executing a ~₹2,000 Cr capacity expansion in transformers and grid equipment.", impact: "Eases transformer lead times that gate new DC grid connections.", tone: "pos" },
     { key: "cummins", date: "2025-26", development: "Data-centre gensets remain a key driver of high-horsepower power-gen demand.", impact: "Backup power scales directly with MW added.", tone: "pos" },

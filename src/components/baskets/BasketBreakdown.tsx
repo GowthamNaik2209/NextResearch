@@ -1,6 +1,7 @@
 "use client";
 
 import { StockLink } from "@/components/stock/StockLink";
+import { MINI_SEG, miniSegBtn } from "./Panel";
 import { HeatGrid, HeatLegend, heatScale, type HeatCell } from "@/components/charts/Heatmap";
 import type { BacktestHolding } from "@/lib/baskets/backtest";
 import type { BasketStock } from "@/lib/baskets/industry";
@@ -104,42 +105,41 @@ export function BasketBreakdown({
     },
   }[active];
 
-  const seg = (on: boolean) => "min-h-8 pointer-coarse:min-h-9 rounded-full px-3 text-[11px] font-semibold transition sm:text-xs " + (on ? "bg-accent text-bg" : "text-ink-soft hover:text-ink");
   return (
     <section aria-label="Breakdown" className="flex flex-col gap-3 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-        <div role="tablist" aria-label="Breakdown" className="-mx-1 flex min-w-0 gap-0.5 overflow-x-auto px-1">
+        <div role="tablist" aria-label="Breakdown" className="scrollbar-none -mx-1 flex min-w-0 gap-4 overflow-x-auto px-1 sm:gap-5">
           {tabs.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={active === t.id} onClick={() => onTab(t.id)} className={seg(active === t.id) + " flex-none"}>
+            <button key={t.id} type="button" role="tab" aria-selected={active === t.id} onClick={() => onTab(t.id)} className="tab min-h-9 flex-none">
               {t.label}
             </button>
           ))}
         </div>
         {active === "weights" && onWeightView && (
-          <div role="group" aria-label="Show weights as" className="flex flex-none gap-0.5 rounded-full border border-btn p-0.5">
+          <div role="group" aria-label="Show weights as" className={MINI_SEG}>
             {(["bars", "heatmap"] as const).map((v) => (
-              <button key={v} type="button" aria-pressed={weightView === v} onClick={() => onWeightView(v)} className={seg(weightView === v).replace("min-h-8 pointer-coarse:min-h-9", "min-h-7 pointer-coarse:min-h-8")}>
+              <button key={v} type="button" aria-pressed={weightView === v} onClick={() => onWeightView(v)} className={miniSegBtn()}>
                 {v === "bars" ? "Bars" : "Heatmap"}
               </button>
             ))}
           </div>
         )}
       </div>
-      <div className="border-l-4 border-accent pl-3">
-        {view.headline && <h3 className="text-balance font-display text-lg font-bold leading-snug text-ink sm:text-xl">{view.headline}</h3>}
-        <p className="mt-1 text-xs text-ink-soft">{view.sub}</p>
+      <div>
+        {view.headline && <h3 className="text-balance font-display text-lg font-semibold leading-snug text-ink sm:text-xl">{view.headline}</h3>}
+        <p className="mt-1 text-[13px]/[18px] text-ink-soft sm:text-sm">{view.sub}</p>
       </div>
       {view.legend && (
-        <div className="flex gap-4 text-[11px] text-ink-soft">
+        <div className="flex gap-4 text-[13px] text-ink-soft">
           {view.rows.some((r) => r.kind !== "gap" && r.value >= 0) && (
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-pos" />
+              <span aria-hidden className="h-2.5 w-2.5 bg-pos" />
               {ahead ? "Adds" : "Added"}
             </span>
           )}
           {view.rows.some((r) => r.kind !== "gap" && r.value < 0) && (
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="h-2.5 w-2.5 rounded-sm bg-danger" />
+              <span aria-hidden className="h-2.5 w-2.5 bg-danger" />
               {ahead ? "Takes away" : "Took away"}
             </span>
           )}
@@ -159,22 +159,22 @@ export function BasketBreakdown({
 const fmt = (v: number, unit: string) => `${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(Math.abs(v) >= 1000 ? 0 : 1)}${unit === "%" ? "%" : " pts"}`;
 
 function Label({ row, stockOf }: { row: BarRow; stockOf: (t: string) => BasketStock | undefined }) {
-  if (row.kind === "gap") return <span className="text-[11px] italic text-ink-soft">{row.count} more in between</span>;
+  if (row.kind === "gap") return <span className="text-[13px] italic text-ink-soft">{row.count} more in between</span>;
   if (row.kind === "group")
     return (
       <span className="block min-w-0 text-right">
-        <span className="block text-balance break-words text-xs font-semibold leading-snug text-ink sm:text-sm">{row.label}</span>
-        <span className="block text-[10px] text-ink-soft">{row.count > 1 ? `${row.count} stocks combined` : "1 stock"}</span>
+        <span className="block text-balance break-words text-[13px]/[18px] font-semibold leading-snug text-ink sm:text-sm">{row.label}</span>
+        <span className="block text-[13px] text-ink-soft">{row.count > 1 ? `${row.count} stocks combined` : "1 stock"}</span>
       </span>
     );
   const s = stockOf(row.ticker);
   return (
     <span className="block min-w-0 text-right">
       {/* Names and layers wrap rather than cut off; the link's tap area reaches 10px above and below. */}
-      <StockLink ticker={row.ticker} className="relative block text-balance break-words text-xs font-semibold leading-snug text-ink before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:text-accent hover:underline sm:text-sm">
+      <StockLink ticker={row.ticker} className="relative block text-balance break-words text-[13px]/[18px] font-semibold leading-snug text-ink before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:text-accent hover:underline sm:text-sm">
         {s?.name ?? row.ticker}
       </StockLink>
-      {s?.layer && <span className="block text-balance break-words text-[10px] leading-snug text-ink-soft">{s.layer}</span>}
+      {s?.layer && <span className="block text-balance break-words text-[13px] leading-snug text-ink-soft">{s.layer}</span>}
     </span>
   );
 }
@@ -202,14 +202,14 @@ function Bars({ rows, unit, stockOf }: { rows: BarRow[]; unit: string; stockOf: 
               <span className="relative h-7">
                 <span aria-hidden className="absolute inset-y-0 w-px bg-ink-soft/50" style={{ left: `${zero}%` }} />
                 <span
-                  className={"absolute top-1 h-5 " + (r.value >= 0 ? "rounded-r-sm bg-pos" : "rounded-l-sm bg-danger")}
+                  className={"absolute top-1 h-5 " + (r.value >= 0 ? "bg-pos" : "bg-danger")}
                   style={{
                     left: `${r.value >= 0 ? zero : zero - (-r.value / span) * 100}%`,
                     width: `max(2px, ${(Math.abs(r.value) / span) * 100}%)`,
                   }}
                 />
               </span>
-              <span className={"whitespace-nowrap text-right font-mono text-[11px] font-semibold " + (r.value >= 0 ? "text-pos" : "text-danger")}>{fmt(r.value, unit)}</span>
+              <span className={"whitespace-nowrap text-right num text-[13px] font-semibold " + (r.value >= 0 ? "text-pos" : "text-danger")}>{fmt(r.value, unit)}</span>
             </>
           )}
         </li>
@@ -229,9 +229,9 @@ function WeightBars({ rows, stockOf, ahead = false }: { rows: BarRow[]; stockOf:
   const same = starts.length > 1 && Math.max(...starts) - Math.min(...starts) < 0.05;
   return (
     <>
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-soft">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
       <span className="flex items-center gap-1.5">
-        <span aria-hidden className="h-2.5 w-4 rounded-sm bg-chart/70" />
+        <span aria-hidden className="h-2.5 w-4 bg-chart/70" />
         {ahead ? "Weight at the end" : "Weight now"}
       </span>
       <span className="flex items-center gap-1.5">
@@ -245,13 +245,13 @@ function WeightBars({ rows, stockOf, ahead = false }: { rows: BarRow[]; stockOf:
           <li key={r.kind === "stock" ? r.ticker : `g-${i}`} className={ROW}>
             <Label row={r} stockOf={stockOf} />
             <span className="relative h-7">
-              <span aria-hidden className="absolute inset-x-0 top-1 h-5 rounded-sm bg-line/50" />
-              <span className="absolute left-0 top-1 h-5 rounded-r-sm bg-chart/70" style={{ width: at(r.value) }} />
+              <span aria-hidden className="absolute inset-x-0 top-1 h-5 bg-panel" />
+              <span className="absolute left-0 top-1 h-5 bg-chart/70" style={{ width: at(r.value) }} />
               {r.start != null && <span aria-hidden title={`Started at ${r.start.toFixed(1)}%`} className="absolute -top-1 h-9 border-l-2 border-dashed border-ink-soft" style={{ left: `calc(${at(r.start)} - 1px)` }} />}
             </span>
-            <span className="whitespace-nowrap text-right font-mono text-[11px] font-semibold text-ink">
+            <span className="whitespace-nowrap text-right num text-[13px] font-semibold text-ink">
               {r.value.toFixed(1)}%
-              {r.start != null && <span className="block font-normal text-[10px] text-ink-soft">from {r.start.toFixed(1)}%</span>}
+              {r.start != null && <span className="block font-normal text-ink-soft">from {r.start.toFixed(1)}%</span>}
             </span>
           </li>
         ),
@@ -286,7 +286,7 @@ function WeightHeatmap({ holdings, stockOf, ahead, rangeLong, missing }: { holdi
       <HeatGrid cells={cells} scale={scale} label={`Heatmap of ${cells.length} stocks`} />
       <HeatLegend scale={scale} note={<>Largest weight first; bigger tile = bigger weight{ahead ? " if held" : " now"} (the small %)</>} />
       {missing > 0 && (
-        <p className="text-[11px] text-ink-soft">
+        <p className="text-[13px] text-ink-soft">
           {missing} {missing === 1 ? "stock isn’t" : "stocks aren’t"} shown: no {ahead ? "projection" : `prices for the whole ${rangeLong}`} (see the Table).
         </p>
       )}

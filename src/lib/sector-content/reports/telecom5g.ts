@@ -55,9 +55,9 @@ export const telecom5g: SectorReport = {
       tag: "Capital markets",
     },
     {
-      date: "Sep 2026",
+      date: "Oct 2026",
       title: "Subscriber base: Jio and Airtel pull ahead",
-      body: "TRAI counted ~130 Cr mobile subscribers at end-Sep 2026: Jio 39.3%, Airtel 38.0%, Vi 15.4%, BSNL 7.3%. 5G fixed wireless reached ~1.36 Cr homes (Jio ~95 lakh, Airtel ~41 lakh).",
+      body: "TRAI counted ~130.6 Cr mobile subscribers at end-Oct 2026: Jio 39.3%, Airtel 38.0%, Vi 15.3%, BSNL 7.3%. Airtel added ~26.2 lakh mobile users in the month, Jio ~25.7 lakh, BSNL ~5 lakh and Vi ~3 lakh. 5G fixed wireless reached ~1.37 Cr homes (Jio ~96 lakh, Airtel ~41 lakh) (TRAI, released 1 Dec 2026).",
       impact: "neutral",
       tag: "Market share",
     },
@@ -118,7 +118,7 @@ export const telecom5g: SectorReport = {
   drivers: [
     { title: "Data consumption", metric: "~41 GB/month", body: "Data per smartphone reaches ~41 GB a month at end-2026 and ~77 GB by 2032 (Ericsson); Airtel's per-user use rose ~36% in a year. Video, short-form content and early GenAI traffic force capacity additions." },
     { title: "ARPU repair", metric: "₹300 target", body: "Operators publicly target ~₹300 ARPU; Airtel is at ₹271 and Jio at ₹219 (Sep 2026). Each ₹10 rise adds thousands of crore to industry EBITDA, but without a headline hike gains run at ~3-6% a year." },
-    { title: "Fixed wireless & home broadband", metric: "~1.4 Cr FWA homes", body: "Jio AirFiber and Airtel Xstream AirFiber use 5G for home broadband (TRAI, Sep 2026; Ericsson counts 19 million+), lifting network utilisation." },
+    { title: "Fixed wireless & home broadband", metric: "~1.4 Cr FWA homes", body: "Jio AirFiber and Airtel Xstream AirFiber use 5G for home broadband (TRAI, Oct 2026; Ericsson counts 19 million+), lifting network utilisation." },
     { title: "Domestic manufacturing push", metric: "₹12,195 Cr PLI", body: "Telecom PLI and trusted-source rules favour local makers of fibre, routers, RAN and CPE gear." },
   ],
   mix: {

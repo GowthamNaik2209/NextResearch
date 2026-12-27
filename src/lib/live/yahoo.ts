@@ -111,7 +111,8 @@ const istDay = (d: Date) => istIsoDate(d.getTime());
 // A timeout, rate limit or outage, as opposed to Yahoo answering that it has no such symbol.
 const upstreamDown = (e: unknown) => /yahoo timeout|too many requests|\b429\b|\b50[234]\b|fetch failed|ECONNRESET|ETIMEDOUT/i.test(e instanceof Error ? e.message : String(e));
 
-type Fetch = { days: number | null; interval: BarInterval };
+/** `dayOf`: the calendar day a bar is filed under; IST unless a caller needs the exchange's own day. */
+type Fetch = { days: number | null; interval: BarInterval; dayOf?: (d: Date) => string };
 
 async function yahooSeries(ticker: string, range: ChartRange, p: Fetch = PARAMS[range]): Promise<Series | null> {
   const got = await yahooSeriesWalk(ticker, range, p);
@@ -199,11 +200,11 @@ const fin = (v: Num): v is number => v != null && Number.isFinite(v);
 // month row then stops at yesterday. Same-day rows repeat a volume (keep the larger); a later
 // day's row adds to a closed row, but not to a no-close one, whose volume already includes it.
 // Rows still missing open/high/low/close are dropped.
-function barsFrom(quotes: ChartRes["quotes"], interval: BarInterval): OhlcBar[] {
+function barsFrom(quotes: ChartRes["quotes"], interval: BarInterval, dayOf: (d: Date) => string = istDay): OhlcBar[] {
   type Acc = { t: string; o: Num; h: Num; l: Num; c: Num; v: Num };
   const acc: Acc[] = [];
   for (const q of quotes) {
-    const t = istDay(q.date);
+    const t = dayOf(q.date);
     const row: Acc = { t, o: q.open, h: q.high, l: q.low, c: q.close, v: q.volume };
     const prev = acc[acc.length - 1];
     if (!prev || !samePeriod(prev.t, t, interval)) {
@@ -233,13 +234,13 @@ async function yahooSeriesFor(symbol: string, range: ChartRange, p: Fetch = PARA
   const points: PricePoint[] = [];
   for (const q of res.quotes) {
     if (q.close == null || !Number.isFinite(q.close)) continue;
-    const t = istDay(q.date);
+    const t = (p.dayOf ?? istDay)(q.date);
     // Weekly/monthly bars can repeat the in-progress period's date; keep the last.
     if (points.length && points[points.length - 1].t === t) points[points.length - 1].c = q.close;
     else points.push({ t, c: q.close });
   }
   const cuts = res.events?.splits?.length ? adjustSplits(points, res.events.splits, p.interval !== "1d") : [];
-  const bars = barsFrom(res.quotes, p.interval);
+  const bars = barsFrom(res.quotes, p.interval, p.dayOf);
   // Same split scaling for the candles: prices divided, volume (share count) multiplied.
   for (const { before, r } of cuts) {
     let i = 0;
@@ -364,9 +365,12 @@ export async function yahooDailyHistory(ticker: string, days: number): Promise<D
   return got ? toDaily(got.symbol, got.data) : null;
 }
 
-/** Daily bars for the last `days` from one known Yahoo symbol (an index, or a stock's resolved symbol). Throws when Yahoo fails. Not cached. */
-export async function yahooDailyFor(symbol: string, days: number): Promise<DailyHistory | null> {
-  return toDaily(symbol, await yahooSeriesFor(symbol, "5Y", daily(days)));
+/**
+ * Daily bars for the last `days` from one known Yahoo symbol (an index, or a stock's resolved symbol). Throws when Yahoo fails. Not cached.
+ * Bars are filed under their IST day unless `dayOf` says otherwise (a US index read by its New York day).
+ */
+export async function yahooDailyFor(symbol: string, days: number, dayOf?: (d: Date) => string): Promise<DailyHistory | null> {
+  return toDaily(symbol, await yahooSeriesFor(symbol, "5Y", dayOf ? { ...daily(days), dayOf } : daily(days)));
 }
 
 type ScreenerBar = PricePoint & { v: number | null };

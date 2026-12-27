@@ -5,14 +5,14 @@ import { isCompanyHeadline } from "@/lib/live/news";
 import { dailyHome } from "@/lib/daily/home";
 import { brief } from "@/lib/daily/format";
 import type { ReactNode } from "react";
-import { CompanyName, Go, Kicker, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, industryName, timeOf } from "./ui";
+import { CompanyName, Go, Label, Out, Quiet, Section, SizeTag, Txt, dayMid, dayShort, industryName, timeOf } from "./ui";
 
-/** The row's clock time; under it the weekday when the row is from another day than the list's own ("Sat"). */
-function When({ iso, onDay }: { iso: string; onDay?: string | null }) {
+/** The row's clock time; under it the weekday when the row is from another day than the list's own ("Sat"). `tall`: beside a name that is a 40 px link on phones, the time drops to its line. */
+function When({ iso, onDay, tall = false }: { iso: string; onDay?: string | null; tall?: boolean }) {
   const ts = Date.parse(iso);
   const day = Number.isFinite(ts) ? istDay(ts) : null;
   return (
-    <span className="whitespace-nowrap pt-0.5 font-mono text-label font-medium text-ink-soft">
+    <span className={`num whitespace-nowrap pt-0.5 text-label text-ink-soft${tall ? " max-sm:pt-2.5" : ""}`}>
       {timeOf(iso) ?? ""}
       {onDay && day && day !== onDay && <span className="block">{dayShort(day).split(" ")[0]}</span>}
     </span>
@@ -22,16 +22,16 @@ function When({ iso, onDay }: { iso: string; onDay?: string | null }) {
 /** One filing: time, company, the one line filed, and its size. */
 function FilingRow({ f, onDay }: { f: SizedFiling; onDay?: string | null }) {
   return (
-    <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
-      <When iso={f.filedAt} onDay={onDay} />
+    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
+      <When iso={f.filedAt} onDay={onDay} tall={!!f.slug} />
       <div className="[overflow-wrap:anywhere]">
-        <div className="flex flex-wrap items-baseline gap-x-2 max-sm:items-center">
-          <CompanyName name={f.companyName} slug={f.slug} className="font-display font-bold" tall />
+        <div className="flex flex-wrap items-baseline gap-x-3 max-sm:items-center">
+          <CompanyName name={f.companyName} slug={f.slug} className="font-semibold" tall />
           <Go href={f.url} external>
             NSE filing
           </Go>
         </div>
-        {/* The first sentence, three lines at most: "NSE filing ›" opens the whole filing. */}
+        {/* The first sentence, three lines at most: "NSE filing" opens the whole filing. */}
         <p className="line-clamp-3">
           <Txt>{brief(f.summary || f.subject)}</Txt>
         </p>
@@ -48,7 +48,7 @@ function FilingRow({ f, onDay }: { f: SizedFiling; onDay?: string | null }) {
 /** One news link; the other outlets that carried the same story are counted, not repeated. */
 function HeadlineRow({ s, also, onDay }: { s: Story; also: string[]; onDay?: string | null }) {
   return (
-    <div className="grid grid-cols-[68px_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3 last:border-b-0">
+    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 border-b border-line py-3">
       <When iso={s.publishedAt} onDay={onDay} />
       <div className="[overflow-wrap:anywhere]">
         <Out href={s.url}>
@@ -63,12 +63,12 @@ function HeadlineRow({ s, also, onDay }: { s: Story; also: string[]; onDay?: str
   );
 }
 
-/** Two columns from 640px once a group has four or more rows, newest first down the first column. */
+/** Two columns where the section is wide enough (about 720px) once a group has four or more rows, newest first down the first column. */
 function Columns({ rows }: { rows: ReactNode[] }) {
   if (rows.length < 4) return <div>{rows}</div>;
   const half = Math.ceil(rows.length / 2);
   return (
-    <div className="grid grid-cols-1 gap-x-7 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-x-10 @3xl:grid-cols-2">
       <div>{rows.slice(0, half)}</div>
       <div>{rows.slice(half)}</div>
     </div>
@@ -90,19 +90,19 @@ function preview(names: string[]): string {
  */
 function Group({ slug, count, names, following, children }: { slug: string | null; count: string; names: string[]; following: boolean; children: ReactNode }) {
   return (
-    <details className="group border-b border-line last:border-b-0">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-2.5 [&::-webkit-details-marker]:hidden">
+    <details className="group border-b border-line">
+      <summary className="flex min-h-12 cursor-pointer list-none items-start gap-3 py-2.5 hover:bg-panel [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1">
-          <span className="font-display font-bold">{groupName(slug)}</span>
-          {following && <span className="ml-1.5 whitespace-nowrap text-label font-semibold text-accent">Following</span>}
-          <span className="block truncate text-label text-ink-soft">{preview(names)}</span>
+          <span className="font-semibold">{groupName(slug)}</span>
+          {following && <span className="ml-2 whitespace-nowrap text-label font-semibold text-accent">Following</span>}
+          <span className="block text-label text-ink-soft [overflow-wrap:anywhere]">{preview(names)}</span>
         </span>
-        <span className="whitespace-nowrap text-label text-ink-soft">{count}</span>
-        <span aria-hidden className="flex-none text-lg font-semibold leading-none text-accent transition group-open:rotate-45">
+        <span className="num whitespace-nowrap pt-0.5 text-label text-ink-soft max-sm:pt-2.5">{count}</span>
+        <span aria-hidden className="w-4 flex-none text-center text-lg font-semibold leading-6 text-accent transition group-open:rotate-45">
           +
         </span>
       </summary>
-      <div className="pb-2">{children}</div>
+      <div className="border-t border-line pb-3 sm:pl-4">{children}</div>
     </details>
   );
 }
@@ -168,10 +168,10 @@ function Grouped({ items, follows, onDay }: { items: Item[]; follows: Set<string
           <Group key={slug ?? "-"} slug={slug} count={count} names={its.map(nameOf)} following={!!slug && follows.has(slug)}>
             <Columns rows={[...filings, ...shown].map(row)} />
             {[...extra.entries()].map(([key, e]) => (
-              <details key={key} className="group/more border-b border-line last:border-b-0">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 py-2 text-label font-semibold text-accent [&::-webkit-details-marker]:hidden">
+              <details key={key} className="group/more border-b border-line">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-label font-semibold hover:bg-panel [&::-webkit-details-marker]:hidden">
                   <span className="flex-1">{`${e.items.length} more on ${e.name}`}</span>
-                  <span aria-hidden className="text-base leading-none transition group-open/more:rotate-45">+</span>
+                  <span aria-hidden className="w-4 flex-none text-center text-lg leading-6 text-accent transition group-open/more:rotate-45">+</span>
                 </summary>
                 <Columns rows={e.items.map(row)} />
               </details>
@@ -215,24 +215,24 @@ export function AfterTheBell({
   return (
     <Section id="bell" title="After the bell" sub={marketDay ? `Filed after 3:30 pm on ${dayMid(covers)}, so not yet in the share price` : `Filed after 3:30 pm on ${dayMid(covers)}, a day with no trading`}>
       {rows && rows.length > 0 ? (
-        <div className="border-t border-line">
+        <div className="border-t border-ink">
           <Grouped items={rows.map((f): Item => ({ kind: "filing", f }))} follows={follows} onDay={covers} />
         </div>
       ) : rows ? (
         <Quiet>No covered company filed anything material after the close on {dayMid(covers)}.</Quiet>
       ) : null}
       {hasLate && (
-        <details className="group/late mt-6 rounded-xl border border-line px-4">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+        <details className="group/late mt-6 border-y border-ink">
+          <summary className="flex min-h-12 cursor-pointer list-none items-start gap-3 py-2.5 hover:bg-panel [&::-webkit-details-marker]:hidden">
             <span className="min-w-0 flex-1">
-              <Kicker className="mb-0">{lateOn ? `Filed late on ${dayShort(lateOn)}, after the last edition was built` : "Filed late, after the last edition was built"}</Kicker>
+              <span className="block font-semibold">{lateOn ? `Filed late on ${dayShort(lateOn)}, after the last edition was built` : "Filed late, after the last edition was built"}</span>
               <span className="block text-label text-ink-soft">{lateCount}</span>
             </span>
-            <span aria-hidden className="flex-none text-lg font-semibold leading-none text-accent transition group-open/late:rotate-45">
+            <span aria-hidden className="w-4 flex-none text-center text-lg font-semibold leading-6 text-accent transition group-open/late:rotate-45">
               +
             </span>
           </summary>
-          <div className="border-t border-line pb-1">
+          <div className="border-t border-line pl-3 sm:pl-4 [&>div>details:last-child]:border-b-0">
             <Grouped items={lateItems} follows={follows} onDay={lateOn} />
           </div>
         </details>

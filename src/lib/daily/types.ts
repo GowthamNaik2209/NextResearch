@@ -148,6 +148,8 @@ export type PersonalStock = {
 
 export type EditionData = {
   global?: GlobalRow[];
+  /** When the hourly re-read last changed a figure in `global` (ISO time); absent on an edition it never touched. */
+  globalAt?: string;
   market?: MarketPart;
   /** The "In 30 seconds" lines, built from the other sections. */
   brief30?: string[];
@@ -193,6 +195,8 @@ export type EditionRow = {
 /** One watchlist alert; `url` is the story or filing it is about, when there is one. */
 export type PersonalAlert = { text: string; url?: string };
 
+export type PersonalBasket = { name: string; ret: number | null; week: number | null; month: number | null };
+
 /** The signed-in reader's "Your watchlist" section, read per request and never stored (personal.ts). */
 export type PersonalPart =
   | { empty: true; line: string }
@@ -203,7 +207,11 @@ export type PersonalPart =
       news: Story[];
       /** `ret` is the covered day's move; null on a closed day or when it is not stored. */
       industries: { slug: string; ret: number | null }[];
-      /** `ret` is null when the day move cannot be told exactly from stored prices. */
-      baskets: { name: string; ret: number | null }[];
+      /** `ret` is the covered day's move, `week` and `month` the 1-week and 1-month returns up to `basketsAsOf`; each null when it cannot be told from stored prices. */
+      baskets: PersonalBasket[];
+      /** The session the baskets' 1-week and 1-month returns end on: the covered day, or on a closed day the last session before it. Null when not known. */
+      basketsAsOf?: string | null;
       ahead: AheadItem[];
+      /** Set on an edition that is not the newest: the section uses the reader's watchlist as it is today. */
+      past?: boolean;
     };

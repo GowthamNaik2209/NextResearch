@@ -4,9 +4,8 @@
 // work. No model is involved: these work signed out and when the AI is down. The same `facts` lines are
 // what the AI reads when it opens a page (./lookups.ts).
 import { companyFinancials, getSector, listSectors } from "../sector-content";
-import { getCompanyPage, primaryAppearance } from "../sector-content/companies";
+import { getCompanyPage, listCompanyPages, primaryAppearance } from "../sector-content/companies";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, sectorNumbers, type CompanyMetrics } from "../sector-content/insights";
-import { getPlatformStats } from "../sector-content/stats";
 import { getIpo, listIpos } from "../ipo-content";
 import { detectOutlier } from "../baskets/outliers";
 import { memoByFinancials } from "../financials/store";
@@ -78,7 +77,8 @@ function upcomingIposQuestion(): AssistantQuestion {
 }
 
 function platformContext(): AssistantContext {
-  const stats = getPlatformStats();
+  // The covered companies: every listed company with a page, the count the About page and Companies A-Z show.
+  const covered = listCompanyPages().length;
   const live = listSectors().filter((s) => !s.muted);
   const industries = live.filter((s) => (s.category ?? "sector") === "sector").map((s) => s.name);
   const policies = live.filter((s) => s.category === "policy").map((s) => s.name);
@@ -92,7 +92,7 @@ function platformContext(): AssistantContext {
       ask(
         "what",
         "What can I do on NextResearch?",
-        `NextResearch maps ${plural(industries.length, "industry", "industries")} and ${plural(policies.length, "policy", "policies")} as supply chains, covering ${stats.mapped} listed companies. Pick a theme to see who supplies what, open any company for its figures, chart and news, save companies to your watchlist, and build a basket to test how a group of stocks would have done.`,
+        `NextResearch maps ${plural(industries.length, "industry", "industries")} and ${plural(policies.length, "policy", "policies")} as supply chains and covers ${covered} listed companies. Pick a theme to see who supplies what, open any company for its figures, chart and news, save companies to your watchlist, and build a basket to test how a group of stocks would have done.`,
       ),
       ask("themes", "Which themes are covered?", `Industries: ${list(industries)}.${policies.length ? ` Policies: ${list(policies)}.` : ""}`),
       ask(

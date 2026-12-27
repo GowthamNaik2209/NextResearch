@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { connectionKindLabel, connectionRowId, type ConnectionsSearchEntry } from "@/lib/connections-search";
+import { connectionKindLabel, type ConnectionsSearchEntry } from "@/lib/connections-search";
 
 // Lower is better: exact name or ticker, then a name or ticker that starts with the term, then a
 // word in the name that does ("power" -> "CG Power"), then anywhere in it, then the sub-line
@@ -23,8 +22,9 @@ function score(e: ConnectionsSearchEntry, term: string): number {
 const KIND_ORDER = { sector: 0, company: 1 } as const;
 const FIRST = 8;
 
-export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }) {
-  const router = useRouter();
+// The Connections page's own search. A pick is handed to the grid: a company's row is brought into
+// view and opened, an industry narrows the grid to the companies that earn in it.
+export function ConnectionsSearch({ index, onPick }: { index: ConnectionsSearchEntry[]; onPick: (entry: ConnectionsSearchEntry) => void }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -62,23 +62,9 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
     return () => document.removeEventListener("pointerdown", onDown);
   }, [showList]);
 
-  // Company: scroll its row into view and flash it. Industry: open its page.
   const pick = (r: ConnectionsSearchEntry) => {
     close();
-    if (r.kind === "sector") {
-      router.push(r.href);
-      return;
-    }
-    const row = document.getElementById(connectionRowId(r.ticker));
-    if (!row) return;
-    // An instant jump: a smooth scroll down the long list outlasts the flash. Focus moves to the
-    // card (it opens the stock pop-up on Enter), which also drops the phone keyboard.
-    row.scrollIntoView({ block: "center" });
-    (row.querySelector<HTMLElement>("[tabindex='0']") ?? inputRef.current)?.focus({ preventScroll: true });
-    row.classList.remove("nr-row-flash");
-    void row.offsetWidth; // restart the animation on a repeat pick
-    row.classList.add("nr-row-flash");
-    window.setTimeout(() => row.classList.remove("nr-row-flash"), 1800);
+    onPick(r);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -122,7 +108,7 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
       }}
       className="relative w-full"
     >
-      <div className="flex items-center gap-3 rounded-xl border border-line bg-panel px-4 shadow-sm focus-within:border-accent">
+      <div className="flex items-center gap-3 rounded-md border border-line bg-bg px-4 focus-within:border-accent">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flex-none text-ink-soft" aria-hidden>
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
@@ -160,7 +146,7 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
               setActive(-1);
               inputRef.current?.focus();
             }}
-            className="-mr-3 flex h-10 w-10 flex-none items-center justify-center rounded-full text-ink-soft hover:text-ink"
+            className="-mr-3 flex h-10 w-10 flex-none items-center justify-center text-ink-soft hover:text-ink"
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" />
@@ -172,11 +158,11 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
         {showList ? (matches.length ? `${matches.length} ${matches.length === 1 ? "result" : "results"}` : "No match") : ""}
       </p>
       {showList && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-line bg-panel shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-sm border border-btn bg-bg">
           <ul id={listId} role="listbox" aria-label="Search results" tabIndex={-1} className="max-h-[min(45dvh,28rem)] overflow-y-auto overscroll-contain">
             {results.length === 0 && (
               <li role="presentation" className="px-4 py-3 text-sm text-ink-soft">
-                No match among connected companies — try a ticker or an industry name.
+                No match among connected companies. Try a ticker or an industry name.
               </li>
             )}
             {results.map((r, i) => (
@@ -186,15 +172,13 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
                   tabIndex={-1}
                   onClick={() => pick(r)}
                   onMouseEnter={() => setActive(i)}
-                  className={"flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left " + (i === active ? "bg-accent/10 shadow-[inset_3px_0_0_var(--accent)]" : "hover:bg-panel-2")}
+                  className={"flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left " + (i === active ? "bg-panel shadow-[inset_3px_0_0_var(--gold)]" : "hover:bg-panel")}
                 >
                   <span className="min-w-0">
-                    <span className={"block text-sm font-semibold text-ink " + (r.kind === "sector" ? "leading-snug" : "truncate")}>{r.label}</span>
-                    <span className="block truncate text-xs text-ink-soft">{r.sub}</span>
+                    <span className={"block text-[15px] font-semibold text-ink " + (r.kind === "sector" ? "leading-snug" : "truncate")}>{r.label}</span>
+                    <span className="block truncate text-[13px] text-ink-soft">{r.sub}</span>
                   </span>
-                  <span className="flex-none rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-                    {connectionKindLabel(r)}
-                  </span>
+                  <span className="flex-none text-[13px] text-ink-soft">{connectionKindLabel(r)}</span>
                 </button>
               </li>
             ))}
@@ -209,7 +193,7 @@ export function ConnectionsSearch({ index }: { index: ConnectionsSearchEntry[] }
                 setAll(true);
                 inputRef.current?.focus();
               }}
-              className="block w-full border-t border-line px-4 py-2.5 text-left text-xs font-semibold text-accent hover:bg-panel-2"
+              className="block min-h-10 w-full border-t border-line px-4 py-2.5 text-left text-sm font-semibold text-ink underline underline-offset-2 hover:bg-panel"
             >
               Show all {matches.length} results
             </button>

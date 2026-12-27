@@ -15,7 +15,7 @@ export const fmcg: SectorReport = {
     { label: "FMCG sales to kiranas, Jul-Sep 2026", value: "+8.6%", sub: "fastest in six quarters, rural-led (Bizom distributor data)" },
     { label: "Crude palm oil basic duty", value: "5%", sub: "cut from 10% on 24 Sep 2026; about 11% with cess" },
     { label: "Cigarette tax from 1 Feb 2026", value: "40% GST + excise", sub: "excise of ₹2,050-8,500 per 1,000 sticks on top" },
-    { label: "Retail inflation, Oct 2026", value: "6.09%", sub: "food 8.94%, rural 6.63% (MoSPI); repo raised to 6.00% on 4 Dec" },
+    { label: "Retail inflation, Nov 2026", value: "6.17%", sub: "food 9.04%, rural 6.74% (MoSPI); repo raised to 6.00% on 4 Dec" },
   ],
   thesis: [
     {
@@ -33,6 +33,20 @@ export const fmcg: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "Dec 2026",
+      title: "Retail inflation at 6.17%; brands shrink packs and raise prices",
+      body: "Retail inflation rose to 6.17% in November from 6.09% in October, with food at 9.04% and rural inflation at 6.74% (MoSPI, 14 Dec). A BNP Paribas tracker of about 150 products found ₹10 biscuit packs 11-17% lighter in November than in October, and select soaps 3-15% and shampoos 4-10% dearer over six months (Business Today, 17 Dec).",
+      impact: "neg",
+      tag: "Prices",
+    },
+    {
+      date: "Dec 2026",
+      title: "Edible-oil imports pile up at ports as prices fall",
+      body: "About 50 edible-oil vessels were waiting 8-10 days to unload at Kandla in mid-December after importers stocked up on lower duties and El Nino worries. Port stocks were 1.36 MT on 1 Nov, about a third more than a year earlier (Solvent Extractors' Association), and domestic palm oil prices fell 16-17% in three months (Maritime Gateway, 16 Dec; Bloomberg via UkrAgroConsult).",
+      impact: "neutral",
+      tag: "Edible oil",
+    },
     {
       date: "Dec 2026",
       title: "RBI raises the repo rate to 6.00%",
@@ -61,20 +75,6 @@ export const fmcg: SectorReport = {
       impact: "pos",
       tag: "Results",
     },
-    {
-      date: "Sep 2026",
-      title: "NIQ: Apr-Jun volumes fell 2%, rural 5%",
-      body: "NIQ's report (28 Sep 2026) showed 68% of categories losing volume in Apr-Jun 2026, led by detergents, refined oils and toilet soaps, while modern trade volumes rose 17.5% and e-commerce 34.8%. Its Jul-Sep report had not been found by early Dec.",
-      impact: "neg",
-      tag: "Demand",
-    },
-    {
-      date: "Sep 2026",
-      title: "Edible-oil import duty cut before the festive season",
-      body: "From 24 Sep 2026 the basic duty on crude palm and soybean oil fell to 5% from 10% (about 11% effective), crude sunflower oil to nil, refined palm and soybean oil to 27.5% and refined sunflower oil to 22.5%, after vegetable oil prices rose nearly 20% in a year.",
-      impact: "neutral",
-      tag: "Duties",
-    },
   ],
 
   overview: {
@@ -100,7 +100,7 @@ export const fmcg: SectorReport = {
       ],
     },
     snapshot: [
-      { label: "Food inflation, Oct 2026 (MoSPI)", value: "8.94%", tone: "neg" },
+      { label: "Food inflation, Nov 2026 (MoSPI)", value: "9.04%", tone: "neg" },
       { label: "Rural FMCG volume, Apr-Jun 2026 (NIQ)", value: "down 5%", tone: "neg" },
       { label: "Quick commerce share of online sales at Dabur, Britannia, Tata Consumer (early 2026)", value: "70-75%", tone: "pos" },
       { label: "India's edible oil imported", value: "nearly two-thirds", tone: "neutral" },
@@ -194,7 +194,7 @@ export const fmcg: SectorReport = {
     bear: "Costs and food inflation stay high through 2027 with more rate rises, a second weak monsoon hits rural demand, and channel conflict and another tobacco tax rise squeeze margins.",
   },
   reading: [
-    { title: "CPI for October 2026", source: "MoSPI", url: "https://www.mospi.gov.in/uploads/latestreleasesfiles/1794480048335-Press%20Release%20of%20CPI%20for%20October%202026%20.pdf", year: "2026" },
+    { title: "CPI for November 2026", source: "MoSPI", url: "https://www.mospi.gov.in/uploads/latestReleases/latest_release_1797244360891_8394876e-f412-48b4-b0b5-0ebbf643aa45_Press_Release_of_CPI_for_November_2026.pdf", year: "2026" },
     { title: "HUL Q2 FY27 results: sales growth hits 14-quarter high, margins shrink", source: "Goodreturns", url: "https://www.goodreturns.in/news/hul-q2fy27-results-sales-growth-hits-14-quarter-high-margins-shrink-dividend-announced-1543541.html", year: "2026" },
     { title: "FMCG growth moderates in June quarter: NielsenIQ", source: "Daily Pioneer", url: "https://dailypioneer.com/news/fmcg-growth-moderates-in-june-quarter-nielseniq", year: "2026" },
     { title: "Government reduces edible oil import duty: crude palm and soybean oil cut to 5%", source: "Angel One", url: "https://www.angelone.in/news/market-updates/government-reduces-edible-oil-import-duty-crude-palm-and-soybean-oil-rate-cut-to-5", year: "2026" },

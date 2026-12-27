@@ -60,9 +60,23 @@ test("the jobs reading the store run after the top-up, each slot inside a short-
   for (const s of [...istSlots("/api/prices/indices"), ...istSlots("/api/prices/refresh")]) assert.equal(memoryTtlMs(at(s)), 60_000, `top-up at ${hm(s)}`);
 });
 
-test("flows: every half hour from 16:00 to 20:00 IST, then 21:00 and 23:00", () => {
+test("flows: every half hour from 16:02 to 20:02 IST, then 21:02 and 23:02 (two past, clear of the jobs on the hour)", () => {
   const slots = istSlots("/api/flows/refresh");
-  assert.equal(slots[0], 16 * 60);
-  assert.deepEqual(slots.slice(-2).map(hm), ["21:00", "23:00"]);
-  assert.equal(slots.filter((s) => s >= 16 * 60 && s <= 20 * 60).length, 9);
+  assert.equal(slots[0], 16 * 60 + 2);
+  assert.deepEqual(slots.slice(-2).map(hm), ["21:02", "23:02"]);
+  assert.equal(slots.filter((s) => s >= 16 * 60 && s <= 20 * 60 + 2).length, 9);
+});
+
+test("no two jobs start on the same minute", () => {
+  const seen = new Map<string, string>();
+  for (const c of crons) {
+    const [min, hour] = c.schedule.split(" ");
+    for (const h of field(hour, 23))
+      for (const m of field(min, 59)) {
+        const key = `${h}:${m}`;
+        const other = seen.get(key);
+        assert.ok(!other || other === c.path, `${c.path} and ${other} both start at ${key} UTC`);
+        seen.set(key, c.path);
+      }
+  }
 });

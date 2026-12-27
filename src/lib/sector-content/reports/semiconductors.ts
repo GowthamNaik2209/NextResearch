@@ -34,6 +34,13 @@ export const semiconductors: SectorReport = {
 
   developments: [
     {
+      date: "18 Dec 2026",
+      title: "Semicon 2.0 design guidelines launched",
+      body: "MeitY launched the design pillar of Semicon 2.0 on 18 Dec and opened applications for it, alongside the three manufacturing pillars opened in Nov. Support covers chips for strategic needs, commercial chip and IP development, and incentives tied to deployment; the stated aim is to bring 200 companies into chip design (Swarajya, 19 Dec 2026; DQ India).",
+      impact: "pos",
+      tag: "Policy",
+    },
+    {
       date: "Nov 2026",
       title: "Semicon 2.0 application portal opens",
       body: "MeitY opened the Semicon 2.0 web portal for three pillars - machines and materials, new fabs, and packaging (ATMP/OSAT). The Chips to Startup programme has trained about 70,000 students and given design tools to 332 institutions and 105 start-ups (PIB, via Drishti IAS, 11 Nov 2026).",
@@ -65,13 +72,6 @@ export const semiconductors: SectorReport = {
       date: "Aug-Sep 2026",
       title: "Semicon 2.0 notified",
       body: "The scheme was notified on 31 Aug with guidelines on 16 Sep, covering six pillars: design, machines and materials, fabs, packaging, R&D and talent. Support runs at 40% of capex for silicon fabs down to 25% for legacy packaging (ISM).",
-      impact: "pos",
-      tag: "Policy",
-    },
-    {
-      date: "Jul 2026",
-      title: "CG Semi plant opens; Semicon 2.0 approved",
-      body: "The Prime Minister inaugurated CG Semi's ₹7,600 Cr chip-packaging plant at Sanand on 4 Jul. On 15 Jul the Cabinet approved Semicon 2.0 with ₹1,27,500 Cr to fund fabs, packaging, equipment, materials and design (PIB).",
       impact: "pos",
       tag: "Policy",
     },

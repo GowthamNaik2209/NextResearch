@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { NA, signedPct } from "@/lib/format";
 import { shownPct, signedPts } from "@/lib/baskets/fmt";
 import { PROJECTION_DISCLAIMER, SCENARIO_LABEL, SIM_NOTE, simNote, type ProjectionView } from "./projection-view";
+import { FIGURE_STRIP as STRIP } from "./Panel";
 
 // The return cards above a basket chart with Projections on (docs/PROJECTIONS.md): the basket in
 // the chosen case, Your picks, the spread from Bear to Bull and the likely range of the simulated
@@ -75,7 +76,7 @@ export function ProjectionCards({
   if (single) {
     const notProjected = empty ? "couldn’t load" : !loading && view && bRet == null ? "not projected" : undefined;
     return (
-      <section aria-label="Projection summary" className={(dense ? "grid gap-2 " : "grid max-w-3xl gap-2 sm:gap-3 ") + "grid-cols-3"}>
+      <section aria-label="Projection summary" className={(dense ? STRIP + " " : STRIP + " max-w-3xl ") + "grid-cols-3"}>
         <Card
           label={`${single.label} · ${h}Y`}
           value={bRet != null ? signedPct(bRet) : null}
@@ -110,7 +111,7 @@ export function ProjectionCards({
   }
 
   return (
-    <section aria-label="Projection summary" className={(dense ? "grid gap-2 " : "grid max-w-3xl gap-2 sm:gap-3 ") + "grid-cols-2 sm:grid-cols-4"}>
+    <section aria-label="Projection summary" className={(dense ? STRIP + " " : STRIP + " max-w-3xl ") + "grid-cols-2 sm:grid-cols-4"}>
       <Card
         label={`This basket · ${h}Y`}
         value={bRet != null ? signedPct(bRet) : null}
@@ -177,13 +178,13 @@ function Card({
   dense?: boolean;
 }) {
   return (
-    <div title={title} className={"min-w-0 border " + (dense ? "min-h-[5.75rem] rounded-md px-2.5 py-1.5 sm:min-h-[5.625rem] sm:px-3 " : "rounded-xl px-2.5 py-2 sm:p-3 ") + (strong ? "border-accent bg-accent/5" : "border-line bg-panel")}>
-      <div className="text-[10px] leading-snug text-ink-soft sm:text-[11px]">{label}</div>
-      <div className={"mt-0.5 font-mono text-base font-bold sm:text-lg " + (value == null ? "text-ink-soft" : (cls ?? "text-ink"))}>
-        {value != null ? value : loading ? <span role="img" aria-label="Loading" className="inline-block h-4 w-14 animate-pulse rounded bg-line/70 align-middle" /> : NA}
+    <div title={title} className={"min-w-0 " + (dense ? "min-h-[5.25rem]" : "")}>
+      <div className={"text-[13px] leading-[1.125rem] " + (strong ? "font-semibold text-ink" : "text-ink-soft")}>{label}</div>
+      <div className={"num mt-0.5 text-lg font-semibold sm:text-xl " + (value == null ? "text-ink-soft" : (cls ?? "text-ink"))}>
+        {value != null ? value : loading ? <span role="img" aria-label="Loading" className="inline-block h-4 w-14 animate-pulse bg-line/70 align-middle" /> : NA}
       </div>
-      {sub && <div className="text-[10px] leading-snug text-ink-soft sm:text-[11px]">{sub}</div>}
-      {note && <div className="line-clamp-2 text-[10px] leading-snug text-ink-soft sm:text-[11px]">{note}</div>}
+      {sub && <div className="text-[13px] leading-[1.125rem] text-ink-soft">{sub}</div>}
+      {note && <div className="line-clamp-2 text-[13px] leading-[1.125rem] text-ink-soft">{note}</div>}
     </div>
   );
 }

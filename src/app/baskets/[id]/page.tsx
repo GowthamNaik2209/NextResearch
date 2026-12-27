@@ -48,7 +48,7 @@ export default async function SavedBasketPage({ params }: { params: Promise<{ id
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl lg:max-w-page flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14">
         {statsLoading && <ProjectionStatsPending />}
-        <Link href="/baskets" className="self-start text-xs font-semibold text-accent hover:underline">
+        <Link href="/baskets" className="-my-1 inline-flex min-h-8 items-center self-start text-sm text-ink-soft underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
           &larr; {b.isOwner ? "Your baskets" : "Baskets"}
         </Link>
         <BasketDetail

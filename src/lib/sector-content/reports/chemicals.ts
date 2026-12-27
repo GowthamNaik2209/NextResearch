@@ -12,10 +12,10 @@ export const chemicals: SectorReport = {
     line: "The Gulf shipping disruption has lifted Indian makers with their own feedstock chains (phenol, fluorine, pyridine) while squeezing fertiliser margins, and a weak monsoon plus global destocking keep agrochem under pressure.",
   },
   keyStats: [
-    { label: "Strait of Hormuz", value: "Severely disrupted since Mar 2026", sub: "traffic about 65% below pre-war in mid-Nov; 17 tankers struck 1-26 Nov (UKMTO, JMIC)" },
+    { label: "Strait of Hormuz", value: "Severely disrupted since Mar 2026", sub: "traffic about 80% below pre-war in the week to 16 Dec; threat level severe (UKMTO, JMIC)" },
     { label: "P&K subsidy, rabi 2026-27", value: "₹62,370 Cr", sub: "about 64% above rabi 2025-26 (Cabinet, 11 Nov 2026)" },
     { label: "2026 monsoon rainfall", value: "12.6% below normal", sub: "weakest since 2015 (IMD, Jun-Sep)" },
-    { label: "Rabi area sown, 27 Nov 2026", value: "~377 lakh ha", sub: "about 8.6% below a year earlier (Agriculture Ministry data, via press)" },
+    { label: "Rabi area sown, 18 Dec 2026", value: "~554 lakh ha", sub: "about 5.6% below a year earlier (Agriculture Ministry data, via press)" },
   ],
   thesis: [
     {
@@ -28,11 +28,39 @@ export const chemicals: SectorReport = {
     },
     {
       title: "Agrochem is still in a down-cycle",
-      body: "Global crop-protection companies are destocking while patents expire and Chinese generics cut prices, and the 2026 monsoon was the weakest since 2015. PI Industries' agchem exports fell 18% in the Sep 2026 quarter and rabi sowing trailed last year into late November. Recovery needs both a normal monsoon and innovators restocking.",
+      body: "Global crop-protection companies are destocking while patents expire and Chinese generics cut prices, and the 2026 monsoon was the weakest since 2015. PI Industries' agchem exports fell 18% in the Sep 2026 quarter and rabi sowing still trailed last year by 5.6% on 18 Dec. Recovery needs both a normal monsoon and innovators restocking.",
     },
   ],
 
   developments: [
+    {
+      date: "22 Dec 2026",
+      title: "Anti-dumping duty on Chinese R-125 refrigerant gas",
+      body: "The Finance Ministry imposed a five-year anti-dumping duty of US$92 to US$1,335 a tonne on R-125, a refrigerant gas component, from China. SRF and Gujarat Fluorochemicals, India's only producers, had filed the complaint (Free Press Journal; Indian Chemical News, 23 Dec).",
+      impact: "pos",
+      tag: "Trade",
+    },
+    {
+      date: "20 Dec 2026",
+      title: "Hormuz traffic falls to about 80% below pre-war",
+      body: "UKMTO put shipping through the Strait of Hormuz about 80% below pre-war levels in the week of 10-16 Dec, with 174 confirmed crossings, down from about 65% below in mid-Nov. The joint maritime centre (JMIC) kept its threat level at severe on 20 Dec (Gulf News, 20 Dec; A News, 11 Dec).",
+      impact: "neg",
+      tag: "Feedstock",
+    },
+    {
+      date: "18 Dec 2026",
+      title: "Rabi sowing gap narrows to 5.6%",
+      body: "Rabi crops covered 554.06 lakh ha by 18 Dec 2026, 5.6% below a year earlier, against a gap of 8.7% a week before. Wheat was 6.7% lower at 281.98 lakh ha and pulses 9.3% lower, while oilseeds were 5% higher (Agriculture Ministry data, via Kedia Advisory and AgroSpectrum).",
+      impact: "neutral",
+      tag: "Monsoon",
+    },
+    {
+      date: "14 Dec 2026",
+      title: "India and the US conclude an interim trade deal",
+      body: "At the G20 summit in Florida the two governments said they had concluded an interim trade agreement. Reported terms cap the US tariff on eligible Indian goods at 17%, against 25% without a deal, and keep generic medicines duty free; chemicals were not singled out. It takes effect only after the final text is signed and both sides complete legal steps, and the final rate depends on a US excess-capacity probe (Khaleej Times; Gulf News, 15 Dec).",
+      impact: "neutral",
+      tag: "Trade",
+    },
     {
       date: "Nov 2026",
       title: "Duties on Chinese chemicals widen",
@@ -42,38 +70,10 @@ export const chemicals: SectorReport = {
     },
     {
       date: "Nov 2026",
-      title: "Hormuz attacks intensify",
-      body: "UKMTO counted traffic through the Strait of Hormuz about 65% below pre-war levels in mid-Nov, and the joint maritime centre (JMIC) reported 17 tankers struck between 1 and 26 Nov, keeping Gulf LNG, naphtha, urea and sulphur supply tight. Asian LNG spot prices eased from a four-year high of about US$31/MMBtu in Oct to the mid-US$26s by late Nov (Platts, JOGMEC).",
-      impact: "neg",
-      tag: "Feedstock",
-    },
-    {
-      date: "Nov 2026",
       title: "Cabinet raises the rabi fertiliser subsidy",
       body: "On 11 Nov 2026 the Cabinet approved nutrient-based subsidy rates for rabi 2026-27 (1 Oct 2026 to 31 Mar 2027) with an outlay of about ₹62,370 Cr, ₹24,417 Cr more than a year earlier, citing global prices of urea, DAP and sulphur.",
       impact: "pos",
       tag: "Subsidy",
-    },
-    {
-      date: "Nov 2026",
-      title: "Sep-quarter results split the industry",
-      body: "Phenol, benzene, pyridine and fluorine makers reported record quarters (Deepak Nitrite profit up 235%, Aarti 59%, Navin 82%, Jubilant Ingrevia EBITDA 51%), while agrochem exporters and phosphate makers fell (PI Industries' agchem exports down 18%, Coromandel profit down 34%).",
-      impact: "neutral",
-      tag: "Results",
-    },
-    {
-      date: "Oct 2026",
-      title: "Monsoon ends 12.6% below normal",
-      body: "IMD's June-September rainfall was 759.4 mm against a normal of 868.6 mm, the weakest since 2015. South peninsular and east India were about a quarter short, and reservoirs held about 70% of capacity versus 79% a year earlier going into rabi.",
-      impact: "neg",
-      tag: "Monsoon",
-    },
-    {
-      date: "Jul 2026",
-      title: "US now charges a 10% duty on chemicals",
-      body: "The 18% US tariff agreed in the 6 Feb 2026 interim framework fell when the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301) applies to about 55% of India's US exports, chemicals included, with no end date (India's Commerce Ministry); generic medicines, smartphones and goods already under separate US steel, aluminium and auto-parts tariffs are outside it. A full trade deal is still unsigned.",
-      impact: "neutral",
-      tag: "Trade",
     },
   ],
 
@@ -81,7 +81,7 @@ export const chemicals: SectorReport = {
     headline: "Fertiliser subsidy was budgeted at ₹1.71L Cr for FY27 - before the Gulf disruption raised import costs",
     narrative: [
       "India's chemical chain has four layers: refiners, gas companies and terminals that supply and move the base molecules; commodity makers of soda ash, caustic soda, polymers and nitrates; specialty makers of intermediates, fluorochemicals, pigments, adhesives and contract molecules; and the crop-protection, fertiliser and seed companies that sell to farmers.",
-      "Two shocks hit in 2026. Shipping through the Strait of Hormuz was severely disrupted from March - still about 65% below pre-war levels in mid-Nov, with tanker attacks rising later in the month (UKMTO, JMIC) - cutting Gulf LNG, naphtha, LPG, urea and sulphur, which helped Indian specialty makers with their own chains but raised fertiliser costs. Then the monsoon ended 12.6% short, the weakest since 2015, hurting crop-protection and seed sales.",
+      "Two shocks hit in 2026. Shipping through the Strait of Hormuz was severely disrupted from March - about 80% below pre-war levels in mid-Dec, from about 65% below in mid-Nov (UKMTO) - cutting Gulf LNG, naphtha, LPG, urea and sulphur, which helped Indian specialty makers with their own chains but raised fertiliser costs. Then the monsoon ended 12.6% short, the weakest since 2015, hurting crop-protection and seed sales.",
       "The government absorbs much of the farm-input shock through the fertiliser subsidy, so its size each season decides fertiliser makers' margins; elsewhere, spreads against Chinese prices decide who earns.",
     ],
     chart: {
@@ -102,7 +102,7 @@ export const chemicals: SectorReport = {
       { label: "Asian LNG spot price (JKM), late Nov 2026 (JOGMEC)", value: "about US$26-27/MMBtu, from ~US$31 in Oct", tone: "neutral" },
       { label: "Fertiliser plants' LNG from West Asia (Outlook Business, May 2026)", value: "about 86%", tone: "neg" },
       { label: "Urea output lost in Mar 2026 (FAO)", value: "about 0.8 MT, nearly 30%", tone: "neg" },
-      { label: "Rabi area sown, 27 Nov 2026 (Agriculture Ministry, via press)", value: "about 377 lakh ha, 8.6% below last year", tone: "neg" },
+      { label: "Rabi area sown, 18 Dec 2026 (Agriculture Ministry, via press)", value: "about 554 lakh ha, 5.6% below last year", tone: "neg" },
       { label: "Reservoir storage, late Sep 2026 (DSIJ)", value: "about 70%, vs 79% a year earlier", tone: "neg" },
       { label: "HFC production freeze under the Kigali Amendment", value: "2028, on a 2024-26 baseline", tone: "neutral" },
     ],
@@ -118,8 +118,8 @@ export const chemicals: SectorReport = {
 
   drivers: [
     { title: "Gulf feedstock shock", metric: "Hormuz disrupted since Mar 2026", body: "Gulf LNG, naphtha, LPG, urea and sulphur are short; Asian rivals cut output, Indian integrated makers gained share and fertiliser costs rose." },
-    { title: "Monsoon and farm demand", metric: "12.6% rainfall deficit; rabi sowing -8.6%", body: "The weakest monsoon since 2015 cut crop-protection volumes and raised channel stock; rabi sowing trailed last year into late November with reservoirs below normal." },
-    { title: "China's export pricing", metric: "Glufosinate duty raised to US$5,004/t (30 Nov 2026)", body: "Chinese overcapacity set Indian spreads in 2023-25; anti-dumping duties on Chinese chemicals (glufosinate, titanium dioxide) and the 2026 supply squeeze have lifted them for now." },
+    { title: "Monsoon and farm demand", metric: "12.6% rainfall deficit; rabi sowing -5.6%", body: "The weakest monsoon since 2015 cut crop-protection volumes and raised channel stock; rabi sowing still trailed last year on 18 Dec, though the gap is narrowing, with reservoirs below normal." },
+    { title: "China's export pricing", metric: "Glufosinate duty raised to US$5,004/t (30 Nov 2026)", body: "Chinese overcapacity set Indian spreads in 2023-25; anti-dumping duties on Chinese chemicals (glufosinate, titanium dioxide, R-125 refrigerant gas) and the 2026 supply squeeze have lifted them for now." },
     { title: "Fertiliser subsidy", metric: "₹62,370 Cr for rabi 2026-27", body: "The nutrient-based subsidy decides whether phosphate makers' margins recover from the Sep 2026 squeeze; urea makers earn a regulated return." },
   ],
   mix: {
@@ -149,7 +149,7 @@ export const chemicals: SectorReport = {
       { point: "Fluorine, nitration and chlorination are hazardous; plant accidents still happen.", impact: "neg" },
     ],
     legal: [
-      { point: "Anti-dumping duties on Chinese glufosinate (raised 30 Nov 2026) and titanium dioxide (Oct 2026) protect domestic makers; a phenol probe is open until about Mar 2027.", impact: "pos" },
+      { point: "Anti-dumping duties on Chinese glufosinate (raised 30 Nov 2026), R-125 refrigerant gas (22 Dec 2026) and titanium dioxide (Oct 2026) protect domestic makers; a phenol probe is open until about Mar 2027.", impact: "pos" },
       { point: "Pesticide bans, EU PFAS rules and the 2028 HFC freeze constrain some products.", impact: "neutral" },
     ],
     environmental: [
@@ -196,7 +196,7 @@ export const chemicals: SectorReport = {
     { title: "Strait to farms: West Asia war hits fertiliser supply", source: "Outlook Business", url: "https://www.outlookbusiness.com/economy-and-policy/strait-to-farms-west-asia-war-hits-fertiliser-supplycan-india-look-beyond", year: "2026" },
     { title: "India's 2026 monsoon ends 12.6% deficient, weakest since 2015", source: "DSIJ", url: "https://insights.dsij.in/dsijarticledetail/indias-2026-monsoon-ends-126-deficient-weakest-since-2015-59820", year: "2026" },
     { title: "Here's breaking down the Section 301 tariffs", source: "Business Today", url: "https://www.businesstoday.in/india/story/heres-breaking-down-the-section-301-tariffs-545110-2026-07-24", year: "2026" },
-    { title: "Gulf oil exports recover as Hormuz shipping struggles", source: "gCaptain", url: "https://gcaptain.com/gulf-oil-exports-recover-as-hormuz-shipping-struggles/", year: "2026" },
+    { title: "IRGC harassment persists in Hormuz, shipping remains subdued: maritime monitor", source: "Gulf News (JMIC, UKMTO data)", url: "https://gulfnews.com/world/mena/irgc-harassment-persists-in-hormuz-shipping-remains-subdued-maritime-monitor-says-1.500790651", year: "2026" },
     { title: "Strait of Hormuz shipping 65% below pre-war as tanker attacks rise", source: "Marine Insight (UKMTO data)", url: "https://www.marineinsight.com/strait-hormuz-shipping-65-below-tanker-attacks/", year: "2026" },
   ],
 };

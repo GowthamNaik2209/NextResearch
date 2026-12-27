@@ -3,11 +3,12 @@ import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BackLink } from "@/components/BackLink";
-import { OpenReportButton } from "@/components/research/OpenReport";
+import { OpenReportButton, ReportCover } from "@/components/research/OpenReport";
+import { DECK_PARTS } from "@/components/research/deck-outline";
 import { getSector, listSectorSlugs } from "@/lib/sector-content";
 import { getResearchForSector } from "@/lib/sector-content/docs";
 import { buildDeck } from "@/lib/sector-content/reports";
-import { NOT_FOUND_METADATA, SITE_URL, midSentence, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, SITE_URL, metaDescription, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials } from "@/lib/financials/load";
 import { JsonLd, breadcrumbLd, webPageLd } from "@/components/JsonLd";
 
@@ -25,10 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const sector = getSector(slug);
   if (!sector) return NOT_FOUND_METADATA;
   const deck = buildDeck(slug);
-  const title = `${deck?.report.title ?? sector.name} — research report`;
+  const title = `${deck?.report.title ?? sector.name}: research report`;
   return {
     title,
-    description: `Curated research on ${midSentence(sector.name)} in India: a 10-slide report plus the primary sources behind it. ${sector.tagline}.`,
+    description: metaDescription(`Curated research on ${midSentence(sector.name)} in India: a 10-slide report plus the primary sources behind it. ${sector.tagline}.`),
     alternates: { canonical: `/docs/${slug}` },
     ...shareMeta({ title: `${sector.name}: research report`, line: "A 10-slide report, with its sources.", path: `/docs/${slug}`, type: "article", image: null }),
   };
@@ -50,81 +51,90 @@ export default async function SectorDocsPage({ params }: { params: Promise<{ slu
   return (
     <>
       <SiteHeader />
-      {/* The site-wide 6xl container keeps the left edge in line with the header; the reading column stays narrow. */}
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-8 px-5 pt-6 pb-14 sm:py-14 [&>*]:max-w-3xl">
-        <div>
-          <BackLink scope="docs" href="/docs" label="All reports" className="tap-target text-xs font-semibold uppercase tracking-wide text-ink-soft hover:text-accent" />
-          <div className="mt-4 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-md border border-line bg-panel-2 font-mono text-sm font-bold text-accent">
-              {sector.icon}
-            </div>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">{sector.name}</p>
-              <h1 className="font-display text-2xl font-bold text-ink">{deck?.report.title ?? sector.name}</h1>
-            </div>
-          </div>
-          <p className="mt-2 text-sm text-ink-soft">{deck ? deck.report.subtitle : `Curated research and reporting on ${midSentence(sector.name)}.`}</p>
+      {/* The page-wide container keeps the left edge in line with the header. From lg up the report's cover
+          and contents sit beside the reading column and stay in view; below that they follow the title. */}
+      <main
+        className={
+          "mx-auto grid w-full max-w-page flex-1 grid-cols-[minmax(0,1fr)] content-start gap-10 px-5 pt-6 pb-14 sm:py-14 " +
+          (deck ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] lg:gap-x-14 xl:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] xl:gap-x-20" : "[&>*]:max-w-3xl")
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <BackLink scope="docs" href="/docs" label="All reports" className="tap-target self-start text-sm text-ink-soft underline-offset-4 hover:text-accent hover:underline" />
+          <p className="eyebrow mt-2">{sector.name}</p>
+          <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl">{deck?.report.title ?? sector.name}</h1>
+          <p className="text-lg leading-relaxed text-ink-soft">{deck ? deck.report.subtitle : `Curated research and reporting on ${midSentence(sector.name)}.`}</p>
         </div>
 
         {deck && (
-          <section className="flex flex-col items-start gap-4 rounded-2xl border border-line bg-panel p-5 sm:flex-row sm:items-center">
-            {/* Stacked on phones: side by side, the button squeezed the summary into a ~90px column. */}
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-accent">{isPolicy ? "Policy report" : "Industry report"} · {deck.report.asOf}</p>
-              <h2 className="mt-1 font-display text-lg font-bold text-ink">{deck.report.title}</h2>
-              <p className="mt-1 text-sm text-ink-soft">{deck.report.stance.line}</p>
+          <aside aria-label="The report" className="min-w-0 max-w-xl lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:max-w-none">
+            <div className="flex flex-col gap-5 lg:sticky lg:top-24">
+              <ReportCover slug={deck.slug} kind={isPolicy ? "policy" : "industry"} title={deck.report.title} subtitle={deck.report.subtitle} asOf={deck.report.asOf} stance={deck.report.stance.label} />
+              <p className="text-base leading-relaxed text-ink-soft">{deck.report.stance.line}</p>
+              {/* The slide list is for the wide layout; on a phone the cover already says "10 slides". */}
+              <div className="hidden lg:block">
+                <h2 className="border-b border-ink pb-2 text-[13px] font-semibold text-ink-soft">In the report</h2>
+                <ol className="grid grid-cols-2 gap-x-6 text-[15px] text-ink">
+                  {DECK_PARTS.map((part, n) => (
+                    <li key={part} className="flex items-baseline gap-2.5 border-b border-line py-2">
+                      <span className="num w-5 flex-none text-[13px] text-ink-soft">{String(n + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0 leading-snug first-letter:uppercase">{part}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <OpenReportButton slug={deck.slug} className="btn btn-solid self-start whitespace-nowrap">
+                Read curated report
+              </OpenReportButton>
             </div>
-            <OpenReportButton slug={deck.slug} className="flex-none whitespace-nowrap rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-bg hover:opacity-90">
-              Read curated report
-            </OpenReportButton>
-          </section>
+          </aside>
         )}
 
         {/* The report in brief, as text: the slides open in a viewer, so without this the page's HTML
             held only the title and links, with nothing for search engines or AI assistants to read. */}
         {deck && (
-          <section aria-labelledby="brief-h" className="flex flex-col gap-4">
-            <h2 id="brief-h" className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">
+          <section aria-labelledby="brief-h" className="flex min-w-0 flex-col gap-6">
+            <h2 id="brief-h" className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               The report in brief
             </h2>
-            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t border-ink border-b border-b-line py-5 sm:grid-cols-4">
               {deck.report.keyStats.map((k) => (
-                <div key={k.label} className="rounded-xl border border-line bg-panel p-3">
-                  <dt className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{k.label}</dt>
-                  <dd className="mt-1 font-mono text-base font-semibold text-ink">{k.value}</dd>
-                  {k.sub && <dd className="mt-0.5 text-[11px] text-ink-soft">{k.sub}</dd>}
+                <div key={k.label} className="flex min-w-0 flex-col gap-1">
+                  <dt className="order-2 text-sm leading-snug text-ink">{k.label}</dt>
+                  <dd className="num order-1 text-2xl leading-tight font-semibold text-ink [overflow-wrap:anywhere]">{k.value}</dd>
+                  {k.sub && <dd className="order-3 text-[13px] leading-snug text-ink-soft">{k.sub}</dd>}
                 </div>
               ))}
             </dl>
-            <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-relaxed text-ink">
+            <ol className="flex list-decimal flex-col gap-3 pl-5 text-base leading-relaxed text-ink marker:font-semibold">
               {deck.report.thesis.map((t) => (
                 <li key={t.title}>
                   <h3 className="inline font-semibold">{t.title}.</h3> <span className="text-ink-soft">{t.body}</span>
                 </li>
               ))}
             </ol>
-            <details className="group rounded-xl border border-line bg-panel px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <details className="group border-y border-line">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-base font-semibold text-ink hover:text-accent [&::-webkit-details-marker]:hidden">
                 Drivers, risks and outlook
-                <span aria-hidden className="text-lg leading-none font-semibold text-accent transition group-open:rotate-45">
+                <span aria-hidden className="text-xl leading-none font-semibold text-accent transition group-open:rotate-45">
                   +
                 </span>
               </summary>
-              <div className="mt-3 flex flex-col gap-4 text-sm leading-relaxed">
+              <div className="flex flex-col gap-6 pt-2 pb-5 text-[15px] leading-relaxed">
                 <div>
-                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Growth drivers</h3>
-                  <ul className="mt-1.5 flex flex-col gap-1.5">
+                  <h3 className="font-display text-lg font-semibold text-ink">Growth drivers</h3>
+                  <ul className="mt-2 flex flex-col gap-3">
                     {deck.report.drivers.map((d) => (
                       <li key={d.title}>
-                        <span className="font-semibold text-ink">{d.title}</span> <span className="font-mono text-xs text-accent">{d.metric}</span>
+                        <span className="font-semibold text-ink">{d.title}</span> <span className="num text-sm font-semibold text-accent">{d.metric}</span>
                         <span className="block text-ink-soft">{d.body}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Risks</h3>
-                  <ul className="mt-1.5 flex flex-col gap-1.5">
+                  <h3 className="font-display text-lg font-semibold text-ink">Risks</h3>
+                  <ul className="mt-2 flex flex-col gap-3">
                     {deck.report.risks.map((r) => (
                       <li key={r.risk}>
                         <span className="font-semibold text-ink">{r.risk}</span>
@@ -134,12 +144,12 @@ export default async function SectorDocsPage({ params }: { params: Promise<{ slu
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Outlook</h3>
-                  <dl className="mt-1.5 grid gap-x-3 gap-y-1 sm:grid-cols-[4rem_minmax(0,1fr)]">
+                  <h3 className="font-display text-lg font-semibold text-ink">Outlook</h3>
+                  <dl className="mt-2 grid gap-x-3 gap-y-1 sm:grid-cols-[4rem_minmax(0,1fr)]">
                     <dt className="font-semibold text-pos">Bull</dt>
-                    <dd className="text-ink-soft">{deck.report.outlook.bull}</dd>
+                    <dd className="text-ink-soft max-sm:mb-2">{deck.report.outlook.bull}</dd>
                     <dt className="font-semibold text-ink">Base</dt>
-                    <dd className="text-ink-soft">{deck.report.outlook.base}</dd>
+                    <dd className="text-ink-soft max-sm:mb-2">{deck.report.outlook.base}</dd>
                     <dt className="font-semibold text-danger">Bear</dt>
                     <dd className="text-ink-soft">{deck.report.outlook.bear}</dd>
                   </dl>
@@ -149,22 +159,19 @@ export default async function SectorDocsPage({ params }: { params: Promise<{ slu
           </section>
         )}
 
-        <section>
-          <h2 className="mb-3 text-[10px] font-bold uppercase tracking-wider text-ink-soft">Further reading</h2>
+        <section aria-labelledby="reading-h" className="min-w-0">
+          <h2 id="reading-h" className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Further reading
+          </h2>
           {links.length === 0 ? (
-            <p className="rounded-xl border border-line bg-panel p-4 text-sm text-ink-soft">No curated links for this theme yet.</p>
+            <p className="mt-4 border-t border-ink pt-4 text-[15px] text-ink-soft">No curated links for this theme yet.</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="mt-4 border-t border-ink">
               {links.map((link) => (
-                <li key={link.url}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col gap-1 rounded-xl border border-line bg-panel p-4 transition hover:border-accent"
-                  >
-                    <span className="text-sm font-semibold text-ink">{link.title}</span>
-                    <span className="text-xs text-ink-soft">{link.source} &#8599;</span>
+                <li key={link.url} className="border-b border-line">
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-0.5 py-3">
+                    <span className="text-base font-semibold text-ink underline-offset-4 group-hover:text-accent group-hover:underline">{link.title}</span>
+                    <span className="text-sm text-ink-soft">{link.source} &#8599;</span>
                   </a>
                 </li>
               ))}

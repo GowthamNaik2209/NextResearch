@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { StakeRow } from "@/lib/flows/query";
 import { fmtMonth } from "@/lib/format";
-import { Company, NotYet, SortHead, ShowAll, toneText, arrow, type Sort } from "./parts";
+import { Company, NotYet, SortHead, ShowAll, toneText, type Sort } from "./parts";
 import { holding, shortMonth, signedPp, streakText } from "./format";
 import { ScrollX } from "@/components/ScrollX";
 
@@ -12,8 +12,8 @@ const FIRST = 10;
 // On a phone the company column keeps a readable width and stays put while the figures scroll
 // sideways in the table's own box; from sm the table fits and the column takes the spare room.
 // (The edge line is an ::after: a collapsed table doesn't paint a cell's box-shadow.)
-// 8rem leaves a 375px phone room for both figure columns, so the change (the key one) isn't cut off.
-const HELD = "sticky left-0 z-[1] w-[8rem] min-w-[8rem] max-w-[8rem] bg-panel after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line sm:static sm:w-auto sm:min-w-0 sm:bg-transparent sm:after:hidden";
+// 9rem leaves a 375px phone room for both figure columns, so the change (the key one) isn't cut off.
+const HELD = "sticky left-0 z-[1] w-[9rem] min-w-[9rem] max-w-[9rem] bg-bg after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line sm:static sm:w-auto sm:min-w-0 sm:max-w-none sm:bg-transparent sm:after:hidden";
 
 /**
  * Stake changes over the period: FII or DII, every company in view, biggest moves first. Tapping the
@@ -47,19 +47,13 @@ export function StakeTable({ rows, where, compact }: { rows: StakeRow[]; where?:
     <div>
       <div className="flex flex-wrap gap-2">
         {(["fii", "dii"] as const).map((w) => (
-          <button
-            key={w}
-            type="button"
-            aria-pressed={who === w}
-            onClick={() => setWho(w)}
-            className={"tap-y inline-flex h-8 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold " + (who === w ? "border-accent bg-accent text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")}
-          >
+          <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(w)} className="seg">
             {w.toUpperCase()} holdings
           </button>
         ))}
       </div>
-      <p className="mt-2 text-[11px] text-ink-soft">
-        {sorted.length} compan{sorted.length === 1 ? "y" : "ies"}
+      <p className="mt-2.5 text-[13px] text-ink-soft sm:text-sm">
+        {sorted.length.toLocaleString("en-IN")} compan{sorted.length === 1 ? "y" : "ies"}
         {base ? `, compared with their ${fmtMonth(base)} quarter filing` : ""}
         {sort.key === "move" ? " · biggest moves first; tap Holding or the change to sort" : ""}
       </p>
@@ -69,48 +63,51 @@ export function StakeTable({ rows, where, compact }: { rows: StakeRow[]; where?:
         </div>
       ) : (
         <div className="mt-2">
-          <ScrollX>
-          <table className="w-full border-collapse text-[12.5px]">
-            <thead>
-              <tr className="border-b border-line text-left text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
-                <th className={"py-1 pr-2 font-semibold " + HELD}>Company</th>
-                <SortHead<Key> label="Holding" k="holding" sort={sort} onSort={toggle} />
-                {/* A phone shows the short heading (the line above names the filing it compares with). */}
-                <SortHead<Key>
-                  label={base ? (<><span className="sm:hidden">Change</span><span className="max-sm:hidden">Chg since {fmtMonth(base)}</span></>) : "Change"}
-                  k="change"
-                  sort={sort}
-                  onSort={toggle}
-                  last
-                />
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((r) => {
-                const v = who === "fii" ? r.fii : r.dii;
-                const d = who === "fii" ? r.dFii : r.dDii;
-                const n = who === "fii" ? r.fiiStreak : r.diiStreak;
-                return (
-                  <tr key={r.ticker} className="border-b border-line/50 last:border-0">
-                    <td className={"py-2 pr-2 sm:max-w-0 " + HELD}>
-                      <Company ticker={r.ticker} name={r.name} sub={compact ? undefined : r.sectorName} />
-                    </td>
-                    <td className="w-px whitespace-nowrap px-2 py-2 text-right align-top font-mono tabular-nums">{holding(v)}</td>
-                    <td className="w-px whitespace-nowrap py-2 pl-2 text-right align-top font-mono tabular-nums">
-                      <div className={toneText(d)}>
-                        {arrow(d)}
-                        {signedPp(d)}
-                      </div>
-                      {/* How many quarters in a row the latest move has run: a one-off vs a trend. */}
-                      <div className="text-[11px] text-ink-soft">
-                        {base && r.base.getTime() !== base.getTime() ? `since ${shortMonth(r.base)}` : streakText(n, who === "fii" ? r.dFii : r.dDii)}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <ScrollX fade="from-bg">
+            <table className="ruled border-t-2 border-ink">
+              <thead>
+                <tr>
+                  <th className={HELD}>Company</th>
+                  <SortHead<Key> label="Holding" k="holding" sort={sort} onSort={toggle} />
+                  {/* A phone shows the short heading (the line above names the filing it compares with). */}
+                  <SortHead<Key>
+                    label={
+                      base ? (
+                        <>
+                          <span className="sm:hidden">Change</span>
+                          <span className="max-sm:hidden">Change since {fmtMonth(base)}</span>
+                        </>
+                      ) : (
+                        "Change"
+                      )
+                    }
+                    k="change"
+                    sort={sort}
+                    onSort={toggle}
+                  />
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => {
+                  const v = who === "fii" ? r.fii : r.dii;
+                  const d = who === "fii" ? r.dFii : r.dDii;
+                  const n = who === "fii" ? r.fiiStreak : r.diiStreak;
+                  return (
+                    <tr key={r.ticker}>
+                      <td className={"sm:max-w-0 " + HELD}>
+                        <Company ticker={r.ticker} name={r.name} sub={compact ? undefined : r.sectorName} />
+                      </td>
+                      <td className="r num w-px whitespace-nowrap">{holding(v)}</td>
+                      <td className="r num w-px whitespace-nowrap">
+                        <div className={"font-semibold " + toneText(d)}>{signedPp(d)}</div>
+                        {/* How many quarters in a row the latest move has run: a one-off vs a trend. */}
+                        <div className="text-[13px] text-ink-soft">{base && r.base.getTime() !== base.getTime() ? `since ${shortMonth(r.base)}` : streakText(n, who === "fii" ? r.dFii : r.dDii)}</div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </ScrollX>
           <ShowAll shown={shown.length} total={sorted.length} all={all} onToggle={() => setAll((a) => !a)} noun="companies" />
         </div>

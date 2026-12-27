@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { BRAND, SITE_NAME } from "@/lib/site";
 
-// One branded share-card layout for every opengraph-image route (root, sector, company,
-// report) - the dark theme from globals.css, the site's default. satori only supports
-// flexbox, so every element with more than one child sets display:flex explicitly.
+// One branded share-card layout for every opengraph-image route (root, sector, company, report,
+// IPOs, blog post): the white page, deep green and gold of globals.css's light theme, the site's
+// default. satori only supports flexbox, so every element with more than one child sets display:flex.
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
@@ -15,8 +15,9 @@ const MAX_SUBTITLE = 72;
 const MAX_STATS = 2;
 
 // The site's own fonts, as static TTFs (satori reads only ttf/otf/woff, and the site ships variable
-// woff2): Space Grotesk Bold for the name, title and numbers, IBM Plex Sans for the rest, like the
-// pages. Without them next/og falls back to Geist Regular alone, so nothing was bold and the gaps
+// woff2): Space Grotesk Bold for the name, title and numbers, IBM Plex Sans for the rest. The pages'
+// serif heading face has no static file in the repo, so the card's name and title stay in Space
+// Grotesk. Without them next/og falls back to Geist Regular alone, so nothing was bold and the gaps
 // between words looked uneven. The Latin subsets have no "₹", so Geist stays loaded as the fallback
 // for that glyph. Read once per server instance; paths are from the project root (Next traces them).
 const FONT_DIR = join(process.cwd(), "src/lib/og-fonts");
@@ -64,31 +65,15 @@ export async function renderOgCard({ kicker, title, subtitle, stats = [] }: OgCa
           background: BRAND.bg,
           color: BRAND.ink,
           fontFamily: "IBM Plex Sans",
-          padding: "56px 64px",
+          padding: "50px 64px 56px",
           borderTop: `14px solid ${BRAND.accent}`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 8,
-                background: BRAND.accent,
-                color: BRAND.bg,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 22,
-                fontFamily: DISPLAY,
-                fontWeight: 700,
-              }}
-            >
-              {/* The site header's mark is a single "N"; the share card matches it. */}
-              N
-            </div>
-            <div style={{ fontSize: 30, fontFamily: DISPLAY, fontWeight: 700 }}>{SITE_NAME}</div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 22, borderBottom: `2px solid ${BRAND.line}` }}>
+          {/* The header's wordmark: the name, then a small gold square on its baseline. */}
+          <div style={{ display: "flex", alignItems: "baseline", gap: 7 }}>
+            <div style={{ fontSize: 34, fontFamily: DISPLAY, fontWeight: 700, letterSpacing: -0.5, display: "flex" }}>{SITE_NAME}</div>
+            <div style={{ width: 11, height: 11, background: BRAND.gold, display: "flex", position: "relative", top: -4 }} />
           </div>
           <div
             style={{
@@ -97,7 +82,7 @@ export async function renderOgCard({ kicker, title, subtitle, stats = [] }: OgCa
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: BRAND.amber,
+              color: BRAND.accent,
               display: "flex",
             }}
           >
@@ -135,7 +120,7 @@ export async function renderOgCard({ kicker, title, subtitle, stats = [] }: OgCa
         </div>
 
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <div style={{ fontSize: 16, color: BRAND.inkSoft, display: "flex" }}>For information only · not investment advice</div>
+          <div style={{ fontSize: 18, color: BRAND.inkSoft, display: "flex" }}>For information only. Not investment advice.</div>
         </div>
       </div>
     ),
