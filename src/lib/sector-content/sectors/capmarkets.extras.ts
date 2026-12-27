@@ -11,7 +11,7 @@ export const CAPMARKETS_SCENARIOS: Scenario[] = [
     title: "SEBI tightens F&O again",
     blurb: "Fewer weekly expiries, bigger lots or another STT rise",
     story:
-      "SEBI's 2024-25 rules (one weekly expiry per exchange, bigger contracts, upfront premium) roughly halved options volumes in FY26, and the April 2026 STT hike added cost. If SEBI goes further - scrapping the remaining weekly expiries or raising lot sizes again - options orders fall once more. Exchanges and F&O-heavy brokers are hit first; depositories and cash-market income barely move. Retail traders may drift to commodity options on MCX.",
+      "SEBI's 2024-25 rules (one weekly expiry per exchange, bigger contracts, upfront premium) roughly halved the number of options contracts traded in FY26, and the April 2026 STT hike added cost. If SEBI goes further - scrapping the remaining weekly expiries or raising lot sizes again - options orders fall once more. Exchanges and F&O-heavy brokers are hit first; depositories and cash-market income barely move. Retail traders may drift to commodity options on MCX.",
     effect: "headwind",
     impacts: [
       S("exchanges", 3, "Equity options are the largest revenue line for NSE and almost all of BSE's growth"),

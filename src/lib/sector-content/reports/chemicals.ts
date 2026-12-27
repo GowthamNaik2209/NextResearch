@@ -71,7 +71,7 @@ export const chemicals: SectorReport = {
     {
       date: "Jul 2026",
       title: "US now charges a 10% duty on chemicals",
-      body: "The 18% US tariff agreed in the 6 Feb 2026 interim framework fell when the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301) applies to about 55% of India's US exports, chemicals included, with no end date (India's Commerce Ministry); generic medicines, smartphones and goods already under separate US steel, aluminium and auto-parts tariffs are outside it. A full trade deal is still unsigned.",
+      body: "The 18% US tariff agreed in the 6 Feb 2026 interim framework fell when the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301) applies to about 55% of India's US exports, chemicals included, with no end date (India's Commerce Ministry); generic medicines, smartphones and goods already under separate US steel, aluminium and auto-parts tariffs are outside it. The US proposed up to 25% in Nov 2026, not in force. A full trade deal is still unsigned.",
       impact: "neutral",
       tag: "Trade",
     },

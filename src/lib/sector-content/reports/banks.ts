@@ -24,7 +24,7 @@ export const banks: SectorReport = {
     },
     {
       title: "Niche lenders earn more per loan, and feel rate hikes first",
-      body: "NBFCs earned a 6.09% net interest margin in Sep 2026 against 3.22% for banks (RBI), by lending to borrowers banks avoid - gold, vehicles, small business, affordable homes. But they borrow from banks and bond markets, so the 75 bps of hikes since October reach their funding cost first.",
+      body: "NBFCs earned a 5.62% net interest margin in Sep 2026 against 3.22% for banks (RBI), by lending to borrowers banks avoid - gold, vehicles, small business, affordable homes. But they borrow from banks and bond markets, so the 75 bps of hikes since October reach their funding cost first.",
     },
     {
       title: "Clean balance sheets and new owners",
@@ -43,7 +43,7 @@ export const banks: SectorReport = {
     {
       date: "4 Dec 2026",
       title: "Banks' margins and bad loans in good shape",
-      body: "RBI's policy statement put banks' Sep 2026 gross NPA at 1.52%, capital at 17.63%, net interest margin at 3.22% and return on equity at 13.59%. NBFCs reported gross NPA of 2.65% and capital of 25.09%. Banks may now also raise money through general-purpose bonds issued in India.",
+      body: "RBI's policy statement put banks' Sep 2026 gross NPA at 1.52%, capital at 17.63%, net interest margin at 3.22% and return on equity at 13.59%. NBFCs reported gross NPA of 2.65% and capital of 25.05%. RBI also proposed letting banks raise money through general-purpose bonds issued in India, subject to conditions.",
       impact: "pos",
       tag: "Asset quality",
     },
@@ -103,7 +103,7 @@ export const banks: SectorReport = {
     snapshot: [
       { label: "Banks' capital adequacy (CRAR), Sep 2026 (RBI)", value: "17.63%", tone: "pos" },
       { label: "Banks' net interest margin and RoA, Sep 2026 (RBI)", value: "3.22%; 1.35%", tone: "pos" },
-      { label: "NBFCs' gross NPA and CRAR, Sep 2026 (RBI)", value: "2.65%; 25.09%", tone: "pos" },
+      { label: "NBFCs' gross NPA and CRAR, Sep 2026 (RBI)", value: "2.65%; 25.05%", tone: "pos" },
       { label: "Bank credit vs deposit growth, 15 Nov 2026 (RBI)", value: "19.3% vs 16.4%", tone: "neg" },
       { label: "Microfinance loans 31-90 days overdue, Sep 2026 (CRIF)", value: "0.8%", tone: "pos" },
       { label: "Repo rate after the 4 Dec 2026 hike (RBI)", value: "6.00%", tone: "neg" },
@@ -157,7 +157,7 @@ export const banks: SectorReport = {
     ],
     environmental: [
       { point: "Renewable and green-hydrogen lending (IREDA, PFC, REC) grows with India's energy transition.", impact: "pos" },
-      { point: "El Niño, low reservoirs and other climate events hit farm incomes and rural repayments; RBI asked banks to offer relief to borrowers hit by natural calamities (Dec 2026).", impact: "neg" },
+      { point: "El Niño, low reservoirs and other climate events hit farm incomes and rural repayments; RBI said on 4 Dec 2026 that strong El Niño conditions are likely to weigh on the rabi crop and rural demand.", impact: "neg" },
     ],
   },
 

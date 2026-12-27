@@ -28,7 +28,7 @@ export const consumerbrands: SectorReport = {
     },
     {
       title: "Policy reshapes every aisle",
-      body: "GST 2.0 cut ACs to 18% and garments and shoes up to ₹2,500 to 5%; the gold duty rose to 15%; states set liquor excise; the UK FTA and a US duty far below 2025's (10% since Jul 2026, with a separate US probe reported to propose more) reopened textile exports; BIS orders are moving compressor and footwear making into India.",
+      body: "GST 2.0 cut ACs to 18% and garments and shoes up to ₹2,500 to 5%; the gold duty rose to 15%; states set liquor excise; the UK FTA and a US duty far below 2025's (10% since Jul 2026, though the US proposed up to 25% in Nov 2026) reopened textile exports; BIS orders are moving compressor and footwear making into India.",
     },
   ],
 
@@ -64,7 +64,7 @@ export const consumerbrands: SectorReport = {
     {
       date: "Jul 2026",
       title: "US duty on Indian goods falls to 10%",
-      body: "The Feb 2026 interim framework cut the US tariff on Indian goods from 25% to 18%, but the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301), with no end date, applies on top of normal duties to about 55% of India's US exports (India's Commerce Ministry), and textiles won no exemption. Still far below 2025's 50%, it has kept export orders open; a full trade deal was unsigned in late Nov, and a separate US probe into excess capacity is reported to propose a higher rate (unconfirmed).",
+      body: "The Feb 2026 interim framework cut the US tariff on Indian goods from 25% to 18%, but the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301), with no end date, applies on top of normal duties to about 55% of India's US exports (India's Commerce Ministry), and textiles won no exemption. Still far below 2025's 50%, it has kept export orders open; a full trade deal was unsigned in late Nov. On 25 Nov, after a separate excess-capacity probe, the US proposed raising this duty to as much as 25% in total on Indian goods (possibly 17% if a trade deal is signed). The proposal is not in force; hearings start on 25 Jan 2027.",
       impact: "neutral",
       tag: "Trade",
     },
@@ -170,8 +170,8 @@ export const consumerbrands: SectorReport = {
   companyNews: [
     { key: "titan", date: "Nov 2026", development: "Q2 FY27 total income rose about 25%; PBT included one-time customs-duty gains on gold stock (PBT up about 18% without them), and reported profit also carried a Damas fair-value gain (company results).", impact: "Shows the duty rise padded jeweller profits while buyer growth stayed moderate.", tone: "pos" },
     { key: "kalyan", date: "Nov 2026", development: "Q2 FY27 revenue rose about 31%, with profit including an exceptional gain; kept a 25%+ FY27 growth target (company results).", impact: "National chains keep taking share even in a low-volume gold year.", tone: "pos" },
-    { key: "trent", date: "Oct 2026", development: "Q2 FY27 standalone revenue rose about 22.5% and profit about 25%; Zudio opened its 1,000th store (company results, 29 Oct).", impact: "Value fashion keeps outgrowing department stores and brands.", tone: "pos" },
-    { key: "voltas", date: "Oct 2026", development: "Q2 FY27 room-AC volumes rose about 32% on an extended summer, with a 17.4% market share; profit rose about 51% (company results).", impact: "Lower GST and a long summer turned into real volume for cooling brands.", tone: "pos" },
+    { key: "trent", date: "Oct 2026", development: "Q2 FY27 consolidated revenue rose about 22% and profit about 25%; Zudio opened its 1,000th store (company results, 29 Oct).", impact: "Value fashion keeps outgrowing department stores and brands.", tone: "pos" },
+    { key: "voltas", date: "Nov 2026", development: "Q2 FY27 room-AC volumes rose about 32% on an extended summer, with a 17.4% market share for the year to date. Profit rose about 51%, but ₹88 Cr from a Qatar-project write-back and production-linked incentives was more than the quarter's whole pre-tax profit of about ₹83 Cr (company results).", impact: "Lower GST and a long summer turned into real volume for cooling brands.", tone: "neutral" },
     { key: "unitedspirits", date: "Oct 2026", development: "Q2 FY27 standalone sales rose 2.8%: prestige-and-above up about 6%, mass brands down about 23% on Maharashtra and Karnataka policy; profit down about 2% (company results, 29 Oct).", impact: "State excise moves can wipe out a year of mass-whisky growth.", tone: "neg" },
     { key: "pvrinox", date: "Oct 2026", development: "Q2 FY27 average ticket price and food spend per head each rose about 14%, admissions about 4% (company results).", impact: "Cinemas earn more per visitor even as visits grow slowly.", tone: "pos" },
   ],
@@ -180,7 +180,7 @@ export const consumerbrands: SectorReport = {
     { risk: "Gold stays high or the duty rises again, cutting grams sold", mitigant: "Lighter designs, gold-exchange schemes and franchise growth", severity: "high" },
     { risk: "State excise hikes and price freezes on liquor", mitigant: "Premium mix and spread across many states", severity: "high" },
     { risk: "Same-store growth slows as chains open faster than demand", mitigant: "Openings in under-served towns; own-label margins", severity: "medium" },
-    { risk: "The US raises its 10% duty (an excess-capacity probe is pending) or cotton spikes for textile makers", mitigant: "UK FTA access and integrated cotton-to-garment chains", severity: "medium" },
+    { risk: "The US raises its 10% duty (it proposed up to 25% on 25 Nov 2026) or cotton spikes for textile makers", mitigant: "UK FTA access and integrated cotton-to-garment chains", severity: "medium" },
   ],
   outlook: {
     bull: "Gold eases, a hot summer and normal monsoon arrive, and the US deal is finalised: jewellery volumes recover, ACs sell through, textile exports grow double digits and chains' same-store growth returns to high single digits.",
