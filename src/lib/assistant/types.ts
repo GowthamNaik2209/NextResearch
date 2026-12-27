@@ -41,7 +41,7 @@ export type Own = { watchlist: () => Promise<Saved[] | null>; baskets: () => Pro
 export const MAX_TABLE_ROWS = 30;
 export const MAX_QUESTION_CHARS = 300;
 export const DAILY_LIMIT = 20;
-/** Across every reader. At Haiku's cost a question this keeps a month inside the $100 of API credits. */
+/** Across every reader. Sized when the model was Haiku 5.5 ($100 of API credits a month); Opus 5.5 costs 40 times as much a token, so this no longer bounds the month to that sum. */
 export const SITE_DAILY_LIMIT = 1_000;
 /** Exchanges sent back with a follow-up, newest kept. */
 export const MAX_TURNS = 4;
