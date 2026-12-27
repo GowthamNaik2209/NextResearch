@@ -11,7 +11,7 @@ export const matangiRubber: IpoReport = {
   icon: "MR",
   sectorLabel: "Tyres & rubber products",
   sectorSlug: "autos",
-  tagline: "A tyre-flap and tube maker whose largest customer is JK Tyre, raising ₹125 Cr at a ~₹492 Cr valuation",
+  tagline: "A tyre-flap and tube maker whose largest customer is JK Tyre, which raised ₹125 Cr at a ~₹492 Cr valuation",
   asOf: "Dec 2026",
   ticker: "MATANGI",
 

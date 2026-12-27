@@ -12,7 +12,7 @@ export const applContainers: IpoReport = {
   icon: "APL",
   sectorLabel: "Shipping container manufacturing",
   sectorSlug: "railways",
-  tagline: "A Bhavnagar maker of ISO shipping and specialised containers, raising ₹306.7 Cr (two-thirds promoter sale) at a ~₹1,225 Cr valuation",
+  tagline: "A Bhavnagar maker of ISO shipping and specialised containers, which raised ₹306.7 Cr (two-thirds promoter sale) at a ~₹1,225 Cr valuation",
   asOf: "Dec 2026",
 
   status: {

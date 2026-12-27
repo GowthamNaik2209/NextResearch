@@ -11,7 +11,7 @@ export const encubeEthicals: IpoReport = {
   icon: "ENC",
   sectorLabel: "Pharma formulations & CDMO",
   sectorSlug: "pharma",
-  tagline: "A Mumbai maker of creams, gels and patches for the US and Europe, coming with a ₹2,831 Cr offer for sale",
+  tagline: "A Mumbai maker of creams, gels and patches for the US and Europe, listed on 10 Dec 2026 after a ₹2,831 Cr offer for sale",
   asOf: "Dec 2026",
   ticker: "ENCUBE",
 

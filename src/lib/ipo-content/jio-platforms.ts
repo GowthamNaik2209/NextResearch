@@ -9,7 +9,7 @@ export const jioPlatforms: IpoReport = {
   icon: "JIO",
   sectorLabel: "Telecom & digital services",
   sectorSlug: "telecom5g",
-  tagline: "India's largest mobile operator lists at ~₹10.3L Cr to cut telecom debt",
+  tagline: "India's largest mobile operator, listed at a ~₹10.3L Cr issue valuation to cut telecom debt",
   asOf: "Dec 2026",
   ticker: "JPL",
 

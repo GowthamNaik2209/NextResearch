@@ -13,7 +13,7 @@ export const svatantraMicrofin: IpoReport = {
   icon: "SVT",
   sectorLabel: "Microfinance (NBFC-MFI)",
   sectorSlug: "banks",
-  tagline: "India's second-largest NBFC-MFI, promoted by Ananya Birla, raising ₹1,365 Cr of capital while Advent and Multiples sell ₹750 Cr",
+  tagline: "India's second-largest NBFC-MFI, promoted by Ananya Birla, which raised ₹1,365 Cr of capital while Advent and Multiples sold ₹750 Cr",
   asOf: "Dec 2026",
 
   status: {
