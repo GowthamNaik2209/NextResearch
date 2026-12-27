@@ -17,8 +17,8 @@ const load = (covers: string): Fixture => JSON.parse(readFileSync(join(process.c
 const OPEN = load("2026-12-07");
 const CLOSED = load("2026-12-06");
 
-const render = (f: Fixture, personal: PersonalProp) =>
-  renderToStaticMarkup(<Edition meta={{ editionDate: f.editionDate, covers: f.covers, marketDay: f.marketDay, prev: null }} data={f.data} personal={personal} />);
+const render = (f: Fixture, personal: PersonalProp, latest = false) =>
+  renderToStaticMarkup(<Edition meta={{ editionDate: f.editionDate, covers: f.covers, marketDay: f.marketDay, prev: null }} data={f.data} personal={personal} latest={latest} />);
 
 /** The page's text, tags out. */
 const text = (html: string) => html.replace(/<[^>]+>/g, "");
@@ -295,4 +295,35 @@ test("After the bell: rows group by today's home industries, so a home fixed aft
   assert.match(group("Retail &amp; Consumer Brands"), /V-Guard Industries Q2/, "V-Guard under its hand-set home");
   assert.doesNotMatch(html, />Real Estate</);
   assert.doesNotMatch(html, />Chemicals &amp; Agrochem</);
+});
+
+test("global strip: an edition re-read after publishing says when, and which US close it shows", () => {
+  const before = text(render(OPEN, null));
+  assert.match(before, /as read at the night\S+ build/, "an edition the hourly job has not touched keeps the build's note");
+  assert.match(before, /checked again every hour/, "the footer says the strip is re-read");
+  // 3:20 am IST on Tuesday 8 Dec: Monday's US session has closed and is now on the strip.
+  const global = OPEN.data.global!.map((r) => (r.key === "sp500" || r.key === "nasdaq" || r.key === "us10y" ? { ...r, day: "2026-12-07" } : { ...r, day: r.day ? "2026-12-08" : null }));
+  const reread = { ...OPEN, data: { ...OPEN.data, global, globalAt: "2026-12-07T21:50:00.000Z" } };
+  const after = text(render(reread, null, true));
+  assert.match(after, /Checked every hour: figures last changed at 3:20 am IST, Tue 8 Dec\. US markets show Mon\S+ close\./);
+  assert.doesNotMatch(after, /as read at the night/);
+  assert.doesNotMatch(after, /session on the covered day is still open/);
+  assert.doesNotMatch(after, /%, (Mon|Tue)|bp, (Mon|Tue)/, "rows read together carry no day of their own");
+  // Once a newer edition is out this one is no longer re-read, and says so.
+  const archived = text(render(reread, null));
+  assert.match(archived, /Figures as last read at 3:20 am IST, Tue 8 Dec\. US markets show Mon\S+ close\./);
+  assert.doesNotMatch(archived, /Checked every hour/);
+});
+
+test("global strip: a row kept from an earlier reading says which day it is from", () => {
+  // The FTSE did not answer (or London was shut) on Tuesday: its Monday figure stays, and is marked.
+  const global = OPEN.data.global!.map((r) => (r.key === "sp500" || r.key === "nasdaq" || r.key === "us10y" || r.key === "ftse" ? { ...r, day: "2026-12-07" } : { ...r, day: r.day ? "2026-12-08" : null }));
+  const html = text(render({ ...OPEN, data: { ...OPEN.data, global, globalAt: "2026-12-07T21:50:00.000Z" } }, null, true));
+  assert.equal((html.match(/, Mon/g) ?? []).length, 1, "only the FTSE row is marked: the US rows share Monday's session");
+});
+
+test("global strip: an edition without one does not speak of it in the footer", () => {
+  const data = { ...OPEN.data };
+  delete data.global;
+  assert.doesNotMatch(text(render({ ...OPEN, data }, null)), /checked again every hour/);
 });

@@ -62,7 +62,7 @@ export function Edition({ meta, data, personal, latest = false }: { meta: Editio
   return (
     <article className="mx-auto w-full min-w-0 max-w-page px-4 text-body sm:px-5" aria-label={`NextResearch Daily, ${dayLong(meta.editionDate)}`}>
       <Masthead editionDate={meta.editionDate} covers={covers} prev={meta.prev} latest={latest} />
-      {data.global && <GlobalStrip rows={data.global} covers={covers} />}
+      {data.global && <GlobalStrip rows={data.global} covers={covers} at={data.globalAt} latest={latest} />}
       <SectionChips items={chips} />
       <InThirtySeconds lines={briefLines(data, marketDay, personal)} />
       {/* A preview edition opens on the session ahead; the closed day's own news follows on page one. */}
@@ -79,7 +79,7 @@ export function Edition({ meta, data, personal, latest = false }: { meta: Editio
       {data.ahead && <WeekAhead items={data.ahead} />}
       <footer className="pb-10 pt-6 text-label text-ink-soft">
         Built from the NextResearch price store, NSE announcements, NSE flow data, Yahoo Finance for global markets and news timestamped{" "}
-        {dayLong(covers)} (IST){data.preview?.articles.length ? "; What to expect links other publishers' pieces since the last close" : ""}. Each edition is built in the evening and published at midnight IST. Sizes
+        {dayLong(covers)} (IST){data.preview?.articles.length ? "; What to expect links other publishers' pieces since the last close" : ""}. Each edition is built in the evening and published at midnight IST{data.global ? "; the global figures at the top of the latest edition are checked again every hour" : ""}. Sizes
         compare a filing with the company&apos;s latest full-year revenue, profit or market value from the company table. For information only, not
         investment advice.
       </footer>

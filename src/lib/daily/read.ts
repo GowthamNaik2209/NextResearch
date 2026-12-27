@@ -5,6 +5,9 @@ import { prisma } from "@/lib/prisma";
 import { isPublished } from "./dates";
 import type { EditionData, EditionRow } from "./types";
 
+/** The cache tag of the published editions the pages read (page-data.ts); cleared when the global strip is re-read. */
+export const EDITION_TAG = "daily-edition";
+
 const ARRAY_KEYS = ["global", "brief30", "stories", "afterBell", "industries", "filings", "ahead", "companyDates"] as const;
 const OBJECT_KEYS = ["market", "lead", "late", "results", "tape", "flows", "spotlight", "preview", "closed"] as const;
 

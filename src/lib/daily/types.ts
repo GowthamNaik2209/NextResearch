@@ -148,6 +148,8 @@ export type PersonalStock = {
 
 export type EditionData = {
   global?: GlobalRow[];
+  /** When the hourly re-read last changed a figure in `global` (ISO time); absent on an edition it never touched. */
+  globalAt?: string;
   market?: MarketPart;
   /** The "In 30 seconds" lines, built from the other sections. */
   brief30?: string[];

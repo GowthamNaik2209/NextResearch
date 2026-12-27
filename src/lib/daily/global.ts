@@ -1,5 +1,9 @@
 // The global strip (Brent, USD/INR, gold, US 10-year, US and UK indices, RBI repo) and India VIX.
+// The night's build reads the strip once (globalStrip). After the edition is published the strip is read
+// again every hour (liveStrip, called by global-refresh.ts), so the US close, which comes at about
+// 2:30 am IST, and the day's oil, gold and rupee moves reach the page.
 import type { GlobalRow } from "./types";
+import { istDay } from "./dates";
 import type { PricePoint } from "@/lib/live/yahoo";
 import { yahooDailyFor } from "@/lib/live/yahoo";
 import { fetchText, parseCsv } from "@/lib/flows/nse";
@@ -38,20 +42,93 @@ export function moveBetween(close: number, prev: number, points = false): number
   return prev > 0 ? (close / prev - 1) * 100 : null;
 }
 
-/** One symbol's row as of `buildDay`, fetched from Yahoo; null values when Yahoo fails or has too few bars. */
-export async function globalRow(s: (typeof GLOBAL_SYMBOLS)[number], buildDay: string): Promise<GlobalRow> {
-  const h = await yahooDailyFor(s.symbol, 15).catch(() => null);
-  const l = h ? lastCompleted(h.points, buildDay, !!s.us) : null;
+type GlobalSymbol = (typeof GLOBAL_SYMBOLS)[number];
+
+/** A symbol's row from its bar and the one before; null values when there is no such pair. */
+function rowFrom(s: GlobalSymbol, l: ReturnType<typeof lastCompleted>): GlobalRow {
   if (!l) return { key: s.key, label: s.label, value: null, change: null, day: null, unit: s.unit };
-  const change = moveBetween(l.close, l.prev, s.points);
-  return { key: s.key, label: s.label, value: l.close, change, day: l.day, unit: s.unit };
+  return { key: s.key, label: s.label, value: l.close, change: moveBetween(l.close, l.prev, s.points), day: l.day, unit: s.unit };
+}
+
+const repoRow = (): GlobalRow => ({ key: "repo", label: "RBI repo rate", value: MARKET.rf * 100, change: null, day: null, unit: "%" });
+
+/** One symbol's row as of `buildDay`, fetched from Yahoo; null values when Yahoo fails or has too few bars. */
+export async function globalRow(s: GlobalSymbol, buildDay: string): Promise<GlobalRow> {
+  const h = await yahooDailyFor(s.symbol, 15).catch(() => null);
+  return rowFrom(s, h ? lastCompleted(h.points, buildDay, !!s.us) : null);
 }
 
 /** The strip's rows, in order. A symbol Yahoo fails on is shown with null values rather than dropped. */
 export async function globalStrip(buildDay: string): Promise<GlobalRow[]> {
   const rows = await Promise.all(GLOBAL_SYMBOLS.map((s) => globalRow(s, buildDay)));
-  rows.push({ key: "repo", label: "RBI repo rate", value: MARKET.rf * 100, change: null, day: null, unit: "%" });
+  rows.push(repoRow());
   return rows;
+}
+
+const NEW_YORK = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** New York minutes after midnight from which that day's US session counts as closed (4:15 pm; the bell is at 4:00 pm). */
+const US_CLOSED_FROM = 16 * 60 + 15;
+
+/**
+ * The last day whose US session has closed at `now`: New York's own date from 4:15 pm there, else the day
+ * before. New York's clock is used, so summer time needs no handling. A weekend or holiday date simply has no bar.
+ */
+export function usThrough(now: Date): string {
+  const p = Object.fromEntries(NEW_YORK.formatToParts(now).map((x) => [x.type, x.value]));
+  const today = `${p.year}-${p.month}-${p.day}`;
+  if (Number(p.hour) * 60 + Number(p.minute) >= US_CLOSED_FROM) return today;
+  return new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * New York's calendar day of an instant. The hourly re-read files US bars under it: Yahoo stamps a session's
+ * bar at its open (9:30 am New York) once settled, but at the last trade (4:00 pm, already the next day
+ * in IST) just after the bell. Both are the same New York day.
+ */
+export function nyDay(d: Date): string {
+  const p = Object.fromEntries(NEW_YORK.formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+/**
+ * The strip as it stands at `now`, for the hourly re-read: US rows show the last session that has closed,
+ * the others (oil, gold, the rupee, the FTSE) their latest bar, which is the price being traded while
+ * that market is open.
+ */
+export async function liveStrip(now: Date): Promise<GlobalRow[]> {
+  const us = usThrough(now);
+  const today = istDay(now.getTime());
+  const rows = await Promise.all(
+    GLOBAL_SYMBOLS.map(async (s) => {
+      const h = await yahooDailyFor(s.symbol, 15, s.us ? nyDay : undefined).catch(() => null);
+      return rowFrom(s, h ? lastCompleted(h.points, s.us ? us : today, false) : null);
+    }),
+  );
+  rows.push(repoRow());
+  return rows;
+}
+
+/**
+ * Whether an edition carries the strip at all. The build puts it on a market day's edition only; a closed
+ * day's edition (a weekend, a holiday) has none, and the hourly re-read does not add one.
+ */
+export function carriesStrip(marketDay: boolean, stored: GlobalRow[] | undefined): boolean {
+  return marketDay || !!stored?.length;
+}
+
+const sameRow = (a: GlobalRow | undefined, b: GlobalRow) => !!a && a.value === b.value && a.change === b.change && a.day === b.day;
+
+/**
+ * The stored strip with the new readings laid over it, or null when there is nothing to write: Yahoo gave
+ * no row a value, or every row reads as stored. A row Yahoo failed on this time keeps its stored reading,
+ * and so does one where Yahoo only repeats the stored figure as a newer bar with no move to show.
+ */
+export function refreshedStrip(stored: GlobalRow[], fresh: GlobalRow[]): GlobalRow[] | null {
+  if (!fresh.some((r) => r.key !== "repo" && r.value != null)) return null;
+  const old = new Map(stored.map((r) => [r.key, r]));
+  const repeats = (r: GlobalRow, o: GlobalRow | undefined) => !!o && r.change == null && o.change != null && r.value === o.value;
+  const next = fresh.map((r) => (r.value == null || repeats(r, old.get(r.key)) ? (old.get(r.key) ?? r) : r));
+  return next.length === stored.length && next.every((r) => sameRow(old.get(r.key), r)) ? null : next;
 }
 
 /**

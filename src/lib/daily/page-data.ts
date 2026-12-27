@@ -7,7 +7,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { isPublished, publishAtFor } from "./dates";
 import { personalFor } from "./personal";
-import { editionByDate, latestPublished } from "./read";
+import { EDITION_TAG, editionByDate, latestPublished } from "./read";
 import type { EditionData, EditionRow, PersonalPart } from "./types";
 
 export type EditionView = {
@@ -33,8 +33,9 @@ class NoEdition extends Error {
   name = "NoEdition";
 }
 
-// Only called once the row's stored publish time has passed, and a published row is never written again
-// (build.ts writeGate), so what it caches never changes. A missing edition throws instead of returning
+// Only called once the row's stored publish time has passed, and a build never writes a published row
+// (build.ts writeGate). The one later write is the hourly re-read of the global strip on the latest
+// edition (global-refresh.ts), which clears this cache by its tag. A missing edition throws instead of returning
 // null, so "not there" is never cached (errors are not). A hand rebuild of a published edition
 // (scripts/rebuild-daily.ts) ships with a new key here, so every edition is read again after the deploy.
 const frozen = unstable_cache(
@@ -49,7 +50,7 @@ const frozen = unstable_cache(
     return { editionDate: row.editionDate, covers: row.covers, marketDay: row.marketDay, data: row.data, prev: prev ? iso(prev.editionDate) : null };
   },
   ["daily-edition-v2"],
-  { revalidate: 86_400, tags: ["daily-edition"] },
+  { revalidate: 86_400, tags: [EDITION_TAG] },
 );
 
 export type EditionReads = {

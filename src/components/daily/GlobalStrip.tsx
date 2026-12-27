@@ -1,6 +1,6 @@
 import type { GlobalRow } from "@/lib/daily/types";
 import { signedPct } from "@/lib/daily/format";
-import { CELL, Label, MINUS, Num, RULED, Signed, grouped, weekday } from "./ui";
+import { CELL, Label, MINUS, Num, RULED, Signed, dayOfIso, grouped, timeOf, weekday } from "./ui";
 
 function value(r: GlobalRow): string {
   const v = r.value!;
@@ -10,9 +10,16 @@ function value(r: GlobalRow): string {
   return grouped(v, 0);
 }
 
-/** The day's change line: yields in basis points, the rupee as the rupee's own move, US rows with their session day. */
-function change(r: GlobalRow, covers: string): { text: string; v: number } {
-  const when = r.day && r.day !== covers ? `, ${weekday(r.day)}` : "";
+/** The US rows: their bars are New York sessions, a day behind the rest when read in the Indian morning. */
+const US_KEYS = new Set(["us10y", "sp500", "nasdaq"]);
+
+/**
+ * The day's change line: yields in basis points, the rupee as the rupee's own move. A row's weekday is added
+ * when it is not from the day the reader would take it for (`expected`): the covered day at the build, and
+ * after a re-read the newest day among its own group, so a row kept from an earlier reading says so.
+ */
+function change(r: GlobalRow, expected: string | undefined): { text: string; v: number } {
+  const when = r.day && r.day !== expected ? `, ${weekday(r.day)}` : "";
   if (r.key === "repo") return { text: "policy rate", v: 0 };
   if (r.change == null || !Number.isFinite(r.change)) return { text: "not read", v: 0 };
   if (r.unit === "%") {
@@ -24,17 +31,29 @@ function change(r: GlobalRow, covers: string): { text: string; v: number } {
   return { text: `${signedPct(r.change, 2)}${when}`, v: r.change };
 }
 
-/** Commodities, the rupee, US and UK markets and the repo rate, read at the night's build. */
-export function GlobalStrip({ rows, covers }: { rows: GlobalRow[]; covers: string }) {
+const newest = (rows: GlobalRow[]) => rows.reduce<string | undefined>((m, r) => (r.day && (!m || r.day > m) ? r.day : m), undefined);
+
+/**
+ * Commodities, the rupee, US and UK markets and the repo rate: read at the night's build, then again every
+ * hour while the edition is the latest one. `at`: when a re-read last changed a figure. `latest`: this is
+ * the newest edition, the one still being re-read.
+ */
+export function GlobalStrip({ rows, covers, at, latest = false }: { rows: GlobalRow[]; covers: string; at?: string; latest?: boolean }) {
   const shown = rows.filter((r) => r.value != null && Number.isFinite(r.value));
   if (!shown.length) return null;
-  const usDay = rows.find((r) => r.key === "sp500" && r.day && r.day !== covers)?.day;
+  const readAt = at ? timeOf(at) : null;
+  const reread = !!readAt;
+  const us = rows.find((r) => r.key === "sp500" && r.day)?.day;
+  const usDay = reread ? us : us !== covers ? us : undefined;
+  const usNewest = newest(shown.filter((r) => US_KEYS.has(r.key)));
+  const otherNewest = newest(shown.filter((r) => !US_KEYS.has(r.key)));
+  const usNote = usDay ? ` US markets show ${weekday(usDay)}'s close.` : "";
   return (
     <div className="text-left">
       <div className="overflow-hidden">
         <dl className={`${RULED} grid-cols-2 sm:grid-cols-4 lg:grid-cols-8`}>
         {shown.map((r) => {
-          const c = change(r, covers);
+          const c = change(r, !reread ? covers : US_KEYS.has(r.key) ? usNewest : otherNewest);
           return (
             <div key={r.key} className={CELL}>
               <dt>
@@ -50,8 +69,11 @@ export function GlobalStrip({ rows, covers }: { rows: GlobalRow[]; covers: strin
         </dl>
       </div>
       <p className="pt-1.5 text-label text-ink-soft">
-        Commodities, the rupee and the FTSE as read at the night&apos;s build.{" "}
-        {usDay ? `US markets show ${weekday(usDay)}'s close: the US session on the covered day is still open when the edition is built.` : ""}
+        {reread
+          ? latest
+            ? `Checked every hour: figures last changed at ${readAt} IST, ${dayOfIso(at!)}.${usNote}`
+            : `Figures as last read at ${readAt} IST, ${dayOfIso(at!)}.${usNote}`
+          : `Commodities, the rupee and the FTSE as read at the night's build. ${usDay ? `US markets show ${weekday(usDay)}'s close: the US session on the covered day is still open when the edition is built.` : ""}`}
       </p>
     </div>
   );
