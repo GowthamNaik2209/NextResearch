@@ -465,7 +465,7 @@ export function BasketChart({
             style={{ left: menuLeft }}
             role="dialog"
             aria-label={menu === "compare" ? "Choose what to compare with" : "Choose stocks to show on the chart"}
-            className="absolute top-full z-20 mt-2 flex max-h-[min(60vh,440px)] w-full flex-col overflow-hidden rounded-sm border border-ink bg-bg sm:w-96"
+            className="absolute top-full z-20 mt-2 flex max-h-[min(60vh,440px)] w-full flex-col overflow-hidden rounded-sm border border-btn bg-bg sm:w-96"
           >
             <div className="min-h-0 flex-1 overflow-y-auto p-3">
               {menu === "compare" ? (

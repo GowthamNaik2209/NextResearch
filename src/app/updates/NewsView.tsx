@@ -7,7 +7,9 @@ import { StockLink } from "@/components/stock/StockLink";
 import { NewsTime } from "@/components/stock/NewsTime";
 import { signedCr } from "@/components/flows/format";
 import { toneText } from "@/components/flows/parts";
-import { cleanSource, getLatestNews } from "@/lib/live/news";
+import { cleanSource, getLatestNews, getNewsForTickers, type NewsResult } from "@/lib/live/news";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { getLatestFilings, type FilingItem } from "@/lib/live/filings";
 import { formatNewsDate } from "@/lib/live/news-date";
 import { getStakeMoves, storedCashDays, type CashDay } from "@/lib/flows/query";
@@ -21,7 +23,8 @@ import { fmtDay } from "@/lib/format";
 import { ToneChips } from "./ToneChips";
 import { OPTION, OPTION_OFF } from "./FilterRow";
 import { updatesHref } from "./controls";
-import { LEAD_LABEL, pickLead, tagNews, type Lead } from "./news-rules";
+import { LEAD_LABEL, listNews, pickLead, tagNews, watchTickers, type Lead } from "./news-rules";
+import { WatchNote, WatchToggle, type WatchState } from "./WatchNote";
 
 const LIMIT = 30;
 // An arrow for links that leave the site, kept as text (the selector stops a phone drawing it as an emoji).
@@ -53,7 +56,27 @@ function filingsSoon(sectorSlug?: string): Promise<FilingItem[]> {
   return Promise.race([got, late]).finally(() => clearTimeout(timer));
 }
 
-type Props = { sectorSlug?: string; tone?: Tone; hideMoves: boolean; period: Period };
+/**
+ * The headlines on the signed-in reader's watchlist companies, whatever their industry. Read per request
+ * and never stored: the reader's list only decides WHICH companies' headlines are read, and those come from
+ * the same per-company store every other feed uses (keyed by ticker, never by reader). At most WATCH_MAX
+ * companies are read, six at a time and within the feed's usual time budget (getNewsForTickers).
+ */
+async function watchlistNews(): Promise<{ state: WatchState; news: NewsResult | null }> {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { state: { kind: "signedOut" }, news: null };
+    const rows = await prisma.watchlist.findMany({ where: { userId: user.id }, select: { company: { select: { ticker: true } } }, orderBy: { addedAt: "desc" } });
+    if (rows.length === 0) return { state: { kind: "empty" }, news: null };
+    const tickers = watchTickers(rows.map((r) => r.company.ticker));
+    return { state: { kind: "on", saved: rows.length, read: tickers.length }, news: await getNewsForTickers(tickers, LIMIT + NEWS_SPARE) };
+  } catch (e) {
+    console.error("updates watchlist read failed", e);
+    return { state: { kind: "failed" }, news: null };
+  }
+}
+
+type Props = { sectorSlug?: string; /** The picked industry's name, for the way back from the watchlist. */ sectorName?: string; tone?: Tone; hideMoves: boolean; /** List the reader's watchlist companies' headlines instead of the pick's. */ watch: boolean; period: Period };
 
 /**
  * The News view of /updates: a lead story with the exchange filing behind it (see pickLead), the latest FII and DII
@@ -79,17 +102,18 @@ export function NewsView(props: Props) {
   );
 }
 
-async function NewsViewContent({ sectorSlug, tone, hideMoves, period }: Props) {
-  const [fetched, cashDays, filings] = await Promise.all([getLatestNews({ sectorSlug, limit: LIMIT + NEWS_SPARE }), storedCashDays(), filingsSoon(sectorSlug)]);
-  const all = tagNews(presentableNews(fetched.items, isListedTicker).slice(0, LIMIT));
-  const kept = hideMoves ? all.filter((n) => !n.priceMove) : all;
-  const lead = pickLead(kept, filings);
-  // The lead is shown once, above the list.
-  const rest = kept.filter((n) => n !== lead?.item);
-  const counts: Record<Tone, number> = { pos: 0, neg: 0, neu: 0 };
-  for (const n of rest) counts[n.tone]++;
-  const items = tone ? rest.filter((n) => n.tone === tone) : rest;
-  const moves = all.filter((n) => n.priceMove && n !== lead?.item).length;
+async function NewsViewContent({ sectorSlug, sectorName, tone, hideMoves, watch, period }: Props) {
+  const [fetched, cashDays, filings, mine] = await Promise.all([getLatestNews({ sectorSlug, limit: LIMIT + NEWS_SPARE }), storedCashDays(), filingsSoon(sectorSlug), watch ? watchlistNews() : null]);
+  const picked = tagNews(presentableNews(fetched.items, isListedTicker).slice(0, LIMIT));
+  // The lead story always belongs to the industry picked at the top, also while the list below is the
+  // reader's watchlist: the block above the filter row is the same for every reader of that pick.
+  const lead = pickLead(hideMoves ? picked.filter((n) => !n.priceMove) : picked, filings);
+  // The list, the tone counts and the price-move count come from one set: the watchlist companies'
+  // headlines while Watchlist is on (all of them: the lead is not one of that list), else the pick's
+  // without its lead, which is shown once, above.
+  const all = mine ? tagNews(presentableNews(mine.news?.items ?? [], isListedTicker).slice(0, LIMIT)) : picked;
+  const { items, counts, moves } = listNews(all, { tone, hideMoves, skip: mine ? undefined : lead?.item });
+  const live = mine ? (mine.news?.live ?? fetched.live) : fetched.live;
   const stakes = items.length ? await getStakeMoves([...new Set(items.map((n) => n.ticker))]) : undefined;
   const latestCash = cashDays?.at(-1);
 
@@ -101,7 +125,7 @@ async function NewsViewContent({ sectorSlug, tone, hideMoves, period }: Props) {
           {latestCash && <MoneyBox day={latestCash} sectorSlug={sectorSlug} period={period} />}
         </div>
       )}
-      {all.length === 0 ? (
+      {all.length === 0 && !mine ? (
         <p className="border-y border-line py-6 text-[15px] text-ink-soft">No recent headlines right now. Check back soon.</p>
       ) : (
         <>
@@ -112,24 +136,36 @@ async function NewsViewContent({ sectorSlug, tone, hideMoves, period }: Props) {
               sector={sectorSlug}
               period={period}
               hideMoves={hideMoves}
+              watch={watch}
               info={
                 <InfoTip label="How headlines are read and ordered">
-                  The tone is read from the headline&rsquo;s words: green looks good for the company, red bad, grey routine or mixed. It is not a buy or sell call, so check the story. The lead story is the newest order win or reported result that the company has also filed with NSE; with none, the newest headline that is more than a share-price move.
+                  The tone is read from the headline&rsquo;s words: green looks good for the company, red bad, grey routine or mixed. It is not a buy or sell call, so check the story. The lead story is the newest order win or reported result that the company has also filed with NSE; with none, the newest headline that is more than a share-price move. Watchlist lists the stories on every company you have saved, whatever is picked at the top; the lead story stays with that pick.
                 </InfoTip>
               }
             />
-            <MovesToggle on={hideMoves} moves={moves} sector={sectorSlug} tone={tone} period={period} />
+            <div className="flex flex-wrap items-center gap-x-1 sm:gap-x-2">
+              <WatchToggle on={watch} sector={sectorSlug} tone={tone} hideMoves={hideMoves} period={period} />
+              <MovesToggle on={hideMoves} moves={moves} sector={sectorSlug} tone={tone} watch={watch} period={period} />
+            </div>
           </div>
-          {items.length === 0 ? (
+          {mine && <WatchNote state={mine.state} selection={sectorName ?? "all industries"} sector={sectorSlug} tone={tone} hideMoves={hideMoves} period={period} />}
+          {mine && mine.state.kind !== "on" ? null : items.length === 0 ? (
             <p className="border-y border-line py-6 text-[15px] text-ink-soft">
-              {tone ? "No headlines with that tone in the stories shown. Pick All to see every headline." : "Every other headline right now reports a share-price move. Show price-move stories to see them."}
+              {all.length === 0
+                ? "No recent headlines on your watchlist companies right now. Check back soon."
+                : tone
+                  ? "No headlines with that tone in the stories shown. Pick All to see every headline."
+                  : mine
+                    ? "Every headline on your watchlist companies right now reports a share-price move. Show price-move stories to see them."
+                    : "Every other headline right now reports a share-price move. Show price-move stories to see them."}
             </p>
           ) : (
-            <NewsList items={items} showSector={!sectorSlug} stakes={stakes} />
+            // With one industry picked, every row would repeat its name; a watchlist spans industries.
+            <NewsList items={items} showSector={!!mine || !sectorSlug} stakes={stakes} />
           )}
           <div className="max-w-[51rem] text-[15px] text-ink-soft">
             <p>Tone is a machine reading of the headline, and the tag after the source is its type. A note such as &ldquo;FII +1.0 pp last quarter&rdquo; is the change in institutions&rsquo; holding in the latest quarterly filing, in percentage points.</p>
-            <NewsSourceLine live={fetched.live} />
+            <NewsSourceLine live={live} />
           </div>
         </>
       )}
@@ -218,7 +254,7 @@ function MoneyBox({ day, sectorSlug, period }: { day: CashDay; sectorSlug?: stri
 // ---------------------------------------------------------------- price-move stories
 
 /** Leaves out (or brings back) the headlines that only report a share-price move. A link, so it works without JavaScript. */
-function MovesToggle({ on, moves, sector, tone, period }: { on: boolean; moves: number; sector?: string; tone?: Tone; period: Period }) {
+function MovesToggle({ on, moves, sector, tone, watch, period }: { on: boolean; moves: number; sector?: string; tone?: Tone; /** Kept when the option changes. */ watch: boolean; period: Period }) {
   const cls = " min-h-10 px-3.5 text-sm";
   if (!on && moves === 0)
     return (
@@ -227,7 +263,7 @@ function MovesToggle({ on, moves, sector, tone, period }: { on: boolean; moves: 
       </span>
     );
   return (
-    <Link href={updatesHref({ sector, view: "news", tone, hideMoves: !on, period })} scroll={false} aria-current={on ? "true" : undefined} aria-label={on ? "Price-move stories are hidden. Show them." : undefined} className={OPTION + cls}>
+    <Link href={updatesHref({ sector, view: "news", tone, hideMoves: !on, watch, period })} scroll={false} aria-current={on ? "true" : undefined} aria-label={on ? "Price-move stories are hidden. Show them." : undefined} className={OPTION + cls}>
       {on ? "Price-move stories hidden" : "Hide price-move stories"}
       <span className={"num font-normal " + (on ? "opacity-80" : "text-ink-soft")}>{moves}</span>
     </Link>

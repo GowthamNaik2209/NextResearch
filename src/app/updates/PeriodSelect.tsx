@@ -23,7 +23,7 @@ export function PeriodSelect({ period, sector }: { period: Period; sector?: stri
         defaultValue={period}
         aria-busy={pending}
         onChange={(e) => start(() => router.replace(updatesHref({ sector, view: "flows", period: e.target.value as Period }), { scroll: false }))}
-        className={"h-10 cursor-pointer rounded-sm border border-ink bg-bg pl-3 text-base text-ink hover:border-accent sm:text-[15px] " + (pending ? "opacity-70" : "")}
+        className={"h-10 cursor-pointer rounded-sm border border-btn bg-bg pl-3 text-base text-ink hover:border-accent sm:text-[15px] " + (pending ? "opacity-70" : "")}
       >
         {PERIODS.map((p) => (
           <option key={p} value={p}>

@@ -34,6 +34,28 @@ export function tagNews<T extends { headline: string }>(items: T[]): Tagged<T>[]
   });
 }
 
+/**
+ * What the list under the filter row shows, from the tagged headlines in view (the picked industry's, or
+ * the reader's watchlist companies'): the headlines after both filters, each tone's count as the tone tabs
+ * show it (after the price-move filter, before the tone filter) and how many price-move headlines there
+ * are to hide. `skip` is a headline shown elsewhere (the lead story), counted nowhere.
+ */
+export function listNews<T extends { tone: Tone; priceMove: boolean }>(all: T[], { tone, hideMoves, skip }: { tone?: Tone; hideMoves: boolean; skip?: T }): { items: T[]; counts: Record<Tone, number>; moves: number } {
+  const pool = all.filter((n) => n !== skip);
+  const rest = hideMoves ? pool.filter((n) => !n.priceMove) : pool;
+  const counts: Record<Tone, number> = { pos: 0, neg: 0, neu: 0 };
+  for (const n of rest) counts[n.tone]++;
+  return { items: tone ? rest.filter((n) => n.tone === tone) : rest, counts, moves: pool.filter((n) => n.priceMove).length };
+}
+
+/** At most this many watchlist companies have their headlines read for one page, the newest saved first. */
+export const WATCH_MAX = 40;
+
+/** The watchlist companies whose headlines are read: each once, in the order given (newest saved first), up to `max`. */
+export function watchTickers(saved: string[], max = WATCH_MAX): string[] {
+  return [...new Set(saved)].slice(0, max);
+}
+
 export type LeadKind = "orders" | "results" | "latest";
 type FilingRef = { ticker: string; type: FilingType; ts: number };
 

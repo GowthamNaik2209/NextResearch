@@ -47,7 +47,7 @@ export const maxDuration = 300;
 export const metadata = {
   title: "How basket projections are worked out",
   description:
-    "The method behind NextResearch's 1- and 2-year basket projections: a Base that is each stock's typical outcome around a market-implied return (the RBI repo rate plus beta times India's equity risk premium, less dividend yield) tilted slightly by fundamentals, a Bear to Bull range from each stock's own volatility, the out-of-sample evidence, and a worked example for any stock.",
+    "How the 1- and 2-year Bear, Base and Bull basket projections are worked out: a market-implied return, each stock's own volatility and out-of-sample checks.",
   alternates: { canonical: "/baskets/projections" },
   ...shareMeta({ title: "How basket projections work", line: "Bear, Base and Bull, explained.", path: "/baskets/projections" }),
 };

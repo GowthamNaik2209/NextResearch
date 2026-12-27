@@ -89,14 +89,24 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - A basket is an industry ("industry:<slug>", every listed stock mapped in it) or one of the user's
   own baskets (`src/lib/signals/targets.ts`). The same rules run on every stock, each in its own
   slot: in the stock while its rules hold it, in cash otherwise (`src/lib/signals/basket.ts`).
-- Slots are sized by the basket's weighting (`src/lib/signals/weighting.ts`): equal, market cap (each
-  stock's cap on the slot's first day: today's cap x that day's close / the latest close), or
-  the user's own %, always the basket's saved one (an own basket's as stored, an industry basket's
-  equal), for the page and the nightly alerts alike; a line over the results says which. There is no
-  weighting control on Signals. The basket's value is the
-  weighted average of its slots; "held" is every stock bought on the first day in those weights and
-  kept. The page's rebalancing doesn't apply: each stock gets in and out on its own rules. A stock
-  listed after the range starts keeps its slot in cash until its first close.
+- Slots are sized by a weighting (`src/lib/signals/weighting.ts`): equal, market cap (each stock's cap
+  on the slot's first day: today's cap x that day's close / the latest close), or the user's own %.
+  The tester's Weighting control picks it (`Strategy.weighting`); left alone it is the basket's saved
+  one (an own basket's as stored, an industry basket's equal). Custom is the basket's own %, so it is
+  offered only for a basket saved with them. A paragraph over the results says which was used.
+- Rebalancing (`Strategy.rebalance`, `band`; the basket page's rules and dates, `lib/baskets/walk.ts
+  newPeriod`): Never (the default), Monthly, Quarterly or Drift. Never: the basket's value is the
+  weighted average of its slots, each left to grow or shrink on its own. Otherwise (`basket.ts
+  walkSlots`) on the first trading day of each month or quarter, or on the close after any slot is
+  more than the band off its target, every slot, the cash of a stock the rules are out of included, is
+  set back to its target share of the basket (by market cap: its cap on that day). No cost is taken
+  for a rebalance, as on the basket page; the rules' own trades keep the cost set.
+- "Held" is every stock bought on the first day at the same weights and kept, rebalanced the same
+  way, so the two lines differ only by the rules. A stock listed after the range starts keeps its
+  slot in cash until its first close.
+- The three settings are optional parts of the saved rules (the `rules` JSON) and of `?s=`, left out
+  at their defaults, so rules saved without them run as they always did. The nightly alerts only
+  read which rules were met on a close, which no weighting or rebalancing changes.
 - A stock that can't give an indicator the rules use (no high/low) sits the basket out and is named.
 - Results: the tiles, growth of ₹100 with the number of stocks held each day, the split, a signal
   heatmap (each stock's key readings now and whether the rules hold it) and each stock's own figures.
@@ -115,8 +125,15 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
   `src/lib/signals/guide.ts`); a readings row or heatmap heading shows its note on hover.
 - **Why it traded:** a click on a trade arrow or a trade row shows the close the rule was met on and
   the rules' indicators then.
-- **Status strip:** whether the rules hold the stock (or how many of the basket) now, with Save and
-  "Email me when they trigger".
+- **Status strip:** whether the rules hold the stock (or how many of the basket) now, with Run
+  backtest, Save and "Email me when they trigger". The tester runs by itself when it opens, when
+  another stock or basket is picked and when an idea card or saved rules are opened. Any other change
+  marks the results out of date: they stay, dimmed, until Run backtest (or Enter in a rule's number
+  field). Saving with results out of date runs first.
+- **Download PDF** (top right): opens the browser's print dialog on a report drawn only for print
+  (`SignalReport.tsx`), white in both themes: settings, the rules in words, the verdict, the figures
+  against holding and the Nifty 50, growth of ₹100 as SVG, what the rules hold now, the latest 25
+  trades and the disclaimer. Out-of-date results are run first.
 
 ## 5. Access and wording
 

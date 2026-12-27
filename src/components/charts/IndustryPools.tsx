@@ -37,7 +37,7 @@ import {
 // split across its layers and companies (the maths and its rules are in src/lib/baskets/pools.ts).
 // Three 100% bars show where the money sits; under them the chosen metric by layer or by company,
 // then the picked layer's companies on the chosen metric. The full table of a layer's companies is
-// Pro tables (`onCompare` opens it on that layer, tablets and computers).
+// Pro tables (`onCompare` opens it on that layer).
 
 export type PoolsView = "layer" | "company";
 type View = PoolsView;
@@ -60,7 +60,7 @@ const PENDING_TITLE = { lender: "Lending figures not yet added", insurer: "Insur
 /** In place of the rows while no covered lender (insurer) has the chosen figure yet. */
 function FiguresPending({ kind, metric, n }: { kind: "lender" | "insurer"; metric: PoolMetricId; n: number }) {
   return (
-    <div className="flex flex-col gap-1 border border-line border-t-ink px-3 py-3">
+    <div className="flex flex-col gap-1 border-t border-ink py-3">
       <h3 className="text-[13px] font-semibold text-ink">{PENDING_TITLE[kind]}</h3>
       <p className="text-[13px]/[18px] leading-relaxed text-ink-soft">
         {poolMetric(metric).label} is shown for the covered {metricAppliesTo(metric)} here ({n}) once their figures are added. It does not apply to the other companies. P/B and ROE are shown for every company now.
@@ -628,7 +628,7 @@ function CompanyRows({ companies, colorOf, metric, titled = true }: { companies:
 /**
  * The picked layer's companies on the chosen metric (the counted ones: the rest are in the
  * low-exposure list, to add from there). Every figure for them side by side is Pro tables of the
- * layer, which needs a tablet or a computer, so its button is left off phones.
+ * layer.
  */
 function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric: PoolMetricId; onCompare?: (zone: string) => void }) {
   const zone = layer.zone;
@@ -646,7 +646,7 @@ function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric
           <button
             type="button"
             onClick={() => onCompare(zone)}
-            className="btn btn-sm min-h-9 flex-none max-sm:hidden"
+            className="btn btn-sm min-h-9 flex-none max-sm:min-h-10"
           >
             Compare every figure in Pro tables <span aria-hidden>&rarr;</span>
           </button>
@@ -729,7 +729,7 @@ function LowExposurePicker({
         aria-expanded={open}
         aria-controls="pools-low-list"
         onClick={() => setOpen((o) => !o)}
-        className={"btn btn-sm gap-1.5 " + (open || n ? "border-ink bg-panel font-semibold" : "")}
+        className={"btn btn-sm gap-1.5 " + (n ? "border-ink bg-panel font-semibold" : open ? "bg-panel" : "")}
       >
         Low-exposure: {n} of {companies.length} added
         <span aria-hidden className={"text-[13px] transition-transform " + (open ? "rotate-180" : "")}>
@@ -737,7 +737,7 @@ function LowExposurePicker({
         </span>
       </button>
       {open && (
-        <div ref={list} id="pools-low-list" style={shift ? { transform: `translateX(${shift}px)` } : undefined} className="absolute right-0 z-30 mt-1.5 w-[min(24rem,calc(100vw-2rem))] rounded-sm border border-ink bg-bg p-2">
+        <div ref={list} id="pools-low-list" style={shift ? { transform: `translateX(${shift}px)` } : undefined} className="absolute right-0 z-30 mt-1.5 w-[min(24rem,calc(100vw-2rem))] rounded-sm border border-btn bg-bg p-2">
           <div className="flex items-center justify-between gap-3 border-b border-line px-1.5 pb-2">
             <span className="text-[13px] text-ink-soft">Tick to count them in the pools</span>
             <span className="flex gap-1.5">

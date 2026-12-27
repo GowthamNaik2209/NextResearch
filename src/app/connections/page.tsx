@@ -12,7 +12,7 @@ export const revalidate = 900;
 
 export const metadata = {
   title: "Connected companies: Indian stocks that span several supply chains",
-  description: "Listed Indian companies that show up in more than one industry or policy supply chain - see every layer each one supplies.",
+  description: "Listed Indian companies that show up in more than one industry or policy supply chain, with every layer each one supplies.",
   alternates: { canonical: "/connections" },
   ...shareMeta({ title: "Companies in several supply chains", line: "Indian stocks that supply more than one industry.", path: "/connections" }),
 };

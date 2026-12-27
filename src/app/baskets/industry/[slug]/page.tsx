@@ -10,7 +10,7 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { ProjectionStatsPending } from "@/components/baskets/ProjectionStatsPending";
 import { categoryWord } from "@/lib/sector-content/core";
-import { NOT_FOUND_METADATA, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, metaDescription, shareMeta } from "@/lib/site";
 import { JsonLd, breadcrumbLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { companySlug } from "@/lib/sector-content/companies";
 import { isoDay } from "@/lib/financials/rows";
@@ -36,7 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!b) return NOT_FOUND_METADATA;
   return {
     title: `${b.name} stock basket: past performance of ${b.stocks.length} listed stocks`,
-    description: `${b.category === "index" ? `All ${b.stocks.length} ${b.name} stocks` : b.sideStocks.length ? `The ${b.stocks.length} core listed ${b.name} companies NextResearch maps` : `All ${b.stocks.length} listed ${b.name} stocks NextResearch maps`}, as one basket, its past performance against the Nifty 50${b.indices[0] ? ` and the ${b.indices[0].name}` : ""}, with each stock's return and contribution.`,
+    description: metaDescription(
+      `${b.category === "index" ? `All ${b.stocks.length} ${b.name} stocks` : b.sideStocks.length ? `The ${b.stocks.length} core listed ${b.name} companies` : `All ${b.stocks.length} listed ${b.name} stocks`} as one basket: past performance against the Nifty 50${b.indices[0] ? ` and the ${b.indices[0].name}` : ""}, with each stock's return and contribution.`,
+    ),
     alternates: { canonical: `/baskets/industry/${b.slug}` },
     ...shareMeta({ title: `${b.name} stock basket`, line: `${b.stocks.length} stocks, past performance against the Nifty 50.`, path: `/baskets/industry/${b.slug}`, image: `/sector/${b.slug}/opengraph-image` }),
   };

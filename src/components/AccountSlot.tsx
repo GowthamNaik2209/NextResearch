@@ -64,7 +64,7 @@ function AccountPlaceholder() {
   return (
     <span
       aria-hidden
-      className="flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink sm:h-10 sm:w-10"
+      className="flex h-9 w-9 flex-none items-center justify-center rounded-sm text-ink sm:h-10 sm:w-10"
     >
       <UserIcon />
     </span>

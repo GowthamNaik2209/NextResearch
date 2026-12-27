@@ -19,7 +19,7 @@ export default async function Image() {
     // Breaks where the landing headline does: "Who gets paid / when India builds?"
     title: SITE_HEADLINE.replace("when India builds", "when\u00a0India\u00a0builds"),
     stats: [
-      { label: "themes", value: String(s.sectors) },
+      { label: "industries and policies", value: String(s.sectors) },
       // The same count as the About page and /companies: the companies with a page (built once, then held in memory).
       { label: "listed companies", value: String(listCompanyPages().length) },
     ],

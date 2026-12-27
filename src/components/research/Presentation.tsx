@@ -329,19 +329,25 @@ export function Presentation({ kicker, ariaLabel, slides, renderSlide, cta: ctaF
             ))}
           </nav>
           <div className="ml-auto flex flex-none items-center gap-2 xl:ml-3">
-            {moreBelow && !menuOpen && (
+            {/* Always in the row, so Previous and Next never move; it only fades in and out. */}
+            {(() => {
+              const shown = moreBelow && !menuOpen;
+              return (
               <button
                 type="button"
                 onClick={() => bodyRef.current?.scrollBy({ top: bodyRef.current.clientHeight * 0.7, behavior: "smooth" })}
                 aria-label="Scroll down for more"
-                className="btn gap-1 px-3"
+                aria-hidden={!shown}
+                tabIndex={shown ? 0 : -1}
+                className={"btn gap-1 px-3 transition-opacity duration-200 " + (shown ? "opacity-100" : "pointer-events-none opacity-0")}
               >
                 <span className="hidden lg:inline">More below</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
-            )}
+              );
+            })()}
             <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide" className="btn px-3 font-semibold">
               <span className="sm:hidden">
                 <Chevron dir="left" />

@@ -180,9 +180,9 @@ export function UserMenu({ email, displayName }: Props) {
 }
 
 // The account button: a squared icon button, the same box as search and the phone menu beside it.
-const ICON_BUTTON = "tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-10 sm:w-10";
+const ICON_BUTTON = "tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm text-ink hover:bg-accent/10 sm:h-10 sm:w-10";
 // The dropdown: a ruled white box under the button, its rows a stack of outlined buttons.
-const PANEL = "absolute right-0 top-full z-50 mt-2 flex w-60 flex-col gap-2 border border-ink bg-bg p-3";
+const PANEL = "absolute right-0 top-full z-50 mt-2 flex w-60 flex-col gap-2 border border-btn bg-bg p-3";
 const ITEM = "btn btn-sm w-full justify-start";
 
 /** A signed-in account: the person mark on a filled square. */

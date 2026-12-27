@@ -158,7 +158,7 @@ export function ConnectionsSearch({ index, onPick }: { index: ConnectionsSearchE
         {showList ? (matches.length ? `${matches.length} ${matches.length === 1 ? "result" : "results"}` : "No match") : ""}
       </p>
       {showList && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-sm border border-ink bg-bg">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden rounded-sm border border-btn bg-bg">
           <ul id={listId} role="listbox" aria-label="Search results" tabIndex={-1} className="max-h-[min(45dvh,28rem)] overflow-y-auto overscroll-contain">
             {results.length === 0 && (
               <li role="presentation" className="px-4 py-3 text-sm text-ink-soft">

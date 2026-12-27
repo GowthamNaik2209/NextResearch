@@ -37,3 +37,12 @@ export function publishAtFor(editionDate: string): Date {
 export function isPublished(publishAt: Date, now: Date): boolean {
   return now.getTime() >= publishAt.getTime();
 }
+
+/** Stored headlines and filings are kept this many days (sweep.ts prunes older ones); a reader's own section is built only for editions inside it. */
+export const KEEP_DAYS = 14;
+
+/** True while the whole covered day (IST) is still inside the days stored headlines are kept, so a reader's section can be built for it. */
+export function withinKeptDays(covers: string, now: Date): boolean {
+  const start = Date.parse(`${covers}T00:00:00+05:30`);
+  return Number.isFinite(start) && start >= now.getTime() - KEEP_DAYS * 86_400_000;
+}

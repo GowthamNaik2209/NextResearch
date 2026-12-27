@@ -2,10 +2,10 @@
 // the row's stored publishAt (one light query, never cached), the same gate latestPublished uses, so an
 // edition shows on its own page and on /daily from the same instant. An edition's own data is frozen once
 // it is published, so it is read through unstable_cache keyed by its edition date. The personal section
-// is never cached here: the pages build it per request with personalFor(latestPublished()).
+// is never cached here: the pages build it per request with personalFor (personalOn below).
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { isPublished, publishAtFor } from "./dates";
+import { isPublished, publishAtFor, withinKeptDays } from "./dates";
 import { personalFor } from "./personal";
 import { EDITION_TAG, editionByDate, latestPublished } from "./read";
 import type { EditionData, EditionRow, PersonalPart } from "./types";
@@ -100,26 +100,43 @@ export async function editionOrError(editionDate: string, now: Date, reads: Edit
   }
 }
 
-/** The reader's section as the edition page takes it (components/daily/YourWatchlist PersonalProp). */
-export type PersonalOn = PersonalPart | null | "signed-out" | "archive";
+/**
+ * The reader's section as the edition page takes it (components/daily/YourWatchlist PersonalProp). "archive" is
+ * today's-edition pointer; "expired" the same pointer for a signed-in reader on an edition older than the days kept (dates.ts KEEP_DAYS).
+ */
+export type PersonalOn = PersonalPart | null | "signed-out" | "archive" | "expired";
 
 export type PersonalReads = {
   latestEditionDate: (now: Date) => Promise<string | null>;
   latestPublished: (now: Date) => Promise<EditionRow | null>;
-  personalFor: (userId: string, e: EditionRow) => Promise<PersonalPart | null>;
+  /** The published edition dated `editionDate` (read per request, not from the shared cache). */
+  editionByDate: (editionDate: string, now: Date) => Promise<EditionRow | null>;
+  personalFor: (userId: string, e: EditionRow, opts?: { past?: boolean }) => Promise<PersonalPart | null>;
 };
 
 /**
- * The reader's section on the edition dated `date`: their own on the latest edition (signed in), the sign-up card
- * there (signed out), today's-edition pointer on past ones. A failed read is logged and fails soft: the
+ * The reader's section on the edition dated `date`. Signed in: their own on the latest edition, and on an
+ * older one whose covered day is still inside the days stored headlines are kept (built as of that edition's
+ * day, from the watchlist as it is today); "expired" on one older than that. Signed out: the sign-up card on the
+ * latest edition, today's-edition pointer on older ones. A failed read is logged and fails soft: the
  * could-not-load state for a signed-in reader, today's pointer for a signed-out one.
  */
-export async function personalOn(date: string, userId: string | null, now: Date, reads: PersonalReads = { latestEditionDate, latestPublished, personalFor }): Promise<PersonalOn> {
+export async function personalOn(
+  date: string,
+  userId: string | null,
+  now: Date,
+  reads: PersonalReads = { latestEditionDate, latestPublished, editionByDate, personalFor },
+): Promise<PersonalOn> {
   try {
-    if ((await reads.latestEditionDate(now)) !== date) return "archive";
-    if (!userId) return "signed-out";
-    const latest = await reads.latestPublished(now);
-    return latest && latest.editionDate === date ? await reads.personalFor(userId, latest) : "archive";
+    if ((await reads.latestEditionDate(now)) === date) {
+      if (!userId) return "signed-out";
+      const latest = await reads.latestPublished(now);
+      return latest && latest.editionDate === date ? await reads.personalFor(userId, latest) : "archive";
+    }
+    if (!userId) return "archive";
+    const row = await reads.editionByDate(date, now);
+    if (!row || row.editionDate !== date) return "archive";
+    return withinKeptDays(row.covers, now) ? await reads.personalFor(userId, row, { past: true }) : "expired";
   } catch (e) {
     console.error(`[daily] the reader's section on ${date} could not be read`, e);
     return userId ? null : "archive";

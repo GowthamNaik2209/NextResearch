@@ -46,7 +46,7 @@ function TabLink({ tab, active, staging }: { tab: PhoneTab; active: boolean; sta
       title={tab.label}
       className={"relative flex h-14 w-[3.25rem] flex-none items-center justify-center " + (active ? "text-ink" : "text-ink-soft")}
     >
-      <span className={"keep-round flex h-11 w-11 items-center justify-center rounded-full border " + (active ? "border-ink bg-panel-2" : "border-transparent")}>
+      <span className={"keep-round flex h-11 w-11 items-center justify-center rounded-full border " + (active ? "border-btn bg-panel-2" : "border-transparent")}>
         <Icon name={tab.icon} active={active} />
       </span>
       {count > 0 && (

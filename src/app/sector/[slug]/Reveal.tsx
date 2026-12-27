@@ -11,6 +11,7 @@ export function Reveal({
   className = "",
   buttonClassName = "",
   after,
+  wideOpen = false,
   children,
 }: {
   more: ReactNode;
@@ -20,16 +21,18 @@ export function Reveal({
   buttonClassName?: string;
   /** Shown beside the button, on its row (a link that goes with it). */
   after?: ReactNode;
+  /** On desktop widths the block is always shown and the button is not offered (there is room for it). */
+  wideOpen?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   return (
     <>
-      <div id={id} hidden={!open} className={className}>
+      <div id={id} hidden={wideOpen ? undefined : !open} className={wideOpen && !open ? `max-lg:hidden ${className}` : className}>
         {children}
       </div>
-      <div className="flex flex-wrap items-center gap-x-7 gap-y-2">
+      <div className={"flex flex-wrap items-center gap-x-7 gap-y-2" + (wideOpen ? " lg:hidden" : "")}>
         <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className={buttonClassName}>
           {open ? less : more}
         </button>

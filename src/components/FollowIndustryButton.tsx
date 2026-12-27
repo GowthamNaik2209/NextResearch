@@ -231,7 +231,7 @@ function FollowedToast({ name, onDone }: { name: string; onDone: () => void }) {
     return () => clearTimeout(t);
   }, [onDone]);
   return createPortal(
-    <div role="status" className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-sm border border-ink bg-bg px-4 py-3 text-sm text-ink">
+    <div role="status" className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-sm border border-btn bg-bg px-4 py-3 text-sm text-ink">
       <span className="min-w-0 flex-1">Following {name}: its news now shows on your watchlist</span>
       <Link href="/watchlist" className="tap-target flex-none font-semibold underline underline-offset-4 hover:text-accent">
         View

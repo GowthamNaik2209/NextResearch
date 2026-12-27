@@ -49,7 +49,7 @@ export function ThemeCards({
       {live.map((s) => (
         // The whole card opens the industry's page (the title link stretches over it); the Charts
         // button sits above that overlay and opens the stock chart pop-up on this industry.
-        <article key={s.slug} className="group relative flex flex-col gap-2.5 border border-line border-t-2 border-t-ink px-5 pt-3 pb-4 transition-colors hover:border-ink">
+        <article key={s.slug} className="group relative flex flex-col gap-2.5 border border-line border-t-ink px-5 pt-3 pb-4 transition-colors hover:border-ink">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold text-accent">{KIND[s.category ?? "sector"]}</span>
             <button

@@ -48,7 +48,7 @@ export default async function LoginPage({
               autoCapitalize="none"
               spellCheck={false}
               required
-              className="h-11 rounded-sm border border-ink-soft bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
+              className="h-11 rounded-sm border border-btn bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
@@ -58,7 +58,7 @@ export default async function LoginPage({
               name="password"
               autoComplete="current-password"
               required
-              className="h-11 rounded-sm border border-ink-soft bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
+              className="h-11 rounded-sm border border-btn bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
             />
           </label>
           <button

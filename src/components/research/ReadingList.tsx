@@ -257,7 +257,7 @@ function ReportCard({ deck, onOpen, compact = false }: { deck: DeckCard; onOpen:
       onClick={onOpen}
       {...intentProps(() => prefetchReport(deck.slug))}
       aria-haspopup="dialog"
-      className="group flex flex-col gap-2.5 border border-line border-t-2 border-t-ink px-5 pt-3 pb-4 text-left transition-colors hover:border-ink"
+      className="group flex flex-col gap-2.5 border border-line border-t-ink px-5 pt-3 pb-4 text-left transition-colors hover:border-ink"
     >
       <span className="flex min-h-10 items-center justify-between gap-3 text-sm">
         <span className="whitespace-nowrap font-semibold text-accent">{deck.category === "policy" ? "Policy report" : "Industry report"}</span>

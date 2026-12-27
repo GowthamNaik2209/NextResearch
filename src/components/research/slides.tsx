@@ -150,7 +150,7 @@ function SlideFoot({ deck, source }: { deck: Deck; source?: string }) {
 
 /** A boxed block on a slide (a chart, a small table): a hairline frame under an ink rule, no fill. */
 export function Panel({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={"rounded-sm border border-line border-t-2 border-t-ink " + className}>{children}</div>;
+  return <div className={"rounded-sm border border-line border-t-ink " + className}>{children}</div>;
 }
 
 /** The small label over a group of rows on a slide. */
@@ -304,7 +304,7 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
                 }
                 style={{ height: `${Math.max(2, (c.p.value / max) * 100)}%` }}
               />
-              <span className="pointer-events-none absolute -top-8 z-10 hidden whitespace-nowrap rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
+              <span className="pointer-events-none absolute -top-8 z-10 hidden whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
                 {c.p.label}: {inr(c.p.value, 1)} {unit}
                 {c.p.projected ? " (projected)" : ""}
               </span>

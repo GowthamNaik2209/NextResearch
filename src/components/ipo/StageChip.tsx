@@ -6,7 +6,7 @@ import type { IpoStage } from "@/lib/ipo-content/types";
 // is open, outlined in the accent when dated, plain for the rest.
 export const STAGE_TEXT: Record<IpoStage, string> = {
   open: "border border-accent bg-accent text-bg",
-  upcoming: "border border-accent text-accent",
+  upcoming: "border border-btn text-accent",
   approved: "border border-line text-ink",
   filed: "border border-line text-ink-soft",
   listed: "border border-line bg-panel text-ink-soft",

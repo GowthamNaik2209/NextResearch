@@ -6,7 +6,7 @@ import { ensureFinancials } from "@/lib/financials/load";
 // Figures come from the database; re-render on the same clock as the cached table (load.ts).
 export const revalidate = 900;
 
-export const alt = "Sector supply-chain map on NextResearch";
+export const alt = "Industry supply-chain map on NextResearch";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

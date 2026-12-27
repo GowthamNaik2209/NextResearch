@@ -21,7 +21,7 @@ import { OpenReportButton, ReportCover } from "@/components/research/OpenReport"
 import { DECK_CONTENTS } from "@/components/research/deck-outline";
 import { buildDeck } from "@/lib/sector-content/reports";
 import { companySlug, sectorCompanies, sectorCompanyCounts, type SectorCompany } from "@/lib/sector-content/companies";
-import { CONTACT_EMAIL, NOT_FOUND_METADATA, SITE_URL, jsonLd, midSentence, shareMeta } from "@/lib/site";
+import { CONTACT_EMAIL, NOT_FOUND_METADATA, SITE_URL, jsonLd, metaDescription, midSentence, shareMeta } from "@/lib/site";
 import { FaqSection } from "@/components/FaqSection";
 import { BackLink } from "@/components/BackLink";
 import { faqJsonLd, sectorFaq } from "@/lib/faq";
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     sector.stage === "heatmap"
       ? `${sector.name} stocks by industry: macro what-ifs & ${listed} listed companies`
       : `${sector.name} stocks in India: supply chain map & ${listed} listed companies`;
-  const description = `${sector.tagline}. ${sector.thesisSummary?.join(" ") ?? ""}`.slice(0, 300);
+  const description = metaDescription(`${sector.tagline}. ${sector.thesisSummary?.join(" ") ?? ""}`);
   return {
     title,
     description,
@@ -155,6 +155,11 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                 <a href="#companies" className={TEXT_LINK}>
                   Companies
                 </a>
+                {hasPro && (
+                  <OpenView view="pro" slug={sector.slug} className={TEXT_LINK}>
+                    Pro tables
+                  </OpenView>
+                )}
                 <a href="#steps" className={TEXT_LINK}>
                   {isHeatmap ? "Industries" : "Steps"}
                 </a>
@@ -234,7 +239,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                 </p>
               )}
               {hasMore(short) && (
-                <Reveal more="Read more" less="Show less" className="flex flex-col gap-4" buttonClassName={"min-h-11 text-base " + STRONG_LINK}>
+                <Reveal wideOpen more="Read more" less="Show less" className="flex flex-col gap-4" buttonClassName={"min-h-11 text-base " + STRONG_LINK}>
                   {short.more.length > 0 && <p>{short.more.join(" ")}</p>}
                   {short.whyNow.length > 0 && (
                     <>
@@ -451,7 +456,7 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
               </div>
               <div className="sr grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-x-10">
                 {bottlenecks.top.map((b) => (
-                  <Link key={b.zoneId} href={zoneHref(b.zoneId)} className="group/b flex flex-col gap-1.5 border-t-2 border-ink pt-3.5 pb-6">
+                  <Link key={b.zoneId} href={zoneHref(b.zoneId)} className="group/b flex flex-col gap-1.5 border-t border-ink pt-3.5 pb-6">
                     <span className="eyebrow">{b.step}</span>
                     <span className="font-display text-[21px] leading-[1.22] font-semibold text-pretty text-ink group-hover/b:text-accent sm:text-[22px]">{b.text}</span>
                   </Link>

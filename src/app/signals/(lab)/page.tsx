@@ -10,6 +10,7 @@ import { listTargets, resolveTarget, type Scope } from "@/lib/signals/targets";
 import { SignalLab } from "@/components/signals/SignalLab";
 import { SignalsGate } from "@/components/signals/SignalsGate";
 import { safeNext } from "@/lib/safe-next";
+import { SITE_URL } from "@/lib/site";
 
 // Signal backtests (docs/SIGNALS.md): entry and exit rules from technical indicators, backtested on a
 // covered stock or a basket. Signed-in only, and tablets and computers only (SignalsGate). `?t=` picks
@@ -18,7 +19,7 @@ import { safeNext } from "@/lib/safe-next";
 // left it; a stock or basket with saved rules opens with them unless the link carries rules.
 // `?from=` (a same-site path, the stock pop-up's or basket page's) means it was opened for that one
 // stock or basket: no Stock/Basket switch or picker, and Back returns there. A basket runs at its
-// saved weighting (lib/signals/targets.ts).
+// saved weighting (lib/signals/targets.ts), never rebalanced, unless the rules carry other choices.
 export const metadata = { title: "Strategy tester", robots: { index: false, follow: false } };
 
 const DEFAULT_TICKER = "BEL";
@@ -55,11 +56,15 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
           </Link>
         </nav>
         <header className="flex flex-col gap-1">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
-          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock, or on a basket you created, at the weighting you saved for it.</p>
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
+            {/* The tester puts its Download PDF button here once it is running (SignalLab). */}
+            <div id="signal-tools" className="flex min-h-8 items-center gap-2 sm:pt-1.5" />
+          </div>
+          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock, or on a basket with the weighting and rebalancing you choose.</p>
         </header>
         <SignalsGate>
-          <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} />
+          <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} siteUrl={SITE_URL} />
         </SignalsGate>
       </main>
       <SiteFooter />

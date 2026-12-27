@@ -59,7 +59,7 @@ export function HeaderSearch() {
         aria-label="Search"
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
+        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
       >
         <svg
           viewBox="0 0 24 24"
@@ -87,7 +87,7 @@ export function HeaderSearch() {
               role="dialog"
               aria-modal="true"
               aria-label="Search"
-              className="flex min-h-0 flex-1 flex-col sm:w-full sm:max-w-2xl sm:flex-none sm:border sm:border-ink sm:bg-bg"
+              className="flex min-h-0 flex-1 flex-col sm:w-full sm:max-w-2xl sm:flex-none sm:border sm:border-line sm:bg-bg"
             >
               <div className="flex items-center justify-between border-b border-ink px-4 py-3 sm:px-5">
                 <span className="font-display text-xl font-semibold text-ink">

@@ -10,6 +10,8 @@ import { addChip, removeChip, type ProPref } from "@/lib/protables/state";
 // column; unticking removes the chip. A metric with no figure for any company in this industry is
 // listed greyed ("none in this industry") unless it is already picked, so it can still be unticked.
 // An outside tap or Esc closes the list (Esc only the list, not the full-screen view around it).
+// On a phone the list is a sheet across the bottom of the screen, over a dimmed page, with taller rows;
+// the search box is not focused on opening there, so the keyboard does not cover the list.
 
 type Tab = "all" | ProGroupId;
 const TABS: { id: Tab; name: string }[] = [{ id: "all", name: "All" }, ...PRO_GROUPS];
@@ -24,7 +26,7 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
 
   useEffect(() => {
     if (!open) return;
-    search.current?.focus();
+    if (!window.matchMedia("(max-width: 639px)").matches) search.current?.focus();
     const away = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
@@ -58,13 +60,20 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
       <button type="button" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)} className={className}>
         + Add metrics
       </button>
+      {open && <div aria-hidden onClick={() => setOpen(false)} className="fixed inset-0 z-[159] bg-black/45 sm:hidden" />}
       {open && (
         <div
           role="dialog"
           aria-label="Add metrics"
-          className="absolute left-0 top-full z-30 mt-1.5 flex max-h-[min(540px,calc(100dvh-180px))] w-[560px] max-w-[calc(100vw-40px)] flex-col rounded-sm border border-ink bg-bg"
+          className="absolute left-0 top-full z-30 mt-1.5 flex max-h-[min(540px,calc(100dvh-180px))] w-[560px] max-w-[calc(100vw-40px)] flex-col rounded-sm border border-btn bg-bg max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:z-[160] max-sm:mt-0 max-sm:max-h-[82dvh] max-sm:w-auto max-sm:max-w-none max-sm:border-x-0 max-sm:border-b-0 max-sm:border-t-2 max-sm:pb-[env(safe-area-inset-bottom,0px)]"
         >
           <div className="flex flex-col gap-2.5 border-b border-line p-3">
+            <div className="flex items-center justify-between gap-3 sm:hidden">
+              <b className="font-display text-lg font-semibold text-ink">Add metrics</b>
+              <button type="button" onClick={() => setOpen(false)} className="btn btn-sm min-h-10 font-semibold">
+                Done
+              </button>
+            </div>
             <input
               ref={search}
               type="search"
@@ -76,7 +85,7 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
               placeholder="Search metrics, e.g. ROCE, 200, promoter, RSI"
               autoComplete="off"
               aria-label="Search metrics"
-              className="min-h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm text-ink outline-none placeholder:text-ink-soft focus:border-accent"
+              className="min-h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm text-ink max-sm:min-h-11 max-sm:text-base outline-none placeholder:text-ink-soft focus:border-accent"
             />
             <div role="tablist" aria-label="Metric groups" className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
               {TABS.map((t) => (
@@ -89,14 +98,14 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
                     setTab(t.id);
                     list.current?.scrollTo({ top: 0 });
                   }}
-                  className="seg flex-none"
+                  className="seg flex-none max-sm:min-h-10"
                 >
                   {t.name}
                 </button>
               ))}
             </div>
           </div>
-          <div ref={list} className="min-h-0 flex-1 overflow-y-auto pb-2">
+          <div ref={list} className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
             {groups.length === 0 && <p className="p-4 text-sm text-ink-soft">No metric matches “{q.trim()}”.</p>}
             {groups.map(({ g, ms }) => (
               <section key={g.id} aria-label={g.name}>
@@ -110,9 +119,9 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
                   return (
                     <label
                       key={m.id}
-                      className={"flex items-start gap-2.5 border-b border-line px-3 py-2 " + (na ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-panel")}
+                      className={"flex items-start gap-2.5 border-b border-line px-3 py-2 max-sm:gap-3 max-sm:py-3 " + (na ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-panel")}
                     >
-                      <input type="checkbox" checked={on} disabled={na} onChange={(e) => tick(m.id, e.target.checked)} className="mt-[3px] size-4 flex-none accent-accent" />
+                      <input type="checkbox" checked={on} disabled={na} onChange={(e) => tick(m.id, e.target.checked)} className="mt-[3px] size-4 flex-none accent-accent max-sm:size-5" />
                       <span className="min-w-0">
                         <span className="text-sm font-semibold text-ink">{m.label}</span>
                         {m.pass && <span className="ml-1.5 inline-block rounded-sm border border-line px-1.5 text-[13px] font-medium text-accent">⏷ filter</span>}
@@ -129,7 +138,7 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
             <span>
               {pref.chips.length} picked · {pref.chips.filter((c) => c.on).length} shown
             </span>
-            <button type="button" onClick={() => setOpen(false)} className="btn btn-sm font-semibold">
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-sm font-semibold max-sm:hidden">
               Done
             </button>
           </div>

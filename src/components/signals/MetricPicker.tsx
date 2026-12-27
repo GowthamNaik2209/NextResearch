@@ -63,7 +63,7 @@ export function MetricPicker({ value, onChange, kind, exclude, unavailable, labe
         <span aria-hidden className="text-ink-soft">▾</span>
       </button>
       {open && (
-        <div id={listId} style={{ left: place.left, width: place.width }} className="absolute top-full z-30 mt-1 flex max-h-80 flex-col overflow-hidden rounded-sm border border-ink bg-bg">
+        <div id={listId} style={{ left: place.left, width: place.width }} className="absolute top-full z-30 mt-1 flex max-h-80 flex-col overflow-hidden rounded-sm border border-btn bg-bg">
           <input
             autoFocus
             value={q}

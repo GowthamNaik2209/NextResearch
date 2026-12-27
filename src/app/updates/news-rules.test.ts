@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { classifyTone } from "@/lib/news-tone";
-import { LEAD_LABEL, PRICE_MOVE_TAGS, RESULTS_TAGS, filingBehind, pickLead, tagNews } from "./news-rules";
-import { parseHideMoves, updatesHref } from "./controls";
+import { LEAD_LABEL, PRICE_MOVE_TAGS, RESULTS_TAGS, WATCH_MAX, filingBehind, listNews, pickLead, tagNews, watchTickers } from "./news-rules";
+import { parseHideMoves, parseWatch, updatesHref } from "./controls";
 
 const HOUR = 3_600_000;
 const T0 = Date.UTC(2026, 11, 24, 6);
@@ -91,4 +91,65 @@ test("the price-move choice lives in the address, on the news view only", () => 
   assert.equal(parseHideMoves("hide"), true);
   assert.equal(parseHideMoves("show"), false);
   assert.equal(parseHideMoves(undefined), false);
+});
+
+// ---------------------------------------------------------------- the watchlist option
+
+test("?watch=1 is read strictly and kept in the links of the News view only", () => {
+  assert.equal(parseWatch("1"), true);
+  for (const v of [undefined, "", "0", "true", "yes"]) assert.equal(parseWatch(v), false);
+  assert.equal(updatesHref({ view: "news", watch: true }), "/updates?watch=1");
+  assert.equal(updatesHref({ view: "news", watch: false }), "/updates");
+  // With the other filters, and an industry picked at the top (it stays in the link: the lead story follows it).
+  assert.equal(updatesHref({ sector: "defence", view: "news", tone: "pos", hideMoves: true, watch: true }), "/updates?sector=defence&tone=pos&moves=hide&watch=1");
+  // The other views have no such option.
+  assert.equal(updatesHref({ view: "filings", watch: true }), "/updates?view=filings");
+  assert.equal(updatesHref({ view: "flows", watch: true }), "/updates?view=flows");
+  // What the link says is what the page reads back.
+  const q = new URL(updatesHref({ view: "news", watch: true, hideMoves: true }), "https://x.test").searchParams;
+  assert.equal(parseWatch(q.get("watch") ?? undefined), true);
+  assert.equal(parseHideMoves(q.get("moves") ?? undefined), true);
+});
+
+test("the list, the tone counts and the price-move count come from the same set of headlines", () => {
+  const all = tagNews([
+    item("Tata Power Rallies 3.04%", 1, "TATAPOWER"),
+    item("Olectra Greentech bags Rs 800 crore order for 700 electric buses", 2, "OLECTRA"),
+    item("Q2 net profit falls 12% on weak demand", 3, "ABC"),
+    item("Board to meet on Friday", 4, "ABC"),
+    item("Titan hits 52-week high", 5, "TITAN"),
+  ]);
+  const tones = (xs: typeof all) => ({ pos: xs.filter((n) => n.tone === "pos").length, neg: xs.filter((n) => n.tone === "neg").length, neu: xs.filter((n) => n.tone === "neu").length });
+
+  const open = listNews(all, { hideMoves: false });
+  assert.equal(open.items.length, 5);
+  assert.deepEqual(open.counts, tones(all));
+  assert.equal(open.moves, 2);
+
+  // Hiding price moves: they leave the list and the tone counts; the count of what is hidden stays.
+  const hidden = listNews(all, { hideMoves: true });
+  assert.deepEqual(hidden.items.map((n) => n.ticker), ["OLECTRA", "ABC", "ABC"]);
+  assert.deepEqual(hidden.counts, tones(all.filter((n) => !n.priceMove)));
+  assert.equal(hidden.moves, 2);
+
+  // A tone with it: the list narrows, the counts do not (they are what each tab would show).
+  const neg = listNews(all, { hideMoves: true, tone: "neg" });
+  assert.ok(neg.items.length > 0 && neg.items.every((n) => n.tone === "neg" && !n.priceMove));
+  assert.deepEqual(neg.counts, hidden.counts);
+
+  // The pick's list leaves out its lead, shown above; a watchlist list has no lead to leave out.
+  const noLead = listNews(all, { hideMoves: false, skip: all[0] });
+  assert.equal(noLead.items.length, 4);
+  assert.equal(noLead.moves, 1);
+  assert.equal(noLead.counts.pos + noLead.counts.neg + noLead.counts.neu, 4);
+
+  // Nothing saved has news: every count is zero.
+  assert.deepEqual(listNews([] as typeof all, { hideMoves: true, tone: "pos" }), { items: [], counts: { pos: 0, neg: 0, neu: 0 }, moves: 0 });
+});
+
+test("a long watchlist has its headlines read for the newest saved companies only", () => {
+  assert.deepEqual(watchTickers(["A", "B", "A", "C"]), ["A", "B", "C"]);
+  const many = Array.from({ length: WATCH_MAX + 15 }, (_, i) => `T${i}`);
+  assert.deepEqual(watchTickers(many), many.slice(0, WATCH_MAX));
+  assert.deepEqual(watchTickers([]), []);
 });

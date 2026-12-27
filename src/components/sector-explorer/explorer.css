@@ -73,20 +73,6 @@
     (the Camera view buttons at the bottom were being clipped on 800px-tall screens). */
  .rail > *{ flex:none }
  .rail-label{font-size:13px; font-weight:600; color:var(--ink); padding:0 2px}
- /* One layer at a time: the open one is filled, like the site's other small sets of options. */
- .layer-btn{
- display:flex; align-items:center; gap:10px; width:100%; text-align:left;
- background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:8px 10px;
- color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer;
- }
- .layer-btn:hover{ background:var(--wash) }
- .layer-btn .n{font-family:var(--sans); font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink-soft); width:18px; flex:none}
- .layer-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
- .layer-btn.active .n{ color:inherit }
- .layer-btns{ display:flex; flex-direction:column; gap:4px }
- .layer-btn > span:last-child{ min-width:0; line-height:1.25 }
- .layer-slider-wrap{padding:4px 6px 0}
- input[type="range"]{ width:100%; accent-color:var(--accent) }
  .view-btn{
  background:transparent; border:1px solid var(--btn-line); border-radius:2px; color:var(--ink);
  font-family:inherit; font-size:13px; font-weight:500; padding:7px 4px; cursor:pointer; text-align:center;
@@ -94,17 +80,31 @@
  .view-btn:hover{ background:var(--wash) }
  .view-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
  /* minmax(0,...) so a long one-word label ("Underground") can't push the grid past the rail. */
- .view-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px}
- /* Short desktop screens: tighten the rail so Layers, Systems and Camera view fit (a sector
-    with four layers, four scenarios and seven camera views ran past the fold at 900px). */
+ .view-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-flow:dense; gap:6px}
+ /* Every rail button follows one set of rules: the rail's full width (camera views two to a row),
+    the same padding and least height, and a label that wraps to two lines at most. */
+ @media (min-width:1001px){
+ .rail :is(.scn-btn, .zone-more-btn, .zone-btn, .bn-btn){ width:100%; min-height:36px; padding:7px 9px; line-height:1.3 }
+ .rail .view-btn{ min-height:36px; padding:7px 4px; line-height:1.3; overflow-wrap:anywhere }
+ .rail .view-btn.wide{ grid-column:1 / -1 }
+ }
+ .rail .btn-text{ min-width:0; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere }
+ /* Short desktop screens: tighten the rail so What if, Systems, Bottlenecks and Camera view fit (a sector
+    with four scenarios and seven camera views ran past the fold at 900px); past that it scrolls. */
  @media (max-height:960px) and (min-width:1001px){
  .rail{ gap:9px; padding:10px 10px }
- .layer-btn{ padding:4px 10px }
- .layer-btns{ gap:3px }
- .view-btn{ padding:5px 4px }
- .zone-more-btn{ padding:6px 10px }
+ .rail :is(.scn-btn, .zone-more-btn, .zone-btn, .bn-btn, .view-btn){ padding-top:5px; padding-bottom:5px; min-height:32px }
  .view-grid{ gap:5px }
  }
+ .bn-btn{
+ display:flex; align-items:center; justify-content:space-between; gap:8px; text-align:left;
+ background:transparent; border:1px solid var(--btn-line); border-radius:2px;
+ color:var(--ink); font-family:inherit; font-size:13px; font-weight:500; cursor:pointer;
+ }
+ .bn-btn:hover{ background:var(--wash) }
+ .bn-btn.active{ background:var(--ink); border-color:var(--ink); color:var(--bg); font-weight:600 }
+ .bn-count{ flex:none; font-variant-numeric:tabular-nums; color:var(--ink-soft) }
+ .bn-btn.active .bn-count{ color:inherit }
  .zone-more-btn{
  display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%;
  background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 10px;
@@ -198,7 +198,7 @@
     in-panel copy of the name (.zone-title) is for the phone sheet, which hides this bar. */
  .panel-bar{
  flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px;
- padding:12px 12px 12px 18px; border-bottom:1px solid var(--ink);
+ padding:12px 12px 12px 18px; border-bottom:1px solid var(--line);
  }
  .panel-bar h2{ font-size:20px; line-height:1.25; min-width:0 }
  .panel .zone-title{ display:none }
@@ -220,7 +220,7 @@
  .panel-intro{ font-size:14px; color:var(--ink-soft); line-height:1.55 }
  /* Nothing picked: the model's systems as a list (layer and listed-company count under each). */
  /* A ruled list: one row a system, a hairline between rows. */
- .sys-list{ display:flex; flex-direction:column; margin-top:6px; border-top:1px solid var(--ink) }
+ .sys-list{ display:flex; flex-direction:column; margin-top:6px; border-top:1px solid var(--line) }
  .sys-row{
  display:grid; grid-template-columns:auto 1fr; column-gap:10px; align-items:center; width:100%; text-align:left;
  background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:9px 4px;
@@ -229,12 +229,40 @@
  .sys-row:hover{ background:var(--wash) }
  .sys-row .dot{ width:8px; height:8px; border-radius:50%; background:var(--zc, var(--accent)); grid-row:span 2 }
  .sys-row small{ grid-column:2; font-size:13px; font-weight:400; color:var(--ink-soft); margin-top:1px }
+ /* Bottlenecks view. The key: a mark and plain words, so the colour never stands alone. A filled
+    square is "sits here" (the loss colour), a hollow one "no effect recorded" (grey). */
+ .bn-key{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:13px; line-height:1.4; color:var(--ink-soft) }
+ .bn-key li{ display:flex; align-items:baseline; gap:8px }
+ .bn-mark{ flex:none; width:10px; height:10px; border-radius:1px; border:2px solid var(--ink-soft); background:transparent; transform:translateY(1px) }
+ .bn-mark.here{ border-color:var(--danger); background:var(--danger) }
+ /* Rows of one height: the sentence on two lines at most, its step on one. */
+ .bn-list{ display:flex; flex-direction:column; margin-top:6px; border-top:1px solid var(--line) }
+ .bn-row{
+ display:flex; flex-direction:column; justify-content:center; gap:2px; width:100%; min-width:0; height:76px; text-align:left;
+ background:transparent; border:0; border-bottom:1px solid var(--line); border-left:2px solid transparent; border-radius:0;
+ padding:6px 4px 6px 8px; color:var(--ink); font-family:inherit; cursor:pointer;
+ }
+ .bn-row:hover{ background:var(--wash) }
+ .bn-row.active{ border-left-color:var(--danger); background:var(--wash) }
+ .bn-name{ font-size:14px; font-weight:600; line-height:1.3; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere }
+ .bn-row small{ display:block; font-size:13px; font-weight:400; color:var(--ink-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+ .bn-detail{ display:flex; flex-direction:column; gap:10px; border-left:2px solid var(--danger); padding-left:12px }
+ .bn-text{ font-size:15px; font-weight:600; line-height:1.4; overflow-wrap:anywhere }
+ .bn-group{ display:flex; align-items:baseline; gap:8px; font-size:13px; font-weight:600; color:var(--ink-soft) }
+ .bn-group.here{ color:var(--danger) }
+ .bn-steps{ display:flex; flex-direction:column; margin-top:4px }
+ .bn-step{
+ width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0;
+ padding:7px 4px; color:var(--ink-soft); font-family:inherit; font-size:14px; line-height:1.3; cursor:pointer; overflow-wrap:anywhere;
+ }
+ .bn-step.here{ color:var(--ink); font-weight:600 }
+ .bn-step:hover{ background:var(--wash) }
  .panel h2{ font-size:20px; line-height:1.25 }
  .zc-tag{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:8px; vertical-align:middle }
  .role{ font-size:14px; color:var(--ink-soft); line-height:1.5 }
  .zdesc{ font-size:14px; color:var(--ink-soft); line-height:1.55; border-bottom:1px solid var(--line); padding-bottom:12px }
  /* The companies of a system (and the lists like it) as ruled rows; the open one carries a gold bar. */
- .chips{ display:flex; flex-direction:column; border-top:1px solid var(--ink) }
+ .chips{ display:flex; flex-direction:column; border-top:1px solid var(--line) }
  .chip{
  background:transparent; border:0; border-left:2px solid transparent; border-bottom:1px solid var(--line); border-radius:0; padding:10px 6px 10px 8px;
  cursor:pointer; font-size:14px; font-weight:600; display:flex; align-items:center; justify-content:space-between; gap:8px;
@@ -277,7 +305,7 @@
  .callout-rail.rail-top{ top:52px; left:12px; right:12px; flex-direction:row; flex-wrap:wrap; justify-content:center }
  .callout-rail.rail-bottom{ bottom:76px; left:12px; right:12px; flex-direction:row; flex-wrap:wrap; justify-content:center }
  .callout{
- pointer-events:auto; cursor:pointer; background:var(--callout-bg); border:1.5px solid var(--zc, var(--line));
+ pointer-events:auto; cursor:pointer; background:var(--callout-bg); border:1px solid var(--zc, var(--line));
  border-radius:2px; padding:8px 12px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:13.5px;
  color:var(--ink); white-space:nowrap; backdrop-filter:blur(6px); transition:transform .15s, background .15s, opacity .2s;
  text-align:left; line-height:1.25; margin:0;
@@ -294,7 +322,7 @@
  .mtag, .callout{ touch-action:none }
  .mtag{
  position:absolute; transform:translate(-50%,-138%); pointer-events:auto; cursor:pointer;
- background:var(--callout-bg-strong); border:1.5px solid var(--zc, var(--line)); border-radius:2px;
+ background:var(--callout-bg-strong); border:1px solid var(--zc, var(--line)); border-radius:2px;
  padding:3px 8px; font-family:'Space Grotesk',Arial,sans-serif; font-weight:700; font-size:13px; line-height:1.3;
  color:var(--ink); white-space:nowrap; backdrop-filter:blur(4px); transition:transform .15s, opacity .2s;
  max-width:min(150px, 40vw); display:flex; margin:0;
@@ -321,7 +349,7 @@
  border-color:color-mix(in srgb, var(--zc, var(--line)) 40%, var(--line));
  }
  .deepdive-btn{
- margin-top:2px; background:var(--ink); border:1px solid var(--ink);
+ margin-top:2px; background:var(--ink); border:1px solid var(--line);
  color:var(--bg); font-family:inherit; font-weight:600; font-size:14px; padding:9px 12px; border-radius:2px; cursor:pointer;
  }
  .deepdive-btn:hover{ background:var(--accent); border-color:var(--accent) }
@@ -352,7 +380,7 @@
  .compare-table{ width:100%; border-collapse:collapse; font-size:14px }
  .compare-table th{
  position:sticky; top:0; background:var(--bg); text-align:left; font-size:13px; font-weight:600;
- color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--ink); white-space:nowrap;
+ color:var(--ink-soft); padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
  }
  .compare-table td{ padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--ink) }
  .compare-table tr:last-child td{ border-bottom:none }
@@ -434,20 +462,18 @@
  .mobile-tags{ display:block }
  .app{ flex-direction:column; position:relative }
  .controls-btn{ display:flex }
- /* Layers / Systems / Camera float over the stage (opened from .controls-btn) instead of
+ /* What if / Systems / Bottlenecks / Camera float over the stage (opened from .controls-btn) instead of
     stacking above it - the stage keeps the whole screen under the thin header. */
  .rail{
  display:none; position:absolute; top:52px; left:8px; right:56px; z-index:8; width:auto; max-width:560px;
  flex-direction:row; flex-wrap:wrap; align-items:center; overflow-x:hidden; overflow-y:auto;
- max-height:calc(100% - 130px); border:1px solid var(--ink); border-radius:2px; padding:10px; gap:6px;
+ max-height:calc(100% - 130px); border:1px solid var(--line); border-radius:2px; padding:10px; gap:6px;
  background:var(--bg);
  }
  &.controls-open .rail{ display:flex }
  .rail-label{ display:none }
- .layer-slider-wrap{ display:none }
- .layer-btns{ display:flex; flex-direction:row; flex-wrap:wrap; flex:1 1 100%; gap:6px }
- .layer-btn{ flex:none; width:auto; white-space:nowrap; padding:6px 9px; font-size:13px; gap:6px }
- .layer-btn .n{ width:auto; font-size:13px }
+ .bn-btn{ flex:1 1 100%; margin-top:6px; padding:7px 10px }
+ .scn-btn{ max-width:100% }
  .zone-more-btn{
  display:flex; align-items:center; justify-content:space-between; gap:8px; flex:1 1 100%;
  background:transparent; border:1px solid var(--btn-line); border-radius:2px; padding:7px 10px; margin-top:6px;
@@ -471,7 +497,7 @@
  .stage{ flex:1; min-height:0 }
  .panel-wrap{
  position:fixed; left:0; right:0; bottom:0; top:auto; width:auto; height:auto; max-height:72vh;
- border-left:none; border-top:1px solid var(--ink); border-radius:0; z-index:20;
+ border-left:none; border-top:1px solid var(--line); border-radius:0; z-index:20;
  transition:transform .28s cubic-bezier(.22,.7,.32,1); transform:translateY(0);
  }
  .panel-wrap.collapsed{ transform:translateY(calc(100% - 52px)) }
@@ -533,6 +559,8 @@
 .nr-explorer {
  .mtag[data-impact="headwind"], .callout[data-impact="headwind"] { border-color:#E8705E; box-shadow:0 0 0 1px #E8705E inset }
  .mtag[data-impact="tailwind"], .callout[data-impact="tailwind"] { border-color:#3FBF8A; box-shadow:0 0 0 1px #3FBF8A inset }
+ /* Not affected (a picked bottleneck's other steps): plain grey, whatever the system's own colour. */
+ .mtag[data-impact="neutral"], .callout[data-impact="neutral"] { border-color:color-mix(in srgb, var(--ink-soft) 45%, var(--line)); color:var(--ink-soft) }
  .scn-more{ display:none; margin-top:6px }
  .scn-list{ display:flex; flex-direction:column; gap:5px }
  .scn-btn{
@@ -672,8 +700,8 @@
  .macro-episodes{ list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--ink-soft) }
  .macro-episodes b{ color:var(--ink) }
  .macro-episodes small{ display:block; margin-top:1px; font-size:13px }
- .macro-rank{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; border-top:1px solid var(--ink) }
- .macro-rank li.gap{ margin-top:14px; border-top:1px solid var(--ink) }
+ .macro-rank{ list-style:none; margin:6px 0 0; padding:0; display:flex; flex-direction:column; border-top:1px solid var(--line) }
+ .macro-rank li.gap{ margin-top:14px; border-top:1px solid var(--line) }
  .macro-rank .scn-row{ gap:8px }
  .macro-rank .rk{ flex:none; width:20px; font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink-soft); text-align:right }
  .macro-rank .nm{ flex:1; min-width:0 }
@@ -695,10 +723,9 @@
 /* Touch screens: rail controls at least 36px tall for a reliable tap - on phones and tablets,
    and on a tablet held sideways, which gets the desktop rail. Mouse users keep the dense rail. */
 @media (pointer: coarse) {
- .nr-explorer :is(.layer-btn, .view-btn, .zone-more-btn, .zone-btn, .scn-btn, .compare-btn){ min-height:36px }
+ .nr-explorer :is(.view-btn, .zone-more-btn, .zone-btn, .scn-btn, .bn-btn, .bn-step, .compare-btn){ min-height:40px }
  /* The stage's round zoom-out and controls buttons: a full 40px target for a thumb. */
  .nr-explorer :is(.reset-btn, .controls-btn){ width:40px; height:40px }
- .nr-explorer input[type="range"]{ height:36px }
 }
 
 /* Keyframes can't live inside the nested .nr-explorer block (the CSS compiler drops them there). */
@@ -734,7 +761,7 @@
  .map-switch-panel{
   position:absolute; top:calc(100% + 8px); left:0; z-index:2; width:340px; max-width:calc(100vw - 32px);
   display:flex; flex-direction:column; gap:8px; padding:10px;
-  background:var(--bg); border:1px solid var(--ink); border-radius:2px;
+  background:var(--bg); border:1px solid var(--line); border-radius:2px;
   outline:none;
  }
  .map-switch-grab{ display:none }

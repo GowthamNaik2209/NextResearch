@@ -17,6 +17,7 @@ import { installFinancials } from "@/lib/financials/store";
 import { indexSeriesFor } from "@/lib/sector-content/benchmarks";
 import { scenarioCompanies, scenarioZoneImpacts, type Scenario, type ScenarioSection } from "@/lib/sector-content/scenario-logic";
 import type { ExplorerController, ExplorerDom, ImpactMap } from "./engine";
+import { BOTTLENECK_MARKS, bottleneckGroups, bottleneckMarks, listBottlenecks } from "./bottlenecks";
 import { track } from "@/lib/analytics";
 import { SupplierDetail } from "./SupplierDetail";
 import { HeatmapStage } from "./HeatmapStage";
@@ -46,7 +47,7 @@ function loadEngine() {
 }
 
 // A controller with no model behind it (the heatmap, a device without WebGL): picking still opens
-// the panel; camera and layer calls do nothing.
+// the panel; camera calls do nothing.
 function modelFree(onZoneChange: (zoneId: string | null, reset?: boolean) => void, setHover: (zoneId: string | null) => void): ExplorerController {
   const noop = () => {};
   return {
@@ -54,8 +55,6 @@ function modelFree(onZoneChange: (zoneId: string | null, reset?: boolean) => voi
     setHover,
     setImpact: noop,
     flyTo: noop,
-    setTargetLevel: noop,
-    setLevelImmediate: noop,
     enterDeepDive: noop,
     exitDeepDive: noop,
     cycleDeepStage: noop,
@@ -109,8 +108,6 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   const sheetRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const breadcrumbRef = useRef<HTMLDivElement>(null);
-  const sliderRef = useRef<HTMLInputElement>(null);
-  const layerButtonRefs = useRef(new Map<number, HTMLButtonElement>());
   const controllerRef = useRef<ExplorerController | null>(null);
 
   // Seeded from a deep link (?zone=&company=, validated as in the mount effect below), so the URL
@@ -134,9 +131,14 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   const [isZoneMenuOpen, setIsZoneMenuOpen] = useState(false);
   // Phone: the scenario list collapses behind a dropdown button, like Systems.
   const [isScenarioMenuOpen, setIsScenarioMenuOpen] = useState(false);
-  // Phone-only: the Layers / Systems / Camera controls float over the stage (instead of
+  // Phone-only: the What if / Systems / Bottlenecks / Camera controls float over the stage (instead of
   // stacking above it and eating vertical space) and open from a button on the stage.
   const [isControlsOpen, setIsControlsOpen] = useState(false);
+  // The Bottlenecks view in the details panel, and the one bottleneck picked in it (its steps are
+  // marked on the model). The ref lets the engine's zone callback (bound once per sector) see it.
+  const [isBottlenecksOpen, setIsBottlenecksOpen] = useState(false);
+  const [bottleneckId, setBottleneckId] = useState<string | null>(null);
+  const bottlenecksOpenRef = useRef(false);
   const [deepStage, setDeepStage] = useState<number | null>(null);
   const [isComparisonOpen, setIsComparisonOpen] = useState(false);
   // False until the engine has drawn its first frames (model built, labels placed). Building a
@@ -230,7 +232,8 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
       if (reset) setActiveView(sector.defaultView || sector.views[0]?.id);
       setCurrentZoneId(zoneId);
       setCurrentSupplier(null);
-      setIsPanelOpen(!!zoneId);
+      // Closing a system opened from the Bottlenecks view goes back to that view, still open.
+      setIsPanelOpen(!!zoneId || bottlenecksOpenRef.current);
       setIsSheetFull(false);
       setIsZoneMenuOpen(false);
       setIsComparisonOpen(false);
@@ -252,17 +255,15 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
         railTop: railTopRef.current!,
         railBottom: railBottomRef.current!,
         mobileTags: mobileTagsRef.current!,
-        layerButtons: layerButtonRefs.current,
         breadcrumb: breadcrumbRef.current!,
-        slider: sliderRef.current,
         sheet: sheetRef.current,
       };
       // The engine's chunk may still be on its way. Until the model is built, a pick (a deep link,
       // the Systems list) opens its panel as on a stage without a model, and the model takes up
-      // the open system, the scenario, the layer and the camera view once it is there.
+      // the open system, the scenario and the camera view once it is there.
       let model: ExplorerController | null = null;
       let disposed = false;
-      let early: { zone?: string | null; view?: string; level?: number } = {};
+      let early: { zone?: string | null; view?: string } = {};
       // The model's own report of a pick React already shows isn't passed on again (it would close
       // a company picked meanwhile).
       let replaying = false;
@@ -276,8 +277,6 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
         setHover: (id) => model?.setHover(id),
         setImpact: (m) => model?.setImpact(m),
         flyTo: (id) => (model ? model.flyTo(id) : void (early.view = id)),
-        setTargetLevel: (n) => (model ? model.setTargetLevel(n) : void (early.level = n)),
-        setLevelImmediate: (n) => (model ? model.setLevelImmediate(n) : void (early.level = n)),
         enterDeepDive: () => model?.enterDeepDive(),
         exitDeepDive: () => model?.exitDeepDive(),
         cycleDeepStage: () => model?.cycleDeepStage(),
@@ -308,7 +307,6 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
           }
           replaying = true;
           if (impactRef.current) model.setImpact(impactRef.current);
-          if (early.level != null) model.setTargetLevel(early.level);
           if (early.zone) model.selectZone(early.zone);
           if (early.view) model.flyTo(early.view);
           replaying = false;
@@ -325,6 +323,9 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
     setDeepStage(null);
     setActiveView(sector.defaultView || sector.views[0]?.id);
     setIsComparisonOpen(false);
+    bottlenecksOpenRef.current = false;
+    setIsBottlenecksOpen(false);
+    setBottleneckId(null);
 
     // Deep link: ?zone=<id>&company=<key> selects a zone/company on load (e.g. a
     // link from the overview page's company list); invalid/missing ids just fall
@@ -351,8 +352,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
       controller.dispose();
       controllerRef.current = null;
     };
-    // Re-mount whenever the sector changes; layerButtonRefs is cleared per-mount
-    // by React's own ref-callback churn since the buttons below are keyed by sector.
+    // Re-mount whenever the sector changes.
     // searchParams is intentionally read but not a dependency — it's consulted only
     // for this initial deep-link, not resubscribed to on every URL change the sync
     // effect below makes (that would just remount the whole scene in a loop).
@@ -375,26 +375,57 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   const episodes = useEpisodes(sector.slug, multiScenario ? picked : []);
   const scenarioLabel = picked.length > 1 ? `${picked.length} scenarios` : (scenario?.title ?? "");
 
-  // Pushes the active scenario into the 3D scene. Runs after the mount effect above (declaration
-  // order), so the controller exists on first load too.
+  // The model's bottlenecks (3D maps only: the heatmap has no parts to mark) and the picked one.
+  const bottlenecks = useMemo(() => (isHeatmap ? [] : listBottlenecks(sector.zones)), [sector, isHeatmap]);
+  const bottleneck = bottleneckId ? bottlenecks.find((b) => b.id === bottleneckId) ?? null : null;
+  const bottleneckSteps = bottleneck ? bottleneckGroups(sector.zones, bottleneck) : null;
+
+  // Pushes the active overlay into the 3D scene: the scenario, or else the picked bottleneck (only
+  // one of the two is ever on). Runs after the mount effect above (declaration order), so the
+  // controller exists on first load too.
   useEffect(() => {
-    const map: ImpactMap | null = scenario
-      ? Object.fromEntries(scenarioZones.map((z) => [z.zone, { severity: z.severity, effect: z.effect }]))
-      : null;
+    let map: ImpactMap | null = null;
+    if (scenario) map = Object.fromEntries(scenarioZones.map((z) => [z.zone, { severity: z.severity, effect: z.effect }]));
+    else if (bottleneck)
+      map = Object.fromEntries(
+        Object.entries(bottleneckMarks(sector.zones, bottleneck)).map(([id, mark]): [string, ImpactMap[string]] => [
+          id,
+          mark === "here" ? { severity: 2, effect: "headwind" } : { severity: 0, effect: "neutral" },
+        ]),
+      );
     impactRef.current = map;
     controllerRef.current?.setImpact(map);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scenarioId, sector.slug]);
+  }, [scenarioId, bottleneckId, sector.slug]);
+
+  const showBottlenecks = useCallback((open: boolean) => {
+    bottlenecksOpenRef.current = open;
+    setIsBottlenecksOpen(open);
+    if (!open) setBottleneckId(null);
+  }, []);
 
   const handlePickScenario = useCallback(
     (id: string | null) => {
       controllerRef.current?.selectZone(null);
+      // A scenario takes the model's colours over from a picked bottleneck.
+      if (id) showBottlenecks(false);
       setScenarioIds(id ? [id] : []);
-      setIsPanelOpen(!!id);
+      setIsPanelOpen(!!id || bottlenecksOpenRef.current);
       setIsSheetFull(false);
     },
-    []
+    [showBottlenecks]
   );
+
+  // The rail's Bottlenecks button: opens the view (ending any scenario and closing an open system),
+  // or closes it, back to the full model and the systems list.
+  const handleToggleBottlenecks = useCallback(() => {
+    const open = !bottlenecksOpenRef.current;
+    showBottlenecks(open);
+    if (open) setScenarioIds([]);
+    controllerRef.current?.selectZone(null);
+    setIsPanelOpen(open);
+    setIsSheetFull(false);
+  }, [showBottlenecks]);
 
   // Grouped scenarios: a pick adds to (or takes away from) the ones already picked.
   const handleToggleScenario = useCallback(
@@ -448,14 +479,13 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   // {key, exposureType, exposureStrength} objects (see SectorCompanyLink) — so
   // nothing downstream needs to know which shape this sector's zones use.
   const zoneSupplierKeys = zone ? zone.suppliers.map(companyLinkKey) : [];
-  // Compare companies opens Pro tables of this layer (its listed covered companies) on tablets and
-  // computers; closing it comes back here, to this layer (the URL keeps ?zone=; from=map keeps this map's
-  // own back button as it was). Phones, which have no
-  // Pro tables, and a layer with no listed company keep the comparison panel.
+  // Compare companies opens Pro tables of this layer (its listed covered companies); closing it comes
+  // back here, to this layer (the URL keeps ?zone=; from=map keeps this map's own back button as it
+  // was). A layer with no listed company keeps the comparison panel.
   const router = useRouter();
   const zoneHasListed = zoneSupplierKeys.some((key) => sector.suppliers[key]?.listed);
   const openComparison = () => {
-    if (zone && zoneHasListed && !window.matchMedia("(max-width: 639px)").matches) {
+    if (zone && zoneHasListed) {
       router.push(`/sector/${sector.slug}?view=pro&sector=${sector.slug}&layer=${encodeURIComponent(zone.id)}&from=map`);
     } else setIsComparisonOpen(true);
   };
@@ -510,27 +540,6 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
     setActiveView(id);
   }, [sector.defaultView, sector.views]);
 
-  const handleLayerClick = useCallback(
-    (level: number) => {
-      controllerRef.current?.exitDeepDive();
-      controllerRef.current?.setTargetLevel(level);
-    },
-    []
-  );
-
-  const handleSliderChange = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      controllerRef.current?.setLevelImmediate(parseFloat(e.target.value));
-    },
-    []
-  );
-  // On release the slider settles on the nearest layer, so a layer is always named and lit
-  // (dragging still scrubs smoothly through the crossfade in between).
-  const handleSliderRelease = useCallback((e: React.SyntheticEvent<HTMLInputElement>) => {
-    const v = parseFloat(e.currentTarget.value);
-    if (Number.isFinite(v)) controllerRef.current?.setTargetLevel(Math.round(v));
-  }, []);
-
   const handleSelectZone = useCallback(
     (id: string | null) => {
       controllerRef.current?.selectZone(id);
@@ -566,7 +575,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   useEffect(() => {
     if (!currentSupplier) panelRef.current?.scrollTo({ top: 0 });
     // Also on closing a company (Esc), back to its system's top.
-  }, [currentZoneId, scenarioKey, currentSupplier]);
+  }, [currentZoneId, scenarioKey, currentSupplier, isBottlenecksOpen, bottleneckId]);
 
   // Sheet handle: a tap steps closed -> peek -> full -> peek; a drag moves it a step up or
   // down (dragging down from peek closes it). Pointer events so it works for touch and mouse.
@@ -577,8 +586,10 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
     if (currentZoneId) controllerRef.current?.selectZone(null);
     // Closing a scenario's sheet ends the scenario too, back to the plain model.
     else if (scenarioId) handlePickScenario(null);
+    // Closing the Bottlenecks view clears its pick too, back to the full model.
+    else if (isBottlenecksOpen) handleToggleBottlenecks();
     else setIsPanelOpen(false);
-  }, [currentZoneId, scenarioId, handlePickScenario]);
+  }, [currentZoneId, scenarioId, isBottlenecksOpen, handlePickScenario, handleToggleBottlenecks]);
   const stepSheet = useCallback(
     (dir: "up" | "down" | "tap") => {
       if (dir === "tap") {
@@ -594,8 +605,8 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
   );
 
   // Esc steps back one thing at a time, topmost first: the Compare table, then the picked
-  // company's card, then the open system (back to the whole model), then the scenario, then an
-  // open Systems / What-if list. Pop-ups that own the keyboard (the stock pop-up, the sign-up
+  // company's card, then the open system (back to the whole model), then the scenario, then the
+  // picked bottleneck and the Bottlenecks view, then an open Systems / What-if list. Pop-ups that own the keyboard (the stock pop-up, the sign-up
   // prompt, the header menus, the phone controls overlay) handle their own Esc, so it is left
   // to them while they are open.
   useEffect(() => {
@@ -608,6 +619,8 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
       if (currentSupplier && zoneSupplierKeys.length > 1) return setCurrentSupplier(null);
       if (currentZoneId) return handleSelectZone(null);
       if (scenarioId) return handlePickScenario(null);
+      if (bottleneckId) return setBottleneckId(null);
+      if (isBottlenecksOpen) return handleToggleBottlenecks();
       if (isZoneMenuOpen || isScenarioMenuOpen) {
         setIsZoneMenuOpen(false);
         setIsScenarioMenuOpen(false);
@@ -674,69 +687,16 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
         <div
           className="rail"
           onClick={(e) => {
-            // Picking a layer / system / camera view closes the overlay so the model is visible
+            // Picking a scenario / system / camera view, or opening Bottlenecks, closes the overlay so the model is visible
             // again; the "Systems" dropdown toggle only expands its own list.
             const btn = (e.target as HTMLElement).closest("button");
             // Grouped scenarios add up, so their menu stays open for the next pick.
             if (btn && !btn.classList.contains("zone-more-btn") && !btn.closest(".scn-list.grouped")) setIsControlsOpen(false);
           }}
         >
-          {!isHeatmap && (
-            <>
-              <div className="rail-label" id="nrLayersLabel">Layers</div>
-              {/* One button per layer, numbered from the outside in; the engine lights the one the
-                  model has settled on (applyLevel) and keeps the slider below in step. */}
-              <div className="layer-btns" role="group" aria-labelledby="nrLayersLabel">
-                {sector.layerNames.map((name, level) => (
-                  <button
-                    key={level}
-                    type="button"
-                    ref={(el) => {
-                      if (el) layerButtonRefs.current.set(level, el);
-                      else layerButtonRefs.current.delete(level);
-                    }}
-                    className="layer-btn"
-                    data-level={level}
-                    aria-pressed={level === 0}
-                    onClick={() => handleLayerClick(level)}
-                  >
-                    <span className="n" aria-hidden>
-                      {String(level + 1).padStart(2, "0")}
-                    </span>
-                    <span>{name}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="layer-slider-wrap">
-                <input
-                  ref={sliderRef}
-                  type="range"
-                  min={0}
-                  max={sector.layerNames.length - 1}
-                  step={0.01}
-                  defaultValue={0}
-                  list="nrLayerStops"
-                  aria-label="Open up the model, layer by layer"
-                  title="Open up the model, layer by layer"
-                  onChange={handleSliderChange}
-                  onPointerUp={handleSliderRelease}
-                  onKeyUp={handleSliderRelease}
-                />
-                {/* Tick marks: one stop per layer button. */}
-                <datalist id="nrLayerStops">
-                  {sector.layerNames.map((name, level) => (
-                    <option key={level} value={level} label={name} />
-                  ))}
-                </datalist>
-              </div>
-            </>
-          )}
-
           {scenarios.length > 0 && (
             <>
-              <div className="rail-label" style={isHeatmap ? undefined : { marginTop: 6 }}>
-                What if…
-              </div>
+              <div className="rail-label">What if…</div>
               <button
                 type="button"
                 className={"zone-more-btn scn-more" + (isScenarioMenuOpen ? " open" : "")}
@@ -745,7 +705,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 aria-controls="nrScenarioList"
                 aria-label={scenario ? `What if scenarios (showing: ${scenarioLabel})` : "What if scenarios"}
               >
-                <span>{scenario ? `What if: ${scenarioLabel}` : "What if…"}</span>
+                <span className="btn-text">{scenario ? `What if: ${scenarioLabel}` : "What if…"}</span>
                 <span className="chev" aria-hidden>
                   &#9662;
                 </span>
@@ -775,7 +735,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                               onClick={() => handleToggleScenario(sc.id)}
                             >
                               <span className="scn-check" aria-hidden />
-                              {sc.title}
+                              <span className="btn-text">{sc.title}</span>
                             </button>
                           ))}
                         </details>
@@ -797,7 +757,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                     title={sc.blurb}
                     onClick={() => handlePickScenario(scenarioId === sc.id ? null : sc.id)}
                   >
-                    {sc.title}
+                    <span className="btn-text">{sc.title}</span>
                   </button>
                   ))
                 )}
@@ -818,7 +778,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
             aria-controls="nrSystemsList"
             aria-label={zone ? `${isHeatmap ? "Industries" : "Systems"} (selected: ${zone.label})` : isHeatmap ? "Industries" : "Systems"}
           >
-            <span>{zone ? zone.label : isHeatmap ? "Industries" : "Systems"}</span>
+            <span className="btn-text">{zone ? zone.label : isHeatmap ? "Industries" : "Systems"}</span>
             <span className="chev" aria-hidden>
               &#9662;
             </span>
@@ -846,6 +806,27 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
             })}
           </div>
 
+          {bottlenecks.length > 0 && (
+            <>
+              <div className="rail-label" style={{ marginTop: 6 }}>
+                Bottlenecks
+              </div>
+              {/* One button: it opens the Bottlenecks view in the details panel (a bottom sheet on phones). */}
+              <button
+                type="button"
+                className={"bn-btn" + (isBottlenecksOpen ? " active" : "")}
+                aria-pressed={isBottlenecksOpen}
+                aria-label={`Bottlenecks (${bottlenecks.length})`}
+                onClick={handleToggleBottlenecks}
+              >
+                <span className="btn-text">Bottlenecks</span>
+                <span className="bn-count" aria-hidden>
+                  {bottlenecks.length}
+                </span>
+              </button>
+            </>
+          )}
+
           {!isHeatmap && (
             <>
               <div className="rail-label" style={{ marginTop: 6 }}>
@@ -857,7 +838,8 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                     key={v.id}
                     type="button"
                     aria-pressed={activeView === v.id}
-                    className={"view-btn" + (activeView === v.id ? " active" : "")}
+                    // A label with a long word takes the whole row: half the rail would break the word.
+                    className={"view-btn" + (activeView === v.id ? " active" : "") + (v.label.split(/\s+/).some((w) => w.length > 7) ? " wide" : "")}
                     onClick={() => handleFlyTo(v.id)}
                   >
                     {v.label}
@@ -911,9 +893,9 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
               type="button"
               className={"controls-btn" + (isControlsOpen ? " on" : "")}
               onClick={() => setIsControlsOpen((o) => !o)}
-              aria-label="Layers, systems and camera"
+              aria-label="What if, systems, bottlenecks and camera"
               aria-expanded={isControlsOpen}
-              title="Layers, systems and camera"
+              title="What if, systems, bottlenecks and camera"
             >
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" />
@@ -937,6 +919,13 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 <span>What if: {scenario.title}</span>
                 <b aria-hidden>&times;</b>
                 <span className="sr-only">Clear scenario</span>
+              </button>
+            )}
+            {!scenario && bottleneck && (
+              <button type="button" className="scn-pill" onClick={() => setBottleneckId(null)} title="Clear the bottleneck">
+                <span>Bottleneck: {bottleneck.text}</span>
+                <b aria-hidden>&times;</b>
+                <span className="sr-only">Clear the bottleneck</span>
               </button>
             )}
             <div className="stage-grid-overlay" />
@@ -1019,7 +1008,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
           >
             <span className="grip" />
             <span className="panel-handle-text">
-              {zone ? zone.label : scenario ? `What if: ${scenarioLabel}` : isHeatmap ? "Tap an industry or a stock for details" : "Tap a part for supplier & financial details"}
+              {zone ? zone.label : scenario ? `What if: ${scenarioLabel}` : isBottlenecksOpen ? "Bottlenecks" : isHeatmap ? "Tap an industry or a stock for details" : "Tap a part for supplier & financial details"}
             </span>
             <button
               className="panel-close-btn"
@@ -1045,6 +1034,14 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 {zone.label}
               </h2>
               <button className="panel-close-btn" type="button" aria-label={`Close ${zone.label}`} onClick={closePanel}>
+                &times;
+              </button>
+            </div>
+          )}
+          {!zone && !scenario && isBottlenecksOpen && (
+            <div className="panel-bar">
+              <h2>Bottlenecks</h2>
+              <button className="panel-close-btn" type="button" aria-label="Close bottlenecks" onClick={closePanel}>
                 &times;
               </button>
             </div>
@@ -1123,6 +1120,80 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                     : "An illustrative reading of the supply chain, not a forecast. Layers are rated by how directly they are exposed; companies rank on that times their authored exposure to the layer. Information only, not investment advice."}
                 </p>
               </>
+            ) : !zone && isBottlenecksOpen ? (
+              <>
+                <h2 className="zone-title">Bottlenecks</h2>
+                {/* The key says only what the model shows: the content records the step a bottleneck
+                    sits in, not which other steps it helps or hurts. */}
+                <ul className="bn-key" aria-label="Colour key">
+                  {BOTTLENECK_MARKS.map((m) => (
+                    <li key={m.mark}>
+                      <span className={"bn-mark " + m.mark} aria-hidden />
+                      {m.key}
+                    </li>
+                  ))}
+                </ul>
+                {bottleneck && bottleneckSteps && (
+                  <div className="bn-detail">
+                    <div className="chart-label">Picked bottleneck</div>
+                    <p className="bn-text">{bottleneck.text}</p>
+                    {BOTTLENECK_MARKS.map((m) =>
+                      bottleneckSteps[m.mark].length === 0 ? null : (
+                        <div key={m.mark}>
+                          <div className={"bn-group " + m.mark}>
+                            <span className={"bn-mark " + m.mark} aria-hidden />
+                            {m.label} ({bottleneckSteps[m.mark].length})
+                          </div>
+                          <div className="bn-steps">
+                            {bottleneckSteps[m.mark].map((z) => (
+                              <button
+                                key={z.id}
+                                type="button"
+                                className={"bn-step " + m.mark}
+                                onClick={() => handleSelectZone(z.id)}
+                                onMouseEnter={() => controllerRef.current?.setHover(z.id)}
+                                onMouseLeave={() => controllerRef.current?.setHover(null)}
+                              >
+                                {z.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ),
+                    )}
+                    <button type="button" className="scn-clear" onClick={() => setBottleneckId(null)}>
+                      Back to the full model
+                    </button>
+                  </div>
+                )}
+                <div>
+                  <div className="chart-label">
+                    {bottlenecks.length} bottlenecks in this model
+                  </div>
+                  <div className="bn-list">
+                    {bottlenecks.map((b) => {
+                      const on = b.id === bottleneckId;
+                      const steps = b.zoneIds.map((id) => sector.zones.find((z) => z.id === id)?.label ?? "").join(", ");
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          className={"bn-row" + (on ? " active" : "")}
+                          aria-pressed={on}
+                          title={b.text}
+                          onClick={() => setBottleneckId(on ? null : b.id)}
+                        >
+                          <span className="bn-name">{b.text}</span>
+                          <small>{steps}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <p className="fine">
+                  Each bottleneck is listed under the step it is recorded for. A description of the supply chain, not a forecast. Information only, not investment advice.
+                </p>
+              </>
             ) : !zone ? (
               // Nothing picked: rather than one sentence in an empty column, an index of the model -
               // every system with its layer and how many listed companies it holds, one click away.
@@ -1130,7 +1201,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 <p className="panel-intro">
                   {isHeatmap
                     ? "Pick an industry, here or on the heatmap, to light up its stocks and read what drives it. Tap a tile for the stock."
-                    : "Pick a part on the model, or a system below, to see what it does and who supplies it. Layers peel the model open."}
+                    : "Pick a part on the model, or a system below, to see what it does and who supplies it."}
                 </p>
                 <div>
                   <div className="chart-label">{isHeatmap ? `Industries in the ${sector.name}` : "Systems in this model"}</div>
@@ -1192,6 +1263,19 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                     })()}{" "}
                     <button className="scn-clear" onClick={() => handleSelectZone(null)}>
                       Back to scenario
+                    </button>
+                  </div>
+                )}
+                {!scenario && isBottlenecksOpen && (
+                  <div className="scn-banner">
+                    {bottleneck ? (
+                      <>
+                        <b>Bottleneck:</b> {bottleneck.text}.{" "}
+                        {bottleneck.zoneIds.includes(zone.id) ? "It is recorded under this step." : "No effect is recorded for this step."}{" "}
+                      </>
+                    ) : null}
+                    <button className="scn-clear" onClick={() => handleSelectZone(null)}>
+                      Back to bottlenecks
                     </button>
                   </div>
                 )}

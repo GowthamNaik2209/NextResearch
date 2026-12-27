@@ -55,7 +55,7 @@ export default async function SignupPage({
               autoCapitalize="none"
               spellCheck={false}
               required
-              className="h-11 rounded-sm border border-ink-soft bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
+              className="h-11 rounded-sm border border-btn bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
             />
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium text-ink">
@@ -66,7 +66,7 @@ export default async function SignupPage({
               autoComplete="new-password"
               required
               minLength={6}
-              className="h-11 rounded-sm border border-ink-soft bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
+              className="h-11 rounded-sm border border-btn bg-bg px-3 text-base font-normal text-ink outline-none focus:border-accent"
             />
           </label>
           <button

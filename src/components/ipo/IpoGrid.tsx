@@ -125,7 +125,7 @@ function IpoCard({ deck, onOpen, compact = false }: { deck: IpoCardData; onOpen:
         ["Valuation", i.valuationCr != null ? fmtCr(i.valuationCr) : "Not yet set"],
       ];
   return (
-    <article className="flex min-w-0 flex-col border border-t-2 border-line border-t-ink bg-bg">
+    <article className="flex min-w-0 flex-col border border-line border-t-ink bg-bg">
     <button
       type="button"
       onClick={onOpen}

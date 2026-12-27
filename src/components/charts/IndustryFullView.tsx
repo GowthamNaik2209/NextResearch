@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { ChartRange } from "@/lib/live/yahoo";
 import type { BacktestHolding } from "@/lib/baskets/backtest";
 import { forgetSeries, industrySeriesKey, loadSeries } from "@/components/baskets/series";
@@ -9,7 +9,6 @@ import { CloseButton } from "@/components/stock/StockModal";
 import { InfoTip } from "@/components/InfoTip";
 import { cameFrom } from "@/lib/return-to";
 import { HEAT_GRID_FULL, HeatGrid, HeatLegend, heatScale, type HeatCell } from "./Heatmap";
-import { actionClass } from "./action-class";
 import { MINI_SEG, miniSegBtn } from "@/components/baskets/Panel";
 import { IndustryPools, type PoolsView } from "./IndustryPools";
 import { IndustryPicker } from "./IndustryPicker";
@@ -165,7 +164,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
             <InfoTip label={`About the ${LABEL[view].toLowerCase()}`}>
               {view === "heatmap"
                 ? "Each listed stock in the industry, grouped by layer and coloured by its price change over the period. Pick another industry above."
-                : "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it to read it. Tap a heading to sort. Pick another industry above."}
+                : "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it, or tap it on a phone, to read it. Tap a heading to sort. Pick another industry above."}
             </InfoTip>
             )}
           </span>
@@ -175,15 +174,16 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
       </header>
       {/* Pro tables: the table box scrolls both ways inside the screen (header row and company column
           fixed), so the body fills the height instead of growing with the table. Below 480 px of room
-          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. */}
+          (toolbar, chips and a 260 px box) the body scrolls as a whole instead. On a phone the body
+          always scrolls as a whole and the table's heading row stays at its top. */}
       <div ref={body} className={"min-h-0 flex-1 overflow-y-auto overscroll-contain" + (view === "pro" ? " flex flex-col" : "")}>
-        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1" : "")}>
+        <div className={"mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-3 py-3 sm:px-6 sm:py-5 lg:px-8" + (view === "pro" ? " min-h-[480px] flex-1 max-sm:pb-[calc(12px+env(safe-area-inset-bottom,0px))]" : "")}>
           {data === undefined ? (
             <p className="text-sm text-ink-soft">Loading {name}&hellip;</p>
           ) : data === null ? (
             <p className="text-sm text-ink-soft">{name} couldn&rsquo;t load right now. Try again in a moment, or pick another industry.</p>
           ) : view === "pro" ? (
-            <ProBody key={data.slug} slug={data.slug} name={data.name} layer={layer} onWholeIndustry={wholeIndustry} onClose={close} />
+            <ProBody key={data.slug} slug={data.slug} name={data.name} layer={layer} onWholeIndustry={wholeIndustry} />
           ) : view === "heatmap" ? (
             <IndustryHeatmap key={data.slug} slug={data.slug} name={data.name} stocks={data.stocks} basketHref={data.basketHref} range={range} onRange={setRange} />
           ) : (
@@ -197,28 +197,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
   );
 }
 
-// Pro tables is for tablets and computers: on a phone the view says so and the table isn't mounted
-// (no fetch). The site's phone width, as SignalsGate's.
-const PHONE_QUERY = "(max-width: 639px)";
-function subscribePhone(onChange: () => void) {
-  const mq = window.matchMedia(PHONE_QUERY);
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-function ProBody({ slug, name, layer, onWholeIndustry, onClose }: { slug: string; name: string; layer: string | null; onWholeIndustry: () => void; onClose: () => void }) {
-  // Unknown on the server: nothing is drawn until the browser says which it is.
-  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => null);
-  if (phone === null) return null;
-  if (phone)
-    return (
-      <div className="flex flex-col items-start gap-3 border border-line border-t-ink p-4">
-        <p className="text-sm text-ink-soft">Pro tables needs a wider screen. Open this page on a tablet or a computer to build your table.</p>
-        <button type="button" onClick={onClose} className={actionClass(false)}>
-          Back to the industry
-        </button>
-      </div>
-    );
+function ProBody({ slug, name, layer, onWholeIndustry }: { slug: string; name: string; layer: string | null; onWholeIndustry: () => void }) {
   return (
     <Suspense fallback={<p className="text-sm text-ink-soft">Loading&hellip;</p>}>
       <ProTablesView slug={slug} name={name} layer={layer} onWholeIndustry={onWholeIndustry} />

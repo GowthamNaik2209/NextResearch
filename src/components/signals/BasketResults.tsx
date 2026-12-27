@@ -12,15 +12,15 @@ import { SignalChart, type ChartLine } from "./SignalChart";
 import { SplitRow } from "./StockResults";
 import { ResultHeader } from "./ResultHeader";
 import { REASON, Tile, fmtValue, num, tone, type BasketAnswer } from "./ui";
-import { WEIGHTING_LABEL } from "@/lib/signals/weighting";
+import { WEIGHTING_WORDS } from "@/components/baskets/labels";
 
 // A range under MIN_CAGR_YEARS has no yearly figure: the tile shows the plain return over the range.
 const rangeReturn = (f: { cagr: number | null; ret?: number | null }) => f.cagr ?? f.ret ?? null;
 
-// A basket's results (docs/SIGNALS.md section 4): each stock in its own equal slot, in cash while the
+// A basket's results (docs/SIGNALS.md section 4): each stock in its own slot, in cash while the
 // rules are out. The tiles, growth of ₹100 with how many stocks the rules held, the signal heatmap
-// (each stock's key readings now, and whether the rules hold it), and each stock's own figures. Slots
-// are sized by the basket's saved weighting, said in a line on top.
+// (each stock's key readings now, and whether the rules hold it), and each stock's own figures. A
+// paragraph on top says how the slots are sized and rebalanced for this run.
 // Clicking a stock opens its own backtest with the same rules.
 
 const SHORT: Record<string, string> = {
@@ -35,7 +35,7 @@ const SHORT: Record<string, string> = {
   trendPct: "Trend",
 };
 
-export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAnswer; busy: boolean; onOpenStock: (ticker: string) => void }) {
+export function BasketResults({ answer, busy, stale = false, onOpenStock }: { answer: BasketAnswer; busy: boolean; /** The settings changed since this ran: shown dimmed until the next run. */ stale?: boolean; onOpenStock: (ticker: string) => void }) {
   const r = answer.result;
   const slots = SLOTS[useSiteTheme()];
   const growth = useMemo((): ChartLine[] => {
@@ -48,30 +48,45 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
   }, [r, slots]);
   const held = useMemo(() => r.curve.map((p) => ({ t: p.t, v: p.held })), [r]);
   const now = new Map(r.stocks.map((s) => [s.ticker, s]));
+  const target = new Map(r.weights.map((w) => [w.ticker, w.share]));
   const last = r.curve[r.curve.length - 1];
   const inNow = r.stocks.filter((s) => s.in).length;
 
   return (
-    <div className={"flex min-w-0 flex-col gap-3 " + (busy ? "opacity-60" : "")} aria-busy={busy}>
+    <div className={"flex min-w-0 flex-col gap-3 " + (busy || stale ? "opacity-60" : "")} aria-busy={busy} data-stale={stale || undefined}>
       <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
       {(() => {
         const top = r.weights.slice().sort((a, b) => b.share - a.share)[0];
+        const reb = answer.rebalance;
+        const whose = answer.weighting !== answer.savedWeighting ? "" : answer.target.startsWith("industry:") ? ", the industry basket's weighting" : ", the weighting saved with the basket";
         return (
-          <p className="border border-line px-3 py-1.5 text-[13px] leading-relaxed text-ink-soft">
-            The whole basket is backtested as one: each of its {r.stats.size} stocks has a slot sized by{" "}
-            {answer.target.startsWith("industry:") ? "the industry basket's " : "the basket's saved "}
-            <b className="font-semibold text-ink">{WEIGHTING_LABEL[answer.weighting].toLowerCase()} weighting</b>
-            {answer.weighting !== "equal" && top ? ` (largest: ${top.ticker} ${num(top.share)}%)` : ""}. A slot holds its stock while the rules are in and cash while they&rsquo;re out, and every stock
-            follows the same rules. The basket page&rsquo;s rebalancing isn&rsquo;t used here, since each stock gets in and out on its own rules.
+          <p className="py-1 text-[13px] leading-relaxed text-ink-soft">
+            The whole basket is backtested as one. Each of its {r.stats.size} stocks has a slot, and every stock follows the same rules: a slot holds its stock while the rules are in and cash while
+            they&rsquo;re out. Slots start at <b className="font-semibold text-ink">{WEIGHTING_WORDS[answer.weighting]}</b>
+            {whose}
+            {answer.weighting !== "equal" && top ? ` (largest: ${top.ticker} ${num(top.share)}%)` : ""}.{" "}
+            {reb.rule === "never" ? (
+              <>
+                <b className="font-semibold text-ink">Not rebalanced</b>: after the first day each slot grows or shrinks on its own.
+              </>
+            ) : (
+              <>
+                <b className="font-semibold text-ink">{reb.rule === "drift" ? `Rebalanced at a ${reb.band}-pt drift` : `Rebalanced ${reb.rule}`}</b>:{" "}
+                {reb.rule === "drift" ? `on the close after any slot is more than ${reb.band} points off its target` : `on the first trading day of each ${reb.rule === "monthly" ? "month" : "quarter"}`}, every slot, cash included, is
+                set back to its target share{answer.weighting === "mcap" ? " (its market cap on that day)" : ""}. That happened {r.rebalances.length} {r.rebalances.length === 1 ? "time" : "times"} in this range; no cost is taken
+                for those trades.
+              </>
+            )}{" "}
+            &ldquo;Held&rdquo; is the same basket at the same weights{reb.rule === "never" ? "" : " and rebalancing"}, with every stock always held.
           </p>
         );
       })()}
       {(answer.skipped.length > 0 || answer.missing.length > 0) && (
-        <p className="border border-line px-3 py-1.5 text-[13px] text-ink-soft">
+        <p className="py-1 text-[13px] text-ink-soft">
           Left out: {[...answer.skipped.map((s) => `${s.ticker} (${s.why})`), ...answer.missing.map((t) => `${t} (no prices)`)].join("; ")}.
         </p>
       )}
-      <div className="grid grid-cols-2 overflow-hidden border border-line border-t-ink sm:grid-cols-4">
+      <div className="grid grid-cols-2 overflow-hidden border-t border-ink border-b border-b-line sm:grid-cols-4">
         <Tile
           label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
           value={signedPct(rangeReturn(r.rules), 1)}
@@ -87,7 +102,7 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
         <Tile label="Rule met last close" value={String(r.stocks.filter((s) => s.pending).length)} sub="trade at the next close" />
       </div>
 
-      <Panel title={`${answer.name} · growth of ₹100 · ${fmtDay(r.from)} to ${fmtDay(r.to)}`} info="Each stock has an equal slot, in the stock while the rules hold it and in cash otherwise. Held: every stock bought on the first day in equal parts and kept. Below: the earlier and later parts of the range; rules that only did well early were often fitted to those years." bodyClassName="p-2">
+      <Panel title={`${answer.name} · growth of ₹100 · ${fmtDay(r.from)} to ${fmtDay(r.to)}`} info="Rules: each stock's slot is in the stock while the rules hold it and in cash otherwise. Held: every stock bought on the first day at the same weights and kept, rebalanced the same way. Below: the earlier and later parts of the range; rules that only did well early were often fitted to those years." bodyClassName="p-2">
         <SignalChart label="Growth of 100 rupees" lines={growth} height={220} />
         <div className="mt-2 border-t border-line pt-1">
           <div className="px-1 text-[13px] font-semibold text-ink">Stocks the rules held each day (of {r.stats.size})</div>
@@ -148,11 +163,13 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
         </table>
       </Panel>
 
-      <Panel title="By stock" bodyClassName="overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-[13px]/[18px]">
+      <Panel title="By stock" info="Slot: the stock's target share of the basket. Now: its slot's share on the last close, in the stock or in cash. Rules and Held are the stock's own return over the range under the rules and simply held." bodyClassName="overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-[13px]/[18px]">
           <thead>
             <tr className="border-b border-line text-left text-[13px] text-ink-soft">
               <th className="px-2 py-1.5 font-semibold">Stock</th>
+              <th className="px-2 py-1.5 text-right font-semibold">Slot</th>
+              <th className="px-2 py-1.5 text-right font-semibold">Now</th>
               <th className="px-2 py-1.5 text-right font-semibold">Trades</th>
               <th className="px-2 py-1.5 text-right font-semibold">Win rate</th>
               <th className="px-2 py-1.5 text-right font-semibold">Rules</th>
@@ -172,6 +189,8 @@ export function BasketResults({ answer, busy, onOpenStock }: { answer: BasketAns
                       {s.ticker}
                     </button>
                   </td>
+                  <td className="px-2 py-1 text-right">{num(target.get(s.ticker))}%</td>
+                  <td className="px-2 py-1 text-right">{num(s.shareNow)}%</td>
                   <td className="px-2 py-1 text-right">{s.closed}</td>
                   <td className="px-2 py-1 text-right">{s.winRate != null ? `${Math.round(s.winRate)}%` : NA}</td>
                   <td className={"px-2 py-1 text-right " + tone(s.rulesRet)}>{signedPct(s.rulesRet, 0)}</td>

@@ -302,7 +302,7 @@ export function AskPanel({ open, over, pageKey, sent, onTaken, pinned, onUse, on
   );
 }
 
-const Note = ({ children }: { children: ReactNode }) => <div className="border border-line bg-panel px-3 py-2.5 text-sm leading-relaxed text-ink">{children}</div>;
+const Note = ({ children }: { children: ReactNode }) => <div className="bg-panel px-3 py-2.5 text-sm leading-relaxed text-ink">{children}</div>;
 
 function Reply({ reply, onLink }: { reply: AskReply; onLink: () => void }) {
   return (

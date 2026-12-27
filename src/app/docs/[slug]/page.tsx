@@ -8,7 +8,7 @@ import { DECK_PARTS } from "@/components/research/deck-outline";
 import { getSector, listSectorSlugs } from "@/lib/sector-content";
 import { getResearchForSector } from "@/lib/sector-content/docs";
 import { buildDeck } from "@/lib/sector-content/reports";
-import { NOT_FOUND_METADATA, SITE_URL, midSentence, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, SITE_URL, metaDescription, midSentence, shareMeta } from "@/lib/site";
 import { ensureFinancials } from "@/lib/financials/load";
 import { JsonLd, breadcrumbLd, webPageLd } from "@/components/JsonLd";
 
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const title = `${deck?.report.title ?? sector.name}: research report`;
   return {
     title,
-    description: `Curated research on ${midSentence(sector.name)} in India: a 10-slide report plus the primary sources behind it. ${sector.tagline}.`,
+    description: metaDescription(`Curated research on ${midSentence(sector.name)} in India: a 10-slide report plus the primary sources behind it. ${sector.tagline}.`),
     alternates: { canonical: `/docs/${slug}` },
     ...shareMeta({ title: `${sector.name}: research report`, line: "A 10-slide report, with its sources.", path: `/docs/${slug}`, type: "article", image: null }),
   };

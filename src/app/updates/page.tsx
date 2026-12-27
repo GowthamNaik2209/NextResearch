@@ -10,7 +10,7 @@ import { IndustrySelect } from "./IndustrySelect";
 import { ViewSwitch } from "./ViewSwitch";
 import { NewsView } from "./NewsView";
 import { TypeChips } from "./TypeChips";
-import { TONES, parseFilingType, parseHideMoves, parseView } from "./controls";
+import { TONES, parseFilingType, parseHideMoves, parseView, parseWatch } from "./controls";
 import { PeriodSelect } from "./PeriodSelect";
 import { parsePeriod } from "@/lib/flows/periods";
 import { FaqSection } from "@/components/FaqSection";
@@ -26,7 +26,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     return {
       title: "Corporate filings: results, orders and deals from covered companies",
       description:
-        "The latest material NSE announcements from covered companies: quarterly results, order wins, acquisitions and stake changes, dividends and buybacks, credit ratings and management changes, by industry.",
+        "The latest material NSE announcements from covered companies: results, order wins, acquisitions, dividends and buybacks, ratings and management changes.",
       alternates: { canonical: "/updates?view=filings" },
       ...shareMeta({ title: "Corporate filings", line: "Results, orders and deals, straight from NSE.", path: "/updates?view=filings" }),
     };
@@ -34,21 +34,21 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     return {
       title: "FII and DII flows today: cash, futures, sector flows and stake changes",
       description:
-        "Where foreign (FII/FPI) and domestic (DII) institutions are putting money in Indian stocks: daily cash-market flows, FII index-futures positioning, NSDL sector flows, quarterly stake changes in covered companies and bulk and block deals.",
+        "Where FIIs and DIIs are putting money in Indian stocks: daily cash flows, index-futures positioning, sector flows, stake changes and bulk and block deals.",
       alternates: { canonical: "/updates?view=flows" },
       ...shareMeta({ title: "FII and DII flows", line: "Where institutional money is moving.", path: "/updates?view=flows" }),
     };
   return {
     title: "Updates: industry, policy and company news",
-    description: "Latest news across the industries, policies and listed companies NextResearch covers, and where foreign and domestic institutions are putting money.",
+    description: "The latest news across covered industries, policies and listed companies in India, by industry and tone, with corporate filings and FII and DII flows alongside.",
     alternates: { canonical: "/updates" },
-    ...shareMeta({ title: "Industry and company news", line: "The latest across every theme NextResearch maps.", path: "/updates" }),
+    ...shareMeta({ title: "Industry and company news", line: "The latest across every covered industry, policy and company.", path: "/updates" }),
   };
 }
 
 const GROUP = { policy: "Policies", index: "Indices" } as const;
 
-export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ sector?: string; view?: string; tone?: string; moves?: string; type?: string; period?: string }> }) {
+export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ sector?: string; view?: string; tone?: string; moves?: string; watch?: string; type?: string; period?: string }> }) {
   await ensureFinancials();
   const params = await searchParams;
   const sectors = listSectors().filter((s) => !s.muted);
@@ -58,6 +58,7 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const type = parseFilingType(params.type);
   const tone = TONES.find((t) => t === params.tone) as Tone | undefined;
   const hideMoves = parseHideMoves(params.moves);
+  const watch = parseWatch(params.watch);
   const period = parsePeriod(params.period);
 
   return (
@@ -99,7 +100,15 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
           />
         ) : (
           // With one industry picked, every row would repeat its name, so the list leaves it out.
-          <NewsView key={`news-${active?.slug ?? "all"}-${tone ?? "all"}-${hideMoves ? "hide" : "show"}`} sectorSlug={active?.slug} tone={tone} hideMoves={hideMoves} period={period} />
+          <NewsView
+            key={`news-${active?.slug ?? "all"}-${tone ?? "all"}-${hideMoves ? "hide" : "show"}-${watch ? "watch" : "pick"}`}
+            sectorSlug={active?.slug}
+            sectorName={active?.name}
+            tone={tone}
+            hideMoves={hideMoves}
+            watch={watch}
+            period={period}
+          />
         )}
         <JsonLd
           graph={

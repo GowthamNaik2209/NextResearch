@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { SignupLink } from "@/components/SignupLink";
+import { KEEP_DAYS } from "@/lib/daily/dates";
 import type { PersonalPart } from "@/lib/daily/types";
 import { inrPrice } from "@/lib/daily/format";
 import { CompanyName, Go, Head, LINK, Label, Num, Out, Pct, ROW, Scroll, Section, Txt, dayShort, industryName } from "./ui";
 
-/** What the watchlist section shows: the reader's own part, a could-not-load (null), signed-out, or a past edition. */
-export type PersonalProp = PersonalPart | null | "signed-out" | "archive";
+/** What the watchlist section shows: the reader's own part, a could-not-load (null), signed-out, a past edition's pointer to today's, or the same pointer on an edition too old to build ("expired"). */
+export type PersonalProp = PersonalPart | null | "signed-out" | "archive" | "expired";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -18,8 +19,18 @@ const PAIR = "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 bo
 function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; closed: ClosedOn }) {
   // A closed day has no day move: the Day column and the industry and basket moves go, and the closes are named as the last close's.
   const open = !closed;
+  // A basket with no figure at all says so once across its row; a single missing figure is marked in its cell.
+  const blank = (b: (typeof p.baskets)[number]) => (!open || b.ret == null) && b.week == null && b.month == null;
+  const someBlank = p.baskets.some((b) => !blank(b) && ((open && b.ret == null) || b.week == null || b.month == null));
+  const cell = (v: number | null, d: 1 | 2) => (v != null ? <Pct v={v} d={d} className="font-semibold" /> : <Label>not known</Label>);
   return (
     <>
+      {p.past && (
+        <p className="mb-4 max-w-[44rem] text-ink-soft">
+          This section uses your watchlist as it is today: your saved stocks, followed industries and baskets may have changed since this edition.
+          The figures are as of the day this edition covers, and the dates ahead count from this edition.
+        </p>
+      )}
       {closed && (
         <p className="mb-4 text-ink-soft">
           Markets were closed on {dayShort(closed.covers)}
@@ -90,15 +101,38 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
           {p.baskets.length > 0 && (
             <div className="mt-5">
               <Head>Your baskets</Head>
-              {p.baskets.map((b) => (
-                <div key={b.name} className={PAIR}>
-                  <span className="flex-[1_1_12em] [overflow-wrap:anywhere]">
-                    <b className="font-semibold">{b.name}</b>
-                    {open && <Label> day move</Label>}
-                  </span>
-                  {!open ? null : b.ret != null ? <Pct v={b.ret} className="ml-auto font-semibold" /> : <Label className="ml-auto">not known from stored prices</Label>}
-                </div>
-              ))}
+              {closed && p.basketsAsOf && <p className="pt-2 text-label text-ink-soft">Returns as of {dayShort(p.basketsAsOf)}</p>}
+              <table className="ruled [&_td]:align-middle! [&_th]:border-line!">
+                <thead>
+                  <tr>
+                    <th>Basket</th>
+                    {open && <th className="r">Day</th>}
+                    <th className="r">1W</th>
+                    <th className="r">1M</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {p.baskets.map((b) => (
+                    <tr key={b.name}>
+                      <td className="[overflow-wrap:anywhere]">
+                        <b className="font-semibold">{b.name}</b>
+                      </td>
+                      {blank(b) ? (
+                        <td className="r" colSpan={open ? 3 : 2}>
+                          <Label>not known from stored prices</Label>
+                        </td>
+                      ) : (
+                        <>
+                          {open && <td className="r">{cell(b.ret, 2)}</td>}
+                          <td className="r">{cell(b.week, 1)}</td>
+                          <td className="r">{cell(b.month, 1)}</td>
+                        </>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {someBlank && <p className="pt-2 text-label text-ink-soft">Not known: the figure cannot be told from stored prices.</p>}
             </div>
           )}
         </div>
@@ -147,7 +181,7 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
                 ))}
               </ul>
             ) : (
-              <p className="pt-2.5">No results or dividend dates in the next 14 days.</p>
+              <p className="pt-2.5">{p.past ? "No results or dividend dates in the 14 days from this edition." : "No results or dividend dates in the next 14 days."}</p>
             )}
           </div>
         </div>
@@ -156,7 +190,7 @@ function Mine({ p, closed }: { p: Extract<PersonalPart, { empty: false }>; close
   );
 }
 
-/** "Your watchlist": the reader's own part on the latest edition; a sign-up card when signed out; a pointer to today's edition on past ones. */
+/** "Your watchlist": the reader's own part (the latest edition, and older ones while their day's stored news is kept); a sign-up card when signed out; a pointer to today's edition otherwise. */
 export function YourWatchlist({ personal, closed = null }: { personal: PersonalProp; closed?: ClosedOn }) {
   const sub =
     personal && typeof personal === "object" && !personal.empty
@@ -178,6 +212,14 @@ export function YourWatchlist({ personal, closed = null }: { personal: PersonalP
       ) : personal === "archive" ? (
         <p className="max-w-[44rem]">
           Your watchlist is in today&apos;s edition: your saved stocks, followed industries and baskets, as of the latest close.{" "}
+          <Link href="/daily" className={`whitespace-nowrap font-semibold ${LINK}`}>
+            Read today&apos;s edition
+          </Link>
+        </p>
+      ) : personal === "expired" ? (
+        <p className="max-w-[44rem]">
+          This edition is more than {KEEP_DAYS} days old, and the news kept for your watchlist goes back {KEEP_DAYS} days, so your watchlist is not shown here.
+          It is in today&apos;s edition.{" "}
           <Link href="/daily" className={`whitespace-nowrap font-semibold ${LINK}`}>
             Read today&apos;s edition
           </Link>

@@ -20,9 +20,9 @@
      so neither series reads as the red/green of a loss or gain. */
   --fii: #3987e5;
   --dii: #9085e9;
-  /* Outline of a clickable button: the theme's full accent (yellow in dark, green in light), the same
-     on every button so they read as one set. Set from --accent, so it follows light and dark (and a section's colour). */
-  --btn-line: var(--accent);
+  /* Outline of a clickable button: a soft tint of the theme's accent (yellow in dark, green in light), the
+     same on every button so they read as one set without the outlines shouting. 60% keeps a 3:1 edge on white for inputs and selects. */
+  --btn-line: color-mix(in srgb, var(--accent) 60%, var(--bg));
   /* Colours that must not follow a section's (see "Section colours" below): the brand mark and Sign up,
      the main line or bar of a chart, and what a heatmap's green and red tiles are mixed into. */
   --brand: #f0b53f;
@@ -100,7 +100,7 @@
 [data-hue="brand"] { --hue: var(--brand); }
 [data-hue], [data-section], :root:has([data-page-hue]) {
   --accent: var(--hue);
-  --btn-line: var(--hue);
+  --btn-line: color-mix(in srgb, var(--hue) 60%, var(--bg));
 }
 
 /* A deep green band with white text (the home page's opening section, the footer): inside it the shared
@@ -115,7 +115,7 @@
   --grid: var(--deep-line);
   --gold: var(--gold-on-deep);
   --accent: var(--gold-on-deep);
-  --btn-line: var(--on-deep);
+  --btn-line: color-mix(in srgb, var(--on-deep) 45%, var(--deep));
   background: var(--deep);
   color: var(--on-deep);
 }
@@ -707,7 +707,7 @@ select {
   animation: nr-pop-fade 0.22s ease-out;
 }
 .nr-pop-card {
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
   animation: nr-pop-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.1);
   transform-origin: 50% 60%;
 }

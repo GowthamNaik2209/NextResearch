@@ -10,7 +10,7 @@ import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "Upcoming IPOs in India: prospectus summaries",
   description:
-    "Ten-slide summaries of upcoming Indian mainboard IPOs - issue structure, business model, DRHP financials, use of proceeds, shareholding, peer valuation and risk factors.",
+    "Ten-slide summaries of upcoming Indian mainboard IPOs: issue structure, business model, DRHP financials, use of proceeds, peer valuation and risk factors.",
   alternates: { canonical: "/ipos" },
   ...shareMeta({ title: "Upcoming IPOs in India", line: "Each prospectus in ten slides.", path: "/ipos", image: null }),
 };

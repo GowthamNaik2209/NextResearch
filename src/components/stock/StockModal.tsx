@@ -373,7 +373,7 @@ export function CloseButton({ closeRef, onClose, label = false }: { closeRef: Re
       type="button"
       onClick={onClose}
       aria-label="Close"
-      className={"flex h-10 flex-none items-center justify-center gap-1.5 rounded-sm text-[15px] font-semibold text-ink hover:bg-accent/10 sm:h-11 " + (label ? "w-10 sm:w-auto sm:px-3" : "w-10 border border-btn sm:w-11")}
+      className={"flex h-10 flex-none items-center justify-center gap-1.5 rounded-sm text-[15px] font-semibold text-ink hover:bg-accent/10 sm:h-11 " + (label ? "w-10 sm:w-auto sm:px-3" : "w-10 sm:w-11")}
     >
       {label && <span className="max-sm:hidden">Close</span>}
       <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">

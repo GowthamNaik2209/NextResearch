@@ -440,7 +440,7 @@ function FinChart({ deck }: { deck: IpoDeck }) {
                     )}
                   </div>
                   {v == null && <span className="absolute inset-x-0 text-center text-xs text-ink-soft" style={{ top: `calc(${posShare * 100}% - 18px)` }}>n/a</span>}
-                  <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
+                  <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
                     {y.label} {s.label}: {fmtCr(v)}
                   </span>
                 </div>

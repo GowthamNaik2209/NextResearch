@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { OpenStockCard } from "@/components/stock/OpenStockCard";
 import { getCompanyPage, primaryAppearance, type CompanyPage } from "@/lib/sector-content/companies";
 import { getSector } from "@/lib/sector-content";
-import { NOT_FOUND_METADATA, SITE_URL, jsonLd, shareMeta } from "@/lib/site";
+import { NOT_FOUND_METADATA, SITE_URL, jsonLd, metaDescription, shareMeta } from "@/lib/site";
 import { FaqSection } from "@/components/FaqSection";
 import { companyFaq, companyWhere, faqJsonLd, listJoin as joinNames } from "@/lib/faq";
 import { isoDay } from "@/lib/financials/rows";
@@ -83,11 +83,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const layers = [...new Set(chains.map((a) => a.zoneLabel))];
   const indices = c.appearances.filter(inIndex);
   const title = chains.length ? `${c.name} (${c.ticker}): supply chain role, peers & financials` : `${c.name} (${c.ticker}): ${indices[0].sectorName} stock, peers & financials`;
-  const description = (
+  const description = metaDescription(
     chains.length
-      ? `Where ${c.name} sits in India's ${listJoin(sectors)} supply chain${sectors.length > 1 ? "s" : ""} - ${layers.slice(0, 3).join(", ")}. ${primaryAppearance(c).role}. Peers, revenue and profit trend.`
-      : `${c.name} in the ${indices[0].sectorName}, under ${indices[0].zoneLabel}. ${primaryAppearance(c).role}. Peers, revenue and profit trend.`
-  ).slice(0, 300);
+      ? `${c.name} in India's ${listJoin(sectors)} supply chain${sectors.length > 1 ? "s" : ""}: ${layers.slice(0, 2).join(", ")}. ${primaryAppearance(c).role}. Peers, revenue and profit trend.`
+      : `${c.name} in the ${indices[0].sectorName}, under ${indices[0].zoneLabel}. ${primaryAppearance(c).role}. Peers, revenue and profit trend.`,
+  );
   return {
     title,
     description,

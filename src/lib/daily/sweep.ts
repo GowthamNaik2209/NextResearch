@@ -5,14 +5,13 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CORE_CENTRALITY, listCompanyMetrics, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { liveForCompany, mapPool } from "@/lib/live/news";
-import { istDay } from "./dates";
+import { KEEP_DAYS, istDay } from "./dates";
 
 const CHUNK = 60;
 /** Headlines written per statement. */
 const STORE_BATCH = 200;
 const POOL = 6;
 const LEASE_MS = 4 * 60_000;
-const KEEP_DAYS = 14;
 const DAY_MS = 86_400_000;
 const IST_HOUR_MS = 3_600_000;
 const PRUNE_HOUR_IST = 18;

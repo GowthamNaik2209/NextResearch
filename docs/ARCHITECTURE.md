@@ -523,7 +523,7 @@ after checking no watchlist references it (children cascade).
   together**. Use the semantic Tailwind colours (`bg-panel`, `text-ink`, `text-pos`, ...), never
   hex values.
 - **Responsive.** Mobile-first breakpoints at 640 / 700 / 1000 / 1280 px. In the explorer on
-  phones the Layers/Systems/Camera controls float over the stage and long write-ups collapse
+  phones the What if/Systems/Bottlenecks/Camera controls float over the stage and long write-ups collapse
   (see the phone block at the end of `explorer.css`). Site-wide: inputs are 16 px on phones (iOS
   zooms smaller ones), touch targets get a 40 px hit area via the `tap-target` utility in
   `globals.css`, and the header must fit at 360-390 px. The account button shows the user's name

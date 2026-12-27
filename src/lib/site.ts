@@ -37,17 +37,15 @@ export function themeNames(max = Infinity): string {
   return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names.join("");
 }
 
-// Brand tokens for places CSS variables can't reach (OG images via satori). Share cards use the
-// dark theme, the site's default; keep in sync with globals.css's :root.
+// Brand tokens for places CSS variables can't reach (share cards via satori). Share cards use the
+// white theme, the site's default; keep in sync with the light block in globals.css.
 export const BRAND = {
-  bg: "#0c1110",
-  panel: "#121a17",
-  panel2: "#18231f",
-  ink: "#eef2ea",
-  inkSoft: "#93a399",
-  line: "#25342d",
-  accent: "#f0b53f",
-  amber: "#e08a3c",
+  bg: "#ffffff",
+  ink: "#14201a",
+  inkSoft: "#4d5a52",
+  line: "#d9ddd5",
+  accent: "#0f5c4a",
+  gold: "#f0b53f",
 } as const;
 
 // Search Console / Bing ownership tags and the GA4 measurement ID, all optional (unset renders nothing).
@@ -73,6 +71,19 @@ export function shareMeta({ title, line, path, type = "website", image = "/openg
     openGraph: { type, siteName: SITE_NAME, locale: "en_IN", url: path, title, description: line, ...images },
     twitter: { card: "summary_large_image" as const, title, description: line, ...images },
   };
+}
+
+/**
+ * A search description of about one result line and a half: the text as written when it fits, else
+ * cut back to its last whole sentence, else to its last whole word.
+ */
+export function metaDescription(text: string, max = 160): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max + 1);
+  const stop = cut.lastIndexOf(". ");
+  if (stop >= 60) return cut.slice(0, stop + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
 }
 
 // JSON-LD payloads go into a raw <script>; escape "<" so authored text can never close it.

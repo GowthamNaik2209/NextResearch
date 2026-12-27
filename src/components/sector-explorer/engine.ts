@@ -20,10 +20,7 @@ export type ExplorerDom = {
   railTop: HTMLDivElement;
   railBottom: HTMLDivElement;
   mobileTags: HTMLDivElement;
-  layerButtons: Map<number, HTMLButtonElement>; // level index -> that layer's button
   breadcrumb: HTMLDivElement;
-  // The Layers slider; kept in step with the level when buttons or a system pick move it.
-  slider?: HTMLInputElement | null;
   // The details panel. On phones/tablets it is a bottom sheet over the stage, so the engine
   // measures how much of the stage it covers and frames the scene in the strip above it.
   sheet?: HTMLElement | null;
@@ -38,8 +35,9 @@ export type ExplorerCallbacks = {
   onReady?: () => void;
 };
 
-// Scenario overlay: zone id -> how hard it is hit (1-3) and whether it helps or hurts.
-export type ImpactMap = Record<string, { severity: 1 | 2 | 3; effect: "headwind" | "tailwind" }>;
+// Overlay (a scenario, or a picked bottleneck): zone id -> how hard it is hit (1-3) and whether it
+// helps or hurts. "neutral" (severity 0) marks a step as not affected: grey, and faded back.
+export type ImpactMap = Record<string, { severity: 0 | 1 | 2 | 3; effect: "headwind" | "tailwind" | "neutral" }>;
 
 export type ExplorerController = {
   setImpact: (impact: ImpactMap | null) => void;
@@ -50,10 +48,6 @@ export type ExplorerController = {
   // going through a callback + re-render.
   setHover: (zoneId: string | null) => void;
   flyTo: (viewId: string) => void;
-  // Both are user-driven layer moves (buttons / slider): leaving the selected system's
-  // layer deselects it, so the panel and leader line never point at a peeled-away part.
-  setTargetLevel: (level: number) => void;
-  setLevelImmediate: (level: number) => void;
   enterDeepDive: () => void;
   exitDeepDive: () => void;
   cycleDeepStage: () => void;
@@ -344,7 +338,8 @@ export function mountExplorer(
   let hoveredZoneId: string | null = null;
   let impact: ImpactMap | null = null;
   // With a scenario on (and no zone picked) the untouched layers fade back so the hit ones stand out.
-  const isDimmedZone = (id: string) => (currentZoneId ? id !== currentZoneId : impact ? !impact[id] : false);
+  const isHit = (id: string) => !!impact?.[id] && impact[id].effect !== "neutral";
+  const isDimmedZone = (id: string) => (currentZoneId ? id !== currentZoneId : impact ? !isHit(id) : false);
   const labelsVisible = true;
   let deepDiveActive = false;
   let deepStage = 0;
@@ -366,16 +361,6 @@ export function mountExplorer(
 
   function applyLevel(v: number) {
     if (productState?.applyLevel) productState.applyLevel(v);
-    const roundedIdx = Math.round(v);
-    const onStop = Math.abs(v - roundedIdx) < 0.05;
-    // One button per layer: the button for the layer we're settled on is lit.
-    dom.layerButtons.forEach((btn, level) => {
-      const active = roundedIdx === level && onStop;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-pressed", String(active));
-    });
-    // Not while the user is dragging it (it has focus then), or it would fight their finger.
-    if (dom.slider && document.activeElement !== dom.slider) dom.slider.value = String(v);
     if (!deepDiveActive) updateBreadcrumb();
   }
 
@@ -508,7 +493,7 @@ export function mountExplorer(
     invalidate();
   }
 
-  // A manual layer move (button, slider, layer-specific camera view) away from the
+  // A layer move by a layer-specific camera view away from the
   // selected system's own layer clears the selection: otherwise the panel stays open with
   // a leader line pointing at a part that has just been peeled away or covered up.
   function leaveLayer(level: number) {
@@ -516,17 +501,13 @@ export function mountExplorer(
     const zl = zones.get(currentZoneId)?.def.layer;
     if (zl != null && Math.round(level) !== zl) selectZone(null, { keepLayer: true });
   }
-  function setUserLevel(level: number, immediate: boolean) {
+  function setUserLevel(level: number) {
     invalidate();
     targetLevel = level;
-    if (immediate) {
-      currentLevel = level;
-      applyLevel(currentLevel);
-    }
     leaveLayer(level);
   }
 
-  const IMPACT_COLOR = { headwind: 0xe8705e, tailwind: 0x3fbf8a };
+  const IMPACT_COLOR = { headwind: 0xe8705e, tailwind: 0x3fbf8a, neutral: 0x8a929b };
   function setImpact(next: ImpactMap | null) {
     invalidate();
     impact = next && Object.keys(next).length ? next : null;
@@ -812,7 +793,7 @@ export function mountExplorer(
     // A view about one layer (e.g. "Underground") also peels the model to that layer.
     if (v.layer != null && v.layer >= 0 && v.layer < sector.layerNames.length) {
       exitDeepDive();
-      setUserLevel(v.layer, false);
+      setUserLevel(v.layer);
     }
     const f = fitView(shot);
     camAnim = {
@@ -992,7 +973,7 @@ export function mountExplorer(
 
     // Phone tags are anchored to their 3D markers, which often sit close together; stack them
     // so none overlaps. Most important first (selected, then scenario-hit) so they keep their spot.
-    const rank = (zr: ZoneRuntime) => (currentZoneId === zr.def.id ? 0 : impact?.[zr.def.id] ? 1 : 2);
+    const rank = (zr: ZoneRuntime) => (currentZoneId === zr.def.id ? 0 : isHit(zr.def.id) ? 1 : 2);
     const ordered = phoneTags ? [...zones.values()].sort((a, b) => rank(a) - rank(b)) : zones.values();
     // Phones label every system (the user wants the whole map visible); with one selected the
     // others stay readable but lighter (isDimmed). Tags are stacked so none overlap.
@@ -1379,8 +1360,6 @@ export function mountExplorer(
     selectZone,
     setHover,
     flyTo,
-    setTargetLevel: (n: number) => setUserLevel(n, false),
-    setLevelImmediate: (n: number) => setUserLevel(n, true),
     enterDeepDive,
     exitDeepDive,
     cycleDeepStage,

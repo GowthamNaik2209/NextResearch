@@ -70,7 +70,7 @@ export function MobileMenu({ hideFrom = "md:hidden", daily, full = false }: { hi
         aria-label="Menu"
         aria-expanded={open}
         aria-haspopup="menu"
-        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
+        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
       >
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -79,7 +79,7 @@ export function MobileMenu({ hideFrom = "md:hidden", daily, full = false }: { hi
       {open && (
         // Below sm the ☰ sits mid-header, so a dropdown right-aligned to it ran off the left
         // edge at 360px: there it spans the screen with a 12px gutter, just under the header bar.
-        <div role="menu" className="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col border border-ink bg-bg max-sm:fixed max-sm:inset-x-3 max-sm:top-[61px] max-sm:mt-0 max-sm:w-auto">
+        <div role="menu" className="absolute right-0 top-full z-50 mt-2 flex w-56 flex-col border border-btn bg-bg max-sm:fixed max-sm:inset-x-3 max-sm:top-[61px] max-sm:mt-0 max-sm:w-auto">
           {(full ? sectionsFor(daily) : phoneMenuFor(daily)).map((s) => {
             const active = isSectionActive(s.match, pathname);
             return (

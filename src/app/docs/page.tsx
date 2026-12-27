@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
 import { analysisProps } from "@/lib/analysis-props";
 import { ensureFinancials } from "@/lib/financials/load";
-import { themeNames, shareMeta } from "@/lib/site";
+import { shareMeta } from "@/lib/site";
 import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 import { listSectors } from "@/lib/sector-content";
 import { buildDeck } from "@/lib/sector-content/reports";
@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   await ensureFinancials();
   return {
     title: "Analysis: deep dives, research reports and stock charts for Indian industries, policies and IPOs",
-    description: `Every industry and policy NextResearch maps - ${themeNames(10)} - as a deep dive into its supply chain and listed companies, a curated 10-slide research report, and a chart of its listed stocks' past performance as a basket against the Nifty 50, plus prospectus summaries of upcoming IPOs.`,
+    description: "A supply-chain deep dive, a 10-slide research report and a basket chart against the Nifty 50 for every covered industry and policy, plus upcoming IPO summaries.",
     alternates: { canonical: "/docs" },
     ...shareMeta({ title: "Analysis: industries, policies and IPOs", line: "Deep dives, 10-slide reports and basket charts.", path: "/docs" }),
   };

@@ -27,7 +27,7 @@ import { basketsFaq, faqJsonLd } from "@/lib/faq";
 export const metadata = {
   title: "Stock baskets: build your own from any mix of Indian industries",
   description:
-    "Create a stock basket from any mix of the industries NextResearch maps, from EVs and railways to defence, pharma, hospitals and capital markets, or start from a rule-based basket re-ranked daily: biggest gainers, highest ROCE, scarce suppliers, companies in 3+ industries, recent listings, consistent compounders, growth at a reasonable price, turnarounds and widening margins. Each one shows its past performance against the Nifty 50 and is shareable by link.",
+    "Build a stock basket from any mix of covered industries, or start from a rule-based basket re-ranked daily, with past performance against the Nifty 50.",
   alternates: { canonical: "/baskets" },
   ...shareMeta({ title: "Stock baskets", line: "Mix any Indian industries, with past performance against the Nifty 50.", path: "/baskets" }),
 };

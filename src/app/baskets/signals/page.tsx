@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "How Trend and P/E in context are worked out",
   description:
-    "The method behind NextResearch's Trend percentile (a stock's past-year return ranked among covered stocks) and P/E in context (today's P/E against the stock's own past P/Es and its industry's median), the evidence, and a worked example for any stock.",
+    "How Trend (a stock's past-year return ranked among covered stocks) and P/E in context (today's P/E against its own history and industry) are worked out.",
   alternates: { canonical: "/baskets/signals" },
   ...shareMeta({ title: "Trend and P/E in context", line: "Two stock signals, explained.", path: "/baskets/signals" }),
 };

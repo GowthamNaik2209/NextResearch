@@ -44,9 +44,9 @@ export function HeroMaps() {
           </button>
         ))}
       </div>
-      {/* The whole picture opens the map; "Open this map" below is the link for keyboards and readers.
+      {/* The whole picture opens the 3D map; "Open overview" below goes to the industry's page.
           Phones get the upright picture, edge to edge; tablets and up the 4:3 one. */}
-      <Link href={href} tabIndex={-1} aria-hidden className="block overflow-hidden bg-panel max-md:-mx-5 md:aspect-4/3 md:rounded-sm">
+      <Link href={href} aria-label={`Open the ${map.label} 3D map`} className="block overflow-hidden bg-panel max-md:-mx-5 md:aspect-4/3 md:rounded-sm">
         {picture.phone && (
           <span className="block md:hidden">
             <Image key={`${map.slug}-dark-phone`} src={picture.phone.dark} alt="" sizes="100vw" fetchPriority="high" placeholder="blur" className="block h-auto w-full [[data-theme=light]_&]:hidden" />
@@ -62,8 +62,8 @@ export function HeroMaps() {
         <p aria-live="polite" className="min-w-0 flex-[1_1_17.5rem] text-ink">
           <span className="font-semibold text-accent">{map.lead}</span> {map.line}
         </p>
-        <Link href={href} className="tap-y font-semibold text-ink underline underline-offset-4 hover:text-accent">
-          Open this map
+        <Link href={`/sector/${map.slug}`} className="tap-y font-semibold text-ink underline underline-offset-4 hover:text-accent">
+          Open overview
         </Link>
       </figcaption>
     </figure>

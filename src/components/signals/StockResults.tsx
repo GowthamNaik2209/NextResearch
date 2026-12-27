@@ -27,7 +27,7 @@ function WhyCard({ pick, strategy, onClose }: { pick: Pick; strategy: Strategy; 
   const sig = pick.side === "entry" ? pick.trade.entrySignal : pick.trade.exitSignal;
   const traded = pick.side === "entry" ? { t: pick.trade.entryT, px: pick.trade.entryPx } : { t: pick.trade.exitT!, px: pick.trade.exitPx };
   return (
-    <div className="border border-ink bg-bg px-3 py-2 text-[13px]/[18px]">
+    <div className="border border-line bg-bg px-3 py-2 text-[13px]/[18px]">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="font-semibold text-ink">
@@ -58,7 +58,7 @@ function WhyCard({ pick, strategy, onClose }: { pick: Pick; strategy: Strategy; 
   );
 }
 
-export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; strategy: Strategy; busy: boolean }) {
+export function StockResults({ answer, strategy, busy, stale = false }: { answer: StockAnswer; strategy: Strategy; busy: boolean; /** The settings changed since this ran: shown dimmed until the next run. */ stale?: boolean }) {
   const theme = useSiteTheme();
   const slots = SLOTS[theme];
   const r = answer.result;
@@ -137,9 +137,9 @@ export function StockResults({ answer, strategy, busy }: { answer: StockAnswer; 
   const rangeLabel = `${fmtDay(r.from)} to ${fmtDay(r.to)}`;
 
   return (
-    <div className={"flex min-w-0 flex-col gap-3 " + (busy ? "opacity-60" : "")} aria-busy={busy}>
+    <div className={"flex min-w-0 flex-col gap-3 " + (busy || stale ? "opacity-60" : "")} aria-busy={busy} data-stale={stale || undefined}>
       <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
-      <div className="grid grid-cols-2 overflow-hidden border border-line border-t-ink sm:grid-cols-4">
+      <div className="grid grid-cols-2 overflow-hidden border-t border-ink border-b border-b-line sm:grid-cols-4">
         <Tile
           label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
           value={signedPct(rangeReturn(r.rules), 1)}

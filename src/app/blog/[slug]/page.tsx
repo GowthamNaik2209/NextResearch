@@ -188,7 +188,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             {(previous || next) && (
               <nav aria-label="More posts" className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
                 {previous ? (
-                  <Link href={`/blog/${previous.slug}`} className="group flex flex-col gap-1 border-t-2 border-ink pt-3">
+                  <Link href={`/blog/${previous.slug}`} className="group flex flex-col gap-1 border-t border-ink pt-3">
                     <span className={LABEL}>← Previous</span>
                     <span className="font-display text-xl leading-snug font-semibold text-ink underline-offset-4 group-hover:underline">{previous.title}</span>
                     {previous.kicker && <span className="text-[13px] text-ink-soft">{previous.kicker}</span>}
@@ -197,7 +197,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                   <span className="hidden sm:block" />
                 )}
                 {next && (
-                  <Link href={`/blog/${next.slug}`} className="group flex flex-col gap-1 border-t-2 border-ink pt-3 sm:text-right">
+                  <Link href={`/blog/${next.slug}`} className="group flex flex-col gap-1 border-t border-ink pt-3 sm:text-right">
                     <span className={LABEL}>Next →</span>
                     <span className="font-display text-xl leading-snug font-semibold text-ink underline-offset-4 group-hover:underline">{next.title}</span>
                     {next.kicker && <span className="text-[13px] text-ink-soft">{next.kicker}</span>}

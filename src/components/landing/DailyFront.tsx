@@ -164,7 +164,7 @@ function Page({ e }: { e: FrontEdition }) {
 /** The framed miniature. With no edition (none published yet, or it could not be read) the frame holds the nameplate alone. */
 export function DailyFront({ edition }: { edition: FrontEdition | null }) {
   return (
-    <div className={`relative w-full min-w-0 overflow-hidden border border-ink bg-bg [container-type:inline-size] ${FRAME}`}>
+    <div className={`relative w-full min-w-0 overflow-hidden border border-line bg-bg [container-type:inline-size] ${FRAME}`}>
       <div
         aria-hidden
         inert

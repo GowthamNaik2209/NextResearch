@@ -71,7 +71,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => (open ? close() : setOpen(true))}
-        className={"flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-sm border px-3 text-left font-display text-base font-semibold text-ink transition sm:min-h-10 sm:text-lg " + (open ? "border-ink bg-panel" : "border-btn hover:bg-accent/10")}
+        className={"flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-sm border px-3 text-left font-display text-base font-semibold text-ink transition sm:min-h-10 sm:text-lg " + (open ? "border-btn bg-panel" : "border-btn hover:bg-accent/10")}
       >
         <span className="truncate">{name}</span>
         <span aria-hidden className={"flex-none text-[13px] text-ink-soft transition-transform " + (open ? "rotate-180" : "")}>
@@ -79,7 +79,7 @@ export function IndustryPicker({ options, current, onPick, openOnMount = false }
         </span>
       </button>
       {open && (
-        <div id={id} className="absolute left-0 z-30 mt-1.5 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-sm border border-ink bg-bg p-2">
+        <div id={id} className="absolute left-0 z-30 mt-1.5 flex w-[min(22rem,calc(100vw-2rem))] flex-col rounded-sm border border-btn bg-bg p-2">
           <input
             ref={input}
             type="search"

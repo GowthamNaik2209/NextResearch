@@ -39,6 +39,17 @@ export const DEFAULT_PREF: ProPref = {
   sort: MCAP_SORT,
 };
 
+// A phone starts with four columns (more are added from "+ Add metrics"). Where most of the industry is
+// lenders or insurers, which have no ROCE, price to book takes its place.
+const PHONE_PREF: ProPref = { chips: chipSet(["mcap", "pe", "roce", "ret1y"], []), sort: MCAP_SORT };
+const PHONE_PREF_LENDERS: ProPref = { chips: chipSet(["mcap", "pe", "pb", "ret1y"], []), sort: MCAP_SORT };
+
+/** The starting set on a phone, for a reader who has not changed theirs. */
+export function phonePref(rows: ProRow[]): ProPref {
+  const noRoce = rows.filter((r) => r.values.roce == null && /^Not meaningful/.test(r.why.roce ?? "")).length;
+  return rows.length > 0 && noRoce * 2 > rows.length ? PHONE_PREF_LENDERS : PHONE_PREF;
+}
+
 /** Sorting by a column that is no longer shown goes back to market cap. */
 function settle(chips: ProChip[], sort: ProSort): ProPref {
   const ok = sort.id === "name" || chips.some((c) => c.on && c.id === sort.id);

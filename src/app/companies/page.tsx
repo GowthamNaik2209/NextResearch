@@ -4,7 +4,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { listCompanyPages } from "@/lib/sector-content/companies";
 import { ensureFinancials } from "@/lib/financials/load";
-import { themeNames, shareMeta } from "@/lib/site";
+import { shareMeta } from "@/lib/site";
 import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 
 // Figures come from the database; re-render on the same clock as the cached table (load.ts).
@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   await ensureFinancials();
   return {
     title: "Indian listed companies by supply chain: A-Z",
-    description: `Every listed Indian company NextResearch maps, A-Z, with the industries, policies and supply-chain layers each one sits in - ${themeNames()}.`,
+    description: "Every covered listed Indian company, A-Z, with the industries, policies and supply-chain layers each one sits in.",
     alternates: { canonical: "/companies" },
     ...shareMeta({ title: "Indian listed companies by supply chain", line: `${listCompanyPages().length} companies, A-Z, by industry and layer.`, path: "/companies" }),
   };

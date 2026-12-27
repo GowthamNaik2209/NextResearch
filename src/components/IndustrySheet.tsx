@@ -108,7 +108,7 @@ function Sheet({ item, figure, onClose }: { item: SheetIndustry; figure: Figure;
         role="dialog"
         aria-modal="true"
         aria-labelledby="industry-sheet-h"
-        className="nr-sheet absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto border-t-2 border-ink bg-bg px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] outline-none"
+        className="nr-sheet absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto border-t border-ink bg-bg px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] outline-none"
       >
         <ol aria-label="Steps" className={"mb-4 grid grid-cols-3 gap-2 text-[13px] leading-snug " + HIDE_WHEN_HINTED_IN}>
           <li className="border-t-2 border-accent pt-1.5 font-semibold text-ink">1 · Pick an industry</li>

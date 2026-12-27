@@ -1,25 +1,14 @@
 // Shared pieces of the signal backtest's panels: control styles, number formats and the tiles.
 import type { ReactNode } from "react";
 import type { ExitReason, SignalResult } from "@/lib/signals/engine";
-import type { BasketResult } from "@/lib/signals/basket";
+import type { BasketAnswer } from "@/lib/signals/answer";
 import type { Reading } from "@/lib/signals/readings";
 import type { DataGaps, MetricDef } from "@/lib/signals/metrics";
 import { ordinal } from "@/lib/financials/trend";
 import { NA, signedPct } from "@/lib/format";
 
 export type StockAnswer = { kind: "stock"; scope: "stock"; target: string; name: string; ticker: string; lastDay: string; gaps: DataGaps; result: SignalResult; readings: Reading[] };
-export type BasketAnswer = {
-  kind: "basket";
-  scope: "basket";
-  target: string;
-  name: string;
-  lastDay: string;
-  weighting: "equal" | "mcap" | "custom";
-  result: BasketResult;
-  heat: { ticker: string; readings: Reading[] }[];
-  skipped: { ticker: string; why: string }[];
-  missing: string[];
-};
+export type { BasketAnswer };
 export type Answer = StockAnswer | BasketAnswer;
 
 // One option of a small set: the shared `seg` box, filled from its aria-pressed.

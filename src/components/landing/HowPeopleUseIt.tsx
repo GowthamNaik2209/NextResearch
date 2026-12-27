@@ -14,7 +14,7 @@ export function HowPeopleUseIt({ themes }: { themes: number }) {
         </h2>
         <ol className="sr grid grid-cols-1 gap-x-12 gap-y-7 md:grid-cols-3">
           {steps.map((s) => (
-            <li key={s.title} className="flex flex-col gap-1.5 border-t-2 border-ink pt-3.5">
+            <li key={s.title} className="flex flex-col gap-1.5 border-t border-ink pt-3.5">
               <h3 className="font-display text-[1.4375rem] leading-tight font-semibold text-ink">{s.title}</h3>
               <p className="text-ink-soft">{s.body}</p>
             </li>

@@ -64,7 +64,7 @@ export function useSegmentTip() {
     <span
       ref={box}
       role="tooltip"
-      className="pointer-events-none fixed z-50 w-max max-w-[min(16rem,calc(100vw-16px))] rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] font-semibold leading-snug text-ink"
+      className="pointer-events-none fixed z-50 w-max max-w-[min(16rem,calc(100vw-16px))] rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] font-semibold leading-snug text-ink"
       style={pos ? { left: pos.left, top: pos.top } : { left: 0, top: 0, visibility: "hidden" }}
     >
       {tip.text}

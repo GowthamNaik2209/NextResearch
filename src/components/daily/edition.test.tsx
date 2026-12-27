@@ -73,7 +73,7 @@ test("a watchlist that could not be loaded says so; an empty one says how to fil
 
 test("one <h1>, one i button (in the masthead), no NaN or undefined, no link from an empty slug", () => {
   for (const f of [OPEN, CLOSED]) {
-    for (const personal of ["signed-out", "archive", null, f.personal] as PersonalProp[]) {
+    for (const personal of ["signed-out", "archive", "expired", null, f.personal] as PersonalProp[]) {
       const html = render(f, personal);
       assert.equal(html.match(/<h1[\s>]/g)?.length, 1, "one <h1>");
       assert.match(html, /<h1[^>]*>NextResearch Daily<\/h1>/);
@@ -139,6 +139,54 @@ test("a closed day's watchlist: no Day column and no day moves for industries or
   assert.match(text(yours), /Markets were closed on Sun 6 Dec: closes are from Fri 4 Dec, so there are no day moves\./);
   // A market day keeps the column.
   assert.match(watchlistSection(render(OPEN, OPEN.personal)), /<th[^>]*>Day<\/th>/);
+});
+
+/** The "Your baskets" table's own HTML inside the watchlist section. */
+function basketTable(yours: string): string {
+  const start = yours.indexOf("Your baskets");
+  assert.ok(start >= 0, "the baskets block is in the section");
+  return yours.slice(start, yours.indexOf("</table>", start));
+}
+
+test("your baskets: a table of each basket's day, 1-week and 1-month figures; a basket with none says so once", () => {
+  const t = basketTable(watchlistSection(render(OPEN, OPEN.personal)));
+  assert.deepEqual([...t.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ["Basket", "Day", "1W", "1M"]);
+  assert.match(text(t), /IT leaders\+4\.86%\+2\.3%\+6\.4%/);
+  assert.match(t, /Defence picks<\/b><\/td><td class="r" colSpan="3"><span[^>]*>not known from stored prices/i);
+  assert.ok(!text(t).includes("as of"), "a market day's returns are the covered day's: no date line");
+  // One figure missing: marked in its cell, explained once under the table.
+  const p = OPEN.personal;
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  const part = watchlistSection(render(OPEN, { ...p, baskets: [{ name: "Half", ret: null, week: 1.25, month: -2 }] }));
+  assert.match(text(basketTable(part)), /Halfnot known\+1\.3%\S2\.0%/);
+  assert.equal(text(part).split("Not known: the figure cannot be told from stored prices.").length - 1, 1);
+});
+
+test("a closed day's baskets: 1W and 1M with their date said once, no Day column", () => {
+  const yours = watchlistSection(render(CLOSED, CLOSED.personal));
+  const t = basketTable(yours);
+  assert.deepEqual([...t.matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]), ["Basket", "1W", "1M"]);
+  assert.match(text(t), /IT leaders\+1\.1%\+5\.1%/);
+  assert.equal(text(yours).split("Returns as of Fri 4 Dec").length - 1, 1, "the date once for the block");
+});
+
+test("an older edition: the reader's section says it uses today's watchlist; one past the kept days says why it is not shown", () => {
+  const p = OPEN.personal;
+  assert.ok(!p.empty);
+  if (p.empty) return;
+  const past = watchlistSection(render(OPEN, { ...p, past: true }));
+  assert.match(text(past), /uses your watchlist as it is today/);
+  assert.match(text(past), /No results or dividend dates in the 14 days from this edition\./);
+  for (const name of stockNames(p)) assert.ok(past.includes(name), name);
+  const latest = watchlistSection(render(OPEN, p));
+  assert.ok(!text(latest).includes("as it is today"));
+  assert.match(text(latest), /No results or dividend dates in the next 14 days\./);
+  const old = watchlistSection(render(OPEN, "expired"));
+  assert.match(text(old), /This edition is more than 14 days old/);
+  assert.match(old, /href="\/daily"/);
+  for (const name of stockNames(p)) assert.ok(!old.includes(name), name);
+  for (const html of [past, old]) assert.ok(!/[\u2013\u2014]/.test(text(html)), "no dashes in the copy");
 });
 
 test("the closed day's spotlight links to the industry's Pro tables", () => {

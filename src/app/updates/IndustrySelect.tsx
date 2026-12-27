@@ -31,7 +31,7 @@ export function IndustrySelect({ options, active, view, period }: { options: Opt
           const sector = e.target.value || undefined;
           start(() => router.replace(updatesHref({ sector, view, period }), { scroll: false }));
         }}
-        className={"h-[46px] w-full cursor-pointer truncate rounded-sm border border-ink bg-bg pl-3 text-base text-ink hover:border-accent " + (pending ? "opacity-70" : "")}
+        className={"h-[46px] w-full cursor-pointer truncate rounded-sm border border-btn bg-bg pl-3 text-base text-ink hover:border-accent " + (pending ? "opacity-70" : "")}
       >
         <option value="">All industries and indices</option>
         {groups.map(([g, os]) => (

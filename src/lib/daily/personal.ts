@@ -1,10 +1,16 @@
 // The signed-in reader's "Your watchlist" section. personalPart is pure (plain data in, section out) and
 // is what the tests cover; personalFor reads the stored data for one reader and calls it. Nothing here is
-// stored: the section is built per request and only for the latest edition.
+// stored: the section is built per request, for the latest edition and for older ones whose covered day is
+// still inside the days stored headlines are kept (dates.ts withinKeptDays), always as of the edition's own day.
 import { prisma } from "@/lib/prisma";
 import { crossedLevel } from "@/lib/brief/watchlist";
+import { basketWeights, runBacktest, slackDaysFor, splitHeld, type PricePoint } from "@/lib/baskets/backtest";
 import { basketStock } from "@/lib/baskets/industry";
+import { periodFigures } from "@/lib/baskets/periods";
 import { targetWeights } from "@/lib/baskets/rebalance";
+import { onBenchWindow } from "@/lib/baskets/run";
+import type { WeightScheme } from "@/lib/baskets/strategy";
+import { BENCHMARKS } from "@/lib/sector-content/benchmarks";
 import { getSector } from "@/lib/sector-content";
 import { companySlug } from "@/lib/sector-content/companies";
 import { editionDateFor } from "./dates";
@@ -12,7 +18,7 @@ import { readBars } from "./build";
 import { signedPct, timeIst } from "./format";
 import { isNewHigh, isNewLow, type Bar } from "./tape";
 import { monthMovePct } from "./stories";
-import type { AheadItem, EditionRow, PersonalAlert, PersonalPart, PersonalStock, SizedFiling, Story } from "./types";
+import type { AheadItem, EditionRow, PersonalAlert, PersonalBasket, PersonalPart, PersonalStock, SizedFiling, Story } from "./types";
 
 export const EMPTY_LINE = "Add stocks to your watchlist and they show up here each morning.";
 
@@ -41,9 +47,13 @@ export type PersonalInput = {
   headlines: Story[];
   /** The reader's followed industries with D's move from the edition itself (null when not stored); retired ones already left out. */
   follows: { slug: string; ret: number | null }[];
-  baskets: { name: string; ret: number | null }[];
-  /** Dated items for the next 14 days (market-wide and company); filtered to saved stocks here. */
+  baskets: PersonalBasket[];
+  /** The session the baskets' 1-week and 1-month returns end on (the last Nifty 50 close on or before D); null when not known. */
+  basketsAsOf?: string | null;
+  /** Dated items for the 14 days from the edition's date (market-wide and company); filtered to saved stocks here. */
   ahead: AheadItem[];
+  /** An edition that is not the newest: the reader's watchlist is today's, the figures the edition's. */
+  past?: boolean;
 };
 
 const pctMove = (from: number, to: number) => ((to - from) / from) * 100;
@@ -151,8 +161,12 @@ export function personalPart(input: PersonalInput, editionDate: string = edition
 
   // A closed day has no day move for anything; the edition says when the last close was.
   const industries = input.marketDay ? input.follows : input.follows.map((f) => ({ slug: f.slug, ret: null }));
-  const baskets = input.marketDay ? input.baskets : input.baskets.map((b) => ({ name: b.name, ret: null }));
-  return { empty: false, alerts, stocks, news, industries, baskets, ahead };
+  const basketsAsOf = input.basketsAsOf ?? null;
+  // The 1-week and 1-month returns end on the last session on or before D. On a market day that must be D
+  // itself: while the index's close for D is not stored they are left out rather than shown a day short.
+  const dated = basketsAsOf != null && (!input.marketDay || basketsAsOf === day);
+  const baskets = input.baskets.map((b) => ({ name: b.name, ret: input.marketDay ? b.ret : null, week: dated ? b.week : null, month: dated ? b.month : null }));
+  return { empty: false, alerts, stocks, news, industries, baskets, basketsAsOf: dated ? basketsAsOf : null, ahead, ...(input.past ? { past: true } : {}) };
 }
 
 /**
@@ -191,6 +205,56 @@ export function basketDayMove(weights: Map<string, number>, bars: Map<string, Ba
   return prevValue > 0 ? round2(pctMove(prevValue, dayValue)) : null;
 }
 
+export type BasketPeriods = { week: number | null; month: number | null; asOf: string | null };
+const NO_PERIODS: BasketPeriods = { week: null, month: null, asOf: null };
+/** The store's 1M range: closes from this many days back (prices/bars.ts). */
+const MONTH_DAYS = 31;
+
+/**
+ * A held basket's 1-week and 1-month returns, %, up to the last session on or before `day`, worked the way
+ * the app's basket backtest works its 1M range (baskets/run.ts backtestBasket) and cuts 1W from it
+ * (baskets/periods.ts): every stock's closes for the 31 days to `day` put on the Nifty 50's window
+ * (onBenchWindow), bought on its first day at the basket's saved weighting and held (runBacktest; market cap
+ * weights moved back to that day), then read over the Nifty's window for each period (periodFigures).
+ * `asOf` is the window's last day. Null when the index has under two closes, or when any stock is one the
+ * backtest would leave out (not covered, no closes, listed inside the month): never a partial basket's figure.
+ */
+export function basketPeriodReturns(
+  stocks: { ticker: string; mcapCr: number | null; known?: boolean }[],
+  scheme: WeightScheme,
+  custom: Record<string, number> | undefined,
+  bars: Map<string, Bar[]>,
+  nifty: Bar[],
+  day: string,
+): BasketPeriods {
+  const from = new Date(Date.parse(`${day}T00:00:00Z`) - MONTH_DAYS * DAY_MS).toISOString().slice(0, 10);
+  const inMonth = (list: Bar[]): PricePoint[] => list.filter((b) => b.day >= from && b.day <= day && b.close > 0).map((b) => ({ t: b.day, c: b.close }));
+  const bench = inMonth(nifty);
+  if (bench.length < 2) return NO_PERIODS;
+  const asOf = bench[bench.length - 1].t;
+  if (!stocks.length || stocks.some((s) => s.known === false)) return { ...NO_PERIODS, asOf };
+  const calendar = bench.map((p) => p.t);
+  const series = stocks.map((s) => onBenchWindow(inMonth(bars.get(s.ticker) ?? []), calendar, "1M"));
+  const slack = slackDaysFor("1M");
+  const caps = basketWeights(stocks, "mcap");
+  let weights: Map<string, number>;
+  if (scheme === "equal" || scheme === "mcap") weights = basketWeights(stocks, scheme);
+  else {
+    // Custom weighs only the stocks actually held, as the backtest does.
+    const { held } = splitHeld(stocks.map((s, i) => ({ ticker: s.ticker, weight: 1, points: series[i] })), slack);
+    weights = targetWeights(held.map((h) => ({ ticker: h.ticker, mcapCr: caps.get(h.ticker) ?? null })), scheme, custom);
+  }
+  const input = stocks.map((s, i) => ({ ticker: s.ticker, weight: weights.get(s.ticker) ?? 1, points: series[i] }));
+  const bt = runBacktest(input, slack, scheme === "mcap" ? { capWeights: true } : {});
+  // A stock set to 0% in a custom weighting is not held by choice; any other stock left out makes it a different basket.
+  if (!bt.points.length || bt.excluded.some((x) => x.reason !== "zero")) return { ...NO_PERIODS, asOf };
+  const pct = (period: "1W" | "1M") => {
+    const ret = periodFigures(bt.points, bench, period)?.ret;
+    return ret != null && Number.isFinite(ret) ? round2(ret) : null;
+  };
+  return { week: pct("1W"), month: pct("1M"), asOf };
+}
+
 // ---- Reading (stored data only; verified by the type checker, not by unit tests) ----
 
 const dayDate = (d: string) => new Date(`${d}T00:00:00Z`);
@@ -198,7 +262,7 @@ const istWindow = (d: string) => ({ gte: new Date(`${d}T00:00:00+05:30`), lt: ne
 
 const MAX_BASKETS = 20;
 
-async function basketMoves(userId: string, day: string): Promise<{ name: string; ret: number | null }[]> {
+async function basketMoves(userId: string, day: string): Promise<{ rows: PersonalBasket[]; asOf: string | null }> {
   const rows = await prisma.basket.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
@@ -208,30 +272,45 @@ async function basketMoves(userId: string, day: string): Promise<{ name: string;
   const tickers = [...new Set(rows.flatMap((b) => b.items.map((i) => i.ticker)))];
   const from = new Date(Date.parse(`${day}T00:00:00Z`) - 45 * DAY_MS).toISOString().slice(0, 10);
   // Price store only: no Yahoo on this path.
-  const bars = await readBars(tickers, from, day);
-  return rows.map((b) => {
-    const stocks = b.items.map((i) => ({ ticker: i.ticker, mcapCr: basketStock(i.ticker)?.mcapCr ?? null, weight: i.weight }));
+  const nifty = BENCHMARKS.nifty50.symbol;
+  const bars = await readBars([...tickers, nifty], from, day);
+  const index = bars.get(nifty) ?? [];
+  let asOf: string | null = null;
+  const out = rows.map((b) => {
+    const stocks = b.items.map((i) => {
+      const s = basketStock(i.ticker);
+      return { ticker: i.ticker, mcapCr: s?.mcapCr ?? null, weight: i.weight, known: s != null };
+    });
     // As the basket's own page reads it: custom weights win, then market cap, else equal.
     const custom = b.customWeighting ? Object.fromEntries(stocks.filter((x) => x.weight != null).map((x) => [x.ticker, x.weight!])) : undefined;
     const scheme = b.customWeighting ? "custom" : b.weighting === "MCAP" ? "mcap" : "equal";
-    return { name: b.name, ret: basketDayMove(targetWeights(stocks, scheme, custom), bars, day) };
+    const periods = basketPeriodReturns(stocks, scheme, custom, bars, index, day);
+    asOf ??= periods.asOf;
+    return { name: b.name, ret: basketDayMove(targetWeights(stocks, scheme, custom), bars, day), week: periods.week, month: periods.month };
   });
+  return { rows: out, asOf };
 }
 
-/** One reader's section for the (latest) edition `e`: read per request from stored data (no network), never cached across readers. Null (logged) when any read fails. */
-export async function personalFor(userId: string, e: EditionRow): Promise<PersonalPart | null> {
+/**
+ * One reader's section for the published edition `e`: read per request from stored data (no network), never
+ * cached across readers. Every figure is as of `e`'s covered day. `past` marks an edition that is not the
+ * newest: the watchlist, follows and baskets are the reader's as they are now. Null (logged) when any read fails.
+ */
+export async function personalFor(userId: string, e: EditionRow, opts: { past?: boolean } = {}): Promise<PersonalPart | null> {
   try {
-    return await readPersonal(userId, e);
+    return await readPersonal(userId, e, !!opts.past);
   } catch (err) {
     console.error("[daily] personal section failed", err);
     return null;
   }
 }
 
-async function readPersonal(userId: string, e: EditionRow): Promise<PersonalPart> {
-  const rows = await prisma.watchlist.findMany({ where: { userId }, orderBy: { addedAt: "asc" }, select: { priceAtAdd: true, company: { select: { ticker: true, name: true } } } });
+async function readPersonal(userId: string, e: EditionRow, past: boolean): Promise<PersonalPart> {
+  const rows = await prisma.watchlist.findMany({ where: { userId }, orderBy: { addedAt: "asc" }, select: { priceAtAdd: true, addedAt: true, company: { select: { ticker: true, name: true } } } });
   if (!rows.length) return { empty: true, line: EMPTY_LINE };
-  const saved = rows.map((r) => ({ ticker: r.company.ticker, slug: companySlug(r.company.ticker), name: r.company.name, priceAtAdd: Number(r.priceAtAdd) }));
+  // On an older edition a stock saved after the covered day has no "since added" on that day (0 reads as not known).
+  const savedBy = (r: (typeof rows)[number]) => !past || istDayOf(r.addedAt.getTime()) <= e.covers;
+  const saved = rows.map((r) => ({ ticker: r.company.ticker, slug: companySlug(r.company.ticker), name: r.company.name, priceAtAdd: savedBy(r) ? Number(r.priceAtAdd) : 0 }));
   const tickers = saved.map((s) => s.ticker);
   const from = new Date(Date.parse(`${e.covers}T00:00:00Z`) - 400 * DAY_MS).toISOString().slice(0, 10);
 
@@ -280,9 +359,12 @@ async function readPersonal(userId: string, e: EditionRow): Promise<PersonalPart
       late: e.data.late ?? { filings: [], headlines: [] },
       headlines,
       follows: followed,
-      baskets,
-      // The 14-day company dates stored by the build (no network here); an older edition without them falls back to its 7 days.
+      baskets: baskets.rows,
+      basketsAsOf: baskets.asOf,
+      // The 14-day company dates stored by the build (no network here), so on an older edition they count from
+      // that edition's date; an edition without them falls back to its 7 days.
       ahead: e.data.companyDates ?? e.data.ahead ?? [],
+      past,
     },
     e.editionDate,
   );

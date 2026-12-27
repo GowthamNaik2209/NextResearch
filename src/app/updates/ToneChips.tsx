@@ -13,6 +13,7 @@ export function ToneChips({
   sector,
   period,
   hideMoves,
+  watch,
   info,
 }: {
   counts: Record<Tone, number>;
@@ -21,6 +22,8 @@ export function ToneChips({
   period?: Period;
   /** Kept when the tone changes. */
   hideMoves?: boolean;
+  /** Kept too: the counts are then the watchlist companies' headlines. */
+  watch?: boolean;
   /** The view's "i", beside the row. */
   info?: ReactNode;
 }) {
@@ -43,7 +46,7 @@ export function ToneChips({
             {body}
           </span>
         ) : (
-          <Link key={c.label} href={updatesHref({ sector, view: "news", tone: c.tone, hideMoves, period })} scroll={false} aria-current={on ? "true" : undefined} className={OPTION}>
+          <Link key={c.label} href={updatesHref({ sector, view: "news", tone: c.tone, hideMoves, watch, period })} scroll={false} aria-current={on ? "true" : undefined} className={OPTION}>
             {body}
           </Link>
         );

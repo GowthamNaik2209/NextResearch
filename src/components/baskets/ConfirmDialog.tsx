@@ -51,7 +51,7 @@ export function ConfirmDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-sm border border-ink bg-bg p-0 text-ink backdrop:bg-black/40"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-sm border border-line bg-bg p-0 text-ink backdrop:bg-black/40"
     >
       <div className="flex flex-col gap-3 p-5">
         <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight text-ink">

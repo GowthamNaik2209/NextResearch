@@ -225,7 +225,7 @@ export function HeroSearch({ onDeep = false }: { onDeep?: boolean }) {
         />
       </div>
       {showList && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden border border-ink bg-bg">
+        <div className="absolute left-0 right-0 top-full z-30 mt-1.5 overflow-hidden border border-btn bg-bg">
         <ul id={listId} role="listbox" aria-label="Search results" className="max-h-[min(60vh,32rem)] overflow-y-auto overscroll-contain">
           {askable && question && askRow}
           {results.length === 0 && !question && (
@@ -267,7 +267,7 @@ export function HeroSearch({ onDeep = false }: { onDeep?: boolean }) {
           <button
             type="button"
             onClick={() => setAll(true)}
-            className="block min-h-10 w-full border-t border-ink px-4 py-2.5 text-left text-[13px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-accent"
+            className="block min-h-10 w-full border-t border-line px-4 py-2.5 text-left text-[13px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-accent"
           >
             Show all {matches.length} results
           </button>

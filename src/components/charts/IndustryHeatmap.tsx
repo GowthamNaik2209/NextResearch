@@ -54,7 +54,7 @@ export function IndustryActions({ lead, children, data, options }: { lead: React
             <span className="hidden sm:inline">Stock heatmap</span>
           </button>
         )}
-        {/* The page's own button is tablet and desktop only (the phone row stays at its few
+        {/* The pools' own button is tablet and desktop only (the phone row stays at its few
             buttons); the full-screen view itself works on phones too (the landing page links to it). */}
         {data.pools && (
           <button type="button" aria-haspopup="dialog" onClick={() => open("pools")} className={actionClass(false) + " max-sm:hidden"}>
@@ -62,7 +62,7 @@ export function IndustryActions({ lead, children, data, options }: { lead: React
           </button>
         )}
         {options.find((o) => o.slug === data.slug)?.pro && (
-          <button type="button" aria-haspopup="dialog" onClick={() => open("pro")} className={actionClass(false) + " max-sm:hidden"}>
+          <button type="button" aria-haspopup="dialog" onClick={() => open("pro")} className={actionClass(false)}>
             Pro tables
           </button>
         )}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { track } from "@/lib/analytics";
 import { buildXlsx } from "@/lib/xlsx";
 import { PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
-import { DEFAULT_PREF, applyTable, layerRows, nextProSort, type ProPref, type ProTableData } from "@/lib/protables/state";
+import { DEFAULT_PREF, applyTable, layerRows, nextProSort, phonePref, type ProPref, type ProTableData } from "@/lib/protables/state";
 import { formatCell } from "@/lib/protables/format";
 import { asOfLine, hasProjection, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
 import { useProPref } from "@/lib/protables/pref-store";
@@ -12,6 +12,7 @@ import { PROJECTION_DISCLAIMER } from "@/components/baskets/projection-view";
 import { StockLink } from "@/components/stock/StockLink";
 import { ProChips } from "./ProChips";
 import { ProMetricPicker } from "./ProMetricPicker";
+import { ProPhoneTable } from "./ProPhoneTable";
 
 // Pro tables: every listed covered company in one industry, with the figures the visitor picks as
 // columns (docs/superpowers/specs/2026-12-05-pro-tables-design.md). The data comes from
@@ -21,6 +22,17 @@ import { ProMetricPicker } from "./ProMetricPicker";
 // price statistics can still be in the works for a few minutes) it keeps asking once a minute, for up to 15 minutes. Chips and
 // sort are the visitor's one set (pref-store), so switching industry keeps them. With `layer` (the 3D
 // map's Compare companies) the table holds only that layer's companies, with their exposure there.
+// On a phone the same table is laid out for a narrow screen (ProPhoneTable): the page scrolls up and
+// down, the columns scroll sideways, the chips sit behind a Columns button, and a reader who has not
+// changed their set starts with four columns (phonePref).
+
+// The site's phone width, as SignalsGate's.
+const PHONE_QUERY = "(max-width: 639px)";
+function subscribePhone(onChange: () => void) {
+  const mq = window.matchMedia(PHONE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
 
 const cache = new Map<string, ProTableData>();
 const RETRY_MS = 10_000;
@@ -114,6 +126,7 @@ export function ProTablesView({
   layer = null,
   onWholeIndustry,
   allFirst = false,
+  stickyTop = 0,
 }: {
   slug: string;
   name: string;
@@ -121,15 +134,21 @@ export function ProTablesView({
   onWholeIndustry?: () => void;
   /** Open with every company showing: the filter chips keep their columns but leave nobody out, until the reader applies them or changes a filter chip (the industry page's "See all"). */
   allFirst?: boolean;
+  /** Phones: where the heading row stops as the page scrolls (the site header's height; 0 in the full-screen view). */
+  stickyTop?: number;
 }) {
-  const [pref, savePref] = useProPref();
+  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);
+  const [chipsOpen, setChipsOpen] = useState(false);
+  const [saved, savePref] = useProPref();
   const [unfiltered, setUnfiltered] = useState(allFirst);
+  const [reload, setReload] = useState(0);
+  const { data, fail, asking } = useProTable(slug, reload);
+  // Until the reader changes something, a phone shows its own shorter starting set.
+  const pref = useMemo(() => (phone && saved === DEFAULT_PREF ? phonePref(data?.rows ?? []) : saved), [phone, saved, data]);
   const setPref = (p: ProPref) => {
     if (filterKey(p) !== filterKey(pref)) setUnfiltered(false);
     savePref(p);
   };
-  const [reload, setReload] = useState(0);
-  const { data, fail, asking } = useProTable(slug, reload);
   const none = useMemo(() => noneHere(data), [data]);
   const inLayer = useMemo(() => layerRows(data?.rows ?? [], layer), [data, layer]);
   const table = useMemo(() => {
@@ -210,9 +229,14 @@ export function ProTablesView({
     // Fills the full view's body (min-h-0 down the chain, so nothing grows with the table): the table
     // box takes the height left over, at least 260 px, and scrolls both ways itself, which keeps the
     // header row and the company column fixed.
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className={phone ? "flex flex-col gap-3" : "flex min-h-0 flex-1 flex-col gap-3"}>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <ProMetricPicker pref={pref} onChange={setPref} none={none} className={BTN} />
+        {phone && (
+          <button type="button" aria-expanded={chipsOpen} aria-controls="pro-chips" onClick={() => setChipsOpen((o) => !o)} className={BTN}>
+            Columns ({columns.length})
+          </button>
+        )}
         <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN}>
           Reset
         </button>
@@ -257,15 +281,46 @@ export function ProTablesView({
           {note}
         </p>
       )}
-      <ProChips pref={pref} onChange={setPref} />
+      {phone ? (
+        chipsOpen && (
+          <div id="pro-chips" className="flex flex-col gap-2">
+            <p className="text-[13px] leading-snug text-ink-soft">Tap a chip to show or hide its column. Hold and drag a chip to move it.</p>
+            <ProChips pref={pref} onChange={setPref} />
+          </div>
+        )
+      ) : (
+        <ProChips pref={pref} onChange={setPref} />
+      )}
       {still && (
         <p role="status" className="text-[13px] text-ink-soft">
           {still}
         </p>
       )}
 
+      {phone && data && total > 0 && (
+        <>
+          {columns.length > 2 && (
+            <p className="-mb-1 flex items-center justify-between gap-3 text-[13px] text-ink-soft">
+              <span>Swipe the table sideways for more columns</span>
+              <span aria-hidden className="text-base leading-none text-ink">
+                &rarr;
+              </span>
+            </p>
+          )}
+          <ProPhoneTable
+            key={slug}
+            rows={rows}
+            columns={columns}
+            sort={pref.sort}
+            onSort={sortBy}
+            stickyTop={stickyTop}
+            empty={`No covered company passes every filter (${filters.map((m) => `⏷ ${m.label}`).join(" + ")}). Open Columns and hide a ⏷ chip to see more.`}
+          />
+        </>
+      )}
       {/* Keyed by industry, so switching starts the box at the top left. */}
-      <div key={slug} className="relative min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain border-b border-line bg-bg">
+      {!(phone && data && total > 0) && (
+      <div key={slug} className={"relative border-b border-line bg-bg " + (phone ? "" : "min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain")}>
         {!data ? (
           <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center text-sm text-ink-soft">
             {fail === "missing" ? (
@@ -339,6 +394,7 @@ export function ProTablesView({
           </table>
         )}
       </div>
+      )}
 
       <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] leading-snug text-ink-soft">
         <span>
@@ -346,7 +402,7 @@ export function ProTablesView({
             ? `${asOfLine(data.asOf)}. Price and technical readings are on the last close.${hasProjection(columns) ? ` ${PROJECTION_DISCLAIMER}` : ""}`
             : " "}
         </span>
-        <span>Scroll sideways for more columns · tap a name for its pop-up</span>
+        <span>{phone ? "Tap a company for its pop-up. Tap a ⚠ figure or a dotted blank to read its note." : "Scroll sideways for more columns · tap a name for its pop-up"}</span>
       </div>
     </div>
   );

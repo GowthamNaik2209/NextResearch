@@ -17,6 +17,8 @@ export function Hero({ slug }: { slug: string }) {
     <section className="on-deep">
       <div className="mx-auto grid max-w-page grid-cols-1 items-center gap-x-14 gap-y-10 px-5 pt-9 pb-11 sm:pt-12 sm:pb-14 lg:grid-cols-2 lg:py-14">
         <div className="flex min-w-0 flex-col gap-5">
+          {/* The small line above the headline (owner, 27 Dec 2026); it rises in after the typed opening. */}
+          <p style={rise(".1s")} className={`${OPENING_RISE} -mb-2 text-[15px] font-semibold tracking-wide text-accent`}>A research-first way to study Indian stocks</p>
           {/* Two lines at every width: on phones the size follows the screen, so the longer line fits a 320px one. */}
           <h1 className="font-display text-[clamp(1.9rem,9.6vw,2.375rem)] leading-[1.04] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-[clamp(2.75rem,4.6vw,4.15rem)] lg:leading-[1.02]">
             {SITE_HEADLINE}

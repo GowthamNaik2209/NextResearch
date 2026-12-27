@@ -84,7 +84,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
         )}
 
         {rows.length === 0 ? (
-          <div className="border border-line border-t-ink p-8 text-center">
+          <div className="border-t border-ink p-8 text-center">
             <p className="text-sm text-ink-soft">
               {follows.length > 0 ? "No companies saved yet." : "Nothing saved yet."} Open any{" "}
               <Link href="/#themes" className="text-ink underline underline-offset-4 hover:text-accent">
@@ -262,7 +262,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                   News from industries you follow
                 </h2>
                 <p className="mt-1 text-[13px]/[18px] text-ink-soft">You don&rsquo;t follow any industry yet.</p>
-                <div className="mt-3 border border-line border-t-ink px-5 py-6 text-sm text-ink-soft">
+                <div className="mt-3 border-t border-ink py-6 text-sm text-ink-soft">
                   Open any{" "}
                   <Link href="/#themes" className="text-ink underline underline-offset-4 hover:text-accent">
                     industry

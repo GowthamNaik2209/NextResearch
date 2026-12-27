@@ -58,7 +58,7 @@ export function CompanyIndex({ companies }: { companies: IndexCompany[] }) {
       )}
       {[...byLetter.entries()].map(([letter, list]) => (
         <section key={letter} id={`letter-${letter === "#" ? "num" : letter}`} className="scroll-mt-[190px] sm:scroll-mt-[150px]">
-          <h2 className="border-b-2 border-ink pb-1.5 font-display text-2xl font-semibold text-ink">{letter}</h2>
+          <h2 className="border-b border-ink pb-1.5 font-display text-2xl font-semibold text-ink">{letter}</h2>
           <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((c) => (
               <li key={c.slug} className="border-b border-line py-2.5">

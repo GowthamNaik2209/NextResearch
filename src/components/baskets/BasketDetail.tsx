@@ -1285,7 +1285,7 @@ export function BasketDetail(p: BasketDetailProps) {
         </svg>
       </button>
       {fullAt === s.ticker && (
-        <span role="status" className="absolute left-full top-1/2 z-10 ml-2 w-52 -translate-y-1/2 rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] leading-snug text-ink">
+        <span role="status" className="absolute left-full top-1/2 z-10 ml-2 w-52 -translate-y-1/2 rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] leading-snug text-ink">
           {LINES_FULL}
         </span>
       )}
@@ -1399,7 +1399,7 @@ export function BasketDetail(p: BasketDetailProps) {
                   onClick={() => setWeightsOpen(false)}
                   disabled={!weightsOk}
                   title={!weightsOk ? "Make the weights total 100% first" : undefined}
-                  className="btn btn-sm border-ink font-semibold"
+                  className="btn btn-sm font-semibold"
                 >
                   Done
                 </button>
@@ -1691,7 +1691,7 @@ export function BasketDetail(p: BasketDetailProps) {
       {!canEdit && note && (
         // Over the page at the foot of the screen, so it is seen wherever the reader has scrolled
         // and nothing moves. Goes by itself after a few seconds, or with its ×.
-        <div role="status" className="fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-50 flex items-start gap-3 rounded-sm border border-ink bg-bg px-3 py-2 text-sm text-ink sm:left-auto sm:max-w-sm">
+        <div role="status" className="fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-50 flex items-start gap-3 rounded-sm border border-btn bg-bg px-3 py-2 text-sm text-ink sm:left-auto sm:max-w-sm">
           <span className="min-w-0 flex-1">{note}</span>
           <button type="button" onClick={() => setNote(null)} aria-label="Dismiss" className="tap-target -m-1 flex-none p-1 text-ink-soft hover:text-ink">
             <svg aria-hidden width="10" height="10" viewBox="0 0 12 12">
@@ -2371,7 +2371,7 @@ function MoreMenu({ items }: { items: { label: string; onSelect: () => void; dan
         </svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-sm border border-ink bg-bg p-1">
+        <div role="menu" className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-sm border border-btn bg-bg p-1">
           {items.map((it) => (
             <button
               key={it.label}
@@ -2571,7 +2571,7 @@ function StockPicker({
         {open && (
           <div
             id={listId}
-            className="absolute inset-x-0 top-full z-20 mt-1 rounded-sm border border-ink bg-bg p-3 sm:left-auto sm:w-[min(28rem,100%)]"
+            className="absolute inset-x-0 top-full z-20 mt-1 rounded-sm border border-btn bg-bg p-3 sm:left-auto sm:w-[min(28rem,100%)]"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="min-w-0 truncate text-[13px] font-semibold text-ink-soft">{listName}</span>

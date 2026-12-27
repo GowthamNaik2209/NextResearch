@@ -73,7 +73,7 @@ export const metadata: Metadata = {
   keywords: [
     "thematic research India",
     "thematic investing India",
-    "theme stocks India",
+    "industry stocks India",
     "Indian stock market research",
     "supply chain stocks India",
     "sector analysis India",

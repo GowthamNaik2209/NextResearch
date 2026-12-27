@@ -24,6 +24,12 @@ export const isLate = (s: { points: PricePoint[] }, start: string, slackDays: nu
 const monthOf = (t: string) => t.slice(0, 7);
 const quarterOf = (t: string) => `${t.slice(0, 4)}Q${Math.floor((Number(t.slice(5, 7)) - 1) / 3)}`;
 
+/**
+ * Whether a calendar rule rebalances on the bar `t`, the one after `prev`: the first bar of a new
+ * month or quarter. The signal baskets' slot walk (signals/basket.ts) reads its dates here too.
+ */
+export const newPeriod = (rule: RebalanceRule, t: string, prev: string) => (rule === "monthly" ? monthOf(t) !== monthOf(prev) : rule === "quarterly" ? quarterOf(t) !== quarterOf(prev) : false);
+
 export type WalkResult = { points: PricePoint[]; holdings: BacktestHolding[]; turnover: number; trades: number; rebalances: Rebalance[] };
 
 /**
@@ -103,9 +109,7 @@ export function walkShares(held: HeldInput[], slackDays: number, rule: Rebalance
       cash[i] = 0;
     }
     const goal = targetAt(price);
-    const due =
-      d > 0 &&
-      (rule === "monthly" ? monthOf(t) !== monthOf(dates[d - 1]) : rule === "quarterly" ? quarterOf(t) !== quarterOf(dates[d - 1]) : rule === "drift" ? drifted : false);
+    const due = d > 0 && (rule === "drift" ? drifted : newPeriod(rule, t, dates[d - 1]));
     if (due) {
       // A rebalance: every stock back to its target (a share still waiting stays in cash).
       let moved = 0;
