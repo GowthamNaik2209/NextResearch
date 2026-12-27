@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, afterEach, test } from "node:test";
-import { cleanSource, feedCompanies, formatNewsDate, getCompanyNews, getLatestNews, isAbout, isCompanyHeadline, isListHeadline, parseGoogleNewsRss } from "./news";
+import { NOISE_TITLE, cleanSource, isStoryHeadline, feedCompanies, formatNewsDate, getCompanyNews, getLatestNews, isAbout, isCompanyHeadline, isListHeadline, parseGoogleNewsRss } from "./news";
 import { newsAgeLabel } from "./news-date";
 import { listCompanyMetrics } from "@/lib/sector-content/insights";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
@@ -2099,4 +2099,178 @@ test("isAbout knows PRISM by its OYO name, and not Prism Johnson or a prism", ()
   const prism = { name: "PRISM (OYO)", ticker: "PRISMOYO" };
   for (const h of ["Oyo opens 100 hotels in UP", "Oravel Stays shares hit upper circuit", "PRISM shares rise 5% after Q3 results", "OYO parent PRISM lists at a premium"]) assert.ok(isAbout(h, prism), h);
   for (const h of ["Prism Johnson Q2 profit rises", "Prism Johnson shares rise on order", "Seeing the budget through a new prism"]) assert.ok(!isAbout(h, prism), h);
+});
+
+// 27 Dec 2026, live Updates page: two stories about the NBA player Gary Trent Jr. sat under Trent. The news search
+// asks for the name beside "shares OR stock OR results OR order OR earnings", so a namesake's headline arrives
+// carrying those very words ("Laughing Stock", "Survey Results"): alone they are no evidence of the company.
+test("a company named by an ordinary word or a person's name needs its own business around the name", () => {
+  const trent = { name: "Trent", ticker: "TRENT" };
+  // Ordinary company news with no market term still belongs to the company when the name stands alone.
+  const titan = { name: "Titan Company", ticker: "TITAN" };
+  for (const h of ["Titan appoints Ajoy Chawla as managing director", "Titan opens 50 new stores in Middle East", "Titan to acquire majority in Damas", "Titan festive sales rise 20%"]) assert.ok(isAbout(h, titan), h);
+  assert.ok(isAbout("Sobha launches luxury project in Gurugram", { name: "Sobha", ticker: "SOBHA" }));
+  assert.ok(isAbout("Raymond demerger gets NCLT nod", { name: "Raymond", ticker: "RAYMOND" }));
+  assert.ok(isAbout("Gail to set up petrochemical plant", { name: "GAIL (India)", ticker: "GAIL" }));
+  assert.ok(!isAbout("Gary Trent Jr. launches new sneaker line", trent));
+  assert.ok(isCompanyHeadline("Tata Consultancy Services (NS:TCS) wins $1 bn deal", { name: "Tata Consultancy Services", ticker: "TCS" }, "Investing.com"));
+  // The retailer's "growth engine" is its own; a jet engine is Rolls-Royce's Trent.
+  assert.ok(isAbout("Zudio remains the growth engine as Trent Q2 profit rises 20%", trent));
+  assert.ok(!isAbout("Airline orders 35 Trent XWB engines in $2 billion deal", trent));
+  const stock = "Gary Trent Jr. Becomes Laughing Stock of NBA After Scoreless Trail Blazers Debut";
+  const survey = "Bucks Reacts Survey Results: Gary Trent Jr. Punishment Deemed Fair";
+  assert.equal(isAbout(stock, trent), false, stock);
+  assert.equal(isAbout(survey, trent), false, survey);
+  // The outlets too: sports sites whose names run the word together or never say "sports".
+  assert.equal(isCompanyHeadline("Trent stock rises after strong quarter", trent, "EssentiallySports"), false);
+  assert.equal(isCompanyHeadline("Trent stock rises after strong quarter", trent, "Brew Hoop"), false);
+  assert.equal(isCompanyHeadline("Trent stock rises after strong quarter", trent, "Mint"), true);
+  // A transport trade paper is not a sports outlet.
+  assert.equal(isCompanyHeadline("Trent stock rises after strong quarter", trent, "Transport Topics"), true);
+  check([
+    // People named Trent, with the search's own words in the headline.
+    ["Gary Trent Jr. stock rising after 30-point night for Bucks", "Trent", "TRENT", false],
+    ["Gary Trent stock rising after 30-point night for Bucks", "Trent", "TRENT", false],
+    ["Gary Trent Becomes Laughing Stock of NBA", "Trent", "TRENT", false],
+    ["Trent Williams contract talks: 49ers star wants new deal", "Trent", "TRENT", false],
+    ["Trent Boult's results with the new ball earn him a fresh contract", "Trent", "TRENT", false],
+    ["Trent Alexander-Arnold's stock falls at Real Madrid after injury", "Trent", "TRENT", false],
+    ["Trent Reznor takes stock of Nine Inch Nails tour results", "Trent", "TRENT", false],
+    ["Trent Grisham earnings: what the Yankees outfielder made in 2026", "Trent", "TRENT", false],
+    ["Trent Bridge Test: England order collapses on day two", "Trent", "TRENT", false],
+    // The company: its own form, the market's words bound to its name, or its brands.
+    ["Trent shares rise 4% after Q2 results beat estimates", "Trent", "TRENT", true],
+    ["Trent Ltd Q2 profit rises", "Trent", "TRENT", true],
+    ["Zudio owner Trent shares jump", "Trent", "TRENT", true],
+    ["Trent Q3 update: revenue grows 17%, Zudio adds 48 stores", "Trent", "TRENT", true],
+    ["Trent stock falls 8% as growth slows", "Trent", "TRENT", true],
+    ["Why Trent stock is down 40% from its peak", "Trent", "TRENT", true],
+    ["Trent's results disappoint the Street", "Trent", "TRENT", true],
+    ["Trent net profit rises 12% on festive demand", "Trent", "TRENT", true],
+    ["Noel Tata-led Trent posts 20% revenue growth", "Trent", "TRENT", true],
+    ["Trent opens 30 new Westside stores in the December quarter", "Trent", "TRENT", true],
+    ["Trent share price today: stock hits 52-week low", "Trent", "TRENT", true],
+    ["LIC raises stake in Trent to 5.1%", "Trent", "TRENT", true],
+    ["Trent Limited board approves fund raise", "Trent", "TRENT", true],
+    // Titan: the jeweller and watch maker, not the moon, the anime, the submersible or companies abroad.
+    ["Titan shares jump on Tanishq sales", "Titan Company", "TITAN", true],
+    ["Titan Company Q3 update: jewellery business grows 26%", "Titan Company", "TITAN", true],
+    ["Titan Q2 profit rises 59% to Rs 1,120 crore", "Titan Company", "TITAN", true],
+    ["Titan launches new Sonata watches for festive season", "Titan Company", "TITAN", true],
+    ["Titan stock hits record high as gold demand holds", "Titan Company", "TITAN", true],
+    ["Attack on Titan creator takes stock of the series' final results", "Titan Company", "TITAN", false],
+    ["NASA's Dragonfly mission to Titan passes key review; contract awarded", "Titan Company", "TITAN", false],
+    ["Titan International stock falls after Q3 results miss", "Titan Company", "TITAN", false],
+    ["Titan Machinery earnings: revenue drops as farm demand weakens", "Titan Company", "TITAN", false],
+    ["Clash of the Titans: order of play for the semi-finals", "Titan Company", "TITAN", false],
+    // Page Industries goes by its full name: a person or a web page is never enough.
+    ["Page Industries Q2 profit rises", "Page Industries", "PAGEIND", true],
+    ["Jockey India maker's stock gains 3%", "Page Industries", "PAGEIND", true],
+    ["Larry Page sells Alphabet stock worth $100 million", "Page Industries", "PAGEIND", false],
+    ["Results page for Class 12 exams goes live", "Page Industries", "PAGEIND", false],
+    // Other word-named companies: real order wins and results still match, the word alone does not.
+    ["Skipper bags ₹740 crore transmission tower orders", "Skipper", "SKIPPER", true],
+    ["Skipper wins new orders worth Rs 1,135 crore from Power Grid", "Skipper", "SKIPPER", true],
+    ["Skipper bags transmission tower order from Power Grid", "Skipper", "SKIPPER", true],
+    ["Skipper order book crosses Rs 8,000 crore", "Skipper", "SKIPPER", true],
+    ["Skipper Rohit Sharma takes stock of batting order after results", "Skipper", "SKIPPER", false],
+    ["Astral profit falls 10% on weak pipe demand", "Astral", "ASTRAL", true],
+    ["Astral projection: do the results stand up to science?", "Astral", "ASTRAL", false],
+    ["Prince Harry takes stock of Invictus Games results", "Prince Pipes and Fittings", "PRINCEPIPE", false],
+    ["Gabriel Jesus contract: Arsenal striker's stock rises", "Gabriel India", "GABRIEL", false],
+    ["Gabriel India shares jump 5% on order win", "Gabriel India", "GABRIEL", true],
+  ]);
+});
+
+// Found by running the old and new rules over a month of live headlines for every covered company (27 Dec 2026):
+// the same fault as Trent's, in the feeds of other companies whose name is also a person's. All from the live feed.
+test("other names that are also a person's: Raymond James, Cesc Fabregas, people named Gail, Nava, Sobha or Emami", () => {
+  check([
+    ["Raymond shares extend rally for second day on aerospace unit's quality authorisation", "Raymond", "RAYMOND", true],
+    ["Raymond Ltd. Share Price rises 5.24% amid valuation focus", "Raymond", "RAYMOND", true],
+    ["Raymond shareholders approve name change with 99.99% support", "Raymond", "RAYMOND", true],
+    ["Raymond Aerospace Unit Secures Quality Approval From Top US Aerospace Company", "Raymond", "RAYMOND", true],
+    ["Raymond Realty Q2 pre-sales rise 30%", "Raymond", "RAYMOND", false],
+    ["NVIDIA stock rating reiterated by Raymond James amid China chip probe", "Raymond", "RAYMOND", false],
+    ["Raymond James downgrades Alaska Air Group to Market Perform", "Raymond", "RAYMOND", false],
+    ["Is Raymond James Financial (RJF) Below Fair Value After Its $2b Buyback?", "Raymond", "RAYMOND", false],
+    ["Ceribell CTO Raymond Woo sells $94,264 in company stock", "Raymond", "RAYMOND", false],
+    ["Xenora Minerals Director Raymond Shorrocks Acquires 1,000,000 Shares at Average $0.2129", "Raymond", "RAYMOND", false],
+    ["Raymond Jacobsen – FIDE rating, tournaments and results", "Raymond", "RAYMOND", false],
+    ["CESC Limited closes 1.4 GWp ReNew deal after delays", "CESC", "CESC", true],
+    ["CESC subsidiary wins 215 MW round-the-clock renewable power award", "CESC", "CESC", true],
+    ["How Cesc Fabregas' Como went from a €1 million to a €1 billion valuation in fewer than 10 years", "CESC", "CESC", false],
+    ["Cesc Fabregas says his Spain election comments a ‘controversy with no reason to exist’", "CESC", "CESC", false],
+    ["Milan vs Como: The tactics board - Amorim and Cesc play out a cerebral stalemate at the San Siro", "CESC", "CESC", false],
+    ["GAIL declares Rs 5 interim dividend for FY27; fixes December 22 as record date", "GAIL (India)", "GAIL", true],
+    ["New pipeline networks, easing gas prices offer positive triggers for GAIL", "GAIL (India)", "GAIL", true],
+    ["Gail’s full-year sales spike despite rising costs", "GAIL (India)", "GAIL", false],
+    ["Gail Simmons Shares the Top Five Things You Can Do to Be the Best Guest", "GAIL (India)", "GAIL", false],
+    ["Nava PAT Jumps 116%; Dividend at Record High", "Nava", "NAVA", true],
+    ["Nava Ltd resumes operations at 150 MW Paloncha power plant", "Nava", "NAVA", true],
+    ["Giovanni Nava", "Nava", "NAVA", false],
+    ["Cristian Nava to Help Coach New Mexico United Winter Camp", "Nava", "NAVA", false],
+    ["Ahmedabad's ₹4.67-Crore Nava Vadaj Sports Complex to Be Leased", "Nava", "NAVA", false],
+    ["Navamedic ASA Market Cap – OSL:NAVA", "Nava", "NAVA", false],
+    ["Sobha stock gets legal relief in Sobha Arena tribunal ruling", "Sobha", "SOBHA", true],
+    ["Realty index surges 4%; Oberoi, Sobha, Lodha up 5%; DLF nears 52-week high", "Sobha", "SOBHA", true],
+    ["Phoenix Mills vs Sobha Share: Q2 FY27 Compared", "Sobha", "SOBHA", true],
+    ["Trade Spotlight: How should you trade Larsen and Toubro, Hindustan Aeronautics, Mankind Pharma, Sobha,...", "Sobha", "SOBHA", true],
+    ["PM Modi Pays Tribute to Sobha Singh on 125th Birth Anniversary, Recalls Iconic Sikh Guru Portraits", "Sobha", "SOBHA", false],
+    ["Sobha Singh Market Performance: Price Trends & Analytics", "Sobha", "SOBHA", false],
+    ["MoS Sobha Karandlaje urges Karnataka Governor to block Societies Bill that targets RSS", "Sobha", "SOBHA", false],
+    ["Sobha Realty partners with NEOPAY to enhance digital payment experience across its growing UAE operations", "Sobha", "SOBHA", false],
+    ["Emami promoters release pledged shares with Standard Chartered", "Emami", "EMAMILTD", true],
+    ["Emami forays into compressed biogas sector, plans to invest ₹2,000 cr", "Emami", "EMAMILTD", true],
+    ["New Quick Commerce Winners? Goldman Sachs Sees Marico, Tata Consumer And Emami As Key Players", "Emami", "EMAMILTD", true],
+    ["Warri delineation: Ayiri Emami accuses INEC of disobeying Tinubu", "Emami", "EMAMILTD", false],
+    ["WARRI CRISIS: Emami faults INEC over mock election", "Emami", "EMAMILTD", false],
+    ["Form 4 SoundHound AI Inc: Majid Emami (10% Owner, CSO & SVP, Engineering) For: 15 December", "Emami", "EMAMILTD", false],
+    ["Redington Share Review: Sales Up 48%, Profit Up 40%", "Redington", "REDINGTON", true],
+    ["Family files suit against Redington Beach over boat access for daughter with disabilities", "Redington", "REDINGTON", false],
+    ["Redington High School (Wasilla, AK) Basketball", "Redington", "REDINGTON", false],
+  ]);
+  // Sports outlets whose names run the word in, and quotes on exchanges abroad.
+  assert.equal(isCompanyHeadline("Nava Ltd schedules investor meet", { name: "Nava", ticker: "NAVA" }, "FloWrestling"), false);
+  assert.equal(isCompanyHeadline("Sparc AI Inc. (CSE:SPAI) in Focus: What the S&P/TSX and TSXV Market Turnaround Means for Investors", { name: "SPARC", ticker: "SPARC" }, "kalkine.ca"), false);
+  assert.equal(isCompanyHeadline("Etteplan Oyj (STU:EPL) Stock Price & 30 Year Financial Data", { name: "EPL", ticker: "EPL" }, "GuruFocus"), false);
+  // India's own exchanges, however the quote writes them, are not "abroad".
+  assert.equal(isCompanyHeadline("Kaynes Technology India (NSEI:KAYNES) Stock Looks Pricey On Earnings Alone", { name: "Kaynes Technology India", ticker: "KAYNES" }, "Simply Wall St"), true);
+  assert.equal(isCompanyHeadline("JSW Cement Limited (NSE:JSWCEMENT) Receives ₹2.21 Crore ITC Demand Order, Plans Appeal", { name: "JSW Cement", ticker: "JSWCEMENT" }, "Kalkine"), true);
+});
+
+// Dec 2026: a chart site's data pages for Indian listings and trading-tip lines reached the Updates feed.
+test("a symbol data page and a trading tip are never headlines", () => {
+  const kaynes = { name: "Kaynes Technology India", ticker: "KAYNES" };
+  const xml = (titles: string[]) =>
+    `<rss><channel>${titles.map((t, i) => `<item><title>${t} - TradingView</title><link>https://example.com/${i}</link><pubDate>Sat, 26 Dec 2026 06:00:00 GMT</pubDate><source url="https://www.tradingview.com">TradingView</source></item>`).join("")}</channel></rss>`;
+  const now = Date.parse("2026-12-27T00:00:00Z");
+  const kept = parseGoogleNewsRss(xml(["Kaynes Technology India Ltd Market Cap – NSE:KAYNES", "Reliance Industries Ltd Stock Price and Chart — BSE:500325", "Kaynes Technology wins Rs 500 crore order from a European client"]), now).map((h) => h.headline);
+  assert.deepEqual(kept, ["Kaynes Technology wins Rs 500 crore order from a European client"]);
+  for (const h of ["Kaynes Technology India Ltd Market Cap – NSE:KAYNES", "Kaynes Technology India Ltd Market Cap - NSE:KAYNES", "KAYNES Financials | BSE:543664"]) assert.ok(!isCompanyHeadline(h, kaynes, "TradingView"), h);
+  assert.ok(!isStoryHeadline("Carlsberg India Limited Earnings and Revenue – BSE:CARLINDIA", "TradingView"));
+  assert.ok(isStoryHeadline("Just 0.2% of investors drive over 80% of NSE cash market turnover", "Business Standard"));
+  // The exchange named in a story's brackets is still the company's news.
+  assert.ok(isCompanyHeadline("Kaynes Technology (NSE:KAYNES) wins Rs 500 crore order", kaynes, "Mint"));
+
+  const paytm = { name: "One 97 Communications (Paytm)", ticker: "PAYTM" };
+  for (const h of ["stock of the day sell paytm futures buy pvr inox cash", "Stocks of the day: Paytm, PVR Inox", "Sell Paytm futures, buy PVR Inox cash: analysts", "Intraday tips: Paytm in focus"]) {
+    assert.ok(NOISE_TITLE.test(h), h);
+    assert.ok(!isCompanyHeadline(h, paytm, "Economic Times"), h);
+  }
+  // Selling a business, or paying cash, is news.
+  for (const h of ["Paytm to sell its futures broking unit to Zerodha", "Paytm to buy back shares for Rs 850 crore in cash", "Paytm to sell entertainment ticketing business to Zomato for cash", "MCX launches futures on electricity"]) assert.ok(!NOISE_TITLE.test(h), h);
+});
+
+test("GST's input tax credit (ITC) is not ITC the company", () => {
+  const itc = { name: "ITC", ticker: "ITC" };
+  for (const h of [
+    "Dr Reddy's Receives GST Order Over Alleged Excess ITC Claim",
+    "Tata Steel gets Rs 890 crore GST demand over ineligible ITC",
+    "GST officers bust fake ITC racket worth Rs 200 crore",
+    "Zomato gets GST notice as department disputes ITC claims",
+    "Input tax credit: ITC rules eased for exporters",
+  ])
+    assert.ok(!isAbout(h, itc), h);
+  for (const h of ["ITC Q2 profit rises 4% on cigarette volumes", "ITC claims top spot in packaged foods", "ITC gets GST demand of Rs 50 crore", "ITC to acquire stake in a frozen foods maker"]) assert.ok(isAbout(h, itc), h);
 });

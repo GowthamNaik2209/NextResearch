@@ -25,6 +25,8 @@
 //      pressure" is Profit up. A guidance cut outweighs reported numbers (it is forward-looking).
 //   5. Company events: senior exits, pledges, stake sales / buys, orders, buy / sell calls and
 //      target changes, approvals, dividends / bonus / buyback / split, capex and capacity.
+//      An "order" from a court, tribunal, regulator or tax authority is a ruling, not a customer's
+//      order (see withoutLegalOrders): never "Order win", and amber "Legal order" when nothing else fits.
 //   6. Share-price moves (52-week high / low, circuits, "shares jump 5%"). These rank below
 //      company events: in "BEL falls despite â¹770 crore order" the order is the news.
 //   7. Routine items (neutral): hold calls, fundraise, board meeting, results date, earnings
@@ -84,7 +86,7 @@ const RELIEF: Rule[] = [
   [/\b(?:dismiss\w*|rejects?|junks?)\b[^;:]{0,30}'s (?:pleas?|petitions?|appeals?)\b/i, "neg", "Court case"],
   [new RegExp(String.raw`\b(?:eir|establishment inspection report|vai|voluntary action indicated)\b|\b(?:zero|nil|no) (?:${FDA} )?observations?\b|${FDA} (?:inspection )?(?:clears|clean chit)`, "i"), "pos", "USFDA clearance"],
   [/\b(?:tax|gst|demand|penalty)\b[^;:]{0,30}\b(?:cut|reduced|quashed|dropped|waived|set aside|stayed)\b/i, "pos", "Tax relief"],
-  [/\bfavou?rable\b[^;:]{0,40}\b(?:order|ruling|verdict|judgment|judgement)\b|\b(?:sets? aside|scraps?|scrapped|quash\w*|stays?|stayed|halts?|halted|cancels?|cancell?ed|dismiss\w*|withdraws?|withdrawn|terminates?|closes)\b[^;:]{0,30}\b(?:insolvency|order|proceedings|demand|penalty|delisting|attachment|notice|charges|case|fir)\b|\bwins? (?:\S+ ){0,2}(?:case|appeal|arbitration|legal battle)\b|\b(?:court|legal|tax|interim) relief\b|\bwins relief\b|\b(?:reduces?|cuts?)\b[^;:]{0,20}\b(?:contingent )?liabilit\w+|\bdrops? (?:all )?(?:charges|case|probe|proceedings)\b|\bcharges? (?:dropped|quashed)\b|\bquash\w*|\bacquit\w*|\bclean chit\b|\bdismiss\w* (?:the )?(?:case|petition|plea|suit)\b|\b(?:revok\w+|withdraw\w*|lifts?|lifted)\b[^;:]{0,25}\b(?:closure|ban|suspension|curbs?)\b|\b(?:closure|ban|suspension|curbs?)\b[^;:]{0,15}\b(?:revoked|lifted|withdrawn)\b|\bwins? (?:case|appeal|arbitration|legal battle)\b|\bfavourable (?:ruling|order|verdict)\b/i, "pos", "Legal relief"],
+  [/\bfavou?rable\b[^;:]{0,40}\b(?:order|ruling|verdict|judgment|judgement)\b|\b(?:sets? aside|scraps?|scrapped|quash\w*|stays?|stayed|halts?|halted|cancels?|cancell?ed|dismiss\w*|withdraws?|withdrawn|revokes?|revoked|terminates?|closes)\b[^;:]{0,30}\b(?:insolvency|order|proceedings|demand|penalty|delisting|attachment|notice|charges|case|fir)\b|\bwins? (?:\S+ ){0,2}(?:case|appeal|arbitration|legal battle)\b|\b(?:court|legal|tax|interim) relief\b|\bwins relief\b|\b(?:reduces?|cuts?)\b[^;:]{0,20}\b(?:contingent )?liabilit\w+|\bdrops? (?:all )?(?:charges|case|probe|proceedings)\b|\bcharges? (?:dropped|quashed)\b|\bquash\w*|\bacquit\w*|\bclean chit\b|\bdismiss\w* (?:the )?(?:case|petition|plea|suit)\b|\b(?:revok\w+|withdraw\w*|lifts?|lifted)\b[^;:]{0,25}\b(?:closure|ban|suspension|curbs?)\b|\b(?:closure|ban|suspension|curbs?)\b[^;:]{0,15}\b(?:revoked|lifted|withdrawn)\b|\bwins? (?:case|appeal|arbitration|legal battle)\b|\bfavourable (?:ruling|order|verdict)\b/i, "pos", "Legal relief"],
 ];
 
 const TROUBLE: Rule[] = [
@@ -98,8 +100,8 @@ const TROUBLE: Rule[] = [
   [/\b(?:fraud\w*|scam|embezzl\w*|siphon\w*|irregularit\w+|misstat\w+|forensic audit)\b/i, "neg", "Fraud concern"],
   [/\bdefault(?:s|ed)?\b|\binsolven\w+|\bbankrupt\w*|\bliquidation\b|\bmissed (?:interest|coupon|loan) payments?\b/i, "neg", "Default or insolvency"],
   [/\bpenalt\w+|\bfined\b|\bfines\b|\bfine of\b|\bdisincentives?\b|\b(?:faces?|facing|potential|possible)\b[^;:]{0,25}\bfine\b|\bimposes? [^;:]{0,20}\bfine\b/i, "neg", "Penalty"],
-  [/\b(?:tax|gst|income tax|customs) (?:demand|notice|order)\b|\bdemand notice\b|\bshow[- ]cause\b/i, "neg", "Tax or legal notice"],
-  [/\b(?:sebi|rbi|cci|irdai|trai|dot|nhai|regulators?|pollution control board|gpcb|mpcb|cpcb)\b[^;:]{0,40}\b(?:order|orders|action|curbs?|restrict\w*|bars?|barred|bans?|directs?|directions?|attach\w*|debar\w*)\b|\bregulatory (?:order|action)\b|\bremov\w+ [^;:]{0,40}\bfrom (?:the )?list\b|\bdelist\w*/i, "neg", "Regulatory action"],
+  [/\b(?:tax|gst|income tax|customs) (?:demand|notice|order)\b|\bdemand notice\b|\b(?:receives?|received|gets?|got|issued|served|faces?|slapped with)\b[^;:]{0,30}(?<!-)\b(?:demand|assessment|recovery) orders?\b|\bshow[- ]cause\b/i, "neg", "Tax or legal notice"],
+  [/\b(?:sebi|rbi|cci|irdai|trai|dot|nhai|fssai|dgca|regulators?|pollution control board|gpcb|mpcb|cpcb)\b[^;:]{0,40}\b(?:order|orders|action|curbs?|restrict\w*|bars?|barred|bans?|directs?|directions?|attach\w*|debar\w*)\b|\bregulatory (?:order|action)\b|\bremov\w+ [^;:]{0,40}\bfrom (?:the )?list\b|\bdelist\w*/i, "neg", "Regulatory action"],
   [/\bprobes?\b|\bprobed\b|\binvestigat\w+|\bscrutiny\b|\binquiry\b|\benquiry\b/i, "neg", "Probe"],
   [/\blawsuits?\b|\bsues\b|\bsued\b|\bclass action\b|\blitigation\b|\b(?:court|hc|tribunal|commission|forum)\b[^;:]{0,20}\b(?:orders?|directs?|asks?)\b|\bcourt to\b|\b(?:court|hc|tribunal|supreme court)\b[^;:]{0,15}\b(?:dismiss\w*|rejects?|junks?|refuses?)\b[^;:]{0,40}\b(?:pleas?|petitions?|appeals?)\b|\bloses? (?:an? |the )?(?:\w+ )?(?:appeal|case|arbitration|lawsuit)\b/i, "neg", "Court case"],
   [/\bfire (?:at|in|breaks|broke)\b|\bblaze\b|\bexplosion\b|\bblast at\b|\baccident at\b/i, "neg", "Fire or accident"],
@@ -129,7 +131,47 @@ const STAKE: Rule[] = [
   [/\b(?:buys?|bought|raises?|ups|hikes?|increases?|adds?|picks? up|boosts?|tops? up)\b[^;:]{0,30}\bstakes?\s+(?:in|to|by)\b|\b(?:buys?|bought|picks? up) [\d.]+% (?:stake|shares|equity)\b|\bstake (?:buy|hike|increase)\b|\bpromoters? (?:buys?|increases?|raises?|ups|hikes?)\b/i, "pos", "Stake buy"],
 ];
 
-// Regulatory or tax "orders" are not order wins; they are handled by the trouble rules above.
+// An order from a court, tribunal, regulator or tax authority is a ruling, not a customer's order: "Tata Steel
+// receives NCLT order copy approving Neelachal Ispat merger" was tagged "Order win" (Dec 2026). The trouble rules
+// above catch the ones worded as trouble; withoutLegalOrders marks the rest, and its words are set aside before the order
+// rules read the headline, so a real order in the same headline still counts.
+// Courts and tribunals rule; as customers they are rare, and then the headline says so ("RailTel bags Rs 40.50
+// crore order from Punjab and Haryana High Court", see BAGGED_ORDER). "SAT" and "SC" only in capitals ("sat", "sc" are words).
+const BENCH = String.raw`nclt|nclat|itat|cestat|aptel|ngt|drt|drat|tribunals?|courts?|hc|bench|arbitrat(?:or|ors|ion)|arbitral|ombudsman|lokpal`;
+// Tax authorities and regulators rule too, but they also buy (an e-filing portal, a data centre): with a
+// winning verb ("bags", "wins", "secures") or a value ("worth") the order is a customer's.
+const OFFICE = String.raw`gst|cgst|sgst|igst|income[- ]tax|i-t|tax|customs|excise|dggi|cbic|cbdt|sebi|rbi|cci|irdai|trai|cerc|serc|pngrb|nppa|fssai|nfra|pfrda|regulators?|pollution control board|[gmc]pcb`;
+// "NCLT order", "NCLT Mumbai bench order", "GST demand order"; "order from Bombay High Court", "order of the tribunal".
+// `between` is what may stand between the body and its order: anything for a court, the paperwork's own words for
+// an office ("profit after tax rises on orders" is not a tax order).
+const ORDER_FROM = (who: string, between: string) =>
+  String.raw`\b(?:${who})(?:['’]s)? (?:(?:${between}) ){0,2}orders?\b|\borders? (?:copy )?(?:of|from|by|passed by|issued by) (?:the |an? )?(?:[\w-]+ ){0,4}?(?:${who})\b`;
+const BENCH_ORDER = new RegExp(ORDER_FROM(BENCH, String.raw`[\w-]+`), "gi");
+const BENCH_ORDER_CAPS = /\b(?:SAT|SC)(?:['’]s)? (?:[\w-]+ ){0,2}orders?\b|\borders? (?:copy )?(?:of|from|by|passed by|issued by) (?:the )?(?:SAT|SC)\b/g;
+const OFFICE_ORDER = new RegExp(
+  ORDER_FROM(OFFICE, "demand|assessment|penalty|final|interim|appellate|adjudication|settlement|refund|recovery|rectification|department|dept|authority|authorities|officer|commissioner|commissionerate|office"),
+  "gi",
+);
+// The forms only a ruling takes: "order copy", "certified copy of the order", "interim order", "order approving ...".
+const RULING_ORDER =
+  /\borders? copy\b|\bcopy of (?:the |an? )?(?:[\w-]+ ){0,2}orders?\b|(?<!-)\b(?:demand|penalty|assessment|adjudication|interim|stay|attachment|restraining|gag|ex-parte|winding[- ]up|confirmatory|injunction|appellate|rectification|closure|suspension|favou?rable|adverse) orders?\b|\borders? (?:approving|sanctioning|allowing|dismissing|quashing|setting aside|staying|imposing|levying|rejecting|upholding|restraining|barring|under section|u\/s)\b/gi;
+const WON_ORDER = /\b(?:bags?|bagged|wins?|won|secures?|secured|clinch\w*|lands?|landed|awarded)\b|\b(?:orders?|contracts?) (?:worth|valued)\b|\b(?:work|purchase|supply|export|repeat) orders?\b/i;
+// "Wins" and "secures" are also what one does to a court order; "bags", a kind of order only a customer places, or
+// a value in front of it ("Rs 40.50 crore order") are not.
+const BAGGED_ORDER = /\b(?:bags?|bagged)\b|\b(?:work|purchase|supply|export|repeat) orders?\b|(?:₹|\brs\.?|\$)\s?[\d,.]+\s?(?:lakh\s)?(?:crore|cr|lakh|million|mn|billion|bn)\s(?:[\w-]+\s){0,2}(?:orders?|contracts?)\b/i;
+
+/** The headline with every ruling's "order" set aside; `legal` says whether there was one. */
+function withoutLegalOrders(h: string): { text: string; legal: boolean } {
+  let text = h.replace(RULING_ORDER, " ");
+  if (!BAGGED_ORDER.test(h)) text = text.replace(BENCH_ORDER, " ").replace(BENCH_ORDER_CAPS, " ");
+  if (!WON_ORDER.test(h)) text = text.replace(OFFICE_ORDER, " ");
+  return { text, legal: text !== h };
+}
+
+// A court, tribunal or regulator clearing a merger or scheme: the deal moving on, not an order win.
+const MERGER_APPROVED =
+  /\b(?:approv\w*|sanction\w*|clears?|cleared|allow(?:s|ed|ing)|nod|go-ahead)\b[^;:]{0,60}\b(?:merger|amalgamation|demerger|scheme of (?:arrangement|amalgamation))\b|\b(?:merger|amalgamation|demerger|scheme of (?:arrangement|amalgamation))\b[^;:]{0,40}\b(?:approved|sanctioned|cleared)\b/i;
+
 const ORDERS: Rule[] = [
   [/\border (?:cancell?ations?|cancell?ed|deferr\w+|delays?)\b|\bcancels? (?:the )?orders?\b|\borders? (?:cancell?ed|delayed)\b|\bloses? (?:an? )?(?:order|contract|bid|tender)\b|\bre-?invites? bids\b|\bscrap\w* (?:the )?(?:order|contract|tender)\b|\border delays?\b/i, "neg", "Order setback"],
   [/\b(?:wins?|won|bags?|bagged|secures?|secured|receives?|received|gets?|got|lands?|landed|clinch\w*|grabs?|snags?|bag|awarded|adds?|win|signs?|inks?|powers? up|scores?)\b[^;:|]{0,70}?\b(?:orders?|contracts?|contact|loa|letter of (?:award|intent)|work orders?|tenders?|mandates?|supply deal)\b|\borders? (?:worth|win|wins|valued|of rs|of â¹|from|for \d)\b|\b(?:awards?|selected for|chosen for|l1 bidder|lowest bidder)\b[^;:]{0,60}\b(?:contracts?|contact|orders?|projects?|tenders?)\b|\border (?:inflows?|book) (?:crosses|rises|surges|jumps|grows|swells|hits|at record|up)\b|\bset to win\b|\border prospect\b|\b(?:largest|biggest|record|mega|major|repeat|big|maiden)\b(?: \S+){0,3} orders?\b/i, "pos", "Order win"],
@@ -409,7 +451,9 @@ export function classifyTone(headline: string): ToneResult {
     return r("neg", "Senior exit");
   }
 
-  const event = first(h, STAKE) ?? first(h, ORDERS);
+  // Orders are read without a ruling's "order" in the way (see withoutLegalOrders).
+  const orders = withoutLegalOrders(h);
+  const event = first(h, STAKE) ?? first(orders.text, ORDERS);
   if (event) return event;
 
   if (!RATING_QUESTION.test(h)) {
@@ -437,6 +481,8 @@ export function classifyTone(headline: string): ToneResult {
   if (TARGET_KEPT.test(h)) return r("neu", "Target unchanged");
 
   if (preview && /\b(?:q[1-4]|results?|earnings|quarter|dividend|profit|revenue|pat)\b/i.test(h)) return r("neu", "Results preview");
+
+  if (orders.legal) return MERGER_APPROVED.test(h) ? r("neu", "Merger approved") : r("neu", "Legal order");
 
   const routine = first(h, ROUTINE);
   if (routine) return routine;

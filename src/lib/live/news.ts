@@ -29,7 +29,11 @@ export const NOISE_TITLE = new RegExp(
     `(?<!\\bon\\s)\\b(?:strong\\s+)?(?:${BROKER_CALL})\\s+(?:rating|call)\\b|` +
     // A per-share price, so "target of ₹47,000 crore" / "₹11 lakh crore" / "$5 billion" (policy and company goals) pass.
     `\\btarget\\s+(?:price\\s+)?(?:(?:cut|raised|lowered|hiked|revised|trimmed)\\s+)?(?:to\\s+|of\\s+|at\\s+)?(?:₹|rs\\.?\\s?|inr\\s?)\\d[\\d,.]*(?![\\d,.])(?!\\s*(?:lakh|lac|crore|cr\\b|k\\b|mn|million|bn|billion|trillion|tn\\b))|` +
-    /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source,
+    /\b(price target|forecast|prediction|stock analysis|dividend history|share price (today|live|history)|stocks? to (watch|buy|sell)|top \d+ stocks|stock picks?|buy or sell|target price|price-to-earnings ratio)\b/i.source +
+    // Trading tips: "stock of the day sell paytm futures buy pvr inox cash". A company that sells its futures
+    // business, or buys something for cash, is news and passes.
+    "|" +
+    /\bstocks? of the day\b|\bintraday (?:tips?|calls?|picks?)\b|\b(?:buy|sell)\s+(?:[\w&'.-]+\s+){1,3}(?:futures?\b(?!\s+(?:business|unit|arm|contracts?|exchange|broking|brokerage))|cash$|cash(?=\s+(?:buy|sell)\b))/i.source,
   "i",
 );
 // Multi-company round-ups: "Q2 results today: DLF, Tata Elxsi, Indus Towers and more",
@@ -60,12 +64,22 @@ export function isListHeadline(headline: string): boolean {
 // A UK regulatory notice ("REG - NCC Group PLC - ..."): a namesake listed in London (Dec 2026).
 const NOT_BUSINESS =
   /^REG\s+-\s|\b(netflix|season \d+|episode|web series|trailer|box office|alumni)\b|\(\s*[A-Z.]{1,6}\s*:\s*(?:NYSE|NASDAQ|AMEX)\s*\)|\(\s*(?:NYSE|NASDAQ|AMEX|LSE|LON|TSX|ASX|SGX|HKEX|OTC)\s*:\s*[A-Z0-9.]{1,8}\s*\)|\([A-Z0-9]{1,6}\.(?:SG|SI|L|TO|AX|HK)\)/i;
+// A listing on any exchange but India's (NSE, also written NSEI or NS; BSE, also BOM or BO), in the capitals a quote takes:
+// "Etteplan Oyj (STU:EPL)", "(TSXV:ROCK)", "Sparc AI Inc. (CSE:SPAI)", "Navamedic ASA Market Cap – OSL:NAVA".
+const FOREIGN_LISTING = /\(\s*(?!(?:NSE|NSEI|NS|BSE|BOM|BO)\s*:)[A-Z]{2,6}\s*:\s*[A-Z0-9.]{1,8}\s*\)|(?<![A-Za-z])(?!(?:NSE|NSEI|NS|BSE|BOM|BO):)[A-Z]{2,6}:[A-Z][A-Z0-9.]{1,7}(?![A-Za-z0-9])/;
+// A chart site's data page for an Indian listing, which the rule above lets through: "Kaynes Technology India Ltd
+// Market Cap – NSE:KAYNES", "... Stock Price and Chart — BSE:500325". A story does not end its title on a symbol.
+const SYMBOL_PAGE = /\s[–—|-]\s*(?:NSE|NSEI|BSE|BOM)\s*:\s*[A-Z0-9&_.-]{1,15}(?![A-Za-z0-9])|\bmarket cap\s*[–—|-]\s*[A-Z]{2,6}\s*:/;
+const notBusiness = (headline: string) => NOT_BUSINESS.test(headline) || FOREIGN_LISTING.test(headline) || SYMBOL_PAGE.test(headline);
 const NOT_BUSINESS_SOURCES = new Set(["IMDb"]);
 // Social posts and link shorteners, and US-market blogs that mention an Indian ADR among US names.
 const LOW_SOURCE = /\bfacebook\b|\bhowl\.link\b|\bzacks\b|\bmarketbeat\b|\bcision\b|yahoo finance canada/i;
-// Sports outlets: a wrestling card with "Trent Beretta" on it is not Trent's news (Dec 2026).
-const SPORTS_SOURCE = /\b(?:wrestling|sports?|cricket|football|espn|cricbuzz)\b/i;
-const notBusinessSource = (source: string) => NOT_BUSINESS_SOURCES.has(source) || SPORTS_SOURCE.test(source) || LOW_SOURCE.test(source);
+// Sports outlets: a wrestling card with "Trent Beretta" on it is not Trent's news (Dec 2026). The word opens a
+// word of the outlet's name ("Sportskeeda", "Brew Hoop", "HoopsHype") or is run into it ("EssentiallySports", "FloWrestling", "talkSPORT");
+// "Transport Topics" is neither, and TechnoSports carries business news.
+const SPORTS_SOURCE = /(?<![a-z])(?:wrestl|sport|cricket|cricbuzz|football|soccer|basketball|baseball|hoop|espn|sofascore|flashscore|maxpreps)|\b(?:nba|nfl|mlb|nhl|ufc|wwe)\b/i;
+const SPORTS_SOURCE_JOINED = /(?<!Techno)(?<=[a-z])(?:Sports?|SPORT|Hoops?|Wrestling)(?![a-z])/;
+const notBusinessSource = (source: string) => NOT_BUSINESS_SOURCES.has(source) || SPORTS_SOURCE.test(source) || SPORTS_SOURCE_JOINED.test(source) || LOW_SOURCE.test(source);
 
 export type Headline = { headline: string; source: string; url: string; ts: number };
 
@@ -101,7 +115,7 @@ export { isQuotePage };
 export function parseGoogleNewsRss(xml: string, now = Date.now()): Headline[] {
   return parseGoogleNewsItems(xml, now).filter(
     ({ headline, source }) =>
-      !(NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)),
+      !(NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || notBusiness(headline) || notBusinessSource(source)),
   );
 }
 
@@ -584,13 +598,26 @@ const only = (names: string) => new RegExp(`^(?!.*(?:${names}))`, "i");
 // demerged in Oct 2025: the commercial-vehicle business kept the "Tata Motors Ltd" name (TMCV),
 // so "Tata Motors" + CV/truck wording is TMCV's news, not TMPV's.
 const NOT_ABOUT: Record<string, RegExp> = {
-  // Namesakes abroad: Severn Trent (UK water), Trident Digital Tech (US), Ethos the US life insurer.
-  TRENT: /\bsevern trent\b/i,
-  TRIDENT: /\btrident digital\b/i,
+  // Namesakes abroad: Severn Trent (UK water), Trident Digital Tech (US), Ethos the US life insurer. And the
+  // NBA's Gary Trent Jr., the cricket ground, the river and its towns (Dec 2026).
+  // Rolls-Royce's Trent jet engines ("orders eight Trent 1000 XE engines", "35 Trent XWB engines"); a "growth
+  // engine" is the retailer's own (Zudio).
+  TRENT: /\bsevern trent\b|\bgary trent\b|\btrent bridge\b|\b(?:stoke|burton|newark)[- ]on[- ]trent\b|\briver trent\b|\btrent (?:river|valley|university)\b|\brolls[- ]royce\b|\btrent (?:xwb|\d{3,4})\b|(?<!growth )\bengines?\b/i,
+  TRIDENT: /\btrident digital\b|\bcyber (?:trident|command)\b/i,
   ETHOSLTD: /\bethos\s*\(\s*life\s*\)|\blife insur\w*|\bpolic(?:y|ies)\b/i,
   TMPV: /\b(tmcv|commercial vehicles?|cvs?|trucks?|buses|iveco|tata motors (ltd|limited)\b)/i,
   // And the other way: car, SUV and JLR news is TMPV's unless the headline is also about trucks.
   TMCV: /^(?!.*\b(?:tmcv|cvs?|commercial vehicles?|trucks?|buses|iveco|tata motors (?:ltd|limited))\b).*\b(?:tmpv|pvs?|passenger vehicles?|cars?|suvs?|evs?|jlr|jaguar|land rover|nexon|punch|harrier|safari|sierra|curvv|tiago|tigor|altroz|avinya)\b/i,
+  // Dec 2026: Astral Foods (South African poultry) and the out-of-body kind; "an emerging global health order";
+  // a symphony concert; the US military's Cyber TRIDENT.
+  ASTRAL: /\bastral (?:foods|projection|plane|body|travel)\b|\b(?:chicken|poultry)\b/i,
+  MEDANTA: /\bglobal health (?:order|security|crisis|emergency|policy|governance|agenda|community|equity|systems?|initiative|diplomacy|fund)\b/i,
+  SYMPHONY: /\b(?:concerts?|orchestra|philharmonic|rodeo)\b/i,
+  // Dec 2026: a locality in Ahmedabad, a Thai industrial estate, a Norwegian drug firm and the poet Nava'i (Nava);
+  // the painter and the minister (Sobha); a beach town and a high school in the US (Redington).
+  NAVA: /\bnava (?:vadaj|nakorn|raipur|kerala)\b|\bnavamedic\b|\bnava['’]i\b/i,
+  SOBHA: /\bsobha (?:singh|karandlaje|surendran)\b/i,
+  REDINGTON: /\bredington (?:beach|shores|pass|high school)\b/i,
   // The word, not the company: weather alerts, traffic lights.
   AMBER: /\bamber (alert|warning|light|signal|zone)/i,
   // "Below poverty line" ration cards and households.
@@ -647,8 +674,8 @@ const NOT_ABOUT: Record<string, RegExp> = {
   AGARWALEYE: /\bdr\.? agarwal\b(?!['’]s)/i,
   // Unilever plc and the global group, not its Indian listing.
   HINDUNILVR: /\bunilever (plc|ceo|global|group)\b/i,
-  // The word and the moon of Saturn, not the jeweller; the lost submersible.
-  TITAN: /\btitan (submersible|sub|moon)\b|\boceangate\b/i,
+  // The word and the moon of Saturn, not the jeweller; the lost submersible; the anime.
+  TITAN: /\btitan (submersible|sub|moon)\b|\boceangate\b|\battack on titan\b|\b(?:saturn|nasa|dragonfly|anime|manga)\b/i,
   // Banks and lenders (Nov 2026).
   "M&MFIN": only("mahindra (?:&|and)? ?mahindra financ|mahindra financ|\\bm ?& ?m financ|\\bmmfsl\\b|\\bm&mfin"),
   LTF: only("\\bl ?& ?t financ|\\blt finance|\\bltfh?\\b"),
@@ -770,6 +797,9 @@ const NOT_ABOUT: Record<string, RegExp> = {
   NATIONALUM: /\bnalco (?:water|champion)\b|\becolab\b/i,
   // Bennett, Coleman & Co (BCCL, the Times Group), not Bharat Coking Coal.
   BHARATCOAL: /\bbennett,? coleman\b|\btimes (?:group|network|internet)\b/i,
+  // GST's input tax credit, written "ITC" ("Dr Reddy's receives GST order over alleged excess ITC claim"). "ITC claims
+  // the top spot" is the company, so the plural needs GST in the headline.
+  ITC: /\binput tax credit\b|\b(?:excess|ineligible|wrongful|wrongly availed|fake|bogus|fraudulent|blocked|irregular|inadmissible|disallowed|alleged) itc\b|\bitc (?:claim|reversal|mismatch|availment|disallowance|racket|fraud)\b|^(?=.*\b(?:gst|cgst|sgst|igst)\b).*\bitc (?:claims|refunds?|credit|benefit)\b/i,
   NFL: /\b(?:playoffs?|super bowl|touchdowns?|quarterbacks?|chiefs|bills|patriots|eagles|cowboys|49ers|packers|steelers|ravens|nfl (?:season|games?|teams?|week|stars?|players?|draft))\b/i,
 };
 // Companies that go by an acronym that is also a short word ("Forest Rec parkrun", "Highlights: Rec"):
@@ -789,6 +819,9 @@ const ACRONYM_NAMES: Record<string, { caps: RegExp; full: RegExp }> = {
   MOIL: { caps: /\bMOIL\b/, full: /\bmanganese ore \(?india\b/i },
   // "USD Acc" (an accumulating fund unit), "acc." for account.
   ACC: { caps: /\bACC\b/, full: /\bacc (?:ltd|limited|cements?)\b|\bassociated cement\b/i },
+  // People named Gail, and Gail's bakeries; Cesc Fabregas, the football coach (most of CESC's feed in Dec 2026).
+  GAIL: { caps: /\bGAIL\b/, full: /\bgail \(?india\b|\bgas authority of india\b|\bgail\b(?=.*\b(?:gas|lng|pipelines?|petrochem\w*|cgd|psu|maharatna)\b)/i },
+  CESC: { caps: /\bCESC\b/, full: /\bcalcutta electric supply\b/i },
 };
 
 // Tickers that are ordinary words ("US Embassy ..."), so they don't identify the company on their own.
@@ -872,7 +905,7 @@ const OTHER_COMPANIES = [
   "Patanjali Ayurved", "Patanjali Ayurveda", "Patanjali Wellness", "Emami Paper", "Emami Realty", "Emami Infrastructure",
   "Emami Agrotech", "Emami Frank Ross", "Dhampur Bio Organics", "Dhampur Specialty", "Gokul Refoils", "Triveni Turbine",
   "Welspun Enterprises", "Welspun One", "Welspun Specialty", "Welspun Global Brands", "Welspun Steel",
-  "Arvind SmartSpaces", "Arvind Envisol", "Arvind Youth Brands", "Arvind Mills", "Raymond Ltd", "Raymond Realty",
+  "Arvind SmartSpaces", "Arvind Envisol", "Arvind Youth Brands", "Arvind Mills",
   "Raymond Consumer Care", "Trident Hotel", "Trident Nariman", "Trident Group Hotels", "Trident Techlabs", "Vardhman Special Steels",
   "Vardhman Acrylics", "Vardhman Holdings", "KPR Sugar", "INOX Wind", "INOX Green", "INOX Clean", "INOX Solar", "Jubilant Ingrevia",
   "Philip Morris", "Colgate-Palmolive Co", "Colgate-Palmolive Company", "Colgate-Palmolive Pakistan",
@@ -886,6 +919,10 @@ const OTHER_COMPANIES = [
   // Steel and metals (Dec 2026): look-alikes of the new names. (Kalyani Steels and the index-only metal names are
   // covered now: their names come in through rivals().)
   "Shyam Century", "Mukand Sumi", "Mukand Engineers", "Maithan Power",
+  // Companies abroad that share Titan's name (Dec 2026): their results and stock moves are not the jeweller's.
+  "Titan International", "Titan Machinery", "Titan Pharmaceuticals", "Titan Cement", "Titan Mining", "Titan America",
+  "Titan Minerals", "Titan Medical", "Trident Lifeline", "Trident Resources", "Ethos Technologies", "Global Health Care",
+  "Astral Foods", "Raymond James", "Sobha Realty", "Sparc AI", "Sparc Technologies",
 ].map(normalize);
 
 const nameWords = (name: string) => normalize(name.replace(/\(.*?\)/g, "")).split(" ").filter(Boolean);
@@ -945,7 +982,10 @@ export function isAbout(headline: string, company: { name: string; ticker: strin
   const uncovered = (k: string) => spans(h, k).some(([s, e]) => !covering.some(([cs, ce]) => cs <= s && ce >= e && ce - cs > e - s));
   if (keys.some(uncovered)) return true;
   // The word must also stand outside other names ("Jupiter Wagons" is not "Jupiter Life Line").
-  return word ? uncovered(word) && aboutWordName(headline, word) : false;
+  if (!word || !uncovered(word)) return false;
+  // What the company's name goes on to say after the word ("technologies" for Endurance Technologies).
+  const rest = own.startsWith(`${word} `) ? own.slice(word.length + 1).split(" ") : [];
+  return aboutWordName(headline, word, company.ticker, rest);
 }
 
 // Companies whose name is an everyday word, so most headlines with it are about something else:
@@ -960,6 +1000,8 @@ const WORD_NAMES: Record<string, string> = {
   // Names whose distinctive word is also everyday English ("Prince Harry", "a win for mankind",
   // "Jupiter's moons"); their fuller names ("Mankind Pharma", "Prince Pipes") still match as before.
   TRENT: "trent",
+  // The moon, the anime, the submersible, a "titan of industry" and companies abroad (Dec 2026).
+  TITAN: "titan",
   MANKIND: "mankind",
   ENDURANCE: "endurance",
   ANTHEM: "anthem",
@@ -1022,25 +1064,119 @@ const WORD_NAMES: Record<string, string> = {
   // Steel and metals: people named Mukand; the Sandur assembly seat and town ("Sandur Manganese" still matches as before).
   MUKANDLTD: "mukand",
   SANDUMA: "sandur",
+  // Dec 2026: names that are also a person's, with a month of live headlines to show for it - Raymond James (the US
+  // broker, in every "stock rating" story), people named Nava, Sobha (the painter Sobha Singh, a minister) or Emami.
+  RAYMOND: "raymond",
+  NAVA: "nava",
+  SOBHA: "sobha",
+  EMAMILTD: "emami",
 };
-// Words that put a headline in a company's business; and contexts that take it out (sport, courts).
-const BUSINESS_CONTEXT =
+// What puts a headline in a word-named company's business, and what takes it out (sport, courts).
+//
+// The news search asks for the name beside "shares OR stock OR results OR order OR earnings", so a namesake's
+// headline arrives carrying those very words: "Gary Trent Jr. Becomes Laughing Stock of NBA", "Survey Results:
+// Gary Trent Jr. ..." (Dec 2026, both shown under Trent). So the evidence comes in two strengths:
+//   1. Market terms that mean the market wherever they stand ("share price", "Q2", "₹", "crore", "NSE"), and the
+//      company's own world, its brands and group (WORD_CONTEXT).
+//   2. Words the market shares with everyday speech ("stock", "results", "order", "contract"): they count only
+//      when the name stands as a name on its own, not inside a longer one - a person's ("Gary Trent", "Trent
+//      Williams"), a product's ("Trent XWB") or another company's ("Trident Lifeline") - see standsAlone.
+// A name inside a person's own form ("Trent Jr.", "Trent Alexander-Arnold", "Trent Boult's") is no mention at all.
+const MARKET_CONTEXT =
   // "shares" alone is also a verb ("skipper shares insights"): it counts only as a moving stock.
-  /\b(?:share price|shares? (?:jump|jumps|rise|rises|rose|fall|falls|fell|surge|surges|gain|gains|slump|slumps|drop|drops|rally|rallies|tank|climb|slide|hit|up|down|trade)|stocks?|q[1-4](?:\s?fy\s?\d{2,4})?|h[12]\s?fy\s?\d{2,4}|results?|profit|revenue|ebitda|orders?|contracts?|crores?|cr|nse|bse|dividend|ipo|qip|block deal|bulk deal|target price|towers?|transmission|plant|capacity|fy\s?\d{2,4}|earnings|margins?|buyback|stake|promoter|valuation|market cap|brokerage)\b|₹|\brs\.?\s?\d/i;
+  /\b(?:share price|shares? (?:jump|jumps|rise|rises|rose|fall|falls|fell|surge|surges|gain|gains|slump|slumps|slip|slips|drop|drops|rally|rallies|tank|tanks|climb|climbs|slide|slides|soar|soars|zoom|zooms|plunge|plunges|tumble|tumbles|dip|dips|crash|crashes|decline|declines|extend|extends|snap|snaps|rebound|rebounds|recover|recovers|end|ends|close|closes|open|opens|hit|hits|up|down|trade|in focus)|q[1-4](?:\s?fy\s?\d{2,4})?|h[12]\s?fy\s?\d{2,4}|fy\s?\d{2,4}|crores?|cr|nse|bse|sensex|nifty|dividend|ipo|qip|block deals?|bulk deals?|trade spotlight|stocks to (?:watch|buy)|target prices?|ebitda|net profit|buyback|market cap|brokerage)\b|₹|\brs\.?\s?\d/i;
+// The company's own brands, products and group, for names with nothing else to go by ("Titan launches new watches").
+const WORD_CONTEXT: Record<string, RegExp> = {
+  TRENT: /\b(?:zudio|westside|star bazaar|hypermarket|zara|inditex|tata)\b/i,
+  TITAN: /\b(?:tanishq|caratlane|fastrack|taneira|zoya|skinn|watch(?:es)?|jewell?ery|jewell?ers?|eyewear|gold|silver|tata|sales|festive|damas)\b/i,
+  ASTRAL: /\b(?:pipes?|cpvc|adhesives?|bathware|paints)\b/i,
+  RAYMOND: /\b(?:aerospace|jk files|maini|singhania|realty|lifestyle)\b/i,
+  SOBHA: /\b(?:realty index|real estate|pre-?sales|bookings|housing|homes|apartments?|developers?|projects?|luxury|launch(?:es|ed)?)\b/i,
+  EMAMILTD: /\b(?:dabur|marico|fmcg|boroplus|navratna|zandu|kesh king|biogas|quick commerce)\b/i,
+};
+const EVERYDAY = /\b(?:stocks?|results?|profits?|revenues?|earnings|margins?|orders?|contracts?|stake|valuation|promoters?|shareholders?|towers?|transmission|plant|capacity|stores?|outlets?|acquir\w+|acquisitions?|appoints?|appointed|demerger|merger|expansion|capex|dividend|managing director|md|ceo|cfo|chairman|board|investors?|fund ?raise\w*|qip|subsidiary|guidance)\b/i;
+// Idioms and other people's results and orders, set aside before an everyday word is counted.
+const NOT_MARKET = /\blaughing[- ]stock\b|\b(?:takes?|taking|took) stock\b|\bstock show\b|\b(?:survey|poll|exam|election|match|race|test|lab|search) results?\b|\b(?:batting|pecking|running|court|restraining|executive|gag) orders?\b/gi;
+// The name inside a person's: "Trent Jr.", "Trent Alexander-Arnold", "Trent Boult's", "Raymond van Barneveld".
+const PERSON_AFTER = /^,? (?:Jr|Sr|II|III|IV)\b|^ [A-Z][a-z]{2,}-[A-Z][a-z]{2,}|^ [A-Z][a-z]+['’]s\b|^ (?:van|von|de|da|di|del|della|der|den|bin|al|le|la) [A-Z]/;
+// Capitalised words that may follow a company's name in a headline without being part of a longer name: its
+// legal form, the market's nouns and headline verbs (a Title Case Headline Capitalises Them Too).
+const FORM_WORDS = new Set(
+  ("ltd limited india group company co shares share stock stocks board promoter promoters founder chairman chief ceo md cmd cfo coo " +
+    "results profit revenue sales order orders contract contracts stake net quarterly annual consolidated standalone earnings margin " +
+    "margins dividend ipo qip ofs agm egm esop pat ebitda arm unit subsidiary parent owner plant capacity deal bonus buyback stores store " +
+    "outlook update news valuation rally surge growth expansion acquisition merger demerger listing target price market business investor " +
+    "investors shareholder shareholders analysis rating upgrade downgrade guidance forecast preview review expectations estimates " +
+    "performance momentum breakout technical chart levels returns multibagger turnaround story bet play call vs and or among amid after " +
+    "before as at by for from in into is are was on of to with will may can could should has have had not").split(" "),
+);
+const HEADLINE_VERBS = new Set(
+  ("bag win secure get receive land clinch award report post log clock declare announce plan raise acquire buy sell invest expand " +
+    "commission sign ink launch open start begin complete close end set target eye see say hit gain jump rise fall drop slip slide soar " +
+    "surge zoom rally climb tank plunge tumble crash sink dip decline shed lose add cut hike slash trim lift boost extend snap touch " +
+    "scale cross near trade turn become remain stay hold keep enter exit foray partner team tie join name appoint elevate approve file " +
+    "seek mull consider weigh explore unveil introduce roll debut deliver beat miss top lead lag trail outperform underperform rebound " +
+    "recover reverse pare reach record double triple grow face flag warn deny clarify respond confirm reject pay skip propose recommend " +
+    "issue allot grant bid emerge make take give move shift merge demerge spin list delist split forge strike seal bet back fund infuse " +
+    "pump pick earn won rose fell got made took gave sold bought led saw said").split(" "),
+);
+// "Bags", "Bagged", "Raising", "Tallies": a headline verb in any of its forms.
+const isHeadlineVerb = (w: string) =>
+  [w, w.replace(/s$/, ""), w.replace(/es$/, ""), w.replace(/ies$/, "y"), w.replace(/(?:ed|ing)$/, ""), w.replace(/(?:ed|ing)$/, "e"), w.replace(/([a-z])\1(?:ed|ing)$/, "$1"), w.replace(/d$/, "")].some((x) => HEADLINE_VERBS.has(x));
+// Words that open a headline, or a role, before a company's name: "Why Trent ...", "Retailer Trent ...", "Buy Trent".
+const LEAD_WORDS = new Set(
+  ("why how what when where which who is are was will can should could would did does do has have had as after before with for in on at " +
+    "and but the a an from buy sell hold here inside behind despite amid even not no now today watch this that these those its their if " +
+    "while since once to by of up down over under multibagger smallcap midcap largecap stock stocks shares retailer jeweller maker owner " +
+    "parent firm company giant major developer rival rivals peer peers like including among both only also just").split(" "),
+);
+// A sentence-case headline keeps its ordinary words in lower case, so a capital there marks a proper noun.
+const isSentenceCase = (headline: string) => (headline.match(/(?<![\w'’-])[a-z]{4,}(?![\w'’-])/g) ?? []).filter((w) => !/^(?:with|from|into|over|amid|upon|after|before|among|between|through|despite|against|during|under|about|above|below|near|than|that)$/.test(w)).length >= 2;
+
+/**
+ * Does the name at [start, end) stand as a name on its own? No when a capitalised word that is neither part of the
+ * company's own name nor a business word follows it ("Trent Williams", "Trent XWB", "Trident Lifeline", "Symphony
+ * Concert"), or, in a sentence-case headline, when a proper noun comes right before it ("Gary Trent").
+ */
+function standsAlone(headline: string, start: number, end: number, ownWords: string[]): boolean {
+  const next = headline.slice(end).match(/^ ([A-Z][A-Za-z]+)/)?.[1].toLowerCase();
+  if (next && !FORM_WORDS.has(next) && !isHeadlineVerb(next) && !ownWords.some((w) => w.length >= 3 && (w.startsWith(next) || next.startsWith(w)))) return false;
+  const prev = headline.slice(0, start).match(/(?:^|\s)([A-Z][a-z]+) $/)?.[1].toLowerCase();
+  if (prev && !LEAD_WORDS.has(prev) && isSentenceCase(headline)) return false;
+  return true;
+}
+
 const OFF_TOPIC =
-  /\b(?:wrestl\w*|wwe|aew|ufc|cricket|odi|t20|test match|match|cup|captain|captaincy|vice-captain\w*|series|squad|rugby|football|hockey|innings|wickets?|batting|bowling|runs|ipl|coach|tournament|court|judges?|bench|petition|verdict)\b/i;
+  /\b(?:wrestl\w*|wwe|aew|ufc|cricket|odi|t20|test match|match|cup|captain|captaincy|vice-captain\w*|series|squad|rugby|football|hockey|innings|wickets?|batting|bowling|runs|ipl|coach|tournament|court|judges?|bench|petition|verdict|nba|nfl|mlb|nhl|basketball|baseball|playoffs?|touchdowns?|quarterbacks?|strikers?|midfielders?|goalkeepers?|scoreless|roster|free agent|anime|manga)\b/i;
 
 /**
  * Is a headline that names a word-named company only by that word about the company? Yes when it
- * gives the company's own form ("Skipper Ltd", "SKIPPER.NS", "NSE: SKIPPER"), or capitalises the
- * word as a name, beside business words and away from sport and courts ("Skipper Share Price Falls
- * 5%"); no for "England skipper shares ..." or "Skipper Shubman Gill reaches New Zealand".
+ * gives the company's own form ("Skipper Ltd", "SKIPPER.NS", "NSE: SKIPPER", "Endurance Tech" for
+ * Endurance Technologies), or capitalises the word as a name with the market or the company's own
+ * business around it and away from sport and courts ("Skipper Share Price Falls 5%", "Trent stock
+ * falls 8%"); no for "England skipper shares ...", "Skipper Shubman Gill reaches New Zealand" or
+ * "Gary Trent Jr. Becomes Laughing Stock of NBA". `nameRest` is the rest of the company's own name.
  */
-function aboutWordName(headline: string, word: string): boolean {
+function aboutWordName(headline: string, word: string, ticker: string, nameRest: string[]): boolean {
   const cap = word.replace(/\b[a-z]/g, (c) => c.toUpperCase());
   const upper = word.toUpperCase();
   if (new RegExp(`\\b(?:${cap}|${upper}) (?:Ltd|LTD|Limited|LIMITED|Industries|INDUSTRIES)\\b|\\b${upper}\\.(?:NS|BO)\\b|\\bNSE:\\s*${upper}\\b`).test(headline)) return true;
-  return new RegExp(`\\b(?:${cap}|${upper})\\b`).test(headline) && BUSINESS_CONTEXT.test(headline) && !OFF_TOPIC.test(headline);
+  if (OFF_TOPIC.test(headline)) return false;
+  let named = false;
+  let alone = false;
+  for (const m of headline.matchAll(new RegExp(`\\b(?:${cap}|${upper})\\b`, "g"))) {
+    const end = m.index + m[0].length;
+    const after = headline.slice(end);
+    if (PERSON_AFTER.test(after)) continue;
+    // The next word of its own name, as headlines shorten it: "Endurance Tech", "Panacea Biotech", "Century Ply".
+    const next = after.match(/^ ([A-Z][A-Za-z]{2,})/)?.[1].toLowerCase();
+    if (next && nameRest[0] && nameRest[0].length >= 3 && (nameRest[0].startsWith(next) || (next.startsWith(nameRest[0]) && next.length - nameRest[0].length <= 1))) return true;
+    named = true;
+    alone ||= standsAlone(headline, m.index, end, nameRest);
+  }
+  if (!named) return false;
+  if (MARKET_CONTEXT.test(headline) || WORD_CONTEXT[ticker]?.test(headline)) return true;
+  return alone && EVERYDAY.test(headline.replace(NOT_MARKET, " "));
 }
 
 const toItem = (h: Headline, c: CompanyMetrics): NewsItem => ({
@@ -1258,6 +1394,15 @@ export async function getLatestNews({ sectorSlug, limit = 20 }: { sectorSlug?: s
  */
 export function isCompanyHeadline(headline: string, company: { name: string; ticker: string }, source = "", ts?: number): boolean {
   if (ts !== undefined && isStaleHeadline(headline, ts, company.ticker)) return false;
-  if (NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || NOT_BUSINESS.test(headline) || notBusinessSource(source)) return false;
+  if (!isStoryHeadline(headline, source)) return false;
   return isAbout(headline, company);
+}
+
+/**
+ * A stored headline that is a story at all, whoever it is about: not a tip, a quote or data page, a list of
+ * names, entertainment or a sports outlet. For lists that show stored headlines (the Daily's sections), so a
+ * page a later rule would drop is left out without fetching again.
+ */
+export function isStoryHeadline(headline: string, source = ""): boolean {
+  return !(NOISE_TITLE.test(headline) || isQuotePage(headline) || isListHeadline(headline) || notBusiness(headline) || notBusinessSource(source));
 }
