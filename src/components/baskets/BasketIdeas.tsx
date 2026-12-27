@@ -20,10 +20,10 @@ const SKELETON_CARDS = 11;
 // A card's usual height (title, blurb, three stocks, count), and Biggest gainers' with its period
 // switch: the outlines are drawn at these and every card is at least this tall, so the section
 // keeps its height when the lists arrive.
-const CARD_H = "min-h-[12rem]";
+const CARD_H = "min-h-[13.75rem]";
 // The footnote under the cards: two lines on a phone, one from sm up.
-const FOOT = "min-h-[3em] text-[10px] text-ink-soft sm:min-h-0 sm:text-[11px]";
-const TOP_CARD_H = "min-h-[14.625rem]";
+const FOOT = "min-h-[3em] text-[13px] text-ink-soft sm:min-h-0";
+const TOP_CARD_H = "min-h-[16rem]";
 // Waits before the second and third tries of a failed load.
 const RETRY_WAITS_MS = [1500, 4000];
 // A 503 means the day's lists are still being built: a cold rebuild reads every stock's prices and
@@ -95,7 +95,7 @@ export function BasketIdeas() {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {/* As many outlines as there are cards (Biggest gainers + the other lists), so none appear below later. */}
           {Array.from({ length: SKELETON_CARDS }, (_, i) => (
-            <div key={i} className={PANEL + " flex flex-col gap-2 p-3 " + (i === 0 ? TOP_CARD_H : CARD_H)}>
+            <div key={i} className={PANEL + " flex flex-col gap-2 p-3 sm:p-4 " + (i === 0 ? TOP_CARD_H : CARD_H)}>
               <div className="flex justify-between gap-2">
                 <div className="h-4 w-32 animate-pulse rounded bg-line/70" />
                 <div className="h-4 w-12 animate-pulse rounded bg-line/70" />
@@ -118,7 +118,7 @@ export function BasketIdeas() {
   }
   if (state.status === "error") {
     return (
-      <div role="alert" className={PANEL + " flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-3 text-xs text-ink-soft"}>
+      <div role="alert" className={PANEL + " flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-3 text-sm text-ink-soft"}>
         <span>Rule-based baskets couldn&rsquo;t load right now.</span>
         <button
           type="button"
@@ -126,7 +126,7 @@ export function BasketIdeas() {
             setState({ status: "loading" });
             setAttempt((a) => a + 1);
           }}
-          className="tap-y inline-flex h-7 items-center rounded-full border border-btn px-3 text-xs font-semibold text-accent hover:bg-accent/10"
+          className="btn btn-sm"
         >
           Try again
         </button>
@@ -152,7 +152,7 @@ export function BasketIdeas() {
                   {tops.map((t) => {
                     const id = t.id.slice(4);
                     return (
-                      <button key={t.id} type="button" aria-pressed={t.id === top.id} onClick={() => setPeriod(id)} className={miniSegBtn(t.id === top.id)}>
+                      <button key={t.id} type="button" aria-pressed={t.id === top.id} onClick={() => setPeriod(id)} className={miniSegBtn()}>
                         {t.retLabel}
                       </button>
                     );
@@ -176,11 +176,11 @@ export function BasketIdeas() {
 function IdeaCard({ idea, title, switcher }: { idea: CardIdea; title?: string; switcher?: React.ReactNode }) {
   return (
     // The card opens the idea (its title link stretches over it); the period switch sits above that.
-    <div className={PANEL + " relative flex h-full flex-col gap-1.5 p-3 transition hover:border-accent " + (switcher ? TOP_CARD_H : CARD_H)}>
+    <div className={PANEL + " relative flex h-full flex-col gap-1.5 p-3 transition hover:bg-panel sm:p-4 " + (switcher ? TOP_CARD_H : CARD_H)}>
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-1">
-          <h3 className="min-w-0 text-sm font-semibold text-ink">
-            <Link href={`/baskets/ideas/${idea.id}`} className="after:absolute after:inset-0 after:rounded-md after:content-['']">
+          <h3 className="min-w-0 font-display text-[17px] font-semibold leading-snug text-ink">
+            <Link href={`/baskets/ideas/${idea.id}`} className="after:absolute after:inset-0 after:content-['']">
               {title ?? idea.title}
             </Link>
           </h3>
@@ -191,27 +191,27 @@ function IdeaCard({ idea, title, switcher }: { idea: CardIdea; title?: string; s
         </div>
         {idea.ret != null && (
           <span className="flex-none text-right">
-            <span className={"block font-mono text-sm font-bold tabular-nums " + (idea.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(idea.ret)}</span>
+            <span className={"num block text-[15px] font-semibold " + (idea.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(idea.ret)}</span>
             {/* Today's list looked back on (the section's i says why that isn't the rule's own record). */}
-            <span className="block text-[10px] text-ink-soft">{idea.joinAtListing ? "today’s picks, since listing" : `today’s picks, past ${idea.retLabel}`}</span>
+            <span className="block text-[13px] text-ink-soft">{idea.joinAtListing ? "today’s picks, since listing" : `today’s picks, past ${idea.retLabel}`}</span>
           </span>
         )}
       </div>
       {switcher && <div className="relative z-10 self-start">{switcher}</div>}
-      <p className="text-[11px] leading-snug text-ink-soft">{idea.blurb}</p>
+      <p className="text-[13px] leading-snug text-ink-soft">{idea.blurb}</p>
       {idea.awaiting ? (
-        <p className="mt-auto border-t border-line pt-1.5 text-[11px] leading-snug text-ink-soft">{idea.awaiting}</p>
+        <p className="mt-auto border-t border-line pt-1.5 text-[13px] leading-snug text-ink-soft">{idea.awaiting}</p>
       ) : (
       <ul className="mt-auto flex flex-col border-t border-line pt-1">
         {idea.stocks.slice(0, 3).map((s) => (
-          <li key={s.ticker} className="flex items-baseline justify-between gap-2 py-0.5 text-xs">
+          <li key={s.ticker} className="flex items-baseline justify-between gap-2 py-0.5 text-[13px]/[18px]">
             <span className="min-w-0 truncate text-ink">{s.name}</span>
-            <span className="max-w-[55%] flex-none truncate font-mono text-[11px] text-ink-soft">{s.stat}</span>
+            <span className="num max-w-[55%] flex-none truncate text-ink-soft">{s.stat}</span>
           </li>
         ))}
       </ul>
       )}
-      <span className="text-[10px] text-ink-soft">
+      <span className="text-[13px] text-ink-soft">
         {idea.awaiting ? "Figures not yet added" : `${idea.stocks.length} stocks${idea.stocks.length > 3 ? ` · ${idea.stocks.length - 3} more inside` : ""}`}
       </span>
     </div>

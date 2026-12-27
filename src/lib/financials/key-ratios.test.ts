@@ -43,6 +43,23 @@ test("a note warning about the latest year leaves growth and margin out; a Jan-D
   assert.equal(keyRatios({ ticker: "A", rev, np }).fy, "FY26");
 });
 
+test("a caution applies only to the ratio it is about: a note on P/E alone leaves growth and margin", () => {
+  const rev = [50, 60, 80, 100, 130];
+  const np = [-5, -6, -8, -10, -12];
+  // Ola Electric's and BPL's notes: about P/E only.
+  for (const note of ["Loss-making in every year shown, so P/E is not meaningful; listed Aug 2024 (no 3y/5y price CAGR)", "Micro-cap; FY26 net loss so P/E is not meaningful"]) {
+    const k = keyRatios({ ticker: "A", rev, np, note });
+    assert.equal(k.caution, null, note);
+    close(k.revGrowth!, 30);
+    close(k.netMargin!, (-12 / 130) * 100);
+  }
+  // A note that says the revenue and profit themselves are not meaningful (a new trust's old accounts) still is one.
+  const trust = "the trust's FY22-FY26 accounts pre-date its acquisition of the office SPVs, so revenue, profit, P/E, book value and returns are not meaningful yet and left blank";
+  assert.equal(keyRatios({ ticker: "A", rev, np, note: trust }).caution, trust);
+  // So is a P/E remark beside a real warning about the year.
+  assert.equal(keyRatios({ ticker: "A", rev, np, note: "P/E is not meaningful; FY26 revenue is misleading after the demerger" }).revGrowth, null);
+});
+
 test("missing figures give nulls, not zeros", () => {
   const k = keyRatios({ ticker: "A", price: "Rs 300", kpi: [30, -4, 1, 15, 12, 1], cagr: [25, null, null] });
   assert.deepEqual(k, { pb: null, fy: null, caution: null, revGrowth: null, profitGrowth: null, profitNote: null, netMargin: null, nifty1y: null, vsNifty: null, vsNiftyDay: null, vsNiftyNote: "Nifty 50 close not stored yet", notMeaningful: [], notOut: null, notOutWhy: "not on Screener yet", noPrior: null, noFigures: "No annual figures yet", pbNote: null, marginNote: null });

@@ -255,7 +255,7 @@ export function dataAsOfRange(): string {
   if (sorted.length <= 1) return sorted[0] ?? dataAsOf();
   const [first, last] = [sorted[0], sorted[sorted.length - 1]];
   const sameYear = first.slice(-4) === last.slice(-4);
-  return `${sameYear ? first.slice(0, -5) : first} – ${last}`;
+  return `${sameYear ? first.slice(0, -5) : first} to ${last}`;
 }
 
 // ---- News feed ----

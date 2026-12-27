@@ -10,7 +10,7 @@ import { CommentIcon, HeartIcon } from "./PostStats";
 
 type State = { counts: PostCounts; signedIn: boolean } | "error" | null;
 
-const PILL = "tap-target inline-flex h-9 items-center gap-2 rounded-full border border-btn px-4 font-mono text-sm font-semibold transition";
+const COUNT = "btn num min-w-16 font-semibold";
 
 /**
  * ♥ with the post's like count, and the comment count (a jump to the comments). Signed out, the
@@ -43,7 +43,7 @@ export function LikeButton({ slug }: { slug: string }) {
   }, [slug]);
 
   if (state === "error") return null;
-  if (!state) return <div aria-hidden className="h-9" />;
+  if (!state) return <div aria-hidden className="h-10" />;
   const { counts, signedIn } = state;
 
   // Each POST flips the like on the server, so send one until the server agrees with the last tap.
@@ -99,16 +99,16 @@ export function LikeButton({ slug }: { slug: string }) {
           aria-pressed={counts.liked}
           aria-busy={pending || undefined}
           aria-label="Like this post"
-          className={`${PILL} ${counts.liked ? "bg-accent/10 text-accent" : "bg-panel text-ink hover:bg-accent/10"}`}
+          className={COUNT + (counts.liked ? " bg-accent/10 text-accent" : "")}
         >
           {heart}
         </button>
       ) : (
-        <Link href={loginHref(slug)} aria-label="Like this post (log in)" className={`${PILL} bg-panel text-ink hover:bg-accent/10`}>
+        <Link href={loginHref(slug)} aria-label="Like this post (log in)" className={COUNT}>
           {heart}
         </Link>
       )}
-      <a href="#comments" aria-label={`${counts.comments} ${counts.comments === 1 ? "comment" : "comments"}: go to the comments`} className={`${PILL} bg-panel text-ink hover:bg-accent/10`}>
+      <a href="#comments" aria-label={`${counts.comments} ${counts.comments === 1 ? "comment" : "comments"}: go to the comments`} className={COUNT}>
         <CommentIcon size={16} />
         <span>{counts.comments}</span>
       </a>

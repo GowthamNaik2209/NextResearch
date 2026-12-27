@@ -1,12 +1,13 @@
 import { JsonLd } from "@/components/JsonLd";
 import { faqJsonLd } from "@/lib/faq";
+import { ACCOUNT_NEEDS } from "@/lib/landing/account";
 
 // Keep these answers accurate - they are the site's plain-language statement of what it is
 // (information, not advice) and where its data comes from.
 const FAQ = [
   {
     q: "Is NextResearch giving buy or sell recommendations?",
-    a: "No. NextResearch maps industries and the companies in them so you can see where the opportunity and the risks sit. Everything here is for information and research only — it is not investment advice, and you should do your own diligence or consult a registered adviser before investing.",
+    a: "No. NextResearch maps industries and the companies in them so you can see where the opportunity and the risks sit. Everything here is for information and research only. It is not investment advice, and NextResearch is not registered with SEBI as a research analyst or investment adviser. Do your own diligence or consult a registered adviser before investing.",
   },
   {
     q: "Where does the data come from?",
@@ -18,28 +19,30 @@ const FAQ = [
   },
   {
     q: "Do I need an account?",
-    a: "You can browse every industry, report, chart, basket and company without one. An account is only needed to save companies to a watchlist, keep your own baskets, and test and save trading strategies in the strategy tester, with email alerts.",
+    a: ACCOUNT_NEEDS,
   },
 ];
 
 export function FaqSection() {
   return (
-    <section data-section="mint" className="border-t border-line bg-panel">
-      <div className="mx-auto grid max-w-page grid-cols-1 gap-10 px-5 py-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+    <section aria-labelledby="faq-h" className="border-t border-line">
+      <div className="mx-auto grid max-w-page grid-cols-1 gap-x-12 gap-y-6 px-5 pt-12 pb-14 sm:pt-14 sm:pb-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
         <div>
-          <h2 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">Straight answers</h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            What is covered, where it comes from, and what it is not. Investing involves risk, including loss of capital.
-          </p>
+          <h2 id="faq-h" className="font-display text-[1.75rem] leading-[1.1] font-semibold tracking-tight text-ink sm:text-[2.375rem]">
+            Straight answers
+          </h2>
+          <p className="mt-2 text-ink-soft">What is covered, where it comes from, and what it is not. Investing involves risk, including loss of capital.</p>
         </div>
-        <div className="divide-y divide-line rounded-2xl border border-line bg-bg">
+        <div className="border-t-2 border-ink">
           {FAQ.map((f) => (
-            <details key={f.q} className="group px-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-semibold text-ink">
+            <details key={f.q} className="group border-b border-line">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink [&::-webkit-details-marker]:hidden">
                 {f.q}
-                <span className="text-accent transition group-open:rotate-45">+</span>
+                <span aria-hidden className="flex-none text-xl leading-none font-normal text-ink-soft transition group-open:rotate-45">
+                  +
+                </span>
               </summary>
-              <p className="-mt-1 pb-4 text-sm leading-relaxed text-ink-soft">{f.a}</p>
+              <p className="max-w-3xl pb-4 text-ink-soft">{f.a}</p>
             </details>
           ))}
         </div>

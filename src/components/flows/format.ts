@@ -24,10 +24,10 @@ export const holding = (v: number | null | undefined) => (v == null || !Number.i
 /** "Sep 2026 quarter". */
 export const quarterName = (q: Date) => `${fmtMonth(q)} quarter`;
 
-// A tag beside a headline only when the move is big enough to matter (half a point of the equity).
+// A note beside a headline only when the move is big enough to matter (half a point of the equity).
 export const TAG_MIN_PP = 0.5;
 
-/** The tag shown beside a company's headlines: its bigger quarterly FII or DII move, if notable. */
+/** The note shown beside a company's headlines: its bigger quarterly FII or DII move, if notable. */
 export function stakeTag(m: StakeMove | undefined): { text: string; title: string; up: boolean } | null {
   if (!m) return null;
   const f = m.dFii ?? 0;
@@ -35,7 +35,7 @@ export function stakeTag(m: StakeMove | undefined): { text: string; title: strin
   const [who, v] = Math.abs(f) >= Math.abs(d) ? (["FII", f] as const) : (["DII", d] as const);
   if (Math.abs(v) < TAG_MIN_PP) return null;
   return {
-    text: `${who} ${signedPp(v)} last qtr`,
+    text: `${who} ${signedPp(v)} last quarter`,
     title: `${who === "FII" ? "Foreign" : "Domestic"} institutions' stake changed ${signedPp(v)} in the ${quarterName(m.quarter)} (shareholding filing)`,
     up: v > 0,
   };
@@ -48,11 +48,23 @@ export function streakText(n: number, change: number | null): string {
   return `${change > 0 ? "Up" : "Down"} ${n} qtr${n > 1 ? "s" : ""}`;
 }
 
-/** An NSDL fortnight from its last day: "1–15 Oct 2026", "16–31 Oct 2026" (the site's date style). */
+/** An NSDL fortnight from its last day: "1 to 15 Oct 2026", "16 to 31 Oct 2026" (the site's date style). */
 export function fortnight(periodEnd: Date): string {
   const end = periodEnd.getUTCDate();
-  return `${end <= 15 ? 1 : 16}–${fmtDay(periodEnd)}`;
+  return `${end <= 15 ? 1 : 16} to ${fmtDay(periodEnd)}`;
 }
 
 /** A filing month in a narrow column: "Mar ’21". */
 export const shortMonth = (d: Date) => `${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()]} ’${String(d.getUTCFullYear()).slice(2)}`;
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** A day with its weekday, as a column heading: "Thu 24 Dec 2026". */
+export const weekday = (d: Date) => `${WEEKDAYS[d.getUTCDay()]} ${fmtDay(d)}`;
+
+/** The days a block covers: "25 Nov to 24 Dec 2026" (the first year is left out when both are the same), or one day as itself. */
+export function dayRange(from: Date, to: Date): string {
+  if (from.getTime() === to.getTime()) return fmtDay(to);
+  const first = fmtDay(from);
+  return `${from.getUTCFullYear() === to.getUTCFullYear() ? first.replace(/ \d{4}$/, "") : first} to ${fmtDay(to)}`;
+}

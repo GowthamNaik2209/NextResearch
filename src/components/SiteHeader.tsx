@@ -1,10 +1,8 @@
 import { stagingSessionUser } from "@/lib/staging-user";
 import { MobileMenu } from "./MobileMenu";
 import { HeaderSearch } from "./HeaderSearch";
-import { ThemeToggle } from "./ThemeToggle";
 import { ShortcutLink } from "./KeyboardShortcuts";
-import { NavPill } from "./NavPill";
-import { NrMark } from "./NrMark";
+import { SectionTabs } from "./NavPill";
 import { HeaderAccount } from "./AccountSlot";
 import { dailyEnabled } from "@/lib/daily/enabled";
 
@@ -14,32 +12,27 @@ import { dailyEnabled } from "@/lib/daily/enabled";
 export function SiteHeader() {
   // The Daily's switch is server config (an env var, not a request-time read), passed to the client nav.
   const daily = dailyEnabled();
-  // data-hue: the logo, Sign up and the round buttons keep the brand colour on every page; each nav link has its own.
+  // data-hue: the header keeps the brand colour on every page.
   return (
-    <header data-hue="brand" className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-      {/* md+: logo | centred section links | actions. The equal 1fr side columns keep them on
+    <header data-hue="brand" className="sticky top-0 z-40 border-b border-line bg-bg">
+      {/* md+: wordmark | centred section tabs | actions. The equal 1fr side columns keep the tabs on
           the page's centre line whatever the width of the account chip. */}
-      <div className="mx-auto flex max-w-page items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-2 lg:gap-4">
-        <ShortcutLink href="/" shortcut="H" label="Home" className="tap-target flex items-center gap-2 justify-self-start">
-          <NrMark />
-          <span className="font-display text-base font-bold tracking-tight text-ink">NextResearch</span>
+      <div className="mx-auto flex max-w-page items-center justify-between gap-2 px-4 py-2 max-[374px]:px-3 sm:gap-4 sm:px-5 sm:py-2.5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3 lg:gap-6 lg:py-3.5">
+        <ShortcutLink href="/" shortcut="H" label="Home" className="flex min-h-10 items-center justify-self-start">
+          {/* The wordmark: the name in the heading face, then a small gold square on its baseline. */}
+          <span className="flex items-baseline gap-1.5 font-display text-[19px] font-semibold leading-none tracking-tight text-ink sm:text-[20px] xl:text-2xl">
+            NextResearch
+            <span aria-hidden="true" className="h-[7px] w-[7px] flex-none bg-gold" />
+          </span>
         </ShortcutLink>
         {/* Analysis holds the industries (Deep dive), reports and charts; it replaced Themes. */}
-        <NavPill daily={daily} />
-        {/* Tighter spacing on phones so menu + watchlist + account (with the name chip on the
-            landing page) still fit beside the logo at 375px; at md the tighter gaps keep logo + links +
-            Sign up inside 768px. */}
-        {/* Phones: search + ☰ (the sections without a tab) + account; the watchlist heart is a bottom
-            tab there (PhoneTabBar), so HeaderAccount hides it below md. */}
-        <div className="flex items-center gap-2 justify-self-end sm:gap-3 md:gap-2 lg:gap-3">
-          {/* Search: before ☰ on phones; from lg beside the light/dark toggle (not at md, see HeaderSearch). */}
+        <SectionTabs daily={daily} />
+        {/* Phones: search + ☰ (the sections without a tab) + Sign up + account; the watchlist is a bottom
+            tab there (PhoneTabBar), so HeaderAccount hides its link below md. The light/dark switch is
+            in the account menu at every width. */}
+        <div className="flex items-center gap-1.5 justify-self-end max-[374px]:gap-1 sm:gap-2 md:gap-3 xl:gap-[18px]">
           <HeaderSearch />
           <MobileMenu daily={daily} />
-          {/* Not on phones (logo + menu + heart + Sign up + account already fill 375px) nor at
-              md, where the five text links take the room; the account menu still has it there. */}
-          <span className="hidden sm:contents md:hidden lg:contents">
-            <ThemeToggle variant="icon" />
-          </span>
           <HeaderAccount staging={stagingSessionUser()} />
         </div>
       </div>

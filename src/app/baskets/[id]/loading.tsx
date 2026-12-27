@@ -3,7 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 // Shown the moment a basket opens (straight after creating one, too) while the server loads it,
 // so the tap answers at once instead of waiting on the page.
 export default function LoadingBasket() {
-  const bar = "animate-pulse rounded-lg bg-line/60";
+  const bar = "animate-pulse bg-line/60";
   return (
     <>
       <SiteHeader />

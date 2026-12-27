@@ -3,81 +3,91 @@ import type { NewsItem } from "@/lib/sector-content/insights";
 import { findSupplierByTicker } from "@/lib/sector-content";
 import { StockLink } from "@/components/stock/StockLink";
 import { NewsTime } from "@/components/stock/NewsTime";
-import { ToneLight } from "@/components/ToneLight";
+import { ToneTag } from "@/components/ToneLight";
 import { cleanSource } from "@/lib/live/news";
 import { classifyTone } from "@/lib/news-tone";
 import type { StakeMove } from "@/lib/flows/query";
 import { stakeTag } from "@/components/flows/format";
 
+/**
+ * Headlines as a ruled list: when it was published, the company (and its industry), the headline with its
+ * source and tag, then the tone. The row is laid out by the width of the list itself, not the screen's, so
+ * it reads the same in a full-width page, a half-width column or a phone: three columns where there is
+ * room, otherwise the time and tone on one line above the story.
+ */
 export function NewsList({
   items,
   showSector = true,
   stakes,
-  twoColumns = false,
-  sectorOnPhones = false,
 }: {
   items: NewsItem[];
   showSector?: boolean;
-  /** A feed mixing industries (/watchlist's followed news): below 480px, where the top line has no
-   * room for it, the industry goes on the source line instead of being left out. */
-  sectorOnPhones?: boolean;
-  /** Quarterly FII/DII moves, tagged on each company's headlines. */
+  /** Quarterly FII/DII moves, noted on each company's headlines. */
   stakes?: Map<string, StakeMove>;
-  /** Two columns from desktop width, newest first along each row. */
-  twoColumns?: boolean;
 }) {
-  // Rows are cells on the line colour with a 1px gap, so the separators work in one column or two.
   return (
-    <ul className={"grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line " + (twoColumns ? "lg:grid-cols-2" : "")}>
-      {items.map((n) => {
-        const { tone, reason } = classifyTone(n.headline);
-        const tag = stakes && stakeTag(stakes.get(n.ticker));
-        return (
-          <li key={n.url + n.headline} className="flex gap-3 bg-panel py-4 pl-4 pr-5 sm:pl-5">
-            <ToneLight tone={tone} reason={reason} className="mt-0.5 self-start" />
-            <div className="min-w-0 flex-1">
-              {/* Touch screens space the rows out so each link's 36px tap area (tap-y) has room. */}
-              {/* One line on phones too: the company name shows in full (up to 70% of the line) and the theme
-                  gives way first, so the time stays beside them instead of wrapping onto its own line. Below
-                  480px the theme is left out: there it shrank to a letter or two. */}
-              <div className="flex min-w-0 flex-nowrap items-center gap-x-3 text-xs text-ink-soft">
-                {/* The company opens its stock pop-up; the sector name is the way to the sector page. */}
-                {findSupplierByTicker(n.ticker) ? (
-                  <StockLink ticker={n.ticker} title={n.company} className="-my-1 min-w-0 max-w-[70%] flex-none truncate py-1 font-semibold text-accent hover:underline">{n.company}</StockLink>
-                ) : (
-                  <Link href={`/sector/${n.sectorSlug}`} title={n.company} className="min-w-0 max-w-[70%] flex-none truncate font-semibold text-accent hover:underline">{n.company}</Link>
-                )}
-                {showSector && <Link href={`/sector/${n.sectorSlug}`} title={n.sectorName} className="-my-1 hidden min-w-0 truncate py-1 min-[480px]:block underline decoration-line underline-offset-2 hover:text-ink">{n.sectorName}</Link>}
-                <NewsTime className="flex-none whitespace-nowrap font-mono" label={n.date} ts={n.ts} />
+    <div className="@container">
+      <ul className="border-t-2 border-ink">
+        {items.map((n) => {
+          const { tone, reason } = classifyTone(n.headline);
+          const stake = stakes && stakeTag(stakes.get(n.ticker));
+          return (
+            <li key={n.url + n.headline} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-line py-4 @2xl:grid-cols-[5.5rem_minmax(0,1fr)_12rem] @2xl:gap-x-6">
+              <NewsTime className="num self-center text-[13px] text-ink-soft @2xl:self-start @2xl:pt-1 @2xl:text-sm" label={n.date} ts={n.ts} />
+              <div className="col-span-2 row-start-2 min-w-0 @2xl:col-span-1 @2xl:row-start-auto">
+                {/* The company opens its stock pop-up; the industry's name is the way to its page. Touch screens
+                    space the lines out so each link's 36px tap area (tap-y) has room. */}
+                <p className="text-[15px] leading-snug text-ink-soft">
+                  {findSupplierByTicker(n.ticker) ? (
+                    <StockLink ticker={n.ticker} className="tap-y font-semibold text-ink underline decoration-ink/40 underline-offset-[3px] hover:text-accent hover:decoration-accent">
+                      {n.company}
+                    </StockLink>
+                  ) : (
+                    <Link href={`/sector/${n.sectorSlug}`} className="tap-y font-semibold text-ink underline decoration-ink/40 underline-offset-[3px] hover:text-accent hover:decoration-accent">
+                      {n.company}
+                    </Link>
+                  )}
+                  {showSector && (
+                    <>
+                      <span aria-hidden="true"> · </span>
+                      <Link href={`/sector/${n.sectorSlug}`} className="tap-y hover:text-ink hover:underline">
+                        {n.sectorName}
+                      </Link>
+                    </>
+                  )}
+                </p>
+                <a
+                  href={n.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tap-y mt-1 block font-display text-lg/[1.25] font-medium text-ink hover:text-accent hover:underline pointer-coarse:mt-3 @2xl:text-xl/[1.25]"
+                >
+                  {n.headline}
+                </a>
+                <p className="mt-1 text-[13px] text-ink-soft pointer-coarse:mt-2.5 @2xl:text-sm">
+                  {cleanSource(n.source)}
+                  {reason && <> · {reason}</>}
+                  {/* A narrow list has no room for the holdings note beside the tone, so it ends this line. */}
+                  {stake && (
+                    <span title={stake.title} className="num @2xl:hidden">
+                      {" · "}
+                      {stake.text}
+                    </span>
+                  )}
+                </p>
               </div>
-              <a href={n.url} target="_blank" rel="noopener noreferrer" className="tap-y mt-1.5 block text-sm font-medium leading-snug text-ink hover:text-accent pointer-coarse:mt-5">
-                {n.headline}
-              </a>
-              <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-soft">
-                <span>{cleanSource(n.source)}</span>
-                {showSector && sectorOnPhones && (
-                  <Link href={`/sector/${n.sectorSlug}`} className="min-w-0 truncate underline decoration-line underline-offset-2 hover:text-ink min-[480px]:hidden">
-                    · {n.sectorName}
-                  </Link>
-                )}
-                {reason && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>{reason}</span>
-                  </>
-                )}
-                {tag && (
-                  <span title={tag.title} className={"rounded bg-panel-2 px-1.5 font-mono text-[11px] " + (tag.up ? "text-pos" : "text-danger")}>
-                    {tag.text}
+              <div className="col-start-2 row-start-1 self-center @2xl:col-start-auto @2xl:row-start-auto @2xl:flex @2xl:flex-col @2xl:gap-0.5 @2xl:self-start @2xl:pt-0.5">
+                <ToneTag tone={tone} reason={reason} />
+                {stake && (
+                  <span title={stake.title} className="num hidden text-[13px] text-ink-soft @2xl:block">
+                    {stake.text}
                   </span>
                 )}
               </div>
-            </div>
-          </li>
-        );
-      })}
-      {/* An odd count leaves the last row's second cell empty: fill it with the panel colour. */}
-      {twoColumns && items.length % 2 === 1 && <li aria-hidden="true" className="hidden bg-panel lg:block" />}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

@@ -10,10 +10,10 @@ export function IndustryChips({ industries, className = "" }: { industries: { sl
   const [open, setOpen] = useState(false);
   if (!industries.length) return null;
   const shown = open ? industries : industries.slice(0, 1);
-  // A long name wraps inside a rounded box (not a pill, which pinches two lines). On a touch
+  // A long name wraps inside its squared box. On a touch
   // screen a chip is 28px tall with a 36px tap area (::before reaches 5px past the 1px border, above and below).
   const touch = "relative pointer-coarse:min-h-7 pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-[5px] pointer-coarse:before:content-['']";
-  const chip = "inline-flex min-h-6 max-w-full items-center rounded-xl border border-btn px-2 py-0.5 text-left text-[11px] leading-snug text-balance text-ink-soft hover:border-accent hover:text-ink " + touch;
+  const chip = "inline-flex min-h-6 max-w-full items-center rounded-sm border border-btn px-2 py-0.5 text-left text-[13px] leading-snug text-balance text-ink-soft hover:border-ink hover:text-ink " + touch;
   return (
     <div className={"flex flex-wrap items-center gap-1.5 " + className}>
       {shown.map((i) => (
@@ -27,7 +27,7 @@ export function IndustryChips({ industries, className = "" }: { industries: { sl
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           title={open ? undefined : industries.map((i) => i.name).join(", ")}
-          className={"inline-flex min-h-6 items-center whitespace-nowrap rounded-full bg-accent/10 px-2 text-[11px] font-semibold text-accent hover:bg-accent/20 " + touch}
+          className={"inline-flex min-h-6 items-center whitespace-nowrap text-[13px] font-semibold text-ink underline underline-offset-4 hover:text-accent " + touch}
         >
           {open ? "Show less" : `In ${industries.length} industries`}
         </button>

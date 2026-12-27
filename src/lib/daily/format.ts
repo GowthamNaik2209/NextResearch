@@ -25,12 +25,16 @@ export function signedPct(v: number, decimals: 1 | 2): string {
   return `${v > 0 ? "+" : MINUS}${s}%`;
 }
 
+/** "+₹684 cr", as the stored "In 30 seconds" lines and the morning email write it. */
 export function signedCr(v: number): string {
   if (!Number.isFinite(v)) return NOT_AVAILABLE;
   const s = grouped(Math.abs(v), 0);
   if (s === "0") return "₹0 cr";
   return `${v > 0 ? "+" : MINUS}₹${s} cr`;
 }
+
+/** "+₹684 Cr": the same figure as the site's pages write crore. */
+export const signedCrore = (v: number): string => signedCr(v).replace(/ cr$/, " Cr");
 
 export function inrPrice(v: number): string {
   if (!Number.isFinite(v)) return NOT_AVAILABLE;

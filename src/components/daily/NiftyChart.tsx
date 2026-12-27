@@ -14,9 +14,9 @@ function step(range: number): number {
 }
 
 /**
- * The lead story's Nifty 50 line over the past month, drawn at the box's real pixel size (no
- * stretched text): fewer date ticks below 520px, value gridlines on the right, the last close labelled
- * under its point so it never sits on the line.
+ * The lead story's Nifty 50 line over the past month, drawn at the box's real pixel size (no stretched
+ * text): a plain ink line, value gridlines labelled in the right margin, fewer date ticks below 520px,
+ * and the last close labelled beside its point (red after a fall, green after a rise).
  */
 export function NiftyChart({ points, label }: { points: { day: string; close: number }[]; label: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ export function NiftyChart({ points, label }: { points: { day: string; close: nu
   let svg = null;
   if (size && size.w > 0 && n >= 2) {
     const { w: W, h: H } = size;
-    const pad = { l: 8, r: 62, t: 14, b: 24 };
+    const pad = { l: 2, r: 62, t: 14, b: 26 };
     const closes = points.map((p) => p.close);
     const lo0 = Math.min(...closes);
     const hi0 = Math.max(...closes);
@@ -51,16 +51,20 @@ export function NiftyChart({ points, label }: { points: { day: string; close: nu
     const every = W < 520 ? Math.ceil(n / 2) : Math.ceil(n / 5);
     const ticks = points.map((p, i) => ({ i, day: p.day })).filter(({ i }) => i % every === 0 && i <= n - 1 - Math.ceil(every / 2));
     const last = points[n - 1];
-    // The last close's label sits under its point when the line comes from above, over it otherwise.
-    const above = n > 1 && points[n - 2].close > last.close;
+    const move = last.close - points[n - 2].close;
+    const dot = move > 0 ? "var(--pos)" : move < 0 ? "var(--danger)" : "var(--ink)";
+    const yLast = y(last.close);
     svg = (
-      <svg width={W} height={H} className="absolute inset-0 block" aria-hidden="true">
+      <svg width={W} height={H} className="num absolute inset-0 block" aria-hidden="true">
         {grid.map((g) => (
           <g key={g}>
             <line x1={pad.l} x2={W - pad.r} y1={y(g)} y2={y(g)} stroke="var(--line)" />
-            <text x={W - pad.r + 6} y={y(g) + 4} fontSize={12} fill="var(--ink-soft)" className="font-mono">
-              {fmt(g)}
-            </text>
+            {/* A gridline's value gives way to the last close's label when the two would touch. */}
+            {Math.abs(y(g) - yLast) >= 16 && (
+              <text x={W - pad.r + 8} y={y(g) + 4} fontSize={12} fill="var(--ink-soft)">
+                {fmt(g)}
+              </text>
+            )}
           </g>
         ))}
         {ticks.map(({ i, day }) => (
@@ -68,10 +72,9 @@ export function NiftyChart({ points, label }: { points: { day: string; close: nu
             {tick(day)}
           </text>
         ))}
-        <polygon points={`${x(0)},${H - pad.b} ${pts} ${x(n - 1)},${H - pad.b}`} fill="var(--chart)" opacity={0.1} />
-        <polyline points={pts} fill="none" stroke="var(--chart)" strokeWidth={2.5} strokeLinejoin="round" />
-        <circle cx={x(n - 1)} cy={y(last.close)} r={4.5} fill="var(--chart)" />
-        <text x={x(n - 1) - 8} y={y(last.close) + (above ? 20 : -10)} textAnchor="end" fontSize={13} fontWeight={600} fill="var(--ink)" className="font-mono">
+        <polyline points={pts} fill="none" stroke="var(--ink)" strokeWidth={2} strokeLinejoin="round" />
+        <circle cx={x(n - 1)} cy={yLast} r={4.5} fill={dot} />
+        <text x={W - pad.r + 8} y={yLast + 4.5} fontSize={13} fontWeight={600} fill="var(--ink)">
           {fmt(last.close)}
         </text>
         <text x={x(n - 1)} y={H - 6} fontSize={12} fill="var(--ink-soft)" textAnchor="end">
@@ -82,7 +85,7 @@ export function NiftyChart({ points, label }: { points: { day: string; close: nu
   }
 
   return (
-    <div ref={box} role="img" aria-label={label} className="relative h-[200px] lg:h-[260px]">
+    <div ref={box} role="img" aria-label={label} className="relative h-[190px] lg:h-[230px]">
       {svg}
     </div>
   );

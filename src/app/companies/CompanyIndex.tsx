@@ -10,7 +10,7 @@ const LETTERS = ["#", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 
 // The A-Z list with a filter box and a sticky letter bar: 280 names ran ~7,900px with nothing to
 // jump with. Every company is still in the server HTML (crawlers read the whole list); filtering
-// only hides rows. The filter matches the name or a theme ("defence" finds every defence name).
+// only hides rows. The filter matches the name or an industry ("defence" finds every defence name).
 export function CompanyIndex({ companies }: { companies: IndexCompany[] }) {
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
@@ -26,25 +26,25 @@ export function CompanyIndex({ companies }: { companies: IndexCompany[] }) {
 
   return (
     <>
-      {/* Sticks under the site header (57px tall) while the list scrolls. The letter headings'
-          scroll-margin clears header + this bar (two rows on phones), so a jump lands in view. */}
-      <div className="sticky top-[57px] z-30 -mx-5 flex flex-col gap-2 border-b border-line bg-bg/95 px-5 py-3 backdrop-blur sm:flex-row sm:items-center sm:gap-4">
+      {/* Sticks under the site header while the list scrolls. The letter headings' scroll-margin
+          clears header + this bar (two rows on phones), so a jump lands in view. */}
+      <div className="sticky top-[56px] z-30 -mx-5 flex flex-col gap-2 border-b border-line bg-bg px-5 py-3 sm:top-[60px] sm:flex-row sm:items-center sm:gap-5 lg:top-[68px]">
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Filter by name or theme"
-          aria-label="Filter companies by name or theme"
-          className="w-full rounded-lg border border-line bg-panel px-3 py-2 text-base text-ink outline-none placeholder:text-ink-soft focus:border-accent sm:w-64 sm:flex-none sm:text-sm"
+          placeholder="Filter by name or industry"
+          aria-label="Filter companies by name or industry"
+          className="min-h-10 w-full rounded-sm border border-line bg-bg px-3 py-2 text-base text-ink outline-none placeholder:text-ink-soft focus:border-accent sm:w-64 sm:flex-none sm:text-[15px]"
         />
         <nav aria-label="Jump to letter" className="-mx-1 flex gap-0.5 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
           {LETTERS.map((l) =>
             byLetter.has(l) ? (
-              <a key={l} href={`#letter-${l === "#" ? "num" : l}`} className="tap-target flex h-7 min-w-7 flex-none items-center justify-center rounded-md font-mono text-xs font-semibold text-accent hover:bg-panel-2">
+              <a key={l} href={`#letter-${l === "#" ? "num" : l}`} className="num flex h-10 min-w-9 flex-none items-center justify-center text-[15px] font-semibold text-ink underline-offset-4 hover:text-accent hover:underline sm:h-8 sm:min-w-7 sm:text-sm pointer-coarse:h-10">
                 {l}
               </a>
             ) : (
-              <span key={l} aria-hidden className="flex h-7 min-w-7 flex-none items-center justify-center font-mono text-xs text-ink-soft/50">
+              <span key={l} aria-hidden className="num flex h-10 min-w-9 flex-none items-center justify-center text-[15px] text-ink-soft/50 sm:h-8 sm:min-w-7 sm:text-sm pointer-coarse:h-10">
                 {l}
               </span>
             )
@@ -52,20 +52,20 @@ export function CompanyIndex({ companies }: { companies: IndexCompany[] }) {
         </nav>
       </div>
       {term && (
-        <p className="text-xs text-ink-soft" role="status">
+        <p className="text-sm text-ink-soft" role="status">
           {shown.length === 0 ? `No company matches “${q.trim()}”.` : `${shown.length} of ${companies.length} companies`}
         </p>
       )}
       {[...byLetter.entries()].map(([letter, list]) => (
-        <section key={letter} id={`letter-${letter === "#" ? "num" : letter}`} className="scroll-mt-[200px] sm:scroll-mt-[140px]">
-          <h2 className="font-display text-lg font-bold text-accent">{letter}</h2>
-          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <section key={letter} id={`letter-${letter === "#" ? "num" : letter}`} className="scroll-mt-[190px] sm:scroll-mt-[150px]">
+          <h2 className="border-b-2 border-ink pb-1.5 font-display text-2xl font-semibold text-ink">{letter}</h2>
+          <ul className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {list.map((c) => (
-              <li key={c.slug} className="text-sm">
-                <Link href={`/company/${c.slug}`} className="tap-y font-semibold text-ink hover:text-accent hover:underline">
+              <li key={c.slug} className="border-b border-line py-2.5">
+                <Link href={`/company/${c.slug}`} className="tap-y text-[15px] font-semibold text-ink underline-offset-2 hover:text-accent hover:underline">
                   {c.name}
                 </Link>
-                <span className="block text-xs text-ink-soft">{c.sectors.join(" · ")}</span>
+                <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft sm:text-sm">{c.sectors.join(" · ")}</span>
               </li>
             ))}
           </ul>

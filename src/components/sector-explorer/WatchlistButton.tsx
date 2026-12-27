@@ -264,7 +264,7 @@ function SavedToast({ name, onDone }: { name: string; onDone: () => void }) {
   return createPortal(
     <div
       role="status"
-      className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl"
+      className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-sm border border-ink bg-bg px-4 py-3 text-sm text-ink"
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
     >
@@ -272,7 +272,7 @@ function SavedToast({ name, onDone }: { name: string; onDone: () => void }) {
         <path fill="currentColor" d="M12 21s-7.5-4.6-10.2-9.3C.1 8.9 1 5.3 4.3 4.1c2.3-.8 4.6.1 5.9 2 .5.7 1.4 1.9 1.8 2.5.4-.6 1.3-1.8 1.8-2.5 1.3-1.9 3.6-2.8 5.9-2 3.3 1.2 4.2 4.8 2.5 7.6C19.5 16.4 12 21 12 21z" />
       </svg>
       <span className="min-w-0 flex-1 truncate">Added {name} to your watchlist</span>
-      <Link href="/watchlist" className="tap-target flex-none font-semibold text-accent hover:underline">
+      <Link href="/watchlist" className="tap-target flex-none font-semibold text-ink underline underline-offset-4 hover:text-accent">
         View
       </Link>
     </div>,
@@ -319,12 +319,12 @@ function SavePrompt({ ticker, name, onClose }: { ticker: string; name?: string; 
         role="dialog"
         aria-modal="true"
         aria-labelledby="save-prompt-title"
-        className="w-full max-w-sm rounded-2xl border border-line bg-panel p-5 text-ink shadow-2xl"
+        className="w-full max-w-sm rounded-sm border border-ink bg-bg p-5 text-ink"
       >
-        <h2 id="save-prompt-title" className="font-display text-base font-bold">
+        <h2 id="save-prompt-title" className="font-display text-xl leading-snug font-semibold">
           Save {name ?? ticker} to your watchlist
         </h2>
-        <p className="mt-1.5 text-sm text-ink-soft">
+        <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
           Create a free account to keep track of companies you&rsquo;re researching. We&rsquo;ll bring you straight back here.
         </p>
         <div className="mt-4 flex flex-col gap-2">
@@ -335,18 +335,18 @@ function SavePrompt({ ticker, name, onClose }: { ticker: string; name?: string; 
               rememberPendingSave(ticker);
               track("signup_click", { from: "watchlist_prompt" });
             }}
-            className="rounded-lg bg-accent px-3 py-2.5 text-center text-sm font-semibold text-bg hover:opacity-90"
+            className="btn btn-solid min-h-11"
           >
             Create free account
           </Link>
           <Link
             href={`/login${q}`}
             onClick={() => rememberPendingSave(ticker)}
-            className="rounded-lg border border-btn bg-panel-2 px-3 py-2.5 text-center text-sm font-semibold text-ink hover:bg-accent/10"
+            className="btn min-h-11"
           >
             I already have an account
           </Link>
-          <button type="button" onClick={onClose} className="mt-1 py-1 text-xs text-ink-soft hover:text-ink">
+          <button type="button" onClick={onClose} className="mt-1 min-h-10 text-sm text-ink-soft underline underline-offset-4 hover:text-ink">
             Not now
           </button>
         </div>

@@ -18,7 +18,7 @@ import { ReturnCards } from "@/components/baskets/ReturnCards";
 import { ProjectionCards } from "@/components/baskets/ProjectionCards";
 import { ProjectionStats } from "@/components/baskets/ProjectionStats";
 import { ProjectionAnalysis } from "@/components/baskets/ProjectionAnalysis";
-import { MINI_SEG, Panel } from "@/components/baskets/Panel";
+import { MINI_SEG, miniSegBtn, Panel } from "@/components/baskets/Panel";
 import { useProjection } from "@/components/baskets/use-projection";
 import { retryFailedSeries, useSeries } from "@/components/baskets/use-series";
 import { HORIZON_LONG, PROJECTION_DISCLAIMER, SCENARIO_LABEL } from "@/components/baskets/projection-view";
@@ -43,14 +43,14 @@ const MARKET = MARKET_BENCHMARKS.map((id) => BENCHMARKS[id]);
 const NO_STOCKS: BasketStock[] = [];
 const DEFAULT_PROJECTION: ProjectionSettings = { h: 1, scenario: "base" };
 const noop = () => {};
-const notProjectedReason = (s: BasketStock | undefined) => (s?.proj && !s.proj.ok ? s.proj.reason.replace(/^./, (c) => c.toLowerCase()) : "no figures in our last data update");
+const notProjectedReason = (s: BasketStock | undefined) => (s?.proj && !s.proj.ok ? s.proj.reason.replace(/^./, (c) => c.toLowerCase()) : "no figures in the last data update");
 const HELD = heldStrategy();
 
-const segBtn = (on: boolean) =>
-  "min-h-9 border-r border-line px-2.5 font-mono text-[11px] font-semibold last:border-r-0 sm:min-h-7 pointer-coarse:min-h-9 pointer-coarse:min-w-9 " + (on ? "bg-ink text-bg" : "text-ink-soft hover:text-ink");
-const modeBtn = (on: boolean) =>
-  "min-h-9 border-r border-line px-3 text-xs font-semibold last:border-r-0 sm:min-h-8 pointer-coarse:min-h-10 " + (on ? "bg-ink text-bg" : "text-ink-soft hover:text-ink");
-const ctlLabel = "text-[10px] font-semibold uppercase tracking-wider text-ink-soft";
+// The basket pages' own segmented controls (Panel.tsx), so this view and theirs read as one set.
+const segBtn = (on: boolean) => miniSegBtn(on) + " num min-w-9 sm:min-w-0";
+const modeBtn = miniSegBtn;
+const ctlLabel = "text-[13px] text-ink-soft";
+const NOTE = "border-l-2 border-gold pl-3 text-[13px] leading-relaxed text-ink-soft sm:text-sm";
 
 type Rec = { stock: BasketStock; statsLoading: boolean };
 // One request per stock per visit; a failed one is asked again next time.
@@ -217,7 +217,7 @@ export function StockBacktest({ ticker, name }: { ticker: string; name: string }
           onClick={() => router.push(`/signals?t=${encodeURIComponent(ticker)}&from=${encodeURIComponent(window.location.pathname + window.location.search)}`)}
           title="Backtest entry and exit rules from technical indicators on this stock (signed in)"
           // Tablets and computers only for now (docs/SIGNALS.md).
-          className="inline-flex min-h-9 items-center rounded border border-btn px-3 text-xs font-semibold text-accent hover:bg-accent/10 max-sm:hidden sm:min-h-8 pointer-coarse:min-h-10"
+          className="btn btn-sm max-sm:hidden"
         >
           Strategy tester
         </button>
@@ -241,7 +241,7 @@ export function StockBacktest({ ticker, name }: { ticker: string; name: string }
                 </button>
               ))}
             </div>
-            <span className="text-xs text-ink-soft">
+            <span className="text-[13px] text-ink-soft">
               against the <b className="font-semibold text-ink">Nifty 50</b>
             </span>
           </>
@@ -249,21 +249,21 @@ export function StockBacktest({ ticker, name }: { ticker: string; name: string }
       </div>
 
       {pricesFailed && (
-        <p role="alert" className="rounded-md border border-line bg-panel px-3 py-1.5 text-[11px] text-ink-soft">
+        <p role="alert" className={NOTE}>
           Prices couldn&rsquo;t load right now. Check your connection, then{" "}
-          <button type="button" onClick={retryFailedSeries} className="font-semibold text-accent underline pointer-coarse:min-h-9">
+          <button type="button" onClick={retryFailedSeries} className="tap-y font-semibold text-ink underline underline-offset-2 hover:text-accent">
             Retry
           </button>
           .
         </p>
       )}
       {projOn && statsPending && (
-        <p className="rounded-md border border-line bg-panel px-3 py-1.5 text-[11px] text-ink-soft">Price statistics are still loading, so beta and volatility are estimates for now. The figures update by themselves.</p>
+        <p className={NOTE}>Price statistics are still loading, so beta and volatility are estimates for now. The figures update by themselves.</p>
       )}
       {projOn && failed && (
-        <p className="rounded-md border border-line bg-panel px-3 py-1.5 text-[11px] text-ink-soft">
+        <p className={NOTE}>
           The projection couldn&rsquo;t load right now.{" "}
-          <button type="button" onClick={() => setAttempt((a) => a + 1)} className="font-semibold text-accent underline pointer-coarse:min-h-9">
+          <button type="button" onClick={() => setAttempt((a) => a + 1)} className="tap-y font-semibold text-ink underline underline-offset-2 hover:text-accent">
             Try again
           </button>
         </p>
@@ -284,7 +284,7 @@ export function StockBacktest({ ticker, name }: { ticker: string; name: string }
           {/* Projection with nothing to draw (loading, failed, or the stock isn't projected): a short
               box saying so, not an empty chart with its axis, zoom and notes. */}
           {projOn && (!projection || projection.basket.ret == null) ? (
-            <div aria-busy={!projection && !failed ? true : undefined} className={"flex min-h-24 items-center justify-center px-4 py-6 text-center text-xs text-ink-soft " + (!projection && !failed ? "animate-pulse" : "")}>
+            <div aria-busy={!projection && !failed ? true : undefined} className={"flex min-h-24 items-center justify-center px-4 py-6 text-center text-sm text-ink-soft " + (!projection && !failed ? "animate-pulse" : "")}>
               {!projection
                 ? failed
                   ? "The projection couldn’t load right now."
@@ -321,7 +321,7 @@ export function StockBacktest({ ticker, name }: { ticker: string; name: string }
 
       {projOn ? <ProjectionAnalysis view={projection} heading="h3" empty={failed} single /> : <BasketAnalysis range={view} period={sinceListing ? rangeLong : undefined} basketKey={key} benchKey={NIFTY.key} heading="h3" single={ticker} />}
 
-      <p className="text-[11px] leading-relaxed text-ink-soft">
+      <p className="text-[13px] leading-relaxed text-ink-soft sm:text-sm">
         {projOn
           ? `Bought today and held, price only (dividends not added). ${PROJECTION_DISCLAIMER}`
           : "Bought on the first day and held. Price change only: dividends are not added back. Past returns don't promise future ones."}

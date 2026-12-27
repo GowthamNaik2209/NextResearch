@@ -3,49 +3,54 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { navHue } from "@/lib/section-colour";
 import { useSession, type SessionUser } from "@/lib/auth-session";
 import { phoneTabActive, phoneTabsFor, type PhoneTab } from "./NavPill";
 import { subscribeWatchlist, watchlistSnapshot } from "./sector-explorer/WatchlistButton";
 
 // Phones only (below md): the main places as a bottom tab bar, on every page with the site header.
 // The 3D explorer is a full-screen canvas with its own bottom sheets, so it keeps its own header
-// (and the full ☰ list) instead. The bar's height is --tabbar-h (globals.css), which the page's
+// (and the full ☰ list) instead. The bar floats above the page; the room it takes is --tabbar-h (globals.css), which the page's
 // bottom padding and the fixed toasts read, so nothing sits under it.
 export function PhoneTabBar({ daily, staging = null }: { daily: boolean; /** The staging preview's stand-in user (no login there), as the header gets it. */ staging?: SessionUser | null }) {
   const pathname = usePathname();
   if (/^\/sector\/[^/]+\/explore/.test(pathname)) return null;
   return (
-    <nav
-      aria-label="Main"
-      className="phone-tabbar fixed inset-x-0 bottom-0 z-40 flex border-t border-line bg-panel/95 backdrop-blur md:hidden"
-    >
-      {phoneTabsFor(daily).map((t) => (
-        <TabLink key={t.href} tab={t} active={phoneTabActive(t, pathname)} staging={staging} />
-      ))}
+    <nav aria-label="Main" className="phone-tabbar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 md:hidden">
+      <div className="keep-round pointer-events-auto mx-auto flex w-fit justify-center gap-0.5 rounded-full border border-line bg-bg/95 px-1.5 backdrop-blur">
+        {homeInMiddle(phoneTabsFor(daily)).map((t) => (
+          <TabLink key={t.href} tab={t} active={phoneTabActive(t, pathname)} staging={staging} />
+        ))}
+      </div>
     </nav>
   );
 }
 
+// Home sits in the middle of the bar with two places on each side (owner, 27 Dec 2026).
+function homeInMiddle(tabs: PhoneTab[]): PhoneTab[] {
+  const home = tabs.find((t) => t.icon === "home");
+  if (!home) return tabs;
+  const rest = tabs.filter((t) => t !== home);
+  const mid = Math.ceil(rest.length / 2);
+  return [...rest.slice(0, mid), home, ...rest.slice(mid)];
+}
+
+// Five icons close together in one floating rounded bar, each named for screen readers. The open
+// place sits on a round darker base with an ink ring.
 function TabLink({ tab, active, staging }: { tab: PhoneTab; active: boolean; staging: SessionUser | null }) {
   const count = useWatchCount(staging, tab.icon === "watchlist");
   return (
     <Link
       href={tab.href}
-      data-hue={navHue(tab.href)}
       aria-current={active ? "page" : undefined}
-      aria-label={count ? `${tab.label}, ${count} saved` : undefined}
-      className={
-        "relative flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-none " +
-        (active ? "font-semibold text-accent" : "font-medium text-ink-soft")
-      }
+      aria-label={count ? `${tab.label}, ${count} saved` : tab.label}
+      title={tab.label}
+      className={"relative flex h-14 w-[3.25rem] flex-none items-center justify-center " + (active ? "text-ink" : "text-ink-soft")}
     >
-      <span className="text-accent">
+      <span className={"keep-round flex h-11 w-11 items-center justify-center rounded-full border " + (active ? "border-ink bg-panel-2" : "border-transparent")}>
         <Icon name={tab.icon} active={active} />
       </span>
-      <span>{tab.label}</span>
       {count > 0 && (
-        <span aria-hidden className="absolute left-1/2 top-1 ml-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-mono text-[10px] font-bold leading-none text-bg">
+        <span aria-hidden className="num absolute left-1/2 top-1 ml-2.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[13px] font-semibold leading-none text-bg">
           {count > 99 ? "99+" : count}
         </span>
       )}
@@ -76,12 +81,12 @@ function Icon({ name, active }: { name: PhoneTab["icon"]; active: boolean }) {
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      width="21"
-      height="21"
-      fill={active && name === "watchlist" ? "currentColor" : "none"}
-      fillOpacity={active && name === "watchlist" ? 0.18 : undefined}
+      width="24"
+      height="24"
+      fill={active ? "currentColor" : "none"}
+      fillOpacity={active ? 0.16 : undefined}
       stroke="currentColor"
-      strokeWidth="1.8"
+      strokeWidth={active ? 2 : 1.7}
       strokeLinecap="round"
       strokeLinejoin="round"
     >

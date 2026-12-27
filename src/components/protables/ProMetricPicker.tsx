@@ -62,9 +62,9 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
         <div
           role="dialog"
           aria-label="Add metrics"
-          className="absolute left-0 top-full z-30 mt-1.5 flex max-h-[min(540px,calc(100dvh-180px))] w-[560px] max-w-[calc(100vw-40px)] flex-col rounded-xl border border-line bg-panel shadow-[0_18px_50px_rgba(0,0,0,.35)]"
+          className="absolute left-0 top-full z-30 mt-1.5 flex max-h-[min(540px,calc(100dvh-180px))] w-[560px] max-w-[calc(100vw-40px)] flex-col rounded-sm border border-ink bg-bg"
         >
-          <div className="flex flex-col gap-2 border-b border-line p-2.5">
+          <div className="flex flex-col gap-2.5 border-b border-line p-3">
             <input
               ref={search}
               type="search"
@@ -76,7 +76,7 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
               placeholder="Search metrics, e.g. ROCE, 200, promoter, RSI"
               autoComplete="off"
               aria-label="Search metrics"
-              className="min-h-9 w-full rounded-lg border border-line bg-bg px-2.5 text-[13px] text-ink outline-none focus:border-accent"
+              className="min-h-10 w-full rounded-sm border border-line bg-bg px-3 text-sm text-ink outline-none placeholder:text-ink-soft focus:border-accent"
             />
             <div role="tablist" aria-label="Metric groups" className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:thin]">
               {TABS.map((t) => (
@@ -89,10 +89,7 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
                     setTab(t.id);
                     list.current?.scrollTo({ top: 0 });
                   }}
-                  className={
-                    "min-h-[26px] flex-none whitespace-nowrap rounded-full border px-2.5 text-[11.5px] font-semibold transition pointer-coarse:min-h-8 " +
-                    (tab === t.id ? "border-accent bg-accent text-bg" : "border-btn text-ink-soft hover:text-ink")
-                  }
+                  className="seg flex-none"
                 >
                   {t.name}
                 </button>
@@ -103,9 +100,9 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
             {groups.length === 0 && <p className="p-4 text-sm text-ink-soft">No metric matches “{q.trim()}”.</p>}
             {groups.map(({ g, ms }) => (
               <section key={g.id} aria-label={g.name}>
-                <div className="sticky top-0 z-[1] flex items-baseline justify-between gap-2 border-b border-line bg-panel-2 px-3 py-1.5">
-                  <b className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-soft">{g.name}</b>
-                  <span className="text-right text-[11px] italic text-ink-soft">{g.question}</span>
+                <div className="sticky top-0 z-[1] flex items-baseline justify-between gap-3 border-b border-line bg-panel px-3 py-2">
+                  <b className="flex-none text-[13px] font-semibold text-ink">{g.name}</b>
+                  <span className="text-right text-[13px] leading-snug text-ink-soft">{g.question}</span>
                 </div>
                 {ms.map((m) => {
                   const on = picked.has(m.id);
@@ -113,14 +110,14 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
                   return (
                     <label
                       key={m.id}
-                      className={"flex items-start gap-2.5 border-b border-line/50 px-3 py-[7px] " + (na ? "cursor-not-allowed opacity-55" : "cursor-pointer hover:bg-accent/5")}
+                      className={"flex items-start gap-2.5 border-b border-line px-3 py-2 " + (na ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:bg-panel")}
                     >
-                      <input type="checkbox" checked={on} disabled={na} onChange={(e) => tick(m.id, e.target.checked)} className="mt-[3px] size-[15px] flex-none accent-accent" />
+                      <input type="checkbox" checked={on} disabled={na} onChange={(e) => tick(m.id, e.target.checked)} className="mt-[3px] size-4 flex-none accent-accent" />
                       <span className="min-w-0">
-                        <span className="text-[13px] font-semibold text-ink">{m.label}</span>
-                        {m.pass && <span className="ml-1.5 inline-block rounded border border-current px-1 align-[1px] font-mono text-[9.5px] font-semibold text-accent">⏷ filter</span>}
-                        {none.has(m.id) && <span className="ml-1.5 inline-block rounded border border-current px-1 align-[1px] font-mono text-[9.5px] font-semibold text-ink-soft">none in this industry</span>}
-                        <span className="block text-[11.5px] text-ink-soft">{m.note}</span>
+                        <span className="text-sm font-semibold text-ink">{m.label}</span>
+                        {m.pass && <span className="ml-1.5 inline-block rounded-sm border border-line px-1.5 text-[13px] font-medium text-accent">⏷ filter</span>}
+                        {none.has(m.id) && <span className="ml-1.5 inline-block rounded-sm border border-line px-1.5 text-[13px] font-medium text-ink-soft">none in this industry</span>}
+                        <span className="block text-[13px] leading-snug text-ink-soft">{m.note}</span>
                       </span>
                     </label>
                   );
@@ -128,11 +125,11 @@ export function ProMetricPicker({ pref, onChange, none, className }: { pref: Pro
               </section>
             ))}
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs text-ink-soft">
+          <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2 text-[13px] text-ink-soft">
             <span>
               {pref.chips.length} picked · {pref.chips.filter((c) => c.on).length} shown
             </span>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-[30px] rounded-lg border border-btn bg-panel-2 px-3 text-[13px] font-semibold text-ink hover:bg-accent/10">
+            <button type="button" onClick={() => setOpen(false)} className="btn btn-sm font-semibold">
               Done
             </button>
           </div>

@@ -7,6 +7,7 @@ import { StockLink } from "@/components/stock/StockLink";
 import { NA, croreShort, pct } from "@/lib/format";
 import { notMeaningfulNote } from "@/lib/financials/kinds";
 import { poolFmt, poolTick } from "./pool-format";
+import { MINI_SEG, miniSegBtn } from "@/components/baskets/Panel";
 import {
   LOWER_IS_BETTER,
   companyValue,
@@ -59,9 +60,9 @@ const PENDING_TITLE = { lender: "Lending figures not yet added", insurer: "Insur
 /** In place of the rows while no covered lender (insurer) has the chosen figure yet. */
 function FiguresPending({ kind, metric, n }: { kind: "lender" | "insurer"; metric: PoolMetricId; n: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-line px-3 py-3">
+    <div className="flex flex-col gap-1 border border-line border-t-ink px-3 py-3">
       <h3 className="text-[13px] font-semibold text-ink">{PENDING_TITLE[kind]}</h3>
-      <p className="text-xs leading-relaxed text-ink-soft">
+      <p className="text-[13px]/[18px] leading-relaxed text-ink-soft">
         {poolMetric(metric).label} is shown for the covered {metricAppliesTo(metric)} here ({n}) once their figures are added. It does not apply to the other companies. P/B and ROE are shown for every company now.
       </p>
     </div>
@@ -94,7 +95,7 @@ function scale(id: PoolMetricId, values: number[]) {
 const NONE: ReadonlySet<string> = new Set();
 
 // White on the map's mid-tone layer colours: a dark halo keeps it readable on every one of them.
-const SEG_TEXT = "overflow-hidden whitespace-nowrap text-[11px] font-bold text-white [text-shadow:0_0_2px_rgba(0,0,0,.85),0_0_4px_rgba(0,0,0,.6)]";
+const SEG_TEXT = "overflow-hidden whitespace-nowrap text-[13px] font-semibold text-white [text-shadow:0_0_2px_rgba(0,0,0,.85),0_0_4px_rgba(0,0,0,.6)]";
 
 /** Metric and split can be held by the parent (the full-screen view keeps them across industries,
  * and titles the view in its own header bar, so it passes `titled={false}`). */
@@ -143,58 +144,86 @@ export function IndustryPools({
   const counted = countedCompanies(pools, added);
   const colorOf = new Map(pools.layers.map((l) => [l.name, l.color]));
   const take = poolTakeaway(layers);
+  const read = take && takeawayParts(take);
+  // One "i" for the whole view: what it shows, how to read the bars, and who is left out.
+  const helpHead = "font-semibold text-ink";
+  const help = (
+    <InfoTip label="About industry pools" wide>
+      <span className="flex flex-col gap-2.5">
+        <span className="block">
+          <b className={helpHead}>What this shows</b>
+          <span className="block">
+            How the industry&rsquo;s revenue, profit and value split across its layers and companies, from the covered companies&rsquo; {pools.year} results. Tap a layer to see who earns it.
+          </span>
+        </span>
+        {read && (
+          <span className="block">
+            <b className={helpHead}>Reading the bars</b>
+            <span className="block">
+              {read.main}
+              {read.extra}
+            </span>
+          </span>
+        )}
+        {lowCos.length > 0 && (
+          <span className="block">
+            <b className={helpHead}>Low-exposure companies</b>
+            <span className="block">
+              The figures are company-wide. Companies whose link to this industry the map rates low, and large groups that earn most of their money elsewhere, are left out unless you add them.
+            </span>
+          </span>
+        )}
+      </span>
+    </InfoTip>
+  );
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-line bg-panel p-3 sm:gap-5 sm:p-5">
+    <div className="flex flex-col gap-4 sm:gap-5">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {titled && (
-          <h2 className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-soft">
+          <h2 className="flex items-center gap-2 font-display text-xl font-semibold tracking-tight text-ink">
             Industry pools
-            <InfoTip label="About industry pools">
-              How the industry&rsquo;s revenue, profit and value split across its layers and companies, from the covered companies&rsquo; {pools.year} results. Tap a layer to see who earns it.
-            </InfoTip>
+            {help}
           </h2>
         )}
-        <p className="text-[11px] text-ink-soft tabular-nums sm:text-xs">
-          {pools.year} · {counted.length} of {pools.companies.length} covered companies{pools.asOf && ` · as of ${pools.asOf}`}
-        </p>
+        <div className="flex items-center gap-2 text-[13px] text-ink-soft tabular-nums">
+          <p>
+            {pools.year} · {counted.length} of {pools.companies.length} covered companies{pools.asOf && ` · as of ${pools.asOf}`}
+          </p>
+          {!titled && help}
+        </div>
       </div>
 
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Metric" className="scrollbar-none -mx-3 flex gap-1.5 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:px-0">
+        <div role="group" aria-label="Metric" className="scrollbar-none -mx-3 flex gap-4 overflow-x-auto px-3 sm:mx-0 sm:flex-wrap sm:gap-x-5 sm:gap-y-0 sm:px-0">
           {offered.map((x) => (
             <button
               key={x.id}
               type="button"
               aria-pressed={metric === x.id}
               onClick={() => setMetric(x.id)}
-              className={"min-h-8 flex-none rounded-full border px-3 text-xs transition sm:text-[13px] " + (metric === x.id ? "border-accent bg-accent font-semibold text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")}
+              className="tab min-h-9 flex-none"
             >
               {x.label}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div role="group" aria-label="Split by" className="flex flex-none gap-0.5 rounded-full border border-btn p-0.5">
+          <div role="group" aria-label="Split by" className={MINI_SEG}>
             {(["layer", "company"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={view === v}
                 onClick={() => setView(v)}
-                className={"min-h-7 rounded-full px-3 text-[11px] font-semibold transition pointer-coarse:min-h-8 sm:text-xs " + (view === v ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")}
+                className={miniSegBtn()}
               >
                 By {v}
               </button>
             ))}
           </div>
           {lowCos.length > 0 && (
-            <span className="flex items-center gap-2">
-              <LowExposurePicker companies={lowCos} added={added} onChange={setAdded} countedRev={counted.reduce((t, c) => t + Math.max(0, c.rev[1] ?? 0), 0)} />
-              <InfoTip label="About low-exposure companies">
-                The figures are company-wide. Companies whose link to this industry the map rates low, and large groups that earn most of their money elsewhere, are left out unless you add them.
-              </InfoTip>
-            </span>
+            <LowExposurePicker companies={lowCos} added={added} onChange={setAdded} countedRev={counted.reduce((t, c) => t + Math.max(0, c.rev[1] ?? 0), 0)} />
           )}
         </div>
       </div>
@@ -210,14 +239,14 @@ export function IndustryPools({
             t?.scrollIntoView({ block: "start" });
             t?.focus({ preventScroll: true });
           }}
-          className="flex min-h-9 w-fit max-w-full items-center gap-2 rounded-lg border border-btn px-3 text-left text-xs font-semibold text-ink hover:bg-accent/10 sm:text-[13px]"
+          className="btn btn-sm min-h-9 w-fit max-w-full justify-start text-left"
         >
           <span aria-hidden className="h-2.5 w-2.5 flex-none rounded-sm" style={{ backgroundColor: colorOf.get(sel) }} />
           <span className="min-w-0">
             <span className="hidden sm:inline">Scroll down for the companies</span>
             <span className="sm:hidden">Companies</span> in {sel}
           </span>
-          <span aria-hidden className="text-accent">&darr;</span>
+          <span aria-hidden>&darr;</span>
         </button>
       )}
 
@@ -229,7 +258,7 @@ export function IndustryPools({
 
       {sel && <LayerCompanies layer={layers.find((l) => l.name === sel)!} metric={metric} onCompare={onCompare} />}
 
-      <p className="max-w-4xl text-[11px] leading-relaxed text-ink-soft sm:text-xs">
+      <p className="max-w-4xl text-[13px] leading-relaxed text-ink-soft">
         Company-wide {pools.year} figures, each company in its main layer; one-off years left out of profit. P/E is each company&rsquo;s trailing P/E, as in Pro tables; a layer&rsquo;s is its market cap over the earnings those P/Es imply. ROCE is the layer median.
         {pools.companies.some((c) => c.kind && c.kind !== "operating") && " Margin and ROCE are not meaningful for lenders and insurers, so they are left out of those; P/B, ROE and the lender and insurer figures are layer medians."}
       </p>
@@ -238,7 +267,7 @@ export function IndustryPools({
 }
 
 /** The read of the bars, in the bars' own shares. One line under them from tablet width up; the
- * full read (with where a one-off year makes the bases differ) sits in the heading's "i", which is
+ * full read (with where a one-off year makes the bases differ) sits in the view's one "i", which is
  * all a phone gets, so no paragraph comes between the charts. */
 function takeawayParts(take: PoolTakeaway) {
   // Small shares to a decimal, so a small layer's "1.2% on 0.4%" doesn't read "1% on <1%".
@@ -287,23 +316,15 @@ function ShareBars({ layers, view, active, sel, onPick, take }: { layers: LayerP
 
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="flex items-center gap-2">
-        <h3 className="text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">Where the money sits</h3>
-        {read && (
-          <InfoTip label="Reading the bars">
-            {read.main}
-            {read.extra}
-          </InfoTip>
-        )}
-      </div>
+      <h3 className="text-[13px] font-semibold text-ink-soft">Where the money sits</h3>
       <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[6rem_minmax(0,1fr)]">
         {rows.map((r) => (
           <div key={r.id} className="contents">
-            <div className={"text-[11px] leading-tight sm:text-xs " + (r.id === active ? "font-semibold text-ink" : "text-ink-soft")}>
+            <div className={"text-[13px] leading-tight " + (r.id === active ? "font-semibold text-ink" : "text-ink-soft")}>
               {r.label}
               <span className="block font-normal text-ink-soft tabular-nums">{croreShort(r.total)}</span>
             </div>
-            <div className={"flex gap-0.5 overflow-hidden rounded-md bg-bg " + (r.id === active ? "h-10" : "h-8")}>
+            <div className={"flex gap-0.5 overflow-hidden bg-panel " + (r.id === active ? "h-10" : "h-8")}>
               {r.segs.map((s) =>
                 s.share == null ? null : (
                   <button
@@ -326,7 +347,7 @@ function ShareBars({ layers, view, active, sel, onPick, take }: { layers: LayerP
       </div>
       {tipNode}
       {losses.length > 0 && (
-        <p className="text-[11px] text-danger sm:text-xs">
+        <p className="text-[13px] text-danger">
           The profit bar is the profit-makers&rsquo; total; {view === "layer" ? "loss-making layers" : "loss-makers"} are left off it: {losses.join(" · ")}
         </p>
       )}
@@ -334,7 +355,7 @@ function ShareBars({ layers, view, active, sel, onPick, take }: { layers: LayerP
         {layers
           .filter((l) => l.all.length)
           .map((l) => (
-            <button key={l.name} type="button" aria-pressed={sel === l.name} onClick={() => onPick(l.name)} className={"tap-y flex items-center gap-1.5 text-[11px] pointer-coarse:min-h-8 sm:text-xs " + (sel === l.name ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}>
+            <button key={l.name} type="button" aria-pressed={sel === l.name} onClick={() => onPick(l.name)} className={"tap-y flex items-center gap-1.5 text-[13px] pointer-coarse:min-h-8 " + (sel === l.name ? "font-semibold text-ink" : "text-ink-soft hover:text-ink")}>
               <span aria-hidden className="h-2.5 w-2.5 flex-none rounded-sm" style={{ backgroundColor: l.color }} />
               {l.name}
             </button>
@@ -367,7 +388,7 @@ function useTrackWidth() {
   return [ref, px] as const;
 }
 
-const TRACK = "relative col-span-2 row-start-2 h-6 rounded bg-bg sm:col-span-1 sm:col-start-2 sm:row-start-1";
+const TRACK = "relative col-span-2 row-start-2 h-6 bg-panel sm:col-span-1 sm:col-start-2 sm:row-start-1";
 
 function Grid({ tk, x }: { tk: number[]; x: (v: number) => number }) {
   return (
@@ -384,7 +405,7 @@ function Axis({ tk, x, id }: { tk: number[]; x: (v: number) => number; id: PoolM
   return (
     <div className={ROW + " mt-1"} aria-hidden>
       <span className="hidden sm:block" />
-      <span className="relative col-span-2 h-4 font-mono text-[10px] text-ink-soft sm:col-span-1">
+      <span className="num relative col-span-2 h-4 text-xs text-ink-soft sm:col-span-1">
         {tk.map((t) => (
           <span key={t} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${x(t)}%` }}>
             {tickLabel(id, t, top)}
@@ -430,7 +451,7 @@ function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
   return (
     <div ref={box} className="flex flex-col gap-1">
       {tipNode}
-      <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
+      <h3 className="mb-1 text-[13px] font-semibold text-ink-soft">
         {m.label} by layer{m.kind === "rate" && " · dots are companies"}
       </h3>
       {rows.map(({ l, items, total }, i) => {
@@ -443,9 +464,9 @@ function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
             type="button"
             aria-pressed={sel === l.name}
             onClick={() => onPick(l.name)}
-            className={ROW + " -mx-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-panel-2 " + (sel === l.name ? "bg-panel-2 ring-1 ring-line" : "")}
+            className={ROW + " -mx-2 px-2 py-1.5 text-left transition hover:bg-panel " + (sel === l.name ? "bg-panel ring-1 ring-ink" : "")}
           >
-            <span className={"flex min-w-0 items-center gap-2 text-xs sm:text-[13px] " + (l.counted.length ? "text-ink" : "text-ink-soft")}>
+            <span className={"flex min-w-0 items-center gap-2 text-[13px]/[18px] " + (l.counted.length ? "text-ink" : "text-ink-soft")}>
               <span aria-hidden className="h-2.5 w-2.5 flex-none rounded-sm" style={{ backgroundColor: l.color }} />
               <span className="line-clamp-2 leading-tight" title={l.name}>
                 {l.name}
@@ -454,9 +475,9 @@ function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
             <span data-track className={TRACK}>
               <Grid tk={tk} x={x} />
               {!l.counted.length ? (
-                <span className="absolute left-2 top-1 text-[11px] text-ink-soft">Only low-exposure companies: add them above</span>
+                <span className="absolute left-2 top-1 text-[13px] text-ink-soft">Only low-exposure companies: add them above</span>
               ) : !applies(l) ? (
-                <span className="absolute left-2 top-1 text-[11px] text-ink-soft">Not applicable: no {metricAppliesTo(metric)} in this layer</span>
+                <span className="absolute left-2 top-1 text-[13px] text-ink-soft">Not applicable: no {metricAppliesTo(metric)} in this layer</span>
               ) : m.kind === "pool" ? (
                 [...items]
                   .sort((a, b) => b.v - a.v)
@@ -469,7 +490,7 @@ function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
                       <span
                         key={c.ticker}
                         {...tipFor(`${c.name}: ${croreShort(v)}`)}
-                        className={"absolute inset-y-[3px] flex items-center rounded-sm pl-1 font-mono shadow-[inset_-1px_0_0_var(--bg)] " + SEG_TEXT + " text-[10px]"}
+                        className={"absolute inset-y-[3px] flex items-center rounded-sm pl-1 num shadow-[inset_-1px_0_0_var(--bg)] " + SEG_TEXT + " text-[13px]"}
                         style={{ left: `${x(from)}%`, width: `${w}%`, backgroundColor: v < 0 ? "var(--danger)" : l.color }}
                       >
                         {v > 0 && total && total > 0 && fits(w, sharePct(v / total)) ? sharePct(v / total) : ""}
@@ -485,16 +506,16 @@ function LayerRowsChart({ layers, metric, sel, onPick }: RowsProps) {
                     <span
                       key={c.ticker}
                       {...tipFor(`${c.name}: ${fmt(metric, v)}${v > hi ? " (off the scale)" : ""}`)}
-                      className="absolute top-1/2 -ml-[5px] -mt-[5px] h-2.5 w-2.5 rounded-full border-2 border-panel bg-ink"
+                      className="absolute top-1/2 -ml-[5px] -mt-[5px] h-2.5 w-2.5 rounded-full border-2 border-bg bg-ink"
                       style={{ left: `${x(v)}%` }}
                     />
                   ))}
                 </>
               )}
             </span>
-            <span className="text-right text-xs font-semibold whitespace-nowrap text-ink tabular-nums sm:text-[13px]">
+            <span className="text-right text-[13px]/[18px] font-semibold whitespace-nowrap text-ink tabular-nums">
               {!l.counted.length || !applies(l) ? NA : fmt(metric, total)}
-              <span className="ml-1.5 text-[11px] font-normal text-ink-soft sm:ml-0 sm:block">
+              <span className="ml-1.5 text-[13px] font-normal text-ink-soft sm:ml-0 sm:block">
                 {!l.counted.length
                   ? "not counted"
                   : !applies(l)
@@ -546,7 +567,7 @@ function CompanyRows({ companies, colorOf, metric, titled = true }: { companies:
   return (
     <div className="flex flex-col gap-0.5">
       {titled && (
-        <h3 className="mb-1 text-[10px] font-bold uppercase tracking-widest text-ink-soft sm:text-[11px]">
+        <h3 className="mb-1 text-[13px] font-semibold text-ink-soft">
           {m.label} by company · {ranked.length}
         </h3>
       )}
@@ -556,10 +577,10 @@ function CompanyRows({ companies, colorOf, metric, titled = true }: { companies:
         const b = v == null ? 0 : x(Math.max(0, v));
         return (
           <div key={c.ticker} className={ROW + " py-1"} title={c.layer}>
-            <span className="flex min-w-0 items-center gap-2 text-xs sm:text-[13px]">
-              <span className="w-5 flex-none text-right text-[10px] text-ink-soft tabular-nums">{i + 1}</span>
+            <span className="flex min-w-0 items-center gap-2 text-[13px]/[18px]">
+              <span className="w-5 flex-none text-right text-[13px] text-ink-soft tabular-nums">{i + 1}</span>
               <span aria-hidden className="h-2.5 w-2.5 flex-none rounded-sm" style={{ backgroundColor: color }} />
-              <StockLink ticker={c.ticker} className="tap-y truncate text-ink hover:text-accent">
+              <StockLink ticker={c.ticker} className="tap-y truncate text-ink hover:underline">
                 {c.name}
               </StockLink>
             </span>
@@ -569,9 +590,9 @@ function CompanyRows({ companies, colorOf, metric, titled = true }: { companies:
                 <span className="absolute inset-y-[3px] rounded-sm" style={{ left: `${a}%`, width: `${Math.max(b - a, 0.4)}%`, backgroundColor: v < 0 ? "var(--danger)" : color }} />
               )}
             </span>
-            <span className="text-right text-xs font-semibold whitespace-nowrap text-ink tabular-nums sm:text-[13px]">
+            <span className="text-right text-[13px]/[18px] font-semibold whitespace-nowrap text-ink tabular-nums">
               {fmt(metric, v)}
-              <span className="ml-1.5 text-[11px] font-normal text-ink-soft sm:ml-0 sm:block">
+              <span className="ml-1.5 text-[13px] font-normal text-ink-soft sm:ml-0 sm:block">
                 {v == null
                   ? nmNote(c, metric)
                     ? "not meaningful"
@@ -596,7 +617,7 @@ function CompanyRows({ companies, colorOf, metric, titled = true }: { companies:
       })}
       <Axis tk={tk} x={x} id={metric} />
       {only && others > 0 && (
-        <p className="mt-1 text-[11px] text-ink-soft sm:text-xs">
+        <p className="mt-1 text-[13px] text-ink-soft">
           Not applicable to the other {others} {others === 1 ? "company, which is not one of the" : "companies, which are not"} {who}.
         </p>
       )}
@@ -614,10 +635,10 @@ function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric
   return (
     <div id="pools-companies" tabIndex={-1} className="flex scroll-mt-20 flex-col gap-2 border-t border-line pt-4 outline-none">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 className="flex items-center gap-2 font-display text-base font-semibold text-ink">
+        <h3 className="flex flex-wrap items-center gap-2 font-display text-lg font-semibold text-ink">
           <span aria-hidden className="h-3 w-3 flex-none rounded-sm" style={{ backgroundColor: layer.color }} />
           {layer.name}
-          <span className="text-[11px] font-normal text-ink-soft tabular-nums sm:text-xs">
+          <span className="font-sans text-[13px] font-normal text-ink-soft tabular-nums">
             {layer.counted.length} counted · {croreShort(groupValue(layer.counted, "rev"))} revenue · {croreShort(groupValue(layer.counted, "np"))} profit
           </span>
         </h3>
@@ -625,16 +646,16 @@ function LayerCompanies({ layer, metric, onCompare }: { layer: LayerPool; metric
           <button
             type="button"
             onClick={() => onCompare(zone)}
-            className="flex min-h-9 flex-none items-center gap-1.5 rounded-lg border border-btn px-3 text-xs font-semibold text-ink hover:bg-accent/10 max-sm:hidden sm:text-[13px]"
+            className="btn btn-sm min-h-9 flex-none max-sm:hidden"
           >
-            Compare every figure in Pro tables <span aria-hidden className="text-accent">&rarr;</span>
+            Compare every figure in Pro tables <span aria-hidden>&rarr;</span>
           </button>
         )}
       </div>
       {layer.counted.length ? (
         <CompanyRows companies={layer.counted} colorOf={new Map([[layer.name, layer.color]])} metric={metric} titled={false} />
       ) : (
-        <p className="text-xs text-ink-soft sm:text-[13px]">Only low-exposure companies here. Add them from the low-exposure list above to see them.</p>
+        <p className="text-[13px]/[18px] text-ink-soft">Only low-exposure companies here. Add them from the low-exposure list above to see them.</p>
       )}
     </div>
   );
@@ -700,7 +721,7 @@ function LowExposurePicker({
   };
   // Biggest first: the ones that move the pools most.
   const sorted = [...companies].sort((a, b) => (b.rev[1] ?? -1) - (a.rev[1] ?? -1));
-  const small = "min-h-8 rounded border border-btn px-2 text-[11px] font-semibold text-ink hover:bg-accent/10 disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent pointer-coarse:min-h-9";
+  const small = "btn btn-sm px-2";
   return (
     <div ref={box} className="relative">
       <button
@@ -708,17 +729,17 @@ function LowExposurePicker({
         aria-expanded={open}
         aria-controls="pools-low-list"
         onClick={() => setOpen((o) => !o)}
-        className={"flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition " + (open || n ? "border-accent bg-accent/15 text-ink" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")}
+        className={"btn btn-sm gap-1.5 " + (open || n ? "border-ink bg-panel font-semibold" : "")}
       >
         Low-exposure: {n} of {companies.length} added
-        <span aria-hidden className={"text-[10px] transition-transform " + (open ? "rotate-180" : "")}>
+        <span aria-hidden className={"text-[13px] transition-transform " + (open ? "rotate-180" : "")}>
           &#9662;
         </span>
       </button>
       {open && (
-        <div ref={list} id="pools-low-list" style={shift ? { transform: `translateX(${shift}px)` } : undefined} className="absolute right-0 z-30 mt-1.5 w-[min(24rem,calc(100vw-2rem))] rounded-lg border border-line bg-panel p-2 shadow-lg">
+        <div ref={list} id="pools-low-list" style={shift ? { transform: `translateX(${shift}px)` } : undefined} className="absolute right-0 z-30 mt-1.5 w-[min(24rem,calc(100vw-2rem))] rounded-sm border border-ink bg-bg p-2">
           <div className="flex items-center justify-between gap-3 border-b border-line px-1.5 pb-2">
-            <span className="text-[11px] text-ink-soft">Tick to count them in the pools</span>
+            <span className="text-[13px] text-ink-soft">Tick to count them in the pools</span>
             <span className="flex gap-1.5">
               <button type="button" onClick={() => onChange(new Set([...added, ...companies.map((c) => c.ticker)]))} disabled={n === companies.length} className={small}>
                 Add all
@@ -731,19 +752,19 @@ function LowExposurePicker({
           <ul className="max-h-80 overflow-y-auto overscroll-contain pt-1">
             {sorted.map((c) => (
               <li key={c.ticker}>
-                <label className="flex cursor-pointer items-start gap-2.5 rounded-md px-1.5 py-2 hover:bg-panel-2">
+                <label className="flex cursor-pointer items-start gap-2.5 px-1.5 py-2 hover:bg-panel">
                   <input type="checkbox" checked={added.has(c.ticker)} onChange={() => toggle(c.ticker)} className="mt-0.5 h-4 w-4 flex-none accent-[var(--accent)] pointer-coarse:h-5 pointer-coarse:w-5" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span title={c.name} className="truncate text-xs font-semibold text-ink sm:text-[13px]">{c.name}</span>
-                      <span className="flex-none text-[11px] text-ink-soft tabular-nums">{croreShort(c.rev[1])}</span>
+                      <span title={c.name} className="truncate text-[13px]/[18px] font-semibold text-ink">{c.name}</span>
+                      <span className="flex-none text-[13px] text-ink-soft tabular-nums">{croreShort(c.rev[1])}</span>
                     </span>
-                    <span className="block text-[11px] leading-snug text-ink-soft">
+                    <span className="block text-[13px] leading-snug text-ink-soft">
                       {c.layer} · {c.lowExposure}
                     </span>
                     {/* One giant (a refiner in solar modules) would turn the pools into that company: say so before the tick. */}
                     {swampLine(c.rev[1], countedRev, added.has(c.ticker)) && (
-                      <span className="block text-[11px] font-semibold leading-snug text-amber-ink">{swampLine(c.rev[1], countedRev, added.has(c.ticker))}</span>
+                      <span className="block text-[13px] font-semibold leading-snug text-amber-ink">{swampLine(c.rev[1], countedRev, added.has(c.ticker))}</span>
                     )}
                   </span>
                 </label>

@@ -26,7 +26,7 @@ import { FollowedChips, FollowedNewsGate } from "./WatchlistFollows";
 export const metadata = { title: "Watchlist", robots: { index: false, follow: false } };
 
 // Each news half scrolls in its own box: about four headlines tall on phones, six on desktop.
-const NEWS_BOX = "max-h-[28rem] overflow-y-auto rounded-2xl lg:max-h-[38rem]";
+const NEWS_BOX = "max-h-[28rem] overflow-y-auto lg:max-h-[38rem]";
 
 
 export default async function WatchlistPage({ searchParams }: { searchParams: Promise<{ feed?: string }> }) {
@@ -59,22 +59,22 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-5 pt-6 pb-14 sm:py-14 lg:max-w-page">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold text-ink">Watchlist</h1>
-            <p className="mt-1 text-sm text-ink-soft">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Watchlist</h1>
+            <p className="mt-1.5 text-base text-ink-soft">
               Companies you&rsquo;ve saved with the heart, and industries you follow.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <BriefToggle initial={brief} />
             {basketable.length > 0 && (
-              <WatchlistBacktest tickers={basketable} className="min-h-10 rounded-lg border border-btn px-4 text-sm font-semibold text-ink hover:bg-accent/10" />
+              <WatchlistBacktest tickers={basketable} className="btn" />
             )}
           </div>
         </div>
 
         {follows.length > 0 && (
           <section aria-labelledby="following-heading">
-            <h2 id="following-heading" className="font-display text-lg font-bold text-ink">
+            <h2 id="following-heading" className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Industries you follow
             </h2>
             <div className="mt-3">
@@ -84,10 +84,10 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
         )}
 
         {rows.length === 0 ? (
-          <div className="rounded-2xl border border-line bg-panel p-8 text-center">
+          <div className="border border-line border-t-ink p-8 text-center">
             <p className="text-sm text-ink-soft">
               {follows.length > 0 ? "No companies saved yet." : "Nothing saved yet."} Open any{" "}
-              <Link href="/#themes" className="text-accent hover:underline">
+              <Link href="/#themes" className="text-ink underline underline-offset-4 hover:text-accent">
                 industry
               </Link>
               {follows.length > 0
@@ -128,15 +128,15 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
               const asOf = f?.asOf ?? dataAsOf();
               // Where the last close sits in its 52-week range, 0 (at the low) to 1 (at the high); both run to the same day.
               const pos = rangePlace(close, low, high)?.pos ?? null;
-              const rowClass = "flex flex-col gap-2 rounded-xl border border-line bg-panel p-4" + (supplier ? " transition hover:border-accent" : "");
+              const rowClass = "flex flex-col gap-2 border border-line border-t-ink bg-bg p-4" + (supplier ? " transition hover:bg-panel" : "");
               const inner = (
                 <>
                   {/* Phones: the name and ticker get the full width, the price sits under them; side by side from sm. */}
                   <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-ink">{row.company.name}</div>
-                      <div className="truncate text-xs text-ink-soft">
-                        <span className="font-mono">{ticker}</span>
+                      <div className="truncate text-[15px] font-semibold text-ink">{row.company.name}</div>
+                      <div className="truncate text-[13px]/[18px] text-ink-soft">
+                        <span className="num">{ticker}</span>
                         {/* A saved stock has no "picked from" industry (a basket uses that), so name its home
                             industry with the layer: "Artillery & armoured systems" alone read
                             as wrong for Bharat Forge saved from the EV explorer. */}
@@ -149,12 +149,12 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                       </div>
                     </div>
                     <div className="flex-none sm:text-right">
-                      <div className="font-mono text-sm text-ink">
+                      <div className="num text-sm text-ink">
                         {close != null ? fmtPrice(close) : NA}
-                        {day1 != null && <span className={" text-xs " + pctTone(day1, 1)}> {signedPct(day1)}</span>}
+                        {day1 != null && <span className={" text-[13px]/[18px] " + pctTone(day1, 1)}> {signedPct(day1)}</span>}
                       </div>
                       {/* The price is the last stored close, dated; the move since added is measured from it. */}
-                      <div className="font-mono text-[11px] text-ink-soft">
+                      <div className="num text-[13px] text-ink-soft">
                         {closeDay ? `close ${fmtDay(closeDay, { short: true })}` : "close updating"}
                         {" · "}
                         {since != null ? (
@@ -171,14 +171,14 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                   {/* Its industries, less the broad indices ("In N industries" counts businesses, not
                       index memberships); a company only in an index shows that index. */}
                   {stock ? <IndustryChips industries={countedIndustries(stock).length ? countedIndustries(stock) : stock.industries.slice(0, 1)} /> : null}
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[11px] text-ink-soft">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 num text-[13px] text-ink-soft">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       {cap != null && <span>M.cap {croreShort(cap)}</span>}
                       {pe != null && pe > 0 && <span>P/E {pe.toFixed(1)}x</span>}
                       {pos != null && (
-                        <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} – ₹${high!.toLocaleString("en-IN")}, last close ₹${close!.toLocaleString("en-IN")}${closeDay ? ` (${fmtDay(closeDay)})` : ""}`}>
+                        <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} to ₹${high!.toLocaleString("en-IN")}, last close ₹${close!.toLocaleString("en-IN")}${closeDay ? ` (${fmtDay(closeDay)})` : ""}`}>
                           52W
-                          <span aria-hidden className="relative h-1.5 w-16 rounded-full bg-line">
+                          <span aria-hidden className="relative h-1 w-16 bg-line">
                             <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-chart" style={{ left: `${pos * 100}%` }} />
                           </span>
                           <span className="sr-only">{Math.round(pos * 100)}% of the way from the 52-week low to the high</span>
@@ -186,7 +186,7 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                       )}
                       {(cap != null || pe != null) && <span>as of {asOf}</span>}
                     </div>
-                    <span className="text-[10px]">
+                    <span className="text-[13px]">
                       added {fmtDay(istIsoDate(row.addedAt.getTime()))}
                       {priceAtAdd != null && ` at ${fmtPrice(priceAtAdd)}`}
                     </span>
@@ -215,12 +215,12 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                   {/* The toggle's negative margin keeps this row as tall as the heading beside it (the
                       followed-industries half), so both lists start level on desktop. Wraps on a narrow phone. */}
                   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <h2 id="stock-news-heading" className="min-w-0 font-display text-lg font-bold text-ink">
+                    <h2 id="stock-news-heading" className="min-w-0 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                       {feed === "filings" ? "Filings by your stocks" : "News on your stocks"}
                     </h2>
                     <FeedToggle feed={feed} />
                   </div>
-                  <p className="mt-1 text-xs text-ink-soft">
+                  <p className="mt-1 text-[13px]/[18px] text-ink-soft">
                     {feed === "filings" ? "Material announcements the companies you saved made to NSE." : "Headlines on the companies you saved."}
                   </p>
                   <div className="mt-3">
@@ -237,10 +237,10 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
             {follows.length > 0 ? (
               <FollowedNewsGate slugs={follows.map((f) => f.slug)}>
                 <section aria-labelledby="industry-news-heading" className="min-w-0">
-                  <h2 id="industry-news-heading" className="font-display text-lg font-bold text-ink">
+                  <h2 id="industry-news-heading" className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                     News from industries you follow
                   </h2>
-                  <p className="mt-1 text-xs text-ink-soft">
+                  <p className="mt-1 text-[13px]/[18px] text-ink-soft">
                     {rows.length > 0 ? "Leaves out the companies you saved, so no story shows twice." : "The latest from every industry you follow."}
                   </p>
                   <div className="mt-3">
@@ -248,10 +248,9 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
                     <NewsFeed
                       sectorSlugs={follows.map((f) => f.slug)}
                       excludeTickers={watched}
-                      sectorOnPhones
                       limit={20}
                       listClassName={NEWS_BOX}
-                      emptyText="No recent headlines from these industries right now — check back soon."
+                      emptyText="No recent headlines from these industries right now. Check back soon."
                     />
                   </div>
                 </section>
@@ -259,13 +258,13 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
             ) : (
               // No follows yet: the half says how to fill it, instead of the page looking one-sided.
               <section aria-labelledby="industry-news-heading" className="min-w-0">
-                <h2 id="industry-news-heading" className="font-display text-lg font-bold text-ink">
+                <h2 id="industry-news-heading" className="font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                   News from industries you follow
                 </h2>
-                <p className="mt-1 text-xs text-ink-soft">You don&rsquo;t follow any industry yet.</p>
-                <div className="mt-3 rounded-2xl border border-line bg-panel px-5 py-6 text-sm text-ink-soft">
+                <p className="mt-1 text-[13px]/[18px] text-ink-soft">You don&rsquo;t follow any industry yet.</p>
+                <div className="mt-3 border border-line border-t-ink px-5 py-6 text-sm text-ink-soft">
                   Open any{" "}
-                  <Link href="/#themes" className="text-accent hover:underline">
+                  <Link href="/#themes" className="text-ink underline underline-offset-4 hover:text-accent">
                     industry
                   </Link>{" "}
                   and tap Follow industry: its headlines show here, beside your stocks&rsquo; news.

@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { SectorSupplier } from "@/lib/sector-content";
 import { clearPendingSave, hasPendingSave, saveToWatchlist } from "@/components/sector-explorer/WatchlistButton";
 import { StockModalHost } from "./StockModalHost";
 import { StockModalSkeleton } from "./StockModal";
 import { fetchStock, fetchSupplier } from "./useStockData";
+import { sectorOfPath } from "./chains";
 
 // Mounted once in the root layout. `?stock=TICKER` on any page opens that stock's pop-up -
 // it's where sign up / log in send someone who tapped a watchlist heart while signed out
@@ -14,7 +15,10 @@ import { fetchStock, fetchSupplier } from "./useStockData";
 // Closing the pop-up drops the param so a refresh doesn't reopen it.
 export function ReturnToStock() {
   const ticker = useSearchParams().get("stock");
-  const [open, setOpen] = useState<{ ticker: string; supplier: SectorSupplier } | null>(null);
+  // On an industry's page the pop-up shows that industry's record of the company (its role and
+  // notes there), as a click on its card does; elsewhere its home record.
+  const sector = sectorOfPath(usePathname());
+  const [open, setOpen] = useState<{ ticker: string; sector: string | null; supplier: SectorSupplier } | null>(null);
   // A ticker that turned out not to exist, or whose pop-up was just closed (closing steps back
   // through history, so `?stock=` lingers for a moment): render nothing for it, not the skeleton.
   const [hidden, setHidden] = useState<string | null>(null);
@@ -32,19 +36,19 @@ export function ReturnToStock() {
     // de-duplicated, so StockModalHost picks up this same request.
     void fetchStock(ticker);
     (async () => {
-      const supplier = await fetchSupplier(ticker);
+      const supplier = await fetchSupplier(ticker, sector ? { sector } : undefined);
       if (cancelled) return;
       if (!supplier) {
         setHidden(ticker);
         return;
       }
       if (hasPendingSave(ticker) && (await saveToWatchlist(ticker))) clearPendingSave();
-      if (!cancelled) setOpen({ ticker, supplier });
+      if (!cancelled) setOpen({ ticker, sector, supplier });
     })();
     return () => {
       cancelled = true;
     };
-  }, [ticker]);
+  }, [ticker, sector]);
 
   // Stable, since StockModal re-runs its focus / scroll-lock effect whenever onClose changes.
   const close = useCallback(() => {
@@ -61,6 +65,6 @@ export function ReturnToStock() {
   }, []);
 
   if (!ticker || hidden === ticker) return null;
-  if (!open || open.ticker !== ticker) return <StockModalSkeleton ticker={ticker} onClose={close} />;
+  if (!open || open.ticker !== ticker || open.sector !== sector) return <StockModalSkeleton ticker={ticker} onClose={close} />;
   return <StockModalHost ticker={open.ticker} supplier={open.supplier} onClose={close} />;
 }

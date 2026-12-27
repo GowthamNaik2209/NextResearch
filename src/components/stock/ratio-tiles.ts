@@ -19,13 +19,18 @@ export type RatioTile = {
   muted?: boolean;
 };
 
+// "Loss-making in every year shown, so P/E is not meaningful": about P/E only. Growth and margin are
+// still worth reading, so this part of a note is set aside before the note is read for a caution.
+const PE_ONLY = /(?:,?\s*so\s+)?P\/E is not meaningful/gi;
+
 export function ratioTiles(f: SupplierFinancials | undefined, reit: boolean): RatioTile[] {
-  const k = keyRatios(f);
+  const k = keyRatios(f?.note && !f.screenOut ? { ...f, note: f.note.replace(PE_ONLY, "") } : f);
   const fy = k.fy ?? undefined;
   // REITs: reported profit is depressed by depreciation on the buildings (REIT_NOTE), so profit
   // growth and margin are as little use as P/E.
   const nm = (t: RatioTile): RatioTile => (reit ? { label: t.label, value: "n/m", title: "Not meaningful for a REIT" } : t);
-  const caution = k.caution ? { value: NA, sub: "See note", title: k.caution } : null;
+  // The company's note says the latest year would mislead: the tile points to it, with the note as its hover text.
+  const caution = k.caution ? { value: "See note", muted: true, title: k.caution } : null;
   // A holding company's margin is its subsidiaries' business, whatever its kind; a lender's or insurer's is not meaningful either.
   const kindNote =
     f && isHoldingCompany(f.ticker) ? HOLDING_MARGIN_NOTE : k.notMeaningful.includes("netMargin") ? notMeaningfulNote(f ? (f.kind ?? companyKind(f.ticker)) : null) : null;

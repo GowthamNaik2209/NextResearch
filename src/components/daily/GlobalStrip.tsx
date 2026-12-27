@@ -1,6 +1,6 @@
 import type { GlobalRow } from "@/lib/daily/types";
 import { signedPct } from "@/lib/daily/format";
-import { CELL, Label, MINUS, Num, RULED, Signed, dayOfIso, grouped, timeOf, weekday } from "./ui";
+import { Label, MINUS, Num, Signed, dayOfIso, grouped, timeOf, weekday } from "./ui";
 
 function value(r: GlobalRow): string {
   const v = r.value!;
@@ -49,26 +49,28 @@ export function GlobalStrip({ rows, covers, at, latest = false }: { rows: Global
   const otherNewest = newest(shown.filter((r) => !US_KEYS.has(r.key)));
   const usNote = usDay ? ` US markets show ${weekday(usDay)}'s close.` : "";
   return (
-    <div className="text-left">
-      <div className="overflow-hidden">
-        <dl className={`${RULED} grid-cols-2 sm:grid-cols-4 lg:grid-cols-8`}>
+    <div>
+      <dl className="grid grid-cols-2 gap-x-[18px] border-t border-ink sm:grid-cols-4 xl:grid-cols-8">
         {shown.map((r) => {
           const c = change(r, !reread ? covers : US_KEYS.has(r.key) ? usNewest : otherNewest);
           return (
-            <div key={r.key} className={CELL}>
+            <div key={r.key} className="min-w-0 border-b border-line py-3">
               <dt>
                 <Label>{r.label}</Label>
               </dt>
               <dd className="m-0">
-                <Num className="block text-body font-medium">{value(r)}</Num>
-                {c.text === "not read" || c.text === "policy rate" ? <Label>{c.text}</Label> : <Signed text={c.text} v={c.v} className="text-label" />}
+                <Num className="block text-story font-semibold">{value(r)}</Num>
+                {c.text === "not read" || c.text === "policy rate" ? (
+                  <Label className="font-semibold">{c.text}</Label>
+                ) : (
+                  <Signed text={c.text} v={c.v} className="text-label font-semibold" />
+                )}
               </dd>
             </div>
           );
         })}
-        </dl>
-      </div>
-      <p className="pt-1.5 text-label text-ink-soft">
+      </dl>
+      <p className="pt-2 text-label text-ink-soft">
         {reread
           ? latest
             ? `Checked every hour: figures last changed at ${readAt} IST, ${dayOfIso(at!)}.${usNote}`

@@ -6,16 +6,19 @@ import { useEffect, useRef, useState } from "react";
 const FADE = "linear-gradient(to right, #000 calc(100% - 32px), transparent)";
 
 /**
- * "In this edition": one chip per section on the page, lit while its section is on screen. It is the
- * only row on the page that scrolls sideways, and it sticks under the site header at every width.
+ * "In this edition": one text link per section on the page, underlined while its section is on screen. It
+ * is the only row on the page that scrolls sideways, and it sticks under the site header at every width.
  */
 export function SectionChips({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState(items[0]?.id ?? "");
   // The row sticks right under the site header, whose height changes with the width.
   const [top, setTop] = useState(57);
   const row = useRef<HTMLElement>(null);
-  // More chips to the right than fit: the row's right edge fades out as a hint that it scrolls.
+  // More links to the right than fit: the row's right edge fades out as a hint that it scrolls.
   const [more, setMore] = useState(false);
+  // The link last pressed: sections that sit side by side come on screen together, so the one the reader
+  // asked for is the one underlined.
+  const picked = useRef("");
   const readMore = () => {
     const r = row.current;
     if (r) setMore(r.scrollLeft + r.clientWidth < r.scrollWidth - 4);
@@ -45,22 +48,33 @@ export function SectionChips({ items }: { items: { id: string; label: string }[]
     if (!els.length) return;
     const io = new IntersectionObserver(
       (entries) => {
-        const hit = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (hit) setActive(hit.target.id);
+        const hits = entries.filter((e) => e.isIntersecting).sort((x, y) => x.boundingClientRect.top - y.boundingClientRect.top);
+        const hit = hits[0];
+        if (!hit) return;
+        const mine = hits.find((e) => e.target.id === picked.current && Math.abs(e.boundingClientRect.top - hit.boundingClientRect.top) <= 4);
+        setActive((mine ?? hit).target.id);
       },
       { rootMargin: "-30% 0px -60% 0px" },
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // Back at the very top no section is in the band above, so the row returns to its first link, as on load.
+    const atTop = () => {
+      if (window.scrollY < 8 && items[0]) setActive(items[0].id);
+    };
+    window.addEventListener("scroll", atTop, { passive: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", atTop);
+    };
   }, [items]);
 
-  // Keep the lit chip in view inside the row (never scrolls the page itself).
+  // Keep the underlined link in view inside the row (never scrolls the page itself).
   useEffect(() => {
     const r = row.current;
-    const chip = r?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    if (!r || !chip) return;
-    const left = chip.offsetLeft - r.offsetLeft;
-    if (left < r.scrollLeft || left + chip.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
+    const link = r?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!r || !link) return;
+    const left = link.offsetLeft - r.offsetLeft;
+    if (left < r.scrollLeft || left + link.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollTo({ left: Math.max(0, left - 16), behavior: "smooth" });
   }, [active]);
 
   return (
@@ -69,17 +83,20 @@ export function SectionChips({ items }: { items: { id: string; label: string }[]
       aria-label="In this edition"
       onScroll={readMore}
       style={more ? { top, maskImage: FADE, WebkitMaskImage: FADE } : { top }}
-      className="scrollbar-none sticky z-30 -mx-4 flex gap-2 overflow-x-auto border-b border-line bg-bg px-4 py-3 sm:-mx-5 sm:px-5"
+      className="scrollbar-none sticky z-30 -mx-4 flex gap-x-6 overflow-x-auto border-b border-line bg-bg px-4 pt-1 sm:-mx-5 sm:px-5"
     >
       {items.map((i) => (
         <a
           key={i.id}
           href={`#${i.id}`}
           data-id={i.id}
+          data-on={active === i.id}
           aria-current={active === i.id ? "location" : undefined}
-          className={`inline-flex min-h-10 flex-none items-center whitespace-nowrap rounded-full border border-accent px-3.5 text-label font-medium ${
-            active === i.id ? "bg-accent text-bg" : "text-ink hover:bg-panel-2"
-          }`}
+          onClick={() => {
+            picked.current = i.id;
+            setActive(i.id);
+          }}
+          className="tab min-h-11 flex-none"
         >
           {i.label}
         </a>

@@ -51,10 +51,10 @@ export function ConfirmDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget && !busy) onCancel();
       }}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-line bg-panel p-0 text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] backdrop:bg-black/40"
+      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-sm border border-ink bg-bg p-0 text-ink backdrop:bg-black/40"
     >
-      <div className="flex flex-col gap-3 p-4">
-        <h2 id={titleId} className="font-display text-base font-bold text-ink">
+      <div className="flex flex-col gap-3 p-5">
+        <h2 id={titleId} className="font-display text-xl font-semibold tracking-tight text-ink">
           {title}
         </h2>
         <div className="text-sm leading-relaxed text-ink-soft">{children}</div>
@@ -66,7 +66,7 @@ export function ConfirmDialog({
             autoFocus={danger}
             onClick={onCancel}
             disabled={busy}
-            className="inline-flex min-h-10 items-center rounded border border-btn bg-bg px-4 text-sm font-semibold text-ink hover:bg-accent/10 disabled:opacity-40"
+            className="btn"
           >
             Cancel
           </button>
@@ -77,8 +77,8 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
             className={
-              "inline-flex min-h-10 items-center rounded border px-4 text-sm font-semibold hover:opacity-90 disabled:opacity-60 " +
-              (danger ? "border-danger bg-danger text-bg" : "border-accent bg-accent text-bg")
+              // A delete keeps its red, so it never reads as the safe choice.
+              danger ? "btn border-danger bg-danger font-semibold text-bg hover:bg-danger hover:opacity-90" : "btn btn-solid"
             }
           >
             {confirmLabel}

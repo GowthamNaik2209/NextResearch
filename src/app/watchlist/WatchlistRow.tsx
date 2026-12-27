@@ -72,7 +72,7 @@ export function WatchlistRow({
             onClick={restore}
             disabled={undo === "saving"}
             aria-label={`Undo: put ${name} back on your watchlist`}
-            className="min-h-9 flex-none rounded-lg border border-btn px-3 text-xs font-semibold text-ink hover:bg-accent/10 disabled:opacity-50"
+            className="btn btn-sm min-h-9 flex-none"
           >
             Undo
           </button>
@@ -82,7 +82,7 @@ export function WatchlistRow({
   );
 
   // Dashed and flat while removed: reads as a placeholder, not a card to open.
-  const boxClass = removed ? className.replace("bg-panel", "bg-transparent border-dashed").replace("hover:border-accent", "") : className;
+  const boxClass = removed ? className.replace("border-t-ink", "border-dashed").replace("hover:bg-panel", "") : className;
   return opens ? (
     <OpenStockCard ticker={ticker} disabled={removed} className={boxClass}>
       {body}

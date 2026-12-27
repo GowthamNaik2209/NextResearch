@@ -6,48 +6,75 @@ import { formatNewsDate } from "@/lib/live/news-date";
 import { filingLabel } from "@/lib/filings/classify";
 import type { FilingItem } from "@/lib/live/filings";
 
-// Corporate filings in the news list's look (NewsList): company, theme and time on top, NSE's
-// summary as the body (it opens the filing), then the type and NSE's subject line.
-export function FilingsList({ items, showSector = true, twoColumns = false }: { items: FilingItem[]; showSector?: boolean; twoColumns?: boolean }) {
+// An arrow for links that leave the site, kept as text (the selector stops a phone drawing it as an emoji).
+const OUT = "↗\uFE0E";
+// The columns where the list is wide enough to read as a table: filed, company, what it says, type, filing.
+const COLS = "@3xl:grid-cols-[5.5rem_13rem_minmax(0,1fr)_8rem_3.5rem] @3xl:gap-x-6";
+const NAME = "tap-y font-semibold text-ink underline decoration-ink/40 underline-offset-[3px] hover:text-accent hover:decoration-accent";
+
+/**
+ * Corporate filings as a ruled list: when it was filed, the company, NSE's summary (it opens the filing)
+ * with NSE's subject line under it, the type and the PDF. Laid out by the width of the list itself, as
+ * NewsList is: a table with column heads where there is room, otherwise each filing stacked.
+ */
+export function FilingsList({ items, showSector = true }: { items: FilingItem[]; showSector?: boolean }) {
   return (
-    <ul className={"grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line " + (twoColumns ? "lg:grid-cols-2" : "")}>
-      {items.map((f) => (
-        <li key={f.url + f.ts} className="bg-panel px-4 py-4 sm:px-5">
-          <div className="flex min-w-0 flex-nowrap items-center gap-x-3 text-xs text-ink-soft">
-            {findSupplierByTicker(f.ticker) ? (
-              <StockLink ticker={f.ticker} title={f.company} className="-my-1 min-w-0 max-w-[70%] flex-none truncate py-1 font-semibold text-accent hover:underline">
-                {displayName(f)}
-              </StockLink>
-            ) : (
-              <span title={f.company} className="min-w-0 max-w-[70%] flex-none truncate font-semibold text-accent">
-                {displayName(f)}
-              </span>
-            )}
-            {showSector && f.sectorSlug && (
-              <Link href={`/sector/${f.sectorSlug}`} title={f.sectorName} className="-my-1 hidden min-w-0 truncate py-1 underline decoration-line underline-offset-2 hover:text-ink min-[480px]:block">
-                {f.sectorName}
-              </Link>
-            )}
-            <NewsTime className="flex-none whitespace-nowrap font-mono" label={formatNewsDate(f.ts)} ts={f.ts} />
-          </div>
-          <a href={f.url} target="_blank" rel="noopener noreferrer" title={f.summary} className="tap-y mt-1.5 line-clamp-3 text-sm font-medium leading-snug text-ink hover:text-accent pointer-coarse:mt-5">
-            {f.summary}
-          </a>
-          <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-soft">
-            <span className="rounded bg-panel-2 px-1.5 py-px font-semibold text-ink">{filingLabel(f.type)}</span>
-            <span className="min-w-0 truncate" title={f.subject}>
-              NSE · {f.subject}
-            </span>
-            <span aria-hidden="true">·</span>
-            <a href={f.url} target="_blank" rel="noopener noreferrer" className="tap-y flex-none text-accent hover:underline">
-              PDF ↗
-            </a>
-          </div>
-        </li>
-      ))}
-      {/* An odd count leaves the last row's second cell empty: fill it with the panel colour. */}
-      {twoColumns && items.length % 2 === 1 && <li aria-hidden="true" className="hidden bg-panel lg:block" />}
-    </ul>
+    <div className="@container">
+      <div className="border-t-2 border-ink">
+        <div aria-hidden="true" className={"hidden border-b border-ink py-2.5 text-sm font-semibold text-ink-soft @3xl:grid " + COLS}>
+          <span>Filed</span>
+          <span>Company</span>
+          <span>What it says</span>
+          <span>Type</span>
+          <span className="text-right">Filing</span>
+        </div>
+        <ul>
+          {items.map((f) => (
+            <li key={f.url + f.ts} className={"grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-line py-4 @3xl:py-3 " + COLS}>
+              <NewsTime className="num self-center text-[13px] text-ink-soft @3xl:self-start @3xl:pt-0.5 @3xl:text-sm" label={formatNewsDate(f.ts)} ts={f.ts} />
+              <p className="col-span-2 row-start-2 min-w-0 text-[15px] leading-snug text-ink-soft @3xl:col-span-1 @3xl:row-start-auto">
+                {findSupplierByTicker(f.ticker) ? (
+                  <StockLink ticker={f.ticker} title={f.company} className={NAME}>
+                    {displayName(f)}
+                  </StockLink>
+                ) : (
+                  <span title={f.company} className="font-semibold text-ink">
+                    {displayName(f)}
+                  </span>
+                )}
+                {showSector && f.sectorSlug && (
+                  <>
+                    <span aria-hidden="true" className="@3xl:hidden">
+                      {" · "}
+                    </span>
+                    <Link href={`/sector/${f.sectorSlug}`} className="tap-y hover:text-ink hover:underline @3xl:mt-0.5 @3xl:block @3xl:text-sm">
+                      {f.sectorName}
+                    </Link>
+                  </>
+                )}
+              </p>
+              <div className="col-span-2 row-start-3 min-w-0 @3xl:col-span-1 @3xl:row-start-auto">
+                <a href={f.url} target="_blank" rel="noopener noreferrer" title={f.summary} className="tap-y line-clamp-3 text-[15px] leading-snug text-ink hover:text-accent hover:underline pointer-coarse:mt-2 @3xl:line-clamp-2 @3xl:text-base @3xl:leading-snug">
+                  {f.summary}
+                </a>
+                <p className="mt-1 flex min-w-0 items-baseline gap-x-3 text-[13px] text-ink-soft pointer-coarse:mt-2.5 @3xl:text-sm">
+                  <span className="min-w-0 truncate" title={f.subject}>
+                    NSE · {f.subject}
+                  </span>
+                  <a href={f.url} target="_blank" rel="noopener noreferrer" className="tap-y ml-auto flex-none text-ink underline decoration-ink/40 underline-offset-[3px] hover:text-accent @3xl:hidden">
+                    PDF {OUT}
+                  </a>
+                </p>
+              </div>
+              <span className="col-start-2 row-start-1 self-center text-[13px] font-semibold text-ink @3xl:col-start-auto @3xl:row-start-auto @3xl:self-start @3xl:text-[15px]">{filingLabel(f.type)}</span>
+              <a href={f.url} target="_blank" rel="noopener noreferrer" className="hidden text-right text-[15px] text-ink underline decoration-ink/40 underline-offset-[3px] hover:text-accent @3xl:block">
+                PDF {OUT}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

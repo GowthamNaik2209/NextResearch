@@ -63,7 +63,7 @@ export function ScrollX({
   return (
     <div className="min-w-0">
       {scroller}
-      {more && <div className="border-t border-line px-4 py-1.5 text-right text-[10.5px] text-ink-soft">{hint}</div>}
+      {more && <div className="border-t border-line px-4 py-1.5 text-right text-[13px] text-ink-soft">{hint}</div>}
     </div>
   );
 }

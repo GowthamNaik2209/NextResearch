@@ -73,41 +73,49 @@ export const SLIDES: SlideDef[] = [
 export const TONE_TEXT: Record<Tone, string> = { pos: "text-pos", neg: "text-danger", neutral: "text-ink-soft" };
 export const TONE_LABEL: Record<Tone, string> = { pos: "Tailwind", neg: "Headwind", neutral: "Neutral" };
 
-export function ToneIcon({ tone, className = "" }: { tone: Tone; className?: string }) {
+/** The tone's mark. `ink` draws it in the text colour, for a fact that points up or down but is not a gain or a loss. */
+export function ToneIcon({ tone, className = "", ink = false }: { tone: Tone; className?: string; ink?: boolean }) {
   return (
-    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden className={"flex-none " + TONE_TEXT[tone] + " " + className} fill="currentColor">
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden className={"flex-none " + (ink ? "text-ink" : TONE_TEXT[tone]) + " " + className} fill="currentColor">
       {tone === "pos" ? <path d="M6 1.5l4.5 7.5h-9z" /> : tone === "neg" ? <path d="M6 10.5L1.5 3h9z" /> : <circle cx="6" cy="6" r="3.2" />}
     </svg>
   );
 }
 
-// A snapshot/ratio table's value cell. The arrow is inline text glued to the value's first word,
-// so when a long value wraps on a phone the arrow stays beside it instead of floating at the
-// cell's left edge (an inline-flex box put "▲" a column away from "38.9%" on the OYO deck).
+// A snapshot/ratio table's value cell (in a `ruled` table). The arrow is inline text glued to the
+// value's first word, so when a long value wraps on a phone the arrow stays beside it instead of
+// floating at the cell's left edge (an inline-flex box put "▲" a column away from "38.9%" on the
+// OYO deck). These are facts about a market or a company, not price moves: the arrow and the value
+// stay in the text colour.
 export function ToneValueCell({ tone, value }: { tone?: Tone; value: string }) {
-  const v = value;
-  const sp = v.indexOf(" ");
-  const [first, rest] = sp < 0 ? [v, ""] : [v.slice(0, sp), v.slice(sp)];
+  return <td className="r font-semibold text-ink">{tone && tone !== "neutral" ? <SnapshotValue tone={tone} value={value} /> : value}</td>;
+}
+
+// Figures in a serif heading are set in the sans face, each with what is glued to it: "₹25,583 Cr",
+// "~12%", "2.1x", "FY26", "US$7bn", "5G".
+const FIGURE = /((?:[₹~]|(?:US)?\$|\b[A-Z]{1,3})?\d[\d,.]*[A-Za-z%+]*(?:[ \u00a0](?:lakh[ \u00a0]Cr|Cr|bn|mn)\b)?)/;
+export function Figs({ children }: { children: string }) {
+  const parts = children.split(FIGURE);
+  if (parts.length === 1) return <>{children}</>;
   return (
-    <td className={"px-4 py-2 text-right font-mono font-semibold tabular-nums " + (tone ? TONE_TEXT[tone] : "text-ink")}>
-      {tone && tone !== "neutral" ? (
-        <>
-          <span className="whitespace-nowrap">
-            <ToneIcon tone={tone} className="mr-1.5 inline-block align-[-0.05em]" />
-            {first}
+    <>
+      {parts.map((t, i) =>
+        i % 2 ? (
+          <span key={i} className="num">
+            {t}
           </span>
-          {rest}
-        </>
-      ) : (
-        v
+        ) : (
+          t
+        ),
       )}
-    </td>
+    </>
   );
 }
 
+/** A tone as a small squared tag: the arrow and the word in the tone's colour. */
 export function ToneBadge({ tone, label }: { tone: Tone; label?: string }) {
   return (
-    <span className={"inline-flex items-center gap-1.5 rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide " + TONE_TEXT[tone]}>
+    <span className={"inline-flex items-center gap-1.5 rounded-sm border border-line px-1.5 py-0.5 text-[13px] font-semibold leading-snug " + TONE_TEXT[tone]}>
       <ToneIcon tone={tone} />
       {label ?? TONE_LABEL[tone]}
     </span>
@@ -115,33 +123,44 @@ export function ToneBadge({ tone, label }: { tone: Tone; label?: string }) {
 }
 
 export function Chip({ children }: { children: ReactNode }) {
-  return <span className="inline-flex items-center rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{children}</span>;
+  return <span className="inline-flex items-center rounded-sm border border-line px-1.5 py-0.5 text-[13px] font-medium leading-snug text-ink-soft">{children}</span>;
 }
 
 export function SlideHead({ n, eyebrow, title }: { n: number; eyebrow: string; title: string }) {
   return (
-    <header className="mb-5 sm:mb-6">
-      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
-        <span className="font-mono">{String(n).padStart(2, "0")}</span> · {eyebrow}
+    <header className="mb-5 border-b-2 border-ink pb-3.5 sm:mb-6">
+      <p className="eyebrow">
+        <span className="num">{String(n).padStart(2, "0")}</span> · {eyebrow}
       </p>
-      <h3 className="mt-1.5 max-w-4xl font-display text-xl font-bold leading-tight text-ink sm:text-[1.65rem]">{title}</h3>
-      <div className="mt-3 h-px w-full border-t border-dashed border-line" />
+      <h3 className="mt-1.5 max-w-4xl font-display text-[1.375rem] font-semibold leading-tight tracking-tight text-ink sm:text-[1.75rem]">
+        <Figs>{title}</Figs>
+      </h3>
     </header>
   );
 }
 
 function SlideFoot({ deck, source }: { deck: Deck; source?: string }) {
   return (
-    <p className="mt-auto pt-5 text-[10.5px] leading-relaxed text-ink-soft">
+    <p className="mt-auto pt-5 text-[13px] leading-relaxed text-ink-soft">
       {source ? <>Source: {source}. </> : null}
       NextResearch analysis, {deck.report.asOf}. Compiled from public reporting; industry figures are approximate. Not investment advice.
     </p>
   );
 }
 
+/** A boxed block on a slide (a chart, a small table): a hairline frame under an ink rule, no fill. */
 export function Panel({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <div className={"rounded-2xl border border-line bg-panel " + className}>{children}</div>;
+  return <div className={"rounded-sm border border-line border-t-2 border-t-ink " + className}>{children}</div>;
 }
+
+/** The small label over a group of rows on a slide. */
+export const SUB = "text-[13px] font-semibold text-ink-soft";
+/** One ruled row of a list: a hairline above, no box. */
+export const ROW = "border-t border-line py-3.5";
+/** A row's title. */
+export const ROW_TITLE = "font-display text-lg font-semibold leading-snug text-ink";
+/** A row's body text. */
+export const ROW_BODY = "text-sm leading-relaxed text-ink-soft";
 
 export const inr = (n: number, digits = 0) => n.toLocaleString("en-IN", { maximumFractionDigits: digits, minimumFractionDigits: digits });
 // Rupee crore in the site's one style ("₹8,420 Cr", "₹1.75L Cr"), as on every other page.
@@ -152,8 +171,8 @@ const shortTicker = (c: DeckCompany) => `NSE: ${c.ticker}`;
 function CompanyButton({ c, open, className = "" }: { c: DeckCompany; open: (c: DeckCompany) => void; className?: string }) {
   return (
     <button type="button" onClick={() => open(c)} className={"group text-left " + className} aria-haspopup="dialog">
-      <span className="block font-display text-sm font-semibold text-ink group-hover:text-accent">{c.name}</span>
-      <span className="block font-mono text-[10.5px] text-ink-soft">{shortTicker(c)}</span>
+      <span className="block font-display text-base font-semibold leading-snug text-ink underline decoration-line decoration-dotted underline-offset-4 group-hover:text-accent group-hover:decoration-accent">{c.name}</span>
+      <span className="block font-mono text-[13px] text-ink-soft">{shortTicker(c)}</span>
     </button>
   );
 }
@@ -164,45 +183,35 @@ function SummarySlide({ deck }: SlideProps) {
   const r = deck.report;
   return (
     <>
-      <div className="relative overflow-hidden rounded-2xl border border-line bg-panel p-5 sm:p-7">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-60"
-          style={{ backgroundImage: "linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px)", backgroundSize: "28px 28px", maskImage: "linear-gradient(90deg, transparent 30%, #000 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 30%, #000 100%)" }}
-        />
-        <div className="relative grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-accent">
-              NextResearch {deck.category === "policy" ? "policy" : "industry"} report · {r.asOf}
-            </p>
-            <h3 className="mt-2 font-display text-2xl font-bold leading-[1.1] text-ink sm:text-4xl">{r.title}</h3>
-            <p className="mt-2 text-sm text-ink-soft sm:text-base">{r.subtitle}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
-              <ToneBadge tone={r.stance.tone} label={r.stance.label} />
-            </div>
-            <p className="mt-2.5 max-w-xl text-[13px] leading-relaxed text-ink">{r.stance.line}</p>
-          </div>
-          <div className="grid grid-cols-2 gap-2.5">
-            {r.keyStats.map((s) => (
-              <div key={s.label} className="rounded-xl border border-line bg-bg/70 p-3.5">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{s.label}</div>
-                <div className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">{s.value}</div>
-                {s.sub && <div className="mt-0.5 text-[11px] leading-snug text-ink-soft">{s.sub}</div>}
-              </div>
-            ))}
-          </div>
+      <header className="border-b-2 border-ink pb-4">
+        <p className="eyebrow">
+          NextResearch {deck.category === "policy" ? "policy" : "industry"} report · {r.asOf}
+        </p>
+        <h3 className="mt-1.5 font-display text-[1.75rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[2.5rem]"><Figs>{r.title}</Figs></h3>
+        <p className="mt-2 max-w-3xl text-base leading-normal text-ink-soft sm:text-lg">{r.subtitle}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2.5">
+          <ToneBadge tone={r.stance.tone} label={r.stance.label} />
         </div>
-      </div>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink sm:text-[15px]">{r.stance.line}</p>
+      </header>
 
-      <p className="mb-2.5 mt-6 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Investment thesis</p>
-      <ol className="grid gap-2.5 lg:grid-cols-3">
+      <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-5 lg:grid-cols-4">
+        {r.keyStats.map((s) => (
+          <li key={s.label} className="flex min-w-0 flex-col gap-0.5">
+            <span className="num text-2xl font-semibold leading-tight text-ink [overflow-wrap:anywhere] sm:text-[1.75rem]">{s.value}</span>
+            <span className="text-sm leading-snug text-ink">{s.label}</span>
+            {s.sub && <span className="text-[13px] leading-snug text-ink-soft">{s.sub}</span>}
+          </li>
+        ))}
+      </ul>
+
+      <h4 className={"mt-7 " + SUB}>Investment thesis</h4>
+      <ol className="mt-2 grid gap-x-10 lg:grid-cols-3">
         {r.thesis.map((t, i) => (
-          <li key={t.title} className="flex gap-3 rounded-xl border border-line bg-panel p-4">
-            <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-accent font-display text-sm font-bold text-bg">{i + 1}</span>
-            <div>
-              <h4 className="font-display text-sm font-semibold leading-snug text-ink">{t.title}</h4>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">{t.body}</p>
-            </div>
+          <li key={t.title} className={"flex flex-col gap-1 " + ROW}>
+            <span className="num text-sm font-semibold text-accent">{i + 1}</span>
+            <h5 className={ROW_TITLE}><Figs>{t.title}</Figs></h5>
+            <p className={ROW_BODY}>{t.body}</p>
           </li>
         ))}
       </ol>
@@ -215,27 +224,19 @@ function SummarySlide({ deck }: SlideProps) {
 
 function DevelopmentsSlide({ deck }: SlideProps) {
   const devs = deck.report.developments;
-  // "Aug 2026" fits the narrow column; a day-first "23 Sep 2026" or a range "Jul-Aug 2025" gets
-  // a wider one for the whole deck (so every card lines up) instead of wrapping onto two lines.
-  const longest = Math.max(...devs.map((d) => d.date.length));
   return (
     <>
       <SlideHead n={2} eyebrow="Latest developments" title={developmentsTitle(deck)} />
-      <ol className="relative grid gap-3 md:grid-cols-2">
+      <ol className="grid gap-x-10 md:grid-cols-2">
         {devs.map((d) => (
-          <li key={d.title} className="flex gap-3 rounded-xl border border-line bg-panel p-4">
-            <div className={"flex flex-none flex-col items-start " + (longest > 11 ? "w-[5.25rem]" : longest > 8 ? "w-[4.75rem]" : "w-16")}>
-              <span className={"font-mono text-[11px] font-semibold leading-tight text-accent " + (d.date.length <= 12 ? "whitespace-nowrap" : "")}>{d.date}</span>
-              <span className="mt-2 h-full w-px bg-line" aria-hidden />
+          <li key={d.title} className={"flex flex-col gap-1.5 " + ROW}>
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span className="num text-sm font-semibold text-accent">{d.date}</span>
+              <Chip>{d.tag}</Chip>
+              <ToneBadge tone={d.impact} />
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <Chip>{d.tag}</Chip>
-                <ToneBadge tone={d.impact} />
-              </div>
-              <h4 className="mt-2 font-display text-sm font-semibold leading-snug text-ink">{d.title}</h4>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">{d.body}</p>
-            </div>
+            <h4 className={ROW_TITLE}><Figs>{d.title}</Figs></h4>
+            <p className={ROW_BODY}>{d.body}</p>
           </li>
         ))}
       </ol>
@@ -295,15 +296,15 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
             </div>
           ) : (
             <div key={c.p.label} className="group relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              <span className="mb-1 font-mono text-[10px] font-semibold tabular-nums text-ink sm:text-[11px]">{inr(c.p.value, c.p.value < 1000 && dec ? 1 : 0)}</span>
+              <span className="num mb-1 text-xs font-semibold text-ink sm:text-[13px]">{inr(c.p.value, c.p.value < 1000 && dec ? 1 : 0)}</span>
               <div
                 className={
-                  "w-full max-w-[56px] rounded-t-[4px] transition-opacity group-hover:opacity-80 " +
+                  "w-full max-w-[56px] transition-opacity group-hover:opacity-80 " +
                   (c.p.projected ? "border border-dashed border-chart bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--chart)_35%,transparent)_4px_6px)]" : "bg-chart")
                 }
                 style={{ height: `${Math.max(2, (c.p.value / max) * 100)}%` }}
               />
-              <span className="pointer-events-none absolute -top-7 z-10 hidden whitespace-nowrap rounded-md border border-line bg-bg px-2 py-1 text-[10.5px] text-ink shadow-lg group-hover:block">
+              <span className="pointer-events-none absolute -top-8 z-10 hidden whitespace-nowrap rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
                 {c.p.label}: {inr(c.p.value, 1)} {unit}
                 {c.p.projected ? " (projected)" : ""}
               </span>
@@ -317,21 +318,21 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
             <span key={"gap-" + c.label} className="w-3 flex-none" aria-hidden />
           ) : (
             // Labels wrap (never truncate) so a long period like "Sep 26" or "FY26BE" stays whole.
-            <span key={c.p.label} title={c.p.label} className={"min-w-0 flex-1 break-words text-center font-mono text-[9.5px] leading-tight sm:text-[10.5px] " + (c.p.projected ? "text-ink-soft" : "text-ink")}>
+            <span key={c.p.label} title={c.p.label} className={"num min-w-0 flex-1 break-words text-center text-xs leading-tight " + (c.p.projected ? "text-ink-soft" : "text-ink")}>
               {c.p.label}
             </span>
           ),
         )}
       </div>
       {(hasProj || gaps.length > 0) && (
-        <figcaption className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-ink-soft">
+        <figcaption className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-soft">
           {hasProj && (
             <>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-chart" /> Actual
+                <span className="h-2.5 w-2.5 bg-chart" /> Actual
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-chart" /> Projected (P)
+                <span className="h-2.5 w-2.5 border border-dashed border-chart" /> Projected (P)
               </span>
             </>
           )}
@@ -359,14 +360,14 @@ export function CategoryBars({ points, unit }: { points: SeriesPoint[]; unit: st
       <ul className="space-y-3" aria-label={points.map((p) => `${p.label}: ${p.value} ${unit}`).join(", ")}>
         {points.map((p) => (
           <li key={p.label} className="group">
-            <div className="flex items-baseline justify-between gap-3 text-[12px]">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className={"min-w-0 break-words leading-snug " + (p.projected ? "text-ink-soft" : "text-ink")}>{p.label}</span>
-              <span className="flex-none font-mono font-semibold tabular-nums text-ink">{inr(p.value, p.value < 1000 && dec ? 1 : 0)}</span>
+              <span className="num flex-none font-semibold text-ink">{inr(p.value, p.value < 1000 && dec ? 1 : 0)}</span>
             </div>
-            <div className="mt-1 h-2.5 w-full rounded-full bg-panel-2">
+            <div className="mt-1 h-2.5 w-full bg-panel-2">
               <div
                 className={
-                  "h-full rounded-full transition-opacity group-hover:opacity-80 " +
+                  "h-full transition-opacity group-hover:opacity-80 " +
                   (p.projected ? "border border-dashed border-chart bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--chart)_35%,transparent)_4px_6px)]" : "bg-chart")
                 }
                 style={{ width: `${(p.value / max) * 100}%`, minWidth: 3 }}
@@ -376,12 +377,12 @@ export function CategoryBars({ points, unit }: { points: SeriesPoint[]; unit: st
         ))}
       </ul>
       {hasProj && (
-        <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-ink-soft">
+        <figcaption className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm bg-chart" /> Actual
+            <span className="h-2.5 w-2.5 bg-chart" /> Actual
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-chart" /> Projection or target (whose: see source)
+            <span className="h-2.5 w-2.5 border border-dashed border-chart" /> Projection or target (whose: see source)
           </span>
         </figcaption>
       )}
@@ -418,33 +419,37 @@ function OverviewSlide({ deck }: SlideProps) {
       <SlideHead n={3} eyebrow="Industry overview" title={title} />
       {/* minmax(0,…) tracks: an auto track grows to its widest unbreakable content, which let a
           chart with long labels push the slide 300px past a phone screen. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-8">
         <Panel className="min-w-0 p-4 sm:p-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h4 className="min-w-0 font-display text-sm font-semibold text-ink">{o.chart.title}</h4>
-            <span className="flex-none text-[10.5px] text-ink-soft">{o.chart.unit}</span>
+            <h4 className="min-w-0 text-[15px] font-semibold text-ink">{o.chart.title}</h4>
+            <span className="flex-none text-[13px] text-ink-soft">{o.chart.unit}</span>
           </div>
           <div className="mt-4">{categories ? <CategoryBars points={o.chart.points} unit={o.chart.unit} /> : <BarChart points={o.chart.points} unit={o.chart.unit} />}</div>
         </Panel>
-        <div className="flex min-w-0 flex-col gap-4">
-          <Panel className="overflow-hidden">
-            <div className="border-b border-line bg-panel-2 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-ink">Industry snapshot</div>
-            <table className="w-full text-[12.5px]">
-              <tbody>
-                {o.snapshot.map((row) => (
-                  <tr key={row.label} className="border-b border-line last:border-0">
-                    <td className="break-words px-4 py-2 text-ink-soft">{row.label}</td>
-                    <ToneValueCell tone={row.tone} value={row.value} />
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </Panel>
+        <div className="min-w-0">
+          <table className="ruled">
+            <thead>
+              <tr>
+                <th scope="col" colSpan={2}>
+                  Industry snapshot
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {o.snapshot.map((row) => (
+                <tr key={row.label}>
+                  <td className="break-words text-ink-soft">{row.label}</td>
+                  <ToneValueCell tone={row.tone} value={row.value} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
-      <div className="mt-4 grid gap-3 md:grid-cols-3">
+      <div className="mt-5 grid gap-x-10 md:grid-cols-3">
         {o.narrative.map((p, i) => (
-          <p key={i} className="border-l-2 border-accent pl-3 text-[12.5px] leading-relaxed text-ink">
+          <p key={i} className={"text-sm leading-relaxed text-ink " + ROW}>
             {p}
           </p>
         ))}
@@ -454,58 +459,75 @@ function OverviewSlide({ deck }: SlideProps) {
   );
 }
 
+// A snapshot value with its arrow glued to the first word, so a long value that wraps on a phone
+// keeps the arrow beside it.
+function SnapshotValue({ tone, value }: { tone: Tone; value: string }) {
+  const sp = value.indexOf(" ");
+  const [first, rest] = sp < 0 ? [value, ""] : [value.slice(0, sp), value.slice(sp)];
+  return (
+    <>
+      <span className="whitespace-nowrap">
+        <ToneIcon tone={tone} ink className="mr-1.5 inline-block align-[-0.05em]" />
+        {first}
+      </span>
+      {rest}
+    </>
+  );
+}
+
 // ---------- 4. Value chain ----------
 
 const MOAT_PIPS = { low: 1, medium: 2, high: 3 } as const;
+// Stage, margin, moat, note: one row per stage from md up; stacked with its labels on a phone.
+const CHAIN_COLS = "md:grid-cols-[minmax(0,1.5fr)_minmax(0,0.9fr)_7.5rem_minmax(0,1.8fr)]";
 
 function ValueChainSlide({ deck }: SlideProps) {
   const chain = deck.report.valueChain;
   const title = valueChainTitle(deck);
-  const cols = chain.length <= 4 ? chain.length : Math.ceil(chain.length / 2);
   return (
     <>
       <SlideHead n={4} eyebrow="Value chain & profit pools" title={title} />
-      {/* Up to 4 stages fit one row; 5-6 go two rows of 3, which keeps each card wide enough
-          for its chips and the margin line (six columns squeezed them at 1280px). */}
-      <ol className="grid gap-2.5 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]" style={{ ["--n" as string]: cols }}>
+      <div className={"hidden gap-x-6 border-b border-ink pb-2 text-[13px] font-semibold text-ink-soft md:grid " + CHAIN_COLS} aria-hidden>
+        <span>Stage and its map layers</span>
+        <span>Typical margin</span>
+        <span>Moat</span>
+        <span>Note</span>
+      </div>
+      <ol>
         {chain.map((s, i) => (
-          <li key={s.stage} className="relative flex flex-col rounded-xl border border-line bg-panel p-3.5">
-            {i < chain.length - 1 && i % cols !== cols - 1 && (
-              <span aria-hidden className="absolute -right-[11px] top-1/2 z-[1] hidden h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-bg text-[10px] text-accent lg:flex">
-                ›
-              </span>
-            )}
-            <span className="font-mono text-[10px] font-bold text-accent">STAGE {i + 1}</span>
-            <h4 className="mt-1 font-display text-sm font-semibold leading-snug text-ink">{s.stage}</h4>
-            <div className="mt-2 flex flex-wrap gap-1">
-              {s.zoneIds.map((z) => (
-                <span key={z} className="inline-flex max-w-full items-baseline gap-1 rounded-md bg-panel-2 px-1.5 py-0.5 text-[10px] leading-tight text-ink-soft">
-                  <span className="min-w-0">{deck.zoneLabels[z]?.label ?? z}</span>
-                  {/* The count stays glued to its label instead of wrapping onto its own line. */}
-                  {deck.zoneLabels[z] ? <span className="flex-none whitespace-nowrap font-mono text-ink">· {deck.zoneLabels[z].companies}</span> : null}
-                </span>
-              ))}
+          <li key={s.stage} className={"grid gap-x-6 gap-y-2 border-b border-line py-3.5 " + CHAIN_COLS}>
+            <div className="min-w-0">
+              <span className="num text-sm font-semibold text-accent">Stage {i + 1}</span>
+              <h4 className={ROW_TITLE}><Figs>{s.stage}</Figs></h4>
+              <p className="mt-1 text-[13px] leading-snug text-ink-soft">
+                {s.zoneIds.map((z, k) => (
+                  <span key={z}>
+                    {k > 0 && ", "}
+                    {deck.zoneLabels[z]?.label ?? z}
+                    {/* The count stays glued to its label instead of wrapping onto its own line. */}
+                    {deck.zoneLabels[z] ? <span className="num whitespace-nowrap text-ink"> ({deck.zoneLabels[z].companies})</span> : null}
+                  </span>
+                ))}
+              </p>
             </div>
-            <dl className="mt-3 grid grid-cols-2 gap-2 border-t border-dashed border-line pt-2.5 text-[11px]">
-              <div>
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">Margin</dt>
-                <dd className="mt-0.5 font-semibold text-ink">{s.margin}</dd>
-              </div>
-              <div>
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">Moat</dt>
-                <dd className="mt-1 flex items-center gap-1" aria-label={`${s.moat} moat`}>
-                  {[1, 2, 3].map((k) => (
-                    <span key={k} className={"h-1.5 w-3.5 rounded-full " + (k <= MOAT_PIPS[s.moat] ? "bg-accent" : "bg-line")} />
-                  ))}
-                  <span className="ml-1 capitalize text-ink-soft">{s.moat}</span>
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-soft">{s.note}</p>
+            <div className="min-w-0 text-sm">
+              <span className={"mr-2 md:hidden " + SUB}>Margin</span>
+              <span className="font-semibold text-ink">{s.margin}</span>
+            </div>
+            <div className="flex items-center gap-1 text-sm md:items-start md:pt-1.5" aria-label={`${s.moat} moat`}>
+              <span className={"mr-1 md:hidden " + SUB}>Moat</span>
+              <span className="flex items-center gap-1 md:h-[1lh]">
+                {[1, 2, 3].map((k) => (
+                  <span key={k} className={"h-1.5 w-3.5 " + (k <= MOAT_PIPS[s.moat] ? "bg-accent" : "bg-line")} />
+                ))}
+                <span className="ml-1 capitalize text-ink-soft">{s.moat}</span>
+              </span>
+            </div>
+            <p className={"min-w-0 " + ROW_BODY}>{s.note}</p>
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-[10.5px] text-ink-soft">Chips name the layers of the 3D explorer in each stage, with the number of companies mapped to it.</p>
+      <p className="mt-3 text-[13px] text-ink-soft">Under each stage: the layers of the 3D explorer in it, with the number of companies mapped to each.</p>
       <SlideFoot deck={deck} />
     </>
   );
@@ -524,7 +546,7 @@ export function MixChart({ mix }: { mix: { slices: { label: string; value: numbe
   return (
     <figure>
       {tipNode}
-      <div className="flex h-3 w-full gap-[2px] overflow-hidden rounded-full">
+      <div className="flex h-3 w-full gap-[2px] overflow-hidden">
         {sorted.map((s, i) => (
           <span key={s.label} {...tipFor(`${s.label}: ${s.value}%`)} style={{ width: `${(s.value / total) * 100}%`, background: shade(i) }} />
         ))}
@@ -532,15 +554,15 @@ export function MixChart({ mix }: { mix: { slices: { label: string; value: numbe
       <ul className="mt-4 space-y-2.5">
         {sorted.map((s, i) => (
           <li key={s.label} className="group">
-            <div className="flex items-baseline justify-between gap-3 text-[12px]">
+            <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="inline-flex min-w-0 items-center gap-2 text-ink">
-                <span className="h-2.5 w-2.5 flex-none rounded-sm" style={{ background: shade(i) }} />
+                <span className="h-2.5 w-2.5 flex-none" style={{ background: shade(i) }} />
                 <span className="leading-snug">{s.label}</span>
               </span>
-              <span className="font-mono font-semibold tabular-nums text-ink">{s.value}%</span>
+              <span className="num font-semibold text-ink">{s.value}%</span>
             </div>
-            <div className="mt-1 h-1.5 w-full rounded-full bg-panel-2">
-              <div className="h-full rounded-full transition-opacity group-hover:opacity-80" style={{ width: `${(s.value / total) * 100}%`, background: shade(i) }} />
+            <div className="mt-1 h-1.5 w-full bg-panel-2">
+              <div className="h-full transition-opacity group-hover:opacity-80" style={{ width: `${(s.value / total) * 100}%`, background: shade(i) }} />
             </div>
           </li>
         ))}
@@ -554,20 +576,19 @@ function DriversSlide({ deck }: SlideProps) {
   return (
     <>
       <SlideHead n={5} eyebrow="Growth drivers" title={driversTitle(deck)} />
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="grid gap-2.5 sm:grid-cols-2">
-          {r.drivers.map((d, i) => (
-            <div key={d.title} className="flex flex-col rounded-xl border border-line bg-panel p-4">
-              <span className="font-mono text-[10px] font-bold text-accent">DRIVER {i + 1}</span>
-              <div className="mt-1.5 font-display text-2xl font-bold text-ink">{d.metric}</div>
-              <h4 className="mt-1 font-display text-sm font-semibold text-ink">{d.title}</h4>
-              <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">{d.body}</p>
-            </div>
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-10">
+        <ol className="grid content-start gap-x-8 sm:grid-cols-2">
+          {r.drivers.map((d) => (
+            <li key={d.title} className={"flex flex-col gap-1 " + ROW}>
+              <span className="num text-[15px] font-semibold leading-snug text-accent">{d.metric}</span>
+              <h4 className={ROW_TITLE}><Figs>{d.title}</Figs></h4>
+              <p className={ROW_BODY}>{d.body}</p>
+            </li>
           ))}
-        </div>
-        <Panel className="p-4 sm:p-5">
-          <h4 className="font-display text-sm font-semibold text-ink">{r.mix.title}</h4>
-          <p className="mb-4 text-[10.5px] text-ink-soft">Share, %</p>
+        </ol>
+        <Panel className="self-start p-4 sm:p-5">
+          <h4 className="text-[15px] font-semibold text-ink">{r.mix.title}</h4>
+          <p className="mb-4 text-[13px] text-ink-soft">Share, %</p>
           <MixChart mix={r.mix} />
         </Panel>
       </div>
@@ -591,29 +612,24 @@ function PestleSlide({ deck }: SlideProps) {
   return (
     <>
       <SlideHead n={6} eyebrow="PESTLE analysis" title={pestleTitle(deck)} />
-      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
         {PESTLE.map((f) => (
-          <div key={f.key} className="overflow-hidden rounded-xl border border-line bg-panel">
-            <div className="flex items-center gap-2.5 border-b border-line bg-panel-2 px-4 py-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-accent font-display text-sm font-bold text-bg">{f.label[0]}</span>
-              <h4 className="font-display text-sm font-semibold text-ink">{f.label}</h4>
-            </div>
-            <ul className="space-y-2.5 p-4">
+          <section key={f.key} className={"grid gap-x-8 gap-y-2 md:grid-cols-[9.5rem_minmax(0,1fr)] first:border-t-0 first:pt-0 " + ROW}>
+            <h4 className={ROW_TITLE}>{f.label}</h4>
+            <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {deck.report.pestle[f.key].map((p) => (
-                <li key={p.point} className="flex gap-2 text-[12.5px] leading-relaxed text-ink">
-                  <ToneIcon tone={p.impact} className="mt-[5px]" />
-                  <span>{p.point}</span>
+                <li key={p.point} className="text-sm leading-relaxed text-ink">
+                  {p.point}{" "}
+                  <span className={"whitespace-nowrap text-[13px] font-semibold " + TONE_TEXT[p.impact]}>
+                    <ToneIcon tone={p.impact} className="mr-1 inline-block align-[-0.05em]" />
+                    {TONE_LABEL[p.impact]}
+                  </span>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
       </div>
-      <p className="mt-3 flex flex-wrap items-center gap-4 text-[10.5px] text-ink-soft">
-        <span className="inline-flex items-center gap-1.5"><ToneIcon tone="pos" /> Tailwind</span>
-        <span className="inline-flex items-center gap-1.5"><ToneIcon tone="neg" /> Headwind</span>
-        <span className="inline-flex items-center gap-1.5"><ToneIcon tone="neutral" /> Neutral / watch</span>
-      </p>
       <SlideFoot deck={deck} />
     </>
   );
@@ -622,58 +638,58 @@ function PestleSlide({ deck }: SlideProps) {
 // ---------- 7. Beneficiaries ----------
 
 const TIERS = [
-  { id: "core", label: "Core", desc: "Most direct exposure" },
-  { id: "direct", label: "Direct", desc: "Sells into the chain" },
-  { id: "indirect", label: "Indirect", desc: "Adjacent / enabling" },
+  { id: "core", label: "Core", desc: "Most direct exposure", cls: "text-accent" },
+  { id: "direct", label: "Direct", desc: "Sells into the chain", cls: "text-ink" },
+  { id: "indirect", label: "Indirect", desc: "Adjacent / enabling", cls: "text-ink-soft" },
 ] as const;
+// Company, how directly, why, market cap: one row from md up; stacked on a phone.
+const BEN_COLS = "md:grid-cols-[minmax(0,1.3fr)_5.5rem_minmax(0,2.4fr)_6.5rem]";
 
 function BeneficiariesSlide({ deck, openCompany }: SlideProps) {
   const title = beneficiariesTitle(deck);
   return (
     <>
       <SlideHead n={7} eyebrow="Key beneficiaries" title={title} />
-      <ul className="grid grid-cols-1 gap-2 lg:grid-cols-2">
+      <div className={"hidden gap-x-6 border-b border-ink pb-2 text-[13px] font-semibold text-ink-soft md:grid " + BEN_COLS} aria-hidden>
+        <span>Company</span>
+        <span>How directly</span>
+        <span>Why</span>
+        <span className="text-right">Market cap</span>
+      </div>
+      <ul>
         {TIERS.flatMap((t) =>
           deck.companies
             .filter((c) => c.tier === t.id)
             .map((c) => (
-              <li key={c.key} className="min-w-0">
+              <li key={c.key} className="min-w-0 border-b border-line">
                 <button
                   type="button"
                   onClick={() => openCompany(c)}
                   aria-haspopup="dialog"
-                  className="group flex h-full w-full min-w-0 gap-3 rounded-xl border border-line bg-panel p-3 text-left transition hover:border-accent"
+                  className={"group grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-3 text-left transition hover:bg-panel " + BEN_COLS}
                 >
-                  <span
-                    className={
-                      "mt-0.5 h-fit flex-none rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide " +
-                      (t.id === "core" ? "bg-accent text-bg" : t.id === "direct" ? "border border-accent text-accent" : "border border-line text-ink-soft")
-                    }
-                    title={t.desc}
-                  >
+                  <span className="min-w-0">
+                    <span className="block font-display text-base font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-accent">{c.name}</span>
+                    <span className="block font-mono text-[13px] text-ink-soft">{shortTicker(c)}</span>
+                  </span>
+                  <span className={"text-sm font-semibold max-md:order-3 max-md:col-span-2 " + t.cls} title={t.desc}>
                     {t.label}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="min-w-0 font-display text-sm font-semibold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-accent">{c.name}</span>
-                      <span className="flex-none font-mono text-[10.5px] text-ink-soft">{c.mcapCr != null ? fmtCr(c.mcapCr) : ""}</span>
-                    </span>
-                    <span className="block font-mono text-[10px] text-ink-soft">{shortTicker(c)}</span>
-                    <span className="mt-1 block text-[12px] leading-snug text-ink-soft">{c.why}</span>
-                  </span>
+                  <span className={"max-md:order-4 max-md:col-span-2 " + ROW_BODY}>{c.why}</span>
+                  <span className="num text-right text-sm text-ink max-md:order-2">{c.mcapCr != null ? fmtCr(c.mcapCr) : ""}</span>
                 </button>
               </li>
             ))
         )}
       </ul>
-      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-ink-soft">
+      <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-soft">
         {TIERS.map((t) => (
           <span key={t.id}>
             <b className="font-semibold text-ink">{t.label}</b>: {t.desc.toLowerCase()}
           </span>
         ))}
       </p>
-      <p className="mt-3 text-[10.5px] text-ink-soft">Tap a company for its financials, price chart and news.{snapshotDate(deck) ? ` Market caps as of ${snapshotDate(deck)} (company table snapshot).` : ""}</p>
+      <p className="mt-2 text-[13px] text-ink-soft">Tap a company for its financials, price chart and news.{snapshotDate(deck) ? ` Market caps as of ${snapshotDate(deck)} (company table snapshot).` : ""}</p>
       <SlideFoot deck={deck} />
     </>
   );
@@ -686,13 +702,13 @@ function MiniBar({ value, max, tone }: { value: number | null; max: number; tone
   const neg = value < 0;
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-20 flex-none rounded-full bg-panel-2 sm:w-28">
+      <div className="h-2 w-20 flex-none bg-panel-2 sm:w-28">
         <div
-          className={"h-full rounded-full " + (neg ? "bg-danger" : tone === "accent" ? "bg-chart" : "bg-amber")}
+          className={"h-full " + (neg ? "bg-danger" : tone === "accent" ? "bg-chart" : "bg-amber")}
           style={{ width: `${Math.max(3, Math.min(100, (Math.abs(value) / max) * 100))}%` }}
         />
       </div>
-      <span className={"font-mono tabular-nums " + (neg ? "text-danger" : "text-ink")}>{value.toFixed(1)}%</span>
+      <span className={"num text-sm " + (neg ? "text-danger" : "text-ink")}>{value.toFixed(1)}%</span>
     </div>
   );
 }
@@ -708,7 +724,7 @@ function snapshotDate(deck: Deck): string | null {
 const ttmMismatch = (c: DeckCompany) => (c.npMargin ?? 0) < 0 && (c.pe ?? 0) > 0;
 
 /** A lender's or an insurer's net margin and ROCE read as a short note, never a number or a bare dash. */
-const NotMeaningful = ({ c }: { c: DeckCompany }) => <span className="whitespace-normal font-sans text-[10.5px] leading-snug text-ink-soft">{notMeaningfulNote(c.kind)}</span>;
+const NotMeaningful = ({ c }: { c: DeckCompany }) => <span className="whitespace-normal font-sans text-[13px] leading-snug text-ink-soft">{notMeaningfulNote(c.kind)}</span>;
 const marginCell = (c: DeckCompany, max: number) => (notMeaningfulNote(c.kind) ? <NotMeaningful c={c} /> : <MiniBar value={c.npMargin} max={max} tone="amber" />);
 const roceCell = (c: DeckCompany) => (notMeaningfulNote(c.kind) ? <NotMeaningful c={c} /> : fmtPct(c.roce));
 
@@ -721,84 +737,84 @@ function ScorecardSlide({ deck, openCompany }: SlideProps) {
   return (
     <>
       <SlideHead n={8} eyebrow="Financial scorecard" title={title} />
-      {/* Phone: one compact card per company instead of a sideways-scrolling table. */}
-      <ul className="space-y-2 md:hidden">
+      {/* Phone: one compact block per company instead of a sideways-scrolling table. */}
+      <ul className="md:hidden">
         {rows.map((c) => (
-          <li key={c.key} className="rounded-xl border border-line bg-panel p-3.5">
+          <li key={c.key} className="border-b border-line py-3.5 first:pt-0">
             <div className="flex items-start justify-between gap-3">
               <CompanyButton c={c} open={openCompany} />
-              <span className="flex-none text-right font-mono text-[11px] text-ink">{c.mcapCr != null ? fmtCr(c.mcapCr) : "—"}</span>
+              <span className="num flex-none text-right text-sm text-ink">{c.mcapCr != null ? fmtCr(c.mcapCr) : "—"}</span>
             </div>
-            <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-[11px]">
+            <dl className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
               <div className="col-span-2">
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">Revenue CAGR {c.cagrSpan ? `(${c.cagrSpan})` : ""}{c.revStart != null && c.revStart < 100 ? " · small base" : ""}{c.cagrNote ? ` · ${c.cagrNote}` : ""}</dt>
+                <dt className="text-[13px] text-ink-soft">Revenue CAGR {c.cagrSpan ? `(${c.cagrSpan})` : ""}{c.revStart != null && c.revStart < 100 ? " · small base" : ""}{c.cagrNote ? ` · ${c.cagrNote}` : ""}</dt>
                 <dd className="mt-0.5"><MiniBar value={c.revCagr} max={maxCagr} tone="accent" /></dd>
               </div>
               <div className="col-span-2">
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">Net margin {c.revYear ?? ""}</dt>
+                <dt className="text-[13px] text-ink-soft">Net margin {c.revYear ?? ""}</dt>
                 <dd className="mt-0.5">{marginCell(c, maxMargin)}</dd>
               </div>
               <div>
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">Revenue {c.revYear ?? ""}</dt>
-                <dd className="font-mono text-ink">{fmtCr(c.revCr)}</dd>
+                <dt className="text-[13px] text-ink-soft">Revenue {c.revYear ?? ""}</dt>
+                <dd className="num text-ink">{fmtCr(c.revCr)}</dd>
               </div>
               <div>
-                <dt className="text-[9.5px] uppercase tracking-wide text-ink-soft">P/E (TTM) · ROCE</dt>
-                <dd className="font-mono text-ink">{c.pe != null ? `${c.pe.toFixed(1)}x` : "—"}{ttmMismatch(c) ? "*" : ""} · {roceCell(c)}</dd>
+                <dt className="text-[13px] text-ink-soft">P/E (TTM) · ROCE</dt>
+                <dd className="num text-ink">{c.pe != null ? `${c.pe.toFixed(1)}x` : "—"}{ttmMismatch(c) ? "*" : ""} · {roceCell(c)}</dd>
               </div>
             </dl>
           </li>
         ))}
       </ul>
-      {/* Tablet: the table scrolls sideways inside the panel, the right edge fading while columns sit off it. */}
-      <Panel className="hidden overflow-hidden md:block">
-        <ScrollX hint={<>Scroll sideways for net margin, P/E and ROCE &rarr;</>}>
-        <table className="w-full min-w-[720px] whitespace-nowrap text-[12px]">
+      {/* Tablet: the table scrolls sideways inside its own box, the right edge fading while columns sit off it. */}
+      <div className="hidden md:block">
+        <ScrollX fade="from-bg" hint={<>Scroll sideways for net margin, P/E and ROCE &rarr;</>}>
+        <table className="ruled min-w-[760px] whitespace-nowrap">
           <thead>
-            <tr className="border-b border-line bg-panel-2 text-left text-[9.5px] uppercase tracking-wider text-ink-soft">
-              <th className="px-4 py-2.5 font-semibold">Company</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Market cap</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Revenue</th>
-              <th className="px-3 py-2.5 font-semibold">Revenue CAGR</th>
-              <th className="px-3 py-2.5 font-semibold">Net margin</th>
-              <th className="px-3 py-2.5 text-right font-semibold">P/E (TTM)</th>
-              <th className="px-4 py-2.5 text-right font-semibold">ROCE</th>
+            <tr>
+              <th scope="col">Company</th>
+              <th scope="col" className="r">Market cap</th>
+              <th scope="col" className="r">Revenue</th>
+              <th scope="col">Revenue CAGR</th>
+              <th scope="col">Net margin</th>
+              <th scope="col" className="r">P/E (TTM)</th>
+              <th scope="col" className="r">ROCE</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((c) => (
-              <tr key={c.key} className="border-b border-line last:border-0 hover:bg-panel-2/60 [&>td]:py-1.5">
-                <td className="px-4 py-2">
+              <tr key={c.key}>
+                <td>
                   <CompanyButton c={c} open={openCompany} />
                 </td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums text-ink">{c.mcapCr != null ? fmtCr(c.mcapCr) : "—"}</td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums text-ink">
+                <td className="r text-ink">{c.mcapCr != null ? fmtCr(c.mcapCr) : "—"}</td>
+                <td className="r text-ink">
                   {fmtCr(c.revCr)}
-                  {c.revYear && <span className="block text-[9.5px] text-ink-soft">{c.revYear}</span>}
+                  {c.revYear && <span className="block text-[13px] text-ink-soft">{c.revYear}</span>}
                 </td>
-                <td className="px-3 py-2">
+                <td>
                   <MiniBar value={c.revCagr} max={maxCagr} tone="accent" />
                   {c.cagrSpan && (
-                    <span className="text-[9.5px] text-ink-soft">
+                    <span className="text-[13px] text-ink-soft">
                       {c.cagrSpan}
                       {c.revStart != null && c.revStart < 100 ? " · small base" : ""}
                       {c.cagrNote ? ` · ${c.cagrNote}` : ""}
                     </span>
                   )}
                 </td>
-                <td className="px-3 py-2">{marginCell(c, maxMargin)}</td>
-                <td className="px-3 py-2 text-right font-mono tabular-nums text-ink">
+                <td>{marginCell(c, maxMargin)}</td>
+                <td className="r text-ink">
                   {c.pe != null ? `${c.pe.toFixed(1)}x` : "—"}
                   {ttmMismatch(c) ? "*" : ""}
                 </td>
-                <td className="px-4 py-2 text-right font-mono tabular-nums text-ink">{roceCell(c)}</td>
+                <td className="r text-ink">{roceCell(c)}</td>
               </tr>
             ))}
           </tbody>
         </table>
         </ScrollX>
-      </Panel>
-      <p className="mt-3 text-[10.5px] text-ink-soft">
+      </div>
+      <p className="mt-3 text-[13px] text-ink-soft">
         Sorted by revenue growth; &ldquo;small base&rdquo; = under ₹100 Cr. Company-wide figures; P/E on trailing profit{rows.some(ttmMismatch) ? " (* TTM profit positive after a loss year)" : ""}.
       </p>
       <SlideFoot deck={deck} source="Company filings via Screener.in seed data" />
@@ -808,36 +824,36 @@ function ScorecardSlide({ deck, openCompany }: SlideProps) {
 
 // ---------- 9. Company developments ----------
 
+const NEWS_COLS = "md:grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)]";
+
 function CompanyNewsSlide({ deck, openCompany }: SlideProps) {
   const title = companyNewsTitle(deck);
   return (
     <>
       <SlideHead n={9} eyebrow="Company developments" title={title} />
-      <div className="overflow-hidden rounded-2xl border border-line">
-        <div className="hidden grid-cols-[200px_1fr_1fr] gap-4 border-b border-line bg-panel-2 px-4 py-2.5 text-[9.5px] font-semibold uppercase tracking-wider text-ink-soft md:grid">
-          <span>Company</span>
-          <span>Development</span>
-          <span>Impact on the industry</span>
-        </div>
-        <ul>
-          {deck.news.map((n) => (
-            <li key={n.key + n.development} className="grid gap-2 border-b border-line bg-panel px-4 py-3.5 last:border-0 md:grid-cols-[200px_1fr_1fr] md:gap-4">
-              <div className="flex items-start justify-between gap-2 md:block">
-                <CompanyButton c={n.company} open={openCompany} />
-                <span className="font-mono text-[10.5px] text-accent md:mt-1 md:block">{n.date}</span>
-              </div>
-              <p className="text-[12.5px] leading-relaxed text-ink">{n.development}</p>
-              <div className="flex gap-2">
-                <ToneIcon tone={n.tone} className="mt-[5px]" />
-                <p className="text-[12.5px] leading-relaxed text-ink-soft">
-                  <span className={"font-semibold " + TONE_TEXT[n.tone]}>{TONE_LABEL[n.tone]}: </span>
-                  {n.impact}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <div className={"hidden gap-6 border-b border-ink pb-2 text-[13px] font-semibold text-ink-soft md:grid " + NEWS_COLS} aria-hidden>
+        <span>Company</span>
+        <span>Development</span>
+        <span>Impact on the industry</span>
       </div>
+      <ul>
+        {deck.news.map((n) => (
+          <li key={n.key + n.development} className={"grid gap-2 border-b border-line py-3.5 md:gap-6 " + NEWS_COLS}>
+            <div className="flex items-start justify-between gap-2 md:block">
+              <CompanyButton c={n.company} open={openCompany} />
+              <span className="num text-sm font-semibold text-accent md:mt-1 md:block">{n.date}</span>
+            </div>
+            <p className="text-sm leading-relaxed text-ink">{n.development}</p>
+            <p className={ROW_BODY}>
+              <span className={"whitespace-nowrap font-semibold " + TONE_TEXT[n.tone]}>
+                <ToneIcon tone={n.tone} className="mr-1 inline-block align-[-0.05em]" />
+                {TONE_LABEL[n.tone]}:
+              </span>{" "}
+              {n.impact}
+            </p>
+          </li>
+        ))}
+      </ul>
       <SlideFoot deck={deck} />
     </>
   );
@@ -846,6 +862,13 @@ function CompanyNewsSlide({ deck, openCompany }: SlideProps) {
 // ---------- 10. Risks, outlook, reading ----------
 
 const SEVERITY = { high: "text-danger", medium: "text-amber-ink", low: "text-ink-soft" } as const;
+const RISK_COLS = "md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.6fr)_5.5rem]";
+// Each case's rule and label: gain, plain and loss, as the scenarios read.
+const CASES = [
+  ["Bull", "bull", "pos", "border-pos"],
+  ["Base", "base", "neutral", "border-ink"],
+  ["Bear", "bear", "neg", "border-danger"],
+] as const;
 
 function OutlookSlide({ deck }: SlideProps) {
   const r = deck.report;
@@ -856,64 +879,52 @@ function OutlookSlide({ deck }: SlideProps) {
         eyebrow="Risks, outlook & further reading"
         title={outlookTitle(deck)}
       />
-      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-        <section>
-          <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Key risks</h4>
-          <ul className="space-y-2">
-            {r.risks.map((k) => (
-              <li key={k.risk} className="rounded-xl border border-line bg-panel p-3.5">
-                <div className="flex items-start justify-between gap-3">
-                  <span className="font-display text-sm font-semibold leading-snug text-ink">{k.risk}</span>
-                  <span className={"flex-none rounded-full border border-line bg-panel-2 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wide " + SEVERITY[k.severity]}>{k.severity}</span>
-                </div>
-                <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-                  <span className="font-semibold text-ink">Mitigant: </span>
-                  {k.mitigant}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Scenarios</h4>
-          <div className="space-y-2">
-            {(
-              [
-                ["Bull", r.outlook.bull, "pos"],
-                ["Base", r.outlook.base, "neutral"],
-                ["Bear", r.outlook.bear, "neg"],
-              ] as const
-            ).map(([label, text, tone]) => (
-              <div key={label} className={"rounded-xl border bg-panel p-3.5 " + (label === "Base" ? "border-accent" : "border-line")}>
-                <span className={"inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide " + TONE_TEXT[tone]}>
-                  <ToneIcon tone={tone} /> {label} case
-                </span>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink">{text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-      <section className="mt-5">
-        <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-ink-soft">Further reading</h4>
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <section>
+        <h4 className={"md:hidden " + SUB}>Key risks</h4>
+        <div className={"hidden gap-x-6 border-b border-ink pb-2 text-[13px] font-semibold text-ink-soft md:grid " + RISK_COLS} aria-hidden>
+          <span>Risk</span>
+          <span>What offsets it</span>
+          <span className="text-right">Severity</span>
+        </div>
+        <ul className="max-md:mt-2 max-md:border-t max-md:border-line">
+          {r.risks.map((k) => (
+            <li key={k.risk} className={"grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 border-b border-line py-3 " + RISK_COLS}>
+              <span className="font-display text-base font-semibold leading-snug text-ink"><Figs>{k.risk}</Figs></span>
+              <p className={"max-md:order-3 max-md:col-span-2 " + ROW_BODY}>
+                <span className="font-semibold text-ink md:hidden">Offset: </span>
+                {k.mitigant}
+              </p>
+              <span className={"text-right text-sm font-semibold capitalize max-md:order-2 " + SEVERITY[k.severity]}>{k.severity}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="mt-6">
+        <h4 className={SUB}>Scenarios</h4>
+        <div className="mt-2 grid gap-x-8 gap-y-4 md:grid-cols-3">
+          {CASES.map(([label, key, tone, rule]) => (
+            <div key={label} className={"border-t-2 pt-2.5 " + rule}>
+              <span className={"text-sm font-semibold " + (tone === "neutral" ? "text-ink" : TONE_TEXT[tone])}>{label} case</span>
+              <p className="mt-1 text-sm leading-relaxed text-ink">{r.outlook[key]}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section className="mt-6">
+        <h4 className={SUB}>Further reading</h4>
+        <ul className="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {/* Each link once (a repeated URL also gave React a duplicate key). */}
           {r.reading.filter((l, i, all) => all.findIndex((x) => x.url === l.url) === i).map((l) => (
-            <li key={l.url}>
-              <a
-                href={l.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full items-start gap-3 rounded-xl border border-line bg-panel p-3.5 transition hover:border-accent"
-              >
+            <li key={l.url} className="border-t border-line">
+              <a href={l.url} target="_blank" rel="noopener noreferrer" className="group flex h-full items-start gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold leading-snug text-ink group-hover:text-accent">{l.title}</span>
-                  <span className="mt-0.5 block text-[11px] text-ink-soft">
+                  <span className="block text-sm font-semibold leading-snug text-ink underline decoration-line underline-offset-4 group-hover:text-accent group-hover:decoration-accent">{l.title}</span>
+                  <span className="mt-0.5 block text-[13px] text-ink-soft">
                     {l.source}
                     {l.year ? ` · ${l.year}` : ""}
                   </span>
                 </span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 flex-none text-ink-soft group-hover:text-accent" aria-hidden>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-1 flex-none text-ink-soft group-hover:text-accent" aria-hidden>
                   <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
                 </svg>
                 <span className="sr-only">(opens in a new tab)</span>

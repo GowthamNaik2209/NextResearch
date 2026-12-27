@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { brief, signedPct, signedCr, timeIst, inrPrice } from "./format";
+import { brief, signedPct, signedCr, signedCrore, timeIst, inrPrice } from "./format";
 import { shortName } from "./short-names";
 import { listSectors } from "../sector-content";
 
@@ -16,6 +16,10 @@ test("money and times", () => {
   assert.equal(signedCr(3344.6), "+₹3,345 cr");
   assert.equal(signedCr(-1250), "−₹1,250 cr");
   assert.equal(signedCr(684), "+₹684 cr");
+  assert.equal(signedCrore(684), "+₹684 Cr");
+  assert.equal(signedCrore(-1250), "−₹1,250 Cr");
+  assert.equal(signedCrore(0), "₹0 Cr");
+  assert.equal(signedCrore(NaN), "not available");
   assert.equal(timeIst(Date.parse("2026-12-07T15:37:00Z")), "9:07 pm");
   assert.equal(timeIst(Date.parse("2026-12-07T06:30:00Z")), "12:00 pm");
   assert.equal(timeIst(Date.parse("2026-12-07T03:26:00Z")), "8:56 am");

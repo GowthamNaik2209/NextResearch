@@ -8,7 +8,7 @@ import type { BasketFigures } from "@/lib/baskets/stats";
 import { NA, signedPct } from "@/lib/format";
 import { signedPts } from "@/lib/baskets/fmt";
 import { PERIODS, PERIOD_SRC, PERIOD_WORDS, benchPeriodRet, periodFigures, type Period } from "@/lib/baskets/periods";
-import { Panel } from "./Panel";
+import { FIGURE_STRIP, Panel } from "./Panel";
 import { industrySeriesKey, loadSeries, savedBasketQuery } from "./series";
 import { heldStrategy, strategyQuery } from "@/lib/baskets/strategy";
 import { HeatGrid, HeatLegend, heatScale, shortName, type HeatCell } from "@/components/charts/Heatmap";
@@ -206,11 +206,11 @@ const PHONE_SORTS: SortState[] = (["ret", "vs", "dd", "base", "bear", "bull", "c
 // Columns: name grows. Below md every column still shows: the table scrolls sideways in its own box
 // (min width below) with the name column held on the left, so names stay readable on a phone.
 const GRID =
-  "grid grid-cols-[minmax(9.5rem,1fr)_3rem_4.25rem_4.75rem_5.25rem_4.25rem_4.25rem_4.25rem] items-center gap-x-2 md:grid-cols-[minmax(0,1fr)_3rem_4.25rem_4.25rem_5.25rem_4.25rem_4.25rem_4.25rem]";
+  "grid grid-cols-[minmax(9.5rem,1fr)_3.5rem_4.25rem_5rem_5.25rem_4.25rem_4.25rem_4.25rem] items-center gap-x-1.5 md:grid-cols-[minmax(0,1fr)_3.5rem_4.25rem_5rem_5.25rem_4.25rem_4.25rem_4.25rem]";
 /** Wide enough for GRID's fixed columns, gaps and padding below md. */
-const TABLE_MIN = "min-w-[44.5rem] md:min-w-0";
+const TABLE_MIN = "min-w-[45rem] md:min-w-0";
 /** The name cell, held at the left edge while the figures scroll (its background hides them as they pass under). */
-const STICKY_NAME = "sticky left-0 z-[1] -ml-3 bg-panel pl-3 shadow-[1px_0_0_var(--color-line)] md:static md:ml-0 md:bg-transparent md:pl-0 md:shadow-none";
+const STICKY_NAME = "sticky left-0 z-[1] -ml-3 bg-bg pl-3 shadow-[1px_0_0_var(--color-line)] md:static md:ml-0 md:bg-transparent md:pl-0 md:shadow-none";
 
 export function BasketsTable({
   rows,
@@ -297,7 +297,7 @@ export function BasketsTable({
           onClick={() => onSort(next)}
           aria-label={on ? `${name}, ${dirWords(on)}. Tap for ${dirWords(next)}` : `Sort by ${name}, ${dirWords(next)}`}
           title={on ? `${dirWords(on)} · tap again for ${dirWords(next)}` : dirWords(next)}
-          className={"flex min-h-8 w-full items-center gap-0.5 uppercase tracking-wider hover:text-ink pointer-coarse:min-h-11 md:pointer-coarse:min-h-9 " + (id === "name" ? "justify-start" : "justify-end") + (on ? " text-ink" : "")}
+          className={"flex min-h-9 w-full items-center gap-0.5 whitespace-nowrap font-semibold hover:text-ink pointer-coarse:min-h-11 md:pointer-coarse:min-h-9 " + (id === "name" ? "justify-start" : "justify-end") + (on ? " text-ink" : "")}
         >
           {text}
           {on && <span aria-hidden>{on.dir === "asc" ? "▲" : "▼"}</span>}
@@ -307,10 +307,10 @@ export function BasketsTable({
   };
 
   return (
-    <div className="text-xs">
+    <div className="text-[13px]/[18px]">
       {/* What the sort is, in words (an arrow alone doesn't say which way a fall sorts). Phones also
           get a sort menu, quicker than scrolling sideways to a heading. */}
-      <div className="flex min-h-9 items-center gap-2 border-b border-line px-3 py-1 text-[11px] text-ink-soft">
+      <div className="flex min-h-9 items-center gap-2 border-b border-line px-3 py-1 text-[13px] text-ink-soft">
         <p aria-live="polite" className="hidden sm:block">
           {sort ? (
             <>
@@ -329,7 +329,7 @@ export function BasketsTable({
               const [by, dir] = e.target.value.split(":") as [Sort, SortState["dir"]];
               if (by) onSort({ by, dir });
             }}
-            className="min-h-10 min-w-0 flex-1 rounded border border-line bg-bg px-1.5 text-base text-ink sm:min-h-9 sm:text-xs"
+            className="min-h-10 min-w-0 flex-1 rounded-sm border border-line bg-bg px-1.5 text-base text-ink sm:min-h-9 sm:text-[13px]/[18px]"
           >
             {!sort && <option value="">Sort</option>}
             {PHONE_SORTS.map((o) => (
@@ -344,7 +344,7 @@ export function BasketsTable({
       <div role="table" aria-label={label} className={TABLE_MIN}>
         <div role="rowgroup">
           {/* The column headers are the sort controls: tap one to sort by it (numbers high to low, Basket A to Z), again to reverse. */}
-          <div role="row" className={GRID + " border-b border-line px-3 text-[10px] font-semibold uppercase tracking-wider text-ink-soft"}>
+          <div role="row" className={GRID + " border-b border-line px-3 text-[13px] text-ink-soft"}>
             {head("name", "Basket", "min-w-0 self-stretch flex items-center " + STICKY_NAME)}
             {head("count", "Stocks", "")}
             {head("ret", period, "")}
@@ -366,9 +366,9 @@ export function BasketsTable({
             return (
               // The whole row opens the basket: a copy of the name's link covers it (out of the tab order;
               // the name's own link, in the held cell, is the one focus and screen readers reach).
-              <li role="row" key={key} id={r.kind === "industry" ? rowId(r.slug) : undefined} className={GRID + " group relative min-h-10 scroll-mt-24 border-b border-line px-3 py-1.5 transition last:border-b-0 hover:bg-panel-2 has-[a:focus-visible]:bg-panel-2"}>
+              <li role="row" key={key} id={r.kind === "industry" ? rowId(r.slug) : undefined} className={GRID + " group relative min-h-10 scroll-mt-24 border-b border-line px-3 py-1.5 transition last:border-b-0 hover:bg-panel has-[a:focus-visible]:bg-panel"}>
                 <Link href={hrefOf(r)} aria-hidden tabIndex={-1} className="absolute inset-0" />
-                <span role="rowheader" className={"-my-1.5 flex min-w-0 flex-col self-stretch justify-center py-1.5 group-hover:bg-panel-2 group-has-[a:focus-visible]:bg-panel-2 " + STICKY_NAME}>
+                <span role="rowheader" className={"-my-1.5 flex min-w-0 flex-col self-stretch justify-center py-1.5 group-hover:bg-panel group-has-[a:focus-visible]:bg-panel " + STICKY_NAME}>
                   <Link
                     href={hrefOf(r)}
                     title={r.name}
@@ -376,8 +376,10 @@ export function BasketsTable({
                   >
                     {r.name}
                   </Link>
-                  <span className="flex min-w-0 items-start gap-1.5 text-[11px] leading-4 text-ink-soft">
-                    <span className={"flex-none rounded border px-1 text-[9px] font-semibold uppercase leading-4 tracking-wide " + (badge.on ? "border-accent text-accent" : "border-line text-ink-soft")}>{badge.text}</span>
+                  {/* What kind of basket it is, as a plain label, then how it is weighted. */}
+                  <span className="flex min-w-0 items-start gap-1.5 text-[13px] leading-[1.125rem] text-ink-soft">
+                    <span className={"flex-none font-semibold " + (badge.on ? "text-accent" : "text-ink-soft")}>{badge.text}</span>
+                    <span aria-hidden>·</span>
                     {r.kind === "saved" ? (
                       // Wraps to a second line rather than cutting off (the stock count is a column).
                       <span className="min-w-0">
@@ -394,24 +396,24 @@ export function BasketsTable({
                     )}
                   </span>
                 </span>
-                <span role="cell" className="text-right font-mono tabular-nums text-ink-soft">
+                <span role="cell" className="text-right num text-ink-soft">
                   <span className="sr-only">Stocks </span>
                   {n}
                 </span>
-                <span role="cell" className="text-right font-mono tabular-nums">
+                <span role="cell" className="text-right num">
                   <span className="sr-only">{period} return </span>
                   <Num entry={e} pick={(f) => f.ret} unit="%" />
                 </span>
-                <span role="cell" className="text-right font-mono tabular-nums">
+                <span role="cell" className="text-right num">
                   <span className="sr-only">Max drawdown </span>
                   <Num entry={e} pick={(f) => f.maxDd} unit="%" />
                 </span>
-                <span role="cell" title={e && typeof e === "object" && e.vs == null ? "The Nifty 50's prices couldn't load, so the lead can't be worked out" : undefined} className="whitespace-nowrap text-right font-mono tabular-nums">
+                <span role="cell" title={e && typeof e === "object" && e.vs == null ? "The Nifty 50's prices couldn't load, so the lead can't be worked out" : undefined} className="whitespace-nowrap text-right num">
                   <span className="sr-only">Versus Nifty 50 </span>
                   <Num entry={e} pick={(f) => f.vs} unit=" pts" />
                 </span>
                 {CASES.map((c) => (
-                  <span key={c} role="cell" className="text-right font-mono tabular-nums">
+                  <span key={c} role="cell" className="text-right num">
                     <span className="sr-only">Next 1 year {c} case </span>
                     <CaseNum v={caseOf(r, c)} />
                   </span>
@@ -423,7 +425,7 @@ export function BasketsTable({
       </div>
       </ScrollX>
       {/* One short line under the table; how the figures are worked out sits in its "i". */}
-      <div className="flex items-center gap-1.5 border-t border-line px-3 py-1.5 text-[10px] text-ink-soft">
+      <div className="flex items-center gap-1.5 border-t border-line px-3 py-1.5 text-[13px] text-ink-soft">
         <span>Price only · projections are a model, not a forecast</span>
         <InfoTip label="How these figures are worked out">
           {period} return bought at the start and held, price only. <b className="font-semibold">Bear · Base · Bull</b>: next year&rsquo;s projection, a model, not a forecast.{" "}
@@ -467,7 +469,7 @@ export function BasketsPanel({
   const has = rows.length > 0;
   return (
     <Panel label={title} tools={tools}>
-      {has ? <BasketsTable rows={rows} sort={sort} onSort={setSort} label={title} seed={seed} deferred={deferred} period={period} /> : <div className="px-3 py-3 text-xs leading-relaxed text-ink-soft">{children}</div>}
+      {has ? <BasketsTable rows={rows} sort={sort} onSort={setSort} label={title} seed={seed} deferred={deferred} period={period} /> : <div className="px-3 py-3 text-sm leading-relaxed text-ink-soft">{children}</div>}
     </Panel>
   );
 }
@@ -477,7 +479,7 @@ export function BasketsPanel({
 const rowId = (slug: string) => `basket-row-${slug}`;
 const FLASH = ["bg-accent/15", "ring-2", "ring-inset", "ring-accent"];
 // The held name cell has a solid background of its own (the figures pass under it), so it takes the tint too.
-const FLASH_HELD = ["bg-[color-mix(in_srgb,var(--color-accent)_15%,var(--color-panel))]"];
+const FLASH_HELD = ["bg-[color-mix(in_srgb,var(--color-accent)_15%,var(--color-bg))]"];
 
 /** Scrolls the industry table to a basket's row and lights it up for a moment. */
 function jumpToRow(slug: string) {
@@ -532,19 +534,19 @@ export function ThemeWall({ rows, seed, period = "1Y", onPeriod }: { rows: Indus
   }, [rows, seeded, hydrated, v, period]);
   const scale = heatScale(cells.map((c) => c.value));
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-2 sm:p-3">
+    <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11px] text-ink-soft sm:text-xs">
+        <p className="text-[13px] text-ink-soft">
           Return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
         </p>
         {/* Sets the heatmap and the table below together; the table keeps its sort, now by this period's figures. */}
-        <label className="flex items-center gap-2 text-[11px] text-ink-soft sm:text-xs">
+        <label className="flex items-center gap-2 text-[13px] text-ink-soft">
           <span>Period</span>
           <select
             value={period}
             disabled={!onPeriod}
             onChange={(e) => onPeriod?.(e.target.value as Period)}
-            className="min-h-10 rounded border border-line bg-bg px-2 font-mono text-base text-ink disabled:opacity-60 sm:min-h-9 sm:text-xs"
+            className="num min-h-10 rounded-sm border border-line bg-bg px-2 text-base text-ink disabled:opacity-60 sm:min-h-9 sm:text-[13px]/[18px]"
           >
             {PERIODS.map((p) => (
               <option key={p} value={p}>
@@ -558,7 +560,7 @@ export function ThemeWall({ rows, seed, period = "1Y", onPeriod }: { rows: Indus
         cells={cells}
         scale={scale}
         label={`Industry and policy baskets by ${period} return`}
-        className="grid grid-cols-3 auto-rows-[3.25rem] gap-1 min-[480px]:grid-cols-4 sm:auto-rows-[3.5rem] md:grid-cols-6 lg:grid-cols-8"
+        className="grid grid-cols-3 auto-rows-[3.75rem] gap-0.5 min-[480px]:grid-cols-4 md:grid-cols-6 lg:grid-cols-8"
       />
       <HeatLegend scale={scale} note="Tap a tile for its row" />
     </div>
@@ -614,17 +616,15 @@ export function BasketsSummary({ mineCount, benchRet = null }: { mineCount: numb
   const mineDone = withVs(mineKeys);
   const indDone = withVs(indKeys);
 
-  const cell = "flex min-w-0 flex-col gap-0.5 px-3 py-2";
-  const head = "truncate text-[10px] font-semibold uppercase tracking-wider text-ink-soft";
+  const cell = "flex min-w-0 flex-col gap-0.5";
+  const head = "truncate text-[13px] text-ink-soft";
   // One line for the figure and two for the words under it, in every tile and every state.
-  const value = "flex h-5 items-center font-mono text-sm font-bold tabular-nums";
-  const sub = "line-clamp-2 h-7 break-words text-[11px] leading-[0.875rem] text-ink-soft";
+  const value = "num flex h-8 items-center text-xl font-semibold sm:text-2xl";
+  const sub = "line-clamp-2 h-9 break-words text-[13px] leading-[1.125rem] text-ink-soft";
   return (
-    <div className="flex flex-col gap-1">
-      <dl
-        aria-label="Your and industry baskets at a glance"
-        className="grid grid-cols-2 divide-line rounded-md border border-line bg-panel sm:grid-cols-4 [&>div]:border-line [&>div:nth-child(n+3)]:border-t sm:[&>div:nth-child(n+3)]:border-t-0 [&>div:nth-child(even)]:border-l sm:[&>div:nth-child(n+2)]:border-l"
-      >
+    <div className="flex flex-col gap-1.5">
+      {/* Key figures between two rules: an ink rule above, a hairline below, no fill. */}
+      <dl aria-label="Your and industry baskets at a glance" className={FIGURE_STRIP + " grid-cols-2 sm:grid-cols-4"}>
         <div className={cell}>
           <dt className={head}>Nifty 50 · 1Y</dt>
           <dd className={value}>
@@ -662,7 +662,7 @@ export function BasketsSummary({ mineCount, benchRet = null }: { mineCount: numb
           <dd className={sub}>{mineCount == null ? "Sign in to save your own" : mineCount === 1 ? "Saved basket" : "Saved baskets"}</dd>
         </div>
       </dl>
-      <p className="text-[10px] text-ink-soft sm:text-[11px]">
+      <p className="text-[13px] text-ink-soft">
         1Y: past year, bought a year ago and not rebalanced. Counts your baskets and the industry &amp; policy baskets below, not the rule-based baskets above.
       </p>
     </div>

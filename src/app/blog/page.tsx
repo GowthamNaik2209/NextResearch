@@ -25,10 +25,10 @@ export default function BlogIndexPage() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-6 pb-14 sm:pt-12">
-        <header className="flex max-w-3xl flex-col gap-2">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Blog</h1>
-          <p className="text-sm leading-relaxed text-ink-soft sm:text-base">{INTRO}</p>
+      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-8 px-5 pt-6 pb-14 sm:pt-14">
+        <header className="flex max-w-3xl flex-col gap-3">
+          <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl">Blog</h1>
+          <p className="text-base leading-relaxed text-ink-soft sm:text-lg">{INTRO}</p>
         </header>
         <TagFilter
           tags={listTags()}

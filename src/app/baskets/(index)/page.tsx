@@ -85,10 +85,10 @@ export default async function BasketsPage() {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14 lg:max-w-page">
         {statsLoading && <ProjectionStatsPending />}
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Baskets</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Baskets</h1>
         {/* The section switch and Create basket: a bar held under the site header (57px) while the
             page scrolls, at every width. */}
-        <div className="sticky top-[57px] z-30 -mx-5 -mt-1 border-b border-line bg-bg/95 px-5 py-1.5 backdrop-blur sm:py-2">
+        <div className="sticky top-[57px] z-30 -mt-1 border-b border-line bg-bg pt-1 sm:pt-1.5">
           <BasketsJump createHref={createHref} />
         </div>
 
@@ -96,7 +96,7 @@ export default async function BasketsPage() {
         <section aria-labelledby="ideas-h" id="ideas" className="flex scroll-mt-36 flex-col gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h2 id="ideas-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">
+              <h2 id="ideas-h" tabIndex={-1} className="font-display text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl">
                 Rule-based baskets
               </h2>
               <InfoTip label="About rule-based baskets">
@@ -105,7 +105,7 @@ export default async function BasketsPage() {
                 shown are past performance, not a recommendation or forecast.
               </InfoTip>
             </div>
-            <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">Lists picked by a fixed rule, re-ranked daily. Open one to see its past performance, or copy it to your baskets.</p>
+            <p className="mt-0.5 text-sm text-ink-soft">Lists picked by a fixed rule, re-ranked daily. Open one to see its past performance, or copy it to your baskets.</p>
           </div>
           <BasketIdeas />
         </section>
@@ -121,16 +121,16 @@ export default async function BasketsPage() {
         <section aria-labelledby="mine-h" id="mine" className="mt-2 flex scroll-mt-36 flex-col gap-2">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
-              <h2 id="mine-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">
+              <h2 id="mine-h" tabIndex={-1} className="font-display text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl">
                 Your baskets
               </h2>
-              <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">Pick industries and stocks, choose a weighting, and save it to follow.</p>
+              <p className="mt-0.5 text-sm text-ink-soft">Pick industries and stocks, choose a weighting, and save it to follow.</p>
             </div>
           </div>
           <BasketsPanel title="Saved" rows={mineRows}>
             {!user ? (
               <>
-                <Link href="/login?next=/baskets" className="font-semibold text-accent hover:underline">
+                <Link href="/login?next=/baskets" className="font-semibold text-accent underline underline-offset-2">
                   Sign in
                 </Link>{" "}
                 to create your own baskets, build them from your watchlist and share them by link. The rule-based baskets above are open to everyone.
@@ -146,7 +146,7 @@ export default async function BasketsPage() {
         <section aria-labelledby="industry-h" id="industry" className="mt-4 flex scroll-mt-36 flex-col gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <h2 id="industry-h" tabIndex={-1} className="outline-none font-display text-lg font-bold text-ink sm:text-xl">
+              <h2 id="industry-h" tabIndex={-1} className="font-display text-xl font-semibold tracking-tight text-ink outline-none sm:text-2xl">
                 Industry &amp; policy baskets
               </h2>
               <InfoTip label="What the columns mean">
@@ -156,14 +156,14 @@ export default async function BasketsPage() {
                 Tap a column heading to sort (again to reverse), or use the Sort menu on a phone.
               </InfoTip>
             </div>
-            <p className="mt-0.5 text-xs text-ink-soft sm:text-sm">Every listed stock on each industry or policy map, at equal weight.</p>
+            <p className="mt-0.5 text-sm text-ink-soft">Every listed stock on each industry or policy map, at equal weight.</p>
           </div>
           {/* The figures are worked out on the server and stream in; until then the rows show loading. */}
           <Suspense fallback={<IndustryBaskets rows={industryRows} deferred />}>
             <IndustryTable rows={industryRows} />
           </Suspense>
         </section>
-        <FaqSection faqs={faqs} headingClassName="mt-4 font-display text-lg font-bold text-ink sm:text-xl" />
+        <FaqSection faqs={faqs} headingClassName="mt-4 font-display text-xl font-semibold tracking-tight text-ink sm:text-2xl" />
         <JsonLd
           graph={[
             breadcrumbLd([["Baskets", "/baskets"]]),

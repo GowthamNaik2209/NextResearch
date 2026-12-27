@@ -38,14 +38,14 @@ const FullView = dynamic(() => import("./IndustryFullView").then((m) => m.FullVi
 
 /**
  * The page's first row of buttons: `lead` (the map), then the Stock heatmap and Industry pools
- * buttons, then `children`. Phones get one row of short labels that scrolls sideways, without the
- * panel around it; from desktop width the row sits on one line.
+ * buttons, then `children`. Phones get one row of short labels that scrolls sideways; from desktop
+ * width the row sits on one line.
  */
 export function IndustryActions({ lead, children, data, options }: { lead: ReactNode; children: ReactNode; data: IndustryViewData; options: IndustryViewOption[] }) {
   // The entry marks itself, so closing steps back rather than stacking history.
   const open = (v: ViewId) => window.history.pushState({ nrView: true }, "", viewUrl(v, data.slug));
   return (
-    <section className="flex flex-col gap-3 sm:rounded-2xl sm:border sm:border-line sm:bg-panel-2 sm:p-4 lg:p-5">
+    <section className="flex flex-col gap-3">
       <div className="scrollbar-none -mx-5 flex gap-1.5 overflow-x-auto px-5 max-sm:*:flex-none sm:mx-0 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:px-0 xl:flex-nowrap">
         {lead}
         {data.stocks.length > 0 && (

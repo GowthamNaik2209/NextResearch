@@ -192,7 +192,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     <div ref={top} className="flex scroll-mt-16 flex-col gap-3">
       {/* What is being tested comes first: the stock or basket, then range, check and costs. Under the
           idea cards it sat a screen down, so the page didn't say whose backtest it was. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md border border-line bg-panel px-3 py-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-b border-line border-t-ink py-2">
         {locked ? (
           <div className="flex min-w-0 items-center gap-1.5">
             <span className={ctlLabel}>{where.scope === "stock" ? "Stock" : "Basket"}</span>
@@ -209,7 +209,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
               type="button"
               aria-pressed={where.scope === sc}
               onClick={() => sc !== where.scope && go(sc === "stock" ? { scope: "stock", target: choices.stocks.find((x) => x.ticker === "BEL")?.ticker ?? choices.stocks[0].ticker } : { scope: "basket", target: choices.baskets[0]?.target ?? choices.industries[0].target })}
-              className={segBtn(where.scope === sc) + " px-3"}
+              className={segBtn() + " px-3"}
             >
               {sc === "stock" ? "Stock" : "Basket"}
             </button>
@@ -252,7 +252,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           <span className={ctlLabel}>Range</span>
           <div className={MINI_SEG} role="group" aria-label="Range">
             {RANGES.map((x) => (
-              <button key={x} type="button" aria-pressed={strategy.range === x} onClick={() => set({ range: x })} className={segBtn(strategy.range === x)}>
+              <button key={x} type="button" aria-pressed={strategy.range === x} onClick={() => set({ range: x })} className={segBtn()}>
                 {x}
               </button>
             ))}
@@ -262,7 +262,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           <span className={ctlLabel}>Check rules</span>
           <div className={MINI_SEG} role="group" aria-label="Check rules">
             {CHECKS.map((x) => (
-              <button key={x.id} type="button" aria-pressed={strategy.check === x.id} onClick={() => set({ check: x.id })} className={segBtn(strategy.check === x.id)}>
+              <button key={x.id} type="button" aria-pressed={strategy.check === x.id} onClick={() => set({ check: x.id })} className={segBtn()}>
                 {x.label}
               </button>
             ))}
@@ -283,19 +283,19 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
       <StarterCards active={preset} onPick={applyPreset} />
 
       {(status || note) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-accent/50 bg-accent/5 px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border border-line px-3 py-2 text-[13px]/[18px]">
           <span className="font-semibold text-ink">{status}</span>
           {note && <span className="text-ink-soft">{note}</span>}
           <span className="ml-auto flex flex-wrap items-center gap-2">
-            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(here?.alerts ?? false)} className={BTN + " text-ink hover:bg-accent/10 disabled:opacity-50"}>
+            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(here?.alerts ?? false)} className={BTN}>
               {!here ? "Save these rules" : dirty ? "Update saved rules" : "Saved"}
             </button>
             {!here?.alerts ? (
-              <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " border-accent bg-accent text-bg hover:opacity-90 disabled:opacity-60"}>
+              <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " border-ink font-semibold"}>
                 {here && !dirty ? "Email me when they trigger" : "Save and email me when they trigger"}
               </button>
             ) : (
-              <button type="button" onClick={() => void toggleAlerts(here, false)} className={BTN + " text-ink hover:bg-accent/10"}>
+              <button type="button" onClick={() => void toggleAlerts(here, false)} className={BTN}>
                 Emails on · turn off
               </button>
             )}
@@ -303,12 +303,12 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
         </div>
       )}
       {error && (
-        <p role="alert" className="rounded-md border border-line bg-panel px-3 py-1.5 text-xs text-danger">
+        <p role="alert" className="border border-line px-3 py-1.5 text-[13px]/[18px] text-danger">
           {error}
         </p>
       )}
       {stockAnswer && (stockAnswer.gaps.hl || stockAnswer.gaps.vol) && (
-        <p className="rounded-md border border-line bg-panel px-3 py-1.5 text-[11px] text-ink-soft">
+        <p className="border border-line px-3 py-1.5 text-[13px] text-ink-soft">
           {stockAnswer.name}&rsquo;s stored prices have {stockAnswer.gaps.hl && stockAnswer.gaps.vol ? "closes only" : stockAnswer.gaps.hl ? "closes and volumes but no daily high or low" : "no volume"}, so indicators that need{" "}
           {stockAnswer.gaps.hl && stockAnswer.gaps.vol ? "the rest" : stockAnswer.gaps.hl ? "the high and low" : "volume"} are marked n/a.
         </p>
@@ -329,7 +329,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
               }}
             />
           ) : (
-            <div className={"flex min-h-64 items-center justify-center rounded-md border border-line bg-panel text-xs text-ink-soft " + (busy ? "animate-pulse" : "")}>
+            <div className={"flex min-h-64 items-center justify-center border border-line border-t-ink text-sm text-ink-soft " + (busy ? "animate-pulse" : "")}>
               {busy ? (where.scope === "basket" ? "Running the rules on every stock in the basket…" : "Running the backtest…") : "No result yet."}
             </div>
           )}
@@ -349,7 +349,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             }
             bodyClassName="flex flex-col gap-3 p-2.5"
           >
-            <div ref={rulesRef} className="scroll-mt-20 rounded border border-line bg-bg px-2.5 py-2 text-xs leading-relaxed text-ink">
+            <div ref={rulesRef} className="scroll-mt-20 bg-panel px-3 py-2 text-[13px]/[18px] leading-relaxed text-ink">
               {strategy.entry.conds.length ? (
                 <>
                   <p>{sentence.entry}</p>
@@ -363,10 +363,10 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             <RuleSetEditor title="Exit when" note="are true" rules={strategy.exit} max={MAX_EXIT} unavailable={unavailable} onChange={(exit) => set({ exit })} />
             <StopsEditor stops={strategy.stops} onChange={(stops) => set({ stops })} atrUnavailable={unavailable.atrPct ?? null} />
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void run(where, strategy)} disabled={busy || !strategy.entry.conds.length} className={BTN + " border-accent bg-accent text-bg hover:opacity-90 disabled:opacity-60"}>
+              <button type="button" onClick={() => void run(where, strategy)} disabled={busy || !strategy.entry.conds.length} className={BTN + " btn-solid"}>
                 {busy ? "Running…" : "Run backtest"}
               </button>
-              {stale && !busy && <span className="text-[11px] text-amber-ink">Rules changed: run to update the results</span>}
+              {stale && !busy && <span className="text-[13px] text-amber-ink">Rules changed: run to update the results</span>}
             </div>
           </Panel>
 
@@ -387,7 +387,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-ink-soft">
+      <p className="text-[13px] leading-relaxed text-ink-soft">
         Past prices only: no taxes, dividends not added, costs as set above. Rules describe what prices did; they are not buy or sell calls. A research tool, not investment advice.
       </p>
 

@@ -78,6 +78,18 @@ test("every page is noindex, a redirect, or wired for search and answer engines"
   assert.deepEqual(problems, [], `Pages not wired for SEO/AEO (see docs/SOP-NEW-MODULE.md):\n${problems.join("\n")}`);
 });
 
+test("the About page is indexable, listed, and says NextResearch is not SEBI registered", () => {
+  const about = code(readFileSync(join(APP, "about", "page.tsx"), "utf8"));
+  assert.ok(/alternates:\s*\{[^}]*canonical/.test(about) && /shareMeta\(/.test(about) && /<JsonLd/.test(about), "/about: canonical, link-preview tags and structured data");
+  assert.ok(!/index:\s*false/.test(about), "/about: indexable");
+  assert.ok(listed(sitemap, "/about") && listed(llms, "/about"), "/about: sitemap and llms.txt");
+  // The anchors the footer's Trust links open.
+  for (const id of ["about", "numbers", "sources", "disclaimer", "corrections"]) assert.ok(about.includes(`["${id}",`), `/about#${id}`);
+  const line = "not registered with SEBI as a research analyst or investment adviser";
+  assert.ok(about.includes(line), "/about states it");
+  assert.ok(readFileSync(join(process.cwd(), "src", "components", "SiteFooter.tsx"), "utf8").replace(/\s+/g, " ").includes(line), "the footer states it on every page");
+});
+
 test("robots.txt keeps account and API pages out, and nothing indexable", () => {
   const robots = readFileSync(join(APP, "robots.ts"), "utf8");
   for (const p of ["/api/", "/auth/", "/watchlist", "/login", "/signup"]) assert.ok(robots.includes(`"${p}"`), p);

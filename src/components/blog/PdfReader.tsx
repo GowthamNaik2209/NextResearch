@@ -80,13 +80,10 @@ export function PdfReader({ slug, title, pages, bytes, cover, children }: { slug
       <button type="button" onClick={show} aria-label={`Read ${title}, ${pages} pages`} className="group block w-full text-left">
         {cover}
       </button>
-      {children}
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={show}
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-btn bg-accent px-5 py-2.5 text-sm font-semibold text-bg transition hover:opacity-90"
-        >
+      {/* The words and the buttons keep the article's reading column; the cover runs wider. */}
+      {children && <div className="mx-auto w-full max-w-[40rem]">{children}</div>}
+      <div className="mx-auto flex w-full max-w-[40rem] flex-wrap items-center gap-3">
+        <button type="button" onClick={show} className="btn btn-solid min-h-11">
           <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" />
           </svg>
@@ -99,10 +96,10 @@ export function PdfReader({ slug, title, pages, bytes, cover, children }: { slug
         <ModalShell label={`${title}, the full issue`} onClose={close}>
           {(closeRef) => (
             <>
-              <div className="flex flex-none items-center gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
+              <div className="flex flex-none items-center gap-3 border-b border-line bg-bg px-4 py-3 sm:px-6">
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate font-display text-base font-bold sm:text-lg">{title}</h2>
-                  <p className="font-mono text-xs text-ink-soft" aria-live="polite">
+                  <h2 className="truncate font-display text-lg font-semibold sm:text-xl">{title}</h2>
+                  <p className="num text-[13px] text-ink-soft" aria-live="polite">
                     Page {at} of {pages}
                   </p>
                 </div>
@@ -114,7 +111,7 @@ export function PdfReader({ slug, title, pages, bytes, cover, children }: { slug
               <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-panel-2 px-2 py-3 sm:px-6 sm:py-5">
                 <ol className="mx-auto flex max-w-[860px] flex-col gap-3 sm:gap-4">
                   {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                    <li key={n} data-page={n} className="overflow-hidden rounded-md border border-line bg-white shadow-sm">
+                    <li key={n} data-page={n} className="overflow-hidden border border-line bg-white">
                       <Image
                         src={pagePath(slug, n)}
                         alt={`${title}, page ${n} of ${pages}`}
@@ -128,8 +125,8 @@ export function PdfReader({ slug, title, pages, bytes, cover, children }: { slug
                   ))}
                 </ol>
               </div>
-              <div className="flex flex-none items-center justify-between gap-3 border-t border-line bg-panel px-4 py-2.5 sm:hidden">
-                <p className="text-xs text-ink-soft">Pinch to zoom</p>
+              <div className="flex flex-none items-center justify-between gap-3 border-t border-line bg-bg px-4 py-2.5 sm:hidden">
+                <p className="text-[13px] text-ink-soft">Pinch to zoom</p>
                 <DownloadButton slug={slug} bytes={bytes} quiet />
               </div>
             </>

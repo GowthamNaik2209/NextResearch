@@ -106,7 +106,7 @@ export function BasketAnalysis({
           {scopeTools}
           <div role="tablist" aria-label="Analysis view" className={MINI_SEG}>
             {VIEWS.map((v) => (
-              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={miniSegBtn(view === v.id)}>
+              <button key={v.id} type="button" role="tab" aria-selected={view === v.id} onClick={() => setView(v.id)} className={miniSegBtn()}>
                 {v.label}
               </button>
             ))}
@@ -115,7 +115,7 @@ export function BasketAnalysis({
       }
     >
       {empty || failed ? (
-        <div className="flex h-[13rem] items-center justify-center px-4 text-center text-xs text-ink-soft">
+        <div className="flex h-[13rem] items-center justify-center px-4 text-center text-[13px]/[18px] text-ink-soft">
           {empty ? (
             "Add stocks to see how the basket fell and recovered, month by month."
           ) : (
@@ -134,7 +134,7 @@ export function BasketAnalysis({
         </div>
       ) : !ready ? (
         b?.status === "ok" && points && points.length < 2 ? (
-          <div className="flex h-[13rem] items-center justify-center px-4 text-center text-xs text-ink-soft">Not enough history in this range.</div>
+          <div className="flex h-[13rem] items-center justify-center px-4 text-center text-[13px]/[18px] text-ink-soft">Not enough history in this range.</div>
         ) : (
           <div aria-busy className="h-[13rem] animate-pulse bg-line/40" />
         )
@@ -147,13 +147,13 @@ export function BasketAnalysis({
       ) : (
         <CaptureView points={points} bench={bench} benchName={benchName} it={it} />
       )}
-      {ready && bench.length === 0 && <p className="border-t border-line px-3 py-1 text-[10px] text-ink-soft">{benchName} could not be loaded; {it} only.</p>}
+      {ready && bench.length === 0 && <p className="border-t border-line px-3 py-1 text-[13px] text-ink-soft">{benchName} could not be loaded; {it} only.</p>}
     </Panel>
   );
 }
 
 function Note({ children }: { children: ReactNode }) {
-  return <p className="px-3 py-3 text-[11px] text-ink-soft">{children}</p>;
+  return <p className="px-3 py-3 text-[13px] text-ink-soft">{children}</p>;
 }
 
 /* ---------------------------------------------------------------- Drawdown */
@@ -184,8 +184,8 @@ function DrawdownView({ points, bench, benchName, name }: { points: PricePoint[]
           <Note>No fall from a high in this range.</Note>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[19rem] text-[11px]">
-              <thead className="text-[10px] text-ink-soft">
+            <table className="w-full min-w-[19rem] text-[13px]">
+              <thead className="text-[13px] text-ink-soft">
                 <tr className="border-b border-line">
                   <Th left>#</Th>
                   <Th>Depth</Th>
@@ -195,9 +195,9 @@ function DrawdownView({ points, bench, benchName, name }: { points: PricePoint[]
                   <Th>Days</Th>
                 </tr>
               </thead>
-              <tbody className="font-mono">
+              <tbody className="num">
                 {episodes.map((e, i) => (
-                  <tr key={e.peak} className="border-b border-line/60 last:border-b-0">
+                  <tr key={e.peak} className="border-b border-line last:border-b-0">
                     <td className="px-2 py-1 text-ink-soft">{i + 1}</td>
                     <td className="px-2 py-1 text-right font-semibold text-danger">{signed(e.depth)}</td>
                     <td className="whitespace-nowrap px-2 py-1 text-right">{day(e.peak)}</td>
@@ -240,7 +240,7 @@ function MonthlyView({ points, bench, benchName, name }: { points: PricePoint[];
   return (
     <div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[40rem] table-fixed border-collapse text-[10px] sm:text-[11px]">
+        <table className="w-full min-w-[40rem] table-fixed border-collapse text-[13px]">
           <thead className="text-ink-soft">
             <tr className="border-b border-line">
               <Th left>Year</Th>
@@ -251,12 +251,12 @@ function MonthlyView({ points, bench, benchName, name }: { points: PricePoint[];
               <Th title={`${benchName} over the same months`}>{benchName.length > 8 ? "Bench" : benchName}</Th>
             </tr>
           </thead>
-          <tbody className="font-mono">
+          <tbody className="num">
             {rows.map((r) => (
-              <tr key={r.year} className="border-b border-line/60 last:border-b-0">
-                <td className="sticky left-0 bg-panel px-1.5 py-1 font-semibold text-ink-soft">{r.year}</td>
+              <tr key={r.year} className="border-b border-line last:border-b-0">
+                <td className="sticky left-0 bg-bg px-1.5 py-1 font-semibold text-ink-soft">{r.year}</td>
                 {r.months.map((v, i) => (
-                  <td key={i} className="border-l border-line/40 p-0 text-right text-ink" style={{ background: bg(v) }}>
+                  <td key={i} className="border-l border-line p-0 text-right text-ink" style={{ background: bg(v) }}>
                     {v != null &&
                       (() => {
                         const label = `${MONTHS[i]} ${r.year}: ${name} ${signed(v)}${r.bench[i] != null ? ` · ${benchName} ${signed(r.bench[i]!)}` : ""}`;
@@ -275,8 +275,8 @@ function MonthlyView({ points, bench, benchName, name }: { points: PricePoint[];
           </tbody>
         </table>
       </div>
-      <p className="border-t border-line px-3 py-1 text-[10px] leading-snug text-ink-soft">
-        <b aria-live="polite" className="block font-mono font-semibold text-ink empty:hidden">
+      <p className="border-t border-line px-3 py-1 text-[13px] leading-snug text-ink-soft">
+        <b aria-live="polite" className="block num font-semibold text-ink empty:hidden">
           {picked}
         </b>
         % per calendar month, month-end close to month-end close; the first month counts from the range&rsquo;s first close, so it may be partial. Tap a month for the {benchName}.
@@ -329,37 +329,37 @@ function CaptureView({ points, bench, benchName, it }: { points: PricePoint[]; b
     <div className="px-3 py-2">
       <div className="flex flex-col gap-2.5">
         {bars.map((bar) => (
-          <div key={bar.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3.5rem] items-center gap-2 text-[11px]">
+          <div key={bar.label} className="grid grid-cols-[5.5rem_minmax(0,1fr)_3.5rem] items-center gap-2 text-[13px]">
             <span className="text-ink-soft">{bar.label}</span>
-            <div className="relative h-4 rounded-sm bg-bg" title={bar.v == null ? "No such months in the range" : `${whole(bar.v)} ${bar.help}`}>
+            <div className="relative h-4 bg-panel" title={bar.v == null ? "No such months in the range" : `${whole(bar.v)} ${bar.help}`}>
               {bar.v != null && (
                 <div
-                  className="absolute inset-y-0 rounded-sm"
+                  className="absolute inset-y-0"
                   style={{ left: `${x(Math.min(0, bar.v))}%`, width: `${Math.abs(x(bar.v) - x(0))}%`, background: bar.good(bar.v) ? "var(--pos)" : "var(--danger)" }}
                 />
               )}
               {lo < 0 && <div className="absolute inset-y-[-3px] w-px bg-ink-soft" style={{ left: `${x(0)}%` }} aria-hidden />}
               <div className="absolute inset-y-[-3px] w-px bg-ink" style={{ left: `${x(100)}%` }} aria-hidden />
             </div>
-            <span className={"text-right font-mono font-semibold " + (bar.v == null ? "text-ink-soft" : bar.good(bar.v) ? "text-pos" : "text-danger")}>{bar.v == null ? NA : whole(bar.v)}</span>
+            <span className={"text-right num font-semibold " + (bar.v == null ? "text-ink-soft" : bar.good(bar.v) ? "text-pos" : "text-danger")}>{bar.v == null ? NA : whole(bar.v)}</span>
           </div>
         ))}
-        <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_3.5rem] gap-2 text-[10px] text-ink-soft">
+        <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_3.5rem] gap-2 text-xs text-ink-soft">
           <span />
-          <span className="relative h-3">
+          <span className="relative h-4">
             {lo < 0 && (
-              <span className="absolute -translate-x-1/2 font-mono" style={{ left: `${x(0)}%` }}>
+              <span className="absolute -translate-x-1/2 num" style={{ left: `${x(0)}%` }}>
                 0
               </span>
             )}
-            <span className="absolute -translate-x-1/2 font-mono" style={{ left: `${x(100)}%` }}>
+            <span className="absolute -translate-x-1/2 num" style={{ left: `${x(100)}%` }}>
               100%
             </span>
           </span>
           <span />
         </div>
       </div>
-      <dl className="mt-1 grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-0.5 text-[11px]">
+      <dl className="mt-1 grid grid-cols-[auto_auto] justify-start gap-x-3 gap-y-0.5 text-[13px]">
         {[
           { label: `Months beating the ${benchName}`, n: c.beat },
           { label: "Months up", n: c.lineUp },
@@ -367,15 +367,15 @@ function CaptureView({ points, bench, benchName, it }: { points: PricePoint[]; b
           <Fragment key={row.label}>
             <dt>{row.label}</dt>
             <dd className="whitespace-nowrap">
-              <b className="font-mono font-semibold text-ink">
+              <b className="num font-semibold text-ink">
                 {row.n}/{c.months}
               </b>
-              <span className="ml-1 font-mono text-ink-soft">({Math.round((row.n / c.months) * 100)}%)</span>
+              <span className="ml-1 num text-ink-soft">({Math.round((row.n / c.months) * 100)}%)</span>
             </dd>
           </Fragment>
         ))}
       </dl>
-      <p className="mt-1 text-[10px] leading-snug text-ink-soft">
+      <p className="mt-1 text-[13px] leading-snug text-ink-soft">
         Calendar months. Up capture over 100%: the {it} rose more than the {benchName} in its up months; down capture under 100%: it fell less in its down months.
       </p>
     </div>
@@ -385,7 +385,7 @@ function CaptureView({ points, bench, benchName, it }: { points: PricePoint[]; b
 /* ---------------------------------------------------------------- Shared bits */
 
 function SubTitle({ children }: { children: ReactNode }) {
-  return <h4 className="px-3 pt-1.5 text-[10px] font-semibold text-ink-soft">{children}</h4>;
+  return <h4 className="px-3 pt-2 text-[13px] font-semibold text-ink">{children}</h4>;
 }
 
 function Th({ children, left, title }: { children: ReactNode; left?: boolean; title?: string }) {
@@ -446,10 +446,10 @@ function LineChart({ dates, series, height = 150 }: { dates: string[]; series: L
 
   return (
     <div className="px-3 pb-2">
-      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px] sm:text-[11px]" aria-live="polite">
+      <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]" aria-live="polite">
         {/* Fixed widths for the date and each figure (as wide as the longest they can be), so the
             row never re-wraps, and the chart below never moves, as the crosshair moves. */}
-        <span className="inline-block font-mono tabular-nums text-ink-soft" style={{ minWidth: `${day("2000-12-31").length}ch` }}>
+        <span className="inline-block num text-ink-soft" style={{ minWidth: `${day("2000-12-31").length}ch` }}>
           {dates[at] ? day(dates[at]) : ""}
         </span>
         {series.map((s) => {
@@ -458,7 +458,7 @@ function LineChart({ dates, series, height = 150 }: { dates: string[]; series: L
             <span key={s.name} className="inline-flex items-center gap-1">
               <span className="inline-block h-0.5 w-3" style={{ background: s.color }} aria-hidden />
               <span className="text-ink-soft">{s.name}</span>
-              <span className="inline-block min-w-[6ch] text-right font-mono font-semibold tabular-nums text-ink">{v == null ? NA : fmt(v)}</span>
+              <span className="inline-block min-w-[6ch] text-right num font-semibold tabular-nums text-ink">{v == null ? NA : fmt(v)}</span>
             </span>
           );
         })}
@@ -497,15 +497,20 @@ function LineChart({ dates, series, height = 150 }: { dates: string[]; series: L
             {hover != null && <line x1={xs(hover)} x2={xs(hover)} y1={0} y2={H} stroke="var(--ink-soft)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
           </svg>
         </div>
-        <div className="relative w-11 flex-none font-mono text-[10px] text-ink-soft" style={{ height }} aria-hidden>
-          {ticks.map((v) => (
-            <span key={v} className="absolute right-0 -translate-y-1/2" style={{ top: `${(ys(v) / H) * 100}%` }}>
-              {fmt(v)}
-            </span>
-          ))}
+        <div className="num relative w-11 flex-none text-xs text-ink-soft" style={{ height }} aria-hidden>
+          {/* A label at the chart's top or bottom edge sits inside the chart, so the lowest one never
+              runs into the end date below it. */}
+          {ticks.map((v) => {
+            const at = ys(v) / H;
+            return (
+              <span key={v} className={"absolute right-0 leading-4 " + (at > 0.9 ? "-translate-y-full" : at < 0.1 ? "" : "-translate-y-1/2")} style={{ top: `${at * 100}%` }}>
+                {fmt(v)}
+              </span>
+            );
+          })}
         </div>
       </div>
-      <div className="mr-11 flex justify-between font-mono text-[10px] text-ink-soft" aria-hidden>
+      <div className="num mr-11 mt-1 flex justify-between pr-2 text-xs text-ink-soft" aria-hidden>
         <span>{dates[0] ? day(dates[0]) : ""}</span>
         <span>{dates[last] ? day(dates[last]) : ""}</span>
       </div>

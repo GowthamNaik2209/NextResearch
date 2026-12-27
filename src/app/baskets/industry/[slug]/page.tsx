@@ -58,11 +58,11 @@ export default async function IndustryBasketPage({ params }: { params: Promise<{
       <main className="mx-auto flex w-full max-w-4xl lg:max-w-page flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14">
         {statsLoading && <ProjectionStatsPending />}
         {/* Back to the theme or index the basket is built from (where "Open industry basket" opens it), and to the hub. */}
-        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-4 text-xs font-semibold text-accent">
-          <Link href={`/sector/${b.slug}`} className="inline-flex min-h-8 items-center text-balance hover:underline pointer-coarse:min-h-9">
+        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-5 text-sm text-ink-soft">
+          <Link href={`/sector/${b.slug}`} className="inline-flex min-h-8 items-center text-balance underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             &larr; Back to {b.name} {b.category === "index" ? "index" : "theme"}
           </Link>
-          <Link href="/baskets" className="inline-flex min-h-8 items-center text-ink-soft hover:text-accent hover:underline pointer-coarse:min-h-9">
+          <Link href="/baskets" className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             All baskets
           </Link>
         </nav>

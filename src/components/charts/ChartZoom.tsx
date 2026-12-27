@@ -190,8 +190,7 @@ export function useChartZoom(chartRef: RefObject<IChartApi | null>, boxRef: RefO
   return { zoomed, zoomIn: () => zoomBy(0.5), zoomOut: () => zoomBy(2), reset };
 }
 
-const btn =
-  "inline-flex min-h-8 min-w-8 items-center pointer-coarse:min-h-9 pointer-coarse:min-w-9 justify-center rounded-full border border-btn bg-panel px-2.5 text-xs font-semibold text-ink-soft transition-colors hover:text-ink disabled:border-line disabled:opacity-40 disabled:hover:text-ink-soft";
+const btn = "btn btn-sm min-w-8 px-2.5 pointer-coarse:min-w-10";
 
 /** − / + / Reset under a chart, with how to zoom by hand. */
 export function ZoomControls({ zoom }: { zoom: ReturnType<typeof useChartZoom> }) {
@@ -209,7 +208,7 @@ export function ZoomControls({ zoom }: { zoom: ReturnType<typeof useChartZoom> }
           Reset
         </button>
       </div>
-      <span className="text-[11px] text-ink-soft">
+      <span className="text-[13px] text-ink-soft">
         <span className="pointer-coarse:hidden">Pinch or Ctrl + scroll to zoom, drag sideways to move</span>
         <span className="hidden pointer-coarse:inline">Touch the chart to read a day. Pinch to zoom, drag the dates to move</span>
       </span>

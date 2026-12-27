@@ -38,9 +38,9 @@ export function PostStats({ slug, slugs }: { slug: string; slugs: string[] }) {
 
   const c = state && state !== "error" ? state.counts[slug] : null;
   // The row keeps its height while loading, so the card does not jump when the numbers arrive.
-  if (!c) return <span aria-hidden className="block h-4" />;
+  if (!c) return <span aria-hidden className="block h-5" />;
   return (
-    <span className="flex h-4 items-center gap-3 font-mono text-xs text-ink-soft">
+    <span className="num flex h-5 items-center gap-3 text-[13px] text-ink-soft">
       <span className={"inline-flex items-center gap-1" + (c.liked ? " text-accent" : "")} title={`${c.likes} ${c.likes === 1 ? "like" : "likes"}`}>
         <HeartIcon filled={c.liked} size={13} />
         <span className="sr-only">Likes:</span>

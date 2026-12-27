@@ -108,72 +108,65 @@ function Sheet({ item, figure, onClose }: { item: SheetIndustry; figure: Figure;
         role="dialog"
         aria-modal="true"
         aria-labelledby="industry-sheet-h"
-        className="nr-sheet absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto rounded-t-2xl border-t border-line bg-bg px-4 pt-2 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl outline-none"
+        className="nr-sheet absolute inset-x-0 bottom-0 max-h-[82dvh] overflow-y-auto border-t-2 border-ink bg-bg px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] outline-none"
       >
-        <div aria-hidden className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
-        <ol aria-label="Steps" className={"mb-3 grid grid-cols-3 gap-1.5 text-[11px] " + HIDE_WHEN_HINTED_IN}>
-          <li className="border-t-[3px] border-accent pt-1 font-semibold text-ink">1 · Pick an industry</li>
-          <li className="border-t-[3px] border-accent pt-1 font-semibold text-ink">2 · See suppliers</li>
-          <li className="border-t-[3px] border-line pt-1 text-ink-soft">3 · Track</li>
+        <ol aria-label="Steps" className={"mb-4 grid grid-cols-3 gap-2 text-[13px] leading-snug " + HIDE_WHEN_HINTED_IN}>
+          <li className="border-t-2 border-accent pt-1.5 font-semibold text-ink">1 · Pick an industry</li>
+          <li className="border-t-2 border-accent pt-1.5 font-semibold text-ink">2 · See suppliers</li>
+          <li className="border-t-2 border-line pt-1.5 text-ink-soft">3 · Track</li>
         </ol>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="industry-sheet-h" className="font-display text-2xl font-bold leading-tight tracking-tight text-ink">
+            <h2 id="industry-sheet-h" className="font-display text-[26px] font-semibold leading-tight tracking-tight text-ink">
               {item.name}
             </h2>
-            <p className="mt-1 text-xs text-ink-soft">
+            <p className="mt-1 text-[13px] text-ink-soft">
               {item.word === "policy" ? "Policy" : "Industry"}
               {figure?.value != null && (
                 <>
                   {" · "}
-                  <span className={"font-mono font-semibold " + toneText(figure.value)}>{signedPct(figure.value)}</span> over{" "}
+                  <span className={"num font-semibold " + toneText(figure.value)}>{signedPct(figure.value)}</span> over{" "}
                   {figure.period}
                 </>
               )}
             </p>
           </div>
-          <button type="button" onClick={onClose} className="tap-target flex-none rounded-full border border-btn px-3 py-1 text-xs font-semibold text-ink hover:bg-accent/10">
+          <button type="button" onClick={onClose} className="btn btn-sm flex-none">
             Close
           </button>
         </div>
 
         {item.zones.length > 0 && (
           <>
-            <h3 className="mt-4 text-xs font-semibold text-ink-soft">{item.word === "policy" ? "Who benefits" : "Who supplies it"}</h3>
-            <ul className="mt-1 divide-y divide-line border-y border-line">
+            <h3 className="eyebrow mt-5">{item.word === "policy" ? "Who benefits" : "Who supplies it"}</h3>
+            <ul className="mt-1.5 divide-y divide-line border-t border-b border-t-ink border-b-line">
               {zones.map((z) => (
                 <li key={z.id}>
                   <Link href={`${map}?zone=${encodeURIComponent(z.id)}`} className="flex min-h-11 items-center gap-3 py-2 text-sm text-ink">
-                    <span aria-hidden className="h-2 w-2 flex-none rounded-full bg-accent" />
+                    <span aria-hidden className="h-1.5 w-1.5 flex-none bg-accent" />
                     <span className="min-w-0 flex-1">{z.label}</span>
-                    <span className="flex-none text-xs text-ink-soft">See stocks →</span>
+                    <span className="flex-none text-[13px] text-ink-soft">See stocks →</span>
                   </Link>
                 </li>
               ))}
             </ul>
             {item.zones.length > ZONES_SHOWN && !all && (
-              <button type="button" onClick={() => setAll(true)} className="tap-target mt-2 rounded-full border border-btn px-3 py-1 text-xs font-semibold text-accent hover:bg-accent/10">
+              <button type="button" onClick={() => setAll(true)} className="btn btn-sm mt-3">
                 Show all {item.zones.length}
               </button>
             )}
           </>
         )}
 
-        <div className="mt-4 grid grid-cols-2 gap-2 [&>*]:w-full">
+        <div className="mt-5 grid grid-cols-2 gap-2 [&>*]:w-full">
           <FollowIndustryButton slug={item.slug} name={item.name} word={item.word} next={`/sector/${item.slug}`} />
-          <Link
-            href={`/baskets/industry/${item.slug}`}
-            className="tap-target flex items-center justify-center rounded-full border border-btn bg-accent px-3 py-2 text-sm font-semibold text-bg hover:opacity-90"
-          >
+          <Link href={`/baskets/industry/${item.slug}`} className="btn btn-solid">
             Make a basket
           </Link>
-          <Link href={map} className="tap-target flex items-center justify-center rounded-full border border-btn px-3 py-2 text-sm font-semibold text-ink hover:bg-accent/10">
+          <Link href={map} className="btn">
             Open the 3D map
           </Link>
-          <Link
-            href={`/sector/${item.slug}`}
-            className="tap-target flex items-center justify-center rounded-full border border-btn px-3 py-2 text-sm font-semibold text-ink hover:bg-accent/10"
-          >
+          <Link href={`/sector/${item.slug}`} className="btn">
             Overview
           </Link>
         </div>

@@ -6,6 +6,7 @@ import { slackDaysFor } from "@/lib/baskets/backtest";
 import { shownPct, signedPts } from "@/lib/baskets/fmt";
 import { useSeries } from "./use-series";
 import { isBenchKey } from "./series";
+import { FIGURE_STRIP as STRIP } from "./Panel";
 
 // The return cards above a basket chart: the basket itself, the stocks picked in the chart
 // (backtested together as their own basket) and the benchmarks, each gap stated against the
@@ -125,7 +126,7 @@ export function ReturnCards({
   const count = 1 + (picks || picksSlot ? 1 : 0) + benches.length;
   const cols = count >= 4 ? "grid-cols-2 sm:grid-cols-4" : count === 3 ? "grid-cols-3" : "grid-cols-2";
   return (
-    <section aria-label="Performance summary" className={(dense ? "grid gap-2 " : "grid max-w-3xl gap-2 sm:gap-3 ") + cols}>
+    <section aria-label="Performance summary" className={(dense ? STRIP + " " : STRIP + " max-w-3xl ") + cols}>
       <Stat label={basket.label} value={b.value} loading={b.loading} failed={b.failed} onRetry={b.onRetry} note={b.note} strong dense={dense} />
       {picks && p && (
         <Stat
@@ -187,19 +188,19 @@ function Stat({
     // Dense cards have a minimum height that fits a label, the figure and two short lines (the Your
     // picks placeholder's note wraps to two at desktop widths), so a card
     // filling in (or a placeholder note) never changes the strip's height.
-    <div title={title} className={"min-w-0 border " + (dense ? "min-h-[5.75rem] rounded-md px-2.5 py-1.5 sm:min-h-[5.625rem] sm:px-3 " : "rounded-xl px-2.5 py-2 sm:p-3 ") + (strong ? "border-accent bg-accent/5" : "border-line bg-panel")}>
+    <div title={title} className={"min-w-0 " + (dense ? "min-h-[5.25rem]" : "")}>
       {/* Labels and gaps wrap rather than cut off: a phone's third of a row is about 100px. */}
-      <div className="text-[10px] leading-snug text-ink-soft sm:text-[11px]">{label}</div>
-      <div className={"mt-0.5 font-mono text-base font-bold sm:text-lg " + (value == null ? "text-ink-soft" : value >= 0 ? "text-pos" : "text-danger")}>
-        {value != null ? signedPct(value) : loading ? <span role="img" aria-label="Loading" className="inline-block h-4 w-14 animate-pulse rounded bg-line/70 align-middle" /> : NA}
+      <div className={"text-[13px] leading-[1.125rem] " + (strong ? "font-semibold text-ink" : "text-ink-soft")}>{label}</div>
+      <div className={"num mt-0.5 text-lg font-semibold sm:text-xl " + (value == null ? "text-ink-soft" : value >= 0 ? "text-pos" : "text-danger")}>
+        {value != null ? signedPct(value) : loading ? <span role="img" aria-label="Loading" className="inline-block h-4 w-14 animate-pulse bg-line/70 align-middle" /> : NA}
       </div>
       {failed && onRetry && (
-        <button type="button" onClick={onRetry} className="text-[10px] font-semibold text-accent underline sm:text-[11px]">
+        <button type="button" onClick={onRetry} className="text-[13px] font-semibold text-accent underline">
           Retry
         </button>
       )}
       {diff != null && (
-        <div className="text-[10px] leading-snug text-ink-soft sm:text-[11px]">
+        <div className="text-[13px] leading-[1.125rem] text-ink-soft">
           {Math.abs(diff) < 0.05 ? (
             `level with ${subject}`
           ) : who === "picks" ? (
@@ -211,7 +212,7 @@ function Stat({
           )}
         </div>
       )}
-      {note && <div className="line-clamp-2 text-[10px] leading-snug text-ink-soft sm:text-[11px]">{note}</div>}
+      {note && <div className="line-clamp-2 text-[13px] leading-[1.125rem] text-ink-soft">{note}</div>}
     </div>
   );
 }

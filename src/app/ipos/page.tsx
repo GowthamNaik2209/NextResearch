@@ -26,13 +26,13 @@ export default async function IposPage({ searchParams }: { searchParams: Promise
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-6 pb-14 sm:py-14">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">IPOs</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
+          <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-5xl">IPOs</h1>
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink-soft sm:text-lg">
             Mainboard issues in the pipeline and recent listings, each prospectus read for you.
           </p>
         </div>
         <IpoGrid ipos={ipos} initial={ipo} initialDeck={initialDeck} />
-        <p className="text-xs text-ink-soft">
+        <p className="border-t border-line pt-4 text-[13px] text-ink-soft">
           From offer documents and dated reporting; terms can change until the final prospectus. Not investment advice.
         </p>
         <JsonLd

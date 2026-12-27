@@ -46,17 +46,17 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full min-w-0 max-w-[1440px] flex-1 flex-col gap-3 px-4 pt-5 pb-14 sm:px-5">
-        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-4 text-xs font-semibold text-accent">
-          <Link href={back && target ? back : "/baskets"} className="inline-flex min-h-8 items-center hover:underline pointer-coarse:min-h-9">
+        <nav aria-label="Back" className="-my-1 flex flex-wrap items-center gap-x-5 text-sm text-ink-soft">
+          <Link href={back && target ? back : "/baskets"} className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             &larr; {back && target ? "Back" : "Baskets"}
           </Link>
-          <Link href="/signals/indicators" className="inline-flex min-h-8 items-center hover:underline pointer-coarse:min-h-9">
+          <Link href="/signals/indicators" className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-ink pointer-coarse:min-h-10">
             Indicators guide
           </Link>
         </nav>
         <header className="flex flex-col gap-1">
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Strategy tester</h1>
-          <p className="max-w-3xl text-sm text-ink-soft">Test entry and exit rules on a stock, or on a basket you created, at the weighting you saved for it.</p>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
+          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock, or on a basket you created, at the weighting you saved for it.</p>
         </header>
         <SignalsGate>
           <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} />

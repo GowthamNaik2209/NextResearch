@@ -71,7 +71,7 @@ export function SignalChart({
     if (!el) return;
     const chart = createChart(el, {
       autoSize: true,
-      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: "IBM Plex Mono, monospace", fontSize: 11 },
+      layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: cssVar("--ink-soft", "#888"), fontFamily: getComputedStyle(document.body).fontFamily, fontSize: 12 },
       grid: { vertLines: { visible: false }, horzLines: { color: cssVar("--grid", "#333") } },
       rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.08, bottom: 0.06 } },
       timeScale: { borderVisible: false, fixLeftEdge: true, fixRightEdge: true, tickMarkFormatter: tickLabel },
@@ -163,7 +163,7 @@ export function SignalChart({
     <div className="relative w-full min-w-0">
       <div ref={box} role="img" aria-label={label} style={{ height }} className="w-full min-w-0" />
       {legend.length > 0 && (
-        <div className="absolute left-1 top-1 z-10 flex max-w-[calc(100%-5rem)] flex-col rounded px-1 py-0.5 font-mono text-[11px] opacity-65 transition-[opacity,background-color] hover:bg-panel/85 hover:opacity-100 focus-within:bg-panel/85 focus-within:opacity-100">
+        <div className="absolute left-1 top-1 z-10 flex max-w-[calc(100%-5rem)] flex-col px-1 py-0.5 text-[13px] opacity-65 transition-[opacity,background-color] hover:bg-bg/85 hover:opacity-100 focus-within:bg-bg/85 focus-within:opacity-100">
           {legend.map((ln) => {
             const off = hidden.has(ln.id);
             const v = hoverVals ? hoverVals.get(ln.id) : ln.points[ln.points.length - 1]?.v;

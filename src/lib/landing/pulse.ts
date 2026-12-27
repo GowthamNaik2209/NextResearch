@@ -79,7 +79,7 @@ export function pulseHeading(asOf: string | null): string {
   return asOf ? `Market pulse · ${fmtDay(asOf)}` : "Market pulse";
 }
 
-const span = (f: FlowSum) => (f.from === f.to ? `on ${fmtDay(f.from)}` : `${fmtDay(f.from)} – ${fmtDay(f.to)}, ${f.sessions} sessions`);
+const span = (f: FlowSum) => (f.from === f.to ? `on ${fmtDay(f.from)}` : `${fmtDay(f.from)} to ${fmtDay(f.to)}, ${f.sessions} sessions`);
 
 /**
  * The line's items for a period: each index's return, then FII and DII net summed over the same period.

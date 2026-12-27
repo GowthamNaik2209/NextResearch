@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/analytics";
 import { buildXlsx } from "@/lib/xlsx";
-import { PRO_GROUPS, PRO_METRICS, type ProMetric } from "@/lib/protables/catalogue";
-import { DEFAULT_PREF, applyTable, layerRows, nextProSort, type ProTableData } from "@/lib/protables/state";
+import { PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
+import { DEFAULT_PREF, applyTable, layerRows, nextProSort, type ProPref, type ProTableData } from "@/lib/protables/state";
 import { formatCell } from "@/lib/protables/format";
 import { asOfLine, hasProjection, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
 import { useProPref } from "@/lib/protables/pref-store";
@@ -100,22 +100,46 @@ function noneHere(d: ProTableData | null): Set<string> {
 }
 
 const GROUP_NAME = new Map(PRO_GROUPS.map((g) => [g.id, g.name]));
-const btn = "inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-3 text-[13px] transition disabled:opacity-50 pointer-coarse:min-h-10 ";
-const BTN_PRIMARY = btn + "border-accent bg-accent font-semibold text-bg hover:opacity-90";
-const BTN = btn + "border-btn bg-panel-2 font-semibold text-ink hover:bg-accent/10";
-const BTN_QUIET = btn + "border-btn font-normal text-ink-soft hover:bg-accent/10 hover:text-ink";
+const BTN = "btn flex-none font-semibold";
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const TD = "whitespace-nowrap border-b border-line/60 px-2.5 py-1.5 group-hover:bg-[color-mix(in_srgb,var(--accent)_6%,var(--panel))] ";
+const TD = "whitespace-nowrap border-b border-line px-3 py-2 group-hover:bg-panel ";
 const TONE = { up: "text-pos", down: "text-danger", soft: "text-ink-soft" } as const;
 
-export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { slug: string; name: string; layer?: string | null; onWholeIndustry?: () => void }) {
-  const [pref, setPref] = useProPref();
+/** The filter chips that are on, as one string: a change in it means the reader changed the filters. */
+const filterKey = (p: ProPref) => p.chips.filter((c) => c.on && PRO_METRIC_BY_ID.get(c.id)?.pass).map((c) => c.id).join(",");
+
+export function ProTablesView({
+  slug,
+  name,
+  layer = null,
+  onWholeIndustry,
+  allFirst = false,
+}: {
+  slug: string;
+  name: string;
+  layer?: string | null;
+  onWholeIndustry?: () => void;
+  /** Open with every company showing: the filter chips keep their columns but leave nobody out, until the reader applies them or changes a filter chip (the industry page's "See all"). */
+  allFirst?: boolean;
+}) {
+  const [pref, savePref] = useProPref();
+  const [unfiltered, setUnfiltered] = useState(allFirst);
+  const setPref = (p: ProPref) => {
+    if (filterKey(p) !== filterKey(pref)) setUnfiltered(false);
+    savePref(p);
+  };
   const [reload, setReload] = useState(0);
   const { data, fail, asking } = useProTable(slug, reload);
   const none = useMemo(() => noneHere(data), [data]);
   const inLayer = useMemo(() => layerRows(data?.rows ?? [], layer), [data, layer]);
-  const table = useMemo(() => applyTable(inLayer.rows, pref), [inLayer, pref]);
-  const { rows, columns, filters, leftOut, noReading } = table;
+  const table = useMemo(() => {
+    const t = applyTable(inLayer.rows, pref);
+    if (!unfiltered || !t.filters.length) return { ...t, waiting: [] as ProMetric[] };
+    // Every company, in the same order and with the same columns: the same set minus its filter chips.
+    const all = applyTable(inLayer.rows, { chips: pref.chips.filter((c) => !PRO_METRIC_BY_ID.get(c.id)?.pass), sort: pref.sort });
+    return { ...t, rows: all.rows, leftOut: 0, noReading: 0, filters: [], waiting: t.filters };
+  }, [inLayer, pref, unfiltered]);
+  const { rows, columns, filters, leftOut, noReading, waiting } = table;
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
@@ -153,21 +177,21 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
         scope="col"
         aria-sort={on ? dir : "none"}
         className={
-          "sticky top-0 whitespace-nowrap border-b border-line bg-panel-2 p-0 text-[10px] font-semibold uppercase tracking-[0.08em] " +
-          (on ? "text-ink " : "text-ink-soft ") +
+          "sticky top-0 whitespace-nowrap border-b border-ink bg-bg p-0 align-bottom text-[13px] " +
+          (on ? "font-bold text-ink " : "font-medium text-ink-soft ") +
           (opts.left ? "text-left " : "text-right ") +
-          (opts.sticky ? "left-0 z-[3] min-w-[210px] max-w-[230px] border-r" : "z-[2]")
+          (opts.sticky ? "left-0 z-[3] min-w-[210px] max-w-[230px] border-r border-r-line" : "z-[2]")
         }
       >
         <button
           type="button"
           onClick={() => sortBy(id)}
           title={`${opts.m ? `${opts.m.note} ` : ""}${on ? "Tap again to flip the order." : "Tap to sort."}`}
-          className={"block w-full px-2.5 py-2 uppercase hover:text-ink " + (opts.left ? "text-left" : "text-right")}
+          className={"block min-h-11 w-full px-3 py-1.5 leading-tight hover:text-ink " + (opts.left ? "text-left" : "text-right")}
         >
           {label}
           {on && <span aria-hidden>{pref.sort.desc ? " ▼" : " ▲"}</span>}
-          {opts.m && <span className="block font-mono text-[9px] font-normal normal-case tracking-normal opacity-80">{GROUP_NAME.get(opts.m.group)}</span>}
+          {opts.m && <span className="block text-[13px] font-normal text-ink-soft">{GROUP_NAME.get(opts.m.group)}</span>}
         </button>
       </th>
     );
@@ -186,22 +210,22 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
     // Fills the full view's body (min-h-0 down the chain, so nothing grows with the table): the table
     // box takes the height left over, at least 260 px, and scrolls both ways itself, which keeps the
     // header row and the company column fixed.
-    <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-        <ProMetricPicker pref={pref} onChange={setPref} none={none} className={BTN_PRIMARY} />
-        <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN_QUIET}>
+        <ProMetricPicker pref={pref} onChange={setPref} none={none} className={BTN} />
+        <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN}>
           Reset
         </button>
         <button type="button" onClick={download} disabled={!data || exporting} className={BTN}>
           {exporting ? "Exporting…" : "Download Excel"}
         </button>
         {layer && onWholeIndustry && (
-          <button type="button" onClick={onWholeIndustry} title={`Every listed covered company in ${name}`} className={BTN_QUIET}>
+          <button type="button" onClick={onWholeIndustry} title={`Every listed covered company in ${name}`} className={BTN}>
             Whole industry
           </button>
         )}
         {data && (
-          <p className="text-xs text-ink-soft">
+          <p className="text-[13px] leading-snug text-ink-soft">
             Showing <b className="font-semibold text-ink">{rows.length}</b> of {plural(total, "covered company", "covered companies")}
             {inLayer.label && (
               <>
@@ -217,23 +241,31 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
               </>
             )}
             {` · ${plural(columns.length, "column", "columns")}`}
+            {waiting.length > 0 && (
+              <>
+                {` · ${waiting.map((m) => `⏷ ${m.label}`).join(" + ")} not applied `}
+                <button type="button" onClick={() => setUnfiltered(false)} className="tap-y font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-accent">
+                  Apply
+                </button>
+              </>
+            )}
           </p>
         )}
       </div>
       {note && (
-        <p role="status" className="text-xs text-danger">
+        <p role="status" className="text-[13px] text-danger">
           {note}
         </p>
       )}
       <ProChips pref={pref} onChange={setPref} />
       {still && (
-        <p role="status" className="text-xs text-ink-soft">
+        <p role="status" className="text-[13px] text-ink-soft">
           {still}
         </p>
       )}
 
       {/* Keyed by industry, so switching starts the box at the top left. */}
-      <div key={slug} className="min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain rounded-xl border border-line bg-panel">
+      <div key={slug} className="relative min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain border-b border-line bg-bg">
         {!data ? (
           <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center text-sm text-ink-soft">
             {fail === "missing" ? (
@@ -254,7 +286,7 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
             {layer ? "No listed covered companies in this layer. Whole industry shows the rest." : "No listed covered companies in this industry yet."}
           </p>
         ) : (
-          <table className="min-w-full border-separate border-spacing-0 text-xs">
+          <table className="min-w-full border-separate border-spacing-0 text-sm">
             <thead>
               <tr>
                 {head("name", "Company", { left: true, sticky: true })}
@@ -264,11 +296,11 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
             <tbody>
               {rows.map((r) => (
                 <tr key={r.ticker} className="group">
-                  <td className={TD + "sticky left-0 z-[1] min-w-[210px] max-w-[230px] border-r border-r-line bg-panel text-left"}>
-                    <StockLink ticker={r.ticker} title={r.name} className="block truncate font-semibold text-accent hover:underline">
+                  <td className={TD + "sticky left-0 z-[1] min-w-[210px] max-w-[230px] border-r border-r-line bg-bg text-left"}>
+                    <StockLink ticker={r.ticker} title={r.name} className="block truncate font-semibold text-ink hover:text-accent hover:underline">
                       {r.name}
                     </StockLink>
-                    <span className="block truncate font-mono text-[10px] text-ink-soft" title={`${r.ticker} · ${r.layer}`}>
+                    <span className="block truncate text-[13px] text-ink-soft" title={`${r.ticker} · ${r.layer}`}>
                       {r.ticker}
                       {r.layer && ` · ${r.layer}`}
                     </span>
@@ -282,7 +314,7 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
                       <td
                         key={m.id}
                         title={v == null ? r.why[m.id] ?? "No figure" : flag ? `Note: ${flag}` : undefined}
-                        className={TD + (m.format === "text" ? "text-left font-sans " : "text-right font-mono ") + (c.tone ? TONE[c.tone] : "")}
+                        className={TD + (m.format === "text" ? "text-left " : "num text-right ") + (c.tone ? TONE[c.tone] : "")}
                       >
                         {flag && (
                           <span aria-hidden className="mr-1 text-amber-ink">
@@ -298,7 +330,7 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-2.5 py-3 text-left text-ink-soft">
+                  <td colSpan={columns.length + 1} className="px-3 py-3 text-left text-ink-soft">
                     No covered company passes every filter ({filters.map((m) => `⏷ ${m.label}`).join(" + ")}). Hide a ⏷ chip to see more.
                   </td>
                 </tr>
@@ -308,7 +340,7 @@ export function ProTablesView({ slug, name, layer = null, onWholeIndustry }: { s
         )}
       </div>
 
-      <div className="flex flex-wrap justify-between gap-1.5 text-[11px] text-ink-soft">
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-[13px] leading-snug text-ink-soft">
         <span>
           {data
             ? `${asOfLine(data.asOf)}. Price and technical readings are on the last close.${hasProjection(columns) ? ` ${PROJECTION_DISCLAIMER}` : ""}`

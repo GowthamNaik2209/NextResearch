@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { EditionData, PersonalPart } from "@/lib/daily/types";
 import { Edition, type PersonalProp } from "./Edition";
+import { FILINGS_SHOWN } from "./FilingsDesk";
 import { pickSpikes } from "./Tape";
 import { brief30 } from "@/lib/daily/stories";
 import type { PreviewPart } from "@/lib/daily/types";
@@ -162,6 +163,20 @@ test("late filings sit in the Filings desk under their own block, out of the day
   assert.ok(!text(section(render(OPEN, "signed-out"), "fil")).includes("Filed late"));
 });
 
+test("the Filings desk on a long day: every filing is in the HTML, the rows past the first ten folded behind Show all; a short day has no fold", () => {
+  const desk = section(render(OPEN, "signed-out"), "fil");
+  const rows = desk.match(/<tr data-type="[a-z]+"[^>]*>/g) ?? [];
+  assert.equal(rows.length, OPEN.data.filings!.length, "every filing of the day has its row");
+  assert.equal(rows.filter((r) => /class="hidden /.test(r)).length, OPEN.data.filings!.length - FILINGS_SHOWN, "the rows past the first ten are folded");
+  // A folded row comes back when Show all is ticked or a type is picked.
+  for (const r of rows.filter((x) => /class="hidden /.test(x))) assert.match(r, /group-has-\[\.fd-all:checked\]\/fd:table-row group-has-\[\.fd-type:checked\]\/fd:table-row/);
+  assert.match(text(desk), new RegExp(`Show all ${OPEN.data.filings!.length} filings`));
+  assert.match(desk, /<input type="checkbox" class="fd-all sr-only"\/>/);
+  assert.match(desk, /<input type="radio" class="fd-type sr-only" name="daily-ftype" value="orders"\/>|<input type="radio" name="daily-ftype" class="fd-type sr-only" value="orders"\/>/);
+  const short = section(render(CLOSED, "signed-out"), "fil");
+  assert.ok(!short.includes("Show all") && !/class="hidden /.test(short), "two filings: nothing folded");
+});
+
 test("volume spikes: all listed up to the cap; a reader's own stock beyond the cap replaces the smallest, order kept", () => {
   const spikes = Array.from({ length: 9 }, (_, i) => ({ ticker: `T${i}`, multiple: 10 - i, roundTrip: false }));
   assert.equal(pickSpikes(spikes.slice(0, 8), new Set(), 8).length, 8);
@@ -197,17 +212,18 @@ test("a preview edition opens on What to expect: first chip and first section, l
   assert.ok(!none.includes('id="expect"') && !none.includes(">What to expect<"));
 });
 
-test("the masthead's Today button: filled and current on the latest edition, an outline link back to /daily on older ones", () => {
+test("the masthead's Today link: the open tab (the current page) on the latest edition, a plain tab back to /daily on older ones", () => {
   const meta = { editionDate: OPEN.editionDate, covers: OPEN.covers, marketDay: OPEN.marketDay, prev: "2026-12-06" };
   const todayLink = (html: string) => html.match(/<a[^>]*href="\/daily"[^>]*>Today<\/a>/)?.[0] ?? "";
   const latest = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" latest />));
   assert.ok(latest, "Today links to /daily on the latest edition");
   assert.match(latest, /aria-current="page"/);
-  assert.match(latest, /bg-accent/);
+  // A text tab: the underline of the open tab comes with aria-current (globals.css, the tab utility).
+  assert.match(latest, /class="tab"/);
   const older = todayLink(renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />));
   assert.ok(older, "Today links to /daily on an older edition");
   assert.doesNotMatch(older, /aria-current/);
-  assert.doesNotMatch(older, /bg-accent/);
+  assert.match(older, /class="tab"/);
   // Order: the previous edition, then Today, then All editions.
   const html = renderToStaticMarkup(<Edition meta={meta} data={OPEN.data} personal="signed-out" />);
   const at = (s: string) => html.indexOf(s);

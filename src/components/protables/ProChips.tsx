@@ -70,7 +70,7 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
   };
 
   return (
-    <div ref={row} role="group" className="flex flex-wrap gap-1.5" aria-label="Picked metrics, in column order">
+    <div ref={row} role="group" className="flex flex-wrap gap-1.5 pointer-coarse:gap-2" aria-label="Picked metrics, in column order">
       {pref.chips.map((c, i) => {
         const m = PRO_METRIC_BY_ID.get(c.id);
         if (!m) return null;
@@ -82,9 +82,9 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
             data-chip={i}
             style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
             className={
-              "inline-flex min-h-7 items-center gap-0.5 whitespace-nowrap rounded-full border border-btn py-0 pl-2.5 pr-0.5 text-xs " +
-              (drag?.from === i ? "relative z-10 shadow-lg " : "transition-colors ") +
-              (c.on ? "bg-accent/15 font-semibold text-ink " : "border-dashed font-normal text-ink-soft ") +
+              "inline-flex min-h-8 items-center gap-0.5 whitespace-nowrap rounded-sm border border-btn py-0 pl-2.5 pr-0.5 text-[13px] pointer-coarse:min-h-10 " +
+              (drag?.from === i ? "relative z-10 " : "transition-colors ") +
+              (c.on ? "bg-panel font-semibold text-ink " : "border-dashed bg-bg font-normal text-ink-soft ") +
               (drag?.over?.i === i ? (drag.over.after ? "shadow-[5px_0_0_var(--accent)] " : "shadow-[-5px_0_0_var(--accent)] ") : "") +
               (drag?.from === i ? "opacity-80" : "")
             }
@@ -140,14 +140,14 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
                 swallowClick.current = false;
               }}
               title={c.on ? "Shown: tap to hide this column, or drag to move it" : "Hidden: tap to show again"}
-              className="inline-flex min-h-7 cursor-grab touch-pan-y select-none items-center gap-1 [-webkit-touch-callout:none] active:cursor-grabbing"
+              className="inline-flex min-h-8 cursor-grab touch-pan-y select-none items-center gap-1 [-webkit-touch-callout:none] active:cursor-grabbing pointer-coarse:min-h-10"
             >
               {filter && (
-                <span aria-hidden className={"text-[10px] " + (c.on ? "text-accent" : "")}>
+                <span aria-hidden className={"text-[13px] " + (c.on ? "text-accent" : "")}>
                   ⏷
                 </span>
               )}
-              <span aria-hidden className={"text-[11px] " + (c.on ? "text-accent" : "")}>
+              <span aria-hidden className={"text-[13px] " + (c.on ? "text-accent" : "")}>
                 {c.on ? "✓" : "○"}
               </span>
               {m.label}
@@ -158,7 +158,7 @@ export function ProChips({ pref, onChange }: { pref: ProPref; onChange: (p: ProP
               onClick={toggle}
               aria-label={`${c.on ? "Hide" : "Show"} ${m.label}`}
               title={c.on ? "Hide this column (the chip stays)" : "Show it again"}
-              className="flex size-6 items-center justify-center rounded-full text-[13px] leading-none text-ink-soft hover:bg-accent/20 hover:text-ink"
+              className="flex size-7 items-center justify-center rounded-sm text-[13px] leading-none text-ink-soft hover:bg-accent/15 hover:text-ink pointer-coarse:size-9"
             >
               {c.on ? "✕" : "+"}
             </button>

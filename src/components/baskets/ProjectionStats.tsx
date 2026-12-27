@@ -130,15 +130,15 @@ export function ProjectionStats({
   ];
 
   return (
-    <section aria-label="Projection statistics" className="rounded-md border border-line bg-panel">
+    <section aria-label="Projection statistics" className="border-t border-ink bg-bg">
       <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5">
-        <H className="min-w-0 flex-1 text-balance text-[10px] font-semibold uppercase tracking-wider text-ink-soft sm:text-[11px]">
+        <H className="min-w-0 flex-1 text-balance text-[13px] font-semibold leading-snug text-ink">
           <span className="whitespace-nowrap">Projection statistics</span>
           {scope ? ` · ${scope}` : ""} · <span className={compact ? "" : "sm:hidden"}>{h}Y</span>
           {!compact && <span className="whitespace-nowrap max-sm:hidden">next {HORIZON_LONG[h]}</span>}
           {/* The side column is narrow: the case takes its own line there rather than breaking mid-title. */}
           {view && (
-            <span title={view.caseLabel} className={compact ? "block truncate text-[9px] tracking-wide" : ""}>
+            <span title={view.caseLabel} className={compact ? "block truncate font-normal text-ink-soft" : ""}>
               {compact ? "" : " · "}
               {view.caseLabel}
             </span>
@@ -151,17 +151,17 @@ export function ProjectionStats({
       <div className="relative overflow-hidden" aria-busy={loading || undefined}>
         <dl className={"-mb-px -mr-px grid " + (compact ? "grid-cols-2" : "grid-cols-3 sm:grid-cols-4 lg:grid-cols-6") + (view && !nothing ? "" : " opacity-40")}>
           {cells.map((c) => (
-            <div key={c.label} title={c.title ? `${c.help} ${c.title}` : c.help} className="min-h-[4.5rem] min-w-0 border-b border-r border-line/70 px-2.5 py-1.5">
-              <dt className="truncate text-[10px] leading-snug text-ink-soft sm:text-[11px]">{c.label}</dt>
-              <dd className={"font-mono text-sm font-semibold " + (c.value === NA || c.value === LOADING ? "text-ink-soft" : (c.cls ?? "text-ink"))}>
-                {loading ? <span className="inline-block h-4 w-12 animate-pulse rounded bg-line/70 align-middle" /> : c.value}
+            <div key={c.label} title={c.title ? `${c.help} ${c.title}` : c.help} className="min-h-[5.5rem] min-w-0 border-b border-r border-line px-2.5 py-1.5">
+              <dt className="truncate text-[13px] leading-[1.125rem] text-ink-soft">{c.label}</dt>
+              <dd className={"num text-[15px] font-semibold leading-5 " + (c.value === NA || c.value === LOADING ? "text-ink-soft" : (c.cls ?? "text-ink"))}>
+                {loading ? <span className="inline-block h-4 w-12 animate-pulse bg-line/70 align-middle" /> : c.value}
               </dd>
-              {c.sub && <dd className="line-clamp-2 text-[10px] leading-snug text-ink-soft">{c.sub}</dd>}
+              {c.sub && <dd className="line-clamp-2 text-[13px] leading-[1.125rem] text-ink-soft">{c.sub}</dd>}
             </div>
           ))}
         </dl>
         {(empty || nothing) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-panel/70 px-4 text-center text-xs text-ink-soft">
+          <div className="absolute inset-0 flex items-center justify-center bg-bg/70 px-4 text-center text-[13px]/[18px] text-ink-soft">
             {empty
               ? single
                 ? "The projection couldn’t load right now."
@@ -172,10 +172,10 @@ export function ProjectionStats({
           </div>
         )}
       </div>
-      <details className="group px-3 pb-1.5 text-[11px] text-ink-soft">
+      <details className="group px-3 pb-1.5 text-[13px] text-ink-soft">
         {/* A flex summary drops the browser's triangle, so it draws its own; tall enough to tap. */}
         <summary className="flex min-h-8 cursor-pointer select-none list-none items-center gap-1 pointer-coarse:min-h-9 [&::-webkit-details-marker]:hidden">
-          <span aria-hidden className="inline-block text-[9px] transition-transform group-open:rotate-90">
+          <span aria-hidden className="inline-block text-[13px] transition-transform group-open:rotate-90">
             ▶
           </span>
           What these mean

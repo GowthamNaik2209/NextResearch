@@ -8,8 +8,10 @@ import { noPanelOn, pageKeyFor } from "@/lib/assistant/question";
 import { dropKeptQuestion, keptQuestion, onAsk, onPopUpGone } from "./ask-bus";
 import { SparkIcon } from "./SparkIcon";
 
-// NextResearch Intel on every page: a small button from tablet width up (phones have the tab bar there, and
-// ask from the header's search), and the answer panel, whose code loads the first time it is opened.
+// NextResearch Intel on every page: its button from tablet width up (phones have the tab bar there, and ask from the
+// header's search), and the answer panel, whose code loads the first time it is opened. The button never sits over
+// the page's content: where the window is wider than the page it is a squared button in the margin beside the page;
+// on narrower windows it is a slim tab on the right edge, inside the 20px gutter every page keeps clear.
 const AskPanel = dynamic(() => import("./AskPanel").then((m) => m.AskPanel), { ssr: false });
 
 const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -115,9 +117,15 @@ export function AskLauncher() {
           onMouseLeave={stay}
           aria-label="Ask NextResearch Intel Beta"
           aria-haspopup="dialog"
-          className="fixed bottom-5 right-5 z-[60] hidden h-12 w-12 items-center justify-center rounded-full border border-btn bg-panel text-accent shadow-lg hover:bg-panel-2 md:flex"
+          title="Ask NextResearch Intel Beta"
+          className="fixed right-0 bottom-24 z-[60] hidden h-20 w-5 items-center justify-center rounded-none border border-r-0 border-btn bg-bg text-accent hover:bg-panel md:flex min-[1400px]:right-2 min-[1400px]:bottom-5 min-[1400px]:h-11 min-[1400px]:w-11 min-[1400px]:rounded-sm min-[1400px]:border-r"
         >
-          <SparkIcon size={24} />
+          <span className="min-[1400px]:hidden">
+            <SparkIcon size={14} />
+          </span>
+          <span className="hidden min-[1400px]:block">
+            <SparkIcon size={22} />
+          </span>
         </button>
       )}
       {loaded && <AskPanel open={open && (!hidden || !!about)} over={!!about} pageKey={about ?? pageKeyFor(pathname, params)} sent={sent} onTaken={() => setSent(null)} pinned={pinned} onUse={() => setPinned(true)} onClose={close} />}

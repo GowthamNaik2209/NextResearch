@@ -7,8 +7,7 @@ import { pdfSize } from "@/lib/blog/format";
 import { loginHref } from "@/lib/blog/links";
 import { loadCounts } from "./counts-client";
 
-const BTN = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-btn px-5 py-2.5 text-sm font-semibold transition";
-const QUIET = "bg-panel text-ink hover:bg-accent/10";
+const BTN = "btn min-h-11";
 // One page can show the button more than once (the page and the reader pop-up): the start after logging
 // in must happen once per page load, not once per button.
 let autoStarted = false;
@@ -48,14 +47,14 @@ export function DownloadButton({ slug, bytes, quiet = false }: { slug: string; b
 
   if (signedIn === false) {
     return (
-      <Link href={loginHref(slug, { download: true })} className={`${BTN} ${QUIET}`}>
+      <Link href={loginHref(slug, { download: true })} className={BTN}>
         Log in to download
       </Link>
     );
   }
   return (
     // A plain link, not next/link: the route answers with a file, not a page.
-    <a href={href} onClick={() => track("blog_download", { post: slug })} className={`${BTN} ${quiet ? QUIET : "bg-accent text-bg hover:opacity-90"}`}>
+    <a href={href} onClick={() => track("blog_download", { post: slug })} className={quiet ? BTN : `${BTN} btn-solid`}>
       <svg viewBox="0 0 24 24" width={16} height={16} aria-hidden fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" />
       </svg>

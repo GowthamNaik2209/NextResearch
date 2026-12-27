@@ -33,9 +33,9 @@ export default async function CompaniesPage() {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-10 px-5 pt-6 pb-14 sm:py-14">
         <div>
-          <h1 className="font-display text-3xl font-bold text-ink">Companies</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            {companies.length} covered companies, each in the industries and indices it belongs to.
+          <h1 className="font-display text-[34px] font-semibold leading-[1.06] tracking-tight text-ink sm:text-[44px]">Companies</h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+            <span className="num">{companies.length}</span> covered companies, A to Z, each with the industries and indices it belongs to.
           </p>
         </div>
         <CompanyIndex companies={index} />

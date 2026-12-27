@@ -10,7 +10,7 @@ export function ExampleStockSelect({ stocks, value, path = "/baskets/projections
   const [pending, start] = useTransition();
   return (
     <form method="get" action={`${path}#example`} className="flex flex-wrap items-center gap-2">
-      <label htmlFor="t" className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+      <label htmlFor="t" className="text-sm font-semibold text-ink">
         Stock
       </label>
       <select
@@ -21,7 +21,7 @@ export function ExampleStockSelect({ stocks, value, path = "/baskets/projections
           const t = e.target.value;
           start(() => router.replace(`${path}?t=${encodeURIComponent(t)}#example`, { scroll: false }));
         }}
-        className="min-h-10 max-w-full rounded border border-line bg-bg px-2 text-base text-ink sm:text-sm"
+        className="min-h-10 max-w-full rounded-sm border border-line bg-bg px-2 text-base text-ink sm:text-sm"
       >
         {stocks.map((s) => (
           <option key={s.ticker} value={s.ticker}>
@@ -29,11 +29,11 @@ export function ExampleStockSelect({ stocks, value, path = "/baskets/projections
           </option>
         ))}
       </select>
-      <span role="status" className="text-xs text-ink-soft">
+      <span role="status" className="text-[13px]/[18px] text-ink-soft">
         {pending ? "Working it out…" : ""}
       </span>
       <noscript>
-        <button type="submit" className="inline-flex min-h-10 items-center rounded bg-accent px-4 text-sm font-semibold text-bg hover:opacity-90">
+        <button type="submit" className="btn">
           Show
         </button>
       </noscript>

@@ -25,13 +25,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!sector) return NOT_FOUND_METADATA;
   if (sector.stage === "heatmap")
     return {
-      title: `${sector.name} — interactive stock heatmap by industry`,
+      title: `${sector.name}: interactive stock heatmap by industry`,
       description: `Every ${sector.name} stock as a heatmap, grouped by NSE industry, with what-if scenarios and each company's financials.`,
       alternates: { canonical: `/sector/${slug}` },
       ...shareMeta({ title: `${sector.name}: stock heatmap`, line: "Every stock by industry, with what-ifs.", path: `/sector/${slug}`, image: `/sector/${slug}/opengraph-image` }),
     };
   return {
-    title: `${sector.name} — interactive 3D supply-chain explorer`,
+    title: `${sector.name}: interactive 3D supply-chain explorer`,
     description: `Walk through India's ${midSentence(sector.name)} supply chain layer by layer in 3D and open any listed company's financials.`,
     // The overview page is the indexable version of this content; the explorer is a WebGL canvas.
     alternates: { canonical: `/sector/${slug}` },

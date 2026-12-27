@@ -92,7 +92,7 @@ test("timeline: nothing stored gives an empty list", () => {
 test("sectorSeries: the last n fortnights, oldest first, short labels", () => {
   const rows = ["2026-10-15", "2026-10-31", "2026-11-15", "2026-11-30", "2026-12-15"].map((s, i) => ({ periodEnd: d(s), netEquityCr: i * 100 }));
   const s = sectorSeries(rows, 3);
-  assert.deepEqual(s.map((x) => x.label.replace(/[\u2060]/g, "").replace(/\u00a0/g, " ")), ["1–15 Nov", "16–30 Nov", "1–15 Dec"]);
+  assert.deepEqual(s.map((x) => x.label.replace(/[\u2060]/g, "").replace(/\u00a0/g, " ")), ["1-15 Nov", "16-30 Nov", "1-15 Dec"]);
   assert.equal(s[2].netCr, 400);
 });
 

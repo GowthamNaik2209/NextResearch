@@ -622,8 +622,10 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
       <header>
         <div className="title-block">
           <ShortcutLink href="/" shortcut="H" label="Home" className="brand tap-target" style={{ textDecoration: "none" }} aria-label="NextResearch home">
-            <span className="brand-full">NextResearch</span>
-            <span className="brand-mark" aria-hidden>N</span>
+            <span className="brand-full">
+              N<span className="brand-rest">extResearch</span>
+            </span>
+            <span className="brand-dot" aria-hidden />
           </ShortcutLink>
           {/* The sector's own name, as on its overview page and across the site (the authored
               headerTitle strings mixed "EV ANATOMY" with "RARE-EARTH MAGNETS (REPM)"). */}
@@ -642,11 +644,11 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
           <BackLink scope="explore" href={`/sector/${sector.slug}`} label="Overview" className="hdr-btn hdr-btn-primary tap-target" labelClassName="lbl" />
           {isHeatmap ? (
             <div className="status" title="Tiles coloured by each stock's price change">
-              <i /> HEATMAP
+              <i /> Heatmap
             </div>
           ) : (
             <div className="status" title="Drag to orbit · scroll to zoom">
-              <i /> LIVE 3D
+              <i /> Live 3D
             </div>
           )}
         </div>
@@ -657,7 +659,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
             href="/watchlist"
             shortcut="W"
             label="Watchlist"
-            className="tap-target flex h-9 w-9 items-center justify-center rounded-full border border-line bg-panel-2 text-ink-soft hover:border-accent hover:text-danger"
+            className="tap-target flex h-9 w-9 items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10"
             aria-label="Watchlist"
           >
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1077,7 +1079,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 <p className="zdesc">{scenario.story}</p>
                 <div>
                   <div className="chart-label">{isHeatmap ? "Industries touched" : "Layers touched"}</div>
-                  <div className="chips" style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 5 }}>
+                  <div className="chips" style={{ marginTop: 4 }}>
                     {scenarioZones.map((z) => (
                       <button key={z.zone} className="scn-row" onClick={() => handleSelectZone(z.zone)}>
                         <span>
@@ -1093,7 +1095,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                 </div>
                 <div>
                   <div className="chart-label">Listed companies most exposed</div>
-                  <div style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 5 }}>
+                  <div className="chips" style={{ marginTop: 4 }}>
                     {scenarioCos.slice(0, 10).map((c) => (
                       <button
                         key={c.key}

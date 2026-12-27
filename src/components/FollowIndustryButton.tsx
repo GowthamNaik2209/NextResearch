@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
-import { actionClass } from "@/components/charts/action-class";
 
 // "Follow industry" on an industry / policy / index page, and the unfollow on /watchlist. A follow
 // brings the module's headlines into /watchlist's news. The state is shared the way the watchlist
@@ -144,7 +143,15 @@ function clearPending() {
 
 const LABEL: Record<Word, string> = { industry: "Follow industry", policy: "Follow policy", index: "Follow index" };
 
-export function FollowIndustryButton({ slug, name, word, next }: { slug: string; name: string; word: Word; /** Where sign up / log in return to; default this page. A button in a sheet that is closed on return sends them to the industry page, where a button finishes the follow. */ next?: string }) {
+// "button": the outlined button (the phone sheet, any toolbar). "link": an underlined text action, for
+// the industry page's row of links under its title, where it reads "Follow" / "Following".
+type Look = "button" | "link";
+const LOOK: Record<Look, { base: string; on: string }> = {
+  button: { base: "btn flex-none", on: " bg-accent/15 font-semibold" },
+  link: { base: "inline-flex min-h-10 flex-none items-center gap-1.5 font-medium underline decoration-1 underline-offset-4 hover:text-accent", on: " font-semibold" },
+};
+
+export function FollowIndustryButton({ slug, name, word, next, look = "button" }: { slug: string; name: string; word: Word; /** Where sign up / log in return to; default this page. A button in a sheet that is closed on return sends them to the industry page, where a button finishes the follow. */ next?: string; look?: Look }) {
   const [, setTick] = useState(0);
   const [busy, setBusy] = useState(false);
   const [needsAuth, setNeedsAuth] = useState(false);
@@ -205,12 +212,12 @@ export function FollowIndustryButton({ slug, name, word, next }: { slug: string;
         aria-busy={busy || loading || undefined}
         aria-disabled={loading || undefined}
         title={on ? `Stop following ${name}` : `Show ${name} news on your watchlist`}
-        className={actionClass(false, on) + " flex-none gap-1.5" + (busy || loading ? " cursor-wait opacity-60" : "")}
+        className={LOOK[look].base + (on ? LOOK[look].on : "") + (busy || loading ? " cursor-wait opacity-60" : "")}
       >
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="flex-none">
           {on ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 5v14M5 12h14" />}
         </svg>
-        <span>{on ? "Following" : LABEL[word]}</span>
+        <span>{on ? "Following" : look === "link" ? "Follow" : LABEL[word]}</span>
       </button>
       {needsAuth && <FollowPrompt slug={slug} name={name} word={word} next={next} onClose={() => setNeedsAuth(false)} />}
       {toast > 0 && <FollowedToast key={toast} name={name} onDone={hideToast} />}
@@ -224,9 +231,9 @@ function FollowedToast({ name, onDone }: { name: string; onDone: () => void }) {
     return () => clearTimeout(t);
   }, [onDone]);
   return createPortal(
-    <div role="status" className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-xl border border-line bg-panel px-4 py-3 text-sm text-ink shadow-2xl">
+    <div role="status" className="nr-toast fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-[300] mx-auto flex max-w-sm items-center gap-3 rounded-sm border border-ink bg-bg px-4 py-3 text-sm text-ink">
       <span className="min-w-0 flex-1">Following {name}: its news now shows on your watchlist</span>
-      <Link href="/watchlist" className="tap-target flex-none font-semibold text-accent hover:underline">
+      <Link href="/watchlist" className="tap-target flex-none font-semibold underline underline-offset-4 hover:text-accent">
         View
       </Link>
     </div>,
@@ -256,21 +263,21 @@ function FollowPrompt({ slug, name, word, next, onClose }: { slug: string; name:
   };
   return createPortal(
     <div className="fixed inset-0 z-[300] flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="follow-prompt-title" className="w-full max-w-sm rounded-2xl border border-line bg-panel p-5 text-ink shadow-2xl">
-        <h2 id="follow-prompt-title" className="font-display text-base font-bold">
+      <div role="dialog" aria-modal="true" aria-labelledby="follow-prompt-title" className="w-full max-w-sm rounded-sm border border-line border-t-2 border-t-ink bg-bg p-5 text-ink">
+        <h2 id="follow-prompt-title" className="font-display text-xl font-semibold leading-tight">
           Follow {name}
         </h2>
         <p className="mt-1.5 text-sm text-ink-soft">
           Create a free account and this {word}&rsquo;s news shows on your watchlist, beside the companies you save. We&rsquo;ll bring you straight back here.
         </p>
         <div className="mt-4 flex flex-col gap-2">
-          <Link ref={firstRef} href={`/signup${q}`} onClick={go("follow_prompt")} className="rounded-lg border border-accent bg-accent px-3 py-2.5 text-center text-sm font-semibold text-bg hover:opacity-90">
+          <Link ref={firstRef} href={`/signup${q}`} onClick={go("follow_prompt")} className="btn btn-solid min-h-11">
             Create free account
           </Link>
-          <Link href={`/login${q}`} onClick={() => rememberPending(slug)} className="rounded-lg border border-btn bg-panel-2 px-3 py-2.5 text-center text-sm font-semibold text-ink hover:bg-accent/10">
+          <Link href={`/login${q}`} onClick={() => rememberPending(slug)} className="btn min-h-11">
             I already have an account
           </Link>
-          <button type="button" onClick={onClose} className="rounded-lg border border-btn px-3 py-2 text-sm text-ink-soft hover:bg-accent/10">
+          <button type="button" onClick={onClose} className="btn min-h-11 text-ink-soft">
             Not now
           </button>
         </div>

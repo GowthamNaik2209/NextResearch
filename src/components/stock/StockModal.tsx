@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
-import { WatchlistButton } from "@/components/sector-explorer/WatchlistButton";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { SectorSupplier } from "@/lib/sector-content";
 import type { StockApi, StockTab } from "./types";
 import { freshQuote, mergeStats } from "./merge";
@@ -12,42 +13,49 @@ import { SummaryView } from "./SummaryView";
 import { NewsView } from "./NewsView";
 import { FundamentalsView } from "./FundamentalsView";
 import { IntelligenceView } from "./IntelligenceView";
-import { NrMark } from "@/components/NrMark";
+import { SaveToWatchlist } from "./SaveToWatchlist";
 import { BackToChartButton, BacktestButton } from "./BacktestButtons";
 import { onFullEntry, useFullView } from "./useFullView";
+import { chainRows, homeChain, sectorOfPath } from "./chains";
+import { SectionHead, ShareMarks } from "./parts";
 import { track } from "@/lib/analytics";
 import { popUpGone } from "@/components/assistant/ask-bus";
 
 // lightweight-charts is only needed once someone opens the Chart tab.
 const ChartView = dynamic(() => import("./ChartView").then((m) => m.ChartView), {
   ssr: false,
-  loading: () => <p className="p-6 text-sm text-ink-soft">Loading chart…</p>,
+  loading: () => <p className="py-6 text-sm text-ink-soft">Loading chart…</p>,
 });
 // The full-screen Backtest view (basket panels and charts) loads only when it is opened.
 const StockBacktest = dynamic(() => import("./StockBacktest").then((m) => m.StockBacktest), {
   ssr: false,
-  loading: () => <p className="p-6 text-sm text-ink-soft">Loading past performance…</p>,
+  loading: () => <p className="py-6 text-sm text-ink-soft">Loading past performance…</p>,
 });
 
-const TABS: { id: StockTab; label: string }[] = [
+// `name`: what a screen reader hears for the tab (the Intel tab's full name).
+const TABS: { id: StockTab; label: string; name?: string }[] = [
   { id: "summary", label: "Summary" },
   { id: "chart", label: "Chart" },
   { id: "news", label: "News" },
   { id: "fundamentals", label: "Fundamentals" },
-  { id: "intelligence", label: "NextResearch Intel" },
+  { id: "intelligence", label: "Intel Beta", name: "NextResearch Intel Beta" },
 ];
 
-// The Intelligence tab carries the N mark and the short name "Intel" on every screen (the mark says
-// NextResearch); screen readers get the full name from the tab's aria-label.
-function TabLabel({ id, label, selected }: { id: StockTab; label: string; selected: boolean }) {
-  if (id !== "intelligence") return <>{label}</>;
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <NrMark inverted={selected} className="h-4 w-4 rounded-[4px] text-[10px] sm:h-[18px] sm:w-[18px] sm:text-[11px]" />
-      Intel
-    </span>
-  );
-}
+/**
+ * Where the pop-up was opened from, when that is a list of companies (OpenStockCard): its place in
+ * the list and the way to the company before and after it, without closing the pop-up.
+ */
+export type StockNav = {
+  /** The sector page it was opened on, when the opener names one. */
+  sector?: string;
+  /** Place in the list, from 1. */
+  index: number;
+  total: number;
+  onPrev?: () => void;
+  onNext?: () => void;
+  /** The next company's record is on its way. */
+  busy?: boolean;
+};
 
 type Props = {
   ticker: string;
@@ -56,108 +64,196 @@ type Props = {
   apiLoading: boolean;
   initialTab: StockTab;
   onClose: () => void;
+  nav?: StockNav;
 };
 
-// Full-screen pop-up: blurred, dimmed backdrop with a raised card that tilts in
-// (CSS .nr-pop in globals.css). Full-bleed sheet on phones, centred card on
-// larger screens. Closes via the ✕ button, Esc, or a click on the backdrop.
-export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onClose }: Props) {
+const PAD = "px-4 sm:px-8";
+const CHAINS_ID = "stock-chains";
+
+// The stock pop-up: a white sheet over the dimmed page (the whole screen on a phone). The top row
+// (where it was opened from, previous / next, Close) stays put; under it the name and price, the
+// role strip, the text tabs (which stick while their view scrolls) and the open tab's view scroll
+// together. Closes via Close, Esc, or a click on the backdrop.
+export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onClose, nav }: Props) {
   // Reopened on a full view's history entry (Forward, or a reload there): its Back lands on the chart.
   const [tab, setTab] = useState<StockTab>(() => (onFullEntry() ? "chart" : initialTab));
   const f = supplier.f;
   const stats = mergeStats(f, api);
+  const quote = freshQuote(api?.quote);
   // Backtest & project (Chart tab) opens the full-screen view; its Back returns to the chart.
   const fv = useFullView(onClose, { restore: true });
   // Funnel: the pop-up opened, then each other tab looked at.
   useEffect(() => track("view_stock", { ticker }), [ticker]);
   useEffect(() => popUpGone, []);
   const full = fv.full && supplier.listed;
+  const pathname = usePathname();
+  const rows = chainRows(api?.footprint);
+  const home = homeChain(rows, nav?.sector ?? sectorOfPath(pathname));
+  const others = home && !home.isIndex ? rows.chains.length - 1 : 0;
+  const scroller = useRef<HTMLDivElement>(null);
+  const tabRow = useRef<HTMLDivElement>(null);
+
+  const openTab = (id: StockTab) => {
+    if (id !== tab) track("view_stock_tab", { ticker, tab: id });
+    setTab(id);
+  };
+  // The open tab is kept in view in its own row (on a phone the row scrolls sideways).
+  useEffect(() => {
+    tabRow.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab]);
+  // "N other supply chains" in the role strip: the Summary's table of them.
+  const showChains = () => {
+    setTab("summary");
+    window.setTimeout(() => document.getElementById(CHAINS_ID)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+  const homeHref = home ? `/sector/${home.row.slug}` : "";
 
   return (
     <ModalShell label={full ? `${supplier.name} past performance` : `${supplier.name} details`} onClose={fv.close} full={full}>
       {(closeRef) => (
       <>
-        <div className={"flex flex-none items-start gap-3 border-b border-line bg-panel px-4 pt-4 sm:px-6 sm:pt-5 " + (full ? "pb-3 sm:pb-4" : "pb-0")}>
-          {full && <BackToChartButton onClick={fv.exit} />}
-          {/* Phones: a grid, so the heart sits beside the name and the ticker line below has the full
-              width (beside the ticker, a wide price left the ticker too little room and the heart covered
-              it). Wider: the labelled Watch pill sits on the ticker line, so it doesn't squeeze the name. */}
-          <div className="min-w-0 flex-1 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-start max-sm:gap-x-2">
-            {/* Long names wrap rather than being cut ("Samvardhana Motherson…"): the price and ✕ leave
-                the name ~180px on a phone, so no line clamp. */}
-            {/* The full view on a phone also holds Back: the scrip ("GRSE") is the title there, so a long
-                name can't wrap to three lines; the name sits under it, cut to fit. */}
-            <h2 className="min-w-0 break-words font-display text-base font-bold leading-snug sm:text-xl">
-              {full ? (
-                <>
-                  <span className="sm:hidden">{ticker}</span>
+        <div className={"flex flex-none items-center gap-2 border-b border-line bg-bg py-2 pl-4 pr-2 sm:gap-3 sm:pl-8 sm:pr-3"}>
+          {full ? (
+            <>
+              <BackToChartButton onClick={fv.exit} />
+              {/* A phone has little room beside Back and Close: the scrip is the title there, the name under it, cut to fit. */}
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-display text-lg font-semibold leading-tight tracking-tight sm:text-xl">
+                  <span className="num sm:hidden">{ticker}</span>
                   <span className="max-sm:hidden">{supplier.name}</span>
-                </>
-              ) : (
-                supplier.name
-              )}
-            </h2>
-            <div className="mt-1 flex items-center gap-2 max-sm:contents">
-              {/* The ticker never truncates; only the role gives way to the Watch pill. */}
-              <p className="flex min-w-0 text-xs text-ink-soft max-sm:col-span-2 max-sm:mt-1">
-                {full && <span className="min-w-0 truncate sm:hidden">{supplier.name}</span>}
-                <span className={"flex-none font-mono" + (full ? " max-sm:hidden" : "")}>{supplier.listed ? `${freshQuote(api?.quote)?.exchange ?? "NSE"}: ${ticker}` : "Unlisted"}</span>
-                <span className="hidden min-w-0 truncate sm:inline">&nbsp;· {supplier.role}</span>
+                </h2>
+                <p className="truncate text-[13px] text-ink-soft sm:hidden">{supplier.name}</p>
+              </div>
+              <div className="max-sm:hidden">
+                <PriceTag price={stats.price} quote={quote} size="sm" closeDay={stats.closeDay} close1d={stats.close1d} />
+              </div>
+              <SaveToWatchlist ticker={ticker} name={supplier.name} short className="btn-sm" />
+            </>
+          ) : (
+            <>
+              <p className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug text-ink-soft sm:text-[15px]">
+                {home ? (
+                  <>
+                    <Link
+                      href={homeHref}
+                      // Already on that page: the link closes the pop-up, as Close does.
+                      onClick={(e) => {
+                        if (pathname !== homeHref || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        fv.close();
+                      }}
+                      className="font-medium text-ink underline underline-offset-2 hover:text-accent"
+                    >
+                      {home.row.name}
+                    </Link>{" "}
+                    &rsaquo; {home.row.steps.join(", ")}
+                  </>
+                ) : supplier.listed ? (
+                  <span className="num">{ticker}</span>
+                ) : (
+                  "Unlisted company"
+                )}
+                {nav && nav.total > 1 && (
+                  <span className="num whitespace-nowrap">
+                    {" "}
+                    &middot; {nav.index} of {nav.total} in this list
+                  </span>
+                )}
               </p>
-              <span className="flex-none max-sm:col-start-2 max-sm:row-start-1 max-sm:-mt-1.5">
-                <WatchlistButton ticker={ticker} name={supplier.name} variant="pill" />
-              </span>
-            </div>
-          </div>
-          {/* A phone's header in the full view also holds Back: the price gives way so the name keeps its room. */}
-          {supplier.listed && (
-            <div className={full ? "max-sm:hidden" : undefined}>
-              <PriceTag price={stats.price} quote={freshQuote(api?.quote)} closeDay={stats.closeDay} close1d={stats.close1d} />
+              {nav && nav.total > 1 && (
+                <>
+                  <StepButton dir="prev" onClick={nav.onPrev} busy={nav.busy} />
+                  <StepButton dir="next" onClick={nav.onNext} busy={nav.busy} />
+                </>
+              )}
+            </>
+          )}
+          <CloseButton closeRef={closeRef} onClose={fv.close} label />
+        </div>
+
+        <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {!full && (
+            <header className={"flex flex-wrap justify-between gap-x-12 gap-y-5 pb-6 pt-6 sm:pt-7 " + PAD}>
+              <div className="flex min-w-0 flex-[1_1_460px] flex-col gap-2.5">
+                {/* Long names wrap ("Samvardhana Motherson International"): never cut. */}
+                <h2 className="break-words font-display text-[30px] font-semibold leading-[1.08] tracking-tight text-balance text-ink sm:text-[40px]">{supplier.name}</h2>
+                <p className="text-sm text-ink-soft sm:text-[15px]">
+                  {supplier.listed ? (
+                    <>
+                      <span className="num">{ticker}</span> &middot; {quote?.exchange ?? "NSE"} &middot; Listed
+                    </>
+                  ) : (
+                    "Unlisted"
+                  )}
+                </p>
+                <p className="max-w-[600px] text-base leading-normal text-pretty text-ink sm:text-lg">{supplier.role}</p>
+              </div>
+              <div className="flex min-w-0 flex-[0_1_300px] flex-col gap-4">
+                {supplier.listed && <PriceTag price={stats.price} quote={quote} size="lg" closeDay={stats.closeDay} close1d={stats.close1d} />}
+                <div className="flex flex-wrap gap-2.5">
+                  <SaveToWatchlist ticker={ticker} name={supplier.name} />
+                </div>
+              </div>
+            </header>
+          )}
+
+          {!full && supplier.listed && home && (
+            <dl className={"flex flex-wrap gap-x-11 gap-y-3 bg-panel py-4 text-[15px] " + PAD}>
+              <div className="min-w-0">
+                <dt className="text-ink-soft">{home.fromHere ? (home.isIndex ? "Its group here" : "Where it earns here") : home.isIndex ? `In the ${home.row.name}` : `In ${home.row.name}`}</dt>
+                <dd className="font-semibold text-ink">{home.row.steps.join(", ")}</dd>
+              </div>
+              {home.row.roles.length > 0 && (
+                <div>
+                  <dt className="text-ink-soft">Role</dt>
+                  <dd className="font-semibold text-ink">{home.row.roles.join(", ")}</dd>
+                </div>
+              )}
+              {home.row.strength && (
+                <div>
+                  <dt className="text-ink-soft">Share of its business</dt>
+                  <dd className="font-semibold text-ink">
+                    <ShareMarks strength={home.row.strength} />
+                  </dd>
+                </div>
+              )}
+              {others > 0 && (
+                <div>
+                  <dt className="text-ink-soft">Also earns in</dt>
+                  <dd>
+                    <button type="button" onClick={showChains} className="tap-y font-semibold text-ink underline underline-offset-2 hover:text-accent">
+                      {others} other supply chain{others > 1 ? "s" : ""}
+                    </button>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+
+          {supplier.listed && !full && (
+            // The tabs stay in view while their view scrolls under them. On a phone they scroll sideways in
+            // their own row, and the Chart tab's Performance button takes a row of its own below them.
+            <div className={"sticky top-0 z-10 flex flex-wrap items-end gap-x-4 border-b border-line bg-bg pt-1 " + PAD}>
+              <div ref={tabRow} role="tablist" aria-label="Company views" className="-mb-px flex min-w-0 flex-1 gap-x-6 overflow-x-auto [scrollbar-width:none] max-sm:basis-full sm:gap-x-7">
+                {TABS.map((t) => (
+                  <button key={t.id} type="button" role="tab" aria-label={t.name} aria-selected={tab === t.id} onClick={() => openTab(t.id)} className="tab flex-none min-h-11">
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              {tab === "chart" && <BacktestButton variant="tab" onClick={fv.enter} />}
             </div>
           )}
-          <CloseButton closeRef={closeRef} onClose={fv.close} />
-        </div>
 
-        {supplier.listed && !full && (
-        // On a phone the five tabs take the row (tighter pills there, so it never scrolls) and the Chart
-        // tab's Performance button wraps to a row of its own below them.
-        <div className="flex flex-none items-center gap-1.5 border-b border-line bg-panel px-1.5 py-2 max-sm:flex-wrap sm:gap-2 sm:px-4">
-        <div role="tablist" aria-label="Stock details" className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto max-sm:basis-full sm:gap-1">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-label={t.label}
-              aria-selected={tab === t.id}
-              onClick={() => {
-                if (t.id !== tab) track("view_stock_tab", { ticker, tab: t.id });
-                setTab(t.id);
-              }}
-              className={
-                // The pill style is the reference for stock tabs elsewhere (explorer card). tap-target
-                // grows the pill's hit area to 40px; touch screens (incl. tablets on sm sizing) also
-                // get a 40px-tall pill so the visible target matches.
-                "tap-target flex-none rounded-full px-2 py-1 text-xs font-semibold transition-colors min-[400px]:px-2.5 sm:px-4 sm:py-1.5 sm:text-sm pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center " +
-                (tab === t.id ? "bg-accent text-bg" : "text-ink-soft hover:bg-panel-2 hover:text-ink")
-              }
-            >
-              <TabLabel id={t.id} label={t.label} selected={tab === t.id} />
-            </button>
-          ))}
-        </div>
-        {tab === "chart" && <BacktestButton variant="tab" onClick={fv.enter} />}
-        </div>
-        )}
-
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
-          {!supplier.listed && <UnlistedView supplier={supplier} />}
-          {full && <StockBacktest ticker={ticker} name={supplier.name} />}
-          {supplier.listed && !full && tab === "summary" && <SummaryView ticker={ticker} supplier={supplier} api={api} loading={apiLoading} showNarrative />}
-          {supplier.listed && !full && tab === "chart" && <ChartView ticker={ticker} quote={freshQuote(api?.quote)} />}
-          {supplier.listed && !full && tab === "news" && <NewsView ticker={ticker} name={supplier.name} supplier={supplier} api={api} />}
-          {supplier.listed && !full && tab === "fundamentals" && <FundamentalsView supplier={supplier} api={api} loading={apiLoading} />}
-          {supplier.listed && !full && tab === "intelligence" && <IntelligenceView ticker={ticker} name={supplier.name} />}
+          <div className={"pb-8 pt-6 sm:pt-7 " + PAD}>
+            {!supplier.listed && <UnlistedView supplier={supplier} />}
+            {full && <StockBacktest key={ticker} ticker={ticker} name={supplier.name} />}
+            {supplier.listed && !full && tab === "summary" && <SummaryView ticker={ticker} supplier={supplier} api={api} loading={apiLoading} showNarrative onOpenTab={openTab} chainsId={CHAINS_ID} bleed />}
+            {supplier.listed && !full && tab === "chart" && <ChartView key={ticker} ticker={ticker} quote={quote} />}
+            {supplier.listed && !full && tab === "news" && <NewsView ticker={ticker} name={supplier.name} supplier={supplier} api={api} />}
+            {supplier.listed && !full && tab === "fundamentals" && <FundamentalsView supplier={supplier} api={api} loading={apiLoading} />}
+            {supplier.listed && !full && tab === "intelligence" && <IntelligenceView key={ticker} ticker={ticker} name={supplier.name} />}
+          </div>
         </div>
       </>
       )}
@@ -165,12 +261,30 @@ export function StockModal({ ticker, supplier, api, apiLoading, initialTab, onCl
   );
 }
 
+/** The company before or after this one in the list the pop-up was opened from. */
+function StepButton({ dir, onClick, busy }: { dir: "prev" | "next"; onClick?: () => void; busy?: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!onClick}
+      aria-busy={busy || undefined}
+      aria-label={dir === "prev" ? "Previous company in this list" : "Next company in this list"}
+      className="btn h-10 w-10 flex-none px-0 sm:h-11 sm:w-11"
+    >
+      <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d={dir === "prev" ? "M15 18l-6-6 6-6" : "M9 6l6 6-6 6"} />
+      </svg>
+    </button>
+  );
+}
+
 const noopSubscribe = () => () => {};
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-// Blurred backdrop + raised card, scroll lock, Esc / backdrop-click to close, focus on ✕, Tab kept
-// inside the card, and focus handed back to whatever opened it on close.
+// Dimmed backdrop + raised sheet, scroll lock, Esc / backdrop-click to close, focus on Close, Tab kept
+// inside the sheet, and focus handed back to whatever opened it on close.
 // `full`: the whole screen on every size (the full-screen Backtest view), not the centred card.
 export function ModalShell({
   label,
@@ -229,7 +343,7 @@ export function ModalShell({
 
   return createPortal(
     <div
-      className={"nr-pop-backdrop fixed inset-0 z-[200] flex items-stretch justify-center " + (full ? "" : "sm:items-center sm:p-8")}
+      className={"nr-pop-backdrop fixed inset-0 z-[200] flex items-stretch justify-center " + (full ? "" : "sm:items-center sm:p-6")}
       onMouseDown={(e) => {
         if (e.target !== e.currentTarget) return;
         // Without preventDefault the press goes on to focus <body>, undoing the focus handed back on close.
@@ -242,7 +356,7 @@ export function ModalShell({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={"nr-pop-card flex h-full w-full flex-col overflow-hidden border border-line bg-bg text-ink " + (full ? "" : "sm:h-[min(88vh,860px)] sm:max-w-[1040px] sm:rounded-3xl")}
+        className={"nr-pop-card flex h-full w-full flex-col overflow-hidden bg-bg text-ink " + (full ? "" : "sm:h-[min(94vh,1040px)] sm:max-w-[1080px]")}
       >
         {children(closeRef)}
       </div>
@@ -251,16 +365,18 @@ export function ModalShell({
   );
 }
 
-export function CloseButton({ closeRef, onClose }: { closeRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void }) {
+/** Close, top right of every pop-up. `label`: with the word beside the cross, where the row has room (not on a phone). */
+export function CloseButton({ closeRef, onClose, label = false }: { closeRef: React.RefObject<HTMLButtonElement | null>; onClose: () => void; label?: boolean }) {
   return (
     <button
       ref={closeRef}
       type="button"
       onClick={onClose}
       aria-label="Close"
-      className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:bg-accent/10 hover:text-ink"
+      className={"flex h-10 flex-none items-center justify-center gap-1.5 rounded-sm text-[15px] font-semibold text-ink hover:bg-accent/10 sm:h-11 " + (label ? "w-10 sm:w-auto sm:px-3" : "w-10 border border-btn sm:w-11")}
     >
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      {label && <span className="max-sm:hidden">Close</span>}
+      <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
         <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
@@ -273,27 +389,23 @@ export function CloseButton({ closeRef, onClose }: { closeRef: React.RefObject<H
  * nothing for a few seconds on a cold server.
  */
 export function StockModalSkeleton({ ticker, onClose }: { ticker: string; onClose: () => void }) {
-  const bar = "animate-pulse rounded bg-panel-2";
+  const bar = "animate-pulse bg-panel-2";
   return (
     <ModalShell label={`Loading ${ticker}`} onClose={onClose}>
       {(closeRef) => (
         <>
-          <div className="flex flex-none items-start gap-3 border-b border-line bg-panel px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
-            <div className="min-w-0 flex-1">
-              <div className={bar + " h-6 w-48"} />
-              <p className="mt-1.5 font-mono text-xs text-ink-soft">NSE: {ticker}</p>
-            </div>
-            <CloseButton closeRef={closeRef} onClose={onClose} />
+          <div className="flex flex-none items-center gap-2 border-b border-line bg-bg py-2 pl-4 pr-2 sm:pl-8 sm:pr-3">
+            <p className="num min-w-0 flex-1 text-sm text-ink-soft sm:text-[15px]">{ticker}</p>
+            <CloseButton closeRef={closeRef} onClose={onClose} label />
           </div>
-          <div aria-busy="true" className="flex flex-col gap-3 px-4 py-5 sm:px-6">
-            <p className="text-sm text-ink-soft">Loading {ticker}…</p>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-              {Array.from({ length: 10 }, (_, i) => (
-                <div key={i} className={bar + " h-12"} />
-              ))}
-            </div>
-            <div className={bar + " h-28"} />
+          <div aria-busy="true" className={"flex flex-col gap-5 pb-8 pt-7 " + PAD}>
+            <div className={bar + " h-10 w-64 max-w-full"} />
+            <p className="text-[15px] text-ink-soft">Loading {ticker}…</p>
             <div className={bar + " h-16"} />
+            <div className="grid gap-x-14 gap-y-5 md:grid-cols-2">
+              <div className={bar + " h-56"} />
+              <div className={bar + " h-56"} />
+            </div>
           </div>
         </>
       )}
@@ -305,25 +417,24 @@ export function StockModalSkeleton({ ticker, onClose }: { ticker: string; onClos
 function FactList({ title, items }: { title: string; items?: string[] }) {
   if (!items || items.length === 0) return null;
   return (
-    <div>
-      <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{title}</div>
-      <ul className="mt-1.5 list-disc space-y-1.5 pl-4 text-[13px] leading-relaxed text-ink">
+    <section className="flex flex-col gap-2.5">
+      <SectionHead>{title}</SectionHead>
+      <ul className="flex list-disc flex-col gap-2 pl-5 text-[15px] leading-relaxed text-ink sm:text-base">
         {items.map((i) => (
           <li key={i}>{i}</li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
 function UnlistedView({ supplier }: { supplier: SectorSupplier }) {
   return (
-    <div className="flex flex-col gap-5">
-      <p className="text-sm text-ink-soft">{supplier.role}</p>
-      <FactList title="Strengths" items={supplier.strengths} />
-      <FactList title="Risks" items={supplier.risks} />
+    <div className="flex max-w-3xl flex-col gap-7">
+      <FactList title="What works for it" items={supplier.strengths} />
+      <FactList title="What to watch" items={supplier.risks} />
       <FactList title="Notes" items={supplier.notes} />
-      <p className="border-t border-dashed border-line pt-2 text-[10.5px] text-ink-soft">Compiled from public reporting — not exchange-listed.</p>
+      <p className="text-sm text-ink-soft">Compiled from public reporting. Not listed on an exchange, so there is no price or market data.</p>
     </div>
   );
 }

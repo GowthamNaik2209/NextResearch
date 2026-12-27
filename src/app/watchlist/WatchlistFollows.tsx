@@ -42,8 +42,8 @@ export function FollowedChips({ follows }: { follows: FollowedSector[] }) {
         {follows.map((f) => {
           const on = still.has(f.slug);
           return (
-            <li key={f.slug} className={"flex min-h-9 items-center rounded-full border border-btn bg-panel text-sm " + (on ? "" : "opacity-60")}>
-              <Link href={`/sector/${f.slug}`} className={"py-1.5 pl-3.5 pr-2 font-semibold text-ink hover:text-accent " + (on ? "" : "line-through")}>
+            <li key={f.slug} className={"flex min-h-9 items-center rounded-sm border border-btn bg-bg text-sm " + (on ? "" : "opacity-60")}>
+              <Link href={`/sector/${f.slug}`} className={"py-1.5 pl-3 pr-2 font-semibold text-ink hover:underline " + (on ? "" : "line-through")}>
                 {f.name}
               </Link>
               <button
@@ -51,7 +51,7 @@ export function FollowedChips({ follows }: { follows: FollowedSector[] }) {
                 onClick={() => act(f.slug, !on)}
                 aria-busy={busy.has(f.slug) || undefined}
                 aria-label={on ? `Unfollow ${f.name}` : `Follow ${f.name} again`}
-                className="tap-target mr-1 rounded-full px-2 py-1 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
+                className="tap-target mr-1 px-2 py-1 text-[13px]/[18px] text-ink-soft hover:bg-accent/10 hover:text-ink"
               >
                 {on ? "✕" : "Undo"}
               </button>
@@ -60,11 +60,11 @@ export function FollowedChips({ follows }: { follows: FollowedSector[] }) {
         })}
       </ul>
       {dropped > 0 && (
-        <p className="mt-2 text-[11px] text-ink-soft">
+        <p className="mt-2 text-[13px] text-ink-soft">
           News from the {dropped === 1 ? "industry" : "industries"} you just unfollowed drops off when the page reloads.
         </p>
       )}
-      {failed && <p role="alert" className="mt-2 text-xs text-danger">Couldn&rsquo;t save that change. Try again in a moment.</p>}
+      {failed && <p role="alert" className="mt-2 text-[13px]/[18px] text-danger">Couldn&rsquo;t save that change. Try again in a moment.</p>}
     </div>
   );
 }

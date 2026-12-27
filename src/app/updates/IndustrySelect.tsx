@@ -16,11 +16,11 @@ export function IndustrySelect({ options, active, view, period }: { options: Opt
   const groups = (["Industries", "Policies", "Indices"] as const).map((g) => [g, options.filter((o) => o.group === g)] as const).filter(([, os]) => os.length > 0);
 
   return (
-    <form method="get" action="/updates" className="min-w-0 flex-[1_1_9rem] sm:max-w-sm">
+    <form method="get" action="/updates" className="flex w-full min-w-0 flex-col gap-1.5 sm:w-auto sm:min-w-[17rem] sm:max-w-sm">
       {view !== "news" && <input type="hidden" name="view" value={view} />}
       {period && period !== DEFAULT_PERIOD && <input type="hidden" name="period" value={period} />}
-      <label htmlFor="sector" className="sr-only">
-        Industry
+      <label htmlFor="sector" className="text-sm text-ink-soft">
+        Industry, policy or index
       </label>
       <select
         id="sector"
@@ -31,12 +31,9 @@ export function IndustrySelect({ options, active, view, period }: { options: Opt
           const sector = e.target.value || undefined;
           start(() => router.replace(updatesHref({ sector, view, period }), { scroll: false }));
         }}
-        className={
-          "h-10 w-full cursor-pointer appearance-none truncate rounded-full border border-line bg-panel pl-4 pr-9 text-base font-semibold text-ink hover:border-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:text-sm " +
-          (pending ? "opacity-70" : "")
-        }
+        className={"h-[46px] w-full cursor-pointer truncate rounded-sm border border-ink bg-bg pl-3 text-base text-ink hover:border-accent " + (pending ? "opacity-70" : "")}
       >
-        <option value="">All themes and indices</option>
+        <option value="">All industries and indices</option>
         {groups.map(([g, os]) => (
           <optgroup key={g} label={g}>
             {os.map((o) => (
@@ -48,7 +45,7 @@ export function IndustrySelect({ options, active, view, period }: { options: Opt
         ))}
       </select>
       <noscript>
-        <button type="submit" className="mt-2 inline-flex min-h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-bg">
+        <button type="submit" className="btn btn-sm mt-1 self-start">
           Show
         </button>
       </noscript>

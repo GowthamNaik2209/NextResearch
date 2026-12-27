@@ -8,7 +8,6 @@ import { useStockData } from "@/components/stock/useStockData";
 import { mergeStats } from "@/components/stock/merge";
 import type { StockTab } from "@/components/stock/types";
 import { PriceTag } from "@/components/stock/PriceTag";
-import { NrMark } from "@/components/NrMark";
 import { SummaryView } from "@/components/stock/SummaryView";
 import { StockModal } from "@/components/stock/StockModal";
 
@@ -54,7 +53,7 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
           </button>
         )}
         <div className="supplier-head-title">
-          <h3 style={{ fontSize: 14.5 }}>
+          <h3 style={{ fontSize: 18 }}>
             {supplier.name}
             {supplier.listed && (
               <>
@@ -81,12 +80,12 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
           {/* PriceTag labels the price itself: "live · <time>" from a fresh quote, else the last
               stored close with its day ("close · 8 Dec", from the price store). */}
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] text-ink-soft">{api?.quote ? api.quote.exchange : "Price"}</span>
+            <span className="text-[13px] text-ink-soft">{api?.quote ? api.quote.exchange : "Price"}</span>
             <PriceTag price={stats.price} quote={api?.quote ?? null} size="sm" closeDay={stats.closeDay} close1d={stats.close1d} />
           </div>
-          {/* Same pill bar as the stock pop-up's tabs. The card itself shows the summary, so that
-              pill is the lit one; every pill opens the full pop-up on its tab. */}
-          <div role="group" aria-label="Open stock details" className="flex gap-1">
+          {/* The stock pop-up's tabs. The card itself shows the summary, so that tab is the open
+              one; every tab opens the full pop-up on it. */}
+          <div role="group" aria-label="Open stock details" className="flex gap-x-3.5 overflow-x-auto border-b border-line [scrollbar-width:none]">
             {TABS.map((t) => {
               const current = t.id === "summary";
               return (
@@ -97,19 +96,9 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
                   aria-current={current || undefined}
                   title={t.id === "intelligence" ? "Open NextResearch Intel in the stock pop-up" : `Open ${t.label.toLowerCase()} in the stock pop-up`}
                   onClick={() => setOpenTab(t.id)}
-                  className={
-                    "flex-auto whitespace-nowrap rounded-full border px-2 py-1.5 text-xs font-semibold transition-colors pointer-coarse:min-h-10 " +
-                    (current ? "border-accent bg-accent text-bg" : "border-btn text-ink-soft hover:bg-accent/10 hover:text-ink")
-                  }
+                  className="tab flex-none cursor-pointer"
                 >
-                  {t.id === "intelligence" ? (
-                    <span className="inline-flex items-center justify-center gap-1">
-                      <NrMark className="h-3.5 w-3.5 rounded-[3px] text-[9px]" />
-                      {t.label}
-                    </span>
-                  ) : (
-                    t.label
-                  )}
+                  {t.label}
                 </button>
               );
             })}
@@ -155,7 +144,7 @@ export function SupplierDetail({ sector, supplierKey, zoneSuppliers, onSelectSup
               </div>
             ) : null;
           })()}
-          <p className="source-line">Compiled from public reporting — not exchange-listed.</p>
+          <p className="source-line">Compiled from public reporting; not exchange-listed.</p>
         </>
       ) : (
         <SummaryView ticker={ticker} supplier={supplier} api={api} loading={loading} onOpenTab={setOpenTab} compact />

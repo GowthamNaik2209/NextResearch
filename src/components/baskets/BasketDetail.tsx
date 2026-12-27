@@ -23,7 +23,7 @@ import { fetchBasketRecords, type PickerStock } from "./picker-records";
 import { ReturnCards, picksKey } from "./ReturnCards";
 import { BasketStats } from "./BasketStats";
 import { BasketAnalysis } from "./BasketAnalysis";
-import { MINI_SEG, PANEL, Panel } from "./Panel";
+import { MINI_SEG, Panel } from "./Panel";
 import { OneOffMark } from "./OneOffMark";
 import { MoreBelow, useMoreBelow } from "./MoreBelow";
 import { basketCreateError } from "./NewBasketButton";
@@ -994,13 +994,12 @@ export function BasketDetail(p: BasketDetailProps) {
   // decides (max-lg:hidden), so a resize or rotation across the breakpoint needs no event.
   const theme = useSiteTheme();
   const onlyOn = (v: "stocks" | "chart") => (view === v ? "" : "max-lg:hidden");
-  // Dense controls: flat segmented groups with mono labels, at least 36px tall on phones for taps.
-  const segBtn = (on: boolean) =>
-    "min-h-9 border-r border-line px-2 font-mono text-[11px] font-semibold last:border-r-0 sm:min-h-7 sm:px-2.5 pointer-coarse:min-h-9 pointer-coarse:min-w-9 " + (on ? "bg-ink text-bg" : "text-ink-soft hover:text-ink");
-  const btn = "inline-flex min-h-9 items-center justify-center rounded border px-3 text-xs font-semibold disabled:opacity-40 sm:min-h-8 pointer-coarse:min-h-9";
-  const btnPri = btn + " border-accent bg-accent text-bg hover:opacity-90";
-  const btnSec = btn + " border-btn bg-bg text-ink hover:bg-accent/10";
-  const ctlLabel = "text-[10px] font-semibold uppercase tracking-wider text-ink-soft";
+  // Dense controls: the shared `seg` boxes (the chosen one is filled from its aria-pressed or aria-selected),
+  // a little narrower than the default so the controls stay on one line.
+  const segBtn = () => "seg px-2";
+  const btnPri = "btn btn-sm btn-solid";
+  const btnSec = "btn btn-sm";
+  const ctlLabel = "text-[13px] text-ink-soft";
   // Headings under the basket's name: h2 on its own page, h3 where the basket is itself an h2.
   const heading = Title === "h2" ? "h3" : "h2";
   // Retry: the table's backtest, and every panel's failed load with it (reload).
@@ -1017,7 +1016,7 @@ export function BasketDetail(p: BasketDetailProps) {
   const weightingControl = (
     <div className={MINI_SEG} role="group" aria-label="Weighting">
       {WEIGHT_SCHEMES.map((w) => (
-        <button key={w} type="button" aria-pressed={weighting === w} onClick={() => setWeight(w)} title={WEIGHT_HELP[w]} className={segBtn(weighting === w)}>
+        <button key={w} type="button" aria-pressed={weighting === w} onClick={() => setWeight(w)} title={WEIGHT_HELP[w]} className={segBtn()}>
           {SCHEME_SHORT[w]}
         </button>
       ))}
@@ -1039,7 +1038,7 @@ export function BasketDetail(p: BasketDetailProps) {
           disabled={projOn}
           onClick={() => pickStrategy({ ...strategy, rebalance: r })}
           title={projOn ? "Projections are bought today and held, so rebalancing doesn’t apply" : RULE_HELP[r]}
-          className={segBtn(!projOn && strategy.rebalance === r) + " disabled:cursor-default disabled:opacity-40"}
+          className={segBtn() + " disabled:cursor-default disabled:opacity-40"}
         >
           {REBALANCE_BUTTON[r]}
         </button>
@@ -1054,7 +1053,7 @@ export function BasketDetail(p: BasketDetailProps) {
         value={value}
         disabled={!drift}
         onChange={(e) => set(Number(e.target.value))}
-        className="min-h-9 rounded border border-line bg-bg px-1 font-mono text-[11px] text-ink sm:min-h-7 pointer-coarse:min-h-9"
+        className="num min-h-9 rounded-sm border border-line bg-bg px-1 text-[13px] text-ink sm:min-h-8 pointer-coarse:min-h-10"
       >
         {[...new Set([...choices, value])]
           .sort((a, b) => a - b)
@@ -1089,7 +1088,7 @@ export function BasketDetail(p: BasketDetailProps) {
   const rangeControl = (
     <div className={MINI_SEG} role="group" aria-label="Time range">
       {RANGES.map((r) => (
-        <button key={r.id} type="button" onClick={() => setRange(r.id)} aria-pressed={range === r.id} className={segBtn(range === r.id) + " min-w-9 sm:min-w-0"}>
+        <button key={r.id} type="button" onClick={() => setRange(r.id)} aria-pressed={range === r.id} className={segBtn() + " min-w-9 sm:min-w-0"}>
           {r.id}
         </button>
       ))}
@@ -1106,11 +1105,11 @@ export function BasketDetail(p: BasketDetailProps) {
       onClick={() => pickProjection(!projRef.current.on)}
       title={!stocks.length ? "Add stocks to see a projection" : projOn ? "Back to past performance" : "Project the basket 1 or 2 years ahead from today"}
       className={
-        "inline-flex flex-none items-center gap-1.5 rounded border px-2 font-sans text-[11px] font-semibold min-h-9 sm:min-h-7 pointer-coarse:min-h-9 disabled:opacity-40 " +
-        (projOn ? "border-accent bg-accent/15 text-ink" : "border-btn bg-bg text-ink-soft hover:bg-accent/10 hover:text-ink")
+        "inline-flex min-h-9 flex-none items-center gap-1.5 rounded-sm border border-btn bg-bg px-2 text-[13px] hover:bg-accent/10 disabled:opacity-40 sm:min-h-8 pointer-coarse:min-h-10 " +
+        (projOn ? "font-semibold text-ink" : "font-medium text-ink")
       }
     >
-      <span aria-hidden className={"relative inline-block h-3.5 w-6 flex-none rounded-full transition-colors " + (projOn ? "bg-accent" : "bg-line")}>
+      <span aria-hidden className={"relative inline-block h-3.5 w-6 flex-none rounded-full transition-colors " + (projOn ? "bg-accent" : "bg-ink-soft/50")}>
         <span className={"absolute top-0.5 h-2.5 w-2.5 rounded-full bg-bg transition-[left] " + (projOn ? "left-3" : "left-0.5")} />
       </span>
       Projections
@@ -1121,7 +1120,7 @@ export function BasketDetail(p: BasketDetailProps) {
       <span className={ctlLabel}>{label}</span>
       <div className={MINI_SEG} role="group" aria-label={label}>
         {choices.map((c) => (
-          <button key={String(c)} type="button" aria-pressed={projSet[field] === c} onClick={() => pickProjection(true, { [field]: c })} title={help(c)} className={segBtn(projSet[field] === c) + " min-w-9 sm:min-w-0"}>
+          <button key={String(c)} type="button" aria-pressed={projSet[field] === c} onClick={() => pickProjection(true, { [field]: c })} title={help(c)} className={segBtn() + " min-w-9 sm:min-w-0"}>
             {text(c)}
           </button>
         ))}
@@ -1148,7 +1147,7 @@ export function BasketDetail(p: BasketDetailProps) {
         </InfoTip>
       </div>
       {leftCount > 0 && (
-        <button type="button" onClick={() => setLeftNote(true)} className="inline-flex min-h-9 items-center rounded border border-amber px-2 text-[11px] font-semibold text-amber-ink sm:min-h-7 pointer-coarse:min-h-9">
+        <button type="button" onClick={() => setLeftNote(true)} className="inline-flex min-h-9 items-center rounded-sm border border-amber px-2 text-[13px] font-semibold text-amber-ink sm:min-h-7 pointer-coarse:min-h-9">
           {leftCount} left out ›
         </button>
       )}
@@ -1166,7 +1165,7 @@ export function BasketDetail(p: BasketDetailProps) {
           onClick={() => setSort(id)}
           aria-label={on ? `${label}, ${sortWords(id, sortRev)}. Tap for ${sortWords(id, !sortRev)}` : `Sort by ${label}, ${sortWords(id, false)}`}
           title={on ? `${sortWords(id, sortRev)} · tap again for ${sortWords(id, !sortRev)}` : sortWords(id, false)}
-          className={"tap-y inline-flex min-h-6 items-center whitespace-nowrap uppercase tracking-wider hover:text-ink pointer-coarse:min-h-9 " + (on ? "text-ink" : "")}
+          className={"tap-y inline-flex min-h-6 items-center whitespace-nowrap font-semibold hover:text-ink pointer-coarse:min-h-9 " + (on ? "text-ink" : "")}
         >
           {label}
           {on && <span aria-hidden>{asc ? " ▲" : " ▼"}</span>}
@@ -1275,7 +1274,7 @@ export function BasketDetail(p: BasketDetailProps) {
           }
         }}
         className={
-          "flex h-7 w-8 flex-none items-center justify-center rounded border bg-bg pointer-coarse:h-9 pointer-coarse:w-9 max-sm:h-9 max-sm:w-9 " +
+          "flex h-7 w-8 flex-none items-center justify-center rounded-sm border bg-bg pointer-coarse:h-9 pointer-coarse:w-9 max-sm:h-9 max-sm:w-9 " +
           (on ? "border-2" : "border-line hover:border-accent ") +
           (!on && linesFull ? "cursor-not-allowed opacity-45" : "")
         }
@@ -1286,7 +1285,7 @@ export function BasketDetail(p: BasketDetailProps) {
         </svg>
       </button>
       {fullAt === s.ticker && (
-        <span role="status" className="absolute left-full top-1/2 z-10 ml-2 w-52 -translate-y-1/2 rounded border border-line bg-panel px-2 py-1 text-[11px] leading-snug text-ink shadow-[0_8px_20px_-10px_rgba(0,0,0,0.45)]">
+        <span role="status" className="absolute left-full top-1/2 z-10 ml-2 w-52 -translate-y-1/2 rounded-sm border border-ink bg-bg px-2 py-1 text-[13px] leading-snug text-ink">
           {LINES_FULL}
         </span>
       )}
@@ -1316,7 +1315,7 @@ export function BasketDetail(p: BasketDetailProps) {
   // A removed stock's placeholder: its name and the Undo (which brings back every stock taken off
   // while the offer is open, as the header's does).
   const ghostLine = (g: Ghost) => (
-    <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-ink-soft">
+    <span className="flex flex-wrap items-baseline gap-x-2 text-[13px]/[18px] text-ink-soft">
       <span>
         Removed <b className="font-semibold text-ink">{g.name}</b>
         {busy && canEdit && !draft ? " · Saving…" : ""}
@@ -1340,7 +1339,7 @@ export function BasketDetail(p: BasketDetailProps) {
     </span>
   );
   const stripBtn =
-    "inline-flex min-h-9 items-center rounded border border-btn bg-bg px-2 text-[11px] font-semibold text-ink hover:bg-accent/10 disabled:cursor-default disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent sm:min-h-6 pointer-coarse:min-h-9";
+    "btn btn-sm px-2";
   // The strip over the stock list: chart lines (Select all, Clear all) or, when Custom, the weights'
   // total and its Resets. Always laid out at one height (three rows on phones, two from sm), so
   // switching the weighting or a message coming never moves the list or the panels below.
@@ -1365,14 +1364,14 @@ export function BasketDetail(p: BasketDetailProps) {
               ? "Every stock's line is on the chart. Untick a box to hide one."
               : "Lines on the chart for the ticked stocks. Tick more or untick to hide.";
     return (
-      <div className="flex flex-col gap-1 border-b border-line/70 px-3 py-1.5">
-        <div className="flex flex-col gap-1 sm:min-h-6 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
-          <span className="flex min-h-4 items-baseline gap-2">
+      <div className="flex flex-col gap-1 border-b border-line px-3 py-1.5">
+        <div className="flex flex-col gap-1 sm:min-h-7 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+          <span className="flex min-h-[1.125rem] items-baseline gap-2">
             <span className={ctlLabel}>{custom ? "Custom weights" : "Chart lines"}</span>
             {custom ? (
-              <span className={"font-mono text-[11px] font-semibold " + (weightsOk || !editingWeights ? "text-pos" : "text-danger")}>Total {weightTotal.toFixed(1)}%</span>
+              <span className={"num text-[13px] font-semibold " + (weightsOk || !editingWeights ? "text-pos" : "text-danger")}>Total {weightTotal.toFixed(1)}%</span>
             ) : (
-              <span className="font-mono text-[11px] text-ink-soft">
+              <span className="num text-[13px] text-ink-soft">
                 {pickedCount} of {stocks.length} on
               </span>
             )}
@@ -1400,7 +1399,7 @@ export function BasketDetail(p: BasketDetailProps) {
                   onClick={() => setWeightsOpen(false)}
                   disabled={!weightsOk}
                   title={!weightsOk ? "Make the weights total 100% first" : undefined}
-                  className="inline-flex min-h-9 items-center rounded bg-accent px-3 text-[11px] font-semibold text-bg hover:opacity-90 disabled:opacity-40 sm:min-h-6 pointer-coarse:min-h-9"
+                  className="btn btn-sm border-ink font-semibold"
                 >
                   Done
                 </button>
@@ -1421,7 +1420,7 @@ export function BasketDetail(p: BasketDetailProps) {
             )}
           </span>
         </div>
-        <p role={custom ? "status" : undefined} className={"min-h-[1.875rem] text-[11px] leading-snug sm:min-h-4 " + (custom && editingWeights && !weightsOk ? "font-semibold text-danger" : "text-ink-soft")}>
+        <p role={custom ? "status" : undefined} className={"min-h-[2.25rem] text-[13px] leading-[1.125rem] sm:min-h-[1.125rem] " + (custom && editingWeights && !weightsOk ? "font-semibold text-danger" : "text-ink-soft")}>
           {message}
         </p>
       </div>
@@ -1445,7 +1444,7 @@ export function BasketDetail(p: BasketDetailProps) {
           disabled={v === "picks" && (!pickedKey || picksAll)}
           title={v === "picks" && (!pickedKey || picksAll) ? (picksAll ? "Every stock is picked: the same as All stocks" : "Tick some stocks in the table or the chart’s Stocks menu first") : undefined}
           onClick={() => set(v)}
-          className={segBtn((v === "picks") === isPicks) + " font-sans disabled:cursor-default disabled:opacity-40"}
+          className={segBtn() + " font-sans disabled:cursor-default disabled:opacity-40"}
         >
           {v === "all" ? "All" : "Picks"}
         </button>
@@ -1500,7 +1499,7 @@ export function BasketDetail(p: BasketDetailProps) {
     // itself (the chart's legend box), so the two never both move the page.
     <div className="flex min-w-0 flex-col gap-2 [overflow-anchor:none]">
       {/* Header strip: the basket's name and actions, then how it is measured. */}
-      <header className={PANEL + " flex flex-col gap-2 px-3 py-2.5 sm:px-4"}>
+      <header className="flex flex-col gap-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {draft && <Title className="sr-only">Create a basket</Title>}
@@ -1511,7 +1510,7 @@ export function BasketDetail(p: BasketDetailProps) {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Name your basket"
                 aria-label="Basket name"
-                className="w-full max-w-md rounded border border-line bg-bg px-2.5 py-1.5 font-display text-lg font-bold text-ink placeholder:font-normal placeholder:text-ink-soft focus:border-accent focus:outline-none"
+                className="w-full max-w-md rounded-sm border border-line bg-bg px-2.5 py-1.5 font-display text-xl font-semibold text-ink placeholder:font-normal placeholder:text-ink-soft focus:border-accent focus:outline-none"
               />
             ) : renaming ? (
               <form
@@ -1541,24 +1540,23 @@ export function BasketDetail(p: BasketDetailProps) {
                     }
                   }}
                   aria-label="Basket name"
-                  className="min-w-0 flex-1 rounded border border-line bg-bg px-2.5 py-1 font-display text-lg font-bold text-ink focus:border-accent focus:outline-none"
+                  className="min-w-0 flex-1 rounded-sm border border-line bg-bg px-2.5 py-1 font-display text-xl font-semibold text-ink focus:border-accent focus:outline-none"
                 />
                 <button type="submit" className={btnPri}>
                   Save
                 </button>
               </form>
             ) : (
-              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                <Title className="min-w-0 break-words font-display text-lg font-bold leading-tight text-ink sm:text-xl">{name}</Title>
-                {p.mode === "saved" && (
-                  <span className={"rounded border px-1.5 py-px text-[10px] font-semibold " + (isPublic ? "border-accent text-accent" : "border-line text-ink-soft")}>{isPublic ? "Shared by link" : "Private"}</span>
-                )}
-                {/* A rule-based basket is a list picked by a fixed rule, not a pick of ours: the badge says so beside its name. */}
-                {p.mode === "idea" && <span className="rounded border border-line px-1.5 py-px text-[10px] font-semibold text-ink-soft">Rule-based</span>}
+              <div className="flex min-w-0 flex-col gap-1">
+                {/* What kind of basket it is, as the small label over its name. A rule-based basket is a
+                    list picked by a fixed rule, not a pick of ours: the label says so. */}
+                {p.mode === "saved" && <span className={"text-[13px] font-semibold " + (isPublic ? "text-accent" : "text-ink-soft")}>{isPublic ? "Shared by link" : "Private"}</span>}
+                {p.mode === "idea" && <span className="eyebrow">Rule-based</span>}
+                <Title className="min-w-0 break-words font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">{name}</Title>
               </div>
             )}
             {/* An idea's description is its rule, list date and disclaimer, so it is never cut short. */}
-            {p.description && <p className="max-w-3xl text-pretty text-xs leading-relaxed text-ink-soft">{p.description}</p>}
+            {p.description && <p className="max-w-3xl text-pretty text-sm leading-relaxed text-ink-soft">{p.description}</p>}
           </div>
           <div className="flex flex-none flex-wrap items-center gap-2">
             {draft ? (
@@ -1623,7 +1621,7 @@ export function BasketDetail(p: BasketDetailProps) {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line pt-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-b border-line border-t-ink py-2">
           <div className="flex items-center gap-1.5">
             <span className={ctlLabel + " hidden sm:inline"}>Weighting</span>
             {weightingControl}
@@ -1659,10 +1657,11 @@ export function BasketDetail(p: BasketDetailProps) {
               {strategySettings}
             </>
           )}
-          <span className="hidden font-mono text-[11px] text-ink-soft sm:inline">{stocksWord(stocks.length)}</span>
+          {/* Only where the controls leave room on their line; the Stocks panel's title gives the count at every width. */}
+          <span className="num hidden text-[13px] text-ink-soft 2xl:inline">{stocksWord(stocks.length)}</span>
           <div role="tablist" aria-label="View" className={MINI_SEG + " ml-auto lg:hidden"}>
             {(["stocks", "chart"] as const).map((v) => (
-              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => pickView(v)} className={segBtn(view === v) + " font-sans"}>
+              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => pickView(v)} className={segBtn() + " font-sans"}>
                 {v === "stocks" ? `Stocks (${stocks.length})` : "Chart"}
               </button>
             ))}
@@ -1672,7 +1671,7 @@ export function BasketDetail(p: BasketDetailProps) {
             the page. Industry and rule-based baskets have no line here (their few notes come up
             at the foot of the screen instead), so their header holds no empty strip. */}
         {canEdit && (
-        <p id={statusId} role="status" className={"flex min-h-4 flex-wrap items-baseline gap-x-2 text-xs " + (customBlocked && !note && !(busy && canEdit) ? "font-semibold text-danger" : "text-ink-soft")}>
+        <p id={statusId} role="status" className={"flex min-h-[1.125rem] flex-wrap items-baseline gap-x-2 text-[13px]/[18px] " + (customBlocked && !note && !(busy && canEdit) ? "font-semibold text-danger" : "text-ink-soft")}>
           {removedName && !(draft && createStep) ? (
             <>
               <span>
@@ -1692,7 +1691,7 @@ export function BasketDetail(p: BasketDetailProps) {
       {!canEdit && note && (
         // Over the page at the foot of the screen, so it is seen wherever the reader has scrolled
         // and nothing moves. Goes by itself after a few seconds, or with its ×.
-        <div role="status" className="fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-50 flex items-start gap-3 rounded-lg border border-line bg-panel px-3 py-2 text-xs text-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] sm:left-auto sm:max-w-sm">
+        <div role="status" className="fixed inset-x-4 bottom-[calc(1rem+var(--tabbar-h))] z-50 flex items-start gap-3 rounded-sm border border-ink bg-bg px-3 py-2 text-sm text-ink sm:left-auto sm:max-w-sm">
           <span className="min-w-0 flex-1">{note}</span>
           <button type="button" onClick={() => setNote(null)} aria-label="Dismiss" className="tap-target -m-1 flex-none p-1 text-ink-soft hover:text-ink">
             <svg aria-hidden width="10" height="10" viewBox="0 0 12 12">
@@ -1704,7 +1703,7 @@ export function BasketDetail(p: BasketDetailProps) {
 
       {/* Draft and your own baskets: the stock picker, always in this place (its lists open over the
           page), so editing never pushes the results down. */}
-      {canEdit && p.universe && <div className={PANEL + " px-3 py-2.5 sm:px-4"}>{picker}</div>}
+      {canEdit && p.universe && <div className="border-b border-line pb-3">{picker}</div>}
 
 
       <div className="flex min-w-0 flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -1775,7 +1774,7 @@ export function BasketDetail(p: BasketDetailProps) {
                     aria-hidden={!rebalanced || projOn || undefined}
                     tabIndex={rebalanced && !projOn ? undefined : -1}
                     onClick={() => setVsHeld((v) => !v)}
-                    className={MINI_SEG + " " + segBtn(vsHeld) + " items-center font-sans " + (rebalanced && !empty && !projOn ? "" : "invisible")}
+                    className={MINI_SEG + " " + segBtn() + " items-center font-sans " + (rebalanced && !empty && !projOn ? "" : "invisible")}
                   >
                     vs not rebalanced
                   </button>
@@ -1843,7 +1842,7 @@ export function BasketDetail(p: BasketDetailProps) {
                           disabled={v === "picks" && !pickedKey}
                           title={v === "picks" && !pickedKey ? "Tick stocks in the table or the chart’s Stocks menu first" : undefined}
                           onClick={() => setScope(v)}
-                          className={segBtn(tableScope === v) + " font-sans disabled:cursor-default disabled:opacity-40"}
+                          className={segBtn() + " font-sans disabled:cursor-default disabled:opacity-40"}
                         >
                           {v === "all" ? "All stocks" : "Your picks"}
                         </button>
@@ -1851,7 +1850,7 @@ export function BasketDetail(p: BasketDetailProps) {
                     </div>
                     <div role="tablist" aria-label="Show stocks as" className={MINI_SEG}>
                       {(["list", "charts"] as const).map((v) => (
-                        <button key={v} type="button" role="tab" aria-selected={stockView === v} onClick={() => pickStockView(v)} className={segBtn(stockView === v) + " font-sans"}>
+                        <button key={v} type="button" role="tab" aria-selected={stockView === v} onClick={() => pickStockView(v)} className={segBtn() + " font-sans"}>
                           {v === "list" ? "Table" : "Breakdown"}
                         </button>
                       ))}
@@ -1882,12 +1881,12 @@ export function BasketDetail(p: BasketDetailProps) {
                       onWeightView={setWeightView}
                     />
                   ) : tbt?.status !== "error" ? (
-                    <div aria-busy className="m-3 h-80 animate-pulse rounded bg-line/50" />
+                    <div aria-busy className="m-3 h-80 animate-pulse bg-line/50" />
                   ) : null
                 ) : (
                   <>
                     {/* Phones: one compact row per stock, sorted from the menu. */}
-                    <div className="flex items-center justify-between gap-2 border-b border-line/70 px-3 py-1.5 text-[11px] text-ink-soft sm:hidden">
+                    <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-1.5 text-[13px] text-ink-soft sm:hidden">
                       <span className="text-balance">
                         <b className="font-semibold">target → {projOn ? "end" : "now"}</b> share · <b className="font-semibold">pts</b> added to the return
                       </span>
@@ -1899,7 +1898,7 @@ export function BasketDetail(p: BasketDetailProps) {
                           onChange={(e) => {
                             const [id, rev] = e.target.value.split(":");
                             setSort(id as Sort, rev === "1");
-                          }} className="min-h-9 rounded border border-line bg-bg px-1.5 text-xs text-ink">
+                          }} className="min-h-9 rounded-sm border border-line bg-bg px-1.5 text-[13px]/[18px] text-ink">
                           {SORTS.filter((s) => (projOn ? s.id !== "return" : !s.proj)).flatMap((s) =>
                             [false, true].map((rev) => (
                               <option key={`${s.id}:${rev}`} value={`${s.id}:${rev ? 1 : 0}`}>
@@ -1912,7 +1911,7 @@ export function BasketDetail(p: BasketDetailProps) {
                     </div>
                     <ul className="divide-y divide-line/70 sm:hidden">
                       {display.map((it) => {
-                        if (it.kind === "ghost") return <li key={`ghost:${it.g.ticker}`} style={{ height: it.g.h.phone }} className="flex min-h-12 items-center bg-accent/5 px-3 py-2">{ghostLine(it.g)}</li>;
+                        if (it.kind === "ghost") return <li key={`ghost:${it.g.ticker}`} style={{ height: it.g.h.phone }} className="flex min-h-12 items-center bg-panel px-3 py-2">{ghostLine(it.g)}</li>;
                         const s = it.s;
                         const h = tHoldings.get(s.ticker);
                         const ex = excludedNote(s.ticker);
@@ -1922,12 +1921,12 @@ export function BasketDetail(p: BasketDetailProps) {
                             {lineTick(s)}
                             <div className="min-w-0 flex-1">
                               {/* Names wrap rather than cut off; the figures on the right stay narrow to leave them room. */}
-                              <StockLink ticker={s.ticker} className="relative block text-[13px] font-semibold leading-snug text-accent [overflow-wrap:anywhere] before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:underline">
+                              <StockLink ticker={s.ticker} className="relative block text-sm font-semibold leading-snug text-ink [overflow-wrap:anywhere] before:absolute before:inset-x-0 before:-inset-y-2.5 before:content-[''] hover:underline">
                                 {s.name}
                               </StockLink>
                               {/* The ticker only: its industries and layers are in its pop-up. */}
-                              <div className="text-[11px] leading-snug text-ink-soft">
-                                <span className="font-mono">{s.ticker}</span>
+                              <div className="text-[13px] leading-snug text-ink-soft">
+                                <span className="num">{s.ticker}</span>
                                 {s.oneOff && (
                                   <>
                                     {" · "}
@@ -1936,12 +1935,12 @@ export function BasketDetail(p: BasketDetailProps) {
                                 )}
                               </div>
                               {p.pickedOn?.[s.ticker] && (
-                                <div className="font-mono text-[11px] text-ink">
+                                <div className="num text-[13px] text-ink">
                                   <span className="font-sans text-ink-soft">Picked on </span>
                                   {p.pickedOn[s.ticker]}
                                 </div>
                               )}
-                              <div className="font-mono text-[11px] text-ink-soft">
+                              <div className="num text-[13px] text-ink-soft">
                                 <span title={s.pe == null ? NO_PE : undefined}>P/E {s.pe != null ? `${s.pe.toFixed(1)}x` : NA}</span> · <span className="whitespace-nowrap">{s.mcapCr != null ? croreShort(s.mcapCr) : `mcap ${NA}`}</span>
                                 {s.trend != null && <> · <span className="whitespace-nowrap font-sans">Trend {trendLabel(s.trend)}</span></>}
                               </div>
@@ -1950,7 +1949,7 @@ export function BasketDetail(p: BasketDetailProps) {
                               {editingWeights && <div className="mb-1">{weightBox(s)}</div>}
                               {h ? (
                                 <>
-                                  <div className={"font-mono text-[13px] font-semibold " + (h.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(h.ret)}</div>
+                                  <div className={"num text-[13px] font-semibold " + (h.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(h.ret)}</div>
                                   {projOn && (() => {
                                     // The other two cases under the chosen one, a line each: side by side
                                     // they made this column so wide that a phone squeezed the stock's name.
@@ -1959,24 +1958,24 @@ export function BasketDetail(p: BasketDetailProps) {
                                       const r = caseReturn(s.proj, projSet.h, sc);
                                       return (
                                         // The case the list is sorted by, when it is one of these two, stands out.
-                                        <div key={sc} className={"whitespace-nowrap font-mono text-[11px] " + (sort === sc ? "font-semibold text-ink" : "text-ink-soft")}>
+                                        <div key={sc} className={"whitespace-nowrap num text-[13px] " + (sort === sc ? "font-semibold text-ink" : "text-ink-soft")}>
                                           <span className="font-sans">{sc === "bear" ? "Bear" : sc === "bull" ? "Bull" : "Base"}</span> {r == null ? NA : signedPct(r * 100)}
                                         </div>
                                       );
                                     });
                                   })()}
-                                  <div className="whitespace-nowrap font-mono text-[11px] text-ink-soft" title={projOn ? (editingWeights ? "Share at the end" : "Target share today → share at the end") : editingWeights ? "Share now" : "Target share → share now"}>
+                                  <div className="whitespace-nowrap num text-[13px] text-ink-soft" title={projOn ? (editingWeights ? "Share at the end" : "Target share today → share at the end") : editingWeights ? "Share now" : "Target share → share now"}>
                                     {editingWeights ? `${projOn ? "end" : "now"} ${pct1(h.endWeight)}` : `${pct1(h.weight)} → ${pct1(h.endWeight)}`}
                                   </div>
-                                  <div className="whitespace-nowrap font-mono text-[11px] text-ink-soft">{signedPts(h.contribution, 2)} pts</div>
+                                  <div className="whitespace-nowrap num text-[13px] text-ink-soft">{signedPts(h.contribution, 2)} pts</div>
                                 </>
                               ) : ex ? (
-                                <div className="max-w-[7rem] text-[11px] leading-snug text-ink-soft">{ex}</div>
+                                <div className="max-w-[7rem] text-[13px] leading-snug text-ink-soft">{ex}</div>
                               ) : (
-                                <div className="font-mono text-sm text-ink-soft">{tbt?.status === "error" ? NA : "…"}</div>
+                                <div className="num text-sm text-ink-soft">{tbt?.status === "error" ? NA : "…"}</div>
                               )}
                               {sinceShown && (
-                                <div className="font-mono text-[11px] text-ink-soft" title={since == null ? sinceWhy(s.ticker) : undefined}>
+                                <div className="num text-[13px] text-ink-soft" title={since == null ? sinceWhy(s.ticker) : undefined}>
                                   <span className={sinceTone(since)}>{signedPct(since)}</span>
                                   <span className="block font-sans">since added</span>
                                 </div>
@@ -1991,8 +1990,8 @@ export function BasketDetail(p: BasketDetailProps) {
                           <li key={t} className="flex items-center gap-2 px-3 py-2">
                             <span aria-hidden className="w-9 flex-none" />
                             <div className="min-w-0 flex-1">
-                              <div className="font-mono text-[13px] font-semibold text-ink-soft">{t}</div>
-                              <div className="text-[11px] text-ink-soft">No longer among covered companies, so it is left out of past performance.</div>
+                              <div className="num text-[13px] font-semibold text-ink-soft">{t}</div>
+                              <div className="text-[13px] text-ink-soft">No longer among covered companies, so it is left out of past performance.</div>
                             </div>
                             {canEdit && (showRemove ? removeButton({ ticker: t, name: t }, false) : <span aria-hidden className="w-9 flex-none" />)}
                           </li>
@@ -2006,8 +2005,8 @@ export function BasketDetail(p: BasketDetailProps) {
                     <div ref={tableBoxRef} className="max-h-[36rem] overflow-auto">
                       {/* With Projections on (three case columns) or a Picked on column, the table keeps a width the
                           names can read at and scrolls sideways inside its box on a tablet instead of squeezing them. */}
-                      <table className={"w-full border-collapse text-xs " + (projOn || p.pickedOn ? "min-w-[52rem]" : "")}>
-                        <thead className="sticky top-0 z-[1] bg-panel-2 text-[10px] uppercase tracking-wider text-ink-soft">
+                      <table className={"w-full border-collapse text-[13px]/[18px] " + (projOn || p.pickedOn ? "min-w-[52rem]" : "")}>
+                        <thead className="sticky top-0 z-[1] bg-bg text-[13px] text-ink-soft shadow-[0_1px_0_var(--line)]">
                           <tr className="border-b border-line">
                             <th scope="col" className="w-10 pl-2 pr-0">
                               <span className="sr-only">Line on the chart</span>
@@ -2052,7 +2051,7 @@ export function BasketDetail(p: BasketDetailProps) {
                           {display.map((it) => {
                             if (it.kind === "ghost")
                               return (
-                                <tr key={`ghost:${it.g.ticker}`} style={{ height: it.g.h.table }} className="border-b border-line/60 bg-accent/5">
+                                <tr key={`ghost:${it.g.ticker}`} style={{ height: it.g.h.table }} className="border-b border-line bg-panel">
                                   <td colSpan={tableCols} className="px-3 py-1.5">
                                     {ghostLine(it.g)}
                                   </td>
@@ -2063,15 +2062,15 @@ export function BasketDetail(p: BasketDetailProps) {
                             const ex = excludedNote(s.ticker);
                             const since = moveSinceAdded(s.ticker);
                             return (
-                              <tr key={s.ticker} data-basket-row={s.ticker} data-list="table" className="border-b border-line/60 even:bg-panel-2/30 hover:bg-accent/5">
+                              <tr key={s.ticker} data-basket-row={s.ticker} data-list="table" className="border-b border-line hover:bg-panel">
                                 <td className="py-1 pl-2 pr-0">{lineTick(s)}</td>
                                 <td className="w-full max-w-0 px-2 py-1.5">
-                                  <StockLink ticker={s.ticker} title={s.name} className="block truncate font-semibold text-accent hover:underline">
+                                  <StockLink ticker={s.ticker} title={s.name} className="block truncate font-semibold text-ink hover:underline">
                                     {s.name}
                                   </StockLink>
                                   {/* The ticker only: its industries and layers are in its pop-up. */}
-                                  <span className="block text-[10px] leading-snug text-ink-soft">
-                                    <span className="font-mono">{s.ticker}</span>
+                                  <span className="block text-[13px] leading-snug text-ink-soft">
+                                    <span className="num">{s.ticker}</span>
                                     {s.oneOff && (
                                       <>
                                         {" · "}
@@ -2080,37 +2079,37 @@ export function BasketDetail(p: BasketDetailProps) {
                                     )}
                                   </span>
                                 </td>
-                                {p.pickedOn && <td className="whitespace-nowrap px-2 py-1.5 font-mono text-[11px] text-ink">{p.pickedOn[s.ticker] ?? NA}</td>}
+                                {p.pickedOn && <td className="whitespace-nowrap px-2 py-1.5 num text-[13px] text-ink">{p.pickedOn[s.ticker] ?? NA}</td>}
                                 {editingWeights && <td className="whitespace-nowrap px-2 py-1 text-right">{weightBox(s)}</td>}
                                 {h ? (
                                   <>
-                                    {!editingWeights && <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono text-ink-soft">{pct1(h.weight)}</td>}
-                                    <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono">{pct1(h.endWeight)}</td>
+                                    {!editingWeights && <td className="whitespace-nowrap px-2 py-1.5 text-right num text-ink-soft">{pct1(h.weight)}</td>}
+                                    <td className="whitespace-nowrap px-2 py-1.5 text-right num">{pct1(h.endWeight)}</td>
                                     {projOn ? (
                                       SCENARIOS.map((sc) => {
                                         const r = caseReturn(s.proj, projSet.h, sc);
                                         const chosen = sc === projSet.scenario;
                                         return (
-                                          <td key={sc} className={"whitespace-nowrap px-2 py-1.5 text-right font-mono " + (chosen ? "font-semibold " : "text-[11px] ") + (r == null ? "text-ink-soft" : r >= 0 ? "text-pos" : "text-danger")}>
+                                          <td key={sc} className={"whitespace-nowrap px-2 py-1.5 text-right num " + (chosen ? "font-semibold " : "text-[13px] ") + (r == null ? "text-ink-soft" : r >= 0 ? "text-pos" : "text-danger")}>
                                             {r == null ? NA : signedPct(r * 100)}
                                           </td>
                                         );
                                       })
                                     ) : (
-                                      <td className={"whitespace-nowrap px-2 py-1.5 text-right font-mono font-semibold " + (h.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(h.ret)}</td>
+                                      <td className={"whitespace-nowrap px-2 py-1.5 text-right num font-semibold " + (h.ret >= 0 ? "text-pos" : "text-danger")}>{signedPct(h.ret)}</td>
                                     )}
-                                    <td className={"whitespace-nowrap px-2 py-1.5 text-right font-mono " + (h.contribution >= 0 ? "text-pos" : "text-danger")}>{signedPts(h.contribution, 2)}</td>
+                                    <td className={"whitespace-nowrap px-2 py-1.5 text-right num " + (h.contribution >= 0 ? "text-pos" : "text-danger")}>{signedPts(h.contribution, 2)}</td>
                                   </>
                                 ) : (
-                                  <td colSpan={(editingWeights ? 3 : 4) + (projOn ? 2 : 0)} className="px-2 py-1.5 text-right text-[11px] text-ink-soft">
+                                  <td colSpan={(editingWeights ? 3 : 4) + (projOn ? 2 : 0)} className="px-2 py-1.5 text-right text-[13px] text-ink-soft">
                                     {ex ?? (tbt?.status === "error" ? NA : "…")}
                                   </td>
                                 )}
-                                <td title={s.trend == null ? TREND_NONE_WHY : trendLabel(s.trend)} className={"whitespace-nowrap px-2 py-1.5 text-right font-mono " + (s.trend == null ? "text-ink-soft" : "")}>{s.trend == null ? NA : ordinal(s.trend)}</td>
-                                <td title={s.pe == null ? NO_PE : undefined} className="px-2 py-1.5 text-right font-mono">{s.pe != null ? `${s.pe.toFixed(1)}x` : NA}</td>
-                                <td className="whitespace-nowrap px-2 py-1.5 text-right font-mono">{croreShort(s.mcapCr)}</td>
+                                <td title={s.trend == null ? TREND_NONE_WHY : trendLabel(s.trend)} className={"whitespace-nowrap px-2 py-1.5 text-right num " + (s.trend == null ? "text-ink-soft" : "")}>{s.trend == null ? NA : ordinal(s.trend)}</td>
+                                <td title={s.pe == null ? NO_PE : undefined} className="px-2 py-1.5 text-right num">{s.pe != null ? `${s.pe.toFixed(1)}x` : NA}</td>
+                                <td className="whitespace-nowrap px-2 py-1.5 text-right num">{croreShort(s.mcapCr)}</td>
                                 {sinceShown && (
-                                  <td title={since == null ? sinceWhy(s.ticker) : undefined} className={"whitespace-nowrap px-2 py-1.5 text-right font-mono " + sinceTone(since)}>
+                                  <td title={since == null ? sinceWhy(s.ticker) : undefined} className={"whitespace-nowrap px-2 py-1.5 text-right num " + sinceTone(since)}>
                                     {signedPct(since)}
                                   </td>
                                 )}
@@ -2121,13 +2120,13 @@ export function BasketDetail(p: BasketDetailProps) {
                           })}
                           {tableScope === "all" &&
                             unlisted.map((t) => (
-                              <tr key={t} className="border-b border-line/60 text-ink-soft">
+                              <tr key={t} className="border-b border-line text-ink-soft">
                                 <td className="pl-2" />
                                 <td className="px-2 py-1.5">
-                                  <span className="block font-mono font-semibold">{t}</span>
-                                  <span className="block text-[10px]">No longer covered</span>
+                                  <span className="block num font-semibold">{t}</span>
+                                  <span className="block text-[13px]">No longer covered</span>
                                 </td>
-                                <td colSpan={(sinceShown ? 8 : 7) + (p.pickedOn ? 1 : 0) + (projOn ? 2 : 0)} className="px-2 py-1.5 text-right text-[11px]">
+                                <td colSpan={(sinceShown ? 8 : 7) + (p.pickedOn ? 1 : 0) + (projOn ? 2 : 0)} className="px-2 py-1.5 text-right text-[13px]">
                                   Left out of past performance
                                 </td>
                                 {xColumn && <td className="w-9 px-1 py-1">{showRemove ? removeButton({ ticker: t, name: t }, true) : <span aria-hidden className="block w-7 pointer-coarse:w-9" />}</td>}
@@ -2138,7 +2137,7 @@ export function BasketDetail(p: BasketDetailProps) {
                     </div>
                     <MoreBelow count={tableMore} noun={tableMore === 1 ? "more stock" : "more stocks"} />
                     </div>
-                    <p className="border-t border-line/70 px-3 py-1.5 text-[11px] text-ink-soft">
+                    <p className="border-t border-line px-3 py-1.5 text-[13px] text-ink-soft">
                       {projOn ? (
                         <>
                           <b className="font-semibold">target → end</b> share today and if held · <b className="font-semibold">pts</b> what it adds · <b className="font-semibold">trend</b> past-year percentile among covered stocks
@@ -2154,7 +2153,7 @@ export function BasketDetail(p: BasketDetailProps) {
                 )}
                 </div>
                 {!empty && !projOn && tbt?.status === "error" && (
-                  <p className="px-3 pb-2 text-xs text-ink-soft">
+                  <p className="px-3 pb-2 text-[13px]/[18px] text-ink-soft">
                     Couldn&rsquo;t load the basket&rsquo;s past performance right now.{" "}
                     <button type="button" onClick={retry} className="font-semibold text-accent underline">
                       Retry
@@ -2173,7 +2172,7 @@ export function BasketDetail(p: BasketDetailProps) {
             </>
 
           {projOn ? (
-            <p className="text-[11px] leading-relaxed text-ink-soft">
+            <p className="text-[13px] leading-relaxed text-ink-soft">
               Projected from today at {weighting === "equal" ? "equal weights" : weighting === "custom" ? "your custom weights" : "weights by market cap"} and held, price
               only. {PROJECTION_DISCLAIMER}{" "}
               <Link href="/baskets/projections" className="tap-y text-accent hover:underline">
@@ -2181,7 +2180,7 @@ export function BasketDetail(p: BasketDetailProps) {
               </Link>
             </p>
           ) : (
-          <div className="text-[11px] leading-relaxed text-ink-soft">
+          <div className="text-[13px] leading-relaxed text-ink-soft">
             Bought on the first day at {weighting === "equal" ? "equal weights" : weighting === "custom" ? "your custom weights" : "weights by market cap"}
             {rebalanced ? `, then ${rebalanceLabel(strategy)}` : " and held"}; price only, no costs. Not investment advice.{" "}
             <span className="inline-flex align-middle">
@@ -2278,7 +2277,7 @@ function RemoveButton({
       title={title}
       className={
         (small ? "h-7 w-7 pointer-coarse:h-9 pointer-coarse:w-9" : "tap-target h-9 w-9") +
-        " flex flex-none items-center justify-center rounded border border-btn text-ink-soft hover:border-danger hover:text-danger disabled:opacity-40 disabled:border-line disabled:hover:text-ink-soft"
+        " flex flex-none items-center justify-center rounded-sm border border-btn text-ink-soft hover:border-danger hover:text-danger disabled:border-line disabled:opacity-40 disabled:hover:text-ink-soft"
       }
     >
       <svg aria-hidden width="10" height="10" viewBox="0 0 12 12">
@@ -2334,11 +2333,11 @@ function WeightInput({ label, title, value, onCommit, onBad }: { label: string; 
         }}
         // 16px on phones, so iOS doesn't zoom the page on focus.
         className={
-          "min-h-9 w-16 rounded border bg-bg px-1.5 text-right font-mono text-base text-ink focus:outline-none sm:min-h-7 sm:text-xs pointer-coarse:min-h-9 " +
+          "num min-h-9 w-16 rounded-sm border bg-bg px-1.5 text-right text-base text-ink focus:outline-none sm:min-h-7 sm:text-[13px]/[18px] pointer-coarse:min-h-9 " +
           (bad ? "border-danger focus:border-danger" : "border-line focus:border-accent")
         }
       />
-      <span aria-hidden className="font-mono text-[11px] text-ink-soft">
+      <span aria-hidden className="num text-[13px] text-ink-soft">
         %
       </span>
     </label>
@@ -2364,7 +2363,7 @@ function MoreMenu({ items }: { items: { label: string; onSelect: () => void; dan
   }, [open]);
   return (
     <div ref={ref} className="relative flex-none">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="More basket actions" className="flex h-9 w-9 items-center justify-center rounded-full border border-btn text-ink-soft hover:bg-accent/10 hover:text-ink">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="More basket actions" className="flex h-9 w-9 items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-8 sm:w-8 pointer-coarse:h-10 pointer-coarse:w-10">
         <svg aria-hidden width="14" height="4" viewBox="0 0 14 4">
           <circle cx="2" cy="2" r="1.5" fill="currentColor" />
           <circle cx="7" cy="2" r="1.5" fill="currentColor" />
@@ -2372,7 +2371,7 @@ function MoreMenu({ items }: { items: { label: string; onSelect: () => void; dan
         </svg>
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-xl border border-line bg-panel p-1 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)]">
+        <div role="menu" className="absolute right-0 top-full z-30 mt-1 min-w-40 rounded-sm border border-ink bg-bg p-1">
           {items.map((it) => (
             <button
               key={it.label}
@@ -2382,7 +2381,7 @@ function MoreMenu({ items }: { items: { label: string; onSelect: () => void; dan
                 setOpen(false);
                 it.onSelect();
               }}
-              className={"block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-bg " + (it.danger ? "text-danger" : "text-ink")}
+              className={"block w-full px-3 py-2 text-left text-sm hover:bg-panel " + (it.danger ? "text-danger" : "text-ink")}
             >
               {it.label}
             </button>
@@ -2497,7 +2496,7 @@ function StockPicker({
   // "Add all" says how many will go in when the basket can't take them all.
   const addAllLabel = addable.length <= room ? `Add all ${addable.length}` : `Add ${room} of ${addable.length}`;
   const btn = (on: boolean) =>
-    "flex min-h-[42px] min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border bg-panel px-3 py-2 text-left text-base text-ink sm:text-sm " + (on ? "border-accent" : "border-line");
+    "flex min-h-[42px] min-w-0 flex-1 items-center justify-between gap-2 rounded-sm border bg-bg px-3 py-2 text-left text-base text-ink hover:bg-accent/10 sm:text-sm " + (on ? "border-ink" : "border-btn");
   const chevron = (on: boolean) => (
     <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" className={"flex-none transition-transform " + (on ? "rotate-180" : "")}>
       <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -2509,7 +2508,7 @@ function StockPicker({
       <div ref={boxRef} className="relative">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
           <label className="flex min-w-0 flex-col gap-1 sm:flex-1 sm:flex-row sm:items-center sm:gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-ink-soft">Industry</span>
+            <span className="text-[13px] font-semibold text-ink-soft">Industry</span>
             <select
               value={industry}
               onChange={(e) => {
@@ -2520,7 +2519,7 @@ function StockPicker({
                 setOpenedBySwitch(true);
                 setPinned(new Set(have));
               }}
-              className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-line bg-panel px-3 py-2 text-base font-semibold text-ink sm:text-sm"
+              className="min-h-[42px] min-w-0 flex-1 rounded-sm border border-line bg-bg px-3 py-2 text-base font-semibold text-ink sm:text-sm"
             >
               {industries.map((i) => (
                 <option key={i.slug} value={i.slug}>
@@ -2530,7 +2529,7 @@ function StockPicker({
             </select>
           </label>
           <div className="flex min-w-0 flex-col gap-1 sm:flex-1 sm:flex-row sm:items-center sm:gap-2">
-            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-soft">
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
               Stocks
               <InfoTip label="How to add stocks">
                 Pick an industry, then add its stocks one by one or all at once, or add from your watchlist. Switching industry keeps adding to the
@@ -2572,28 +2571,28 @@ function StockPicker({
         {open && (
           <div
             id={listId}
-            className="absolute inset-x-0 top-full z-20 mt-1 rounded-xl border border-line bg-panel p-3 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] sm:left-auto sm:w-[min(28rem,100%)]"
+            className="absolute inset-x-0 top-full z-20 mt-1 rounded-sm border border-ink bg-bg p-3 sm:left-auto sm:w-[min(28rem,100%)]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wider text-ink-soft">{listName}</span>
+              <span className="min-w-0 truncate text-[13px] font-semibold text-ink-soft">{listName}</span>
               <span className="flex flex-none items-center gap-3">
                 {addable.length > 1 && (
                   <button
                     type="button"
                     disabled={full || locked}
                     onClick={() => onAdd(addable.map((s) => s.ticker), source === "industry" ? industry : undefined)}
-                    className="-my-2 py-2 text-xs font-semibold text-accent hover:underline disabled:text-ink-soft disabled:no-underline"
+                    className="-my-2 py-2 text-[13px]/[18px] font-semibold text-accent underline underline-offset-2 disabled:text-ink-soft disabled:no-underline"
                   >
                     {addAllLabel}
                   </button>
                 )}
-                <button type="button" onClick={close} className="inline-flex min-h-8 items-center rounded bg-accent px-3 text-xs font-semibold text-bg hover:opacity-90 pointer-coarse:min-h-9">
+                <button type="button" onClick={close} className="btn btn-sm btn-solid">
                   Done
                 </button>
               </span>
             </div>
             {/* Laid out whether or not the basket is full, so the list doesn't move when it fills. */}
-            <p className={"mt-1 text-[11px] leading-snug " + (full ? "text-danger" : "text-ink-soft")}>
+            <p className={"mt-1 text-[13px] leading-snug " + (full ? "text-danger" : "text-ink-soft")}>
               {full ? `This basket is full (${MAX_BASKET_STOCKS} stocks). Take one off to add another.` : `Room for ${room} more · up to ${MAX_BASKET_STOCKS} stocks`}
             </p>
             {list.length > 12 && (
@@ -2603,7 +2602,7 @@ function StockPicker({
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder={`Filter ${list.length} stocks`}
                 aria-label={`Filter ${listName} stocks`}
-                className="mt-2 w-full rounded-lg border border-line bg-bg px-3 py-1.5 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none sm:text-sm"
+                className="mt-2 w-full rounded-sm border border-line bg-bg px-3 py-1.5 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none sm:text-sm"
               />
             )}
             <ul role="listbox" aria-label={`${listName} stocks`} className="mt-1 max-h-[min(45vh,22rem)] divide-y divide-line overflow-y-auto overscroll-contain">
@@ -2612,18 +2611,18 @@ function StockPicker({
                 return (
                   <li key={s.ticker} role="option" aria-selected={inIt} className="flex min-h-[3.25rem] items-center gap-3 py-1.5">
                     <div className="min-w-0 flex-1">
-                      <div className={"truncate text-sm " + (inIt ? "font-semibold text-accent" : "text-ink")}>
+                      <div className={"truncate text-sm " + (inIt ? "font-semibold text-ink" : "text-ink")}>
                         {inIt && <span aria-hidden>✓ </span>}
                         {s.name}
                       </div>
-                      <div className="truncate text-[11px] text-ink-soft">
+                      <div className="truncate text-[13px] text-ink-soft">
                         {/* Its layer in this industry (Bharat Forge reads as an EV part here, not artillery). */}
-                        <span className="font-mono">{s.ticker}</span> · {source === "industry" ? (s.layerIn?.[industry] ?? s.layer) : s.layer}
+                        <span className="num">{s.ticker}</span> · {source === "industry" ? (s.layerIn?.[industry] ?? s.layer) : s.layer}
                         {inIt && <span className="sr-only"> (in this basket)</span>}
                       </div>
                     </div>
                     {s.oneOff && (
-                      <span className="flex-none text-[11px]">
+                      <span className="flex-none text-[13px]">
                         <OneOffMark name={s.name} reason={s.oneOff} />
                       </span>
                     )}
@@ -2637,9 +2636,9 @@ function StockPicker({
                           disabled={full || locked}
                           onClick={() => onAdd([s.ticker], source === "industry" ? industry : undefined)}
                           aria-label={`Add ${s.name}`}
-                          className="min-h-9 rounded-full border border-btn px-3 text-xs font-semibold text-accent hover:bg-accent hover:text-bg disabled:border-line disabled:text-ink-soft disabled:hover:bg-transparent"
+                          className="btn btn-sm min-h-9"
                         >
-                          + Add
+                          Add
                         </button>
                       )}
                     </span>
@@ -2647,7 +2646,7 @@ function StockPicker({
                 );
               })}
               {matches.length === 0 && (
-                <li className="py-2 text-xs text-ink-soft">
+                <li className="py-2 text-[13px]/[18px] text-ink-soft">
                   {f ? <>No {listName} stock matches &ldquo;{filter}&rdquo;.</> : source === "watchlist" ? "Your watchlist is empty. Save stocks with the heart anywhere on the site to see them here." : "No listed stocks in this industry."}
                 </li>
               )}

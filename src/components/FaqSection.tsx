@@ -7,16 +7,16 @@ export function FaqSection({ faqs, headingClassName }: { faqs: Faq[]; headingCla
   return (
     <section>
       <h2 className={headingClassName}>Common questions</h2>
-      <div className="mt-3 divide-y divide-line rounded-2xl border border-line bg-panel">
+      <div className="mt-3 border-t-2 border-ink">
         {faqs.map((f) => (
-          <details key={f.q} className="group px-4 py-3 sm:px-5">
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <details key={f.q} className="group border-b border-line">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 text-[15px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
               <h3>{f.q}</h3>
-              <span aria-hidden className="-mt-0.5 flex-none text-lg leading-none font-semibold text-accent transition group-open:rotate-45">
+              <span aria-hidden className="flex-none text-xl leading-none font-normal text-ink-soft transition group-open:rotate-45">
                 +
               </span>
             </summary>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-soft">{f.a}</p>
+            <p className="max-w-3xl pb-4 text-[15px] leading-relaxed text-ink-soft">{f.a}</p>
           </details>
         ))}
       </div>

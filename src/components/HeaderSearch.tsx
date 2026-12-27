@@ -6,13 +6,12 @@ import { usePathname } from "next/navigation";
 import { onAsk } from "./assistant/ask-bus";
 import { HeroSearch } from "./HeroSearch";
 
-// The header's search button: on phones, and from laptop width up beside the light/dark toggle.
+// The header's search button, a squared icon button at every width.
 // It opens the landing page's search (companies, industries, policies, IPOs) over the page, so search
 // is one tap away on every page, not only in the home page's hero: the whole screen on phones, a
 // panel near the top over a dimmed page from tablet width up. Closes on a pick, the close button,
 // Escape (a first Escape only closes an open results list) or, from tablet up, a click outside the
-// panel. Rendered on <body>: the header's backdrop blur would otherwise trap a fixed overlay inside
-// the header's own box.
+// panel. Rendered on <body>, so nothing in the header's own box can clip or trap the overlay.
 export function HeaderSearch() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -46,10 +45,10 @@ export function HeaderSearch() {
   // A question sent from the box opens the answer panel in this overlay's place.
   useEffect(() => onAsk(() => setOpen(false)), []);
 
-  // Hidden at md only (768-1023 px): there the section links fill the row and a signed-out header
-  // (heart + Sign up + account) already uses the rest; the light/dark toggle is hidden there too.
+  // Not between 768 and 899px: there the section tabs, Watchlist, Sign up free and the account button
+  // fill the row. Wider and narrower screens (phones included) have the room.
   return (
-    <div className="md:hidden lg:block">
+    <div className="md:max-[899px]:hidden">
       <button
         ref={opener}
         type="button"
@@ -60,12 +59,12 @@ export function HeaderSearch() {
         aria-label="Search"
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="tap-target flex h-8 w-8 items-center justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:border-accent hover:text-ink sm:h-9 sm:w-9"
+        className="tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-10 sm:w-10"
       >
         <svg
           viewBox="0 0 24 24"
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -73,13 +72,13 @@ export function HeaderSearch() {
           aria-hidden
         >
           <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-4-4" />
+          <path d="M20 20l-3.6-3.6" />
         </svg>
       </button>
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] flex flex-col bg-bg sm:items-center sm:bg-black/40 sm:px-6 sm:pt-[12vh] sm:backdrop-blur-sm"
+            className="fixed inset-0 z-[80] flex flex-col bg-bg sm:items-center sm:bg-black/45 sm:px-6 sm:pt-[12vh]"
             onMouseDown={(e) => {
               if (e.target === e.currentTarget) setOpen(false);
             }}
@@ -88,16 +87,16 @@ export function HeaderSearch() {
               role="dialog"
               aria-modal="true"
               aria-label="Search"
-              className="flex min-h-0 flex-1 flex-col sm:w-full sm:max-w-2xl sm:flex-none sm:rounded-2xl sm:border sm:border-line sm:bg-bg sm:shadow-2xl"
+              className="flex min-h-0 flex-1 flex-col sm:w-full sm:max-w-2xl sm:flex-none sm:border sm:border-ink sm:bg-bg"
             >
-              <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
-                <span className="font-display text-base font-bold text-ink">
+              <div className="flex items-center justify-between border-b border-ink px-4 py-3 sm:px-5">
+                <span className="font-display text-xl font-semibold text-ink">
                   Search
                 </span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="tap-target rounded-full border border-btn px-3 py-1.5 text-sm font-semibold text-ink hover:bg-accent/10"
+                  className="btn btn-sm"
                 >
                   Close
                 </button>
@@ -113,7 +112,7 @@ export function HeaderSearch() {
                 className="flex-1 overflow-y-auto px-4 pb-8 pt-4 sm:flex-none sm:overflow-visible sm:px-5 sm:pb-5 [&>div]:max-w-none"
               >
                 <HeroSearch />
-                <p className="mt-4 text-xs text-ink-soft">
+                <p className="mt-4 text-[13px] text-ink-soft">
                   Search covered companies, industries, policies and IPOs, or ask a question.
                 </p>
               </div>

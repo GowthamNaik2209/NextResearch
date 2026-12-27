@@ -78,6 +78,24 @@ export const PROFIT_NOTE_LABEL: Record<ProfitNote, string> = { "from a loss": "B
 // Notes that say the latest year's growth or margin would mislead. A note about an older year
 // (a one-off in FY22) leaves the latest figures alone.
 const CAUTION = /misleading|cautious|dominated|not meaningful|reverse merger|fiscal year ends september|exceptional gains|one-offs/i;
+// A caution applies only to the ratio it is about. "Loss-making in every year shown, so P/E is not
+// meaningful" is about P/E alone: revenue growth and margin are still worth reading, so that part of a
+// note is no caution for them. One that names revenue, profit or the figures as a whole still is.
+const NOT_MEANINGFUL = /\b(?:is|are) not meaningful/i;
+const VALUATION_RATIO = /P\/E|P\/B|\bROC?E\b|yield|price[- ]to[- ]/i;
+const GROWTH_OR_MARGIN = /revenue|sales|profit|earnings|growth|margin|figures|accounts|year/i;
+const aboutValuationOnly = (part: string) => {
+  const at = NOT_MEANINGFUL.exec(part);
+  if (!at) return false;
+  // What is said to be not meaningful: the words just before, back to the last "so" or comma-free clause.
+  const subject = part.slice(0, at.index).split(/\bso\b|\bhence\b|\bthus\b|:/i).pop() ?? "";
+  return VALUATION_RATIO.test(subject) && !GROWTH_OR_MARGIN.test(subject);
+};
+/** Whether the note warns that the latest year's growth or margin would mislead (a part about P/E alone does not). */
+export const cautions = (note: string | null | undefined) =>
+  (note ?? "")
+    .split(/;|\.\s+/)
+    .some((part) => CAUTION.test(part) && !aboutValuationOnly(part));
 const CALENDAR_YEAR = /jan-dec|calendar[- ]year|\bCY20\d\d/i;
 // A company that left the calendar year ("moved from a Jan-Dec to an Apr-Mar year") reports March years now.
 const LEFT_CALENDAR = /moved from an? jan-dec to an? apr(il)?-mar/i;
@@ -152,7 +170,7 @@ export function keyRatios(f: SupplierFinancials | undefined): KeyRatios {
   const out = f ? detectOutlier(f) : null;
   const latestFlagged = !!out && i === (f?.rev?.length ?? 0) - 1 && out.year === `FY${String(FISCAL_YEARS[i] ?? "").slice(-2)}`;
   const caution =
-    f?.screenOut || CAUTION.test(note)
+    f?.screenOut || cautions(note)
       ? note || "The latest year is dominated by a one-off."
       : latestFlagged
         ? `${out!.year} looks like a one-off year: ${out!.reason.replace(/\.$/, "")}.`

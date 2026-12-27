@@ -2,15 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { listJoin, mappedIn } from "./faq";
+import { listJoin } from "./faq";
 import { buildSearchIndex, searchWhere } from "@/lib/sector-content/stats";
-
-test("mappedIn: themes, then indices named as indices", () => {
-  assert.equal(mappedIn(["Banks"], []), "Mapped in 1 theme: Banks.");
-  assert.equal(mappedIn(["Banks", "Insurance"], ["Nifty 50", "Nifty 500"]), "Mapped in 2 themes: Banks and Insurance; in the Nifty 50 and Nifty 500 indices.");
-  assert.equal(mappedIn([], ["Nifty 500", "Nifty Midcap 150"]), "In the Nifty 500 and Nifty Midcap 150 indices.");
-  assert.equal(mappedIn([], ["Nifty 500"]), "In the Nifty 500 index.");
-});
 
 test("searchWhere: an index is never counted as a theme", () => {
   assert.equal(searchWhere("Cells", ["EV"], []), "Cells · EV");

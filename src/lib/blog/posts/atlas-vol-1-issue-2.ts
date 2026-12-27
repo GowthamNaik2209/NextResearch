@@ -25,7 +25,7 @@ export const atlasVol1Issue2: BlogPost = {
       heading: "Steel & metals",
       paragraphs: [
         "Steel and metals companies dig up rock, coal or scrap, melt it and shape it into the plates, bars, pipes and sheets that every other industry builds with. Most of them earn the gap between the metal's price and what the ore, coal and power cost, so owning cheap inputs matters as much as selling more.",
-        "India made 168.4 Mt of crude steel in FY26, up 10.7%, and steel use grew 7.5% in April–October 2026, ahead of output. Building and infrastructure take about two-thirds of it, and mills are building from about 223 Mt of capacity towards 300 Mt by 2030.",
+        "India made 168.4 Mt of crude steel in FY26, up 10.7%, and steel use grew 7.5% in April-October 2026, ahead of output. Building and infrastructure take about two-thirds of it, and mills are building from about 223 Mt of capacity towards 300 Mt by 2030.",
         "Aluminium, zinc and copper makers keep ₹29 of every ₹100 of sales, the most of any step: they turn 19% of the covered companies' sales into 66% of the profit, helped by owning their own mines and power.",
       ],
       link: { href: "/sector/metals", label: "Explore steel & metals" },
@@ -34,7 +34,7 @@ export const atlasVol1Issue2: BlogPost = {
       heading: "Industrial machinery",
       paragraphs: [
         "Industrial machinery is the business of making the machines that build and make everything else: cranes, earthmovers, pumps and compressors, and the bearings and gearboxes inside them. The first sale is only the start, since spares and service often earn more than the new machine.",
-        "Factories and building sites are ordering again. Capital goods output rose 16.2% over April–October 2026, faster than any other group in the official output index, and sales of construction machines in India grew 23% in July–September. On 25 Nov the Cabinet approved an ₹11,000 Cr scheme for Indian makers of excavators, cranes and tunnel-boring machines.",
+        "Factories and building sites are ordering again. Capital goods output rose 16.2% over April-October 2026, faster than any other group in the official output index, and sales of construction machines in India grew 23% in July-September. On 25 Nov the Cabinet approved an ₹11,000 Cr scheme for Indian makers of excavators, cranes and tunnel-boring machines.",
         "Mining wear parts make 3% of the sales but 8% of the profit, keeping ₹23 of every ₹100, because miners use them up and keep buying them.",
       ],
       link: { href: "/sector/machinery", label: "Explore industrial machinery" },
@@ -51,7 +51,7 @@ export const atlasVol1Issue2: BlogPost = {
     {
       heading: "Electric 4-wheelers",
       paragraphs: [
-        "A cab driver who charges overnight pays about ₹1–1.5 a kilometre to run an electric car, against ₹6–7 on petrol. Under the floor sits a battery that makes up 35–40% of the car's cost, with a motor, power electronics and thick high-voltage cables around it. Each of those parts is a business of its own.",
+        "A cab driver who charges overnight pays about ₹1-1.5 a kilometre to run an electric car, against ₹6-7 on petrol. Under the floor sits a battery that makes up 35-40% of the car's cost, with a motor, power electronics and thick high-voltage cables around it. Each of those parts is a business of its own.",
         "Electric car sales grew about 84% in FY26, to roughly 2 lakh cars, and their share of car sales rose from about 1% in FY23 to about 4.3%. Battery cells are the next part to be made at home, with Indian cell factories ramping up.",
         "Motor and electronics makers earn 36% of the profit, and the software firms that write battery-control and vehicle code keep ₹12 of every ₹100 of sales.",
       ],
@@ -70,7 +70,7 @@ export const atlasVol1Issue2: BlogPost = {
       heading: "Naval shipbuilding",
       paragraphs: [
         "A frigate takes six to eight years to go from contract to sea. Steel plates are welded into a hull, engines and pumps are lowered in, and radars, sonars and missiles are fitted. By the time the Navy commissions it, many companies have been paid, not just the shipyard, and more of them are now Indian.",
-        "About 60 warships are being built in Indian yards, on the way to a Navy of 175–200 ships. The FY27 budget raised defence capital spending 21.8% to ₹2.19 lakh crore, and defence production reached a record ₹1.78 lakh crore in FY26.",
+        "About 60 warships are being built in Indian yards, on the way to a Navy of 175-200 ships. The FY27 budget raised defence capital spending 21.8% to ₹2.19 lakh crore, and defence production reached a record ₹1.78 lakh crore in FY26.",
         "Radar and electronics makers keep ₹22 of every ₹100 of sales, the most of any step; shipyards, which buy in much of what they fit, keep ₹16.",
       ],
       link: { href: "/sector/naval", label: "Explore naval shipbuilding" },

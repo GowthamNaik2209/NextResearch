@@ -127,7 +127,7 @@ export function MacroPanel({
 
       <div>
         <div className="chart-label">Industries touched</div>
-        <div style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 5 }}>
+        <div className="chips" style={{ marginTop: 4 }}>
           {zones.map((z) => {
             const hits = picked.flatMap((sc) => sc.impacts.filter((i) => i.zone === z.id).map((i) => i.why));
             return (
@@ -146,7 +146,7 @@ export function MacroPanel({
       {why.size > 0 && (
         <div>
           <div className="chart-label">Companies that move differently</div>
-          <div style={{ marginTop: 4, display: "flex", flexDirection: "column", gap: 5 }}>
+          <div className="chips" style={{ marginTop: 4 }}>
             {[...why].map(([key, reasons]) => {
               const z = sector.zones.find((zz) => zz.suppliers.some((l) => (typeof l === "string" ? l : l.key) === key));
               return (
@@ -184,7 +184,7 @@ export function MacroPanel({
             <ul className="macro-episodes">
               {epList.map((e) => (
                 <li key={`${e.from}:${e.to}`}>
-                  <b>{e.label}</b> · {fmtDay(e.from)} – {fmtDay(e.to)}
+                  <b>{e.label}</b> · {fmtDay(e.from)} to {fmtDay(e.to)}
                   {e.data.index != null ? ` · ${indexName} ${e.data.index > 0 ? "+" : "−"}${Math.abs(e.data.index).toFixed(1)}%` : " · before the index’s history (raw moves)"}
                   <small>{e.note}</small>
                 </li>

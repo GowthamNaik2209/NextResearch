@@ -323,7 +323,7 @@ export function HeatmapStage({
                     setOpened({ view, ids: isOpen ? openIds.filter((id) => id !== g.id) : [...openIds, g.id] });
                     if (isOpen) setCollapsed({ id: g.id });
                   }}
-                  className="mt-2 hidden min-h-9 w-full items-center justify-center rounded-full border border-accent bg-transparent px-3 text-xs font-semibold text-ink-soft hover:text-ink max-sm:flex"
+                  className="mt-2 hidden min-h-10 w-full items-center justify-center rounded-sm border border-btn bg-transparent px-3 text-[13px] font-medium text-ink hover:bg-accent/10 max-sm:flex"
                 >
                   {isOpen ? "Show fewer" : `Show all ${g.stocks.length}`}
                 </button>

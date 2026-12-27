@@ -1,6 +1,5 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { NewsFeed } from "@/components/NewsFeed";
 import { FilingsFeed } from "@/components/FilingsFeed";
 import { FlowsView } from "@/components/flows/FlowsView";
 import { listSectors } from "@/lib/sector-content";
@@ -9,9 +8,9 @@ import { shareMeta } from "@/lib/site";
 import type { Tone } from "@/lib/news-tone";
 import { IndustrySelect } from "./IndustrySelect";
 import { ViewSwitch } from "./ViewSwitch";
-import { ToneChips } from "./ToneChips";
+import { NewsView } from "./NewsView";
 import { TypeChips } from "./TypeChips";
-import { TONES, parseFilingType, parseView } from "./controls";
+import { TONES, parseFilingType, parseHideMoves, parseView } from "./controls";
 import { PeriodSelect } from "./PeriodSelect";
 import { parsePeriod } from "@/lib/flows/periods";
 import { FaqSection } from "@/components/FaqSection";
@@ -20,7 +19,7 @@ import { FLOWS_FAQ, faqJsonLd } from "@/lib/faq";
 
 // The three views are three pages to search engines: news, corporate filings (?view=filings) and the
 // FII / DII flows (?view=flows), each with its own title and canonical. Other filters (industry, tone,
-// type, period) fold into their view's canonical.
+// price-move stories, type, period) fold into their view's canonical.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
   const view = parseView((await searchParams).view);
   if (view === "filings")
@@ -49,7 +48,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 const GROUP = { policy: "Policies", index: "Indices" } as const;
 
-export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ sector?: string; view?: string; tone?: string; type?: string; period?: string }> }) {
+export default async function UpdatesPage({ searchParams }: { searchParams: Promise<{ sector?: string; view?: string; tone?: string; moves?: string; type?: string; period?: string }> }) {
   await ensureFinancials();
   const params = await searchParams;
   const sectors = listSectors().filter((s) => !s.muted);
@@ -58,34 +57,35 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
   const view = parseView(params.view);
   const type = parseFilingType(params.type);
   const tone = TONES.find((t) => t === params.tone) as Tone | undefined;
+  const hideMoves = parseHideMoves(params.moves);
   const period = parsePeriod(params.period);
 
   return (
     <>
       <SiteHeader />
-      {/* The page width of the site's data pages, so a desktop uses its room: headlines in two columns,
-          the FII / DII blocks side by side. The heading and controls keep a reading width. */}
-      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-5 px-5 pt-6 pb-14 sm:py-14">
-        <div className="max-w-3xl">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-ink">What&rsquo;s new</h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft">The latest headlines and exchange filings on covered companies, plus where institutional money is moving.</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      {/* The page width of the site's data pages. The heading keeps a reading width, with the industry picker
+          beside it where there is room; the open view's tab is underlined. */}
+      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-8 pb-16 sm:pt-11 sm:pb-[4.5rem]">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+          <div className="max-w-[45rem]">
+            <h1 className="font-display text-4xl/[1.05] font-semibold tracking-tight text-ink sm:text-[3.25rem]/[1.05]">Updates</h1>
+            <p className="mt-2.5 text-[17px] leading-normal text-ink-soft sm:text-[19px]">Headlines and filings on covered companies, plus FII and DII flows.</p>
+          </div>
           <IndustrySelect
             options={sectors.map((s) => ({ slug: s.slug, name: s.name, group: s.category === "policy" || s.category === "index" ? GROUP[s.category] : "Industries" }))}
             active={active?.slug}
             view={view}
             period={period}
           />
-          <ViewSwitch view={view} sector={active?.slug} period={period} />
         </div>
+        <ViewSwitch view={view} sector={active?.slug} period={period} />
         {/* key: switching industry or view shows the loading state again instead of the previous one */}
         {view === "flows" ? (
           <>
             <PeriodSelect period={period} sector={active?.slug} />
             <FlowsView key={`flows-${active?.slug ?? "all"}-${period}`} period={period} sectorSlug={active?.slug} sectorName={active?.name} />
             <div className="max-w-3xl">
-              <FaqSection faqs={FLOWS_FAQ} headingClassName="text-xs font-bold uppercase tracking-widest text-ink-soft" />
+              <FaqSection faqs={FLOWS_FAQ} headingClassName="font-display text-2xl font-semibold text-ink" />
             </div>
           </>
         ) : view === "filings" ? (
@@ -94,22 +94,12 @@ export default async function UpdatesPage({ searchParams }: { searchParams: Prom
             sectorSlug={active?.slug}
             type={type}
             limit={30}
-            twoColumns
             showSector={!active}
             header={(counts) => <TypeChips counts={counts} active={type} sector={active?.slug} period={period} />}
           />
         ) : (
-          <NewsFeed
-            key={`news-${active?.slug ?? "all"}-${tone ?? "all"}`}
-            sectorSlug={active?.slug}
-            limit={30}
-            stakeTags
-            twoColumns
-            // With one industry picked, every row would repeat its name.
-            showSector={!active}
-            tone={tone}
-            header={(counts) => <ToneChips counts={counts} active={tone} sector={active?.slug} period={period} />}
-          />
+          // With one industry picked, every row would repeat its name, so the list leaves it out.
+          <NewsView key={`news-${active?.slug ?? "all"}-${tone ?? "all"}-${hideMoves ? "hide" : "show"}`} sectorSlug={active?.slug} tone={tone} hideMoves={hideMoves} period={period} />
         )}
         <JsonLd
           graph={

@@ -2,7 +2,7 @@
 
 import { Suspense, use, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
-import { HeatGrid, HeatLegend, heatScale, shortName, type HeatCell } from "@/components/charts/Heatmap";
+import { heatFmt, shortName } from "@/components/charts/Heatmap";
 import { InfoTip } from "@/components/InfoTip";
 import { IndustrySheetLinks } from "@/components/IndustrySheet";
 import { StockLink } from "@/components/stock/StockLink";
@@ -10,12 +10,14 @@ import { subscribeWatchlist, watchlistSignedIn, watchlistSnapshot } from "@/comp
 import { PERIODS, PERIOD_WORDS, type Period } from "@/lib/baskets/periods";
 import { MOVERS_SHOWN, type Mover, type PeriodMovers } from "@/lib/baskets/movers";
 import { signedPct } from "@/lib/format";
+import { heatCap, heatStep } from "@/lib/landing/heat";
 import { pulseHeading, pulseItems } from "@/lib/landing/pulse";
 import type { IndexTile, MarketFigures, MarketStocks, MarketTile } from "@/lib/landing/market-data";
 
-// The landing page's market block, under the hero: the pulse line, your watchlist (signed in only),
-// the industry & policy heatmap and the top movers, all on one period control. The tiles render at once; the figures stream in (the server passes promises) and
-// whatever isn't ready reads "updating", never a stale or made-up number.
+// The landing page's market block: the pulse line, your watchlist (signed in only), the covered
+// indices, the industry and policy tiles and the top movers, all on one period control. The tiles
+// render at once; the figures stream in (the server passes promises) and whatever isn't ready reads
+// "updating", never a stale or made-up number.
 
 type Filter = "all" | "sector" | "policy";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -70,80 +72,53 @@ export function MarketPulse({ tiles, figures, stocks: fromPage }: { tiles: Marke
   const stocks = useStocks(fromPage);
   const [period, setPeriod] = useState<Period>("1D");
   const [filter, setFilter] = useState<Filter>("all");
-  const shown = filter === "all" ? tiles : tiles.filter((t) => t.category === filter);
   const moverFilter: MoverTab = filter;
+  const strip = <WatchlistStrip stocks={stocks} period={period} />;
   return (
-    <section aria-labelledby="market-h" className="mx-auto flex max-w-page flex-col gap-4 px-4 pt-6 pb-4 sm:px-5 sm:pt-8">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 id="market-h" className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-              The market by industry
-            </h2>
-            <InfoTip label="About these figures">
-              Every covered industry and policy as an equal-weight basket of its listed stocks, with the biggest movers among covered companies. Closing prices, updated each trading
-              evening. Past returns, not a recommendation.
-            </InfoTip>
+    <section id="market" aria-labelledby="market-h" className="scroll-mt-20">
+      <div className="mx-auto flex max-w-page flex-col gap-5 px-5 pt-12 pb-12 sm:pt-14 sm:pb-14">
+        <div className="sr flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between xl:gap-10">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
+              <h2 id="market-h" className="font-display text-[1.75rem] leading-[1.1] font-semibold tracking-tight text-ink sm:text-[2.375rem]">
+                The market by industry
+              </h2>
+              <InfoTip label="About these figures" wide>
+                Each industry and policy tile is an equal-weight basket of its listed stocks, price change only; each index tile is the index&rsquo;s own return. The colour is the
+                return: green up, red down, deeper the bigger the move. Top movers are the covered companies that rose and fell most over the period; every covered company is
+                counted, and a one-off tag marks a company whose results have a one-off year (rule-based baskets leave those out). Closing prices, updated each trading evening. Past
+                returns, not a recommendation.
+              </InfoTip>
+            </div>
+            <p className="mt-1.5 text-ink-soft">Pick a period, then tap an industry to explore it.</p>
           </div>
-          <p className="mt-1 text-sm text-ink-soft">Pick a period; tap an industry to explore it, or a stock for its chart.</p>
+          {/* Phones: the period is a dropdown, so it and the filter fit on one row. */}
+          <div className="flex flex-nowrap items-center gap-x-9 gap-y-1 text-[15px] sm:flex-wrap">
+            <PeriodSelect value={period} onChange={setPeriod} className="sm:hidden" />
+            <Tabs label="Period" options={PERIODS.map((p) => ({ id: p, label: p, long: `Return over ${PERIOD_WORDS[p]}` }))} value={period} onChange={setPeriod} className="max-sm:hidden" />
+            <Tabs label="Show" options={FILTERS} value={filter} onChange={setFilter} />
+          </div>
         </div>
-        {/* Phones: the period is a dropdown, so it and the filter fit on one row. */}
-        <div className="flex flex-nowrap items-center gap-2 sm:flex-wrap">
-          <PeriodSelect value={period} onChange={setPeriod} className="sm:hidden" />
-          <Segment label="Period" options={PERIODS.map((p) => ({ id: p, label: p }))} value={period} onChange={setPeriod} mono className="max-sm:hidden" />
-          <Segment label="Show" options={FILTERS} value={filter} onChange={setFilter} />
-        </div>
+
+        {/* The pulse line, the covered indices (the market's own read before its industries) and the tiles share one set of figures. */}
+        <Suspense fallback={<Figures tiles={tiles} filter={filter} figures={null} period={period} strip={strip} />}>
+          <FiguresFrom tiles={tiles} filter={filter} figures={figures} period={period} strip={strip} />
+        </Suspense>
+
+        <Suspense fallback={<Movers data={undefined} period={period} filter={moverFilter} />}>
+          <MoversFrom stocks={stocks} period={period} filter={moverFilter} />
+        </Suspense>
       </div>
-
-      <Suspense fallback={<PulseLine figures={null} period={period} />}>
-        <PulseFrom figures={figures} period={period} />
-      </Suspense>
-
-      <WatchlistStrip stocks={stocks} period={period} />
-
-      {/* The covered indices first, always: the market's own read before its industries. */}
-      <Suspense fallback={<IndexHeat tiles={null} period={period} />}>
-        <IndexHeatFrom figures={figures} period={period} />
-      </Suspense>
-
-      <Suspense fallback={<MarketHeat tiles={shown} figures={null} period={period} />}>
-        <HeatFrom tiles={shown} figures={figures} period={period} />
-      </Suspense>
-
-      <Suspense fallback={<Movers data={undefined} period={period} filter={moverFilter} />}>
-        <MoversFrom stocks={stocks} period={period} filter={moverFilter} />
-      </Suspense>
     </section>
   );
 }
 
-function Segment<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  mono,
-  className = "",
-}: {
-  label: string;
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-  mono?: boolean;
-  className?: string;
-}) {
+/** A row of text tabs for one choice (the period, what to show); the chosen one carries the gold underline. */
+function Tabs<T extends string>({ label, options, value, onChange, className = "" }: { label: string; options: { id: T; label: string; long?: string }[]; value: T; onChange: (v: T) => void; className?: string }) {
   return (
-    <div role="group" aria-label={label} className={"flex flex-none gap-0.5 rounded-full border border-btn bg-panel p-0.5 " + className}>
+    <div role="group" aria-label={label} className={"flex flex-none gap-[18px] " + className}>
       {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          aria-pressed={value === o.id}
-          onClick={() => onChange(o.id)}
-          className={
-            "min-h-8 rounded-full px-2.5 text-xs font-semibold transition pointer-coarse:min-h-9 " + (mono ? "font-mono " : "") + (value === o.id ? "bg-accent text-bg" : "text-ink-soft hover:text-ink")
-          }
-        >
+        <button key={o.id} type="button" aria-pressed={value === o.id} aria-label={o.long} title={o.long} onClick={() => onChange(o.id)} className="tab num min-h-11 min-w-[26px] cursor-pointer justify-center">
           {o.label}
         </button>
       ))}
@@ -153,54 +128,62 @@ function Segment<T extends string>({
 
 function PeriodSelect({ value, onChange, className = "" }: { value: Period; onChange: (v: Period) => void; className?: string }) {
   return (
-    <label className={"relative flex-none " + className}>
+    <label className={"flex-none " + className}>
       <span className="sr-only">Period</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as Period)}
-        // The site's select style draws a grey arrow as a background image; this one draws its own
-        // dark arrow (it reads on the gold), so the background image is turned off: one arrow, not two.
-        style={{ backgroundImage: "none" }}
-        aria-label="Period"
-        className="min-h-9 appearance-none rounded-full border border-btn bg-accent py-0 pr-7 pl-3 font-mono text-xs font-semibold text-bg pointer-coarse:min-h-10"
-      >
+      <select value={value} onChange={(e) => onChange(e.target.value as Period)} aria-label="Period" className="num min-h-11 rounded-sm border border-btn bg-bg pl-3 text-[15px] font-semibold text-ink">
         {PERIODS.map((p) => (
           <option key={p} value={p}>
             {p}
           </option>
         ))}
       </select>
-      <svg aria-hidden viewBox="0 0 12 12" className="pointer-events-none absolute top-1/2 right-2.5 size-3 -translate-y-1/2 text-bg">
-        <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
     </label>
   );
 }
 
 const Shimmer = ({ w = "w-12" }: { w?: string }) => <span aria-label="Loading" className={"inline-block h-3 animate-pulse rounded bg-line/80 align-middle " + w} />;
 
-// ---------------------------------------------------------------- pulse line
+// ---------------------------------------------------------------- figures: pulse line, indices, tiles
 
-function PulseFrom({ figures, period }: { figures: Promise<MarketFigures>; period: Period }) {
-  return <PulseLine figures={use(figures)} period={period} />;
+type FiguresProps = { tiles: MarketTile[]; filter: Filter; period: Period; strip: ReactNode };
+
+function FiguresFrom({ figures, ...rest }: FiguresProps & { figures: Promise<MarketFigures> }) {
+  return <Figures figures={use(figures)} {...rest} />;
+}
+
+function Figures({ tiles, filter, figures, period, strip }: FiguresProps & { figures: MarketFigures | null }) {
+  const byslug = figures?.byPeriod[period];
+  const have = byslug ? tiles.filter((t) => byslug[t.slug] != null).length : 0;
+  const updating = !!figures && have < tiles.length * MIN_TILE_COVERAGE;
+  // One colour scale for the indices and the tiles, set by every industry and policy whatever the filter, so a colour means the same move across the block.
+  const cap = useMemo(() => heatCap(updating ? [] : tiles.map((t) => byslug?.[t.slug]), period), [tiles, byslug, updating, period]);
+  const shown = filter === "all" ? tiles : tiles.filter((t) => t.category === filter);
+  return (
+    <>
+      <PulseLine figures={figures} period={period} />
+      {strip}
+      <IndexHeat tiles={figures?.indexTiles ?? null} period={period} cap={cap} />
+      <MarketHeat tiles={shown} filter={filter} figures={figures} updating={updating} period={period} cap={cap} />
+    </>
+  );
 }
 
 function PulseLine({ figures, period }: { figures: MarketFigures | null; period: Period }) {
   const items = figures ? pulseItems(figures.indices, figures.flows, period, figures.asOf) : null;
   return (
     // Phones: the heading on its own line over a 2x2 grid, each cell a label above its value. From sm up: one line.
-    <div className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-md border border-line bg-panel px-3 py-2 text-xs sm:flex sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1.5">
+    <div className="num grid grid-cols-2 gap-x-4 gap-y-2 border-t-2 border-b border-t-ink border-b-line py-3 text-[15px] sm:flex sm:flex-wrap sm:items-baseline sm:gap-x-7 sm:gap-y-1">
       <span className="col-span-2 font-semibold text-ink">{figures ? pulseHeading(figures.asOf) : "Market pulse"}</span>
       {items
         ? items.map((i) => (
-            <span key={i.key} title={i.title} className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5 sm:whitespace-nowrap">
-              <span className="truncate text-[11px] text-ink-soft sm:text-xs">{i.label}</span>
-              <span className={"font-mono font-semibold tabular-nums " + (i.tone === "pos" ? "text-pos" : i.tone === "neg" ? "text-danger" : "text-ink-soft")}>{i.value === "—" ? "updating" : i.value}</span>
+            <span key={i.key} title={i.title} className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-1.5 sm:whitespace-nowrap">
+              <span className="truncate text-[13px] text-ink-soft sm:text-[15px]">{i.label}</span>
+              <span className={"font-semibold " + (i.tone === "pos" ? "text-pos" : i.tone === "neg" ? "text-danger" : "text-ink-soft")}>{i.value === "—" ? "updating" : i.value}</span>
             </span>
           ))
         : ["Nifty 50", "Sensex", "FII net", "DII net"].map((l) => (
-            <span key={l} className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5 sm:whitespace-nowrap">
-              <span className="text-[11px] text-ink-soft sm:text-xs">{l}</span>
+            <span key={l} className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-1.5 sm:whitespace-nowrap">
+              <span className="text-[13px] text-ink-soft sm:text-[15px]">{l}</span>
               <Shimmer />
             </span>
           ))}
@@ -222,19 +205,21 @@ function WatchlistStrip({ stocks, period }: { stocks: Promise<MarketStocks | nul
   const tickers = snap.slice(2).split(",").filter(Boolean);
   if (!tickers.length)
     return (
-      <p className="text-xs text-ink-soft">
+      <p className="text-sm text-ink-soft">
         Your watchlist is empty: tap the heart on any stock to follow it here.{" "}
-        <Link href="/watchlist" className="font-semibold text-accent hover:underline">
+        <Link href="/watchlist" className="tap-y font-semibold text-ink underline underline-offset-4 hover:text-accent">
           How it works
         </Link>
       </p>
     );
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-2">
       {/* Phones: right padding so a floating button at the screen's edge (the Vercel toolbar on previews) never covers the link. */}
-      <div className="flex items-center justify-between gap-2 max-sm:pr-12">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-ink-soft">Your watchlist · {period}</h3>
-        <Link href="/watchlist" className="text-xs font-semibold text-accent hover:underline">
+      <div className="flex items-baseline justify-between gap-2 max-sm:pr-12">
+        <h3 className="text-[15px] text-ink-soft">
+          Your watchlist, return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>
+        </h3>
+        <Link href="/watchlist" className="tap-y text-sm font-semibold text-ink underline underline-offset-4 hover:text-accent">
           Open watchlist
         </Link>
       </div>
@@ -264,18 +249,16 @@ function WatchChips({ tickers, data, period }: { tickers: string[]; data: Market
           <StockLink
             ticker={r.t}
             title={`${r.name}${r.ret != null ? `: ${signedPct(r.ret)} over ${PERIOD_WORDS[period]}` : ""} · open its chart`}
-            className="flex min-h-9 w-full max-w-full items-center justify-between gap-2 rounded-full border border-btn bg-panel px-3 text-xs hover:bg-accent/10 pointer-coarse:min-h-10 sm:w-auto sm:justify-start"
+            className="flex min-h-10 w-full max-w-full items-center justify-between gap-2 rounded-sm border border-btn px-3 text-sm hover:bg-accent/10 sm:w-auto sm:justify-start"
           >
             <span className="min-w-0 truncate font-semibold text-ink sm:max-w-[11rem]">{r.name}</span>
-            <span className={"flex-none font-mono font-semibold tabular-nums " + toneText(r.ret)}>
-              {r.ret != null ? signedPct(r.ret) : data === undefined ? <Shimmer w="w-8" /> : "updating"}
-            </span>
+            <span className={"num flex-none font-semibold " + toneText(r.ret)}>{r.ret != null ? signedPct(r.ret) : data === undefined ? <Shimmer w="w-8" /> : "updating"}</span>
           </StockLink>
         </li>
       ))}
       {rows.length > WATCH_MAX && (
         <li>
-          <Link href="/watchlist" className="flex min-h-9 items-center justify-center rounded-full border border-btn px-3 text-xs font-semibold text-accent hover:bg-accent/10 pointer-coarse:min-h-10">
+          <Link href="/watchlist" className="flex min-h-10 items-center justify-center rounded-sm border border-btn px-3 text-sm font-semibold text-ink hover:bg-accent/10">
             +{rows.length - WATCH_MAX} more
           </Link>
         </li>
@@ -284,103 +267,131 @@ function WatchChips({ tickers, data, period }: { tickers: string[]; data: Market
   );
 }
 
-// ---------------------------------------------------------------- heatmap
+// ---------------------------------------------------------------- tiles
 
-function HeatFrom({ tiles, figures, period }: { tiles: MarketTile[]; figures: Promise<MarketFigures>; period: Period }) {
-  return <MarketHeat tiles={tiles} figures={use(figures)} period={period} />;
+type Cell = { key: string; label: string; value: number | null; pending: boolean; sub?: string; href: string; title: string };
+
+// A step of the scale (lib/landing/heat.ts) as the tile's fill and the text that reads on it: the deep
+// tiles take the page colour as their text (white on the light page), the paler ones the ink.
+const FILL = {
+  none: "bg-panel text-ink-soft",
+  flat: "bg-panel-2 text-ink",
+  pos: ["bg-pos/20 text-ink", "bg-pos/45 text-ink", "bg-pos/70 text-ink [[data-theme=dark]_&]:text-bg", "bg-pos text-bg"],
+  neg: ["bg-danger/20 text-ink", "bg-danger/45 text-ink", "bg-danger/70 text-ink", "bg-danger text-bg"],
+} as const;
+
+function fill(v: number | null, cap: number): string {
+  const s = heatStep(v, cap);
+  return s.tone === "pos" || s.tone === "neg" ? FILL[s.tone][s.step - 1] : FILL[s.tone];
 }
 
-function MarketHeat({ tiles, figures, period }: { tiles: MarketTile[]; figures: MarketFigures | null; period: Period }) {
+const bestFirst = (a: Cell, b: Cell) => (a.value == null ? (b.value == null ? 0 : 1) : b.value == null ? -1 : b.value - a.value);
+
+function TileGrid({ cells, cap, label, className }: { cells: Cell[]; cap: number; label: string; className: string }) {
+  return (
+    <ul aria-label={label} className={"num grid gap-[3px] " + className}>
+      {cells.map((c) => (
+        <li key={c.key} className="flex min-w-0">
+          <Link
+            href={c.href}
+            title={c.title}
+            className={"flex min-h-[4.75rem] w-full min-w-0 flex-col justify-between gap-1.5 px-[11px] py-[9px] hover:outline-2 hover:-outline-offset-2 hover:outline-ink focus-visible:-outline-offset-2 " + fill(c.value, cap)}
+          >
+            <span className="text-sm leading-tight font-semibold [overflow-wrap:anywhere]">{c.label}</span>
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="text-base font-semibold">
+                {c.value != null ? heatFmt(c.value) : c.pending ? <span aria-label="Loading" className="inline-block h-3 w-10 animate-pulse rounded bg-line align-middle" /> : <span className="text-sm font-normal">updating</span>}
+              </span>
+              {c.sub && <span className="text-[13px]">{c.sub}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const KIND_WORDS: Record<Filter, string> = { all: "Industries and policies", sector: "Industries", policy: "Policies" };
+
+function MarketHeat({ tiles, filter, figures, updating, period, cap }: { tiles: MarketTile[]; filter: Filter; figures: MarketFigures | null; updating: boolean; period: Period; cap: number }) {
   const byslug = figures?.byPeriod[period];
-  const have = byslug ? tiles.filter((t) => byslug[t.slug] != null).length : 0;
-  const updating = !!figures && have < tiles.length * MIN_TILE_COVERAGE;
   const nifty = figures?.indices[0]?.ret[period];
   const cells = useMemo(
     () =>
-      tiles.map((t): HeatCell => {
-        const v = updating ? null : (byslug?.[t.slug] ?? null);
-        return {
-          key: t.slug,
-          label: shortName(t.name),
-          value: v,
-          pending: !figures,
-          sub: t.category === "policy" ? "Policy" : undefined,
-          href: `/sector/${t.slug}`,
-          title: `${t.name}${v != null ? `: ${signedPct(v)} over ${PERIOD_WORDS[period]}` : figures ? `: ${period} figure updating` : ""} · open it`,
-        };
-      })
+      tiles
+        .map((t): Cell => {
+          const v = updating ? null : (byslug?.[t.slug] ?? null);
+          return {
+            key: t.slug,
+            label: shortName(t.name),
+            value: v,
+            pending: !figures,
+            sub: t.category === "policy" ? "Policy" : undefined,
+            href: `/sector/${t.slug}`,
+            title: `${t.name}${v != null ? `: ${signedPct(v)} over ${PERIOD_WORDS[period]}` : figures ? `: ${period} figure updating` : ""} · open it`,
+          };
+        })
         // Best first, as on the Baskets page (a tile still without a figure keeps its A-Z place at the end).
-        .sort((a, b) => (a.value == null ? (b.value == null ? 0 : 1) : b.value == null ? -1 : b.value - a.value)),
+        .sort(bestFirst),
     [tiles, byslug, figures, updating, period],
   );
-  const scale = heatScale(cells.map((c) => c.value));
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-2 sm:p-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[11px] text-ink-soft sm:text-xs">
-          Industries &amp; policies · return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-[15px] text-ink-soft">
+        <h3>
+          {KIND_WORDS[filter]}, return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
         </h3>
-        <span title="The Nifty 50 over the same days, for reference" className="flex items-baseline gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-[11px] sm:text-xs">
-          <span className="text-ink-soft">Nifty 50 · {period}</span>
-          <span className={"font-mono font-semibold tabular-nums " + toneText(nifty)}>{figures ? (nifty != null ? signedPct(nifty) : "updating") : <Shimmer w="w-8" />}</span>
-        </span>
+        <p className="num">
+          Nifty 50 over the same period <span className={"font-semibold " + toneText(nifty)}>{figures ? (nifty != null ? signedPct(nifty) : "updating") : <Shimmer w="w-8" />}</span>
+        </p>
       </div>
       {updating && (
-        <p role="status" className="text-[11px] text-ink-soft sm:text-xs">
+        <p role="status" className="text-sm text-ink-soft">
           The {period} figures are updating; they appear here after the evening refresh.
         </p>
       )}
       {/* Phones: a tile opens the industry sheet (IndustrySheet) with its return, not the overview. */}
       <IndustrySheetLinks figureFor={(slug) => ({ value: updating ? null : (byslug?.[slug] ?? null), period: PERIOD_WORDS[period] })}>
-        <HeatGrid
-          cells={cells}
-          scale={scale}
-          label={`Industries and policies by ${period} return`}
-          className="grid grid-cols-3 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4 md:grid-cols-7"
-        />
+        <TileGrid cells={cells} cap={cap} label={`${KIND_WORDS[filter]} by ${period} return`} className="grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(165px,1fr))]" />
       </IndustrySheetLinks>
-      <HeatLegend scale={scale} note="Each tile: the industry's listed stocks at equal weight · tap to explore" />
+      <p className="text-sm text-ink-soft">Each tile is the industry&rsquo;s listed stocks at equal weight, price change only.</p>
     </div>
   );
 }
 
-function IndexHeatFrom({ figures, period }: { figures: Promise<MarketFigures>; period: Period }) {
-  return <IndexHeat tiles={use(figures).indexTiles} period={period} />;
-}
-
 /** The covered indices, above the industries: each coloured by its own return over the period (not an equal-weight basket), best first. */
-function IndexHeat({ tiles, period }: { tiles: IndexTile[] | null; period: Period }) {
+function IndexHeat({ tiles, period, cap }: { tiles: IndexTile[] | null; period: Period; cap: number }) {
   const cells = useMemo(
     () =>
-      (tiles ?? []).map((t): HeatCell => {
-        const v = t.ret[period] ?? null;
-        return {
-          key: t.slug,
-          label: t.name,
-          value: v,
-          pending: false,
-          href: `/sector/${t.slug}`,
-          title: `${t.name}${v != null ? `: ${signedPct(v)} over ${PERIOD_WORDS[period]}` : `: ${period} figure updating`} · open its heatmap`,
-        };
-      }).sort((a, b) => (a.value == null ? (b.value == null ? 0 : 1) : b.value == null ? -1 : b.value - a.value)),
+      (tiles ?? [])
+        .map((t): Cell => {
+          const v = t.ret[period] ?? null;
+          return {
+            key: t.slug,
+            label: t.name,
+            value: v,
+            pending: false,
+            href: `/sector/${t.slug}`,
+            title: `${t.name}${v != null ? `: ${signedPct(v)} over ${PERIOD_WORDS[period]}` : `: ${period} figure updating`} · open its heatmap`,
+          };
+        })
+        .sort(bestFirst),
     [tiles, period],
   );
-  const scale = heatScale(cells.map((c) => c.value));
   return (
-    <div className="flex flex-col gap-2 rounded-md border border-line bg-panel p-2 sm:p-3">
-      <h3 className="text-[11px] text-ink-soft sm:text-xs">
-        Covered indices · return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
+    <div className="flex flex-col gap-2.5">
+      <h3 className="text-[15px] text-ink-soft">
+        Covered indices, return over <b className="font-semibold text-ink">{PERIOD_WORDS[period]}</b>, best first
       </h3>
       {tiles ? (
-        <HeatGrid cells={cells} scale={scale} label={`Covered indices by ${period} return`} className="grid grid-cols-2 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4" />
+        <TileGrid cells={cells} cap={cap} label={`Covered indices by ${period} return`} className="grid-cols-2 [&_a]:min-h-16 min-[480px]:grid-cols-4" />
       ) : (
-        <div aria-label="Loading" className="grid grid-cols-2 auto-rows-[3.5rem] gap-1 min-[480px]:grid-cols-4">
+        <div aria-label="Loading" className="grid grid-cols-2 gap-[3px] min-[480px]:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="animate-pulse rounded bg-line/60" />
+            <span key={i} className="h-16 animate-pulse bg-panel-2" />
           ))}
         </div>
       )}
-      <HeatLegend scale={scale} note="Each tile: the index's own published return · tap to open its heatmap" />
     </div>
   );
 }
@@ -390,9 +401,6 @@ function IndexHeat({ tiles, period }: { tiles: IndexTile[] | null; period: Perio
 function MoversFrom({ stocks, period, filter }: { stocks: Promise<MarketStocks | null>; period: Period; filter: MoverTab }) {
   return <Movers data={use(stocks)} period={period} filter={filter} />;
 }
-
-// Which companies the movers rank under each filter (the info tip and the empty lines say it).
-const MOVER_POOL: Record<MoverTab, string> = { all: "covered companies", sector: "covered companies in an industry", policy: "covered companies in a policy" };
 
 /** `data`: undefined while it streams in, null while it couldn't be read; a period with too few figures (none before the price figures' first run) is null inside it. */
 function Movers({ data, period, filter }: { data: MarketStocks | null | undefined; period: Period; filter: MoverTab }) {
@@ -404,51 +412,44 @@ function Movers({ data, period, filter }: { data: MarketStocks | null | undefine
   const ids = useId();
   const n = more ? Infinity : MOVERS_SHOWN;
   const canMore = state === "ready" && !!m && (m.gainers.length > MOVERS_SHOWN || m.losers.length > MOVERS_SHOWN);
-  const longest = m ? Math.max(m.gainers.length, m.losers.length) : 0;
+  const what = filter === "all" ? "covered stock" : filter === "sector" ? "industry stock" : "policy stock";
   return (
-    <>
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
-          <h3 className="font-display text-lg font-bold text-ink sm:text-xl">Top movers · {period}</h3>
-          <InfoTip label="About top movers">
-            The {more ? longest : MOVERS_SHOWN} {MOVER_POOL[filter]} that rose and fell most over {PERIOD_WORDS[period]}, from closing prices
-            {filter === "all" ? "" : filter === "sector" ? ", each with its industry" : ", each with its policy"}. Every covered company is counted. A one-off tag marks a company whose
-            results have a one-off year (the stock screens leave those out).
-          </InfoTip>
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <MoverList id={`${ids}-g`} title="Gainers" list={m?.gainers.slice(0, n)} state={state} empty={`No ${filter === "all" ? "covered stock" : filter === "sector" ? "industry stock" : "policy stock"} rose over this period.`} />
-          <MoverList id={`${ids}-l`} title="Losers" list={m?.losers.slice(0, n)} state={state} empty={`No ${filter === "all" ? "covered stock" : filter === "sector" ? "industry stock" : "policy stock"} fell over this period.`} />
-        </div>
-        {canMore && (
-          <button
-            ref={moreRef}
-            type="button"
-            aria-expanded={more}
-            aria-controls={`${ids}-g ${ids}-l`}
-            onClick={() => {
-              setMore((v) => !v);
-              // Collapsing pulls the button up past the shortened lists: keep it (and its focus) in view.
-              if (more) requestAnimationFrame(() => moreRef.current?.scrollIntoView({ block: "nearest" }));
-            }}
-            className="min-h-9 self-center rounded-full border border-btn bg-panel px-4 text-xs font-semibold text-accent hover:bg-accent/10 pointer-coarse:min-h-10"
-          >
-            {more ? "Show less" : "Show more"}
-          </button>
-        )}
+    <div className="mt-3 flex flex-col gap-3">
+      <h3 className="font-display text-[1.375rem] leading-tight font-semibold text-ink">
+        Top movers over {PERIOD_WORDS[period]}
+      </h3>
+      <div className="grid grid-cols-1 gap-x-12 gap-y-6 md:grid-cols-2">
+        <MoverList id={`${ids}-g`} title="Gainers" list={m?.gainers.slice(0, n)} state={state} empty={`No ${what} rose over this period.`} />
+        <MoverList id={`${ids}-l`} title="Losers" list={m?.losers.slice(0, n)} state={state} empty={`No ${what} fell over this period.`} />
       </div>
-    </>
+      {canMore && (
+        <button
+          ref={moreRef}
+          type="button"
+          aria-expanded={more}
+          aria-controls={`${ids}-g ${ids}-l`}
+          onClick={() => {
+            setMore((v) => !v);
+            // Collapsing pulls the button up past the shortened lists: keep it (and its focus) in view.
+            if (more) requestAnimationFrame(() => moreRef.current?.scrollIntoView({ block: "nearest" }));
+          }}
+          className="btn btn-sm self-start"
+        >
+          {more ? "Show less" : "Show more"}
+        </button>
+      )}
+    </div>
   );
 }
 
 function MoverList({ id, title, list, state, empty }: { id: string; title: string; list: PeriodMovers["gainers"] | undefined; state: "loading" | "updating" | "ready"; empty: string }) {
   return (
-    <div id={id} className="overflow-hidden rounded-md border border-line bg-panel">
-      <h4 className="border-b border-line px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-ink-soft">{title}</h4>
+    <div id={id} className="min-w-0 border-t-2 border-ink">
+      <h4 className="border-b border-line py-2 text-[13px] font-semibold text-ink-soft">{title}</h4>
       {state === "ready" && list && list.length ? (
-        <ol className="divide-y divide-line">
+        <ol>
           {list.map((r, n) => (
-            <li key={r.ticker}>
+            <li key={r.ticker} className="border-b border-line">
               <MoverRow r={r} n={n + 1} />
             </li>
           ))}
@@ -462,35 +463,30 @@ function MoverList({ id, title, list, state, empty }: { id: string; title: strin
 
 function MoverRow({ r, n }: { r: Mover; n: number }) {
   return (
-    <StockLink ticker={r.ticker} title={`${r.name} (${r.ticker})${r.oneOff ? ` · one-off: ${r.oneOff}` : ""} · open its chart`} className="flex min-h-12 items-center gap-3 px-3 py-2 hover:bg-panel-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
-      <span className="w-4 flex-none text-right font-mono text-[11px] text-ink-soft">{n}</span>
+    <StockLink ticker={r.ticker} title={`${r.name} (${r.ticker})${r.oneOff ? ` · one-off: ${r.oneOff}` : ""} · open its chart`} className="flex min-h-12 items-center gap-3 py-2 hover:bg-panel focus-visible:-outline-offset-2">
+      <span className="num w-5 flex-none text-right text-[13px] text-ink-soft">{n}</span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-ink">{r.name}</span>
-        <span className="block truncate text-[11px] text-ink-soft">
-          <span className="font-mono">{r.ticker}</span> · {r.industry}
+        <span className="block truncate text-[15px] font-semibold text-ink">{r.name}</span>
+        <span className="block truncate text-[13px] text-ink-soft">
+          {r.ticker} · {r.industry}
         </span>
       </span>
       {r.oneOff && (
-        <span
-          role="img"
-          title={`One-off: ${r.oneOff}`}
-          aria-label={`One-off: ${r.oneOff}`}
-          className="flex-none rounded-full border border-line px-1.5 py-px text-[10px] font-semibold whitespace-nowrap text-amber-ink"
-        >
+        <span role="img" title={`One-off: ${r.oneOff}`} aria-label={`One-off: ${r.oneOff}`} className="flex-none rounded-sm border border-line px-1.5 text-[13px] whitespace-nowrap text-amber-ink">
           one-off
         </span>
       )}
-      <span className={"flex-none font-mono text-sm font-semibold tabular-nums " + toneText(r.ret)}>{signedPct(r.ret)}</span>
+      <span className={"num flex-none text-[15px] font-semibold " + toneText(r.ret)}>{signedPct(r.ret)}</span>
     </StockLink>
   );
 }
 
 function Placeholder({ rows, children }: { rows: number; children: ReactNode }) {
-  if (children) return <p className="px-3 py-4 text-xs leading-relaxed text-ink-soft">{children}</p>;
+  if (children) return <p className="border-b border-line py-4 text-sm leading-relaxed text-ink-soft">{children}</p>;
   return (
-    <ul aria-label="Loading" className="divide-y divide-line">
+    <ul aria-label="Loading">
       {Array.from({ length: rows }, (_, i) => (
-        <li key={i} className="flex min-h-12 items-center gap-3 px-3 py-2">
+        <li key={i} className="flex min-h-12 items-center gap-3 border-b border-line py-2">
           <span className="h-3 flex-1 animate-pulse rounded bg-line/70" />
           <span className="h-3 w-10 animate-pulse rounded bg-line/70" />
         </li>

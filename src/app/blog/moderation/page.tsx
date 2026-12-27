@@ -19,7 +19,7 @@ export default async function ModerationPage() {
     <>
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-8 px-5 pt-6 pb-14 sm:pt-10">
-        <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Comment moderation</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Comment moderation</h1>
         <ModerationList held={held} recent={recent} />
       </main>
       <SiteFooter />

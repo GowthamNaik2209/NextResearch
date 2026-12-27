@@ -71,8 +71,11 @@ Two rules shape most decisions:
   layer where that part is visible. Views may carry `layer` too ("Underground" -> Land & Capital).
   `validate:content` requires a valid `layer` on every zone of a live sector.
 - `exposure.ts` - cross-sector footprint (same ticker joined across sectors; also returned by `/api/stock/[ticker]` as `footprint`). `scenarios.ts` - authored "what if" shocks per sector (zone severity + headwind/tailwind) and the ranking of exposed companies; the explorer lights the zones via `controller.setImpact`. Zone ids are checked by `validate:content`.
-- `landing/hero.ts` - the hero's maps, and what changes daily by the date in India: the three example
-  questions and the featured thesis.
+- `landing/hero.ts` - the home hero's three maps and the line under each. Their pictures
+  (`components/landing/hero-map-*.jpg`, with an upright `-phone` one for phones) are retaken by
+  `scripts/capture-hero-maps.mjs`; the industry pages' map pictures (`app/sector/[slug]/maps/`) by
+  `scripts/capture-sector-maps.mjs`. `landing/account.ts` - the one sentence on what a free account
+  is for, shared by the About page and the home page's questions.
 - `stats.ts` - landing numbers and the search index; `insights.ts` - per-sector medians, the
   rule-based "idea" screens, and the news feed; `docs.ts` - the curated reading list;
   `companies.ts` - company pages and `sectorCompanies()` (one card per *ticker* on a sector page).
@@ -100,8 +103,8 @@ Two rules shape most decisions:
   (`npx tsx scripts/check-ipo.ts [slug]`, also run by `ipo-content.test.ts`).
 - Shown by `components/ipo/*` (cards, `IpoSlides` - ten slides, `IpoDeckView`) inside the shared
   pop-up shell `components/research/Presentation.tsx`, which the sector decks use too. They
-  appear in the landing page's third tab (Industries / Policies / IPOs), the reading list's IPOs
-  tab, `/ipos`, and search.
+  appear under the IPOs tab of the Analysis block (the home page and `/docs`), on `/ipos`, and in
+  search.
 
 ### Live data - `src/lib/live/`
 
@@ -459,7 +462,7 @@ after checking no watchlist references it (children cascade).
 
 | Route | Type | Notes |
 | --- | --- | --- |
-| `/` | server | Landing page, composed of `components/landing/*` |
+| `/` | server | Landing page, composed of `components/landing/*`: the hero (`Hero`, `HeroMaps`), `TrustStrip`, the market by industry (`MarketPulse`), the featured blog note, the Analysis block (`research/ReadingList`), the Daily block (`DailyCard`, with `DailyFront`: the latest edition's front page drawn small from the stored edition), `HowPeopleUseIt` and `FaqSection` |
 | `/sector/[slug]` | server | Sector overview; company cards open the stock pop-up directly |
 | `/sector/[slug]/explore` | server shell + client | 3D explorer; deep links via `?zone=&company=&scenario=` |
 | `/company/[slug]`, `/companies` | server | One indexable page per listed company; A-Z list |
@@ -481,7 +484,8 @@ after checking no watchlist references it (children cascade).
 ## Frontend structure
 
 - **Server vs client.** Pages are server components. Client components are the interactive
-  islands: `HeroSearch`, `SectorBrowser`, `IdeasSection`, the explorer, and the stock pop-up.
+  islands: `HeroSearch`, `HeroMaps`, `MarketPulse`, the Analysis block (`research/ReadingList`), the
+  explorer, and the stock pop-up.
   Props crossing the boundary must be plain data (the explorer re-looks-up its sector on the
   client because `SectorDef` carries functions).
 - **Stock pop-up (`components/stock/`).** `StockModal` is the shell (portal, blur backdrop,

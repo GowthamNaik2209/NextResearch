@@ -19,24 +19,26 @@ export function AccountMenu({ staging }: { staging: SessionUser | null }) {
   return <UserMenu key={`${user?.id ?? "anon"}-${user?.displayName}`} email={user?.email ?? null} displayName={user?.displayName ?? null} />;
 }
 
-/** The header's right-hand group after the theme toggle: watchlist heart, Sign up, account. */
+/** The header's right-hand group after search: the Watchlist link, Sign up free, account. */
 export function HeaderAccount({ staging }: { staging: SessionUser | null }) {
   const s = useSession(staging);
   return (
     <>
       <WatchlistNavLink signedIn={s.status === "in"} />
-      {/* Signed-out only, so it never shares the row with the landing-page name chip. All widths
-          see the same "Sign up" label everywhere (it fits beside the logo and icons at 375px). In
+      {/* Signed-out only, so it never shares the row with the landing-page name chip. The header's one
+          solid button: "Sign up free", or "Sign up" where a narrow phone has no room for the last word. In
           the cached HTML it is there for everyone; a session cookie hides it before the first paint. */}
       {s.status !== "in" && (
         <SignupLink
           from="header"
           className={
-            "tap-target whitespace-nowrap rounded-lg bg-accent px-2.5 py-1.5 text-xs font-semibold text-bg hover:opacity-90 sm:px-3.5 sm:py-2 sm:text-sm" +
+            "btn btn-solid tap-target min-h-9 whitespace-nowrap px-2.5 text-[13px] sm:min-h-10 sm:px-4 sm:text-[15px] md:max-lg:px-3 md:max-lg:text-sm" +
             (s.status === "unknown" ? ` ${HIDE_WHEN_HINTED_IN}` : "")
           }
         >
-          Sign up
+          <span>
+            Sign up<span className="max-[419px]:hidden"> free</span>
+          </span>
         </SignupLink>
       )}
       <AccountMenu staging={staging} />
@@ -62,7 +64,7 @@ function AccountPlaceholder() {
   return (
     <span
       aria-hidden
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-btn bg-panel-2 text-ink-soft sm:h-9 sm:w-9"
+      className="flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink sm:h-10 sm:w-10"
     >
       <UserIcon />
     </span>

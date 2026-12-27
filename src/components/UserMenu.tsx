@@ -63,43 +63,21 @@ export function UserMenu({ email, displayName }: Props) {
   if (!email) {
     return (
       <div className="relative" ref={rootRef}>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="tap-target flex h-8 w-8 items-center sm:h-9 sm:w-9 justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:border-accent hover:text-ink"
-          aria-haspopup="true"
-          aria-expanded={open}
-          aria-label="Account"
-          title={withHint("Account", hint)}
-        >
+        <button type="button" onClick={() => setOpen((v) => !v)} className={ICON_BUTTON} aria-haspopup="true" aria-expanded={open} aria-label="Account" title={withHint("Account", hint)}>
           <UserIcon />
         </button>
 
         {open && (
-          <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-line bg-panel p-3 shadow-lg">
-            <div className="flex items-center justify-between gap-2 px-1 py-1">
-              <span className="text-xs font-semibold text-ink-soft">Appearance</span>
+          <div className={PANEL}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-ink">Appearance</span>
               <ThemeToggle />
             </div>
-            <ShortcutLink
-              href="/#how"
-              shortcut="/"
-              label="How it works"
-              onClick={() => setOpen(false)}
-              className="mt-2 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-            />
-            <Link
-              href="/blog"
-              onClick={() => setOpen(false)}
-              className="mt-2 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-            >
+            <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+            <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
               Blog
             </Link>
-            <Link
-              href="/login"
-              onClick={() => setOpen(false)}
-              className="mt-2 block rounded-lg bg-accent px-2 py-1.5 pointer-coarse:py-2.5 text-center text-xs font-semibold text-bg hover:opacity-90"
-            >
+            <Link href="/login" onClick={() => setOpen(false)} className="btn btn-solid btn-sm w-full">
               Log in
             </Link>
           </div>
@@ -112,40 +90,36 @@ export function UserMenu({ email, displayName }: Props) {
 
   return (
     <div className="relative" ref={rootRef}>
-      {/* The name sits in a chip beside the avatar on the landing page from md up (below md is the phone layout). Phones and every
-          other page get the bare avatar: a phone header has no room for the name. */}
+      {/* The name sits beside the avatar on the landing page from sm up, shorter at md where the section tabs
+          share the row. Phones and every other page get the bare avatar: a phone header has no room for the name. */}
       {showName && (
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="hidden items-center gap-2 rounded-full border border-btn bg-panel-2 py-1 pl-1 pr-3 text-sm text-ink hover:border-accent md:flex"
+          className="hidden h-10 items-center gap-2 rounded-sm border border-btn py-1 pl-1 pr-3 text-sm font-medium text-ink hover:bg-accent/10 sm:flex"
           aria-haspopup="true"
           aria-expanded={open}
           aria-label={`Account: ${label}`}
           title={withHint(label, hint)}
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent/15 text-accent">
-            <UserIcon small />
-          </span>
-          <span className="max-w-[120px] truncate">{label}</span>
+          <Avatar />
+          <span className="max-w-[120px] truncate md:max-lg:max-w-[64px]">{label}</span>
         </button>
       )}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={
-          "tap-target flex h-8 w-8 items-center sm:h-9 sm:w-9 justify-center rounded-full border border-btn bg-panel-2 text-accent hover:border-accent" + (showName ? " sm:hidden" : "")
-        }
+        className={ICON_BUTTON + (showName ? " sm:hidden" : "")}
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={`Account: ${label}`}
         title={withHint(label, hint)}
       >
-        <UserIcon />
+        <Avatar />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-line bg-panel p-3 shadow-lg">
+        <div className={PANEL}>
           {editing ? (
             <form action={saveName} onSubmit={() => setEditing(false)} className="flex flex-col gap-2">
               <input
@@ -155,78 +129,45 @@ export function UserMenu({ email, displayName }: Props) {
                 maxLength={60}
                 defaultValue={label}
                 autoFocus
-                className="rounded-lg border border-line bg-panel-2 px-2 py-1.5 pointer-coarse:py-2.5 text-base text-ink outline-none focus:border-accent sm:text-sm"
+                className="min-h-10 rounded-sm border border-line bg-bg px-2.5 text-base text-ink outline-none focus:border-accent sm:text-sm"
               />
               <div className="flex gap-2">
-                <button type="submit" className="flex-1 rounded-lg bg-accent px-2 py-1.5 pointer-coarse:py-2.5 text-xs font-semibold text-bg hover:opacity-90">
+                <button type="submit" className="btn btn-solid btn-sm flex-1">
                   Save
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setEditing(false)}
-                  className="flex-1 rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-                >
+                <button type="button" onClick={() => setEditing(false)} className="btn btn-sm flex-1">
                   Cancel
                 </button>
               </div>
             </form>
           ) : (
             <>
-              <div className="px-1">
-                <div className="truncate text-sm font-semibold text-ink">{label}</div>
-                <div className="truncate text-xs text-ink-soft">{email}</div>
+              <div className="border-b border-line pb-2">
+                <div className="truncate text-[15px] font-semibold text-ink">{label}</div>
+                <div className="truncate text-[13px] text-ink-soft">{email}</div>
               </div>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="mt-2 w-full rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-left text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              >
-                Edit name
-              </button>
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-line px-2 py-1.5">
-                <span className="text-xs text-ink-soft">Appearance</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-ink">Appearance</span>
                 <ThemeToggle />
               </div>
-              <Link
-                href="/watchlist"
-                onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              >
+              <button type="button" onClick={() => setEditing(true)} className={ITEM}>
+                Edit name
+              </button>
+              <Link href="/watchlist" onClick={() => setOpen(false)} className={ITEM}>
                 My watchlist
               </Link>
-              <Link
-                href="/baskets"
-                onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              >
+              <Link href="/baskets" onClick={() => setOpen(false)} className={ITEM}>
                 My baskets
               </Link>
-              <ShortcutLink
-                href="/#how"
-                shortcut="/"
-                label="How it works"
-                onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              />
-              <Link
-                href="/blog"
-                onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              >
+              <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+              <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
                 Blog
               </Link>
-              <Link
-                href="/companies"
-                onClick={() => setOpen(false)}
-                className="mt-1 block rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-xs text-ink-soft hover:bg-accent/10 hover:text-ink"
-              >
+              <Link href="/companies" onClick={() => setOpen(false)} className={ITEM}>
                 All companies
               </Link>
-              <form action={logout} onSubmit={signOut} className="mt-1">
-                <button
-                  type="submit"
-                  className="w-full rounded-lg border border-btn px-2 py-1.5 pointer-coarse:py-2.5 text-left text-xs text-ink-soft hover:border-danger hover:text-danger"
-                >
+              <form action={logout} onSubmit={signOut}>
+                <button type="submit" className={ITEM + " hover:border-danger hover:text-danger"}>
                   Log out
                 </button>
               </form>
@@ -235,6 +176,21 @@ export function UserMenu({ email, displayName }: Props) {
         </div>
       )}
     </div>
+  );
+}
+
+// The account button: a squared icon button, the same box as search and the phone menu beside it.
+const ICON_BUTTON = "tap-target flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-btn text-ink hover:bg-accent/10 sm:h-10 sm:w-10";
+// The dropdown: a ruled white box under the button, its rows a stack of outlined buttons.
+const PANEL = "absolute right-0 top-full z-50 mt-2 flex w-60 flex-col gap-2 border border-ink bg-bg p-3";
+const ITEM = "btn btn-sm w-full justify-start";
+
+/** A signed-in account: the person mark on a filled square. */
+function Avatar() {
+  return (
+    <span className="flex h-7 w-7 flex-none items-center justify-center rounded-sm bg-accent text-bg">
+      <UserIcon small />
+    </span>
   );
 }
 

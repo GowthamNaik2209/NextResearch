@@ -7,7 +7,7 @@ import { GROUPS, GROUP_QUESTION, METRICS, METRIC_BY_ID, type MetricKind } from "
 // each answers ("Is it trending?") rather than by jargon, with each one's note as a line under its
 // name (so no per-indicator "i"). An indicator this stock's prices can't give is listed but can't be picked.
 
-const FIELD = "min-h-9 rounded border border-line bg-panel-2 px-1.5 font-mono text-xs font-semibold text-ink sm:min-h-8";
+const FIELD = "num min-h-9 rounded-sm border border-line bg-bg px-1.5 text-[13px]/[18px] font-medium text-ink sm:min-h-8";
 
 export function MetricPicker({ value, onChange, kind, exclude, unavailable, label }: { value: string; onChange: (id: string) => void; kind?: MetricKind; exclude?: string; unavailable: Record<string, string>; label: string }) {
   const [open, setOpen] = useState(false);
@@ -63,20 +63,20 @@ export function MetricPicker({ value, onChange, kind, exclude, unavailable, labe
         <span aria-hidden className="text-ink-soft">▾</span>
       </button>
       {open && (
-        <div id={listId} style={{ left: place.left, width: place.width }} className="absolute top-full z-30 mt-1 flex max-h-80 flex-col overflow-hidden rounded-md border border-line bg-panel shadow-lg">
+        <div id={listId} style={{ left: place.left, width: place.width }} className="absolute top-full z-30 mt-1 flex max-h-80 flex-col overflow-hidden rounded-sm border border-ink bg-bg">
           <input
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search: RSI, average, volume, breakout…"
             aria-label="Search indicators"
-            className="m-2 min-h-9 rounded border border-line bg-bg px-2 text-xs text-ink"
+            className="m-2 min-h-9 rounded-sm border border-line bg-bg px-2 text-[13px]/[18px] text-ink"
           />
           <div className="min-h-0 overflow-y-auto pb-1">
             {groups.length ? (
               groups.map(({ g, list }) => (
                 <div key={g}>
-                  <div className="sticky top-0 bg-panel-2 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">{GROUP_QUESTION[g]}</div>
+                  <div className="sticky top-0 border-b border-line bg-panel px-2.5 py-1 text-[13px] font-semibold text-ink">{GROUP_QUESTION[g]}</div>
                   {list.map((m) => {
                     const na = unavailable[m.id];
                     return (
@@ -86,20 +86,20 @@ export function MetricPicker({ value, onChange, kind, exclude, unavailable, labe
                         disabled={!!na}
                         onClick={() => pick(m.id)}
                         title={na ? `Not available: ${na}` : undefined}
-                        className={"block w-full px-2.5 py-1.5 text-left hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-45 " + (m.id === value ? "bg-accent/10" : "")}
+                        className={"block w-full px-2.5 py-1.5 text-left hover:bg-panel disabled:cursor-not-allowed disabled:opacity-45 " + (m.id === value ? "bg-panel" : "")}
                       >
-                        <span className="block font-mono text-xs font-semibold text-ink">
+                        <span className="block text-[13px]/[18px] font-semibold text-ink">
                           {m.label}
                           {na ? " · n/a" : ""}
                         </span>
-                        <span className="block text-[11px] leading-snug text-ink-soft">{m.note}</span>
+                        <span className="block text-[13px] leading-snug text-ink-soft">{m.note}</span>
                       </button>
                     );
                   })}
                 </div>
               ))
             ) : (
-              <p className="px-3 py-2 text-xs text-ink-soft">No indicator matches &ldquo;{q}&rdquo;.</p>
+              <p className="px-3 py-2 text-[13px]/[18px] text-ink-soft">No indicator matches &ldquo;{q}&rdquo;.</p>
             )}
           </div>
         </div>

@@ -11,6 +11,7 @@ export type PresentationLink = { href: string; label: string; external?: boolean
 export type OpenableStock = { ticker: string; supplier: SectorSupplier };
 
 type Props = {
+  /** The deck's monogram: part of every caller's deck data, not drawn in the header. */
   icon: string;
   /** Header eyebrow, e.g. "Industry report · Pharma" or "IPO · Jio Platforms". */
   kicker: string;
@@ -37,11 +38,12 @@ let pendingBack: number | null = null;
 // history entry, so the usual step back must not run (it would undo the navigation).
 let leavingByLink = false;
 
-// Pop-up slide presentation (research decks and IPO decks) — the same blurred backdrop +
-// tilting card as the stock pop-up (.nr-pop-* in globals.css), sized like a presentation.
+// Pop-up slide presentation (research decks and IPO decks) — the same blurred backdrop as the
+// stock pop-up (.nr-pop-* in globals.css), sized like a presentation, with a deep band above and
+// below the slide for its name and its controls.
 // Arrow keys / swipe / the footer buttons move between slides; Esc, the ✕ or a backdrop
 // click closes it. A company named on a slide opens the regular stock pop-up on top.
-export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta: ctaFor, extra: extraFor, onClose, initialSlide = 0, urlParam, adoptHistoryEntry = false }: Props) {
+export function Presentation({ kicker, ariaLabel, slides, renderSlide, cta: ctaFor, extra: extraFor, onClose, initialSlide = 0, urlParam, adoptHistoryEntry = false }: Props) {
   const [index, setIndex] = useState(initialSlide);
   const [dir, setDir] = useState<1 | -1>(1);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -206,7 +208,7 @@ export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta
         aria-modal="true"
         aria-roledescription="presentation"
         aria-label={ariaLabel}
-        className="nr-pop-card relative flex h-full w-full flex-col overflow-hidden border border-line bg-bg text-ink sm:h-[min(92vh,900px)] sm:max-w-[1240px] sm:rounded-3xl"
+        className="nr-pop-card relative flex h-full w-full flex-col overflow-hidden border border-line bg-bg text-ink !shadow-none sm:h-[min(92vh,900px)] sm:max-w-[1240px]"
         onTouchStart={(e) => {
           const t = e.touches[0];
           touch.current = { x: t.clientX, y: t.clientY };
@@ -222,47 +224,35 @@ export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta
         }}
       >
         {/* Header */}
-        <div className="flex flex-none items-center gap-3 border-b border-line bg-panel px-4 py-3 sm:px-6">
-          <div className="flex h-9 w-9 flex-none items-center justify-center rounded-md border border-line bg-panel-2 font-mono text-sm font-bold text-accent">
-            {icon}
-          </div>
+        <div className="on-deep flex flex-none items-center gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[10px] font-bold uppercase tracking-wider text-accent">
-              {kicker}
-            </p>
-            <h2 className="truncate font-display text-sm font-bold sm:text-base">{slide.title}</h2>
+            <p className="truncate text-[13px] font-semibold text-accent">{kicker}</p>
+            <h2 className="truncate font-display text-base font-semibold sm:text-lg">{slide.title}</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-expanded={menuOpen}
-            aria-label="All slides"
-            className="flex h-10 flex-none items-center gap-2 rounded-full border border-btn bg-panel-2 px-3 text-xs font-semibold text-ink-soft hover:bg-accent/10 hover:text-ink"
-          >
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="3" y="3" width="7" height="7" rx="1.5" />
-              <rect x="14" y="3" width="7" height="7" rx="1.5" />
-              <rect x="3" y="14" width="7" height="7" rx="1.5" />
-              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+          <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-label="All slides" className="btn flex-none gap-2 px-3">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
             </svg>
-            <span className="font-mono tabular-nums">
-              {index + 1}/{total}
+            <span className="num whitespace-nowrap">
+              <span className="max-sm:hidden">Slide </span>
+              {index + 1}
+              <span className="sm:hidden">/</span>
+              <span className="max-sm:hidden"> of </span>
+              {total}
             </span>
           </button>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-10 w-10 flex-none items-center justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:bg-accent/10 hover:text-ink"
-          >
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="btn flex-none px-3 font-semibold">
+            <span className="max-sm:hidden">Close</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden className="sm:hidden">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </div>
         <div className="h-0.5 flex-none bg-line" aria-hidden>
-          <div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
+          <div className="h-full bg-gold transition-[width] duration-300" style={{ width: `${((index + 1) / total) * 100}%` }} />
         </div>
 
         {/* Slide */}
@@ -272,35 +262,24 @@ export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta
         <div ref={bodyRef} className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain">
           <div
             key={index}
-            className={"nr-slide mx-auto flex min-h-full w-full max-w-[1160px] flex-col px-4 py-4 sm:px-10 sm:py-7 " + (dir > 0 ? "nr-slide-next" : "nr-slide-prev")}
+            className={"nr-slide mx-auto flex min-h-full w-full max-w-[1160px] flex-col px-4 py-5 sm:px-10 sm:py-8 " + (dir > 0 ? "nr-slide-next" : "nr-slide-prev")}
             aria-live="polite"
           >
             {renderSlide(index, setStock)}
           </div>
         </div>
-        {/* The slide's bottom edge fades a little while more is below; the "More below" button
-            itself sits in the footer, where it never covers a table row or a card's text. (One
-            set of Prev/Next in the footer too: side arrows on top of the slide doubled them.) */}
-        {moreBelow && !menuOpen && <div aria-hidden className="pointer-events-none absolute bottom-0 left-0 right-0 z-[5] h-5 bg-gradient-to-t from-bg to-transparent" />}
         {/* Slide index */}
         {menuOpen && (
           <div className="absolute inset-0 z-10 overflow-y-auto bg-bg p-4 sm:p-8" onMouseDown={(e) => e.target === e.currentTarget && setMenuOpen(false)}>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-wider text-ink-soft">Contents</p>
-            <ol className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <p className="eyebrow border-b-2 border-ink pb-2">Contents</p>
+            <ol className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
               {slides.map((s, i) => (
-                <li key={s.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(i)}
-                    className={
-                      "flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition " +
-                      (i === index ? "border-accent bg-panel" : "border-line bg-panel hover:border-accent")
-                    }
-                  >
-                    <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-panel-2 font-mono text-xs font-bold text-accent">{i + 1}</span>
+                <li key={s.id} className="border-b border-line">
+                  <button type="button" onClick={() => go(i)} aria-current={i === index ? "true" : undefined} className="group flex w-full items-start gap-3 py-3 text-left">
+                    <span className={"num flex h-7 w-7 flex-none items-center justify-center rounded-sm border text-sm font-semibold " + (i === index ? "border-ink bg-ink text-bg" : "border-btn text-ink")}>{i + 1}</span>
                     <span className="min-w-0">
-                      <span className="block font-display text-sm font-semibold text-ink">{s.title}</span>
-                      <span className="mt-0.5 block text-xs leading-snug text-ink-soft">{s.blurb}</span>
+                      <span className="block font-display text-base font-semibold leading-snug text-ink group-hover:text-accent">{s.title}</span>
+                      <span className="mt-0.5 block text-[13px] leading-snug text-ink-soft">{s.blurb}</span>
                     </span>
                   </button>
                 </li>
@@ -310,62 +289,52 @@ export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta
         )}
         </div>
 
-        {/* Footer */}
-        <div className="flex flex-none items-center gap-2 border-t border-line bg-panel px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+        {/* Footer. One set of Prev/Next here (side arrows on top of the slide doubled them), with the
+            "More below" button beside them while the slide has content under the fold, where it never
+            covers a table row or a block's text. */}
+        <div className="on-deep flex flex-none items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
           {cta.external ? (
             // An outside document (an IPO's offer document) opens in a new tab and keeps the deck open.
-            <a
-              href={cta.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-w-0 items-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-xs font-semibold text-bg hover:opacity-90 sm:px-4 sm:text-sm"
-            >
+            <a href={cta.href} target="_blank" rel="noopener noreferrer" className="btn min-w-0 justify-start px-3 font-semibold">
               <span className="truncate sm:hidden">{cta.short}</span>
               <span className="hidden leading-snug sm:line-clamp-2">{cta.label}</span>
               <span aria-hidden>&#8599;</span>
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           ) : (
-            <Link
-              href={cta.href}
-              replace
-              onClick={leave(cta.href)}
-              className="inline-flex min-w-0 items-center gap-2 rounded-lg bg-accent px-3 py-2.5 text-xs font-semibold text-bg hover:opacity-90 sm:px-4 sm:text-sm"
-            >
+            <Link href={cta.href} replace onClick={leave(cta.href)} className="btn min-w-0 justify-start px-3 font-semibold">
               <span className="truncate sm:hidden">{cta.short}</span>
               <span className="hidden leading-snug sm:line-clamp-2">{cta.label}</span>
-              <span aria-hidden>&rarr;</span>
             </Link>
           )}
           {extra && (
-            <Link
-              href={extra.href}
-              replace
-              onClick={leave(extra.href)}
-              className="hidden flex-none items-center gap-1.5 rounded-lg border border-btn px-3 py-2.5 text-xs font-semibold text-ink-soft hover:bg-accent/10 hover:text-ink sm:inline-flex sm:text-sm"
-            >
+            <Link href={extra.href} replace onClick={leave(extra.href)} className="btn hidden flex-none px-3 sm:inline-flex">
               {extra.label}
             </Link>
           )}
-          <div className="ml-auto hidden items-center gap-1.5 md:flex" aria-hidden>
+          {/* The slides by number, where the footer has the room; the header's button lists them at any width. */}
+          <nav aria-label="Slides" className="ml-auto hidden items-center gap-1.5 xl:flex">
             {slides.map((s, i) => (
               <button
                 key={s.id}
                 type="button"
-                tabIndex={-1}
                 onClick={() => go(i)}
                 title={s.title}
-                className={"h-1.5 rounded-full transition-all " + (i === index ? "w-6 bg-accent" : "w-1.5 bg-line hover:bg-ink-soft")}
-              />
+                aria-label={`Slide ${i + 1}: ${s.title}`}
+                aria-current={i === index ? "true" : undefined}
+                className={"num flex h-10 w-10 flex-none items-center justify-center rounded-sm border text-sm font-semibold transition " + (i === index ? "border-ink bg-ink text-bg" : "border-btn text-ink hover:bg-accent/15")}
+              >
+                {i + 1}
+              </button>
             ))}
-          </div>
-          <div className="ml-auto flex flex-none items-center gap-2 md:ml-3">
+          </nav>
+          <div className="ml-auto flex flex-none items-center gap-2 xl:ml-3">
             {moreBelow && !menuOpen && (
               <button
                 type="button"
                 onClick={() => bodyRef.current?.scrollBy({ top: bodyRef.current.clientHeight * 0.7, behavior: "smooth" })}
                 aria-label="Scroll down for more"
-                className="flex h-10 items-center gap-1 rounded-full border border-btn bg-panel-2 px-3 text-xs font-semibold text-ink-soft transition hover:bg-accent/10 hover:text-ink"
+                className="btn gap-1 px-3"
               >
                 <span className="hidden lg:inline">More below</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -373,29 +342,20 @@ export function Presentation({ icon, kicker, ariaLabel, slides, renderSlide, cta
                 </svg>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              aria-label="Previous slide"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-accent bg-accent text-bg transition hover:opacity-90 disabled:border-line disabled:bg-panel-2 disabled:text-ink-soft disabled:opacity-60 disabled:hover:opacity-60"
-            >
-              <Chevron dir="left" />
+            <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide" className="btn px-3 font-semibold">
+              <span className="sm:hidden">
+                <Chevron dir="left" />
+              </span>
+              <span className="max-sm:hidden">Previous</span>
             </button>
             <button
               type="button"
               onClick={() => (index === total - 1 ? onClose() : go(index + 1))}
               aria-label={index === total - 1 ? "Close report" : "Next slide"}
-              className="flex h-10 items-center gap-1.5 rounded-full border border-accent bg-accent px-4 text-sm font-semibold text-bg transition hover:opacity-90"
+              className="btn btn-solid gap-1.5 px-4"
             >
-              <span className="hidden sm:inline">{index === total - 1 ? "Done" : "Next"}</span>
-              {index === total - 1 ? (
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
-              ) : (
-                <Chevron dir="right" />
-              )}
+              <span>{index === total - 1 ? "Done" : "Next"}</span>
+              {index === total - 1 ? null : <Chevron dir="right" />}
             </button>
           </div>
         </div>

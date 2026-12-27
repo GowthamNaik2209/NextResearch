@@ -5,14 +5,14 @@ import { SiteHeader } from "@/components/SiteHeader";
 // the response before that layout's 404 check (it must answer a real 404), and would stream
 // /baskets/new's sign-in redirect instead of sending it.
 export default function LoadingBaskets() {
-  const bar = "animate-pulse rounded-lg bg-line/60";
+  const bar = "animate-pulse bg-line/60";
   return (
     <>
       <SiteHeader />
       <main aria-busy className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-5 pt-6 pb-14 sm:py-14 lg:max-w-page">
         <span className="sr-only">Loading baskets…</span>
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-          <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Baskets</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Baskets</h1>
           <div className="flex gap-2">
             <div className={`${bar} h-10 w-40`} />
             <div className={`${bar} h-10 w-32`} />

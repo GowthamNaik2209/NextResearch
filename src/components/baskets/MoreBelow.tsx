@@ -43,8 +43,8 @@ export function useMoreBelow<T extends HTMLElement>(rows: string): [(el: T | nul
 /** The overlay: place it inside a `relative` wrapper around the scroll box. */
 export function MoreBelow({ count, noun = "more" }: { count: number; noun?: string }) {
   return (
-    <div aria-hidden className={"pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-panel via-panel/85 to-transparent pb-1 transition-opacity " + (count > 0 ? "opacity-100" : "opacity-0")}>
-      <span className="rounded-full border border-line bg-panel px-2 py-px font-mono text-[10px] font-semibold text-ink-soft">
+    <div aria-hidden className={"pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-bg via-bg/85 to-transparent pb-1 transition-opacity " + (count > 0 ? "opacity-100" : "opacity-0")}>
+      <span className="num rounded-sm border border-line bg-bg px-2 py-px text-[13px] font-semibold text-ink-soft">
         {count} {noun} ↓
       </span>
     </div>

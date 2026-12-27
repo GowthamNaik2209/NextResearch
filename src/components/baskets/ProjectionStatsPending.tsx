@@ -40,7 +40,7 @@ export function ProjectionStatsPending({ children }: { children?: React.ReactNod
     };
   }, [router]);
   return (
-    <p role="status" className="text-[11px] leading-snug text-ink-soft">
+    <p role="status" className="text-[13px] leading-snug text-ink-soft">
       {children ?? (
         <>
           Projections are using estimates while today&rsquo;s price statistics load (a beta of 1 and volatility from the 52-week range). They

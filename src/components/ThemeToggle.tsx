@@ -21,15 +21,15 @@ const getServerTheme = () => null;
 export function setTheme(next: "light" | "dark") {
   document.documentElement.setAttribute("data-theme", next);
   // The status bar / browser bar follows the page background (--bg; layout.tsx's viewport).
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0c1110" : "#fffdf6");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0c1110" : "#ffffff");
   try {
     localStorage.setItem(STORAGE_KEY, next);
   } catch {}
 }
 
-// "switch" is the labelled pill inside the account menu; "icon" is the compact round button
-// in the header bar (sized like the watchlist and account icons beside it).
-export function ThemeToggle({ variant = "switch" }: { variant?: "switch" | "icon" }) {
+// The light/dark switch inside the account menu (signed in or out), the one place the theme is set
+// besides the ⌥N / ⌥L shortcuts.
+export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
 
   // React Strict Mode's dev remount resets <html> to the attributes JSX manages, wiping what
@@ -44,24 +44,11 @@ export function ThemeToggle({ variant = "switch" }: { variant?: "switch" | "icon
 
   const toggle = () => setTheme(theme === "dark" ? "light" : "dark");
 
-  const isLight = theme === "light";
+  // Before hydration the theme is unknown (null): drawn as light, the default.
+  const isLight = theme !== "dark";
   const nightHint = useShortcutHint("N");
   const lightHint = useShortcutHint("L");
   const actionLabel = isLight ? withHint("Switch to dark mode", nightHint) : withHint("Switch to light mode", lightHint);
-
-  if (variant === "icon")
-    return (
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
-        title={actionLabel}
-        className="tap-target flex h-8 w-8 flex-none items-center justify-center rounded-full border border-btn bg-panel-2 text-ink-soft hover:border-accent hover:text-ink sm:h-9 sm:w-9"
-      >
-        {/* Before hydration the theme is unknown (null): show the sun, the dark default's action. */}
-        {theme === "light" ? <MoonIcon className="h-3.5 w-3.5" /> : <SunIcon className="h-4 w-4" />}
-      </button>
-    );
 
   return (
     <button
@@ -71,12 +58,12 @@ export function ThemeToggle({ variant = "switch" }: { variant?: "switch" | "icon
       aria-checked={isLight}
       aria-label={isLight ? "Switch to dark mode" : "Switch to light mode"}
       title={actionLabel}
-      className="tap-y relative flex h-7 w-14 flex-none items-center rounded-full border border-btn bg-panel-2 px-1 transition-colors"
+      className="keep-round tap-y relative flex h-7 w-14 flex-none items-center rounded-full border border-btn px-1 transition-colors"
     >
       <MoonIcon className="absolute left-1.5 h-3.5 w-3.5 text-ink-soft" />
       <SunIcon className="absolute right-1.5 h-3.5 w-3.5 text-ink-soft" />
       <span
-        className="relative z-10 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-bg shadow-sm transition-transform"
+        className="relative z-10 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-bg transition-transform"
         style={{ transform: isLight ? "translateX(26px)" : "translateX(0)" }}
       >
         {isLight ? <SunIcon className="h-3 w-3" /> : <MoonIcon className="h-3 w-3" />}
