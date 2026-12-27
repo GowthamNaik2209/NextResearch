@@ -15,10 +15,11 @@ export const svatantraMicrofin: IpoReport = {
   sectorSlug: "banks",
   tagline: "India's second-largest NBFC-MFI, promoted by Ananya Birla, which raised ₹1,365 Cr of capital while Advent and Multiples sold ₹750 Cr",
   asOf: "Dec 2026",
+  ticker: "SVATANTRA",
 
   status: {
-    stage: "upcoming",
-    label: "Opens 16 Dec",
+    stage: "listed",
+    label: "Listed 23 Dec",
     detail: "",
   },
   timeline: [
@@ -32,6 +33,7 @@ export const svatantraMicrofin: IpoReport = {
   },
 
   issue: {
+    issuePrice: 110,
     size: "₹2,115 Cr at ₹110 (₹1,365 Cr fresh + ₹750 Cr offer for sale)",
     totalCr: 2115,
     freshCr: 1365,
