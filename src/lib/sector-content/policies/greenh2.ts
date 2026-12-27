@@ -19,7 +19,7 @@ export function defineGreenh2(h) {
     headerSub: "The ₹19,744 Cr National Green Hydrogen Mission - who makes the electrolysers, who produces green hydrogen and ammonia, who buys it (fertiliser, refineries, steel, exporters) and the power, storage and ports behind it",
     whyNow: [
       "The mission (4 Jan 2023, ₹19,744 Cr to FY30) targets 5 million tonnes a year by 2030.",
-      "SIGHT awards: 3,000 MW a year of electrolyser plants and ~7.56 lakh tonnes a year of green H2.",
+      "SIGHT awards: 3,000 MW a year of electrolyser plants and ~7.46 lakh tonnes a year of green H2.",
       "Offtake hit ~5.56 lakh tonnes a year by Oct 2026, but only ₹292 Cr was spent by Aug 2026.",
     ],
     thesisSummary: [
@@ -90,7 +90,7 @@ export function defineGreenh2(h) {
       {id:"producers", color:"#1E9E76", label:"Green hydrogen producers", layer:1, pos:A.producers.pos, side:A.producers.side, desc:"Developers that won SIGHT production incentives and supply contracts - they own the electrolyser plants and sell green hydrogen or ammonia.",
        domainId:"production", displayOrder:1, dataStatus:"demo",
        roleInSystem:"A producer combines renewable power, electrolysers and (for ammonia) a synthesis loop at one site, then sells hydrogen by pipeline or ammonia by ship. SIGHT pays a bid incentive per kg for the first three years of output; SECI and refiners sign 10- to 25-year supply contracts.",
-       whyItMatters:"Production awards first totalled 8.62 lakh tonnes a year across two tranches (4.12 lakh tonnes in Jan 2024 and 4.5 lakh tonnes in Mar 2025, the latter with up to ₹2,239 Cr of incentives); MNRE's Aug 2026 figure is ~7.56 lakh tonnes a year to 16 companies. Winners include Reliance, L&T, Waaree, AM Green, ACME, Greenko, JSW Neo, CESC, Sembcorp's Green Infra and others.",
+       whyItMatters:"Production awards first totalled 8.62 lakh tonnes a year across two tranches (4.12 lakh tonnes in Jan 2024 and 4.5 lakh tonnes in Mar 2025, the latter with up to ₹2,239 Cr of incentives); MNRE's Aug 2026 figure was ~7.56 lakh tonnes a year to 16 companies, and its Dec 2026 figure ~7.46 lakh tonnes. Winners include Reliance, L&T, Waaree, AM Green, ACME, Greenko, JSW Neo, CESC, Sembcorp's Green Infra and others.",
        valuePoolDescription:"The largest pool in the chain by capex - AM Green's Kakinada complex alone plans 7.5 GW of renewables and ~1.95 GW of electrolysers. Returns depend on contracted prices, capacity utilisation of electrolysers and the cost of firm renewable power.",
        bottlenecks:["Round-the-clock renewable power at low cost", "Electrolyser supply, performance and warranties", "Long-term offtake at prices that cover capex"],
        keyDrivers:["SIGHT per-kg incentive and SECI fixed-price contracts", "Export contracts with subsidy-backed buyers (Japan CfD, H2Global)", "Transmission-charge waivers and state land and power concessions"],

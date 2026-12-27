@@ -34,6 +34,13 @@ export const banks: SectorReport = {
 
   developments: [
     {
+      date: "15 Dec 2026",
+      title: "Credit growth tops 20%; banks pass on the rate rise",
+      body: "Bank credit grew 20.3% in the year to 30 Nov 2026, above 20% for the first time since March 2024, while deposits grew 16.8%, a gap of 3.5 points (RBI data, via Free Press Journal, 12 Dec). After the 4 Dec hike SBI raised its repo-linked loan benchmark from 8.15% to 8.65%, PNB, Bank of Baroda and Canara Bank raised theirs by 50 bps, and SBI revised fixed-deposit rates from 15 Dec.",
+      impact: "neutral",
+      tag: "Credit",
+    },
+    {
       date: "4 Dec 2026",
       title: "RBI raises the repo rate 50 bps to 6.00%",
       body: "The MPC voted 5-1 for a 50 bps hike (one member preferred 25 bps) and kept its 'calibrated tightening' stance after October inflation of 6.1% breached the 6% upper limit. It projects CPI inflation of 6.3% in Q3 and 6.1% in Q4 FY27 (5.3% for the year) and raised FY27 GDP growth to 7.5%. SDF is now 5.75% and MSF 6.25% (RBI).",
@@ -67,13 +74,6 @@ export const banks: SectorReport = {
       body: "CRIF put the microfinance portfolio at ₹3.28L Cr in Sep 2026, down 5% a year, with loans 31-90 and 91-180 days overdue steady at 0.8% each. Average loan size rose 17.5% to about ₹63,000 as lenders favour fewer, larger borrowers (CRIF, 6 Nov 2026).",
       impact: "neutral",
       tag: "Microfinance",
-    },
-    {
-      date: "7 Oct 2026",
-      title: "RBI starts hiking: repo to 5.50%",
-      body: "The MPC raised the repo rate 25 bps, its first hike since Feb 2023, and changed its stance to 'calibrated tightening'. Since then, rates on fresh term deposits have risen 21 bps and on fresh loans 12 bps (RBI, Dec 2026).",
-      impact: "neg",
-      tag: "Rates",
     },
   ],
 

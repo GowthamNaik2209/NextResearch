@@ -14,7 +14,7 @@ export const aerospace: SectorReport = {
   keyStats: [
     { label: "Defence production, FY26", value: "₹1.78L Cr", sub: "record; +15.6% YoY (MoD)" },
     { label: "Defence exports, FY26", value: "₹38,424 Cr", sub: "~63% YoY growth (MoD)" },
-    { label: "Tejas Mk1A on order", value: "180 jets", sub: "16-18 due by Mar 2027; none handed over by end-Nov 2026 (HAL/IAF)" },
+    { label: "Tejas Mk1A on order", value: "180 jets", sub: "16-18 due by Mar 2027; IAF cleared induction with concessions in Dec 2026 (HAL/IAF)" },
     { label: "Aircraft on order", value: "~1,700+", sub: "Indian airlines, approx." },
   ],
   thesis: [
@@ -33,6 +33,20 @@ export const aerospace: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "18 Dec 2026",
+      title: "IAF clears Tejas Mk1A for induction, with concessions",
+      body: "The IAF cleared the Tejas Mk1A for induction with concessions, while HAL keeps working on the remaining certification and technical requirements. The first five jets were in final checks and a full squadron of 18 is expected by March 2027 (Deccan Chronicle, 18 Dec 2026).",
+      impact: "pos",
+      tag: "Defence",
+    },
+    {
+      date: "7 Dec 2026",
+      title: "Bharat Forge group picked to build AMCA prototypes",
+      body: "Defence officials said the consortium of Bharat Forge, BEML and Data Patterns was selected to build five prototypes of the fifth-generation AMCA fighter with the Aeronautical Development Agency, a project of about ₹15,000 Cr, ahead of Tata Advanced Systems and the L&T-BEL-Dynamatic group (ANI via Business Today, 7 Dec). Bharat Forge confirmed on 25 Dec that it is the leading bidder (Aviation Week). The contract is still to be signed; the first prototype is expected to fly in 2029.",
+      impact: "pos",
+      tag: "Policy",
+    },
     {
       date: "16 Nov 2026",
       title: "AMCA partner to be named within a month",
@@ -60,20 +74,6 @@ export const aerospace: SectorReport = {
       body: "GE Aerospace and HAL said they reached agreement on technical matters for making the F414 engine in India for Tejas Mk2 (Bloomberg, 15 Apr 2026). A final production contract and US export licences were still to be confirmed.",
       impact: "pos",
       tag: "Engines",
-    },
-    {
-      date: "Feb 2026",
-      title: "114 Rafale approved, most to be built in India",
-      body: "On 12 Feb the DAC approved ~₹3.60L Cr of proposals including 114 Rafale fighters, about 90 of them to be built in India, plus six P-8I aircraft - the largest potential new work package for Indian aerostructure and parts makers.",
-      impact: "pos",
-      tag: "Defence",
-    },
-    {
-      date: "Nov 2025",
-      title: "Safran opens LEAP engine MRO in Hyderabad",
-      body: "Safran's large LEAP engine shop, inaugurated by the PM, is the first OEM-owned engine MRO in India and targets IndiGo and Air India's A320neo/737 MAX fleets.",
-      impact: "pos",
-      tag: "MRO",
     },
   ],
 
@@ -163,24 +163,24 @@ export const aerospace: SectorReport = {
 
   beneficiaries: [
     { key: "hal_prime", tier: "core", why: "India's main aircraft prime and largest MRO; Tejas, LCH and helicopter orders give multi-year visibility, with deliveries paced by engines." },
-    { key: "bel_aero", tier: "core", why: "Largest defence electronics PSU; radar, EW and avionics on most Indian platforms, and partner in L&T's AMCA bid." },
+    { key: "bel_aero", tier: "core", why: "Largest defence electronics PSU; radar, EW and avionics on most Indian platforms." },
     { key: "azadengineering_aero", tier: "direct", why: "Turbine and compressor blades for GE, Rolls-Royce, Siemens Energy and others under long contracts." },
     { key: "ptcindustries", tier: "direct", why: "Titanium and superalloy castings; Lucknow aerospace foundry serves Safran and defence." },
-    { key: "bharatforge_aero", tier: "direct", why: "Structural and engine forgings for global OEMs; leads one of three AMCA bids." },
-    { key: "datapatterns_aero", tier: "direct", why: "Radar, EW and avionics electronics with high in-house design content; in Bharat Forge's AMCA consortium." },
+    { key: "bharatforge_aero", tier: "direct", why: "Structural and engine forgings for global OEMs; leads the consortium picked in Dec 2026 to build the AMCA prototypes." },
+    { key: "datapatterns_aero", tier: "direct", why: "Radar, EW and avionics electronics with high in-house design content; in the Bharat Forge consortium picked for the AMCA prototypes." },
     { key: "midhani_aero", tier: "direct", why: "Sole domestic titanium and superalloy producer for strategic programmes." },
     { key: "unimech", tier: "indirect", why: "Precision tooling and machined parts exported to aero OEMs and their tier-1s." },
-    { key: "dynamatic", tier: "indirect", why: "Airbus and Boeing aerostructures supplier; partner in L&T's AMCA bid." },
+    { key: "dynamatic", tier: "indirect", why: "Airbus and Boeing aerostructures supplier; the L&T-led AMCA bid it joined was not picked." },
     { key: "mtartech_aero", tier: "indirect", why: "Precision engine and fuel-system components, plus space engine parts." },
   ],
 
   companyNews: [
-    { key: "hal_prime", date: "Nov 2026", development: "Committed at a 16 Nov IAF review to deliver 16-18 Tejas Mk1A by 31 Mar 2027 (Business Today, 25 Nov 2026).", impact: "First deliveries would start converting the 180-jet Mk1A order into supplier volumes after a two-year engine-led delay.", tone: "neutral" },
+    { key: "hal_prime", date: "Dec 2026", development: "The IAF cleared the Tejas Mk1A for induction with concessions; the first five jets were in final checks, and HAL has committed 16-18 by 31 Mar 2027 (Deccan Chronicle, 18 Dec 2026).", impact: "First deliveries would start converting the 180-jet Mk1A order into supplier volumes after a two-year engine-led delay.", tone: "pos" },
     { key: "hal_prime", date: "Nov 2026", development: "Q2 FY27 results (12 Nov): standalone revenue up ~15% YoY, but operating margin below guidance; FY27 revenue growth guided at 10-12%.", impact: "Shows the prime's growth is set by execution and deliveries, not by orders.", tone: "neutral" },
     { key: "hal_prime", date: "Apr 2026", development: "Agreed technical terms with GE Aerospace for F414 engine co-production in India (Bloomberg).", impact: "A step toward local engine manufacture, the biggest missing link in Indian aerospace.", tone: "pos" },
     { key: "bel_aero", date: "Oct 2026", development: "Q2 FY27 revenue rose ~26.5% YoY; order book ₹68,717 Cr on 1 Oct, down from ₹72,258 Cr on 1 Jul, with large orders such as QRSAM still pending.", impact: "Execution is strong; order refill depends on big contracts being signed.", tone: "neutral" },
-    { key: "bharatforge_aero", date: "Nov 2026", development: "Its consortium with BEML and Data Patterns is one of three AMCA bidders; the Defence Secretary said on 16 Nov the winner would be named within a month.", impact: "A private-led win would move fighter-prime work beyond HAL for the first time.", tone: "pos" },
-    { key: "dynamatic", date: "Nov 2026", development: "Partner in the L&T-led AMCA bid alongside BEL, one of three shortlisted consortia.", impact: "Gives an aerostructures specialist a route into India's next fighter programme.", tone: "pos" },
+    { key: "bharatforge_aero", date: "Dec 2026", development: "Its consortium with BEML and Data Patterns was selected to build five AMCA prototypes, a project of about ₹15,000 Cr; the contract is still to be signed (Business Today, 7 Dec; Aviation Week, 25 Dec).", impact: "Fighter-prime work moves beyond HAL for the first time.", tone: "pos" },
+    { key: "dynamatic", date: "Dec 2026", development: "The L&T-led AMCA bid it had joined with BEL was not selected; the Bharat Forge consortium was picked (Business Today, 7 Dec).", impact: "Its growth stays tied to Airbus and Boeing aerostructures work rather than India's next fighter programme.", tone: "neutral" },
   ],
 
   risks: [
@@ -190,7 +190,7 @@ export const aerospace: SectorReport = {
     { risk: "Customer concentration on a few OEMs or HAL", mitigant: "Broadening across civil, defence and energy end markets; AMCA adds private primes", severity: "medium" },
   ],
   outlook: {
-    bull: "Tejas Mk1A deliveries start on time in early 2027, the AMCA partner and F414 production contract are signed, Rafale local build begins, and engine MRO onshores at scale.",
+    bull: "Tejas Mk1A deliveries start on time in early 2027, the AMCA prototype contract and F414 production contract are signed, Rafale local build begins, and engine MRO onshores at scale.",
     base: "Defence production grows ~12-15% a year and civil exports compound; aircraft deliveries stay engine-paced, while qualified parts suppliers grow revenue 20%+.",
     bear: "Engine supply delays persist, AMCA and Rafale contracts slip, and returns on new capacity compress.",
   },
@@ -200,6 +200,6 @@ export const aerospace: SectorReport = {
     { title: "Industry reports and policy", source: "Society of Indian Defence Manufacturers", url: "https://www.sidm.in/" },
     { title: "AIESL Vision 2035: re-engineering India's MRO future", source: "IATA", url: "https://www.iata.org/en/about/sp/newsletter/aiesl-vision-2035-reengineering-indias-mro-future/" },
     { title: "IAF to get first full Tejas Mk-1A squadron by March 2027 as HAL commits 16-18 jets", source: "Business Today", url: "https://www.businesstoday.in/india/story/iaf-to-get-first-full-tejas-mk-1a-squadron-by-march-2027-as-hal-commits-16-18-jets-569346-2026-11-25", year: "2026" },
-    { title: "First Tejas Mk1A squadron to be formed by end of March 2027, says IAF chief", source: "ThePrint", url: "https://theprint.in/defence/first-tejas-mk1a-squadron-to-be-formed-by-end-of-march-2027-says-iaf-chief-dixit/3099856/", year: "2026" },
+    { title: "India's AMCA programme: Bharat Forge-led consortium bags Rs 15,000 crore project", source: "Business Today", url: "https://www.businesstoday.in/india/story/indias-amca-programme-bharat-forge-led-consortium-bags-rs-15000-crore-project-571736-2026-12-07", year: "2026" },
   ],
 };

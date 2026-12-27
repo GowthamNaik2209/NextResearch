@@ -27,7 +27,7 @@ export function defineRareearth(h) {
     whyNow: [
       "China makes ~94% of sintered rare-earth magnets; its export curbs are paused only to 10 Jan 2027 (extended 9 Nov 2026).",
       "Mineral Mission (29 Jan 2025): ₹16,300 Cr govt + an expected ₹18,000 Cr from PSUs to FY31.",
-      "The ₹7,280 Cr magnet scheme drew 20 bids; no winners had been named by late Nov 2026.",
+      "The ₹7,280 Cr magnet scheme drew 20 bids; four got letters of intent on 19 Nov 2026.",
     ],
     thesisSummary: [
       "The magnet scheme pays for factories; the Mineral Mission funds mining, refining and recycling.",
@@ -36,7 +36,7 @@ export function defineRareearth(h) {
     ],
     featuredSignals: [
       "Ninth-tranche critical-mineral auction (20 blocks in eight states, launched 5 Nov 2026) and its results",
-      "MHI's shortlist and financial-bid results naming the five magnet-scheme beneficiaries",
+      "Final letters of award for the four magnet-scheme picks (Coal India, ReNew, Prozeal Green Energy, Midwest Energy) and any fifth beneficiary",
       "China's next move on export curbs when the extended pause ends (10 Jan 2027)",
       "KABIL's Argentina lithium drilling and Coal India's Chile lithium licence",
       "Recycling-scheme approvals and first incentive payouts; Gravita's lithium-ion unit moving past pilot",
@@ -46,7 +46,7 @@ export function defineRareearth(h) {
     dataStatus: "demo",
     integratorZoneId: "magnet_making",
     integratorHeading: "Magnet makers (scheme bidders)",
-    integratorBlurb: "The companies bidding to build India's first integrated oxide-to-magnet plants under the ₹7,280 Cr scheme - the factory end of the critical-minerals chain. Five will win up to 1,200 tonnes a year each; winners have not been named yet (Nov 2026), and for listed bidders the magnet unit would be a small new line, not the core business.",
+    integratorBlurb: "The companies bidding to build India's first integrated oxide-to-magnet plants under the ₹7,280 Cr scheme - the factory end of the critical-minerals chain. Up to five can win 600-1,200 tonnes a year each; Coal India, ReNew, Prozeal Green Energy and Midwest Energy got letters of intent on 19 Nov 2026, and for listed bidders the magnet unit would be a small new line, not the core business.",
     layerNames: ["End Uses", "Magnet & Recycling Plant", "Refining & Smelting", "Mines & Auctions"],
     shellMaxOpacity: 1, exoBaseOpacity: 0.55,
     defaultView: "overview",

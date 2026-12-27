@@ -34,6 +34,13 @@ export const capmarkets: SectorReport = {
 
   developments: [
     {
+      date: "22 Dec 2026",
+      title: "SEBI caps exchange chiefs' terms, eases FPI and SME IPO rules",
+      body: "SEBI's board limited a managing director's term at exchanges, clearing corporations and depositories to 5 years, with at most 8 years at one institution and 12 across them. It also removed the extra disclosure rules for certain foreign portfolio investors, and halved the minimum SME IPO application to ₹1 lakh while raising minimum allottees from 200 to 500; issues above ₹4,000 Cr of post-issue market value must go to the main board (SEBI board meeting, via News On AIR).",
+      impact: "neutral",
+      tag: "Regulation",
+    },
+    {
       date: "4 Dec 2026",
       title: "RBI raises the repo rate to 6.00%",
       body: "RBI's second hike since October (50 bps, after 25 bps on 7 Oct) raises yields on new money in debt funds but cuts the value of bonds they already hold. Quarter-end debt outflows had already cut industry AUM 5.1% in September before money returned in October (AMFI).",

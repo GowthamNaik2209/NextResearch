@@ -9,13 +9,13 @@ export const consumerinternet: SectorReport = {
   stance: {
     label: "Constructive, pick by margin",
     tone: "neutral",
-    line: "Order volumes are compounding and the leaders now make money, but quick commerce is a funded price war and payments earn little until UPI's new merchant fee on larger payments starts - deferred on 13 Oct, with no start date notified by late November.",
+    line: "Order volumes are compounding and the leaders now make money, but quick commerce is a funded price war and payments earn little until UPI's new merchant fee on larger payments starts - deferred on 13 Oct, with no start date notified by mid-December.",
   },
   keyStats: [
     { label: "E-retail GMV, 2025", value: "US$65-66bn", sub: "+19-21% (Bain & Flipkart, Apr 2026)" },
     { label: "Online shoppers, 2025", value: "290-300 mn", sub: "~30% of internet users (Bain)" },
     { label: "Quick-commerce GMV, 2025", value: "US$10-11bn", sub: "~16-17% of e-retail (Bain & Flipkart)" },
-    { label: "UPI payments, Oct 2026", value: "25.47 bn", sub: "record; worth ₹31.53L Cr; transactions up 23% YoY, value up 16% (NPCI)" },
+    { label: "UPI payments, Nov 2026", value: "24.72 bn", sub: "worth ₹31.13L Cr; transactions up 21% YoY, value up 18%; record 25.47 bn in Oct (NPCI)" },
   ],
   thesis: [
     {
@@ -34,18 +34,25 @@ export const consumerinternet: SectorReport = {
 
   developments: [
     {
-      date: "Nov 2026",
-      title: "UPI merchant fee deferred, no start date yet",
-      body: "On 15 Sep the Finance Ministry and NPCI announced a 0.4% MDR on person-to-merchant UPI payments above ₹2,000, capped at ₹300 and paid by merchants; consumers and small merchants stay exempt. After traders pushed back, NPCI on 13 Oct deferred the 15 Oct start to after Diwali, on a date to be notified; none had been notified by late Nov, and reports say a 1 Jan 2027 start has been considered (Inc42).",
+      date: "Dec 2026",
+      title: "UPI app-share cap deadline nears with no decision",
+      body: "NPCI's 30% cap on any one app's share of UPI volume is due to apply from 31 Dec 2026, after two earlier extensions. Reports on 10 Dec said a third, shorter extension was likely, and NPCI had announced no decision by mid-December. PhonePe (44.93%) and Google Pay (31.41%) together handled about 76% of November's payments (NPCI app data).",
       impact: "neutral",
-      tag: "Policy",
+      tag: "Regulation",
     },
     {
-      date: "Nov 2026",
-      title: "UPI hits a record 25.5 billion payments a month",
-      body: "NPCI data showed a record 25.47 billion UPI transactions worth ₹31.53L Cr in October 2026, up 23% YoY by count, after 24.07 billion in September and ~140.5 billion in H1 FY27 (+23%). Most payments stay free even once the new fee starts, as it covers only larger merchant payments.",
+      date: "1 Dec 2026",
+      title: "UPI handles 24.72 billion payments in November",
+      body: "NPCI data showed 24.72 billion UPI transactions worth ₹31.13L Cr in November 2026, up 21% YoY by count and 18% by value. That is 2.9% below October's record 25.47 billion because November is a day shorter: the daily average edged up to 824 million from 822 million. Most payments stay free even once the new fee starts, as it covers only larger merchant payments.",
       impact: "pos",
       tag: "Payments",
+    },
+    {
+      date: "Nov-Dec 2026",
+      title: "UPI merchant fee deferred, no start date yet",
+      body: "On 15 Sep the Finance Ministry and NPCI announced a 0.4% MDR on person-to-merchant UPI payments above ₹2,000, capped at ₹300 and paid by merchants; consumers and small merchants stay exempt. After traders pushed back, NPCI on 13 Oct deferred the 15 Oct start to after Diwali, on a date to be notified; none had been notified by mid-December, and reports say a 1 Jan 2027 start has been considered (Inc42).",
+      impact: "neutral",
+      tag: "Policy",
     },
     {
       date: "Nov 2026",
@@ -68,19 +75,12 @@ export const consumerinternet: SectorReport = {
       impact: "neg",
       tag: "Regulation",
     },
-    {
-      date: "Apr 2026",
-      title: "E-retail crosses US$65bn",
-      body: "Bain and Flipkart's How India Shops Online 2026 put 2025 e-retail GMV at US$65-66bn (+19-21%) with 290-300 million shoppers, and projects US$170-180bn by 2030; quick commerce was US$10-11bn.",
-      impact: "pos",
-      tag: "Demand",
-    },
   ],
 
   overview: {
     narrative: [
       "India has ~290-300 million online shoppers, but they are only about 30% of internet users, so growth still comes mostly from new buyers in smaller cities. E-retail grows ~20% a year; quick commerce more than doubled in 2025.",
-      "Profits sit unevenly: classifieds (Naukri, IndiaMART) and vertical brands (Lenskart) earn high margins; food delivery is a thin-margin profitable duopoly; quick commerce and horizontal e-commerce are still in a funded land grab; payments carry huge volume at almost no fee until UPI's new charge on larger merchant payments starts (deferred; no date notified yet).",
+      "Profits sit unevenly: classifieds (Naukri, IndiaMART) and vertical brands (Lenskart) earn high margins; food delivery is a thin-margin profitable duopoly; quick commerce and horizontal e-commerce are still in a funded land grab; payments carry huge volume at almost no fee until UPI's new charge on larger merchant payments starts (deferred; no date notified by mid-December).",
       "Swiggy's Nov 2024 listing and the 2025-26 IPO wave (Lenskart, Meesho, Urban Company, Pine Labs, PhysicsWallah, Shadowfax, Shiprocket) gave investors a wide listed menu; PhonePe (reported for Jan-Mar 2027), Zepto and Flipkart are the big names still to come.",
     ],
     chart: {
@@ -101,7 +101,7 @@ export const consumerinternet: SectorReport = {
       { label: "E-retail GMV, 2030 projection (Bain)", value: "US$170-180bn", tone: "pos" },
       { label: "Quick-commerce order share, FY26 (Zepto UDRHP)", value: "Blinkit ~47% · Zepto ~33% · Instamart ~21%" },
       { label: "UPI volume, H1 FY27 (NPCI)", value: "~140.5 bn, +23%", tone: "pos" },
-      { label: "UPI merchant fee (announced 15 Sep 2026)", value: "0.4% above ₹2,000, cap ₹300; deferred, no start date notified by late Nov", tone: "neutral" },
+      { label: "UPI merchant fee (announced 15 Sep 2026)", value: "0.4% above ₹2,000, cap ₹300; deferred, no start date notified by mid-Dec", tone: "neutral" },
       { label: "Gig-worker levy (Code on Social Security)", value: "1-2% of turnover; rate not yet notified", tone: "neg" },
       { label: "Real-money gaming", value: "Banned; Act in force from 1 May 2026", tone: "neg" },
     ],

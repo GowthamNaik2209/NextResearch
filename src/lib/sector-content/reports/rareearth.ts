@@ -14,7 +14,7 @@ export const rareearth: SectorReport = {
   keyStats: [
     { label: "Critical Mineral Mission", value: "₹16,300 Cr", sub: "government outlay to FY31, plus ~₹18,000 Cr expected from PSUs (Cabinet, 29 Jan 2025)" },
     { label: "Blocks auctioned", value: "64 of 100", sub: "critical-mineral blocks offered in eight tranches; a ninth (20 blocks) opened 5 Nov 2026 (Ministry of Mines)" },
-    { label: "Magnet scheme", value: "₹7,280 Cr", sub: "6,000 t/yr, 20 bids, no winners yet (MHI, Nov 2026)" },
+    { label: "Magnet scheme", value: "₹7,280 Cr", sub: "6,000 t/yr; letters of intent to four of 20 bidders (MHI, 19 Nov 2026)" },
     { label: "Recycling incentive", value: "₹1,500 Cr", sub: "FY26-FY31; targets 270 kt/yr of capacity (Cabinet, 3 Sep 2025)" },
   ],
   thesis: [
@@ -24,7 +24,7 @@ export const rareearth: SectorReport = {
     },
     {
       title: "Base metals earn today; the rest is optionality",
-      body: "Hindustan Copper, Hindalco, Vedanta and Adani's Kutch Copper earn from copper now, with prices at a record in Sep 2026. Auction wins (Vedanta, Hindustan Zinc, Coal India, Oil India), overseas lithium and magnet bids are years from revenue and small next to the core businesses.",
+      body: "Hindustan Copper, Hindalco, Vedanta and Adani's Kutch Copper earn from copper now, with prices at a record in Sep 2026. Auction wins (Vedanta, Hindustan Zinc, Coal India, Oil India), overseas lithium and magnet-scheme plants are years from revenue and small next to the core businesses.",
     },
     {
       title: "The bottleneck is processing, not ore",
@@ -33,6 +33,13 @@ export const rareearth: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "19 Nov 2026",
+      title: "Four magnet makers get letters of intent",
+      body: "The Ministry of Heavy Industries handed letters of intent under the ₹7,280 Cr magnet scheme to Coal India, ReNew, Prozeal Green Energy and Midwest Energy (Business Today, 20 Nov 2026; Construction World). Each maker can build 600 to 1,200 tonnes a year, and final letters of award follow once conditions such as performance security are met (Energetica India). The scheme allows up to five makers and only four have been named. Listed bidders L&T and 20 Microns are not among them.",
+      impact: "pos",
+      tag: "Scheme",
+    },
     {
       date: "Nov 2026",
       title: "Processing support; China extends its pause; ninth tranche",
@@ -50,7 +57,7 @@ export const rareearth: SectorReport = {
     {
       date: "Aug 2026",
       title: "20 magnet-scheme bids; Coal India eyes Chile lithium",
-      body: "MHI opened 20 magnet-scheme bids on 13 Aug, including Coal India, L&T, 20 Microns, Proterial (India), NEO, Attero, Lohum, ReNew and a Midwest JV; no winner had been named by late Nov 2026. Reuters reported Coal India was weighing buying Wealth Minerals' Chilean lithium unit and setting up a Singapore minerals trading office.",
+      body: "MHI opened 20 magnet-scheme bids on 13 Aug, including Coal India, L&T, 20 Microns, Proterial (India), NEO, Attero, Lohum, ReNew and a Midwest JV; four of them received letters of intent on 19 Nov 2026. Reuters reported Coal India was weighing buying Wealth Minerals' Chilean lithium unit and setting up a Singapore minerals trading office.",
       impact: "pos",
       tag: "Scheme",
     },
@@ -68,20 +75,13 @@ export const rareearth: SectorReport = {
       impact: "pos",
       tag: "Policy",
     },
-    {
-      date: "Nov 2025",
-      title: "Magnet scheme cleared as China pauses curbs",
-      body: "The Cabinet approved the ₹7,280 Cr REPM scheme on 26 Nov 2025 (notified 15 Dec), two months after the ₹1,500 Cr recycling incentive (3 Sep). The same month China suspended its October 2025 export-control expansion for a year, to 10 Nov 2026 (since extended to 10 Jan 2027); the April 2025 licensing stayed.",
-      impact: "pos",
-      tag: "Policy",
-    },
   ],
 
   overview: {
     headline: "NCMM carries most of the policy money: ₹16,300 Cr of government outlay plus ~₹18,000 Cr of expected PSU spend, against ₹7,280 Cr for REPM magnets",
     narrative: [
       "Critical minerals - lithium, cobalt, nickel, graphite, copper, rare earths, tungsten and others - go into batteries, motors, grids, electronics and weapons. China refines most of them and makes about 94% of the world's sintered rare-earth magnets (IEA). Its 2025 export licences cut Indian e-scooter output within weeks, turning supply security into policy.",
-      "India's answer is a stack. The National Critical Mineral Mission (Jan 2025) funds exploration, auctions of critical-mineral blocks (64 of 100 offered sold in eight tranches), overseas assets through KABIL, Coal India and NMDC, a stockpile, and a ₹1,500 Cr recycling incentive; a reported ₹2,814 Cr capex scheme (Nov 2026) backs lithium and nickel refining. The ₹7,280 Cr REPM scheme pays five makers to build 6,000 tonnes a year of magnets from oxide.",
+      "India's answer is a stack. The National Critical Mineral Mission (Jan 2025) funds exploration, auctions of critical-mineral blocks (64 of 100 offered sold in eight tranches), overseas assets through KABIL, Coal India and NMDC, a stockpile, and a ₹1,500 Cr recycling incentive; a reported ₹2,814 Cr capex scheme (Nov 2026) backs lithium and nickel refining. The ₹7,280 Cr REPM scheme pays up to five makers to build 6,000 tonnes a year of magnets from oxide; four were picked in Nov 2026.",
       "For investors, the listed routes are mostly big miners and metal makers for whom critical minerals are a small new line - the exceptions being copper, which earns today, and a few small caps whose story hinges on one bid or plant.",
     ],
     chart: {
@@ -161,21 +161,21 @@ export const rareearth: SectorReport = {
 
   beneficiaries: [
     { key: "hindcopper", tier: "core", why: "India's only integrated copper miner, earning the copper price today; plans to triple ore capacity to 12.2 million tonnes a year by FY30, and a KABIL partner." },
-    { key: "microns20", tier: "core", why: "The only small-cap listed magnet-scheme bidder; a win (₹645-1,290 Cr of incentives) would be large against its size. Binary." },
+    { key: "microns20", tier: "core", why: "A small-cap listed magnet-scheme bidder that was not among the four makers given letters of intent on 19 Nov 2026; the scheme allows a fifth, which has not been named." },
     { key: "hindalco", tier: "direct", why: "India's largest custom copper smelter, adding 300,000 tonnes a year at Dahej by FY29, with e-waste recycling and battery foil alongside." },
     { key: "gmdc", tier: "direct", why: "Most direct listed route into Indian rare-earth feedstock (Ambadungar, BARC technology); still pre-revenue in rare earths." },
-    { key: "coalIndia", tier: "direct", why: "Magnet bidder, graphite-vanadium block winner and chasing Chile lithium - the most active PSU, though immaterial to its coal earnings." },
+    { key: "coalIndia", tier: "direct", why: "Holds a magnet-scheme letter of intent (19 Nov 2026), won a graphite-vanadium block and is chasing Chile lithium - the most active PSU, though immaterial to its coal earnings." },
     { key: "gravita", tier: "direct", why: "The listed entrant in battery recycling (6,000 t/yr Mundra plant, Jan 2026), still at pilot stage." },
     { key: "vedanta", tier: "indirect", why: "Base-metals parent after the demerger and an active block winner (Genjana nickel-chromium-PGE)." },
     { key: "hindzinc", tier: "indirect", why: "Won tungsten, rare-earth and potash blocks, and a letter of intent for Karnataka's Gundlupet rare-earth and yttrium block (Sep 2026) - early options next to zinc and silver." },
-    { key: "lt", tier: "indirect", why: "Magnet-scheme bidder with captive EV-motor demand; magnets would be a tiny part of L&T." },
+    { key: "lt", tier: "indirect", why: "Bid for the magnet scheme but was not among the four picked in Nov 2026; has captive EV-motor demand, and magnets would be a tiny part of L&T." },
     { key: "sona", tier: "indirect", why: "Largest magnet importer among Indian motor makers; gains most from a local second source." },
   ],
 
   companyNews: [
+    { key: "coalIndia", date: "Nov 2026", development: "Received a letter of intent under the ₹7,280 Cr magnet scheme on 19 Nov, alongside ReNew, Prozeal Green Energy and Midwest Energy; it bid in Aug and has also been weighing Chilean lithium (Reuters).", impact: "The only listed company among the four picked; the magnet plant is still to be built and is small next to its coal business.", tone: "pos" },
+    { key: "microns20", date: "Nov 2026", development: "Was not among the four makers given magnet-scheme letters of intent on 19 Nov, after bidding in Aug; the scheme allows a fifth maker, which has not been named.", impact: "The magnet option for this small processor now rests on a fifth slot that may or may not be filled.", tone: "neg" },
     { key: "hindzinc", date: "Sep 2026", development: "Received a letter of intent from Karnataka for the 314-hectare Gundlupet rare-earth and yttrium block (disclosed 3 Sep).", impact: "Its second rare-earth block after Uttar Pradesh; still exploration-stage and years from revenue.", tone: "pos" },
-    { key: "coalIndia", date: "Aug 2026", development: "Bid for the REPM scheme; Reuters reported it was weighing buying Wealth Minerals' Chilean lithium unit and setting up a Singapore minerals trading office.", impact: "PSU balance sheets are the Mission's main tool for buying assets abroad.", tone: "pos" },
-    { key: "microns20", date: "Aug 2026", development: "Named among the 20 bidders for the magnet scheme; bid details not disclosed.", impact: "Shows small mineral processors see a niche, but no sintered-magnet record is public.", tone: "neutral" },
     { key: "hindcopper", date: "Apr 2026", development: "Set out a plan to lift ore capacity from about 4.2 to 12.2 million tonnes a year by FY30 with about ₹7,189 Cr of capex.", impact: "The only domestic copper-ore expansion of scale; execution decides how much import dependence it cuts.", tone: "pos" },
     { key: "gravita", date: "Jan 2026", development: "Commissioned a 6,000 t/yr lithium-ion battery recycling plant at Mundra; management later called it a pilot with no significant near-term revenue (May 2026).", impact: "The pilot makes black mass only; mineral extraction - what the ₹1,500 Cr scheme pays for - is planned for about FY29.", tone: "neutral" },
     { key: "hindalco", date: "Jan 2026", development: "Commissioned a battery-foil plant in Odisha and reaffirmed the 300,000 t/yr Dahej copper smelter expansion for FY29.", impact: "Links the copper and battery chains; adds domestic smelting capacity that needs imported concentrate.", tone: "pos" },
@@ -188,7 +188,7 @@ export const rareearth: SectorReport = {
     { risk: "A copper price fall hits Hindustan Copper, while scarce concentrate keeps smelter fees thin", mitigant: "Long-run electrification demand; smelters' by-product credits and recycling feed", severity: "medium" },
   ],
   outlook: {
-    bull: "Magnet winners are named early in 2027, China re-tightens exports, auctioned blocks and KABIL's Argentine brine prove up, and recyclers scale - while copper stays strong for Hindustan Copper and the smelters fill their new capacity.",
+    bull: "The four magnet makers get final awards and start building in 2027, China re-tightens exports, auctioned blocks and KABIL's Argentine brine prove up, and recyclers scale - while copper stays strong for Hindustan Copper and the smelters fill their new capacity.",
     base: "Awards and auction results keep coming, magnet plants come up through 2028, and the first sizeable output reaches buyers around 2028-29; listed miners see sentiment, not earnings, from critical minerals until then, and copper drives the base-metal names.",
     bear: "Awards slip, China eases curbs and cuts prices, lithium blocks fail to attract bids and copper falls; the policies end up funding small, high-cost capacity.",
   },

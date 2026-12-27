@@ -9,22 +9,22 @@ export const energy: SectorReport = {
   stance: {
     label: "Structural tailwind",
     tone: "pos",
-    line: "Demand is running ahead of plan (up 11.7% in Apr-Oct 2026), so coal, renewables and storage are all being built at once; value is shifting toward storage, equipment makers and scale IPPs, while a 6% repo rate makes capital dearer.",
+    line: "Demand is running ahead of plan (up 11.6% in Apr-Nov 2026), so coal, renewables and storage are all being built at once; value is shifting toward storage, equipment makers and scale IPPs, while a 6% repo rate makes capital dearer.",
   },
   keyStats: [
-    { label: "Installed capacity, Oct 2026", value: "~563 GW", sub: "31 Oct 2026 (CEA); 533 GW at Mar 2026" },
-    { label: "Non-fossil share of capacity", value: "~55%", sub: "312 GW, 31 Oct 2026 (CEA)" },
+    { label: "Installed capacity, Nov 2026", value: "~569 GW", sub: "30 Nov 2026 (MNRE year-end review); 533 GW at Mar 2026" },
+    { label: "Non-fossil share of capacity", value: "~56%", sub: "318 GW, 30 Nov 2026 (MNRE)" },
     { label: "Coal share of generation", value: "~70%", sub: "Oct 2026 (Coal Ministry); ~66% in Jul-Sep (CREA)" },
-    { label: "Power demand growth", value: "11.7%", sub: "Apr-Oct 2026 vs a year ago (Grid-India via ICRA, Nov 2026); record peak 270.8 GW on 21 May" },
+    { label: "Power demand growth", value: "11.6%", sub: "Apr-Nov 2026 vs a year ago (ICRA, Dec 2026); record peak 270.8 GW on 21 May" },
   ],
   thesis: [
     {
       title: "Demand is outrunning the old plan",
-      body: "Electricity demand grew 11.7% in Apr-Oct 2026, partly off a weak, rainy 2025, and ICRA expects ~8.5% for FY27. Cooling, industry and data centres keep peaks high, and the Ministry of Power plans at least 97 GW of new coal and lignite capacity by FY35 alongside renewables.",
+      body: "Electricity demand grew 11.6% in Apr-Nov 2026, partly off a weak, rainy 2025, and ICRA raised its FY27 growth forecast to 10-11% from 8.5% in December. Cooling, industry and data centres keep peaks high, and the Ministry of Power plans at least 97 GW of new coal and lignite capacity by FY35 alongside renewables.",
     },
     {
       title: "Renewables need storage to keep scaling",
-      body: "India added 24.6 GW of renewables in Apr-Sep 2026, 20.8 GW of it solar (MNRE), but evening peaks still lean on coal. A ₹14,500 Cr viability-gap scheme for 92 GWh of storage (Cabinet, Nov 2026), large battery and pumped-storage tenders, and co-located storage in solar tenders make storage the next build-out.",
+      body: "India added 51.7 GW of renewables in Jan-Nov 2026, 44.7 GW of it solar (MNRE), but evening peaks still lean on coal. A ₹14,500 Cr viability-gap scheme for 92 GWh of storage (Cabinet, Nov 2026), large battery and pumped-storage tenders, and co-located storage in solar tenders make storage the next build-out.",
     },
     {
       title: "Manufacturing moves onshore",
@@ -33,6 +33,20 @@ export const energy: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "25 Dec 2026",
+      title: "Capacity reaches 569 GW, 56% of it non-fossil",
+      body: "MNRE's year-end review put installed capacity at 569.35 GW on 30 Nov 2026, of which 318.48 GW (55.9%) is non-fossil: solar 180.54 GW, wind 59.77 GW and large hydro 52.31 GW. India added 51.69 GW of renewables in Jan-Nov 2026, 44.73 GW of it solar, against 44.58 GW a year earlier. ALMM-listed capacity stands at about 231 GW of modules and 49 GW of cells.",
+      impact: "pos",
+      tag: "Capacity",
+    },
+    {
+      date: "22 Dec 2026",
+      title: "ICRA lifts FY27 demand growth forecast to 10-11%",
+      body: "Demand rose 11.6% in Apr-Nov 2026 and ICRA raised its full-year forecast from 8.5%. November use was 136.54 billion units, up about 11%, with a 235.56 GW peak; growth eased to 7.3% in the first 19 days of December. Coal plants held about 8 days of stock on 9 Dec, and exchange spot prices averaged ₹5.4/kWh to 10 Dec against ₹4.1 in November (ICRA via Energetica India and Down To Earth; November figures are government data).",
+      impact: "neutral",
+      tag: "Demand",
+    },
     {
       date: "4 Dec 2026",
       title: "RBI lifts the repo rate to 6.00%",
@@ -55,20 +69,6 @@ export const energy: SectorReport = {
       tag: "Storage",
     },
     {
-      date: "Nov 2026",
-      title: "Demand up 11.7%; coal stocks thin",
-      body: "Demand rose 11.7% in Apr-Oct 2026 and 12.9% in the first 11 days of November (Grid-India via ICRA). Coal plants held about 7 days of stock on 11 Nov against a norm of 19-20 days, and coal supplied ~70% of October's power as hydro output fell.",
-      impact: "neutral",
-      tag: "Demand",
-    },
-    {
-      date: "Oct 2026",
-      title: "Non-fossil capacity passes 55%",
-      body: "Non-fossil capacity reached 312 GW (55.5%) of ~563 GW on 31 Oct 2026 (CEA), after crossing 300 GW at the end of July. India added 24.6 GW of renewables in Apr-Sep 2026: 20.8 GW solar, 3.1 GW wind and 0.65 GW large hydro (MNRE).",
-      impact: "pos",
-      tag: "Capacity",
-    },
-    {
       date: "Jul 2026",
       title: "Domestic-cell rule in force, with a short window",
       body: "ALMM List-II, live since 1 Jun 2026, requires India-made listed cells in government-backed projects. MNRE gave net-metering and open-access projects a final window to 31 Dec 2026 and ruled out any blanket extension (18 Jul 2026).",
@@ -79,14 +79,14 @@ export const energy: SectorReport = {
 
   overview: {
     narrative: [
-      "India is the world's third-largest power producer. Coal still supplies about two-thirds to three-quarters of electricity depending on the season, while almost all new capacity is solar and wind: non-fossil sources were 55% of installed capacity in Oct 2026 (CEA).",
+      "India is the world's third-largest power producer. Coal still supplies about two-thirds to three-quarters of electricity depending on the season, while almost all new capacity is solar and wind: non-fossil sources were about 56% of installed capacity in Nov 2026 (MNRE).",
       "The grid now needs both: new coal and pumped hydro for evening and night peaks, and cheap solar for daytime. Battery storage is scaling fastest - about 9 GWh was operating by Oct 2026 (CREA), and new support covers 92 GWh of storage.",
       "The constraints are grid lines in renewable-rich states, unsigned power-sale agreements, thin coal stocks in high-demand months, weak discom finances and, since the Oct and Dec 2026 rate rises, a higher cost of capital.",
     ],
     chart: {
       title: "Installed power generation capacity in India",
       unit: "GW",
-      source: "CEA installed capacity reports (31 Mar each year; Oct 26 = 31 Oct 2026); FY30 NextResearch estimate",
+      source: "CEA installed capacity reports (31 Mar each year); Nov 26 = 30 Nov 2026, MNRE year-end review; FY30 NextResearch estimate",
       points: [
         { label: "FY21", value: 382 },
         { label: "FY22", value: 399 },
@@ -94,17 +94,17 @@ export const energy: SectorReport = {
         { label: "FY24", value: 442 },
         { label: "FY25", value: 475 },
         { label: "FY26", value: 533 },
-        { label: "Oct 26", value: 563 },
+        { label: "Nov 26", value: 569 },
         { label: "FY30P", value: 750, projected: true },
       ],
     },
     snapshot: [
-      { label: "Solar capacity, Oct 2026", value: "~175 GW", tone: "pos" },
-      { label: "Renewables added, Apr-Sep 2026", value: "24.6 GW", tone: "pos" },
+      { label: "Solar capacity, Nov 2026", value: "~181 GW", tone: "pos" },
+      { label: "Renewables added, Jan-Nov 2026", value: "51.7 GW", tone: "pos" },
       { label: "Battery storage operating", value: "~9 GWh (CREA, Oct 2026)", tone: "neutral" },
-      { label: "Coal stock at plants (11 Nov 2026)", value: "~7 days vs 19-20 norm", tone: "neg" },
-      { label: "Exchange spot price (10 Nov 2026)", value: "₹4.0/kWh (Oct avg ₹6.7)", tone: "neutral" },
-      { label: "ALMM module vs cell capacity", value: "~226 vs ~49 GW", tone: "neutral" },
+      { label: "Coal stock at plants (9 Dec 2026)", value: "~8 days vs 19-20 norm", tone: "neg" },
+      { label: "Exchange spot price (Dec avg to 10 Dec 2026)", value: "₹5.4/kWh (Nov avg ₹4.1)", tone: "neutral" },
+      { label: "ALMM module vs cell capacity", value: "~231 vs ~49 GW", tone: "neutral" },
     ],
   },
 
@@ -118,8 +118,8 @@ export const energy: SectorReport = {
   ],
 
   drivers: [
-    { title: "Power demand growth", metric: "11.7% in Apr-Oct 2026", body: "Cooling load, industry, electric mobility and data centres push energy and peak demand to records; ICRA expects ~8.5% growth for FY27 as a whole." },
-    { title: "Non-fossil target", metric: "312 of 500 GW by 2030", body: "SECI, NTPC, NHPC, SJVN and state agencies keep tendering solar, hybrid and round-the-clock projects; 24.6 GW of renewables came online in Apr-Sep 2026." },
+    { title: "Power demand growth", metric: "11.6% in Apr-Nov 2026", body: "Cooling load, industry, electric mobility and data centres push energy and peak demand to records; ICRA raised its FY27 growth forecast to 10-11% in Dec 2026." },
+    { title: "Non-fossil target", metric: "318 of 500 GW by 2030", body: "SECI, NTPC, NHPC, SJVN and state agencies keep tendering solar, hybrid and round-the-clock projects; 51.7 GW of renewables came online in Jan-Nov 2026." },
     { title: "Storage build-out", metric: "₹14,500 Cr for 92 GWh", body: "New viability gap funding (Nov 2026), co-located storage in solar tenders and long pumped-storage contracts make batteries and pumped hydro bankable." },
     { title: "Thermal pipeline", metric: "97 GW more coal by FY35", body: "The Ministry of Power plans at least 97 GW of new coal and lignite capacity by FY35, reviving orders for BTG makers and capex for NTPC and private IPPs." },
   ],
@@ -157,7 +157,7 @@ export const energy: SectorReport = {
       { point: "Tariff disputes and change-in-law claims often go to CERC, APTEL or high courts (Rajasthan's retroactive storage local-content rule was quashed in Nov 2026), delaying cash flows.", impact: "neutral" },
     ],
     environmental: [
-      { point: "Non-fossil sources were 55% of capacity by Oct 2026, well past the 50% goal for 2030; next come 500 GW of non-fossil capacity by 2030 and net zero by 2070.", impact: "pos" },
+      { point: "Non-fossil sources were about 56% of capacity by Nov 2026, well past the 50% goal for 2030; next come 500 GW of non-fossil capacity by 2030 and net zero by 2070.", impact: "pos" },
       { point: "Heatwaves, weak hydro years and coal-plant emission norms add operating and compliance risk.", impact: "neg" },
     ],
   },
@@ -198,7 +198,7 @@ export const energy: SectorReport = {
   reading: [
     { title: "Installed capacity reports", source: "Central Electricity Authority", url: "https://cea.nic.in/installed-capacity-report/?lang=en" },
     { title: "Quarterly energy snapshot for India: Q2 2026-27", source: "Centre for Research on Energy and Clean Air", url: "https://energyandcleanair.org/quarterly-energy-snapshot-for-india-q2-2026-27/", year: "2026" },
-    { title: "India's power demand grows 11.7% in 7M FY2027", source: "pv magazine India (ICRA data)", url: "https://www.pv-magazine-india.com/2026/11/18/indias-power-demand-grows-11-7-in-7m-fy2027/", year: "2026" },
+    { title: "India's power demand rises 11.6%, ICRA raises annual growth forecast", source: "Down To Earth (ICRA data)", url: "https://www.downtoearth.org.in/energy/indias-power-demand-rises-116-icra-raises-annual-growth-forecast", year: "2026" },
     { title: "India electricity data and insights", source: "Ember", url: "https://ember-energy.org/countries-and-regions/india/" },
     { title: "Ministry of New and Renewable Energy", source: "MNRE", url: "https://mnre.gov.in/" },
   ],

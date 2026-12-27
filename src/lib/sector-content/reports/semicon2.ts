@@ -34,6 +34,13 @@ export const semicon2: SectorReport = {
 
   developments: [
     {
+      date: "18 Dec 2026",
+      title: "Semicon 2.0 opens chip-design applications",
+      body: "MeitY launched the design guidelines (pillar 1) on 18 Dec, so applications are now open for four pillars: design, machines and materials, fabs and packaging. Design support covers chips for strategic needs, commercial chip and IP development, and incentives tied to deployment; the stated aim is to bring 200 companies into chip design (Swarajya, 19 Dec 2026; DQ India).",
+      impact: "pos",
+      tag: "Policy",
+    },
+    {
       date: "Nov 2026",
       title: "Semicon 2.0 portal opens for applications",
       body: "MeitY launched the Semicon 2.0 web portal for machines and materials, new fabs and chip packaging (pillars 2-4); the stated aim is to attract at least three global equipment makers and five chemical and gas companies (PIB, via Drishti IAS, 11 Nov 2026).",
@@ -62,16 +69,9 @@ export const semicon2: SectorReport = {
       tag: "Chips",
     },
     {
-      date: "31 Aug 2026",
-      title: "Semicon 2.0 notified",
-      body: "Gazette notification for all six pillars (design, machines & materials, fabs, ATMP/OSAT, R&D, talent), with guidelines on 16 Sep. Applications are open for three years; support is paid over six years (ISM).",
-      impact: "pos",
-      tag: "Policy",
-    },
-    {
-      date: "21 Aug 2026",
-      title: "MPMS notified, two tracks",
-      body: "Track 1 is open to makers with ₹10,000 Cr of FY26 turnover; each brand must then beat its FY26 sales by ₹5,000 Cr in FY27 (hurdle rising ₹5,000 Cr a year) and earns 2.25-5% on eligible sales; Track 2 (Indian brands, ₹1,000 Cr turnover) pays 5% plus 3% for design and R&D. Both get up to 1.5% for local sourcing. The Cabinet approved MPMS and Semicon 2.0 together on 15 Jul.",
+      date: "Aug 2026",
+      title: "MPMS and Semicon 2.0 notified",
+      body: "Semicon 2.0 was notified on 31 Aug for all six pillars, with applications open for three years and support paid over six (ISM). MPMS was notified on 21 Aug in two tracks. Track 1 is open to makers with ₹10,000 Cr of FY26 turnover; each brand must then beat its FY26 sales by ₹5,000 Cr in FY27 (hurdle rising ₹5,000 Cr a year) and earns 2.25-5% on eligible sales; Track 2 (Indian brands, ₹1,000 Cr turnover) pays 5% plus 3% for design and R&D. Both get up to 1.5% for local sourcing. The Cabinet approved MPMS and Semicon 2.0 together on 15 Jul.",
       impact: "pos",
       tag: "Policy",
     },

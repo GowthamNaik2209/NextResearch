@@ -34,6 +34,13 @@ export const hospitals: SectorReport = {
 
   developments: [
     {
+      date: "Dec 2026",
+      title: "Fortis to buy Gleneagles India from its parent",
+      body: "On 7 Dec Fortis said it will buy about 99.2% of Gleneagles Healthcare India from an arm of its promoter IHH for about ₹2,182 Cr in new shares, at an enterprise value of about ₹2,333 Cr: six hospitals with about 900 beds in Mumbai, Bengaluru, Hyderabad and Chennai, five of which Fortis already manages. IHH will also put in ₹2,000 Cr of cash for new shares, taking its stake to about 35.4% from 31.2%; public shareholders and regulators must approve (DSIJ, 7 Dec; Indian Pharma Post, 8 Dec).",
+      impact: "neutral",
+      tag: "Consolidation",
+    },
+    {
       date: "Nov 2026",
       title: "Sep-quarter results: fuller beds, new-hospital drag",
       body: "Occupancy rose at Apollo (73% from 69%), Medanta (67% from 64%), Aster (68% from 65%) and Fortis (72%), and Medanta's Noida hospital broke even within a year. Chains opening many new beds - KIMS, Rainbow, Narayana's UK arm - saw margins narrow (company results, Oct-Nov 2026).",
@@ -67,13 +74,6 @@ export const hospitals: SectorReport = {
       body: "ICRA expects strong demand and a 6-8% rise in ARPOB to drive 13-15% revenue growth for its hospital sample in FY2027 and 15-17% in FY2028.",
       impact: "pos",
       tag: "Outlook",
-    },
-    {
-      date: "Jul 2026",
-      title: "Aster and Quality Care merge",
-      body: "Aster DM Healthcare's merger with Blackstone-backed Quality Care India (CARE Hospitals, KIMSHEALTH, Evercare) took effect on 1 Jul, creating one of India's three largest chains with a 15,000-bed target for FY30.",
-      impact: "pos",
-      tag: "Consolidation",
     },
   ],
 

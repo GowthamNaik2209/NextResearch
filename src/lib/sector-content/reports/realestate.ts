@@ -34,6 +34,13 @@ export const realestate: SectorReport = {
 
   developments: [
     {
+      date: "23 Dec 2026",
+      title: "Office leasing grows 4% in 2026",
+      body: "Colliers counted about 74.5 msf of Grade A office leasing across the top seven cities in 2026, up 4%, with 20.1 msf in Oct-Dec. Bengaluru led with 22.6 msf and Hyderabad rose 28% to 12.9 msf. New supply fell 9% to 51.4 msf, vacancy eased to 15.1% and flex-space leasing reached a record 17.9 msf (Colliers, via IANS and Business Today).",
+      impact: "pos",
+      tag: "Office",
+    },
+    {
       date: "4 Dec 2026",
       title: "RBI raises the repo rate again, to 6.00%",
       body: "A 50 bps hike, after 25 bps on 7 Oct, as October inflation reached 6.1%; RBI kept its 'calibrated tightening' stance and projects inflation above 6% through Q4 FY27. Repo-linked home-loan rates rise within a quarter, hitting sub-₹1 Cr buyers most (RBI).",
@@ -65,13 +72,6 @@ export const realestate: SectorReport = {
       date: "Jul 2026",
       title: "REITs become eligible for equity indices",
       body: "SEBI's rule treating REITs as equity for mutual funds took effect in January 2026, and index inclusion became possible from 1 July 2026. More domestic funds can now own REIT units.",
-      impact: "pos",
-      tag: "REITs",
-    },
-    {
-      date: "May 2026",
-      title: "Bagmane Prime Office REIT lists",
-      body: "A Bengaluru office REIT listed, becoming India's sixth listed REIT. It followed Knowledge Realty Trust (listed August 2025), which is India's largest office REIT by asset value.",
       impact: "pos",
       tag: "REITs",
     },

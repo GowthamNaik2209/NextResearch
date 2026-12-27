@@ -9,10 +9,10 @@ export const pharma: SectorReport = {
   stance: {
     label: "Mixed: rotate within",
     tone: "neutral",
-    line: "India brands are growing 12-14% in value and contract chemistry is booming, while US generic sales are falling at most large exporters after gRevlimid and a US tariff on generics is due from Aug 2028.",
+    line: "India brands are growing 10-14% in value and contract chemistry is booming, while US generic sales are falling at most large exporters after gRevlimid and a US tariff on generics is due from Aug 2028.",
   },
   keyStats: [
-    { label: "Indian pharma market, Oct 2026", value: "₹24,212 Cr", sub: "one month's sales, +12.2% value, +1.6% units (Pharmarack)" },
+    { label: "Indian pharma market, Nov 2026", value: "₹23,611 Cr", sub: "one month's sales, +10.5% value, +1.2% units (Pharmarack)" },
     { label: "Pharma exports, Apr-Oct 2026", value: "US$18.9bn", sub: "+5.7% year on year (DGCI&S, Nov 2026)" },
     { label: "US share of exports, Apr-Oct 2026", value: "~29.5%", sub: "US shipments down ~2% (DGCI&S); ~34% in FY25" },
     { label: "Pharma exports, FY26", value: "US$31.1bn", sub: "+2.2% on FY25 (Commerce Ministry data via IBEF)" },
@@ -20,7 +20,7 @@ export const pharma: SectorReport = {
   thesis: [
     {
       title: "The domestic brand franchise is the anchor",
-      body: "India's branded market grew 12-14% in value in Sep-Oct 2026 (Pharmarack), led by cancer, diabetes, heart and vitamin medicines, though unit volumes rose only 2-3%. The large companies' India businesses grew 12-17% in the Sep 2026 quarter, with no US-style price erosion.",
+      body: "India's branded market grew 10-14% in value in Sep-Nov 2026 (Pharmarack), led by diabetes, heart and vitamin medicines, though unit volumes rose only 1-3%. The large companies' India businesses grew 12-17% in the Sep 2026 quarter, with no US-style price erosion.",
     },
     {
       title: "US generics: past the peak, on a tariff clock",
@@ -34,18 +34,25 @@ export const pharma: SectorReport = {
 
   developments: [
     {
+      date: "Dec 2026",
+      title: "Indian market grows 10.5% in November",
+      body: "Pharmarack data (via BioSpectrum, 17 Dec) showed November sales of ₹23,611 Cr, up 10.5% in value with units up 1.2%, after 12.2% in October. Vitamins (+14.7%), diabetes (+14.1%) and heart drugs (+13.2%) grew fastest; anti-infectives (+6.4%), respiratory (+4.9%) and cancer medicines (+4.9%) lagged.",
+      impact: "pos",
+      tag: "Demand",
+    },
+    {
+      date: "Dec 2026",
+      title: "India-US interim trade pact keeps generics tariff-free",
+      body: "On 14 Dec India and the US announced that talks on an interim trade agreement were substantially concluded. India's Commerce Ministry said the US will keep tariff-free access for current exports of generic medicines and pharmaceutical ingredients. Reports differ on whether the final text is signed, and it is not yet clear how it treats the generics tariff the US President set out in Jul 2026 for Aug 2028.",
+      impact: "pos",
+      tag: "Trade",
+    },
+    {
       date: "Nov 2026",
       title: "USFDA warning letter for Alkem's Daman plant",
       body: "The USFDA issued a warning letter dated 18 Nov 2026 to Alkem's Daman unit, inspected in Apr-May 2026 and classified OAI; the company says US supply continues. Another Indian sterile eye-drop maker got a letter the same month (GMP-Compliance, 26 Nov).",
       impact: "neg",
       tag: "USFDA",
-    },
-    {
-      date: "Nov 2026",
-      title: "Indian market grows 12.2% in October",
-      body: "Pharmarack data showed October sales of ₹24,212 Cr, up 12.2% in value with units up 1.6%, after 13.5% in September. Cancer medicines (+18.7%), vitamins, diabetes and heart drugs grew fastest; anti-infectives (+6.9%) and respiratory (+3.8%) lagged.",
-      impact: "pos",
-      tag: "Demand",
     },
     {
       date: "Nov 2026",
@@ -66,13 +73,6 @@ export const pharma: SectorReport = {
       title: "India eligible for a zero US rate on some specialty drugs",
       body: "On 23 Sep 2026 the US Commerce Department listed India among 20 countries eligible for a zero Section 232 tariff on specified specialty and orphan drugs. Generics remain outside the 100% patented-drug tariff and the 10% Section 301 duty; the India-US trade deal was still unsigned in late Nov.",
       impact: "pos",
-      tag: "Trade",
-    },
-    {
-      date: "Jul 2026",
-      title: "US sets a tariff clock for generics",
-      body: "The US President said generics stay at 0% tariff until Aug 2028, then face 100% (200% from Aug 2029) for companies that do not build US plants. No formal proclamation had been found by early Dec 2026.",
-      impact: "neg",
       tag: "Trade",
     },
   ],
@@ -99,7 +99,7 @@ export const pharma: SectorReport = {
     },
     snapshot: [
       { label: "IPM size, CY2025 (Pharmarack)", value: "₹2.41L Cr", tone: "pos" },
-      { label: "IPM growth, Oct 2026 (Pharmarack)", value: "+12.2% value, +1.6% units", tone: "pos" },
+      { label: "IPM growth, Nov 2026 (Pharmarack)", value: "+10.5% value, +1.2% units", tone: "pos" },
       { label: "China share of imports, many critical APIs", value: "70%+ (PIB, FY25)", tone: "neg" },
       { label: "PLI bulk-drug scheme outlay", value: "₹6,940 Cr; 48 projects", tone: "pos" },
       { label: "US tariff on generics", value: "0% until Aug 2028, then 100%; 200% from Aug 2029", tone: "neg" },
@@ -117,7 +117,7 @@ export const pharma: SectorReport = {
   ],
 
   drivers: [
-    { title: "Chronic disease in India", metric: "12-14% IPM value growth, Sep-Oct 2026", body: "Cancer, diabetes, heart and vitamin therapies grow mid-teens (Pharmarack); insurance and diagnosis rates are rising from a low base, though unit volumes grow only 2-3%." },
+    { title: "Chronic disease in India", metric: "10-14% IPM value growth, Sep-Nov 2026", body: "Diabetes, heart and vitamin therapies grew 13-15% in November (Pharmarack); insurance and diagnosis rates are rising from a low base, though unit volumes grow only 1-3%." },
     { title: "Patent cliffs", metric: "Semaglutide + biologics", body: "GLP-1 generics (India, Canada, Brazil from 2026) and large biologic expiries this decade feed generics, biosimilars and peptide APIs." },
     { title: "China+1 and BIOSECURE", metric: "~US$700m a year", body: "Jefferies' estimate of incremental Indian CRDMO revenue from the shift away from Chinese vendors; peptides and small molecules benefit most." },
     { title: "US onshoring", metric: "~US$19bn pledged (May 2026)", body: "The Aug 2028 generics tariff is pushing Indian companies to buy or build US plants (Sun-Organon, Cipla's New York site), changing where generic profits are booked." },
@@ -137,10 +137,10 @@ export const pharma: SectorReport = {
   pestle: {
     political: [
       { point: "Strong policy support: PLI for bulk drugs and formulations, Biopharma SHAKTI and PRIP research incentives.", impact: "pos" },
-      { point: "US tariff policy (the Aug 2028 generic tariff clock; an unsigned trade deal) puts India's largest export market at political risk.", impact: "neg" },
+      { point: "US tariff policy (the Aug 2028 generic tariff clock; an interim trade pact whose final text is awaited) puts India's largest export market at political risk.", impact: "neg" },
     ],
     economic: [
-      { point: "Domestic market grew 12-14% in value in Sep-Oct 2026, with high returns on capital and low leverage for most leaders.", impact: "pos" },
+      { point: "Domestic market grew 10-14% in value in Sep-Nov 2026, with high returns on capital and low leverage for most leaders.", impact: "pos" },
       { point: "US generic price erosion and the end of gRevlimid cut US sales at most large exporters in the Sep 2026 quarter.", impact: "neg" },
     ],
     social: [
@@ -184,7 +184,7 @@ export const pharma: SectorReport = {
   ],
 
   risks: [
-    { risk: "US tariffs on India-made generics from Aug 2028", mitigant: "India-US trade deal talks, US plant acquisitions, shift to complex and branded markets", severity: "high" },
+    { risk: "US tariffs on India-made generics from Aug 2028", mitigant: "Interim India-US trade pact (Dec 2026) keeps current generic exports tariff-free; US plant acquisitions; shift to complex and branded markets", severity: "high" },
     { risk: "USFDA OAIs, warning letters and import alerts", mitigant: "Quality investments, site redundancy and product transfers to compliant plants", severity: "high" },
     { risk: "China dependence for KSMs and intermediates", mitigant: "PLI bulk-drug plants, backward integration, dual sourcing", severity: "medium" },
     { risk: "Price control and price wars in India (NLEM, semaglutide-style launches)", mitigant: "Chronic, non-scheduled brands and new launches outside the price list", severity: "medium" },

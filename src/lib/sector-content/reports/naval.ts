@@ -13,7 +13,7 @@ export const naval: SectorReport = {
   },
   keyStats: [
     { label: "Next Generation Corvettes, signed", value: "₹53,866 Cr", sub: "8 ships: GRSE 5, Goa Shipyard 3 (MoD, 2 Nov 2026)" },
-    { label: "Navy ships commissioned, 2026", value: "10", sub: "1 Jan-27 Nov, PIB-confirmed; target was 19 (tracker)" },
+    { label: "Navy ships commissioned, 2026", value: "10", sub: "to 27 Nov (tracker); INS Amini and 2 diving support craft joined in Dec; target was 19" },
     { label: "P-17B frigates out to bid", value: "7 ships", sub: "RFP 16 Sep 2026; ~US$7.5-8bn (reported)" },
     { label: "Navy fleet goal", value: "175-200 ships", sub: "by ~2035, from ~140 today" },
   ],
@@ -36,9 +36,16 @@ export const naval: SectorReport = {
     {
       date: "Dec 2026",
       title: "P-75I submarines still await Cabinet approval",
-      body: "The Finance Ministry cleared the six-submarine P-75I programme (Mazagon Dock with Germany's TKMS, about ₹70,000-80,000 Cr reported) in late May 2026. Cabinet Committee on Security approval and contract signing had not been reported by early Dec 2026, after earlier targets of Mar and Sep 2026 passed.",
+      body: "The Finance Ministry cleared the six-submarine P-75I programme (Mazagon Dock with Germany's TKMS, about ₹70,000-80,000 Cr reported) in late May 2026. Cabinet Committee on Security approval and contract signing had not been reported by 27 Dec 2026, after earlier targets of Mar and Sep 2026 passed; Mazagon Dock hosted TKMS's chief executive in Mumbai in early Dec to review build preparations.",
       impact: "neutral",
       tag: "Submarines",
+    },
+    {
+      date: "18 Dec 2026",
+      title: "INS Amini and two diving support craft commissioned",
+      body: "The Navy commissioned INS Amini, an anti-submarine shallow-water craft built by GRSE, and the diving support craft DSC A22 at Visakhapatnam on 18 Dec, ten days after DSC A21 was commissioned at Mumbai. Both diving craft were built by Titagarh Rail Systems, a private yard.",
+      impact: "pos",
+      tag: "Execution",
     },
     {
       date: "23 Nov 2026",
@@ -67,13 +74,6 @@ export const naval: SectorReport = {
       body: "The Navy issued an RFP for seven next-generation P-17B frigates (~US$7.5-8bn, reported) to Category A yards including Mazagon Dock, GRSE, Cochin Shipyard and Goa Shipyard, instead of nominating a builder.",
       impact: "pos",
       tag: "Tenders",
-    },
-    {
-      date: "Feb 2026",
-      title: "FY27 defence budget up 15%, capital outlay up 22%",
-      body: "The Union Budget 2026-27 gave defence a record ₹7.85L Cr (+15.2% over FY26 BE), with capital outlay up 21.8% to ₹2.19L Cr and capital acquisition about ₹1.85L Cr - the pool that pays for new ships and submarines.",
-      impact: "pos",
-      tag: "Budget",
     },
   ],
 
@@ -175,9 +175,9 @@ export const naval: SectorReport = {
 
   companyNews: [
     { key: "grse", date: "Nov 2026", development: "Signed for five Next Generation Corvettes on 2 Nov (~₹32,000 Cr reported) as lowest bidder; order book was roughly ₹13,000 Cr at 30 Sep (Q2 FY27 call).", impact: "Refills the yard for most of a decade, though revenue from the corvettes ramps mainly from FY29.", tone: "pos" },
-    { key: "grse", date: "Nov 2026", development: "Delivered Ashank, the sixth Arnala-class ASW shallow-water craft, on 23 Nov.", impact: "Steady delivery from the last wave of orders supports near-term revenue.", tone: "pos" },
+    { key: "grse", date: "Nov-Dec 2026", development: "Delivered Ashank, the sixth Arnala-class ASW shallow-water craft, on 23 Nov; INS Amini, delivered on 5 Nov, was commissioned on 18 Dec.", impact: "Steady delivery from the last wave of orders supports near-term revenue.", tone: "pos" },
     { key: "mazagondock", date: "Nov 2026", development: "Q2 FY27 profit fell ~54% on higher provisions; order book ₹16,443 Cr at 30 Sep, down from ₹27,415 Cr a year earlier.", impact: "Shows the run-down between waves; P-75I, P-17B and landing docks are what refill it.", tone: "neg" },
-    { key: "mazagondock", date: "2025-26", development: "Selected with TKMS for P-75I in Jan 2025; the Finance Ministry cleared the programme in late May 2026 and Cabinet approval was still pending in early Dec 2026.", impact: "A signed P-75I would anchor the next decade of submarine building at one yard.", tone: "neutral" },
+    { key: "mazagondock", date: "2025-26", development: "Selected with TKMS for P-75I in Jan 2025; the Finance Ministry cleared the programme in late May 2026 and Cabinet approval was still pending in late Dec 2026.", impact: "A signed P-75I would anchor the next decade of submarine building at one yard.", tone: "neutral" },
     { key: "cochinshipyard", date: "Nov 2026", development: "Q2 FY27 profit roughly halved as shipbuilding slipped into a loss on steel costs and low-margin bought-out items; ship repair grew ~30%.", impact: "Fixed-price warship work can squeeze margins even when demand is strong.", tone: "neg" },
   ],
 

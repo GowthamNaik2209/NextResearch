@@ -34,6 +34,13 @@ export const consumerbrands: SectorReport = {
 
   developments: [
     {
+      date: "14 Dec 2026",
+      title: "India and the US conclude an interim trade deal",
+      body: "At the G20 summit in Florida the two governments said they had concluded an interim trade agreement. Reported terms cap the US tariff on eligible Indian goods at 17%, against 25% without a deal, give preferential rates to labour-intensive exports such as textiles and apparel, and add a duty-free route for some textiles made with US raw materials. It takes effect only after the final text is signed and both sides complete legal steps, and the final rate depends on a US excess-capacity probe (Khaleej Times; Gulf News, 15 Dec).",
+      impact: "pos",
+      tag: "Trade",
+    },
+    {
       date: "Dec 2026",
       title: "RBI raises the repo rate to 6.00%",
       body: "On 4 Dec 2026 the RBI raised its policy rate by 50 bps to 6.00%, after 25 bps in October, with retail inflation at 6.09% in October (MoSPI). Loans and no-cost EMIs for ACs, phones and jewellery get dearer into the wedding season.",
@@ -66,13 +73,6 @@ export const consumerbrands: SectorReport = {
       title: "US duty on Indian goods falls to 10%",
       body: "The Feb 2026 interim framework cut the US tariff on Indian goods from 25% to 18%, but the US Supreme Court struck down those tariffs that month, and a temporary 10% stopgap surcharge lapsed on 24 Jul 2026. Since then a 10% US duty under a trade-investigation law (Section 301), with no end date, applies on top of normal duties to about 55% of India's US exports (India's Commerce Ministry), and textiles won no exemption. Still far below 2025's 50%, it has kept export orders open; a full trade deal was unsigned in late Nov, and a separate US probe into excess capacity is reported to propose a higher rate (unconfirmed).",
       impact: "neutral",
-      tag: "Trade",
-    },
-    {
-      date: "Jul 2026",
-      title: "India-UK FTA comes into force",
-      body: "From 15 Jul 2026 Scotch duty fell from 150% to 75% (40% over ten years), while UK duties of about 12% on Indian textiles and up to 16% on leather and footwear went to zero.",
-      impact: "pos",
       tag: "Trade",
     },
   ],

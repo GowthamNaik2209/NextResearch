@@ -10,7 +10,7 @@ const metals = {
  headerTitle: "STEEL & METALS",
  headerSub: "India's metals chain as one works - from the ore, coal, alloys and scrap that go in, through the furnaces and smelters, to the pipes, tubes and sheets that leave the gate",
  whyNow: [
-  "Finished steel use rose 7.5% to 99.3 Mt in Apr-Oct 2026 (JPC, Ministry of Steel).",
+  "Finished steel use rose 7.6% to 113.4 Mt in Apr-Nov 2026 (JPC, Ministry of Steel).",
   "The safeguard duty on flat steel imports runs to Apr 2028: 11.5% now, 11% from Apr 2027.",
   "Copper set records above US$14,700 a tonne in Sep 2026; Indian smelters had record quarters.",
  ],

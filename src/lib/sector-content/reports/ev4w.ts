@@ -34,6 +34,13 @@ export const ev4w: SectorReport = {
 
   developments: [
     {
+      date: "8 Dec 2026",
+      title: "EVs pass 10% of all vehicle retail",
+      body: "FADA counted about 32.1 lakh electric vehicles of all types retailed in Jan-Nov 2026, up nearly 50%, taking EV share of all vehicle retail to 10.4% from 7.9% a year earlier. November was a record 3.45 lakh; electric car retail rose 97% to 34,746, or 7.3% of car retail against 4.1% a year earlier (Autocar Professional).",
+      impact: "pos",
+      tag: "Demand",
+    },
+    {
       date: "Dec 2026",
       title: "Electric car sales nearly double in November",
       body: "Vahan data for ten carmakers showed 33,420 electric cars registered in November 2026, up 95.5% on a year earlier (down 11% from October's 37,705). Jan-Nov 2026 reached 3.23 lakh, up 87%; Tata held 40.7% of November sales, Mahindra 23.1% and JSW MG 16.9% (Autocar Professional, 1 Dec).",
@@ -65,13 +72,6 @@ export const ev4w: SectorReport = {
       date: "Aug 2026",
       title: "PM E-DRIVE extended to March 2028",
       body: "The scheme now runs to 31 Mar 2028 with its outlay raised to ₹11,900 Cr; e-two-wheelers keep ₹2,500 per kWh (capped at ₹5,000), and buses, trucks and chargers stay covered. Private electric cars get no purchase subsidy (11 Aug, Autocar Professional).",
-      impact: "neutral",
-      tag: "Policy",
-    },
-    {
-      date: "Feb 2026",
-      title: "EV import-duty scheme draws no applicants",
-      body: "The Heavy Industries Ministry told Parliament that SPMEPCI - 15% duty on imported EVs in return for ₹4,150 Cr+ of local investment - received no applications in its first window (24 Jun-21 Oct 2025); carmakers cited the pending India-EU trade deal and strict targets.",
       impact: "neutral",
       tag: "Policy",
     },

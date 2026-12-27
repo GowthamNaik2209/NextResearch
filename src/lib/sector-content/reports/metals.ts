@@ -12,15 +12,15 @@ export const metals: SectorReport = {
     line: "Steel demand is growing faster than output behind a safeguard duty, and base-metal prices are near records; Chinese exports, coking coal prices and heavy capex are the things to watch.",
   },
   keyStats: [
-    { label: "Crude steel output, FY26", value: "168.4 Mt", sub: "+10.7%; 99.2 Mt in Apr-Oct 2026, +2.6% (JPC)" },
-    { label: "Finished steel use, Apr-Oct 2026", value: "99.3 Mt", sub: "+7.5% YoY; India a net importer (JPC)" },
+    { label: "Crude steel output, FY26", value: "168.4 Mt", sub: "+10.7%; 113.5 Mt in Apr-Nov 2026, +2.8% (JPC)" },
+    { label: "Finished steel use, Apr-Nov 2026", value: "113.4 Mt", sub: "+7.6% YoY; India a net importer (JPC)" },
     { label: "Crude steel capacity", value: "~223 Mt", sub: "vs 300 Mt National Steel Policy target for 2030" },
     { label: "Steel use per head, FY26", value: "~116 kg", sub: "302 kg targeted by 2047 (Draft Steel Policy, Oct 2026)" },
   ],
   thesis: [
     {
       title: "Demand is running ahead of supply",
-      body: "Finished steel use rose 7.5% in April-October 2026 while crude output grew 2.6%, and India imported more than it exported (JPC). Construction and infrastructure take about 67% of steel, so public capex and housing keep mills busy; the safeguard duty on flat steel imports runs until April 2028.",
+      body: "Finished steel use rose 7.6% in April-November 2026 while crude output grew 2.8%, and India imported more than it exported (JPC). Construction and infrastructure take about 67% of steel, so public capex and housing keep mills busy; the safeguard duty on flat steel imports runs until April 2028.",
     },
     {
       title: "Profit sits in the spread, and in owning the inputs",
@@ -34,10 +34,10 @@ export const metals: SectorReport = {
 
   developments: [
     {
-      date: "Nov 2026",
-      title: "Steel use nears 100 Mt in seven months",
-      body: "Provisional JPC data (5 Nov) put April-October 2026 finished steel consumption at 99.3 Mt (+7.5%) and crude output at 99.2 Mt (+2.6%). Imports rose 28.9% to 4.90 Mt against exports of 3.98 Mt, keeping India a net importer.",
-      impact: "pos",
+      date: "Dec 2026",
+      title: "Steel use up 7.6% in eight months; imports up a third",
+      body: "Provisional Ministry of Steel data (7 Dec) put April-November 2026 finished steel consumption at 113.4 Mt (+7.6%) and crude output at 113.5 Mt (+2.8%). Imports rose 33.3% to 5.64 Mt against exports of 4.28 Mt (+2.3%), keeping India a net importer; in November alone imports were 0.73 Mt and exports 0.30 Mt.",
+      impact: "neutral",
       tag: "Demand",
     },
     {
@@ -98,8 +98,8 @@ export const metals: SectorReport = {
       ],
     },
     snapshot: [
-      { label: "Finished steel use, Apr-Oct 2026 (JPC)", value: "99.3 Mt, +7.5%", tone: "pos" },
-      { label: "Finished steel imports, Apr-Oct 2026 (JPC)", value: "4.90 Mt, +28.9%", tone: "neg" },
+      { label: "Finished steel use, Apr-Nov 2026 (JPC)", value: "113.4 Mt, +7.6%", tone: "pos" },
+      { label: "Finished steel imports, Apr-Nov 2026 (JPC)", value: "5.64 Mt, +33.3%", tone: "neg" },
       { label: "HRC price, late Oct 2026 (JPC, incl. GST)", value: "₹77,620 a tonne", tone: "neutral" },
       { label: "Coking coal imported (Draft Steel Policy)", value: "~92%", tone: "neg" },
       { label: "Safeguard duty on flat steel imports", value: "11.5% to Apr 2027, 11% to Apr 2028", tone: "pos" },
@@ -137,7 +137,7 @@ export const metals: SectorReport = {
       { point: "Mining auctions, royalties and state-owned miners' pricing shape ore and coal costs.", impact: "neutral" },
     ],
     economic: [
-      { point: "Finished steel use rose 7.5% in April-October 2026 while output grew 2.6% (JPC).", impact: "pos" },
+      { point: "Finished steel use rose 7.6% in April-November 2026 while crude output grew 2.8% (JPC).", impact: "pos" },
       { point: "Coking coal, nearly 92% imported, swings mill costs with seaborne prices.", impact: "neg" },
     ],
     social: [
@@ -192,7 +192,7 @@ export const metals: SectorReport = {
     bear: "Chinese exports push prices down as the safeguard lapses, coking coal spikes, base-metal prices fall back and leveraged expanders cut capex.",
   },
   reading: [
-    { title: "India's finished steel consumption nears 100 million tonnes in April-October", source: "DD News", url: "https://ddindia.co.in/2026/11/indias-finished-steel-consumption-nears-100-million-tonnes-in-april-october/", year: "2026" },
+    { title: "Growth in steel production and demand in April-November 2026", source: "IBEF (Ministry of Steel data)", url: "https://www.ibef.org/news/growth-in-steel-production-and-demand-in-april-november-2026", year: "2026" },
     { title: "India releases draft steel policy, targets 604 million tonnes of capacity by 2047", source: "Business Today", url: "https://www.businesstoday.in/latest/economy/story/india-releases-draft-steel-policy-targets-604-million-tonnes-of-capacity-by-2047-560870-2026-10-11", year: "2026" },
     { title: "India imposes phased three-year safeguard duty on steel imports", source: "SteelOrbis", url: "https://www.steelorbis.com/steel-news/latest-news/india-imposes-phased-three-year-safeguard-duty-on-steel-imports-from-china-vietnam-nepal-1427200.htm", year: "2025" },
     { title: "Hindalco reports Q2 FY27 results", source: "Aditya Birla Group", url: "https://www.adityabirla.com/media/press-releases/hindalco-reports-q2-fy27-results/", year: "2026" },

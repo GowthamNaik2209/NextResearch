@@ -34,18 +34,18 @@ export const ecms: SectorReport = {
 
   developments: [
     {
+      date: "24 Dec 2026",
+      title: "Kaynes says its PCB plant is ready for production",
+      body: "Kaynes told the exchanges on 24 Dec that the new PCB plant of its subsidiary Kaynes Circuits India is ready for production, with commercial roll-out scheduled for Jan-Mar 2027 (Q4 FY27). Trial production had been planned from 1 Oct 2026. Yields and customer orders are the next test.",
+      impact: "pos",
+      tag: "Capacity",
+    },
+    {
       date: "6 Nov 2026",
       title: "Sixth tranche: 12 projects, ₹7,503 Cr",
       body: "First approvals for copper foil, cathode active material and specialty ceramics, led by Indo Asia Copper's ₹3,546 Cr copper-foil plant in Amreli, Gujarat and TACC's ₹2,438 Cr project in Madhya Pradesh; Wipro Pari Robotics and Rockwell Automation won capital-goods approvals. The 12 add ₹39,045 Cr of expected output and 7,127 jobs, taking ECMS to 118 projects and ₹77,051 Cr (MeitY, via Swarajya / Onmanorama).",
       impact: "pos",
       tag: "Approvals",
-    },
-    {
-      date: "Oct-Nov 2026",
-      title: "First listed PCB fab starts trials",
-      body: "Kaynes said trial production at its Kaynes Circuits bare-board plant would start from 1 Oct 2026, with machines in final installation and quality certification under way (Sep-quarter update, CRN Asia). Commercial output and yields are the next test.",
-      impact: "pos",
-      tag: "Capacity",
     },
     {
       date: "Oct 2026",
@@ -173,7 +173,7 @@ export const ecms: SectorReport = {
   ],
 
   companyNews: [
-    { key: "kaynes", date: "Nov 2026", development: "Sep-quarter update: Kaynes Circuits' bare-board plant set to begin trial production from 1 Oct 2026, with machine installation in its final stage and phase 1 of quality certification complete (CRN Asia). Commercial start not yet confirmed.", impact: "The first large listed ECMS board fab to start - a test of yields and customer uptake.", tone: "pos" },
+    { key: "kaynes", date: "Dec 2026", development: "Told the exchanges on 24 Dec that Kaynes Circuits' new PCB plant is ready for production, with commercial roll-out scheduled for Jan-Mar 2027 (Q4 FY27); trial production had been planned from 1 Oct 2026.", impact: "The first large listed ECMS board fab to start - a test of yields and customer uptake.", tone: "pos" },
     { key: "acutaas", date: "Aug 2026", development: "ECMS approval for its Jhagadia electrolyte-additives plant: ₹119 Cr eligible investment, up to 25% incentive through FY31.", impact: "Chemicals companies join the electronics supply chain via battery materials.", tone: "pos" },
     { key: "amber", date: "Jun 2026", development: "Broke ground on the Ascent-K HDI/flex PCB plant near Jewar and signed a cooperation pact with Germany's Schweizer Electronic.", impact: "Shows HDI capacity moving from approval to construction with European know-how.", tone: "pos" },
     { key: "srf", date: "May 2026", development: "Commissioned phase 1 of its capacitor-grade BOPP film line at Indore (~₹277 Cr).", impact: "First local supply of the dielectric film inside film capacitors.", tone: "pos" },

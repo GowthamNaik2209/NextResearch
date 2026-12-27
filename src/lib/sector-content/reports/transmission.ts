@@ -34,6 +34,13 @@ export const transmission: SectorReport = {
 
   developments: [
     {
+      date: "7 Dec 2026",
+      title: "HVDC line work awarded for Barmer to South Kalamb",
+      body: "Tata Projects (unlisted) said it won POWERGRID contracts worth over ₹4,000 Cr: more than 600 km of 800 kV HVDC line across Gujarat and Maharashtra with civil works for the Barmer and South Kalamb terminal stations, plus the 400 kV Tumkur-II to Madhugiri line (T&D India and Energetica India, 8 Dec 2026). The link's converter terminals went to GE Vernova T&D India in Sep.",
+      impact: "pos",
+      tag: "HVDC",
+    },
+    {
       date: "4 Dec 2026",
       title: "RBI lifts the repo rate to 6.00%",
       body: "The RBI raised the policy repo rate by 50 bps to 6.00%, after a 25 bps rise to 5.50% on 7 Oct. Transmission owners and InvITs earn fixed 35-year tariffs, so higher rates lower what those cash flows are worth and raise the cost of funding new bids.",
@@ -67,13 +74,6 @@ export const transmission: SectorReport = {
       body: "Wind and solar projects commissioned from 1 Jul 2026 pay 50% of inter-state transmission charges (25% in the previous year), rising to 100% from Jul 2028 under the Power Ministry's waiver phase-out order. Crisil estimated ~26 GW of projects are affected by the sunset.",
       impact: "neutral",
       tag: "Policy",
-    },
-    {
-      date: "Jun 2026",
-      title: "Anti-dumping probe on CRGO steel",
-      body: "DGTR opened an investigation (22 Jun) into CRGO and amorphous-steel imports from China, Japan, Korea and Russia on JSW JFE's complaint. GTRI warned duties would raise transformer costs, since India imports most of its CRGO. No final findings had been reported by early Dec 2026.",
-      impact: "neg",
-      tag: "Materials",
     },
   ],
 

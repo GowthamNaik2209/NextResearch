@@ -13,7 +13,7 @@ export const greenh2: SectorReport = {
   },
   keyStats: [
     { label: "Mission outlay", value: "₹19,744 Cr", sub: "to FY30; ₹17,490 Cr for SIGHT (Cabinet, Jan 2023)" },
-    { label: "SIGHT awards", value: "7.56 lakh t + 3 GW", sub: "production a year (first awarded 8.62 lakh t) + electrolyser factories (MNRE, Aug 2026)" },
+    { label: "SIGHT awards", value: "7.46 lakh t + 3 GW", sub: "production a year (first awarded 8.62 lakh t) + electrolyser factories (MNRE, Dec 2026)" },
     { label: "Lowest green ammonia", value: "₹49.75/kg", sub: "SECI auction, 10-year fixed price (2025)" },
     { label: "Spent so far", value: "₹292 Cr", sub: "to 6 Aug 2026 - ~1.5% of the outlay (MNRE)" },
   ],
@@ -33,6 +33,20 @@ export const greenh2: SectorReport = {
   ],
 
   developments: [
+    {
+      date: "22 Dec 2026",
+      title: "Parliament told: 12 small plants running, about 6,000 t a year",
+      body: "MNRE told the Rajya Sabha that 12 green hydrogen projects with about 6,000 tonnes a year of capacity, costing about ₹960 Cr, were commissioned in FY26 and FY27 so far. SIGHT production awards now stand at 7,45,600 tonnes a year, with 3,000 MW of electrolyser factories across 15 companies and 30,000 tonnes a year for refineries (PSU Watch, 22 Dec; BioEnergy Times, 23 Dec).",
+      impact: "neutral",
+      tag: "Execution",
+    },
+    {
+      date: "Dec 2026",
+      title: "Indian Oil clears a ₹10,071 Cr green ammonia plant",
+      body: "Indian Oil's board gave stage-one approval for a 5 lakh t a year green ammonia plant at Nagapattinam, Tamil Nadu, at an estimated ₹10,071 Cr, the largest of four projects worth ₹16,649 Cr. No commissioning date or buyers were disclosed; the company said it is in talks with customers and is looking at export markets (Hydrogen Insight, 7 Dec; Chemindigest, 9 Dec).",
+      impact: "pos",
+      tag: "Investment",
+    },
     {
       date: "18 Nov 2026",
       title: "ACME takes the investment decision on Odisha",
@@ -61,24 +75,10 @@ export const greenh2: SectorReport = {
       impact: "pos",
       tag: "Exports",
     },
-    {
-      date: "30 Sep 2026",
-      title: "AM Green wins Germany's H2Global Asian lot",
-      body: "H2Global's trading arm Hintco will buy at least €585m of renewable ammonia over 10 years from Kakinada's second phase, with first deliveries expected in 2029.",
-      impact: "pos",
-      tag: "Exports",
-    },
-    {
-      date: "Aug 2026",
-      title: "Parliament told: ₹292 Cr spent, no plant fully running",
-      body: "MNRE said ₹292 Cr had been spent to 6 Aug 2026, awards stood at 3,000 MW of electrolyser factories and ~7.56 lakh tonnes of production, and no SIGHT-backed facility was fully commissioned as of Jul 2026.",
-      impact: "neg",
-      tag: "Execution",
-    },
   ],
 
   overview: {
-    headline: "Running output (~8,000 t a year) is ~1% of the 7.56 lakh t awarded under SIGHT and 0.16% of the 5 million t 2030 target",
+    headline: "Running output (~8,000 t a year) is ~1% of the 7.46 lakh t awarded under SIGHT and 0.16% of the 5 million t 2030 target",
     narrative: [
       "The National Green Hydrogen Mission was approved on 4 Jan 2023 with ₹19,744 Cr to FY30: ₹17,490 Cr for SIGHT incentives, ₹1,466 Cr for pilots, ₹400 Cr for R&D. Its goal is 5 million tonnes a year of green hydrogen by 2030, ~125 GW of linked renewables and over ₹8 lakh Cr of investment.",
       "SIGHT pays two ways: a falling per-kW incentive for electrolyser factories (Component I) and a bid per-kg incentive for the first three years of green hydrogen output (Component II). SECI also runs fixed-price green ammonia auctions for fertiliser plants (Mode 2A) and green hydrogen for refineries (Mode 2B).",
@@ -177,7 +177,7 @@ export const greenh2: SectorReport = {
     { key: "bpcl", date: "Feb 2026", development: "Its JV with Sembcorp, NeuEN Green Energy, won Numaligarh Refinery's 10,000-tonne-a-year green hydrogen tender at ₹279/kg.", impact: "Record-low refinery price resets expectations for every later tender.", tone: "pos" },
     { key: "jswEnergy", date: "Nov 2025", development: "Commissioned a 3,800-tonne-a-year green hydrogen plant at JSW Steel's Vijayanagar works under a 7-year offtake.", impact: "First commercial-scale green hydrogen in Indian steelmaking.", tone: "pos" },
     { key: "paradeep", date: "Nov 2026", development: "Named among four fertiliser buyers (with Coromandel, IFFCO and Indorama) of 3.7 lakh t a year from ACME's Odisha green ammonia plant, which reached a final investment decision on 18 Nov (Ammonia Energy Association).", impact: "SECI's fixed-price auctions are turning into financed plants with named domestic buyers.", tone: "pos" },
-    { key: "lt", date: "May 2025", development: "L&T Energy GreenTech won IOCL's 10,000-tonne-a-year Panipat green hydrogen tender at ₹397/kg (incl. GST), 25-year build-own-operate.", impact: "India's first refinery green hydrogen contract after two cancelled rounds.", tone: "pos" },
+    { key: "ioc", date: "Dec 2026", development: "Board gave stage-one approval for a 5 lakh t a year green ammonia plant at Nagapattinam, Tamil Nadu, at an estimated ₹10,071 Cr; no commissioning date or buyers disclosed (Hydrogen Insight, 7 Dec; Chemindigest, 9 Dec).", impact: "A state refiner is moving from buying green hydrogen to making green ammonia at export scale.", tone: "pos" },
   ],
 
   risks: [
