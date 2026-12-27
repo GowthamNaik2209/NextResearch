@@ -1,5 +1,5 @@
 // The hourly re-read of the Daily's global strip (src/lib/daily/global-refresh.ts): Vercel Cron calls this at
-// 20 past every hour, every day (vercel.json). 20 past, so the run after the US close (4:00 pm in New York)
+// 22 past every hour, every day (vercel.json; a minute no other job starts on). Past the hour, so the run after the US close (4:00 pm in New York)
 // already has it. Same guard as the other crons (CRON_SECRET). DAILY_ENABLED=0 turns the daily jobs off.
 import { revalidateTag } from "next/cache";
 import { cronAuthorized } from "@/lib/cron-auth";

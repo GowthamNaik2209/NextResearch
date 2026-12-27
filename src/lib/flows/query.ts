@@ -348,8 +348,28 @@ async function loadFilings(tickers = listCompanyMetrics().map((c) => c.ticker)):
   return out;
 }
 
+// Every covered company's filings are one read of the whole table (about 15,000 rows), the same for
+// every visitor, so it is shared between instances like the cash days: read from the database at most
+// hourly (and when the flows cron expires FLOWS_TAG), then kept in memory. Dates travel as "YYYY-MM-DD".
+type SharedFilings = [ticker: string, filings: [quarter: string, fii: number | null, dii: number | null][]][];
+const sharedFilings = unstable_cache(
+  async (): Promise<SharedFilings> => {
+    const all = await loadFilings();
+    // Nothing stored is thrown, so it isn't kept.
+    if (!all) throw new Error("flows: no shareholding filings stored");
+    return [...all].map(([ticker, fs]) => [ticker, fs.map((f) => [f.quarter.toISOString().slice(0, 10), f.fii, f.dii])]);
+  },
+  ["flows-filings-v1"],
+  { revalidate: 60 * 60, tags: [FLOWS_TAG] },
+);
+const readFilings = (): Promise<Map<string, Filing[]> | null> =>
+  sharedFilings().then(
+    (rows) => new Map(rows.map(([ticker, fs]) => [ticker, fs.map(([q, fii, dii]) => ({ quarter: new Date(`${q}T00:00:00Z`), fii, dii }))])),
+    (e: unknown) => (noNextCache(e) ? loadFilings() : Promise.reject(e)),
+  );
+
 const FILINGS_KEY = "flows:filings:v1";
-const filings = () => cached(FILINGS_KEY, TTL_MS, () => loadFilings());
+const filings = () => cached(FILINGS_KEY, TTL_MS, readFilings);
 
 const newestQuarter = (all: Map<string, Filing[]>) => Math.max(...[...all.values()].map((fs) => fs.at(-1)?.quarter.getTime() ?? 0));
 
@@ -471,8 +491,27 @@ async function dealsOf(tickers: string[], from: Date): Promise<DealView[]> {
 // own full stop ("PTE. LTD.") stays.
 const clientName = (s: string) => s.replace(/\s+\.$/, "").replace(/(?<!\b(?:LTD|PTE|INC|CO|CORP|PLC|LLC|LP|BV|NV|SA|AG|SE)\.?)\.$/i, "").trim();
 
+// Five years of deals is the heaviest regular read (about 30,000 rows before the FII / DII filter), so
+// the filtered result is shared between instances the same way, packed as rows of plain values to stay
+// well inside the shared cache's size limit.
+type SharedDeal = [day: string, kind: DealKind, ticker: string, client: string, party: PartyType, side: DealSide, quantity: number, price: number, valueCr: number];
+const sharedDeals = unstable_cache(
+  async (): Promise<SharedDeal[]> => {
+    const all = await loadDeals();
+    if (!all) throw new Error("flows: no deals stored");
+    return all.map((d) => [d.day.toISOString(), d.kind, d.ticker, d.client, d.party, d.side, d.quantity, d.price, d.valueCr]);
+  },
+  ["flows-deals-v1"],
+  { revalidate: 60 * 60, tags: [FLOWS_TAG] },
+);
+const readDeals = (): Promise<DealView[] | null> =>
+  sharedDeals().then(
+    (rows) => rows.map(([day, kind, ticker, client, party, side, quantity, price, valueCr]) => ({ day: new Date(day), kind, ticker, client, party, side, quantity, price, valueCr })),
+    (e: unknown) => (noNextCache(e) ? loadDeals() : Promise.reject(e)),
+  );
+
 const DEALS_KEY = "flows:deals:v4";
-const deals = () => cached(DEALS_KEY, TTL_MS, loadDeals);
+const deals = () => cached(DEALS_KEY, TTL_MS, readDeals);
 
 /** Every stored FII / DII bulk and block deal in covered companies, newest first (the morning brief's watchlist deals), or null. */
 export async function storedDeals(): Promise<DealView[] | null> {

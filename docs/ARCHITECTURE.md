@@ -370,9 +370,9 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 | 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
 | 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
 | 15:45, 15:55, 16:05 | 10:15, 10:25, 10:35 | `/api/prices/indices` | the indices' close into the price store, ahead of the stocks |
-| 16:00-20:00 every 30 min, 21:00, 23:00 | 10:30-14:30, 15:30, 17:30 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
+| 16:02-20:02 every 30 min, 21:02, 23:02 | 10:32-14:32, 15:32, 17:32 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
 | 16:15, 16:25, 16:35, 16:41; backup 19:30, 19:40, 19:50, 19:56 | 10:45, 10:55, 11:05, 11:11; 14:00, 14:10, 14:20, 14:26 | `/api/prices/refresh` | price store top-up and price figures (later slots finish the day) |
-| 17:00; backup 20:00 | 11:30; 14:30 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
+| 17:04; backup 20:04 | 11:34; 14:34 | `/api/baskets/returns/refresh` | basket period figures, rule-based baskets warm-up |
 | 17:15; backup 20:15 | 11:45; 14:45 | `/api/landing/refresh` | landing per-stock figures |
 | 17:30; backup 20:30 | 12:00; 15:00 | `/api/signals/alerts` | signal check (only on a finished day's prices) and alert emails |
 | 18:30-19:20 every 10 min, 20:00-23:00 hourly | 13:00-13:50, 14:30-17:30 | `/api/financials/refresh` | company figures run, one chunk a call (one query once published) |

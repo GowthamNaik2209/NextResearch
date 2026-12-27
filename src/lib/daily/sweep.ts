@@ -1,12 +1,15 @@
 // The evening news sweep: headlines for every covered company, stored once each (by URL), so the 11:15 pm
 // build reads them instead of fetching. Four runs a night, each working leased chunks (as PriceRun does)
 // so no single function outruns its time limit. Headlines and filings are kept 14 days.
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CORE_CENTRALITY, listCompanyMetrics, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { liveForCompany, mapPool } from "@/lib/live/news";
 import { istDay } from "./dates";
 
 const CHUNK = 60;
+/** Headlines written per statement. */
+const STORE_BATCH = 200;
 const POOL = 6;
 const LEASE_MS = 4 * 60_000;
 const KEEP_DAYS = 14;
@@ -49,12 +52,21 @@ export function toHeadlineRow(n: NewsItem) {
 }
 
 async function storeHeadlines(items: NewsItem[]): Promise<number> {
-  const rows = new Map(items.map((n) => [n.url, toHeadlineRow(n)]));
-  for (const row of rows.values()) {
-    const { url, ...data } = row;
-    await prisma.storedHeadline.upsert({ where: { url }, create: row, update: { ...data, fetchedAt: new Date() } });
+  const rows = [...new Map(items.map((n) => [n.url, toHeadlineRow(n)])).values()];
+  // One statement per batch, not one per headline: a new URL is added, a known one refreshed
+  // (editionCovers is not named, so it stays as a build left it).
+  // Times go as UTC text cast to the column's type, so the stored value never depends on the machine's time zone.
+  const now = new Date().toISOString();
+  for (let i = 0; i < rows.length; i += STORE_BATCH) {
+    const values = rows.slice(i, i + STORE_BATCH).map((r) => Prisma.sql`(${r.url}, ${r.ticker}, ${r.sectorSlug}, ${r.headline}, ${r.source}, ${r.publishedAt.toISOString()}::timestamp, ${now}::timestamp)`);
+    await prisma.$executeRaw`
+      INSERT INTO "StoredHeadline" ("url", "ticker", "sectorSlug", "headline", "source", "publishedAt", "fetchedAt")
+      VALUES ${Prisma.join(values)}
+      ON CONFLICT ("url") DO UPDATE SET
+        "ticker" = EXCLUDED."ticker", "sectorSlug" = EXCLUDED."sectorSlug", "headline" = EXCLUDED."headline",
+        "source" = EXCLUDED."source", "publishedAt" = EXCLUDED."publishedAt", "fetchedAt" = EXCLUDED."fetchedAt"`;
   }
-  return rows.size;
+  return rows.length;
 }
 
 /** Claims the day's sweep lease atomically; returns the row, or null when another run holds it. */
