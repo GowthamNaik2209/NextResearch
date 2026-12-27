@@ -9,13 +9,13 @@ export const capmarkets: SectorReport = {
   stance: {
     label: "Positive on plumbing, cautious on F&O",
     tone: "neutral",
-    line: "SIP flows above ₹32,000 Cr a month and new investors keep growing the steady layers (registrars, depositories, AMCs); options-linked earnings at exchanges and brokers stay hostage to SEBI and tax changes, and RBI's rate hikes make debt-fund flows choppier.",
+    line: "SIP flows of about ₹32,000 Cr a month and new investors keep growing the steady layers (registrars, depositories, AMCs); options-linked earnings at exchanges and brokers stay hostage to SEBI and tax changes, and RBI's rate hikes make debt-fund flows choppier.",
   },
   keyStats: [
-    { label: "Mutual-fund AUM, Oct 2026", value: "₹83.4L Cr", sub: "+0.9% MoM; ₹73.7L Cr at Mar 2026 (AMFI)" },
-    { label: "Monthly SIP inflow, Oct 2026", value: "₹32,160 Cr", sub: "Sep's ₹32,490 Cr is the record; ~10 crore SIP accounts (AMFI)" },
-    { label: "Mutual-fund folios, Oct 2026", value: "28.78 crore", sub: "15.8 lakh added in the month; ~10 crore SIP accounts paid in (AMFI)" },
-    { label: "Options trading volumes, FY26", value: "down ~50%", sub: "after SEBI's F&O curbs (SEBI annual report)" },
+    { label: "Mutual-fund AUM, Nov 2026", value: "₹88.9L Cr", sub: "+6.6% MoM; ₹73.7L Cr at Mar 2026 (AMFI)" },
+    { label: "Monthly SIP inflow, Nov 2026", value: "₹31,965 Cr", sub: "Sep's ₹32,490 Cr is the record; ~10 crore SIP accounts (AMFI)" },
+    { label: "Mutual-fund folios, Nov 2026", value: "28.96 crore", sub: "17.9 lakh added in the month; ~10 crore SIP accounts paid in (AMFI)" },
+    { label: "Options contracts traded, FY26", value: "down 51.5%", sub: "after SEBI's F&O curbs; equity-derivatives turnover by notional value rose 4.3% (SEBI annual report)" },
   ],
   thesis: [
     {
@@ -41,6 +41,13 @@ export const capmarkets: SectorReport = {
       tag: "Regulation",
     },
     {
+      date: "10 Dec 2026",
+      title: "Fund assets reach ₹88.9L Cr; equity inflows slow",
+      body: "AMFI's November data showed AUM up 6.6% to ₹88.89L Cr, mainly on rising markets, and SIP inflows of ₹31,965 Cr, a little below September's record. Equity funds took in ₹6,929 Cr, a 69th straight month of inflows but the smallest since May 2023, as redemptions rose. The industry saw a net outflow of ₹4,179 Cr as money left debt funds. Specialised investment funds held ₹48,654 Cr.",
+      impact: "neutral",
+      tag: "Flows",
+    },
+    {
       date: "4 Dec 2026",
       title: "RBI raises the repo rate to 6.00%",
       body: "RBI's second hike since October (50 bps, after 25 bps on 7 Oct) raises yields on new money in debt funds but cuts the value of bonds they already hold. Quarter-end debt outflows had already cut industry AUM 5.1% in September before money returned in October (AMFI).",
@@ -48,8 +55,8 @@ export const capmarkets: SectorReport = {
       tag: "Rates",
     },
     {
-      date: "Nov 2026",
-      title: "SIPs hold above ₹32,000 Cr; AUM recovers",
+      date: "11 Nov 2026",
+      title: "October: SIPs above ₹32,000 Cr; AUM recovers",
       body: "AMFI's October data (11 Nov) showed SIP inflows of ₹32,160 Cr, a third month above ₹32,000 Cr after September's record ₹32,490 Cr. Equity funds took in ₹32,994 Cr (a 68th straight month of inflows), industry net inflows were ₹1.74L Cr as debt money returned, and AUM rose 0.9% to ₹83.4L Cr. Specialised investment funds held ₹42,670 Cr.",
       impact: "pos",
       tag: "Flows",
@@ -68,24 +75,17 @@ export const capmarkets: SectorReport = {
       impact: "neutral",
       tag: "Regulation",
     },
-    {
-      date: "Apr 2026",
-      title: "Higher STT and new SEBI fund rules take effect",
-      body: "STT on futures rose to 0.05% (from 0.02%) and on options premium to 0.15% (from 0.1%), as announced in the Feb 2026 Budget. SEBI's new mutual-fund regulations split expense ratios into a base fee, brokerage and levies, and halved the brokerage schemes may pay (cash 6 bps, derivatives 2 bps).",
-      impact: "neg",
-      tag: "Policy",
-    },
   ],
 
   overview: {
-    headline: "Mutual-fund assets grew ~19% a year from FY21 to Oct 2026, to ₹83.4L Cr, with no down year",
+    headline: "Mutual-fund assets grew ~20% a year from FY21 to Nov 2026, to ₹88.9L Cr, with no down year",
     narrative: [
-      "India's capital-markets chain earns small fees on very large flows: a management fee on ₹83L Cr of fund assets, a charge on every trade, a fee for every demat account and fund transaction. Most of these businesses need little capital and pay out much of their profit.",
+      "India's capital-markets chain earns small fees on very large flows: a management fee on ₹89L Cr of fund assets, a charge on every trade, a fee for every demat account and fund transaction. Most of these businesses need little capital and pay out much of their profit.",
       "Returns differ by layer. Exchanges, depositories and registrars are regulated duopolies with very high margins. AMCs and wealth managers compound with assets but face SEBI fee cuts. Brokers and investment banks are the most cyclical.",
-      "The swing factors are derivatives rules and interest rates. SEBI's 2024-26 rules and higher STT cut options volumes sharply, shifting growth toward cash equities, SIPs, commodities (MCX) and fee-based wealth; RBI's 75 bps of hikes since October 2026 make debt-fund flows more volatile.",
+      "The swing factors are derivatives rules and interest rates. SEBI's 2024-26 rules and higher STT sharply cut the number of options contracts traded, shifting growth toward cash equities, SIPs, commodities (MCX) and fee-based wealth; RBI's 75 bps of hikes since October 2026 make debt-fund flows more volatile.",
     ],
     chart: {
-      title: "Mutual-fund industry AUM (March-end; latest Oct 2026)",
+      title: "Mutual-fund industry AUM (March-end; latest Nov 2026)",
       unit: "₹ lakh crore",
       source: "AMFI monthly data",
       points: [
@@ -95,14 +95,14 @@ export const capmarkets: SectorReport = {
         { label: "FY24", value: 53.4 },
         { label: "FY25", value: 65.7 },
         { label: "FY26", value: 73.7 },
-        { label: "Oct 26", value: 83.4 },
+        { label: "Nov 26", value: 88.9 },
       ],
     },
     snapshot: [
-      { label: "SIP assets share of MF AUM, Oct 2026 (AMFI)", value: "21.2%", tone: "pos" },
+      { label: "SIP assets share of MF AUM, Nov 2026 (AMFI)", value: "21.9%", tone: "pos" },
       { label: "NSE options premium share, Q1 FY27 (NSE RHP)", value: "~68%, from ~97% in FY24", tone: "neg" },
       { label: "CAMS share of MF AUM serviced, Q2 FY27", value: "~67% (KFin the rest)", tone: "neutral" },
-      { label: "Equity fund net inflows, Oct 2026 (AMFI)", value: "₹32,994 Cr, 68th month in a row", tone: "pos" },
+      { label: "Equity fund net inflows, Nov 2026 (AMFI)", value: "₹6,929 Cr, 69th month in a row (₹32,994 Cr in Oct)", tone: "neutral" },
       { label: "STT on options premium from Apr 2026", value: "0.15% (was 0.1%)", tone: "neg" },
       { label: "Individual F&O traders who lost money, FY26 (SEBI study, Aug 2026)", value: "87.7%", tone: "neg" },
     ],
@@ -117,7 +117,7 @@ export const capmarkets: SectorReport = {
   ],
 
   drivers: [
-    { title: "SIP habit", metric: "₹32,160 Cr a month", body: "SIP inflows have stayed above ₹32,000 Cr for three months (AMFI, Aug-Oct 2026), from ~10 crore accounts, keeping equity AUM growing through market dips and feeding AMCs, registrars and distributors." },
+    { title: "SIP habit", metric: "₹31,965 Cr in Nov 2026", body: "SIP inflows have held at about ₹32,000 Cr a month since August (AMFI, Aug-Nov 2026), from ~10 crore accounts, keeping equity AUM growing through market dips and feeding AMCs, registrars and distributors." },
     { title: "New investors", metric: "~23.4 crore demat accounts", body: "Accounts doubled from Mar 2023 to Jul 2026; each one pays depositories and brokers, and smaller towns are the fastest-growing source." },
     { title: "Primary markets", metric: "NSE, SBI Funds, ICICI Pru AMC listed", body: "A deep IPO pipeline feeds bankers, listing fees, registrar allotments and new wealth for private-wealth firms." },
     { title: "Commodity options", metric: "MCX options turnover tripled", body: "Bullion options lifted MCX's Q1 FY27 options turnover more than threefold year on year - growth outside SEBI's equity F&O curbs." },
@@ -196,6 +196,6 @@ export const capmarkets: SectorReport = {
     { title: "Market Pulse: monthly review of investors, volumes and market structure", source: "National Stock Exchange of India", url: "https://www.nseindia.com/research/publications-reports-nse-market-pulse", year: "2026" },
     { title: "SEBI reports and studies (F&O trader profitability)", source: "SEBI", url: "https://www.sebi.gov.in/reports-and-statistics/reports.html", year: "2026" },
     { title: "Net losses of individual F&O traders widened in FY25", source: "Business Standard", url: "https://www.business-standard.com/markets/news/net-losses-of-traders-in-fo-widens-in-fy25-sebi-study-125070701221_1.html", year: "2025" },
-    { title: "Highlights of AMFI mutual fund industry monthly data, October 2026", source: "Equitybulls (AMFI data)", url: "https://www.equitybulls.com/news/379006/highlights-amfi-mutual-fund-industry-monthly-data-october-2026", year: "2026" },
+    { title: "Highlights of AMFI mutual fund industry monthly data, November 2026", source: "Equitybulls (AMFI data)", url: "https://www.equitybulls.com/news/380506", year: "2026" },
   ],
 };
