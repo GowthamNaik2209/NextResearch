@@ -462,7 +462,7 @@ after checking no watchlist references it (children cascade).
 
 | Route | Type | Notes |
 | --- | --- | --- |
-| `/` | server | Landing page, composed of `components/landing/*`: the hero (`Hero`, `HeroMaps`), `TrustStrip`, the market by industry (`MarketPulse`), the featured blog note, the Analysis block (`research/ReadingList`), the Daily block (`DailyCard`, with `DailyFront`: the latest edition's front page drawn small from the stored edition), `HowPeopleUseIt` and `FaqSection` |
+| `/` | server | Landing page, composed of `components/landing/*`: the hero (`Hero`, `HeroMaps`), the market by industry (`MarketPulse`), the featured blog note, the Analysis block (`research/ReadingList`), the Daily block (`DailyCard`, with `DailyFront`: the latest edition's front page drawn small from the stored edition), `HowPeopleUseIt` and `FaqSection` |
 | `/sector/[slug]` | server | Sector overview; company cards open the stock pop-up directly |
 | `/sector/[slug]/explore` | server shell + client | 3D explorer; deep links via `?zone=&company=&scenario=` |
 | `/company/[slug]`, `/companies` | server | One indexable page per listed company; A-Z list |

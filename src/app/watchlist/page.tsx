@@ -8,15 +8,13 @@ import { NewsFeed } from "@/components/NewsFeed";
 import { FilingsFeed } from "@/components/FilingsFeed";
 import { FeedToggle } from "./FeedToggle";
 import { findSupplierByTicker, primarySector } from "@/lib/sector-content";
-import { basketStock, countedIndustries } from "@/lib/baskets/industry";
-import { IndustryChips } from "@/components/baskets/IndustryChips";
+import { basketStock } from "@/lib/baskets/industry";
 import { ensureFinancials } from "@/lib/financials/load";
-import { croreShort, fmtDay, NA, signedPct } from "@/lib/format";
-import { croreFromLabel, fmtPrice, rangePlace, pctTone } from "@/components/stock/merge";
+import { croreFromLabel, rangePlace } from "@/components/stock/merge";
 import { istIsoDate } from "@/lib/ist";
 import { changePct } from "@/lib/math";
 import { dataAsOf } from "@/lib/sector-content/insights";
-import { WatchlistRow } from "./WatchlistRow";
+import { WatchlistTable, type WatchRow } from "./WatchlistTable";
 import { WatchlistBacktest, WatchlistNewsGate } from "./WatchlistLive";
 import { BriefToggle } from "./BriefToggle";
 import { briefEnabled } from "@/lib/brief/prefs";
@@ -96,110 +94,45 @@ export default async function WatchlistPage({ searchParams }: { searchParams: Pr
             </p>
           </div>
         ) : (
-          // Side by side from desktop width; every card has the same three lines, so a row lines up.
-          // grid-cols-1 (minmax(0, 1fr)) on phones too: an implicit column grew to a truncated line's full
-          // width and pushed the cards off the screen.
-          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3">
-            {rows.map((row) => {
+          // One table, a line per saved stock, sortable by any column (WatchlistTable.tsx). The figures
+          // are the price store's last close and the company table's, the same copy every other page shows.
+          <WatchlistTable
+            asOf={dataAsOf()}
+            rows={rows.map((row): WatchRow => {
               const ticker = row.company.ticker;
               const supplier = findSupplierByTicker(ticker);
               const stock = basketStock(ticker);
               const f = supplier?.f;
-              // Home industry by the one rule every page uses (primarySector); the basket draft made
-              // by "Save as a basket" labels the stock the same way.
+              // Home industry by the one rule every page uses (primarySector).
               const homeSlug = primarySector(ticker);
               const home = stock?.industries.find((i) => i.slug === homeSlug) ?? stock?.industries[0] ?? null;
-              // The row's price figures are the price store's, to its last close: the price, its 1-day
-              // move and the 52-week marker, the same figures as the company page and the pop-up's
-              // Summary. Live prices are for the pop-up's price tag (the card opens it). Before the
-              // first stored figures there is no close: the row says it is updating.
               const close = typeof f?.close === "number" && f.close > 0 ? f.close : null;
-              const closeDay = close != null ? (f?.closeDay ?? null) : null;
-              const day1 = close != null ? (f?.priceRet?.["1D"] ?? null) : null;
               // 0 = the price at saving isn't known (yet - the API fills it just after saving): no move.
               const added = row.priceAtAdd.toNumber();
               const priceAtAdd = added > 0 ? added : null;
-              const since = changePct(priceAtAdd, close);
               const low = f?.range?.[0] ?? null;
               const high = f?.range?.[1] ?? null;
-              const pe = f?.kpi?.[0] ?? null;
-              // Same snapshot market cap as the company page and pop-up (company table).
-              const cap = croreFromLabel(f?.mcap);
-              const asOf = f?.asOf ?? dataAsOf();
-              // Where the last close sits in its 52-week range, 0 (at the low) to 1 (at the high); both run to the same day.
               const pos = rangePlace(close, low, high)?.pos ?? null;
-              const rowClass = "flex flex-col gap-2 border border-line border-t-ink bg-bg p-4" + (supplier ? " transition hover:bg-panel" : "");
-              const inner = (
-                <>
-                  {/* Phones: the name and ticker get the full width, the price sits under them; side by side from sm. */}
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <div className="min-w-0">
-                      <div className="truncate text-[15px] font-semibold text-ink">{row.company.name}</div>
-                      <div className="truncate text-[13px]/[18px] text-ink-soft">
-                        <span className="num">{ticker}</span>
-                        {/* A saved stock has no "picked from" industry (a basket uses that), so name its home
-                            industry with the layer: "Artillery & armoured systems" alone read
-                            as wrong for Bharat Forge saved from the EV explorer. */}
-                        {home && (
-                          <>
-                            {" "}
-                            · {stock!.layerIn[home.slug] ?? stock!.layer} ({home.name})
-                          </>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex-none sm:text-right">
-                      <div className="num text-sm text-ink">
-                        {close != null ? fmtPrice(close) : NA}
-                        {day1 != null && <span className={" text-[13px]/[18px] " + pctTone(day1, 1)}> {signedPct(day1)}</span>}
-                      </div>
-                      {/* The price is the last stored close, dated; the move since added is measured from it. */}
-                      <div className="num text-[13px] text-ink-soft">
-                        {closeDay ? `close ${fmtDay(closeDay, { short: true })}` : "close updating"}
-                        {" · "}
-                        {since != null ? (
-                          <span className={pctTone(since, 1)}>{signedPct(since, 1)}</span>
-                        ) : (
-                          <span title={close == null ? "The last close is being updated." : "The price when you saved this isn't known yet, so there is no move to show."}>{NA}</span>
-                        )}{" "}
-                        since added
-                      </div>
-                    </div>
-                  </div>
-                  {/* Same three lines on every card (chips; figures; when added), so cards line up
-                      whatever the chip widths. */}
-                  {/* Its industries, less the broad indices ("In N industries" counts businesses, not
-                      index memberships); a company only in an index shows that index. */}
-                  {stock ? <IndustryChips industries={countedIndustries(stock).length ? countedIndustries(stock) : stock.industries.slice(0, 1)} /> : null}
-                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 num text-[13px] text-ink-soft">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                      {cap != null && <span>M.cap {croreShort(cap)}</span>}
-                      {pe != null && pe > 0 && <span>P/E {pe.toFixed(1)}x</span>}
-                      {pos != null && (
-                        <span className="flex items-center gap-1.5" title={`52-week range ₹${low!.toLocaleString("en-IN")} to ₹${high!.toLocaleString("en-IN")}, last close ₹${close!.toLocaleString("en-IN")}${closeDay ? ` (${fmtDay(closeDay)})` : ""}`}>
-                          52W
-                          <span aria-hidden className="relative h-1 w-16 bg-line">
-                            <span className="absolute top-1/2 h-2.5 w-1 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-chart" style={{ left: `${pos * 100}%` }} />
-                          </span>
-                          <span className="sr-only">{Math.round(pos * 100)}% of the way from the 52-week low to the high</span>
-                        </span>
-                      )}
-                      {(cap != null || pe != null) && <span>as of {asOf}</span>}
-                    </div>
-                    <span className="text-[13px]">
-                      added {fmtDay(istIsoDate(row.addedAt.getTime()))}
-                      {priceAtAdd != null && ` at ${fmtPrice(priceAtAdd)}`}
-                    </span>
-                  </div>
-                </>
-              );
-              return (
-                <WatchlistRow key={row.id} ticker={ticker} name={row.company.name} opens={!!supplier} className={rowClass}>
-                  {inner}
-                </WatchlistRow>
-              );
+              return {
+                ticker,
+                name: row.company.name,
+                where: home ? `${stock!.layerIn[home.slug] ?? stock!.layer} (${home.name})` : null,
+                opens: !!supplier,
+                close,
+                closeDay: close != null ? (f?.closeDay ?? null) : null,
+                day1: close != null ? (f?.priceRet?.["1D"] ?? null) : null,
+                since: changePct(priceAtAdd, close),
+                capCr: croreFromLabel(f?.mcap),
+                pe: f?.kpi?.[0] ?? null,
+                pos,
+                low: pos != null ? low : null,
+                high: pos != null ? high : null,
+                addedDay: istIsoDate(row.addedAt.getTime()),
+                addedAt: row.addedAt.getTime(),
+                priceAtAdd,
+              };
             })}
-          </div>
+          />
         )}
 
         {/* The news in two halves, side by side from desktop width (stacked on phones, stocks first):
