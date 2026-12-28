@@ -1,6 +1,6 @@
 import { stagingSessionUser } from "@/lib/staging-user";
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
 // The documented `@vercel/analytics/next` entry point fails to resolve under
 // this project's Turbopack dev server ("Module not found", reproducible even
@@ -45,13 +45,17 @@ const ibmPlexSans = localFont({
   display: "swap",
 });
 
-// The heading face. Latin only, upright and italic, weights 400 to 700.
-const sourceSerif = Source_Serif_4({
+// The heading face, Source Serif 4. Self-hosted so a build never waits on Google's font server
+// (a production build failed on that fetch). Google's v15 Latin subset, one variable file each
+// for upright and italic, used at weights 400 to 700 (SIL Open Font License).
+const sourceSerif = localFont({
+  src: [
+    { path: "./fonts/source-serif-4-latin.woff2", weight: "400 700", style: "normal" },
+    { path: "./fonts/source-serif-4-latin-italic.woff2", weight: "400 700", style: "italic" },
+  ],
   variable: "--font-source-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  style: ["normal", "italic"],
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
