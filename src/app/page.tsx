@@ -7,7 +7,6 @@ import { ReadingList } from "@/components/research/ReadingList";
 import { analysisProps } from "@/lib/analysis-props";
 import { Opening } from "@/components/landing/Opening";
 import { Hero } from "@/components/landing/Hero";
-import { TrustStrip } from "@/components/landing/TrustStrip";
 import { FeaturedNote } from "@/components/landing/FeaturedNote";
 import { featuredNote } from "@/lib/landing/note";
 import { listPosts, postLength } from "@/lib/blog/posts";
@@ -47,7 +46,6 @@ export default async function HomePage() {
       <IndustrySheetProvider items={sheetIndustries()}>
         <main className="flex-1">
           <Hero slug="datacenter" />
-          <TrustStrip daily={daily} />
 
           {/* The market by industry: the tiles render now, the figures stream in (promises, read in the browser with use()). */}
           <MarketPulse tiles={marketTiles()} figures={getMarketFigures()} stocks={getMarketStocks()} />

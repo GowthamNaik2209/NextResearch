@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { track } from "@/lib/analytics";
+import { MAX_BASKET_STOCKS } from "@/lib/baskets/limits";
 import { buildXlsx } from "@/lib/xlsx";
 import { PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
 import { DEFAULT_PREF, applyTable, layerRows, nextProSort, phonePref, type ProPref, type ProTableData } from "@/lib/protables/state";
@@ -161,6 +163,20 @@ export function ProTablesView({
   const { rows, columns, filters, leftOut, noReading, waiting } = table;
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // Create basket: tick boxes beside the names, then the new-basket page opens with the ticked stocks
+  // (nothing is saved here; that page saves it). Kept per industry, so switching industry starts clean.
+  const [pick, setPick] = useState<{ slug: string; tickers: string[] } | null>(null);
+  const picking = pick?.slug === slug;
+  const picked = useMemo(() => new Set(picking ? pick!.tickers : []), [picking, pick]);
+  const full = picked.size >= MAX_BASKET_STOCKS;
+  const togglePick = (ticker: string) => {
+    if (!picking) return;
+    if (picked.has(ticker)) setPick({ slug, tickers: pick!.tickers.filter((t) => t !== ticker) });
+    else if (!full) setPick({ slug, tickers: [...pick!.tickers, ticker] });
+  };
+  // Every row showing, in the table's order, up to what a basket holds.
+  const pickShown = () => setPick({ slug, tickers: [...new Set([...(picking ? pick!.tickers : []), ...rows.map((r) => r.ticker)])].slice(0, MAX_BASKET_STOCKS) });
+  const basketHref = `/baskets/new?from=${encodeURIComponent(`pick:${[...picked].join(",")}`)}&src=${encodeURIComponent(slug)}`;
 
   const download = () => {
     if (!data || exporting) return;
@@ -243,6 +259,11 @@ export function ProTablesView({
         <button type="button" onClick={download} disabled={!data || exporting} className={BTN}>
           {exporting ? "Exporting…" : "Download Excel"}
         </button>
+        {data && total > 0 && !picking && (
+          <button type="button" onClick={() => setPick({ slug, tickers: [] })} title="Tick companies in the table, then open them as a new basket" className={BTN}>
+            Create basket
+          </button>
+        )}
         {layer && onWholeIndustry && (
           <button type="button" onClick={onWholeIndustry} title={`Every listed covered company in ${name}`} className={BTN}>
             Whole industry
@@ -281,6 +302,36 @@ export function ProTablesView({
           {note}
         </p>
       )}
+      {picking && (
+        <div role="group" aria-label="Create a basket from this table" className="flex flex-wrap items-center gap-x-2.5 gap-y-2 border-y border-line bg-panel px-3 py-2">
+          <p role="status" className="mr-auto text-sm text-ink">
+            <b className="font-semibold">{picked.size}</b> picked
+            <span className="text-ink-soft">
+              {picked.size === 0 ? " · tick the companies you want" : full ? ` · a basket holds up to ${MAX_BASKET_STOCKS}` : ""}
+            </span>
+          </p>
+          <button type="button" onClick={pickShown} disabled={rows.length === 0 || rows.every((r) => picked.has(r.ticker)) || full} className={BTN + " btn-sm"}>
+            Pick all showing
+          </button>
+          {picked.size > 0 && (
+            <button type="button" onClick={() => setPick({ slug, tickers: [] })} className={BTN + " btn-sm"}>
+              Clear
+            </button>
+          )}
+          <button type="button" onClick={() => setPick(null)} className={BTN + " btn-sm"}>
+            Cancel
+          </button>
+          {picked.size > 0 ? (
+            <Link href={basketHref} onClick={() => track("pro_table_basket", { sector: slug, stocks: picked.size })} className="btn btn-sm flex-none bg-gold font-semibold text-black hover:bg-gold/85">
+              Create basket ({picked.size})
+            </Link>
+          ) : (
+            <span aria-disabled className="btn btn-sm flex-none cursor-not-allowed font-semibold opacity-50">
+              Create basket
+            </span>
+          )}
+        </div>
+      )}
       {phone ? (
         chipsOpen && (
           <div id="pro-chips" className="flex flex-col gap-2">
@@ -314,6 +365,7 @@ export function ProTablesView({
             sort={pref.sort}
             onSort={sortBy}
             stickyTop={stickyTop}
+            pick={picking ? { picked, toggle: togglePick, full } : undefined}
             empty={`No covered company passes every filter (${filters.map((m) => `⏷ ${m.label}`).join(" + ")}). Open Columns and hide a ⏷ chip to see more.`}
           />
         </>
@@ -351,14 +403,28 @@ export function ProTablesView({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.ticker} className="group">
-                  <td className={TD + "sticky left-0 z-[1] min-w-[210px] max-w-[230px] border-r border-r-line bg-bg text-left"}>
-                    <StockLink ticker={r.ticker} title={r.name} className="block truncate font-semibold text-ink hover:text-accent hover:underline">
-                      {r.name}
-                    </StockLink>
-                    <span className="block truncate text-[13px] text-ink-soft" title={`${r.ticker} · ${r.layer}`}>
-                      {r.ticker}
-                      {r.layer && ` · ${r.layer}`}
-                    </span>
+                  <td className={TD + "sticky left-0 z-[1] border-r border-r-line bg-bg text-left " + (picking ? "min-w-[250px] max-w-[270px]" : "min-w-[210px] max-w-[230px]")}>
+                    <div className="flex items-center gap-2.5">
+                      {picking && (
+                        <input
+                          type="checkbox"
+                          checked={picked.has(r.ticker)}
+                          disabled={full && !picked.has(r.ticker)}
+                          onChange={() => togglePick(r.ticker)}
+                          aria-label={`Pick ${r.name} for the basket`}
+                          className="size-[18px] flex-none cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed"
+                        />
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <StockLink ticker={r.ticker} title={r.name} className="block truncate font-semibold text-ink hover:text-accent hover:underline">
+                          {r.name}
+                        </StockLink>
+                        <span className="block truncate text-[13px] text-ink-soft" title={`${r.ticker} · ${r.layer}`}>
+                          {r.ticker}
+                          {r.layer && ` · ${r.layer}`}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                   {columns.map((m) => {
                     const v = r.values[m.id] ?? null;

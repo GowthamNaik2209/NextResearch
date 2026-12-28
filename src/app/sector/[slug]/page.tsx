@@ -37,7 +37,8 @@ import { ListedCompanies } from "./ListedCompanies";
 import { OpenView } from "./OpenView";
 import { Reveal } from "./Reveal";
 import { MAP_PICTURES } from "./maps";
-import { SHORT_LIST, bottleneckSplit, hasMore, headerStats, inShort, listedRows, sharedYear, stepGroups, tableLayout, type ListedRow, type TableLayout } from "./industry-page";
+import { StepsTable } from "@/components/industry/StepsTable";
+import { SHORT_LIST, bottleneckSplit, hasMore, headerStats, inShort, listedRows, sharedYear, stepGroups, stepPool, tableLayout, type ListedRow, type TableLayout } from "./industry-page";
 
 // Figures come from the database; re-render on the same clock as the cached table (load.ts).
 export const revalidate = 900;
@@ -114,6 +115,8 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
   const short = inShort(sector);
   const stats = headerStats(sector, deck, asOf);
   const groups = stepGroups(sector);
+  // The revenue bar above the steps: industries and policies only (an index has no steps to split).
+  const pool = isHeatmap ? null : stepPool(sector);
   const rows = listedRows(sector);
   const layout = tableLayout(rows);
   const growthYear = sharedYear(rows.slice(0, SHORT_LIST));
@@ -286,8 +289,10 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                 {isHeatmap ? "The index's industries, grouped the way investors usually bucket them. Each one opens the heatmap there." : "Each step opens the 3D map there, with its companies and their figures."}
               </p>
             </div>
-            <div className="sr relative overflow-x-auto">
-              <table className="ruled border-t-2 border-ink max-sm:block">
+            <StepsTable
+              pool={pool?.slices ?? null}
+              year={pool?.year ?? null}
+              head={
                 <thead className="max-sm:sr-only">
                   <tr>
                     <th scope="col" className="w-[24%]">
@@ -299,17 +304,20 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                     <th scope="col">{isHeatmap ? "Companies" : "Companies, and how strongly tied"}</th>
                   </tr>
                 </thead>
-                {groups.map((g) => (
-                  <tbody key={g.id} className="max-sm:block">
-                    {g.title && (
-                      <tr className="max-sm:block">
+              }
+              groups={groups.map((g) => ({
+                id: g.id,
+                heading: g.title ? (
+                      <tr key="heading" className="max-sm:block">
                         <td colSpan={3} className="pt-5! max-sm:block">
                           <span className="eyebrow">{g.title}</span>
                           {g.description && <span className="block max-w-3xl text-sm text-ink-soft">{g.description}</span>}
                         </td>
                       </tr>
-                    )}
-                    {g.steps.map((step) => (
+                ) : null,
+                rows: g.steps.map((step) => ({
+                  id: step.id,
+                  node: (
                       <tr key={step.id} className="max-sm:block max-sm:border-b max-sm:border-line max-sm:py-3">
                         <td className={STACK}>
                           <Link href={zoneHref(step.id)} className="tap-y font-semibold text-ink hover:text-accent hover:underline max-sm:text-base">
@@ -342,11 +350,10 @@ export default async function SectorOverviewPage({ params }: { params: Promise<{
                           )}
                         </td>
                       </tr>
-                    ))}
-                  </tbody>
-                ))}
-              </table>
-            </div>
+                  ),
+                })),
+              }))}
+            />
           </div>
         </section>
 

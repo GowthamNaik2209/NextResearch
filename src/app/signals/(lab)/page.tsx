@@ -61,7 +61,7 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
             {/* The tester puts its Download PDF button here once it is running (SignalLab). */}
             <div id="signal-tools" className="flex min-h-8 items-center gap-2 sm:pt-1.5" />
           </div>
-          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock, or on a basket with the weighting and rebalancing you choose.</p>
+          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock or a basket.</p>
         </header>
         <SignalsGate>
           <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} siteUrl={SITE_URL} />

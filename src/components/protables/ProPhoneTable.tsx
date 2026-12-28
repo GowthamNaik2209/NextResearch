@@ -14,6 +14,8 @@ import { StockLink } from "@/components/stock/StockLink";
 // its row.
 
 const NAME_W = 116;
+/** Room for the tick box (a 44px tap target) when Create basket is on. */
+const PICK_W = 40;
 const colW = (m: ProMetric) => (m.format === "text" ? 136 : 98);
 const TONE = { up: "text-pos", down: "text-danger", soft: "text-ink-soft" } as const;
 const NAME_CELL = "sticky left-0 z-[1] border-r border-line bg-bg text-left";
@@ -25,6 +27,7 @@ export function ProPhoneTable({
   onSort,
   empty,
   stickyTop,
+  pick,
 }: {
   rows: ProRow[];
   columns: ProMetric[];
@@ -34,6 +37,8 @@ export function ProPhoneTable({
   empty: ReactNode;
   /** Where the heading row stops as the reader scrolls down: the site header's height on a page, 0 in the full-screen view. */
   stickyTop: number;
+  /** Create basket is on: a tick box sits left of each name (the column widens to hold it). */
+  pick?: { picked: ReadonlySet<string>; toggle: (ticker: string) => void; full: boolean };
 }) {
   const head = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
@@ -42,10 +47,11 @@ export function ProPhoneTable({
   const follow = (from: HTMLDivElement | null, to: HTMLDivElement | null) => {
     if (from && to && to.scrollLeft !== from.scrollLeft) to.scrollLeft = from.scrollLeft;
   };
-  const width = NAME_W + columns.reduce((n, m) => n + colW(m), 0);
+  const nameW = NAME_W + (pick ? PICK_W : 0);
+  const width = nameW + columns.reduce((n, m) => n + colW(m), 0);
   const cols = (
     <colgroup>
-      <col style={{ width: NAME_W }} />
+      <col style={{ width: nameW }} />
       {columns.map((m) => (
         <col key={m.id} style={{ width: colW(m) }} />
       ))}
@@ -90,10 +96,24 @@ export function ProPhoneTable({
               <Fragment key={r.ticker}>
                 <tr>
                   <th scope="row" className={NAME_CELL + " border-b p-0 font-normal"}>
-                    <StockLink ticker={r.ticker} title={r.name} className="flex min-h-12 flex-col justify-center px-2.5 py-1.5">
-                      <span className="block truncate font-semibold text-ink">{r.ticker}</span>
-                      <span className="line-clamp-2 text-[13px] leading-[1.25] text-ink-soft">{r.name}</span>
-                    </StockLink>
+                    <div className="flex items-stretch">
+                      {pick && (
+                        <label className="flex min-h-12 w-10 flex-none cursor-pointer items-center justify-center">
+                          <input
+                            type="checkbox"
+                            checked={pick.picked.has(r.ticker)}
+                            disabled={pick.full && !pick.picked.has(r.ticker)}
+                            onChange={() => pick.toggle(r.ticker)}
+                            aria-label={`Pick ${r.name} for the basket`}
+                            className="size-[18px] accent-[var(--accent)]"
+                          />
+                        </label>
+                      )}
+                      <StockLink ticker={r.ticker} title={r.name} className={"flex min-h-12 min-w-0 flex-1 flex-col justify-center py-1.5 pr-2.5 " + (pick ? "pl-0" : "pl-2.5")}>
+                        <span className="block truncate font-semibold text-ink">{r.ticker}</span>
+                        <span className="line-clamp-2 text-[13px] leading-[1.25] text-ink-soft">{r.name}</span>
+                      </StockLink>
+                    </div>
                   </th>
                   {columns.map((m) => {
                     const v = r.values[m.id] ?? null;

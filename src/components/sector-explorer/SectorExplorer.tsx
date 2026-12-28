@@ -1123,10 +1123,10 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
             ) : !zone && isBottlenecksOpen ? (
               <>
                 <h2 className="zone-title">Bottlenecks</h2>
-                {/* The key says only what the model shows: the content records the step a bottleneck
-                    sits in, not which other steps it helps or hurts. */}
+                {/* The key and the list name only the steps a bottleneck sits in. The content records no
+                    effect on the other steps, so they are left out here (owner, 28 Dec 2026). */}
                 <ul className="bn-key" aria-label="Colour key">
-                  {BOTTLENECK_MARKS.map((m) => (
+                  {BOTTLENECK_MARKS.filter((m) => m.mark === "here").map((m) => (
                     <li key={m.mark}>
                       <span className={"bn-mark " + m.mark} aria-hidden />
                       {m.key}
@@ -1137,7 +1137,7 @@ export function SectorExplorer({ slug, figures, stagingUser = null, maps = [], s
                   <div className="bn-detail">
                     <div className="chart-label">Picked bottleneck</div>
                     <p className="bn-text">{bottleneck.text}</p>
-                    {BOTTLENECK_MARKS.map((m) =>
+                    {BOTTLENECK_MARKS.filter((m) => m.mark === "here").map((m) =>
                       bottleneckSteps[m.mark].length === 0 ? null : (
                         <div key={m.mark}>
                           <div className={"bn-group " + m.mark}>

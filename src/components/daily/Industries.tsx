@@ -6,11 +6,11 @@ const Following = () => <span className="ml-2 whitespace-nowrap font-sans text-l
 
 /** The diverging bar chart of every module's 1-day move; hidden when no module has a move (a closed day).
  * Where it spans the row (640px to 1279px) its rows run in two columns, so a name stays near its bar. */
-function Bars({ rows, follows }: { rows: IndustryBlock[]; follows: Set<string> }) {
+function Bars({ rows, follows, label = "Each industry's 1-day move" }: { rows: IndustryBlock[]; follows: Set<string>; label?: string }) {
   const moves = rows.map((r) => r.dayPct).filter((v): v is number => v != null && Number.isFinite(v));
   const max = Math.max(...moves.map(Math.abs), 0.01);
   return (
-    <div role="list" aria-label="Each industry's 1-day move" className="gap-x-12 sm:max-xl:columns-2">
+    <div role="list" aria-label={label} className="gap-x-12 sm:max-xl:columns-2">
       {rows.map((r) => {
         const news = r.headlines.length > 0 || r.filings.length > 0;
         const v = r.dayPct;
@@ -78,23 +78,32 @@ function Block({ b, following }: { b: IndustryBlock; following: boolean }) {
   );
 }
 
-/** Every industry and policy basket's move (followed ones first), then a block for each with news or a material filing. */
-export function Industries({ rows, follows, covers }: { rows: IndustryBlock[]; follows: Set<string>; covers: string }) {
+/** Every industry and policy basket's move (followed ones first), then a block for each with news or a material filing.
+ * On a closed day the chart shows the last close's moves instead (`lastMoves`), named as such. */
+export function Industries({ rows, follows, covers, lastMoves }: { rows: IndustryBlock[]; follows: Set<string>; covers: string; lastMoves?: { day: string; bySlug: Record<string, number> } }) {
   const ordered = [...rows].sort((a, b) => Number(follows.has(b.sectorSlug)) - Number(follows.has(a.sectorSlug)));
   const withMove = rows.some((r) => r.dayPct != null && Number.isFinite(r.dayPct));
+  // The last close's chart: the same rows with that day's move, best first, followed ones on top.
+  const lastRows =
+    !withMove && lastMoves
+      ? rows
+          .map((r) => ({ ...r, dayPct: lastMoves.bySlug[r.sectorSlug] ?? null }))
+          .sort((a, b) => Number(follows.has(b.sectorSlug)) - Number(follows.has(a.sectorSlug)) || (b.dayPct ?? -Infinity) - (a.dayPct ?? -Infinity) || a.name.localeCompare(b.name))
+      : [];
+  const withLast = lastRows.some((r) => r.dayPct != null);
   const blocks = ordered.filter((r) => r.headlines.length > 0 || r.filings.length > 0);
   const quiet = rows.length - blocks.length;
   const quietLine = quiet
     ? `Quiet day for ${quiet} ${quiet === 1 ? "industry or policy" : "industries and policies"}: no news or material filings on ${dayMid(covers)}.`
     : "";
   return (
-    <Section id="ind" title="Industries" sub={withMove ? "1-day move of each industry and policy basket · bold ones made news" : "News and filings by industry and policy"}>
+    <Section id="ind" title="Industries" sub={withMove ? "1-day move of each industry and policy basket · bold ones made news" : withLast ? `Markets closed · each industry and policy basket's move on the last close, ${dayMid(lastMoves!.day)}` : "News and filings by industry and policy"}>
       {/* One flow of blocks in columns (2 from 640px, 3 from 1280px), the move chart first: blocks continue
           under the chart in its column instead of leaving it empty. Below 1280px the chart spans the row. */}
       <div className="gap-x-12 sm:columns-2 xl:columns-3">
-        {withMove && (
+        {(withMove || withLast) && (
           <div className="mb-5 break-inside-avoid sm:[column-span:all] xl:[column-span:none]">
-            <Bars rows={ordered} follows={follows} />
+            {withMove ? <Bars rows={ordered} follows={follows} /> : <Bars rows={lastRows} follows={follows} label={`Each industry's move on ${dayMid(lastMoves!.day)}`} />}
           </div>
         )}
         {blocks.length ? (

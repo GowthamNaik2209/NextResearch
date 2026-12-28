@@ -17,6 +17,9 @@ export type EditionView = {
   data: EditionData;
   /** The previous edition's date (for the masthead's back link), or null for the first one. */
   prev: string | null;
+  /** Closed days only: each industry's 1-day move on the last close, read from the edition that covered it
+   *  (`day` is that close, "YYYY-MM-DD"). Absent when that edition is missing or carried no moves. */
+  lastMoves?: { day: string; bySlug: Record<string, number> };
 };
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -27,6 +30,17 @@ export function isCanonicalDate(s: string): boolean {
   if (!DAY.test(s)) return false;
   const t = Date.parse(`${s}T00:00:00Z`);
   return Number.isFinite(t) && iso(new Date(t)) === s;
+}
+
+/** Each industry's stored 1-day move from an edition's JSON, by slug (only finite figures). */
+export function lastMovesOf(data: unknown): Record<string, number> {
+  const rows = (data as { industries?: unknown } | null)?.industries;
+  if (!Array.isArray(rows)) return {};
+  const out: Record<string, number> = {};
+  for (const r of rows as { sectorSlug?: unknown; dayPct?: unknown }[]) {
+    if (typeof r?.sectorSlug === "string" && typeof r.dayPct === "number" && Number.isFinite(r.dayPct)) out[r.sectorSlug] = r.dayPct;
+  }
+  return out;
 }
 
 class NoEdition extends Error {
@@ -47,9 +61,16 @@ const frozen = unstable_cache(
       orderBy: { editionDate: "desc" },
       select: { editionDate: true },
     });
-    return { editionDate: row.editionDate, covers: row.covers, marketDay: row.marketDay, data: row.data, prev: prev ? iso(prev.editionDate) : null };
+    const view: EditionView = { editionDate: row.editionDate, covers: row.covers, marketDay: row.marketDay, data: row.data, prev: prev ? iso(prev.editionDate) : null };
+    const lastClose = row.marketDay ? null : (row.data.closed?.lastClose ?? null);
+    if (lastClose) {
+      const last = await prisma.dailyEdition.findUnique({ where: { covers: new Date(`${lastClose}T00:00:00Z`) }, select: { data: true, marketDay: true } });
+      const moves = last?.marketDay ? lastMovesOf(last.data) : {};
+      if (Object.keys(moves).length) view.lastMoves = { day: lastClose, bySlug: moves };
+    }
+    return view;
   },
-  ["daily-edition-v2"],
+  ["daily-edition-v3"],
   { revalidate: 86_400, tags: [EDITION_TAG] },
 );
 

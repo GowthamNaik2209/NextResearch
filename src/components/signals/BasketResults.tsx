@@ -60,24 +60,14 @@ export function BasketResults({ answer, busy, stale = false, onOpenStock }: { an
         const reb = answer.rebalance;
         const whose = answer.weighting !== answer.savedWeighting ? "" : answer.target.startsWith("industry:") ? ", the industry basket's weighting" : ", the weighting saved with the basket";
         return (
-          <p className="py-1 text-[13px] leading-relaxed text-ink-soft">
-            The whole basket is backtested as one. Each of its {r.stats.size} stocks has a slot, and every stock follows the same rules: a slot holds its stock while the rules are in and cash while
-            they&rsquo;re out. Slots start at <b className="font-semibold text-ink">{WEIGHTING_WORDS[answer.weighting]}</b>
+          <p className="py-1 text-[13px] leading-snug text-ink-soft">
+            {r.stats.size} stocks at <b className="font-semibold text-ink">{WEIGHTING_WORDS[answer.weighting]}</b>
             {whose}
-            {answer.weighting !== "equal" && top ? ` (largest: ${top.ticker} ${num(top.share)}%)` : ""}.{" "}
-            {reb.rule === "never" ? (
-              <>
-                <b className="font-semibold text-ink">Not rebalanced</b>: after the first day each slot grows or shrinks on its own.
-              </>
-            ) : (
-              <>
-                <b className="font-semibold text-ink">{reb.rule === "drift" ? `Rebalanced at a ${reb.band}-pt drift` : `Rebalanced ${reb.rule}`}</b>:{" "}
-                {reb.rule === "drift" ? `on the close after any slot is more than ${reb.band} points off its target` : `on the first trading day of each ${reb.rule === "monthly" ? "month" : "quarter"}`}, every slot, cash included, is
-                set back to its target share{answer.weighting === "mcap" ? " (its market cap on that day)" : ""}. That happened {r.rebalances.length} {r.rebalances.length === 1 ? "time" : "times"} in this range; no cost is taken
-                for those trades.
-              </>
-            )}{" "}
-            &ldquo;Held&rdquo; is the same basket at the same weights{reb.rule === "never" ? "" : " and rebalancing"}, with every stock always held.
+            {answer.weighting !== "equal" && top ? ` (largest: ${top.ticker} ${num(top.share)}%)` : ""}
+            {" · "}
+            <b className="font-semibold text-ink">{reb.rule === "never" ? "not rebalanced" : reb.rule === "drift" ? `rebalanced at a ${reb.band}-pt drift` : `rebalanced ${reb.rule}`}</b>
+            {reb.rule === "never" ? "" : ` (${r.rebalances.length} ${r.rebalances.length === 1 ? "time" : "times"}, no cost taken)`}
+            {" · "}a stock out of the rules sits in cash · &ldquo;Held&rdquo; is the same basket always invested.
           </p>
         );
       })()}

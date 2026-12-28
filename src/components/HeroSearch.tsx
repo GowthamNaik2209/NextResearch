@@ -186,7 +186,7 @@ export function HeroSearch({ onDeep = false }: { onDeep?: boolean }) {
         </label>
       )}
       <div className={"relative" + (onDeep ? ` ${WHITE_SHEET}` : "")}>
-      <div className={"flex items-center gap-3 rounded-sm bg-bg px-4 " + (onDeep ? "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-gold" : "border border-line focus-within:border-accent")}>
+      <div className={"flex items-center gap-3 rounded-sm bg-bg px-4 " + (onDeep ? "" : "border border-line focus-within:border-accent")}>
         {!onDeep && (
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flex-none text-ink-soft" aria-hidden>
             <circle cx="11" cy="11" r="7" />

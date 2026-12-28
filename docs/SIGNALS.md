@@ -114,7 +114,7 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 
 ## 4c. Making it easy to read
 
-- **Start from an idea:** the presets as cards with the idea behind each.
+- **Start from an idea:** the presets as one dropdown in the settings row, each option naming the rule and the idea behind it.
 - **Rules in a sentence** above the builder ("Get in when … Get out when …"), from `describe.ts`.
 - **Verdict line** over the results: what ₹1 lakh became under the rules and held, then badges: beat
   holding or not, too few trades (under 5), weaker in recent years (the later part ≥ 10 points a year
@@ -126,7 +126,7 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - **Why it traded:** a click on a trade arrow or a trade row shows the close the rule was met on and
   the rules' indicators then.
 - **Status strip:** whether the rules hold the stock (or how many of the basket) now, with Run
-  backtest, Save and "Email me when they trigger". The tester runs by itself when it opens, when
+  backtest, Save and "Save + email alerts". The tester runs by itself when it opens, when
   another stock or basket is picked and when an idea card or saved rules are opened. Any other change
   marks the results out of date: they stay, dimmed, until Run backtest (or Enter in a rule's number
   field). Saving with results out of date runs first.
