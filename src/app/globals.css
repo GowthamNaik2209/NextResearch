@@ -280,6 +280,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Boxes you type in show no ring: the caret already says where you are, and the ring drew a second
+   box inside (or past) the field's own frame (owner, 28 Dec 2026). Tick boxes, radios and sliders keep it. */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="button"], [type="submit"], [type="reset"], [type="file"], [type="color"]), textarea):focus-visible {
+  outline: none;
+}
+
 /* Nothing you can press is a pill: buttons, links, tabs and inputs written with rounded-full get the squared
    corner. Round stays for what is not a control (dots, count badges, avatars inside a control) and for the
    few controls that ask for it with keep-round (a switch's track and knob). */

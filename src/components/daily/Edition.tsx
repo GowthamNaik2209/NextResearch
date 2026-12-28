@@ -32,6 +32,8 @@ export type EditionMeta = {
   marketDay: boolean;
   /** The previous published edition's date, for the masthead's back link. */
   prev: string | null;
+  /** Closed days only: each industry's move on the last close (page-data.ts). */
+  lastMoves?: { day: string; bySlug: Record<string, number> };
 };
 
 /** The "In 30 seconds" lines: a signed-in reader's top alert takes the last line (brief30's `personal`). */
@@ -95,7 +97,7 @@ export function Edition({ meta, data, personal, latest = false }: { meta: Editio
       )}
       <YourWatchlist personal={personal} closed={marketDay ? null : { covers, lastClose: data.closed?.lastClose ?? null }} />
       {data.results && <Results results={data.results} covers={covers} />}
-      {data.industries && data.industries.length > 0 && <Industries rows={data.industries} follows={follows} covers={covers} />}
+      {data.industries && data.industries.length > 0 && <Industries rows={data.industries} follows={follows} covers={covers} lastMoves={meta.lastMoves} />}
       {(data.filings || data.ahead) && (
         <div className={`grid grid-cols-1 gap-x-12 gap-y-8 lg:gap-y-10 ${pair ? "lg:grid-cols-3" : ""}`}>
           {data.filings && (

@@ -12,11 +12,11 @@ import { compareProps, pickerProps, pickerUniverse } from "@/lib/baskets/page-pr
 import { ensureFinancials } from "@/lib/financials/load";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { ProjectionStatsPending } from "@/components/baskets/ProjectionStatsPending";
-import { categoryWord, primarySector } from "@/lib/sector-content";
+import { categoryWord, getSector, primarySector } from "@/lib/sector-content";
 
 export const metadata = { title: "Create a basket", robots: { index: false, follow: false } };
 
-type Search = { with?: string; idea?: string; from?: string; wt?: string; cw?: string };
+type Search = { with?: string; idea?: string; from?: string; src?: string; wt?: string; cw?: string };
 
 // Create basket: the basket page itself, unsaved. Pick an industry or the watchlist on top, add
 // stocks, take some off; the returns and chart follow; "Create basket" saves it. Nothing is saved
@@ -24,6 +24,7 @@ type Search = { with?: string; idea?: string; from?: string; wt?: string; cw?: s
 //   ?from=industry:<slug>  an industry or policy basket's "Copy to my baskets"
 //   ?from=idea:<id>        a rule-based basket's "Copy to my baskets" (also the older ?idea=<id>)
 //   ?from=basket:<id>      a shared basket's "Copy to my baskets"
+//   ?from=pick:<T1,T2,..>  the stocks ticked in a Pro table (&src=<slug>: the industry or index it was open on)
 //   ?from=watchlist        the watchlist's "Save as a basket" (also the older ?with=watchlist)
 //   ?with=<slug>           opens empty on that industry
 // A link with custom weights (wt=custom&cw=...) starts from those stocks, so a reload or a shared
@@ -90,6 +91,15 @@ export default async function NewBasketPage({ searchParams }: { searchParams: Pr
     description = "Starting from your watchlist. Take off the stocks you don’t want, add others, then create it as your basket.";
     back = { href: "/watchlist", label: "Watchlist" };
     industry = dominantIndustry(all.map((s) => s.ticker));
+  } else if (kind === "pick") {
+    // Ticked in a Pro table. Unknown tickers drop out in listed(); the name and the way back come from the table's page.
+    const tickers = [...new Set(ref.split(",").map((t) => t.trim().toUpperCase()).filter((t) => /^[A-Z0-9&.\-]{1,20}$/.test(t)))];
+    const table = sp.src ? getSector(sp.src) : null;
+    all = listed(tickers);
+    name = table ? `My ${table.name} picks`.slice(0, 60) : "My picks";
+    description = `Starting from the ${all.length === 1 ? "company" : `${all.length} companies`} you picked${table ? ` in the ${table.name} Pro table` : ""}. Add or take off stocks, then create it as your basket.`;
+    if (table) back = { href: `/sector/${table.slug}?view=pro&sector=${table.slug}`, label: `${table.name} Pro table` };
+    industry = getIndustryBasket(sp.src ?? "")?.slug ?? dominantIndustry(all.map((s) => s.ticker));
   } else if (linked.length) {
     all = listed(linked);
   }

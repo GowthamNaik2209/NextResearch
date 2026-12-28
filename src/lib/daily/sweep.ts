@@ -5,6 +5,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { CORE_CENTRALITY, listCompanyMetrics, type CompanyMetrics, type NewsItem } from "@/lib/sector-content/insights";
 import { liveForCompany, mapPool } from "@/lib/live/news";
+import { ensureFinancials } from "@/lib/financials/load";
 import { KEEP_DAYS, istDay } from "./dates";
 
 const CHUNK = 60;
@@ -94,6 +95,9 @@ export async function runSweep(deadlineMs: number): Promise<{ day: string; done:
   const started = Date.now();
   const now = new Date(started);
   const day = istDay(started);
+  // The company list reads the company table; on a cold server nothing else has loaded it yet
+  // (a quiet weekend evening), and without this the run fails before it stores a headline.
+  await ensureFinancials({ scheduleRefresh: false });
   const companies = sweepCompanies();
   const total = companies.length;
   const run = await claimLease(day, total, now);

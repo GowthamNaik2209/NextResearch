@@ -382,9 +382,8 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             ))}
           </select>
         </label>
+        <StarterCards active={preset} onPick={applyPreset} />
       </div>
-
-      <StarterCards active={preset} onPick={applyPreset} />
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-2 text-[13px]/[18px]">
           <span role="status" className={"font-semibold " + (stale && !noEntry ? "text-amber-ink" : "text-ink")}>
@@ -400,7 +399,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             </button>
             {!here?.alerts ? (
               <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " font-semibold"}>
-                {here && !dirty ? "Email me when they trigger" : "Save and email me when they trigger"}
+                {here && !dirty ? "Email alerts" : "Save + email alerts"}
               </button>
             ) : (
               <button type="button" onClick={() => void toggleAlerts(here, false)} className={BTN}>

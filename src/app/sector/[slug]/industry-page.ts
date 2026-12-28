@@ -2,6 +2,9 @@
 // the short write-up, the four figures under the title, the steps table, the listed companies table
 // and the bottlenecks. Pure (no React), so the page stays markup and a test can read the same rows.
 // Needs ensureFinancials() first for the figures, like every read of the company table.
+import { industryPools } from "@/lib/baskets/pools-data";
+import { distinctLayerColors, layerPools, layerShares } from "@/lib/baskets/pools";
+import { poolFmt } from "@/components/charts/pool-format";
 import {
   companyLinkExposure,
   companyLinkKey,
@@ -229,4 +232,22 @@ export function bottleneckSplit(sector: Pick<SectorWithSlug, "zones">): Bottlene
   const top = byStep.slice(0, TOP_BOTTLENECKS).map((s) => ({ zoneId: s.zoneId, step: s.step, text: s.items[0] }));
   const rest = byStep.map((s, i) => ({ ...s, items: i < TOP_BOTTLENECKS ? s.items.slice(1) : s.items })).filter((s) => s.items.length > 0);
   return { top, rest, restCount: rest.reduce((n, s) => n + s.items.length, 0) };
+}
+
+/** One step's slice of the industry's revenue, for the bar above the steps table. */
+export type StepPoolSlice = { zone: string; label: string; color: string; share: number; value: string };
+
+/**
+ * How the covered companies' latest-year revenue splits across the steps: the same figures and rules
+ * as Industry pools (low-exposure groups left out). Null when fewer than two steps have revenue,
+ * where a bar would say nothing.
+ */
+export function stepPool(sector: SectorWithSlug): { year: string; slices: StepPoolSlice[] } | null {
+  const pools = industryPools(sector.slug);
+  if (!pools) return null;
+  const labels = new Map(sector.zones.map((z) => [z.id, z.label]));
+  const slices = layerShares(distinctLayerColors(layerPools(pools, new Set())), "rev")
+    .filter((s) => s.share != null && s.item.zone && labels.has(s.item.zone))
+    .map((s) => ({ zone: s.item.zone!, label: labels.get(s.item.zone!)!, color: s.item.color, share: s.share!, value: poolFmt("rev", s.value) }));
+  return slices.length >= 2 ? { year: pools.year, slices } : null;
 }

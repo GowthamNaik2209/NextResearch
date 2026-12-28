@@ -23,9 +23,16 @@ export function Hero({ slug }: { slug: string }) {
           <h1 className="font-display text-[clamp(1.9rem,9.6vw,2.375rem)] leading-[1.04] font-semibold tracking-tight text-balance text-ink sm:text-5xl lg:text-[clamp(2.75rem,4.6vw,4.15rem)] lg:leading-[1.02]">
             {SITE_HEADLINE}
           </h1>
-          <p style={rise(".15s")} className={`${OPENING_RISE} max-w-xl text-lg leading-normal text-ink-soft sm:text-[1.1875rem]`}>
-            Pick an industry or policy and see the listed companies that earn at each step. Shortlist them, then track them as a basket.
-          </p>
+          {/* Four steps on two lines, two to a line at every width (owner, 28 Dec 2026). The first column is
+              as wide as its longer step, so both lines fit a 360px phone without wrapping. */}
+          <ol style={rise(".15s")} className={`${OPENING_RISE} grid max-w-xl grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm leading-snug text-ink-soft sm:gap-x-8 sm:text-[1.0625rem]`}>
+            {["Pick an industry/policy", "See companies", "Shortlist into a basket", "Backtest and more"].map((step, i) => (
+              <li key={step} className="flex min-w-0 gap-1.5">
+                <span className="font-semibold tabular-nums text-accent">{i + 1}.</span>
+                <span className="min-w-0">{step}</span>
+              </li>
+            ))}
+          </ol>
           <div style={rise(".25s")} className={`${OPENING_RISE} flex flex-wrap items-center gap-x-5 gap-y-3`}>
             <Link href={`/sector/${slug}/explore?maps=1`} className="inline-flex min-h-12 items-center rounded-sm bg-gold px-[22px] font-semibold text-black transition-colors hover:bg-gold/85">
               Explore an industry
