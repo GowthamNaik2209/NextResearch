@@ -10,13 +10,16 @@
 import { unstable_cache } from "next/cache";
 import { MARKET } from "@/lib/baskets/projection";
 import { shareInflight } from "@/lib/live/cache";
-import { PRICES_TAG } from "@/lib/prices/store";
+import { PRICES_TAG, StoreUnreadable } from "@/lib/prices/store";
 import { PanelPending, loadStock, type StockData } from "./data";
 import { hindsightRules, type HindsightAnswer } from "./hindsight";
 
 // The covered-stock comparison (Trend percentile, RS vs industry) is part of the search, and a new
 // instance builds it first: longer than a plain backtest waits, within the route's maxDuration.
 const PANEL_WAIT_MS = 100_000;
+// One price read that fails ends a build. What was read is kept, so building again is quick: it is
+// asked again this often until the wait is over (the store's own pause after a slow read is 60s).
+const RETRY_MS = 4_000;
 
 let queue: Promise<unknown> = Promise.resolve();
 function oneAtATime<T>(work: () => Promise<T>): Promise<T> {
@@ -40,6 +43,23 @@ const cachedSearch = unstable_cache(
   { revalidate: 7 * 24 * 60 * 60, tags: [PRICES_TAG] },
 );
 
+/** The stock with the covered-stock comparison, trying again for up to PANEL_WAIT_MS; null when it has no prices. */
+async function loadWithPanel(ticker: string): Promise<StockData | null> {
+  const until = Date.now() + PANEL_WAIT_MS;
+  for (;;) {
+    try {
+      const data = await loadStock(ticker, true, Math.max(1, until - Date.now()));
+      if (!data) return null;
+      // A search without the comparison would miss conditions, and be kept.
+      if (data.mx.unavailable("trendPct")) throw new PanelPending();
+      return data;
+    } catch (e) {
+      if (!(e instanceof PanelPending || e instanceof StoreUnreadable) || Date.now() + RETRY_MS >= until) throw e;
+    }
+    await new Promise((r) => setTimeout(r, RETRY_MS));
+  }
+}
+
 async function find(ticker: string): Promise<HindsightAnswer | null> {
   const day = new Date().toISOString().slice(0, 10);
   try {
@@ -47,10 +67,8 @@ async function find(ticker: string): Promise<HindsightAnswer | null> {
   } catch (e) {
     if (!(e instanceof NotLoaded)) throw e;
   }
-  const data = await loadStock(ticker, true, PANEL_WAIT_MS);
+  const data = await loadWithPanel(ticker);
   if (!data) return null;
-  // The comparison couldn't be built this time: a search without it would miss conditions, and be kept.
-  if (data.mx.unavailable("trendPct")) throw new PanelPending();
   loaded.set(ticker, data);
   try {
     return await cachedSearch(ticker, day);

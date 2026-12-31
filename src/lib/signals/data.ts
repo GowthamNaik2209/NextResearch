@@ -16,6 +16,7 @@ import { PENDING, waitUpTo } from "./wait";
 import { median } from "@/lib/math";
 
 const PANEL_TTL_MS = 6 * 60 * 60 * 1000;
+const EMPTY_READ_MS = 61_000;
 const IND_DAYS = 63;
 // An industry's median needs this many covered stocks with a 3-month return that day.
 const MIN_INDUSTRY = 5;
@@ -130,6 +131,9 @@ export async function loadStock(ticker: string, needPanel: boolean, panelWaitMs 
   const [stock, nifty, p] = await Promise.all([storedDailyBars(ticker, "5Y"), storedDailyChart(BENCHMARKS.nifty50.symbol, "5Y"), needPanel ? waitUpTo(panel(), panelWaitMs) : Promise.resolve(peekPanel())]);
   if (p === PENDING) throw new PanelPending();
   if (!stock || stock.bars.length < 30) return null;
+  // A stock with prices that this panel hasn't (its closes couldn't be read as it was built): the panel
+  // is built again on the next ask, once the empty read is no longer held (a minute, live/cache.ts).
+  if (p && built?.panel === p && !p.byTicker.has(ticker) && Date.now() - built.at > EMPTY_READ_MS) built = null;
   const b = stock.bars;
   const bars: DailyBars = { t: b.map((x) => x.t), o: b.map((x) => x.o), h: b.map((x) => x.h), l: b.map((x) => x.l), c: b.map((x) => x.c), v: b.map((x) => x.v) };
   const mx = new Metrics({ bars, nifty: alignTo(bars.t, nifty ?? []), panel: p?.byTicker.get(ticker) ?? null, panelAsked: needPanel, gaps: dataGaps(bars) });

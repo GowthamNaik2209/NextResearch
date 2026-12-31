@@ -167,8 +167,8 @@ forecast or a recommendation: the word "best" isn't used for it anywhere.
 - **Serving** (`hindsight-data.ts`, `POST /api/signals/hindsight`): signed-in only. A result is kept in
   the shared cache until new prices are written, so a stock is searched about once a trading day. A search
   takes a second or two, one at a time on an instance, giving way to other requests as it goes. The first on a new
-  instance also waits for the covered-stock panel (section 1); without it the request is refused, never
-  searched on fewer conditions.
+  instance also waits for the covered-stock panel (section 1), building it again if a price read fails,
+  for up to 100 seconds; without it the request is refused, never searched on fewer conditions.
 
 ## 5. Access and wording
 
