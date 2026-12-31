@@ -41,7 +41,10 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
   const resume = !target && !asked ? (saved[0] ?? null) : null;
   const where = target ? { scope: target.scope, target: target.target } : resume ? { scope: resume.scope, target: resume.target } : { scope: "stock" as const, target: choices.stocks.find((x) => x.ticker === DEFAULT_TICKER)?.ticker ?? choices.stocks[0].ticker };
   const mine = saved.find((x) => x.scope === where.scope && x.target === where.target);
-  const strategy = decodeStrategy(s) ?? mine?.strategy ?? DEFAULT_STRATEGY;
+  // Hindsight rules were found on one stock's past: a link whose stock isn't here opens another without
+  // that label. The opened stock's own saved rules keep theirs.
+  const linked = decodeStrategy(s);
+  const strategy = (linked && asked && !target ? { ...linked, found: undefined } : linked) ?? mine?.strategy ?? DEFAULT_STRATEGY;
 
   return (
     <>

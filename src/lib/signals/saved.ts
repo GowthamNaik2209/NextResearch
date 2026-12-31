@@ -53,6 +53,13 @@ export async function saveSignal(userId: string, scope: Scope, target: string, n
   return r ? toSaved(r) : null;
 }
 
+/** Whether a saved strategy is hindsight rules (Strategy.found): their email alerts stay off. */
+export async function isHindsight(userId: string, id: string): Promise<boolean> {
+  const row = await prisma.signalStrategy.findFirst({ where: { id, userId }, select: { rules: true } });
+  const p = row && parseStrategy(row.rules);
+  return !!p && p.ok && !!p.strategy.found;
+}
+
 /** Email on or off. Raw SQL so `updatedAt` stays as it was: it orders "reopen where you left off" by the last save. */
 export async function setAlerts(userId: string, id: string, on: boolean): Promise<boolean> {
   const count = await prisma.$executeRaw`UPDATE "SignalStrategy" SET "alerts" = ${on} WHERE "id" = ${id} AND "userId" = ${userId}`;

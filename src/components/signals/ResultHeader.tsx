@@ -13,7 +13,7 @@ import { Badge } from "./ui";
 // The later part reads as weaker when its yearly return is this many points below the earlier part's.
 const WEAKER_BY = 10;
 
-export function ResultHeader({ rules, hold, figures, closed, split }: { rules: number; hold: number; figures: { rules: Figures; hold: Figures }; closed: number; split: SignalResult["split"] }) {
+export function ResultHeader({ rules, hold, figures, closed, split, hindsight = false }: { rules: number; hold: number; figures: { rules: Figures; hold: Figures }; closed: number; split: SignalResult["split"]; /** Hindsight rules: picked for their past return, so having beaten holding says nothing. */ hindsight?: boolean }) {
   const v = verdict(rules, hold, figures);
   const a = split.first.cagr, b = split.last.cagr;
   const weaker = a != null && b != null && a - b >= WEAKER_BY;
@@ -21,7 +21,8 @@ export function ResultHeader({ rules, hold, figures, closed, split }: { rules: n
     <div className="flex flex-col gap-2 border-t border-b border-line border-t-ink py-2.5">
       <p className="text-[15px] leading-snug text-ink">{v.text}</p>
       <div className="flex flex-wrap items-center gap-1.5">
-        <Badge kind={v.beat ? "good" : "plain"}>{v.beat ? "Beat holding" : "Didn't beat holding"}</Badge>
+        {hindsight && <Badge kind="warn">Found in hindsight</Badge>}
+        {!(hindsight && v.beat) && <Badge kind={v.beat ? "good" : "plain"}>{v.beat ? "Beat holding" : "Didn't beat holding"}</Badge>}
         {closed < FEW_TRADES && <Badge kind="warn">Too few trades to trust ({closed})</Badge>}
         {weaker && (
           <span className="inline-flex items-center gap-1">
