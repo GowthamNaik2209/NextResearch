@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { CHECKS, COSTS, MAX_ENTRY, MAX_EXIT, PRESETS, RANGES, conditionFor, encodeStrategy, rebalanceOf, tidyStrategy, type Strategy } from "@/lib/signals/strategy";
+import { CHECKS, COSTS, MAX_ENTRY, MAX_EXIT, PRESETS, RANGES, conditionFor, editsRules, encodeStrategy, rebalanceOf, tidyStrategy, type Strategy } from "@/lib/signals/strategy";
 import { BAND_CHOICES, REBALANCE_RULES, SCHEME_SHORT, WEIGHT_SCHEMES, type RebalanceRule, type WeightScheme } from "@/lib/baskets/strategy";
 import { REBALANCE_BUTTON } from "@/components/baskets/labels";
 import { describeStrategy } from "@/lib/signals/describe";
+import type { Hindsight } from "@/lib/signals/hindsight";
 import type { SavedSignal } from "@/lib/signals/saved";
 import type { Scope, TargetChoices } from "@/lib/signals/targets";
 import { MINI_SEG, Panel } from "@/components/baskets/Panel";
@@ -15,6 +16,7 @@ import { ConfirmDialog } from "@/components/baskets/ConfirmDialog";
 import { fmtDay, signedPct } from "@/lib/format";
 import { RuleSetEditor, StopsEditor } from "./RuleBuilder";
 import { StarterCards } from "./StarterCards";
+import { HindsightNote } from "./HindsightNote";
 import { StockResults, Readings } from "./StockResults";
 import { BasketResults } from "./BasketResults";
 import { SavedPanel } from "./SavedPanel";
@@ -31,12 +33,14 @@ import { track } from "@/lib/analytics";
 // PDF prints the report (SignalReport) for the result on screen. Saved rules (one set per stock or
 // basket) open where they were left, and their email switch turns on the nightly alert. `locked`: it
 // was opened for one stock or basket (its pop-up or page), so there is no Stock/Basket switch or
-// picker; opening another stock or saved signal goes to that one's own Signals page.
+// picker; opening another stock or saved signal goes to that one's own Signals page. Hindsight rules
+// (one stock only) searches its last year for the rules with the highest return, opens them and runs
+// them; they stay labelled as found in hindsight, without email alerts, until a rule is edited.
 
 type Where = { scope: Scope; target: string };
 
 /** The strategy as it is sent, saved and compared for a stock or a basket (a stock has no basket settings). */
-const rulesFor = (w: Where, s: Strategy) => tidyStrategy(s, w.scope);
+const rulesFor = (w: Where, s: Strategy) => tidyStrategy(w.scope === "stock" ? s : { ...s, found: undefined }, w.scope);
 const sameRules = (a: Strategy, b: Strategy) => JSON.stringify(tidyStrategy(a)) === JSON.stringify(tidyStrategy(b));
 
 const WEIGHT_HELP: Record<WeightScheme, string> = { equal: "Every stock's slot the same size", mcap: "Slots sized by market cap", custom: "The % you set for each stock on the basket's page" };
@@ -66,6 +70,10 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   const [saved, setSaved] = useState<SavedSignal[]>(initialSaved);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<SavedSignal | null>(null);
+  // The last hindsight search, and whether one is running.
+  const [search, setSearch] = useState<{ target: string; found: Hindsight } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const searchReq = useRef(0);
   const req = useRef(0);
 
   const keyOf = (w: Where, s: Strategy) => `${w.scope}|${w.target}|${JSON.stringify(rulesFor(w, s))}`;
@@ -124,6 +132,9 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     return out;
   }, [stockAnswer]);
   const sentence = describeStrategy(strategy);
+  // Hindsight rules on screen, and the search that found them when it ran on this visit.
+  const found = where.scope === "stock" ? (strategy.found ?? null) : null;
+  const foundBy = found && search?.target === where.target && sameRules({ ...search.found.strategy, range: strategy.range, cost: strategy.cost }, strategy) ? search.found : null;
 
   // The idea whose rules are on screen (range and costs aside), highlighted in the cards; none once edited.
   const kept = { range: strategy.range, cost: strategy.cost, weighting: strategy.weighting, rebalance: strategy.rebalance, band: strategy.band };
@@ -135,15 +146,32 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   const weighting: WeightScheme = strategy.weighting && (strategy.weighting !== "custom" || savedWeighting === "custom") ? strategy.weighting : savedWeighting;
   const rebalance = rebalanceOf(strategy);
 
+  /** Drops a hindsight search still running, so it can't replace what was done since. */
+  const stopSearch = () => {
+    searchReq.current++;
+    setSearching(false);
+  };
+  // Leaving the page drops it too: its run would write this page's rules into the next one's address.
+  useEffect(
+    () => () => {
+      searchReq.current++;
+    },
+    [],
+  );
   const set = (patch: Partial<Strategy>) => {
+    const edited = editsRules(strategy, patch);
     // An edit makes the last note (added, saved, emails on) out of date.
-    setNote(null);
-    setStrategy((s) => ({ ...s, ...patch }));
+    setNote(edited && searching ? "The hindsight search was stopped because you changed the rules." : null);
+    if (edited) stopSearch();
+    // An edited rule is no longer the one the hindsight search found; another range or cost is.
+    setStrategy((s) => ({ ...s, ...patch, ...(edited ? { found: undefined } : {}) }));
   };
   /** Opens a stock or basket: with its saved rules if it has some, else with the rules on screen. */
   const go = (w: Where, rules?: Strategy) => {
     const mine = rules ?? saved.find((s) => s.scope === w.scope && s.target === w.target)?.strategy;
     const moved = w.scope !== where.scope || w.target !== where.target;
+    // A search still running was for the stock being left, or for rules now being replaced.
+    if (moved || mine) stopSearch();
     setWhere(w);
     if (mine) {
       setStrategy(mine);
@@ -153,11 +181,13 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     } else {
       setNote(null);
       // A weighting picked for one basket isn't carried to the next: that one opens at its own.
-      if (moved) setStrategy((s) => ({ ...s, weighting: undefined }));
+      // Nor are rules found on one stock's past the next one's hindsight rules.
+      if (moved) setStrategy((s) => ({ ...s, weighting: undefined, found: undefined }));
     }
   };
   /** A link to another stock's or basket's Signals: locked to it with Back to this page, or the full page. */
   const elsewhere = (w: Where, rules: Strategy, lockHere: boolean) => {
+    stopSearch();
     const q = new URLSearchParams({ [w.scope === "stock" ? "t" : "b"]: w.target, s: encodeStrategy(rules) });
     if (lockHere) q.set("from", window.location.pathname + window.location.search);
     router.push(`/signals?${q}`);
@@ -165,10 +195,34 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   const applyPreset = (id: string) => {
     const p = PRESETS.find((x) => x.id === id);
     if (!p) return;
+    stopSearch();
     setNote(null);
     const next = { ...p.strategy, ...kept };
     setStrategy(next);
     void run(where, next);
+  };
+  /** Searches this stock's last year for the rules with the highest return, then opens and runs them. */
+  const findHindsight = async () => {
+    const w = where;
+    const id = ++searchReq.current;
+    setSearching(true);
+    setError(null);
+    setNote(null);
+    try {
+      const res = await fetch("/api/signals/hindsight", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target: w.target }) });
+      const body = await res.json().catch(() => null);
+      if (id !== searchReq.current) return;
+      if (!res.ok || !body) return setError(body?.error ?? "The search couldn't run right now. Try again shortly.");
+      const found = body as Hindsight;
+      track("hindsight_rules", { target: w.target });
+      setSearch({ target: w.target, found });
+      setStrategy(found.strategy);
+      void run(w, found.strategy);
+    } catch {
+      if (id === searchReq.current) setError("The search couldn't run right now. Check your connection and try again.");
+    } finally {
+      if (id === searchReq.current) setSearching(false);
+    }
   };
   const addReading = (id: string) => {
     if (strategy.entry.conds.length >= MAX_ENTRY) return;
@@ -178,6 +232,8 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
   };
 
   const save = async (alerts: boolean) => {
+    // What is saved is what is on screen now.
+    stopSearch();
     setSaving(true);
     setError(null);
     try {
@@ -189,7 +245,8 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
       const s = body.saved as SavedSignal;
       track("save_signal", { scope: where.scope, target: where.target, alerts: alerts ? "on" : "off" });
       setSaved((list) => [s, ...list.filter((x) => x.id !== s.id)]);
-      setNote(alerts ? "Saved, and emails are on: you'll get one when these rules are met on a close." : "Saved. These rules open here next time.");
+      const off = here?.alerts && !s.alerts ? " Emails for this stock are now off: hindsight rules have none." : "";
+      setNote(alerts ? "Saved, and emails are on: you'll get one when these rules are met on a close." : `Saved. These rules open here next time.${off}`);
     } catch {
       setError("Couldn't save right now. Check your connection and try again.");
     } finally {
@@ -382,7 +439,12 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             ))}
           </select>
         </label>
-        <StarterCards active={preset} onPick={applyPreset} />
+        <StarterCards active={preset} hindsight={!!found} onPick={applyPreset} />
+        {where.scope === "stock" && (
+          <button type="button" onClick={() => void findHindsight()} disabled={searching} title="Searches this stock's last year for the rules with the highest return: a look back, not a forecast" className={BTN}>
+            {searching ? "Searching the last year…" : "Hindsight rules · last 1 year"}
+          </button>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y border-line py-2 text-[13px]/[18px]">
@@ -394,10 +456,10 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             <button type="button" onClick={runNow} disabled={busy || noEntry} className={BTN + " btn-solid"}>
               {busy ? "Running…" : "Run backtest"}
             </button>
-            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(here?.alerts ?? false)} className={BTN}>
+            <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(!found && (here?.alerts ?? false))} className={BTN}>
               {!here ? "Save these rules" : dirty ? "Update saved rules" : "Saved"}
             </button>
-            {!here?.alerts ? (
+            {found && !here?.alerts ? null : !here?.alerts ? (
               <button type="button" disabled={saving || noEntry} onClick={() => void (here && !dirty ? toggleAlerts(here, true) : save(true))} className={BTN + " font-semibold"}>
                 {here && !dirty ? "Email alerts" : "Save + email alerts"}
               </button>
@@ -413,6 +475,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           {error}
         </p>
       )}
+      {found && <HindsightNote found={found} search={foundBy} />}
       {stockAnswer && (stockAnswer.gaps.hl || stockAnswer.gaps.vol) && (
         <p className="py-1 text-[13px] text-ink-soft">
           {stockAnswer.name}&rsquo;s stored prices have {stockAnswer.gaps.hl && stockAnswer.gaps.vol ? "closes only" : stockAnswer.gaps.hl ? "closes and volumes but no daily high or low" : "no volume"}, so indicators that need{" "}

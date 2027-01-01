@@ -17,13 +17,13 @@ const IDEA: Record<string, string> = {
   "macd-adx": "Momentum turning up",
 };
 
-export function StarterCards({ active, onPick }: { active: string; onPick: (id: string) => void }) {
+export function StarterCards({ active, hindsight = false, onPick }: { active: string; /** The rules on screen are hindsight rules. */ hindsight?: boolean; onPick: (id: string) => void }) {
   const note = PRESETS.find((p) => p.id === active)?.note;
   return (
     <label className="flex min-w-0 items-center gap-1.5">
       <span className={ctlLabel}>Start from an idea</span>
       <select value={active} title={note} onChange={(e) => e.target.value && onPick(e.target.value)} className={FIELD + " max-w-full min-w-0"}>
-        {!active && <option value="">Your own rules</option>}
+        {!active && <option value="">{hindsight ? "Hindsight rules" : "Your own rules"}</option>}
         {PRESETS.map((p) => (
           <option key={p.id} value={p.id}>
             {p.label} · {IDEA[p.id] ?? "Idea"}

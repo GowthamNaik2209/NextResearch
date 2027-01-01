@@ -52,8 +52,12 @@ export const COSTS = [0, 0.1, 0.2, 0.5];
  * default, so rules saved without them read as they always did. `weighting`: how the slots are sized
  * (missing: the basket's saved weighting). `rebalance`: when every slot is set back to its target
  * (missing: never). `band`: the drift rule's, in percentage points.
+ *
+ * `found` (one stock only): these are hindsight rules (./hindsight.ts), found by looking back from the
+ * close of this day (YYYY-MM-DD). It keeps their label wherever the rules go (the link, a saved
+ * strategy, the PDF) and their email alerts off; editing a rule takes it away.
  */
-export type Strategy = { entry: RuleSet; exit: RuleSet; stops: Stops; check: Check; cost: number; range: SignalRange; weighting?: WeightScheme; rebalance?: Exclude<RebalanceRule, "never">; band?: number };
+export type Strategy = { entry: RuleSet; exit: RuleSet; stops: Stops; check: Check; cost: number; range: SignalRange; weighting?: WeightScheme; rebalance?: Exclude<RebalanceRule, "never">; band?: number; found?: string };
 
 /** A strategy's basket settings in full: the rule ("never" when none is set) and the drift band. */
 export const rebalanceOf = (s: Pick<Strategy, "rebalance" | "band">): { rule: RebalanceRule; band: number } => ({ rule: s.rebalance ?? "never", band: s.band ?? DEFAULT_BAND });
@@ -74,8 +78,13 @@ export function tidyStrategy(s: Strategy, scope: "stock" | "basket" = "basket"):
     ...(basket && s.weighting ? { weighting: s.weighting } : {}),
     ...(basket && s.rebalance ? { rebalance: s.rebalance } : {}),
     ...(basket && s.rebalance === "drift" ? { band: s.band ?? DEFAULT_BAND } : {}),
+    ...(s.found ? { found: s.found } : {}),
   };
 }
+
+/** Whether a change to a strategy changes its rules: what it checks, how often, or its exit controls (not its range or costs, nor a choice picked again). */
+export const editsRules = (s: Strategy, patch: Partial<Strategy>): boolean =>
+  (["entry", "exit", "stops", "check"] as const).some((k) => k in patch && JSON.stringify(patch[k]) !== JSON.stringify(s[k]));
 
 export const MAX_ENTRY = 8;
 export const MAX_EXIT = 8;
@@ -153,7 +162,8 @@ export function parseStrategy(raw: unknown): { ok: true; strategy: Strategy } | 
   const weighting = (WEIGHT_SCHEMES as unknown[]).includes(s.weighting) ? (s.weighting as WeightScheme) : undefined;
   const rebalance = s.rebalance !== "never" && (REBALANCE_RULES as unknown[]).includes(s.rebalance) ? (s.rebalance as Exclude<RebalanceRule, "never">) : undefined;
   const band = rebalance === "drift" ? clamp(Math.round(num(s.band) ?? DEFAULT_BAND), 1, 50) : undefined;
-  return { ok: true, strategy: tidyStrategy({ entry: entry.rules, exit: exit.rules, stops, check, cost, range, weighting, rebalance, band }) };
+  const found = typeof s.found === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.found) && !Number.isNaN(Date.parse(s.found)) ? s.found : undefined;
+  return { ok: true, strategy: tidyStrategy({ entry: entry.rules, exit: exit.rules, stops, check, cost, range, weighting, rebalance, band, found }) };
 }
 
 /** Every metric a strategy reads (entry, exit, and ATR for the Chandelier stop). */

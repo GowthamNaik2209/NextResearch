@@ -135,6 +135,41 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
   against holding and the Nifty 50, growth of ₹100 as SVG, what the rules hold now, the latest 25
   trades and the disclaimer. Out-of-date results are run first.
 
+## 4d. Hindsight rules
+
+**Hindsight rules · last 1 year** (one stock only, in the settings row) finds the rules with the highest
+return on the stock over its last year, opens them and runs them. It is a look back, never offered as a
+forecast or a recommendation: the word "best" isn't used for it anywhere.
+
+- **What is tried** (`src/lib/signals/hindsight.ts`, pure): 161 conditions covering every indicator at its
+  usual levels. Each one and each pair as the entry (*all* of them met), with each one as the exit, alone or
+  with one exit control (10% trailing stop, 8% stop loss, 15% take profit, 20 trading days, 3 × ATR), or an
+  exit control alone. Daily checks, 0.2% round trip. That is up to 12.7 million combinations; entries met on the same
+  days are tried once, and the page shows how many different ones ran. Three or more entry conditions and
+  other levels aren't tried. Ties go to the simpler rules.
+- **Same figures as a backtest:** the search follows the engine's timing and costs, and
+  `hindsight.test.ts` holds the two to the same return.
+- **Did it hold up?** The same search is run on the year before, and its rules are then followed through
+  the last year: their return in their own year, in the year after, and holding's. Left out when the
+  stock hasn't that earlier year, or it holds a corporate-action jump.
+- **Newly listed stocks** are searched over the prices they have; the note gives the dates searched.
+- **Refused** for under 60 closes, or a one-day move past about 80% up or 45% down (an unadjusted
+  corporate action).
+- **The label stays.** The rules carry the last close they were found on (`Strategy.found`), so the
+  "Found in hindsight" note and badge (in place of "Beat holding", which says nothing of rules picked for
+  their past return; "Didn't beat holding" still shows) show
+  when they reopen from a link or a saved strategy, and in the PDF. Editing a rule, an exit control or
+  how often rules are checked takes it away; another range or cost doesn't. Another stock opens without it.
+- **A search never overwrites newer work:** editing a rule, picking an idea, opening saved rules, saving or
+  moving to another stock stops one still running.
+- **No email alerts:** the button is hidden, the switch in My strategies is off, and the API refuses
+  them. Saving hindsight rules over rules that had emails turns those off and says so.
+- **Serving** (`hindsight-data.ts`, `POST /api/signals/hindsight`): signed-in only. A result is kept in
+  the shared cache until new prices are written, so a stock is searched about once a trading day. A search
+  takes a second or two, one at a time on an instance, giving way to other requests as it goes. The first on a new
+  instance also waits for the covered-stock panel (section 1), building it again if a price read fails,
+  for up to 100 seconds; without it the request is refused, never searched on fewer conditions.
+
 ## 5. Access and wording
 
 - Signed-in only: the page sends a signed-out visitor to sign in, and `POST /api/signals` answers 401.

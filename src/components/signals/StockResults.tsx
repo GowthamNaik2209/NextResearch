@@ -138,7 +138,7 @@ export function StockResults({ answer, strategy, busy, stale = false }: { answer
 
   return (
     <div className={"flex min-w-0 flex-col gap-3 " + (busy || stale ? "opacity-60" : "")} aria-busy={busy} data-stale={stale || undefined}>
-      <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} />
+      <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} hindsight={!!strategy.found} />
       <div className="grid grid-cols-2 overflow-hidden border-t border-ink border-b border-b-line sm:grid-cols-4">
         <Tile
           label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}

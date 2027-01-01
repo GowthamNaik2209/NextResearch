@@ -9,7 +9,7 @@ import { BarChart, Chip, Figs, MixChart, Panel, ROW, ROW_BODY, ROW_TITLE, SUB, S
 import { NA, croreShort, inr, signedPct } from "@/lib/format";
 import { StageChip } from "./StageChip";
 import { companyKind, notMeaningfulNote } from "@/lib/financials/kinds";
-import { businessTitle, financialsTitle, fmtCr, industryTitle, issueTitle, kpiTitle, peersTitle, proceedsTitle, revenueGrowth, risksTitle } from "./headlines";
+import { businessTitle, financialsTitle, fmtCr, freshCrOf, freshUnsized, industryTitle, issueTitle, kpiTitle, peersTitle, proceedsTitle, revenueGrowth, risksTitle } from "./headlines";
 
 // The ten slides of an IPO deck: a DRHP read the way an analyst would brief it - the issue,
 // the business, its numbers, where the money goes, who sells, how it prices against listed
@@ -180,7 +180,8 @@ function SummarySlide({ deck, openStock }: SlideProps) {
 // ---------- 2. Issue structure & timeline ----------
 
 function IssueSplit({ deck }: { deck: IpoDeck }) {
-  const { freshCr, ofsCr, ofsShares, totalCr } = deck.issue;
+  const { ofsCr, ofsShares, totalCr } = deck.issue;
+  const freshCr = freshCrOf(deck.issue);
   const parts = [
     { label: "Fresh issue", sub: "New shares; money goes to the company", value: freshCr, color: "var(--chart)" },
     { label: "Offer for sale", sub: "Existing holders sell; company gets nothing", value: ofsCr, color: "var(--amber)", text: ofsCr == null ? ofsShares : undefined },
@@ -198,7 +199,7 @@ function IssueSplit({ deck }: { deck: IpoDeck }) {
           ))}
         </div>
       ) : (
-        <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-soft">The rupee split is not fixed yet; it depends on the final price band.</p>
+        <p className="border-l-2 border-line pl-3 text-sm leading-relaxed text-ink-soft">{freshUnsized(deck.issue) ? "All new shares, no offer for sale. The rupee amount comes with the price band." : "The rupee split is not fixed yet; it depends on the final price band."}</p>
       )}
       <ul className="mt-4 grid grid-cols-1 gap-x-8 sm:grid-cols-2">
         {parts.map((p) => (
@@ -413,41 +414,45 @@ function FinChart({ deck }: { deck: IpoDeck }) {
   const label = ys.map((y) => `${y.label}: revenue ${fmtCr(y.revenue)}, EBITDA ${fmtCr(y.ebitda)}, PAT ${fmtCr(y.pat)}`).join("; ");
   return (
     <figure>
-      <div className="relative flex h-52 gap-3 sm:h-60 sm:gap-6" role="img" aria-label={label}>
-        <span aria-hidden className="absolute inset-x-0 border-t border-line" style={{ top: `${posShare * 100}%` }} />
-        {ys.map((y) => (
-          <div key={y.label} className="flex h-full min-w-0 flex-1 justify-center gap-1 sm:gap-1.5">
-            {SERIES.map((s) => {
-              const v = y[s.key];
-              const neg = v != null && v < 0;
-              const color = neg ? s.loss : s.color;
-              return (
-                <div key={s.key} className="group relative flex h-full w-full max-w-[34px] flex-col">
-                  <div className="flex flex-col justify-end" style={{ height: `${posShare * 100}%` }}>
-                    {v != null && v >= 0 && (
-                      <>
-                        <span className="num mb-0.5 hidden self-center whitespace-nowrap text-xs text-ink-soft sm:block">{compact(v)}</span>
-                        <div style={{ height: `${(v / maxPos) * 100}%`, minHeight: 2, ...barFill(color, y.partial) }} />
-                      </>
-                    )}
+      {/* The padding holds the labels above the tallest bar and below the deepest loss (shown from sm up), and the
+          bars never shrink: a label sharing a bar's box squeezed only the longest bars, so they drew out of scale. */}
+      <div className={"h-52 sm:h-64 sm:pt-5 " + (anyLoss ? "sm:pb-5" : "")}>
+        <div className="relative flex h-full gap-3 sm:gap-6" role="img" aria-label={label}>
+          <span aria-hidden className="absolute inset-x-0 border-t border-line" style={{ top: `${posShare * 100}%` }} />
+          {ys.map((y) => (
+            <div key={y.label} className="flex h-full min-w-0 flex-1 justify-center gap-1 sm:gap-1.5">
+              {SERIES.map((s) => {
+                const v = y[s.key];
+                const neg = v != null && v < 0;
+                const color = neg ? s.loss : s.color;
+                return (
+                  <div key={s.key} className="group relative flex h-full w-full max-w-[34px] flex-col">
+                    <div className="flex flex-col justify-end" style={{ height: `${posShare * 100}%` }}>
+                      {v != null && v >= 0 && (
+                        <>
+                          <span className="num mb-0.5 hidden self-center whitespace-nowrap text-xs text-ink-soft sm:block">{compact(v)}</span>
+                          <div className="flex-none" style={{ height: `${(v / maxPos) * 100}%`, minHeight: 2, ...barFill(color, y.partial) }} />
+                        </>
+                      )}
+                    </div>
+                    <div className="flex flex-col" style={{ height: `${(1 - posShare) * 100}%` }}>
+                      {neg && (
+                        <>
+                          <div className="flex-none" style={{ height: `${(-v / Math.max(maxNeg, 1)) * 100}%`, minHeight: 2, ...barFill(color, y.partial) }} />
+                          <span className="num mt-0.5 hidden self-center whitespace-nowrap text-xs text-danger sm:block">{compact(v)}</span>
+                        </>
+                      )}
+                    </div>
+                    {v == null && <span className="absolute inset-x-0 text-center text-xs text-ink-soft" style={{ top: `calc(${posShare * 100}% - 18px)` }}>n/a</span>}
+                    <span className="pointer-events-none absolute -top-7 sm:-top-12 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
+                      {y.label} {s.label}: {fmtCr(v)}
+                    </span>
                   </div>
-                  <div className="flex flex-col" style={{ height: `${(1 - posShare) * 100}%` }}>
-                    {neg && (
-                      <>
-                        <div style={{ height: `${(-v / Math.max(maxNeg, 1)) * 100}%`, minHeight: 2, ...barFill(color, y.partial) }} />
-                        <span className="num mt-0.5 hidden self-center whitespace-nowrap text-xs text-danger sm:block">{compact(v)}</span>
-                      </>
-                    )}
-                  </div>
-                  {v == null && <span className="absolute inset-x-0 text-center text-xs text-ink-soft" style={{ top: `calc(${posShare * 100}% - 18px)` }}>n/a</span>}
-                  <span className="pointer-events-none absolute -top-7 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
-                    {y.label} {s.label}: {fmtCr(v)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        ))}
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
       <div className="mt-1.5 flex gap-3 border-t border-line pt-1.5 sm:gap-6">
         {ys.map((y) => (
@@ -604,7 +609,7 @@ function Donut({ slices }: { slices: { holder: string; pct: number }[] }) {
 
 function ProceedsSlide({ deck }: SlideProps) {
   const uses = deck.useOfProceeds;
-  const fresh = deck.issue.freshCr;
+  const fresh = freshCrOf(deck.issue);
   // Bars show each object's share of the fresh issue (the % beside it), not its size against the largest.
   const base = fresh || Math.max(...uses.map((u) => u.valueCr), 1);
   // Largest first, with the "Other ..." remainder always last.
@@ -615,7 +620,7 @@ function ProceedsSlide({ deck }: SlideProps) {
       <SlideHead n={7} eyebrow="Use of proceeds & shareholding" title={proceedsTitle(deck)} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2 lg:gap-8">
         <Panel className="min-w-0 p-4 sm:p-5">
-          <h4 className={PANEL_TITLE}>{uses.length ? "Objects of the fresh issue" : "No fresh issue"}</h4>
+          <h4 className={PANEL_TITLE}>{uses.length || freshUnsized(deck.issue) ? "Objects of the fresh issue" : "No fresh issue"}</h4>
           {uses.length ? <p className="mb-4 text-[13px] text-ink-soft">₹ Cr{fresh ? `, of a ${fmtCr(fresh)} fresh issue` : ""}</p> : null}
           {uses.length ? (
             <ul className="space-y-3">

@@ -8,7 +8,7 @@ import type { IpoCard as IpoCardData, IpoCardStock } from "@/lib/analysis-props"
 import { croreShort, inr, signedPct } from "@/lib/format";
 import { LazyIpoDeck, dropDeepLinkParam, intentProps, prefetchIpo, useForwardReopen } from "@/components/research/LazyDecks";
 import { StageChip } from "./StageChip";
-import { fmtCr } from "./headlines";
+import { fmtCr, issueSizeShort } from "./headlines";
 
 // Grid of upcoming-IPO cards (landing page's IPOs tab, the reading list, /ipos). A click opens
 // the IPO's deck as a pop-up (loaded then, see LazyDecks); `?ipo=<slug>` opens one directly
@@ -104,7 +104,7 @@ export function IpoGrid({ ipos, initial, initialDeck, slider = false, show }: {
 function IpoCard({ deck, onOpen, compact = false }: { deck: IpoCardData; onOpen: () => void; compact?: boolean }) {
   // Compact figures from the numeric fields; the authored strings (with their caveats) are for the deck.
   const i = deck.issue;
-  const size = i.totalCr != null ? fmtCr(i.totalCr) : i.freshCr ? `${fmtCr(i.freshCr)} +\u00a0OFS` : i.ofsCr ? `${fmtCr(i.ofsCr)} OFS` : "OFS only";
+  const size = issueSizeShort(i);
   const s = deck.stock;
   const stats: [string, ReactNode, ReactNode?][] = s
     ? [

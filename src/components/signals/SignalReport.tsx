@@ -254,6 +254,11 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl }: { answer: A
 
       <h2>Result</h2>
       <p className="sr-lead">{v.text}</p>
+      {strategy.found && (
+        <p>
+          <b>Found in hindsight:</b> these rules had the highest return over up to a year ending {fmtDay(strategy.found)}, found by trying a long list of combinations on those same prices. They may not work again.
+        </p>
+      )}
       {r.stats.closed < FEW_TRADES && <p>Only {r.stats.closed} closed trades: too few for these figures to mean much.</p>}
       <table>
         <thead>

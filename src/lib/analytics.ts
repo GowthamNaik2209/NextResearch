@@ -16,6 +16,8 @@ export type EventParams = {
   add_to_wishlist: { ticker: string };
   create_basket: { stocks: number };
   save_signal: { scope: string; target: string; alerts: "on" | "off" };
+  /** Hindsight rules searched for a stock in the Strategy tester. */
+  hindsight_rules: { target: string };
   /** "Follow industry" (or policy / index) on its page, and its undo there or on /watchlist. */
   follow_industry: { sector: string };
   unfollow_industry: { sector: string };
