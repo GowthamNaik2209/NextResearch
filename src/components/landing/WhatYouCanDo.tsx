@@ -66,14 +66,25 @@ export function WhatYouCanDo({ daily }: { daily: boolean }) {
     let inView = false;
     const seen = new IntersectionObserver(([e]) => (inView = e.isIntersecting), { threshold: 0.4 });
     if (root.current) seen.observe(root.current);
-    const timer = window.setInterval(() => {
+    const next = () => {
       const el = root.current;
       // Not while it is off screen, in a hidden tab, or under the reader's pointer or keyboard.
       if (!el || !inView || document.hidden || el.matches(":hover") || el.contains(document.activeElement)) return;
       setAt((i) => (i + 1) % rows.length);
-    }, STEP_MS);
+    };
+    // The first picture gets its full time: on a tall phone it is on the first screen, under the opening (Opening.tsx).
+    const page = document.documentElement;
+    let timer: number | undefined;
+    const start = () => {
+      window.clearInterval(timer);
+      if (!page.hasAttribute("data-opening")) timer = window.setInterval(next, STEP_MS);
+    };
+    const opening = new MutationObserver(start);
+    opening.observe(page, { attributes: true, attributeFilter: ["data-opening"] });
+    start();
     return () => {
       window.clearInterval(timer);
+      opening.disconnect();
       seen.disconnect();
     };
   }, [auto, rows.length]);

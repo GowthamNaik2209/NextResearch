@@ -1,6 +1,7 @@
 // Retakes the landing hero's map pictures from the explorer: hero-map-<slug>-<theme>.jpg (4:3, shown from
-// tablets up) and hero-map-<slug>-<theme>-phone.jpg (upright, taken from a narrow map so its labels are
-// large on a phone), in src/components/landing/. Run it when one of those maps changes:
+// tablets up) and, for defence only, hero-map-defenceproc-<theme>-phone.jpg (upright, taken from a narrow map
+// so its labels are large on a phone; "What you can do here" shows it), in src/components/landing/. Run it
+// when one of those maps changes:
 //   node scripts/capture-hero-maps.mjs [slug ...]
 // BASE=http://localhost:3000 points it at a dev server (default: the live site). ONLY=wide or ONLY=phone
 // takes one kind. macOS (sips) and Chrome.
@@ -45,6 +46,7 @@ const PREPARE = `(()=>{const c=document.querySelector('canvas').getBoundingClien
 try {
   for (let i = 0, up = false; i < 60 && !up; i++) { await sleep(250); up = await fetch(`http://127.0.0.1:${PORT}/json/version`).then((r) => r.ok, () => false); }
   for (const slug of slugs) for (const kind of KINDS) for (const theme of ['dark', 'light']) {
+    if (kind.name === 'phone' && slug !== 'defenceproc') continue;
     const send = await open();
     await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width: kind.width, height: kind.height, deviceScaleFactor: 2, mobile: false });

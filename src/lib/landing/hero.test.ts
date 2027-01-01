@@ -13,10 +13,8 @@ test("every hero map is a live industry or policy with a picture in both themes"
   assert.equal(HERO_MAPS.length, 3);
   for (const m of HERO_MAPS) {
     assert.ok(live.has(m.slug), `${m.slug} is not live`);
-    const has = (theme: string, kind = "") => existsSync(join(process.cwd(), "src/components/landing", `hero-map-${m.slug}-${theme}${kind}.jpg`));
-    for (const theme of ["dark", "light"]) assert.ok(has(theme), `${m.slug} has no ${theme} picture`);
-    // The phone picture is optional, but never in one theme only.
-    assert.equal(has("dark", "-phone"), has("light", "-phone"), `${m.slug} has a phone picture in one theme only`);
+    for (const theme of ["dark", "light"])
+      assert.ok(existsSync(join(process.cwd(), "src/components/landing", `hero-map-${m.slug}-${theme}.jpg`)), `${m.slug} has no ${theme} picture`);
   }
 });
 

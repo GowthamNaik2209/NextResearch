@@ -170,7 +170,8 @@ export function WatchlistTable({ rows, asOf }: { rows: WatchRow[]; asOf: string 
   };
   return (
     <div>
-      <div className="overflow-x-auto overscroll-x-contain border-t-2 border-ink">
+      {/* relative: holds the hidden labels (sr-only) inside the scrolling box, or the whole page scrolls sideways into blank. */}
+      <div className="relative overflow-x-auto overscroll-x-contain border-t-2 border-ink">
         <table className="min-w-full border-separate border-spacing-0 text-sm">
           <thead>
             <tr>

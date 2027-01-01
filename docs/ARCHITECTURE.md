@@ -71,8 +71,8 @@ Two rules shape most decisions:
   layer where that part is visible. Views may carry `layer` too ("Underground" -> Land & Capital).
   `validate:content` requires a valid `layer` on every zone of a live sector.
 - `exposure.ts` - cross-sector footprint (same ticker joined across sectors; also returned by `/api/stock/[ticker]` as `footprint`). `scenarios.ts` - authored "what if" shocks per sector (zone severity + headwind/tailwind) and the ranking of exposed companies; the explorer lights the zones via `controller.setImpact`. Zone ids are checked by `validate:content`.
-- `landing/hero.ts` - the home hero's three maps and the line under each. Their pictures
-  (`components/landing/hero-map-*.jpg`, with an upright `-phone` one for phones) are retaken by
+- `landing/hero.ts` - the home hero's three maps and the line under each (tablets and up; phones skip
+  them). Their pictures (`components/landing/hero-map-*.jpg`) are retaken by
   `scripts/capture-hero-maps.mjs`; its "What you can do here" pictures by `scripts/landing-pictures.mjs`; the industry pages' map pictures (`app/sector/[slug]/maps/`) by
   `scripts/capture-sector-maps.mjs`. `landing/account.ts` - the one sentence on what a free account
   is for, shared by the About page and the home page's questions.
@@ -324,7 +324,7 @@ published by an exchange or depository; there is no public per-stock daily FII/D
 | `Shareholding` | each company's quarterly shareholding filing, from Screener's quarterly table (12 quarters) plus its yearly table's March filings back to 2017 | with the daily company refresh, no extra requests | `financials/refresh.ts` -> `flows/shareholding.ts`; `scripts/backfill-shareholding.ts` by hand |
 | `MarketFlowDay` | NSE provisional FII/DII cash (NSE+BSE+MSEI, latest day only, collected from 30 Oct 2026); official confirmed history by trade date: NSDL FPI equity on the exchanges (back to 2010; loaded from Oct 2021), NSDL DII equity (from Jun 2026), SEBI mutual-fund equity (a DII proxy); NSE participant-wise index-futures open interest (back to 2021) | daily | `flows/refresh.ts` (`--official=YYYY-MM` backfill) |
 | `SectorFpiFlow` | NSDL fortnightly FPI equity flows by sector (BSE classification) | fortnightly | `flows/refresh.ts` |
-| `BulkDeal` | NSE bulk and block deals, every symbol; a day+kind is replaced together, one run at a time (a transaction lock per day and kind), each trade once (unique on day, kind, symbol, client, side, quantity, price) | daily (last 5 days re-read) | `flows/refresh.ts` |
+| `BulkDeal` | NSE bulk and block deals, every symbol; a day+kind is replaced together, one run at a time (a transaction lock per day and kind), each trade once (unique on day, kind, symbol, client, side, quantity, price). Kept under the symbol of that day: `flows/symbols.ts` reads a renamed company's older deals too, so add its old symbol there when a ticker changes | daily (last 5 days re-read) | `flows/refresh.ts` |
 
 - *Reads* (`query.ts`): each table loaded once and kept 10 min, then cut to the period (`?period=` 1D-5Y,
   `periods.ts`), an industry (stake changes and deals only: their companies, as the news feed) or the
