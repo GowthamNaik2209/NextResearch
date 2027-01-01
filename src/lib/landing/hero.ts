@@ -5,7 +5,8 @@ export type HeroMapSlug = "datacenter" | "defenceproc" | "railways";
 
 /**
  * The pictures are hero-map-<slug>-<theme>.jpg in src/components/landing/ (scripts/capture-hero-maps.mjs
- * retakes them). Tablets and up only: phones don't show the hero's maps.
+ * retakes them). Tablets and up only: phones don't show the hero's maps (the defence map's -phone pictures
+ * are for "What you can do here").
  * Under the picture `lead` and `line` read as one sentence, after the headline's question.
  */
 export const HERO_MAPS: { slug: HeroMapSlug; label: string; lead: string; line: string }[] = [
