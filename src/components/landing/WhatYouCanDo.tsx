@@ -20,6 +20,10 @@ import iposDark from "./what-ipos-dark.jpg";
 import iposDarkPhone from "./what-ipos-dark-phone.jpg";
 import iposLight from "./what-ipos-light.jpg";
 import iposLightPhone from "./what-ipos-light-phone.jpg";
+import poolsDark from "./what-pools-dark.jpg";
+import poolsDarkPhone from "./what-pools-dark-phone.jpg";
+import poolsLight from "./what-pools-light.jpg";
+import poolsLightPhone from "./what-pools-light-phone.jpg";
 import protablesDark from "./what-protables-dark.jpg";
 import protablesDarkPhone from "./what-protables-dark-phone.jpg";
 import protablesLight from "./what-protables-light.jpg";
@@ -32,9 +36,10 @@ import testerLightPhone from "./what-tester-light-phone.jpg";
 type Pictures = { dark: StaticImageData; light: StaticImageData; darkPhone: StaticImageData; lightPhone: StaticImageData };
 const PICTURES: Record<WhatId, Pictures> = {
   analysis: { dark: analysisDark, light: analysisLight, darkPhone: analysisDarkPhone, lightPhone: analysisLightPhone },
-  baskets: { dark: basketsDark, light: basketsLight, darkPhone: basketsDarkPhone, lightPhone: basketsLightPhone },
+  pools: { dark: poolsDark, light: poolsLight, darkPhone: poolsDarkPhone, lightPhone: poolsLightPhone },
   protables: { dark: protablesDark, light: protablesLight, darkPhone: protablesDarkPhone, lightPhone: protablesLightPhone },
   tester: { dark: testerDark, light: testerLight, darkPhone: testerDarkPhone, lightPhone: testerLightPhone },
+  baskets: { dark: basketsDark, light: basketsLight, darkPhone: basketsDarkPhone, lightPhone: basketsLightPhone },
   ipos: { dark: iposDark, light: iposLight, darkPhone: iposDarkPhone, lightPhone: iposLightPhone },
   daily: { dark: dailyDark, light: dailyLight, darkPhone: dailyDarkPhone, lightPhone: dailyLightPhone },
 };

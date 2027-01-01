@@ -6,7 +6,7 @@ export type Hue = "gold" | "lavender" | "sky" | "sand" | "mint" | "brand";
 // Mint (How it works, on the home page) and gold's neighbours green and red are never a section with
 // returns on it: a mint or coral page would read as a gain or a loss.
 const SECTION_HUES: { hue: Hue; match: string[] }[] = [
-  { hue: "gold", match: ["/docs", "/sector", "/ipos", "/companies", "/company", "/pro-tables"] },
+  { hue: "gold", match: ["/docs", "/sector", "/ipos", "/companies", "/company", "/industry-pools", "/pro-tables"] },
   { hue: "lavender", match: ["/baskets", "/signals"] },
   { hue: "sky", match: ["/connections"] },
   { hue: "sand", match: ["/daily"] },

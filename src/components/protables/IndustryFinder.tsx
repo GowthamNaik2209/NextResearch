@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSession } from "@/lib/auth-session";
 import { mixHref } from "@/lib/mix/mix";
 import { exactFirst, searchPicks, type PickItem } from "@/lib/mix/search";
 import { usePickLists } from "@/components/mix/use-picks";
-import { filterGroups, proTableHref, type FinderGroup } from "@/lib/protables/finder-search";
+import { filterGroups, poolsHref, proTableHref, type FinderGroup } from "@/lib/protables/finder-search";
 
 // The Pro tables page's picker: a search box over every industry, policy and index, each a link to its
 // table. All of them are in the page's HTML, so it works before the script loads and can be read by search
@@ -30,27 +30,65 @@ export function IndustryFinder({ groups }: { groups: FinderGroup[] }) {
   ], q);
   // Only a search needs the stock list; the industries are in the page already.
   const noStocks = !!q.trim() && !covered && failed.covered;
+  return (
+    <Finder
+      id="industry-finder"
+      label="Search an industry, stock or basket"
+      placeholder="Try defence, Tata Power or Nifty 50"
+      hint="Start with one. You can add more industries, stocks or your baskets once the table opens."
+      q={q}
+      onSearch={setQ}
+      onUse={() => setUsed(true)}
+      shown={shown}
+    >
+      {noStocks && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="status" className="text-ink-soft">
+            Single stocks couldn&rsquo;t load right now.
+          </p>
+          <button type="button" onClick={again} className="btn btn-sm min-h-10 font-semibold">
+            Try again
+          </button>
+        </div>
+      )}
+      {!shown.length && !noStocks && <p className="text-ink-soft">{q.trim() && !covered ? "Searching…" : `Nothing covered matches “${q.trim()}”.`}</p>}
+    </Finder>
+  );
+}
+
+/** The Industry pools page's picker: the industries, policies and indices that have pools, each a link to them. */
+export function PoolsFinder({ groups }: { groups: FinderGroup[] }) {
+  const [q, setQ] = useState("");
+  const shown = filterGroups(groups, q).map((g) => ({ label: g.label, items: g.items.map((i) => ({ key: i.slug, name: i.name, note: companies(i.count), href: poolsHref(i.slug) })) }));
+  return (
+    <Finder id="pools-finder" label="Search an industry, policy or index" placeholder="Try defence, power or Nifty 50" hint="You can switch to another one once it opens." q={q} onSearch={setQ} shown={shown}>
+      {!shown.length && <p className="text-ink-soft">{`Nothing covered matches “${q.trim()}”.`}</p>}
+    </Finder>
+  );
+}
+
+function Finder({ id, label, placeholder, hint, q, onSearch, onUse, shown, children }: { id: string; label: string; placeholder: string; hint: string; q: string; onSearch: (q: string) => void; /** The box was first used. */ onUse?: () => void; shown: { label: string; items: Row[] }[]; /** What to say when something couldn't be listed or found. */ children: ReactNode }) {
   const found = shown.reduce((n, g) => n + g.items.length, 0);
   return (
     <div className="flex flex-col gap-8">
       <div className="max-w-2xl">
-        <label htmlFor="industry-finder" className="mb-2 block font-semibold text-ink">
-          Search an industry, stock or basket
+        <label htmlFor={id} className="mb-2 block font-semibold text-ink">
+          {label}
         </label>
         <input
-          id="industry-finder"
+          id={id}
           type="search"
           value={q}
-          onFocus={() => setUsed(true)}
+          onFocus={onUse}
           onChange={(e) => {
-            setUsed(true);
-            setQ(e.target.value);
+            onUse?.();
+            onSearch(e.target.value);
           }}
-          placeholder="Try defence, Tata Power or Nifty 50"
+          placeholder={placeholder}
           autoComplete="off"
           className="min-h-12 w-full rounded-sm border border-btn bg-bg px-4 text-base text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none"
         />
-        <p className="mt-2 text-[15px] leading-snug text-ink-soft">Start with one. You can add more industries, stocks or your baskets once the table opens.</p>
+        <p className="mt-2 text-[15px] leading-snug text-ink-soft">{hint}</p>
         <p role="status" className="sr-only">
           {q.trim() ? `${found} found` : ""}
         </p>
@@ -71,17 +109,7 @@ export function IndustryFinder({ groups }: { groups: FinderGroup[] }) {
           </ul>
         </section>
       ))}
-      {noStocks && (
-        <div className="flex flex-wrap items-center gap-3">
-          <p role="status" className="text-ink-soft">
-            Single stocks couldn&rsquo;t load right now.
-          </p>
-          <button type="button" onClick={again} className="btn btn-sm min-h-10 font-semibold">
-            Try again
-          </button>
-        </div>
-      )}
-      {!shown.length && !noStocks && <p className="text-ink-soft">{q.trim() && !covered ? "Searching…" : `Nothing covered matches “${q.trim()}”.`}</p>}
+      {children}
     </div>
   );
 }

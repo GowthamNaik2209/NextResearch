@@ -3,8 +3,9 @@ import { before, test } from "node:test";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
 import { listSectors } from "@/lib/sector-content";
 import { proTableCompanies } from "./companies";
-import { proTableGroups } from "./finder";
-import { filterGroups, proTableHref } from "./finder-search";
+import { industryPools } from "@/lib/baskets/pools-data";
+import { poolGroups, proTableGroups } from "./finder";
+import { filterGroups, poolsHref, proTableHref } from "./finder-search";
 
 before(installFinancialsFromDatabase);
 
@@ -13,6 +14,13 @@ test("every live industry, policy and index is listed once, with its table's own
   const live = listSectors().filter((s) => !s.muted && (proTableCompanies(s.slug)?.length ?? 0) > 0);
   assert.deepEqual(items.map((i) => i.slug).sort(), live.map((s) => s.slug).sort());
   for (const i of items) assert.equal(i.count, proTableCompanies(i.slug)!.length, i.slug);
+});
+
+test("the Industry pools page lists every industry and policy with pools, and its link opens them", () => {
+  const items = poolGroups().flatMap((g) => g.items);
+  assert.deepEqual(items.map((i) => i.slug).sort(), listSectors().filter((s) => !s.muted && industryPools(s.slug)).map((s) => s.slug).sort());
+  for (const i of items) assert.ok(i.count > 1, i.slug);
+  assert.equal(poolsHref("power"), "/sector/power?view=pools&sector=power");
 });
 
 test("search finds an industry by the words people use, in any order, case or spacing", () => {

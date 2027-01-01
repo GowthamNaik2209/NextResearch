@@ -64,6 +64,6 @@ export async function proxy(request: NextRequest) {
 // page. Every other page and API still runs it, so sessions stay fresh where the server reads them.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|company/|sector/|companies(?:/|$)|connections(?:/|$)|pro-tables(?:/|$)|docs/|baskets/industry/|signals/indicators|api/stock/|api/episodes|api/picks/covered|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|company/|sector/|companies(?:/|$)|connections(?:/|$)|industry-pools(?:/|$)|pro-tables(?:/|$)|docs/|baskets/industry/|signals/indicators|api/stock/|api/episodes|api/picks/covered|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

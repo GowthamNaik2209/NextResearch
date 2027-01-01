@@ -117,6 +117,7 @@ export async function GET() {
     "",
     `- [Analysis: every industry, policy and IPO deep dive, report and basket chart](${SITE_URL}/docs)`,
     `- [All companies A-Z](${SITE_URL}/companies)`,
+    `- [Industry pools](${SITE_URL}/industry-pools): pick an industry, policy or index and see how its revenue, profit, margin and market value split across its supply-chain layers and the companies in them.`,
     `- [Pro tables](${SITE_URL}/pro-tables): pick an industry, policy, index, stock or basket, add others to the same table (up to 150 companies), and compare the listed covered companies on chosen fundamentals, returns, technical readings, projections and shareholding.`,
     `- [Companies in several supply chains](${SITE_URL}/connections)`,
     `- [Stock baskets, with past performance against the Nifty 50](${SITE_URL}/baskets)`,

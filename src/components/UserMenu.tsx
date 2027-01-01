@@ -120,7 +120,7 @@ export function UserMenu({ email, displayName }: Props) {
           title={withHint(label, hint)}
         >
           <Avatar />
-          <span className="max-w-[120px] truncate md:max-lg:max-w-[64px]">{label}</span>
+          <span className="max-w-[120px] truncate md:max-xl:max-w-[64px] md:max-[51.25rem]:hidden">{label}</span>
         </button>
       )}
       <button

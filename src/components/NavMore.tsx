@@ -55,7 +55,7 @@ export function NavMore({ items, className = "" }: { items: Item[]; className?: 
         // The `tab` style reads aria-current for the gold underline.
         aria-current={items.some(on) ? "true" : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="tab cursor-pointer gap-1 text-sm text-ink hover:text-accent lg:text-[15px]"
+        className="tab cursor-pointer gap-1 text-[13px] font-semibold text-ink hover:text-accent lg:text-sm"
       >
         More
         <span aria-hidden className="text-[11px]">

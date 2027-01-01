@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { whatRows } from "./what";
 
-test("six rows, industries first; five with the Daily switched off", () => {
-  assert.deepEqual(whatRows(true).map((r) => r.name), ["Analysis", "Baskets", "Pro tables", "Strategy tester", "IPOs", "Daily"]);
-  assert.deepEqual(whatRows(false).map((r) => r.name), ["Analysis", "Baskets", "Pro tables", "Strategy tester", "IPOs"]);
+test("seven rows, industries first; six with the Daily switched off", () => {
+  assert.deepEqual(whatRows(true).map((r) => r.name), ["Analysis", "Industry pools", "Pro tables", "Strategy tester", "Baskets", "IPOs", "Daily"]);
+  assert.deepEqual(whatRows(false).map((r) => r.name), ["Analysis", "Industry pools", "Pro tables", "Strategy tester", "Baskets", "IPOs"]);
 });
 
 test("every row opens a page of the site", () => {

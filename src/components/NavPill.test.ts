@@ -5,14 +5,14 @@ import { PHONE_TABS, phoneMenuFor, sectionsFor } from "./NavPill";
 
 const labels = (s: { label: string }[]) => s.map((x) => x.label);
 
-test("the top row: Pro tables and the Strategy tester sit with the main tools, and only the last ones can move under More", () => {
-  assert.deepEqual(labels(sectionsFor(true)), ["Analysis", "Baskets", "Pro tables", "Strategy tester", "Connections", "Updates", "Daily"]);
+test("the top row: Industry pools, Pro tables and the Strategy tester come before Baskets, and only the last ones can move under More", () => {
+  assert.deepEqual(labels(sectionsFor(true)), ["Analysis", "Industry pools", "Pro tables", "Strategy tester", "Baskets", "Connections", "Updates", "Daily"]);
   assert.deepEqual(labels(sectionsFor(true).filter((s) => s.late)), ["Connections", "Updates", "Daily"]);
   assert.deepEqual(labels(sectionsFor(false).filter((s) => s.late)), ["Connections", "Updates"]);
 });
 
 test("the phone menu lists the sections without a bottom tab; only the Strategy tester is marked to hide on phones", () => {
-  assert.deepEqual(labels(phoneMenuFor(true)), ["Pro tables", "Strategy tester", "Connections", "Updates"]);
+  assert.deepEqual(labels(phoneMenuFor(true)), ["Industry pools", "Pro tables", "Strategy tester", "Connections", "Updates"]);
   assert.deepEqual(labels(phoneMenuFor(true).filter((s) => s.phone === false)), ["Strategy tester"]);
   assert.equal(PHONE_TABS.length, 5);
 });

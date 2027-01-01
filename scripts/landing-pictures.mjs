@@ -20,6 +20,7 @@ const CHART = { win: [1024, 1700], clip: [14, 664, 484], dpr: 2.4 };
 const SHOTS = {
   // Only the basket and the Nifty 50 on the chart, not its 24 stocks. On phones the chart is behind a tab.
   baskets: { url: "/baskets/industry/defenceproc", ready: "Nifty 50", from: "Performance · ", act: `[...document.querySelectorAll("button")].find((b)=>b.textContent.trim()==="Clear all")?.click();[...document.querySelectorAll("[role=tab]")].find((t)=>t.textContent.trim()==="Chart")?.click()`, wide: CHART, phone: PHONE },
+  pools: { url: "/sector/defenceproc?view=pools&sector=defenceproc", ready: "Revenue", from: "$[role=dialog]", wide: WIDE, phone: PHONE },
   protables: { url: "/sector/defenceproc?view=pro&sector=defenceproc", ready: "Bharat Electronics", from: "$[role=dialog]", wide: WIDE, phone: PHONE },
   // The left column (the chart with its trades): the right one lists the account's saved rules.
   tester: { url: "/signals?t=BEL", ready: "Win rate", from: "BEL · price", wide: { ...CHART, clip: [14, 594, 433], dpr: 2.6 }, // For phones the chart is drawn narrower, so the whole of it fits with its heading and key.
@@ -85,6 +86,8 @@ async function shoot(browser, name, theme) {
     await sleep(1200);
     await run(`(()=>{const c=document.createElement("style");c.textContent=${JSON.stringify(HIDE)};document.head.append(c);window.scrollTo(0,0)})()`);
     if (act) await run(act);
+    // No focus box in the picture: a full-screen view puts the focus on its close button.
+    await run("document.activeElement?.blur()");
     await sleep(900);
     const y = await run(`(()=>{const f=${JSON.stringify(s.from)};const e=f[0]==="$"?document.querySelector(f.slice(1)):[...document.querySelectorAll("main *")].filter((x)=>x.offsetParent&&x.textContent.trim().startsWith(f)).at(-1);return e?e.getBoundingClientRect().top+scrollY:null})()`);
     if (y == null) throw new Error(`${name}${suffix} ${theme}: nothing on the page starts with "${s.from}"`);

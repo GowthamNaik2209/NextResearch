@@ -54,6 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/signals/indicators`, lastModified: updated, changeFrequency: "monthly", priority: 0.4 },
     ...ideaCatalog().map((i) => ({ url: `${SITE_URL}/baskets/ideas/${i.id}`, lastModified: updated, changeFrequency: "daily" as const, priority: 0.6 })),
     ...sectors.map((s) => ({ url: `${SITE_URL}/baskets/industry/${s.slug}`, lastModified: updated, changeFrequency: "weekly" as const, priority: 0.6 })),
+    { url: `${SITE_URL}/industry-pools`, lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/pro-tables`, lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/connections`, lastModified: updated, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/updates`, lastModified: updated, changeFrequency: "daily", priority: 0.6 },

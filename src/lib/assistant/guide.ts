@@ -163,6 +163,7 @@ export const GUIDE: GuideTopic[] = [
     asks: ["What is on an industry page?"],
     facts: [
       "Each industry page has a stock heatmap, industry pools (which layers hold the revenue, profit and market value) and Pro tables: every listed covered company with the fundamentals, returns, technical readings, projections and shareholding you choose, sortable.",
+      "Industry pools also has its own page in the top row (the menu on a phone): pick an industry, policy or index and its pools open.",
     ],
   },
   {

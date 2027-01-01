@@ -6,7 +6,7 @@ import { config, needsLogin } from "./proxy";
 const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
 
 test("the session check skips the public cached pages and public APIs", () => {
-  for (const url of ["/company/bel", "/sector/defence", "/sector/defence/explore", "/companies", "/connections", "/pro-tables", "/pro-tables/compare?mix=watchlist", "/api/picks/covered?for=pro", "/docs/methodology", "/baskets/industry/defence", "/signals/indicators", "/api/stock/BEL.NS/projection", "/api/episodes?sector=nifty50&w=a", "/robots.txt", "/sitemap.xml", "/llms.txt", "/icon.svg", "/_next/static/x.js"]) {
+  for (const url of ["/company/bel", "/sector/defence", "/sector/defence/explore", "/companies", "/connections", "/industry-pools", "/pro-tables", "/pro-tables/compare?mix=watchlist", "/api/picks/covered?for=pro", "/docs/methodology", "/baskets/industry/defence", "/signals/indicators", "/api/stock/BEL.NS/projection", "/api/episodes?sector=nifty50&w=a", "/robots.txt", "/sitemap.xml", "/llms.txt", "/icon.svg", "/_next/static/x.js"]) {
     assert.equal(runs(url), false, url);
   }
 });

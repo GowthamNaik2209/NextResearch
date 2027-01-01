@@ -497,6 +497,7 @@ after checking no watchlist references it (children cascade).
 | `/company/[slug]`, `/companies` | server | One indexable page per listed company; A-Z list |
 | `/updates`, `/docs`, `/docs/[slug]` | server | Live news feed with tone lights (industry dropdown `?sector=`, tone filter `?tone=pos\|neg\|neu`) and the FII / DII view (`?view=flows`); Analysis (nav label; route stays `/docs`): Reports view = 10-slide research deck per sector in a pop-up (`?report=<slug>` opens one); Charts view = `IndustryChartsView` (the industry basket's `BasketDetail`: its stocks vs the industry index and Nifty 50, rebased to % change; loaded only when opened) (`?view=charts&sector=<slug>`) |
 | `/ipos` | server | Upcoming-IPO decks (`?ipo=<slug>` opens one; also works on `/` and `/docs`) |
+| `/industry-pools` | server | Picks an industry, policy or index and opens its pools over that industry's page (`PoolsFinder` in `components/protables/IndustryFinder`, list from `lib/protables/finder.ts`) |
 | `/pro-tables` | server | Picks an industry, policy or index and opens its Pro table over that industry's page (`components/protables/IndustryFinder`, list from `lib/protables/finder.ts`); a stock or one of the reader's baskets opens on the page below |
 | `/pro-tables/compare` | static | One Pro table over several picks (`?mix=`), read in the browser; kept out of search |
 | `/connections` | server | Companies present in 2+ supply chains, ranked by footprint (`sector-content/exposure.ts`) |

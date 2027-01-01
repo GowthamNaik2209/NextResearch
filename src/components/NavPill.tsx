@@ -4,18 +4,19 @@ import { usePathname } from "next/navigation";
 import { ShortcutLink } from "./KeyboardShortcuts";
 import { NavMore } from "./NavMore";
 
-// The main sections, centred in the header (md and up) as text tabs (the last ones under "More" below 1220px); MobileMenu lists the
+// The main sections, centred in the header (md and up) as text tabs (the last ones under "More" below 1160px); MobileMenu lists the
 // same ones on phones. `match` lists the path prefixes that light a section up: Analysis also owns
 // the sector pages and IPOs (reached from its IPOs tab). "What you can do here", a section of the home page, is in the
 // account menu (UserMenu), signed in or not.
-// `late`: the first to go under "More" where the whole row doesn't fit. `phone: false`: not listed on
+// `late`: the first to go under "More" where the whole row doesn't fit (Baskets follows on the narrowest tablets). `phone: false`: not listed on
 // phones, where the page doesn't work yet.
 export type Section = { href: string; shortcut: string; label: string; match: string[]; late?: boolean; phone?: false };
 export const SECTIONS: Section[] = [
   { href: "/docs", shortcut: "A", label: "Analysis", match: ["/docs", "/sector", "/ipos"] },
-  { href: "/baskets", shortcut: "B", label: "Baskets", match: ["/baskets"] },
+  { href: "/industry-pools", shortcut: "I", label: "Industry pools", match: ["/industry-pools"] },
   { href: "/pro-tables", shortcut: "T", label: "Pro tables", match: ["/pro-tables"] },
   { href: "/signals", shortcut: "S", label: "Strategy tester", match: ["/signals"], phone: false },
+  { href: "/baskets", shortcut: "B", label: "Baskets", match: ["/baskets"] },
   { href: "/connections", shortcut: "C", label: "Connections", match: ["/connections"], late: true },
   { href: "/updates", shortcut: "U", label: "Updates", match: ["/updates"], late: true },
   { href: "/daily", shortcut: "D", label: "Daily", match: ["/daily"], late: true },
@@ -54,14 +55,19 @@ export function isSectionActive(match: string[], pathname: string) {
   return match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 }
 
+/** The last of the main tools: the first under More where even those don't fit (below 920px). */
+const BASKETS = "/baskets";
+
 export function SectionTabs({ daily }: { daily: boolean }) {
   const pathname = usePathname();
   const sections = sectionsFor(daily);
   return (
-    <nav aria-label="Sections" className="hidden items-center gap-2.5 md:flex min-[820px]:gap-3.5 lg:gap-5 xl:gap-[26px]">
+    <nav aria-label="Sections" className="hidden items-center gap-2.5 md:flex min-[57.5rem]:gap-3 lg:gap-4 min-[72.5rem]:gap-3 xl:gap-5">
       {sections.map((s) => (
         // Text tabs: the open section carries the gold underline (the `tab` style reads aria-current).
-        // Smaller type and gaps below lg so the tabs, wordmark and actions fit in 768px.
+        // Small, semi-bold type in the full ink colour: eight tabs on one line from 1160px and still easy to
+        // read. Smaller type and gaps below lg so the tabs, wordmark and actions fit in 768px.
+        // Breakpoints in rem, like Tailwind's own: px ones sort before lg and xl, which would then win.
         <ShortcutLink
           key={s.href}
           href={s.href}
@@ -70,10 +76,12 @@ export function SectionTabs({ daily }: { daily: boolean }) {
           shortcut={s.shortcut}
           label={s.label}
           aria-current={isSectionActive(s.match, pathname) ? "page" : undefined}
-          className={"tab text-sm text-ink hover:text-accent lg:text-[15px]" + (s.late ? " max-[1219px]:hidden" : "")}
+          className={"tab text-[13px] font-semibold text-ink hover:text-accent lg:text-sm" + (s.late ? " max-[72.5rem]:hidden" : s.href === BASKETS ? " max-[57.5rem]:hidden" : "")}
         />
       ))}
-      <NavMore items={sections.filter((s) => s.late)} className="min-[1220px]:hidden" />
+      {/* Two, one shown at a time: below 920px Baskets goes under More too. Each lights up for its own sections only. */}
+      <NavMore items={sections.filter((s) => s.late || s.href === BASKETS)} className="min-[57.5rem]:hidden" />
+      <NavMore items={sections.filter((s) => s.late)} className="max-[57.5rem]:hidden min-[72.5rem]:hidden" />
     </nav>
   );
 }
