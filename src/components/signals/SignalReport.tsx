@@ -7,6 +7,8 @@ import { CHECKS, rebalanceOf, type Strategy } from "@/lib/signals/strategy";
 import { SCHEME_SHORT } from "@/lib/baskets/strategy";
 import { REBALANCE_BUTTON } from "@/components/baskets/labels";
 import { fmtDay, NA, signedPct } from "@/lib/format";
+import type { Hindsight } from "@/lib/signals/hindsight";
+import { heldUp, NO_PRIOR } from "./HindsightNote";
 import { REASON, num, type Answer } from "./ui";
 
 // The Strategy tester's results as a short report for paper or PDF ("Download PDF" opens the
@@ -136,8 +138,10 @@ function GrowthChart({ lines }: { lines: Line[] }) {
   );
 }
 
+type ReportProps = { answer: Answer; strategy: Strategy; printedOn: string; siteUrl: string; /** The search that found these rules, when it ran on this visit. */ search?: Hindsight | null };
+
 /** The report's content (SignalReport puts it on the page for printing). */
-export function ReportBody({ answer, strategy, printedOn, siteUrl }: { answer: Answer; strategy: Strategy; printedOn: string; siteUrl: string }) {
+export function ReportBody({ answer, strategy, printedOn, siteUrl, search }: ReportProps) {
   const r = answer.result;
   const basket = answer.kind === "basket" ? answer : null;
   const last = r.curve[r.curve.length - 1];
@@ -257,6 +261,11 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl }: { answer: A
       {strategy.found && (
         <p>
           <b>Found in hindsight:</b> these rules had the highest return over up to a year ending {fmtDay(strategy.found)}, found by trying a long list of combinations on those same prices. They may not work again.
+        </p>
+      )}
+      {strategy.found && search && (
+        <p>
+          <b>Did it hold up?</b> {search.prior ? heldUp(search.prior) : NO_PRIOR}
         </p>
       )}
       {r.stats.closed < FEW_TRADES && <p>Only {r.stats.closed} closed trades: too few for these figures to mean much.</p>}
@@ -406,7 +415,7 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl }: { answer: A
 }
 
 /** The report for the result on screen: nothing shows until the page is printed. */
-export function SignalReport(props: { answer: Answer; strategy: Strategy; printedOn: string; siteUrl: string }) {
+export function SignalReport(props: ReportProps) {
   return createPortal(
     <div className="signal-report">
       <style>{REPORT_CSS}</style>

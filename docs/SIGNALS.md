@@ -151,7 +151,9 @@ forecast or a recommendation: the word "best" isn't used for it anywhere.
   `hindsight.test.ts` holds the two to the same return.
 - **Did it hold up?** The same search is run on the year before, and its rules are then followed through
   the last year: their return in their own year, in the year after, and holding's. Left out when the
-  stock hasn't that earlier year, or it holds a corporate-action jump.
+  stock hasn't that earlier year, or it holds a corporate-action jump. The PDF prints the same line. Both
+  have it only after a search on this visit: rules reopened from a link or a saved strategy keep the
+  warning without it until the search is run again.
 - **Newly listed stocks** are searched over the prices they have; the note gives the dates searched.
 - **Refused** for under 60 closes, or a one-day move past about 80% up or 45% down (an unadjusted
   corporate action).
