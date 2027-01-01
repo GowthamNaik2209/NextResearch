@@ -40,13 +40,21 @@ export const NSE_HOLIDAYS = new Set([
   "2026-11-10", // Diwali Balipratipada
   "2026-11-24", // Prakash Gurpurb Sri Guru Nanak Dev
   "2026-12-25", // Christmas
-  // 2027: only the fixed national holiday so far. NSE's holiday page still
-  // offered only 2026 on 22 Dec 2026; add the rest from it, then add 2027 to NSE_HOLIDAY_YEARS.
+  // 2027: NSE circular CMTR/78111 of 22 Dec 2026 (its other nine holidays fall on weekends)
   "2027-01-26", // Republic Day
+  "2027-03-10", // Id-Ul-Fitr (Ramadan Eid)
+  "2027-03-22", // Holi
+  "2027-03-26", // Good Friday
+  "2027-04-14", // Dr. Baba Saheb Ambedkar Jayanti
+  "2027-04-15", // Shri Ram Navami
+  "2027-04-19", // Shri Mahavir Jayanti
+  "2027-05-17", // Bakri Id
+  "2027-06-16", // Muharram
+  "2027-10-29", // Diwali Laxmi Pujan (only the short Muhurat session)
 ]);
 
 /** Years whose full NSE holiday list is in NSE_HOLIDAYS (not just the fixed dates). */
-export const NSE_HOLIDAY_YEARS: ReadonlySet<number> = new Set([2026]);
+export const NSE_HOLIDAY_YEARS: ReadonlySet<number> = new Set([2026, 2027]);
 
 const warnedYears = new Set<number>();
 const FIRST_LISTED_YEAR = Math.min(...NSE_HOLIDAY_YEARS);

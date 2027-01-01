@@ -421,7 +421,8 @@ test("isPreviewDay: a closed day whose edition comes out on a trading morning pr
   assert.equal(assembleEdition(inputs()).preview, false);
   // A year without its full NSE holiday list is flagged in the notes.
   assert.equal(holidayListNote("2026-12-07"), null);
-  assert.match(holidayListNote("2027-03-22")!, /^preview: NSE's 2027 holiday list is not in NSE_HOLIDAYS yet/);
+  assert.equal(holidayListNote("2027-03-23"), null);
+  assert.match(holidayListNote("2099-03-23")!, /^preview: NSE's 2099 holiday list is not in NSE_HOLIDAYS yet/);
 });
 
 const piece = (n: number): Story => ({
