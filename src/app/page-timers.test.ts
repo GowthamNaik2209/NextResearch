@@ -15,9 +15,9 @@ const timers = new Map(files.flatMap((f) => {
 }));
 
 // What the clock changes on each: the day's edition and IPO status (home), the editions listed
-// (sitemap, llms.txt), IPO status (the rest), and the day's price statistics, which a page can be
+// (sitemap, llms.txt), IPO status (the rest), the day Pro stops being free (pricing, terms), and the day's price statistics, which a page can be
 // built without (the basket).
-const SHORT = ["page.tsx", "sitemap.ts", "llms.txt/route.ts", "ipos/opengraph-image.tsx", "docs/page.tsx", "docs/search-index/route.ts", "baskets/industry/[slug]/page.tsx"];
+const SHORT = ["page.tsx", "sitemap.ts", "llms.txt/route.ts", "ipos/opengraph-image.tsx", "docs/page.tsx", "docs/search-index/route.ts", "baskets/industry/[slug]/page.tsx", "pricing/page.tsx", "terms/page.tsx"];
 
 test("pages the clock changes are rebuilt every 15 minutes, every other cached page on the backstop", () => {
   assert.ok(timers.size >= 18, String(timers.size));

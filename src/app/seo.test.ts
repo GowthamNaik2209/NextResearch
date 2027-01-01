@@ -99,6 +99,20 @@ test("the About page is indexable, listed, and says NextResearch is not SEBI reg
   assert.ok(readFileSync(join(process.cwd(), "src", "components", "SiteFooter.tsx"), "utf8").replace(/\s+/g, " ").includes(line), "the footer states it on every page");
 });
 
+test("privacy policy and terms: linked from every footer and the sign-up and log-in forms, and true to the services in use", () => {
+  const read = (...p: string[]) => readFileSync(join(process.cwd(), "src", ...p), "utf8").replace(/\s+/g, " ");
+  const consent = read("components", "PolicyConsent.tsx");
+  for (const href of ['href="/privacy"', 'href="/terms"']) {
+    assert.ok(read("components", "SiteFooter.tsx").includes(href), `footer: ${href}`);
+    assert.ok(consent.includes(href), `PolicyConsent: ${href}`);
+  }
+  for (const p of ["signup", "login"]) assert.ok(read("app", p, "page.tsx").includes("<PolicyConsent />"), `/${p} shows the line`);
+  // Every outside company that handles a reader's data is named. Adding one means adding it here and on the page.
+  const privacy = read("app", "privacy", "page.tsx");
+  for (const name of ["Supabase", "Vercel", "Google", "Resend", "Anthropic"]) assert.ok(privacy.includes(`<Row term="${name}">`), `/privacy names ${name}`);
+  assert.ok(read("app", "terms", "page.tsx").includes("not registered with SEBI as a research analyst or investment adviser"), "/terms states the SEBI line");
+});
+
 test("robots.txt keeps account and API pages out, and nothing indexable", () => {
   const robots = readFileSync(join(APP, "robots.ts"), "utf8");
   for (const p of ["/api/", "/auth/", "/watchlist", "/login", "/signup"]) assert.ok(robots.includes(`"${p}"`), p);

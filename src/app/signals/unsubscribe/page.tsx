@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { limitsOn } from "@/lib/plans";
 import { unsubscribe } from "./actions";
 
 export const metadata = { title: "Strategy alerts", robots: { index: false, follow: false } };
@@ -15,7 +16,7 @@ export default async function SignalAlertsUnsubscribePage({ searchParams }: { se
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 px-5 pt-10 pb-14 sm:py-16">
         <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy alert emails</h1>
         {done ? (
-          <p className="text-base leading-relaxed text-ink-soft">Alerts are off for all your saved strategies. Your saved rules stay; you can turn alerts back on in the strategy tester on a tablet or computer.</p>
+          <p className="text-base leading-relaxed text-ink-soft">Alerts are off for all your saved strategies. Your saved rules stay. {limitsOn() ? "With Pro, you" : "You"} can turn alerts back on in the strategy tester on a tablet or computer.</p>
         ) : t && error ? (
           <p className="text-base leading-relaxed text-ink-soft">
             This link no longer matches a saved strategy: the strategy it came with may have been deleted. You can turn alerts off in the strategy tester on a tablet or computer, from the email switch in My strategies.

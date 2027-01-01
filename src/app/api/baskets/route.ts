@@ -2,12 +2,14 @@ import { NextResponse, after } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureProfile } from "@/lib/profile";
-import { MAX_BASKETS_PER_USER, MAX_BASKET_STOCKS, getIndustryBasket } from "@/lib/baskets/industry";
+import { MAX_BASKET_STOCKS, getIndustryBasket } from "@/lib/baskets/industry";
 import { cleanName, cleanTickers, cleanWeights, fillAddPrices, getVisibleBasket, toSaved } from "@/lib/baskets/store";
 import { uniqueName } from "@/lib/baskets/names";
 import { ensureFinancials } from "@/lib/financials/load";
 import { cleanPickedFrom } from "@/lib/baskets/picked-from";
 import { toPercents } from "@/lib/baskets/strategy";
+import { accessOf } from "@/lib/plan";
+import { limitsFor, PRO_LIMITS } from "@/lib/plans";
 import { lockUserCap } from "@/lib/user-cap-lock";
 
 export const maxDuration = 60;
@@ -75,11 +77,14 @@ export async function POST(request: Request) {
   // A copy of a custom basket whose dropped stocks leave it short is scaled back up to 100%.
   const weights = custom ? (cleanWeights(wanted, tickers) ?? cleanWeights(rescale(wanted, tickers), tickers)) : null;
   const pickedFrom = cleanPickedFrom(pickedFromIn, tickers);
+  // The cap is the plan's. Someone over it after moving to Free keeps every basket and can edit them.
+  const access = await accessOf(user.id);
+  const max = limitsFor(access).baskets;
   const row = await prisma.$transaction(
     async (tx) => {
       await lockUserCap(tx, "baskets", user.id);
       const mine = await tx.basket.findMany({ where: { userId: user.id }, select: { name: true } });
-      if (mine.length >= MAX_BASKETS_PER_USER) return null;
+      if (mine.length >= max) return { have: mine.length };
       return tx.basket.create({
         data: {
           userId: user.id,
@@ -95,7 +100,7 @@ export async function POST(request: Request) {
     },
     { maxWait: 10_000, timeout: 15_000 },
   );
-  if (!row) return NextResponse.json({ error: "limit", max: MAX_BASKETS_PER_USER }, { status: 409 });
+  if ("have" in row) return NextResponse.json({ error: "limit", max, have: row.have, ...(access.pro ? {} : { proMax: PRO_LIMITS.baskets }) }, { status: 409 });
   // Live prices take a few seconds for a big basket; the page doesn't wait for them.
   after(() => fillAddPrices(row.id, tickers));
   return NextResponse.json({ id: row.id });

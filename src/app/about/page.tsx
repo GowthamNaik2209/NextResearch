@@ -10,7 +10,7 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 import { listJoin } from "@/lib/faq";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { BLUME_WEIGHT, IC, MARKET, MIN_YEARS, VOL_FLOOR, Z_MAX } from "@/lib/baskets/projection";
-import { ACCOUNT_NEEDS } from "@/lib/landing/account";
+import { accountNeeds } from "@/lib/landing/account";
 import { CONTACT_EMAIL, INSTAGRAM_URL, SITE_URL, shareMeta } from "@/lib/site";
 
 // The trust page: what NextResearch is, how each kind of figure is made, the sources it reads,
@@ -138,7 +138,7 @@ export default async function AboutPage() {
                 </P>
               )}
               <P>
-                {ACCOUNT_NEEDS}
+                {accountNeeds()}
               </P>
             </Section>
 

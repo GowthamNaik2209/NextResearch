@@ -40,6 +40,9 @@ import { caseReturn, HORIZONS, SCENARIOS, type Horizon, type Scenario } from "@/
 import { annualVol, basketPath, projectBasket, seedOf, simulate, stockPath, weeklyDates, type ProjectionSettings } from "@/lib/baskets/projection-basket";
 import { relativeStats, seriesStats } from "@/lib/baskets/stats";
 import { basketWorkbook, workbookFileName } from "@/lib/baskets/workbook";
+import { ProTag } from "@/components/ProTag";
+import { mayUsePro } from "@/lib/plan-client";
+import { proNeeded } from "@/lib/plans";
 import { buildXlsx } from "@/lib/xlsx";
 import { loadSeries } from "./series";
 import { track } from "@/lib/analytics";
@@ -883,6 +886,7 @@ export function BasketDetail(p: BasketDetailProps) {
     if (!stocks.length || exporting) return;
     setExporting(true);
     try {
+      if (!(await mayUsePro())) return setNote(proNeeded("Excel downloads are"));
       const [bt, nifty, past] = await Promise.all([loadSeries(basketKey, range), loadSeries("B:nifty50", range), loadSeries(basketKey, "1Y")]);
       const data = bt.status === "ok" ? bt.data : null;
       const bench = nifty.status === "ok" ? nifty.data.points : null;
@@ -1588,9 +1592,12 @@ export function BasketDetail(p: BasketDetailProps) {
                 {busy ? "Copying…" : "Copy to my baskets"}
               </button>
             )}
-            <button type="button" onClick={exportWorkbook} disabled={!stocks.length || exporting} title="Download everything on this page as an Excel workbook" className={btnSec}>
-              {exporting ? "Exporting…" : "Export Excel"}
-            </button>
+            <span className="inline-flex items-center gap-1.5">
+              <button type="button" onClick={exportWorkbook} disabled={!stocks.length || exporting} title="Download everything on this page as an Excel workbook" className={btnSec}>
+                {exporting ? "Exporting…" : "Export Excel"}
+              </button>
+              <ProTag what="Excel downloads" />
+            </span>
             {/* Entry and exit rules backtested on this basket (docs/SIGNALS.md): an industry's, or the
                 owner's own; its Back returns here. Tablets and computers only for now. */}
             {(p.mode === "industry" || (p.mode === "saved" && p.isOwner)) && (

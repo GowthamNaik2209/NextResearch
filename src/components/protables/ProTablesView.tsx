@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { track } from "@/lib/analytics";
 import { MAX_BASKET_STOCKS } from "@/lib/baskets/limits";
+import { ProTag } from "@/components/ProTag";
+import { mayUsePro } from "@/lib/plan-client";
+import { proNeeded } from "@/lib/plans";
 import { buildXlsx } from "@/lib/xlsx";
 import { PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
 import { DEFAULT_PREF, applyTable, layerRows, nextProSort, phonePref, type ProPref, type ProTableData } from "@/lib/protables/state";
@@ -178,11 +181,12 @@ export function ProTablesView({
   const pickShown = () => setPick({ slug, tickers: [...new Set([...(picking ? pick!.tickers : []), ...rows.map((r) => r.ticker)])].slice(0, MAX_BASKET_STOCKS) });
   const basketHref = `/baskets/new?from=${encodeURIComponent(`pick:${[...picked].join(",")}`)}&src=${encodeURIComponent(slug)}`;
 
-  const download = () => {
+  const download = async () => {
     if (!data || exporting) return;
     setExporting(true);
     setNote(null);
     try {
+      if (!(await mayUsePro())) return setNote(proNeeded("Excel downloads are"));
       const sheetName = inLayer.label ? `${data.name}: ${inLayer.label}` : data.name;
       const bytes = buildXlsx(proTableSheets({ name: sheetName, asOf: data.asOf, columns, rows, filters, partial: data.partial }));
       const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
@@ -256,9 +260,12 @@ export function ProTablesView({
         <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN}>
           Reset
         </button>
-        <button type="button" onClick={download} disabled={!data || exporting} className={BTN}>
-          {exporting ? "Exporting…" : "Download Excel"}
-        </button>
+        <span className="inline-flex items-center gap-1.5">
+          <button type="button" onClick={download} disabled={!data || exporting} className={BTN}>
+            {exporting ? "Exporting…" : "Download Excel"}
+          </button>
+          <ProTag what="Excel downloads" />
+        </span>
         {data && total > 0 && !picking && (
           <button type="button" onClick={() => setPick({ slug, tickers: [] })} title="Tick companies in the table, then open them as a new basket" className={BTN}>
             Create basket

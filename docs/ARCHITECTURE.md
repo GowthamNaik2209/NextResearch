@@ -351,6 +351,8 @@ migration and the data copy together: with `tracked` rows missing, the table rea
 - **Morning brief** (`src/lib/brief/`): the market part of the latest close is built at 7:30 am IST
   (`MorningBrief`) and emailed at 8:00 am through Resend to every signed-up user who hasn't
   unsubscribed, each with their own watchlist (`BriefSend` stops a double send; `EmailPref` holds the opt-out).
+- **Plans** (`src/lib/plans.ts`, `src/lib/plan.ts`; rules and runbook in [PLANS.md](PLANS.md)): Free, Pro and
+  firm seats. Every Pro feature asks `accessOf`; the limits are switched off until `NEXT_PUBLIC_PLAN_LIMITS=1`.
 - **Signals** (`src/lib/signals/`, `/signals`; method in [SIGNALS.md](SIGNALS.md)): rule backtests on
   one stock or a basket, saved per user (`SignalStrategy`); the evening check runs saved rules with
   alerts on each new close and emails what was met (`SignalEvent`, one row per rule met per close).

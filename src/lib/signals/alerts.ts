@@ -4,7 +4,8 @@
 // checked is judged on the newest close only), as the check would have run it that night, and each
 // entry or exit met is logged (SignalEvent, one per close, so a second run adds nothing). Then each
 // user with new events gets one email listing them (the newest close's first, earlier closes' marked
-// with their day). Test accounts (src/lib/ops/test-email.ts) get none. Real emails go out only with
+// with their day). Alerts are part of Pro: an account on Free keeps its rules, but they are not checked
+// and nothing is emailed. Test accounts (src/lib/ops/test-email.ts) get none. Real emails go out only with
 // SIGNAL_ALERTS_SEND=1 and the mailer set up (RESEND_API_KEY, BRIEF_FROM); otherwise it is a dry run
 // that logs and sends nothing.
 import { prisma } from "@/lib/prisma";
@@ -12,6 +13,7 @@ import { MARKET } from "@/lib/baskets/projection";
 import { SITE_URL } from "@/lib/site";
 import { mailerReady, deliverBatch, BATCH_MAX, type OutMail } from "@/lib/brief/mailer";
 import { isTestEmail } from "@/lib/ops/test-email";
+import { proAmong } from "@/lib/plan";
 import { isTradingDay } from "@/lib/financials/trading-day";
 import { fmtDay } from "@/lib/format";
 import { dataGaps, Metrics, type DailyBars } from "./compute";
@@ -122,9 +124,14 @@ export type CheckReport = { checked: number; skipped: number; failed: number; ev
 /** Runs every saved signal with alerts on against each close since it was last checked and logs what was met. */
 export async function checkSignals(deadline: number): Promise<CheckReport> {
   const rows = await prisma.signalStrategy.findMany({ where: { alerts: true }, select: { id: true, userId: true, scope: true, target: true, rules: true, checkedDay: true } });
+  const pro = await proAmong(rows.map((r) => r.userId));
   const out: CheckReport = { checked: 0, skipped: 0, failed: 0, events: 0 };
   for (const row of rows) {
     if (Date.now() > deadline) break;
+    if (!pro.has(row.userId)) {
+      out.skipped++;
+      continue;
+    }
     const p = parseStrategy(row.rules);
     if (!p.ok || (row.scope !== "stock" && row.scope !== "basket")) {
       out.skipped++;
@@ -251,9 +258,11 @@ export async function sendAlerts(deadline: number): Promise<SendReport> {
   const byUser = new Map<string, EventRow[]>();
   for (const e of events) byUser.set(e.strategy.userId, [...(byUser.get(e.strategy.userId) ?? []), e]);
   // Test accounts never get an email; their events are closed like those of a signal turned off.
-  const isTest = (ev: EventRow[]) => isTestEmail(ev[0].strategy.user.email);
+  // So are those of an account whose Pro ended after the rules were met.
+  const pro = await proAmong([...byUser.keys()]);
+  const noMail = (ev: EventRow[]) => isTestEmail(ev[0].strategy.user.email) || !pro.has(ev[0].strategy.userId);
   const mails = [...byUser.values()]
-    .filter((ev) => !isTest(ev))
+    .filter((ev) => !noMail(ev))
     .map((ev) => emailFor(ev, SITE_URL))
     .filter((m): m is NonNullable<typeof m> => m != null);
   if (!alertsLive()) return { users: mails.length, sent: 0, dryRun: true };
@@ -277,8 +286,8 @@ export async function sendAlerts(deadline: number): Promise<SendReport> {
       unconfirmed += batch.length;
     }
   }
-  // Events whose signal has since had alerts turned off, or a test account's, are closed without an email.
-  const quiet = [...byUser.values()].filter((ev) => isTest(ev) || !ev.some((e) => e.strategy.alerts)).flatMap((ev) => ev.map((e) => e.id));
+  // Events whose signal has since had alerts turned off, a test account's or a Free account's, are closed without an email.
+  const quiet = [...byUser.values()].filter((ev) => noMail(ev) || !ev.some((e) => e.strategy.alerts)).flatMap((ev) => ev.map((e) => e.id));
   if (quiet.length) await prisma.signalEvent.updateMany({ where: { id: { in: quiet } }, data: { emailedAt: new Date() } });
   return { users: mails.length, sent, dryRun: false, unconfirmed };
 }

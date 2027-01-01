@@ -3,6 +3,7 @@ import { listSectors } from "@/lib/sector-content";
 import { listCompanyPages } from "@/lib/sector-content/companies";
 import { buildDeck } from "@/lib/sector-content/reports";
 import { SITE_URL } from "@/lib/site";
+import { POLICY_UPDATED } from "@/components/PolicyPage";
 import { ensureFinancials } from "@/lib/financials/load";
 import { asOfDate } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
@@ -42,6 +43,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, lastModified: updated, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/companies`, lastModified: updated, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE_URL}/about`, lastModified: updated, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/pricing`, lastModified: new Date(POLICY_UPDATED.iso), changeFrequency: "monthly", priority: 0.5 },
+    { url: `${SITE_URL}/privacy`, lastModified: new Date(POLICY_UPDATED.iso), changeFrequency: "yearly", priority: 0.2 },
+    { url: `${SITE_URL}/terms`, lastModified: new Date(POLICY_UPDATED.iso), changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/docs`, lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/ipos`, lastModified: updated, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/baskets`, lastModified: updated, changeFrequency: "weekly", priority: 0.7 },
