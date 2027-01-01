@@ -461,6 +461,13 @@ const keptTable = unstable_cache(
   { revalidate: false },
 );
 
+/** An industry's finished table when this trading day's is already kept, else null: a plain read that builds nothing. */
+export async function keptProTable(slug: string): Promise<ProTableData | null> {
+  const day = (await lastTradingDay().catch(() => null))?.slice(0, 10);
+  if (!day) return null;
+  return keptTable(slug, day, dataAsOf(), figuresDay() ?? "none").catch(() => null);
+}
+
 /**
  * An industry's (or index's) Pro table, null for an unknown or muted one. Kept in the shared data cache
  * per last close, company-table date and price-figures day only when complete (not `partial`): a

@@ -164,7 +164,7 @@ export function FullView({ view, slug, own, layer, options, pickOnArrival, canPr
             <InfoTip label={`About the ${LABEL[view].toLowerCase()}`}>
               {view === "heatmap"
                 ? "Each listed stock in the industry, grouped by layer and coloured by its price change over the period. Pick another industry above."
-                : "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it, or tap it on a phone, to read it. Tap a heading to sort. Pick another industry above."}
+                : "Every listed covered company in this industry, with the figures you pick as columns. ✕ on a chip hides its column; tap the chip to bring it back. ⏷ chips keep only the companies that pass. ⚠ marks a figure from a year with a note (a one-off, a merger); point at it, or tap it on a phone, to read it. Tap a heading to sort. Pick another industry above, or + Add to put other industries, stocks or your baskets in the same table."}
             </InfoTip>
             )}
           </span>

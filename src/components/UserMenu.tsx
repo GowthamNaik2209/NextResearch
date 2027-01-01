@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout, updateDisplayName } from "@/app/auth/actions";
 import { forgetFollows } from "@/components/FollowIndustryButton";
+import { forgetReader } from "@/lib/on-sign-out";
 import { ThemeToggle } from "./ThemeToggle";
 import { ACCOUNT_MENU_EVENT, ShortcutLink, useShortcutHint, withHint } from "./KeyboardShortcuts";
 import { fetchAccess } from "@/lib/plan-client";
@@ -86,7 +87,7 @@ export function UserMenu({ email, displayName }: Props) {
               <span className="text-[13px] font-semibold text-ink">Appearance</span>
               <ThemeToggle />
             </div>
-            <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+            <ShortcutLink href="/#how" shortcut="/" label="What you can do here" onClick={() => setOpen(false)} className={ITEM} />
             <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
               Blog
             </Link>
@@ -119,7 +120,7 @@ export function UserMenu({ email, displayName }: Props) {
           title={withHint(label, hint)}
         >
           <Avatar />
-          <span className="max-w-[120px] truncate md:max-lg:max-w-[64px]">{label}</span>
+          <span className="max-w-[120px] truncate md:max-xl:max-w-[64px] md:max-[51.25rem]:hidden">{label}</span>
         </button>
       )}
       <button
@@ -178,7 +179,7 @@ export function UserMenu({ email, displayName }: Props) {
               <Link href="/baskets" onClick={() => setOpen(false)} className={ITEM}>
                 My baskets
               </Link>
-              <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+              <ShortcutLink href="/#how" shortcut="/" label="What you can do here" onClick={() => setOpen(false)} className={ITEM} />
               <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
                 Blog
               </Link>
@@ -224,6 +225,7 @@ async function saveName(formData: FormData) {
 
 function signOut() {
   forgetFollows();
+  forgetReader();
   // After the submit has dispatched the action: this swaps the menu (and its form) for the
   // signed-out one. The server clears the cookie and sends the visitor home.
   window.setTimeout(markSignedOut, 0);

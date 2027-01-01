@@ -26,7 +26,7 @@ export function HeaderAccount({ staging }: { staging: SessionUser | null }) {
     <>
       <WatchlistNavLink signedIn={s.status === "in"} />
       {/* Signed-out only, so it never shares the row with the landing-page name chip. The header's one
-          solid button: "Sign up free", or "Sign up" where a narrow phone has no room for the last word. In
+          solid button: "Sign up free", or "Sign up" where a narrow phone or an upright tablet has no room for the last word. In
           the cached HTML it is there for everyone; a session cookie hides it before the first paint. */}
       {s.status !== "in" && (
         <SignupLink
@@ -37,7 +37,7 @@ export function HeaderAccount({ staging }: { staging: SessionUser | null }) {
           }
         >
           <span>
-            Sign up<span className="max-[419px]:hidden"> free</span>
+            Sign up<span className="max-[419px]:hidden md:max-[899px]:hidden"> free</span>
           </span>
         </SignupLink>
       )}

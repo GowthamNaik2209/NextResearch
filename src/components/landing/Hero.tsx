@@ -38,7 +38,7 @@ export function Hero({ slug }: { slug: string }) {
               Explore an industry
             </Link>
             <Link href="/#how" className="tap-y font-medium text-ink underline underline-offset-4 hover:text-accent">
-              See how it works
+              See what you can do
             </Link>
           </div>
           {/* The box brings its own label above and its line about NextResearch Intel Beta below. */}

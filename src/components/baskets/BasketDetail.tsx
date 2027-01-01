@@ -197,6 +197,9 @@ export type BasketDetailProps = {
   /** A rule-based basket: the figure each stock was picked on ("ROCE 56%", "PEG 0.80 · P/E 20.1x"),
    * shown beside it so the list can be checked against its rule. */
   pickedOn?: Record<string, string>;
+  /** A draft started from a mix in the Strategy tester: the rules being tested there, as its link writes
+   * them. Creating the basket goes back to the tester on it with them, to save them or turn on emails. */
+  testRules?: string;
 };
 
 export function BasketDetail(p: BasketDetailProps) {
@@ -971,6 +974,7 @@ export function BasketDetail(p: BasketDetailProps) {
         sessionStorage.setItem(`${CHART_HANDOFF}${json.id}`, JSON.stringify({ benches: chartSel.benches, compare: chartSel.compare }));
       } catch {}
       setCreateStep("opening");
+      if (p.testRules) return router.push(`/signals?${new URLSearchParams({ b: json.id, s: p.testRules })}`);
       return router.push(withStrategy(`/baskets/${json.id}`));
     }
     setBusy(false);

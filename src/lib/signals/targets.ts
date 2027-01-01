@@ -1,10 +1,15 @@
 // What a signal backtest runs on (docs/SIGNALS.md section 4): one covered stock, an industry's
-// basket ("industry:<slug>", every listed stock mapped in it) or one of the user's own baskets (its
-// id). Server only: an own basket is read from the database, and only by its owner. A basket comes
+// basket ("industry:<slug>", every listed stock mapped in it), one of the user's own baskets (its
+// id) or a mix of several of these ("mix:<picks>", lib/mix), which is tested as one equal-weight
+// basket of up to 75 stocks and isn't saved anywhere. Server only: an own basket is read from the database, and only by its owner. A basket comes
 // with its saved weighting: an own basket's as stored, an industry basket's equal (its page's).
 import { prisma } from "@/lib/prisma";
 import { EQUAL, type SignalWeighting } from "./weighting";
-import { basketStock, getIndustryBasket, isBroadIndex, listBasketUniverse, listIndustryBaskets, type IndustryBasket } from "@/lib/baskets/industry";
+import { basketStock, getIndustryBasket, isBroadIndex, listBasketUniverse, listIndustryBaskets } from "@/lib/baskets/industry";
+import { MIX_LIMIT, isMixTarget, mixName, overLimit, picksOf } from "@/lib/mix/mix";
+import { toMixPick, type MixPick } from "@/lib/mix/note";
+import { resolveMix } from "@/lib/mix/resolve";
+import { signalIndustry } from "./industry";
 
 export type Scope = "stock" | "basket";
 export type Target = { scope: Scope; target: string; name: string; tickers: string[]; weighting: SignalWeighting };
@@ -18,23 +23,28 @@ export type TargetChoices = {
 
 export const isScope = (v: unknown): v is Scope => v === "stock" || v === "basket";
 
-/**
- * An industry basket signals can run on: two stocks or more, and not a broad index. The Nifty 500,
- * Midcap 150 and Smallcap 250 (150 to 500 stocks) are left out: a cold backtest of that many can't
- * finish inside the route's time, and the alerts cron shares one deadline. Every industry (the
- * largest, banks, has about 100) and the Nifty 50 stay. (A size cap at a saved basket's 75 would
- * have dropped banks, real estate, autos and consumer brands.)
- */
-export const signalIndustry = (b: Pick<IndustryBasket, "slug" | "stocks">): boolean => b.stocks.length > 1 && !isBroadIndex(b.slug);
-
 /** As the basket's page reads it (lib/baskets/store.ts toSaved): custom wins, then market cap. */
 const savedScheme = (row: { weighting: string; customWeighting: boolean }): SignalWeighting["scheme"] => (row.customWeighting ? "custom" : row.weighting === "MCAP" ? "mcap" : "equal");
+
+/** A mix as one basket, or why it can't be tested, with what each pick turned out to be. One that isn't there any more is left out. */
+export async function resolveMixTarget(target: string, userId: string): Promise<(Target | { error: string }) & { picks: MixPick[] }> {
+  const picks = picksOf({ scope: "basket", target });
+  const got = await resolveMix(picks, "test", userId);
+  const found = got.picks.map(toMixPick);
+  if (!got.tickers.length) return { picks: found, error: "Nothing in this mix can be tested. Add a covered stock, an industry or one of your baskets." };
+  if (overLimit(picks, got.tickers.length, "test")) return { picks: found, error: `This mix has ${got.tickers.length} stocks together. A test of several picks holds up to ${MIX_LIMIT.test}, so take one off.` };
+  return { picks: found, scope: "basket", target, name: mixName(got.picks.filter((p) => !p.problem).map((p) => p.name)), tickers: got.tickers, weighting: EQUAL };
+}
 
 /** The stock or basket a request names, or null when it doesn't exist or isn't the user's. */
 export async function resolveTarget(scope: Scope, target: string, userId: string): Promise<Target | null> {
   if (scope === "stock") {
     const s = basketStock(target.toUpperCase());
     return s ? { scope, target: s.ticker, name: s.name, tickers: [s.ticker], weighting: EQUAL } : null;
+  }
+  if (isMixTarget(target)) {
+    const mix = await resolveMixTarget(target, userId);
+    return "error" in mix ? null : mix;
   }
   if (target.startsWith("industry:")) {
     const b = getIndustryBasket(target.slice("industry:".length));

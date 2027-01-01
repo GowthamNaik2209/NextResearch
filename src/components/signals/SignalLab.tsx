@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { CHECKS, COSTS, MAX_ENTRY, MAX_EXIT, PRESETS, RANGES, conditionFor, editsRules, encodeStrategy, rebalanceOf, tidyStrategy, type Strategy } from "@/lib/signals/strategy";
@@ -23,6 +23,9 @@ import { SavedPanel } from "./SavedPanel";
 import { SignalReport } from "./SignalReport";
 import { BTN, FIELD, ctlLabel, segBtn, type Answer } from "./ui";
 import { track } from "@/lib/analytics";
+import { formatMix, isMixTarget, mixOf, picksOf, whereOf } from "@/lib/mix/mix";
+import { pickNotes, type MixPick } from "@/lib/mix/note";
+import { AddPicks, MixBar } from "@/components/mix/AddPicks";
 
 // The signal backtest (docs/SIGNALS.md): pick a stock or basket, start from an idea or build rules,
 // and see how they would have traded. It runs by itself when it opens, when another stock or basket
@@ -36,6 +39,10 @@ import { track } from "@/lib/analytics";
 // picker; opening another stock or saved signal goes to that one's own Signals page. Hindsight rules
 // (one stock only) searches its last year for the rules with the highest return, opens them and runs
 // them; they stay labelled as found in hindsight, without email alerts, until a rule is edited.
+// "+ Add" puts another industry, stock or basket beside the one picked: the mix (lib/mix) runs as one
+// equal-weight basket, kept only in the page's link. Its picks show as chips; taken back to one, the
+// stock and basket menus return. Rules are saved, and emailed, for a stock or a saved basket, so a mix
+// offers "Save as a basket" in place of both.
 
 type Where = { scope: Scope; target: string };
 
@@ -51,19 +58,40 @@ const RULE_HELP: Record<RebalanceRule, string> = {
   drift: "Every slot back to its target once any slot drifts past the band",
 };
 
+// What the tester wrote into its own link on this visit: the link's query, and the stock or basket and
+// rules it stands for. Coming Back to the page, Next hands it the answer it first opened with, so the link
+// decides. (Looked up by useSearchParams: the browser's own address is still the page being left while a new one is first drawn.)
+const written = new Map<string, { where: Where; strategy: Strategy }>();
+
+/** Keeps the page's link on what is open, so Back, a refresh and a bookmark return to it. */
+function writeLink(w: Where, s: Strategy) {
+  // Only while this page is the one showing: another page's address must not get its stock and rules.
+  if (window.location.pathname !== "/signals") return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete(w.scope === "stock" ? "b" : "t");
+  url.searchParams.set(w.scope === "stock" ? "t" : "b", w.target);
+  url.searchParams.set("s", encodeStrategy(rulesFor(w, s)));
+  written.set(url.searchParams.toString(), { where: w, strategy: s });
+  window.history.replaceState(null, "", url);
+}
+
 /** Where the page keeps the tester's tools beside its heading. */
 const TOOLS_ID = "signal-tools";
 const never = () => () => {};
 const today = () => new Date().toISOString().slice(0, 10);
 
 export function SignalLab({ choices, initial, initialStrategy, initialSaved, notFound, locked = false, siteUrl }: { choices: TargetChoices; initial: Where; initialStrategy: Strategy; initialSaved: SavedSignal[]; /** The link named a stock or basket that isn't available here. */ notFound?: string | null; locked?: boolean; /** The site's public address, for the report's method link. */ siteUrl: string }) {
-  const [where, setWhere] = useState<Where>(initial);
-  const [strategy, setStrategy] = useState<Strategy>(initialStrategy);
+  const link = useSearchParams().toString();
+  const [back] = useState(() => written.get(link));
+  const [where, setWhere] = useState<Where>(back?.where ?? initial);
+  const [strategy, setStrategy] = useState<Strategy>(back?.strategy ?? initialStrategy);
   // The last answer, with the strategy it was run on (what the report prints).
   const [ran, setRan] = useState<{ key: string; answer: Answer; strategy: Strategy } | null>(null);
+  // What a mix's picks turned out to be, from its last answer (a refusal names them too).
+  const [mixPicks, setMixPicks] = useState<{ target: string; picks: MixPick[] } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(notFound ? `${notFound} isn't a covered stock or one of your baskets, so this opened instead.` : null);
+  const [note, setNote] = useState<string | null>(notFound && !back ? `${isMixTarget(notFound) ? "That link's picks aren't" : `${notFound} isn't`} a covered stock or one of your baskets, so this opened instead.` : null);
   const top = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const rulesRef = useRef<HTMLDivElement>(null);
@@ -82,23 +110,18 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     const id = ++req.current;
     setBusy(true);
     setError(null);
+    // Before the answer: a run that fails or is left half-way keeps its link too.
+    writeLink(w, s);
     try {
       const res = await fetch("/api/signals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope: w.scope, target: w.target, strategy: rulesFor(w, s) }) });
       const body = await res.json().catch(() => null);
       if (id !== req.current) return false;
+      if (Array.isArray(body?.picks)) setMixPicks({ target: w.target, picks: body.picks as MixPick[] });
       if (!res.ok) {
         setError(body?.error ?? "The backtest couldn't run right now. Try again shortly.");
         return false;
       }
       setRan({ key: keyOf(w, s), answer: body as Answer, strategy: rulesFor(w, s) });
-      // Only while this page is the one showing: an answer that lands after leaving must not write
-      // its stock and rules into another page's address.
-      if (window.location.pathname !== "/signals") return true;
-      const url = new URL(window.location.href);
-      url.searchParams.delete(w.scope === "stock" ? "b" : "t");
-      url.searchParams.set(w.scope === "stock" ? "t" : "b", w.target);
-      url.searchParams.set("s", encodeStrategy(rulesFor(w, s)));
-      window.history.replaceState(null, "", url);
       return true;
     } catch {
       if (id === req.current) setError("The backtest couldn't run right now. Check your connection and try again.");
@@ -167,7 +190,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     setStrategy((s) => ({ ...s, ...patch, ...(edited ? { found: undefined } : {}) }));
   };
   /** Opens a stock or basket: with its saved rules if it has some, else with the rules on screen. */
-  const go = (w: Where, rules?: Strategy) => {
+  const go = (w: Where, rules?: Strategy, keepWeighting = false) => {
     const mine = rules ?? saved.find((s) => s.scope === w.scope && s.target === w.target)?.strategy;
     const moved = w.scope !== where.scope || w.target !== where.target;
     // A search still running was for the stock being left, or for rules now being replaced.
@@ -182,9 +205,28 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
       setNote(null);
       // A weighting picked for one basket isn't carried to the next: that one opens at its own.
       // Nor are rules found on one stock's past the next one's hindsight rules.
-      if (moved) setStrategy((s) => ({ ...s, weighting: undefined, found: undefined }));
+      // (A mix being added to or cut down is still the same test, so its weighting stays; Custom is one basket's own.)
+      if (moved) setStrategy((s) => ({ ...s, weighting: keepWeighting && s.weighting !== "custom" ? s.weighting : undefined, found: undefined }));
     }
   };
+  // The picks behind what is open, and whether they are a mix. Taking the last one off goes back to a first choice.
+  const picks = picksOf(where);
+  const mixed = where.scope === "basket" && isMixTarget(where.target);
+  const firstBasket: Where = { scope: "basket", target: choices.baskets[0]?.target ?? choices.industries[0].target };
+  const offered = (target: string) => [...choices.baskets, ...choices.industries].some((x) => x.target === target);
+  const setPicks = (next: string[]) => {
+    const w = whereOf(next) ?? firstBasket;
+    // One left that the basket menu doesn't list (shared by someone else, or gone) stays a chip.
+    go(w.scope === "stock" || isMixTarget(w.target) || offered(w.target) ? w : mixOf(next), undefined, true);
+  };
+  /** The stocks the last answer ran on or had to leave out: what the mix holds. */
+  const mixTickers = mixed && basketAnswer ? [...basketAnswer.heat, ...basketAnswer.skipped].map((x) => x.ticker).concat(basketAnswer.missing) : [];
+  const mixNames = useMemo(
+    () => new Map([...choices.stocks.map((x): [string, string] => [`stock:${x.ticker}`, x.name]), ...choices.industries.map((x): [string, string] => [x.target, x.name]), ...choices.baskets.map((x): [string, string] => [`basket:${x.target}`, x.name])]),
+    [choices],
+  );
+  const foundPicks = mixed && mixPicks?.target === where.target ? mixPicks.picks : [];
+  const names = foundPicks.length ? new Map([...mixNames, ...foundPicks.map((p): [string, string] => [p.id, p.name])]) : mixNames;
   /** A link to another stock's or basket's Signals: locked to it with Back to this page, or the full page. */
   const elsewhere = (w: Where, rules: Strategy, lockHere: boolean) => {
     stopSearch();
@@ -282,7 +324,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
     const day = today();
     setPrintedOn(day);
     if ((stale || !answer) && !(await run(where, strategy))) return;
-    const name = where.scope === "stock" ? where.target : ([...choices.baskets, ...choices.industries].find((x) => x.target === where.target)?.name ?? "basket");
+    const name = where.scope === "stock" ? where.target : ([...choices.baskets, ...choices.industries].find((x) => x.target === where.target)?.name ?? (mixed ? "mix" : "basket"));
     // Two frames on, the new answer and its report are on the page.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
@@ -325,13 +367,17 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           </div>
         ) : (
           <>
+        {mixed ? (
+          <MixBar tool="test" lead={picks.length > 1 ? "Testing together" : "Testing"} picks={picks} names={names} known={mixTickers} onChange={setPicks} />
+        ) : (
+          <>
         <div className={MINI_SEG} role="group" aria-label="Backtest on">
           {(["stock", "basket"] as const).map((sc) => (
             <button
               key={sc}
               type="button"
               aria-pressed={where.scope === sc}
-              onClick={() => sc !== where.scope && go(sc === "stock" ? { scope: "stock", target: choices.stocks.find((x) => x.ticker === "BEL")?.ticker ?? choices.stocks[0].ticker } : { scope: "basket", target: choices.baskets[0]?.target ?? choices.industries[0].target })}
+              onClick={() => sc !== where.scope && go(sc === "stock" ? { scope: "stock", target: choices.stocks.find((x) => x.ticker === "BEL")?.ticker ?? choices.stocks[0].ticker } : firstBasket)}
               className={segBtn() + " px-3"}
             >
               {sc === "stock" ? "Stock" : "Basket"}
@@ -369,6 +415,9 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             </select>
           )}
         </label>
+        <AddPicks tool="test" current={picks} onAdd={(id) => setPicks([...picks, id])} label="+ Add" className={BTN + " font-semibold"} />
+          </>
+        )}
           </>
         )}
         {where.scope === "basket" && (
@@ -456,6 +505,14 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             <button type="button" onClick={runNow} disabled={busy || noEntry} className={BTN + " btn-solid"}>
               {busy ? "Running…" : "Run backtest"}
             </button>
+{mixed ? (
+              mixTickers.length > 0 && (
+                <Link href={`/baskets/new?from=${encodeURIComponent(`pick:${mixTickers.join(",")}`)}&src=${encodeURIComponent(`test:${formatMix(picks)}`)}&rules=${encodeStrategy(rulesFor(where, strategy))}`} title="Rules are saved for a stock or a basket. Save this mix as a basket, and you come back here on it with these rules, to save them and get emails." className={BTN + " font-semibold"}>
+                  Save as a basket to get emails
+                </Link>
+              )
+            ) : (
+              <>
             <button type="button" disabled={saving || noEntry || (!dirty && !!here)} onClick={() => void save(!found && (here?.alerts ?? false))} className={BTN}>
               {!here ? "Save these rules" : dirty ? "Update saved rules" : "Saved"}
             </button>
@@ -468,8 +525,15 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
                 Emails on · turn off
               </button>
             )}
+              </>
+            )}
           </span>
       </div>
+      {pickNotes(foundPicks).map((n) => (
+        <p key={n} role="status" className="text-[13px]/[18px] text-ink-soft">
+          {n}
+        </p>
+      ))}
       {error && (
         <p role="alert" className="py-1 text-[13px]/[18px] text-danger">
           {error}
@@ -493,7 +557,8 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
               busy={busy}
               stale={stale}
               onOpenStock={(t) => {
-                if (locked) return elsewhere({ scope: "stock", target: t }, strategy, true);
+                // From a mix too: its own page, with Back to the mix, which nothing else keeps.
+                if (locked || mixed) return elsewhere({ scope: "stock", target: t }, strategy, true);
                 go({ scope: "stock", target: t }, strategy);
                 top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
               }}
@@ -550,7 +615,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
             </div>
           </Panel>
 
-          <SavedPanel saved={saved} current={here?.id ?? null} onOpen={(s) => (locked ? s.scope !== where.scope || s.target !== where.target ? elsewhere({ scope: s.scope, target: s.target }, s.strategy, false) : go(where, s.strategy) : go({ scope: s.scope, target: s.target }, s.strategy))} onAlerts={toggleAlerts} onDelete={setDeleting} />
+          <SavedPanel saved={saved} current={here?.id ?? null} onOpen={(s) => (locked ? s.scope !== where.scope || s.target !== where.target ? elsewhere({ scope: s.scope, target: s.target }, s.strategy, false) : go(where, s.strategy) : mixed ? elsewhere({ scope: s.scope, target: s.target }, s.strategy, false) : go({ scope: s.scope, target: s.target }, s.strategy))} onAlerts={toggleAlerts} onDelete={setDeleting} />
 
           {stockAnswer && (
             <Panel title={`Readings now · ${stockAnswer.ticker} · ${fmtDay(stockAnswer.lastDay, { short: true })} close`} info={

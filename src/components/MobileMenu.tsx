@@ -90,7 +90,7 @@ export function MobileMenu({ hideFrom = "md:hidden", daily, full = false }: { hi
                 role="menuitem"
                 aria-current={active ? "page" : undefined}
                 onClick={() => setOpen(false)}
-                className={"flex min-h-11 items-center border-b border-line px-4 text-[15px] text-ink last:border-b-0 hover:bg-panel " + (active ? "font-semibold shadow-[inset_3px_0_0_var(--gold)]" : "font-medium")}
+                className={"flex min-h-11 items-center border-b border-line px-4 text-[15px] text-ink last:border-b-0 hover:bg-panel " + (s.phone === false ? "max-sm:hidden " : "") + (active ? "font-semibold shadow-[inset_3px_0_0_var(--gold)]" : "font-medium")}
               >
                 {s.label}
               </Link>

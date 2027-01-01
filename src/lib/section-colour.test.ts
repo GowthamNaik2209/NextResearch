@@ -16,6 +16,8 @@ test("each page takes its section's colour, and pages outside the sections keep 
     ["/ipos", "gold"],
     ["/companies", "gold"],
     ["/company/bosch", "gold"],
+    ["/industry-pools", "gold"],
+    ["/pro-tables", "gold"],
     ["/baskets", "lavender"],
     ["/baskets/ideas/x", "lavender"],
     ["/signals/indicators", "lavender"],

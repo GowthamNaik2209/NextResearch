@@ -89,6 +89,13 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - A basket is an industry ("industry:<slug>", every listed stock mapped in it) or one of the user's
   own baskets (`src/lib/signals/targets.ts`). The same rules run on every stock, each in its own
   slot: in the stock while its rules hold it, in cash otherwise (`src/lib/signals/basket.ts`).
+- A mix (`src/lib/mix/`, the picker's "+ Add") is several picks tested as one basket: industries,
+  single stocks, the user's own baskets and their watchlist. Its target is "mix:<picks>", kept only in
+  the page's link (`?b=`). A stock in two picks counts once; the mix is equal weight by default, and
+  Market cap can be picked. It holds up to 75 stocks; an industry by itself has no cap (banks has about
+  100), so one that big can't have anything added. A mix's rules can't be saved or emailed: "Save as a
+  basket" opens it as a new basket, and creating that comes back to the tester on it with the same rules.
+  A pick that can't be used (a deleted basket, a broad index) is left out, and the page says so.
 - Slots are sized by a weighting (`src/lib/signals/weighting.ts`): equal, market cap (each stock's cap
   on the slot's first day: today's cap x that day's close / the latest close), or the user's own %.
   The tester's Weighting control picks it (`Strategy.weighting`); left alone it is the basket's saved
@@ -183,7 +190,8 @@ forecast or a recommendation: the word "best" isn't used for it anywhere.
 
 ## 5. Access and wording
 
-- Signed-in only: the page sends a signed-out visitor to sign in, and `POST /api/signals` answers 401.
+- Signed-in only: signed out, `/signals` says what the tool does and offers a sign-up; a link with a stock,
+  basket or rules goes to the log-in page and back (`needsLogin`, `src/proxy.ts`). `POST /api/signals` answers 401.
 - Tablets and computers only for now: under 640 px the Signals button is hidden and the page shows a
   short note instead of the tool (`SignalsGate`), which isn't mounted, so no backtest runs.
 - Every result carries: past prices only, no taxes, dividends not added, costs as set; a research

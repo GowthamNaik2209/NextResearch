@@ -50,8 +50,11 @@ export function SiteFooter() {
           <nav aria-label="Site" className="flex flex-col items-start gap-1">
             <span className={HEAD}>Site</span>
             {/* Two columns, read down each: the sections first, then the rest. */}
-            <div className="grid grid-flow-col grid-cols-2 grid-rows-5 justify-items-start gap-x-10 gap-y-1">
+            <div className="grid grid-flow-col grid-cols-2 grid-rows-6 sm:grid-rows-7 justify-items-start gap-x-10 gap-y-1">
               <Link href="/docs" className={LINK}>Analysis</Link>
+              <Link href="/industry-pools" className={LINK}>Industry pools</Link>
+              <Link href="/pro-tables" className={LINK}>Pro tables</Link>
+              <Link href="/signals" prefetch={false} className={LINK + " max-sm:hidden"}>Strategy tester</Link>
               <Link href="/baskets" className={LINK}>Baskets</Link>
               <Link href="/connections" className={LINK}>Connections</Link>
               <Link href="/updates" className={LINK}>Updates</Link>

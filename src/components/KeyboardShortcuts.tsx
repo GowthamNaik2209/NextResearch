@@ -12,6 +12,9 @@ import { setTheme } from "./ThemeToggle";
 const ROUTES: Record<string, string> = {
   KeyH: "/",
   KeyA: "/docs",
+  KeyI: "/industry-pools",
+  KeyT: "/pro-tables",
+  KeyS: "/signals",
   KeyB: "/baskets",
   KeyC: "/connections",
   KeyU: "/updates",

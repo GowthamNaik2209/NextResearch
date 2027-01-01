@@ -1,5 +1,6 @@
 "use client";
 
+import { isMixTarget } from "@/lib/mix/mix";
 import Link from "next/link";
 import { useMemo } from "react";
 import { HEAT_IDS } from "@/lib/signals/readings";
@@ -58,7 +59,7 @@ export function BasketResults({ answer, busy, stale = false, onOpenStock }: { an
       {(() => {
         const top = r.weights.slice().sort((a, b) => b.share - a.share)[0];
         const reb = answer.rebalance;
-        const whose = answer.weighting !== answer.savedWeighting ? "" : answer.target.startsWith("industry:") ? ", the industry basket's weighting" : ", the weighting saved with the basket";
+        const whose = answer.weighting !== answer.savedWeighting ? "" : isMixTarget(answer.target) ? "" : answer.target.startsWith("industry:") ? ", the industry basket's weighting" : ", the weighting saved with the basket";
         return (
           <p className="py-1 text-[13px] leading-snug text-ink-soft">
             {r.stats.size} stocks at <b className="font-semibold text-ink">{WEIGHTING_WORDS[answer.weighting]}</b>

@@ -29,7 +29,7 @@ export function WatchlistNavLink({ signedIn }: { signedIn: boolean }) {
       label="Watchlist"
       aria-label={count ? `Watchlist, ${count} saved` : "Watchlist"}
       aria-current={pathname === "/watchlist" ? "page" : undefined}
-      className="tab gap-1.5 text-sm text-ink hover:text-accent max-md:hidden lg:text-[15px]"
+      className="tab gap-1.5 text-[13px] font-semibold text-ink hover:text-accent max-md:hidden lg:text-sm"
     >
       Watchlist
       {!!count && (

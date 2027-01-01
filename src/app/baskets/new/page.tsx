@@ -9,14 +9,16 @@ import { MAX_BASKET_STOCKS, basketStock, dominantIndustry, getIndustryBasket, ty
 import { getVisibleBasket } from "@/lib/baskets/store";
 import { parseWeights } from "@/lib/baskets/strategy";
 import { compareProps, pickerProps, pickerUniverse } from "@/lib/baskets/page-props";
+import { decodeStrategy, encodeStrategy } from "@/lib/signals/strategy";
 import { ensureFinancials } from "@/lib/financials/load";
+import { mixHref, parseMix, whereOf } from "@/lib/mix/mix";
 import { ensureRiskStats, riskStatsLoading } from "@/lib/baskets/projection-risk-data";
 import { ProjectionStatsPending } from "@/components/baskets/ProjectionStatsPending";
 import { categoryWord, getSector, primarySector } from "@/lib/sector-content";
 
 export const metadata = { title: "Create a basket", robots: { index: false, follow: false } };
 
-type Search = { with?: string; idea?: string; from?: string; src?: string; wt?: string; cw?: string };
+type Search = { with?: string; idea?: string; from?: string; src?: string; rules?: string; wt?: string; cw?: string };
 
 // Create basket: the basket page itself, unsaved. Pick an industry or the watchlist on top, add
 // stocks, take some off; the returns and chart follow; "Create basket" saves it. Nothing is saved
@@ -24,17 +26,20 @@ type Search = { with?: string; idea?: string; from?: string; src?: string; wt?: 
 //   ?from=industry:<slug>  an industry or policy basket's "Copy to my baskets"
 //   ?from=idea:<id>        a rule-based basket's "Copy to my baskets" (also the older ?idea=<id>)
 //   ?from=basket:<id>      a shared basket's "Copy to my baskets"
-//   ?from=pick:<T1,T2,..>  the stocks ticked in a Pro table (&src=<slug>: the industry or index it was open on)
+//   ?from=pick:<T1,T2,..>  the stocks ticked in a Pro table (&src=<slug>: the industry or index it was open on,
+//                          or mix:<picks>, several put together), or a mix from the Strategy tester (&src=test:<picks>,
+//                          with &rules=, the rules tested on it: creating it goes back there with them)
 //   ?from=watchlist        the watchlist's "Save as a basket" (also the older ?with=watchlist)
 //   ?with=<slug>           opens empty on that industry
 // A link with custom weights (wt=custom&cw=...) starts from those stocks, so a reload or a shared
 // link keeps them. A start with more stocks than a basket holds takes the first ones and says so.
-export default async function NewBasketPage({ searchParams }: { searchParams: Promise<Search> }) {
+export default async function NewBasketPage({ searchParams }: { searchParams: Promise<{ [K in keyof Search]: string | string[] }> }) {
   await ensureFinancials();
   await ensureRiskStats();
   // Read now: the load can finish during the awaits below, after the stocks were built on stand-ins.
   const statsLoading = riskStatsLoading();
-  const sp = await searchParams;
+  // A parameter given twice counts once.
+  const sp = Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])) as Search;
   const user = await getCurrentUser();
   if (!user) {
     // Back to the same draft after signing in, with every parameter it had.
@@ -65,6 +70,7 @@ export default async function NewBasketPage({ searchParams }: { searchParams: Pr
   let back = { href: "/baskets", label: "Baskets" };
   let industry: string | null = getIndustryBasket(sp.with ?? "")?.slug ?? null;
   let unlistedLeft = 0;
+  let testRules: string | undefined;
   if (idea) {
     all = listed(idea.stocks.map((s) => s.ticker));
     name = idea.title;
@@ -94,11 +100,20 @@ export default async function NewBasketPage({ searchParams }: { searchParams: Pr
   } else if (kind === "pick") {
     // Ticked in a Pro table. Unknown tickers drop out in listed(); the name and the way back come from the table's page.
     const tickers = [...new Set(ref.split(",").map((t) => t.trim().toUpperCase()).filter((t) => /^[A-Z0-9&.\-]{1,20}$/.test(t)))];
-    const table = sp.src ? getSector(sp.src) : null;
+    const mix = sp.src?.match(/^(mix|test):(.+)$/);
+    const table = sp.src && !mix ? getSector(sp.src) : null;
     all = listed(tickers);
     name = table ? `My ${table.name} picks`.slice(0, 60) : "My picks";
-    description = `Starting from the ${all.length === 1 ? "company" : `${all.length} companies`} you picked${table ? ` in the ${table.name} Pro table` : ""}. Add or take off stocks, then create it as your basket.`;
+    const where = table ? ` in the ${table.name} Pro table` : mix ? (mix[1] === "mix" ? " in a Pro table" : " in the strategy tester") : "";
+    description = `Starting from the ${all.length === 1 ? "company" : `${all.length} companies`} you picked${where}. Add or take off stocks, then create it as your basket.${mix?.[1] === "test" && decodeStrategy(sp.rules) ? " You then go back to the tester with your rules, to save them or turn on emails." : ""}`;
     if (table) back = { href: `/sector/${table.slug}?view=pro&sector=${table.slug}`, label: `${table.name} Pro table` };
+    else if (mix?.[1] === "mix") back = { href: mixHref(parseMix(mix[2])), label: "Pro table" };
+    else if (mix) {
+      const w = whereOf(parseMix(mix[2]));
+      const rules = decodeStrategy(sp.rules);
+      testRules = rules ? encodeStrategy(rules) : undefined;
+      if (w) back = { href: `/signals?${new URLSearchParams({ [w.scope === "stock" ? "t" : "b"]: w.target, ...(testRules ? { s: testRules } : {}) })}`, label: "Strategy tester" };
+    }
     industry = getIndustryBasket(sp.src ?? "")?.slug ?? dominantIndustry(all.map((s) => s.ticker));
   } else if (linked.length) {
     all = listed(linked);
@@ -147,6 +162,7 @@ export default async function NewBasketPage({ searchParams }: { searchParams: Pr
                 : undefined
           }
           notice={notice || null}
+          testRules={testRules}
           {...compareProps(industry)}
         />
       </main>

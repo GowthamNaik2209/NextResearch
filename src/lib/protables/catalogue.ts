@@ -151,4 +151,7 @@ export const PRO_METRICS: ProMetric[] = [
   m("sizeRank", "ind", "Size rank", "int", "1 = the largest market cap in the table (the layer, when one is open).", { lowFirst: true }),
 ];
 
+/** The column a mix of picks adds after the company's name (./mix.ts). Not one of the metrics to pick: a single industry's table would read the same on every row. */
+export const INDUSTRY_COLUMN: ProMetric = m("industry", "ind", "Industry", "text", "The company's main industry. Its layer, exposure and strength are read there too.");
+
 export const PRO_METRIC_BY_ID: ReadonlyMap<string, ProMetric> = new Map(PRO_METRICS.map((x) => [x.id, x]));
