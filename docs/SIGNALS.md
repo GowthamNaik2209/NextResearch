@@ -133,7 +133,7 @@ is false. Catalogue: `src/lib/signals/metrics.ts`.
 - **Download PDF** (top right): opens the browser's print dialog on a report drawn only for print
   (`SignalReport.tsx`), white in both themes: settings, the rules in words, the verdict, the figures
   against holding and the Nifty 50, growth of ₹100 as SVG, what the rules hold now, the latest 25
-  trades and the disclaimer. Out-of-date results are run first.
+  trades (18 with the yearly table of section 4d) and the disclaimer. Out-of-date results are run first.
 
 ## 4d. Hindsight rules
 
@@ -154,6 +154,15 @@ forecast or a recommendation: the word "best" isn't used for it anywhere.
   stock hasn't that earlier year, or it holds a corporate-action jump. The PDF prints the same line. Both
   have it only after a search on this visit: rules reopened from a link or a saved strategy keep the
   warning without it until the search is run again.
+- **Year by year** (`src/lib/signals/years.ts`, `YearTable.tsx`): over more than the year searched, a table
+  between the charts and the trades gives the rules', holding's and the Nifty 50's return in each year,
+  newest first: the searched year marked, the years before it "Not searched", and closes after the search
+  "Since found". A link under the headline result scrolls to it, an i button explains it, and the PDF prints
+  the same rows with a shorter note, and lists 18 trades instead of 25 so it stays at two pages. The rows are slices of the result's own daily values, so they multiply to
+  the whole range; a year can differ from a backtest of that year alone, as a trade may already be
+  open when it starts. The oldest row can be shorter (a newly listed stock). Left out when all there is beside the searched
+  year is under 15 days. Needs no search on this
+  visit, so saved rules and links have it too.
 - **Newly listed stocks** are searched over the prices they have; the note gives the dates searched.
 - **Refused** for under 60 closes, or a one-day move past about 80% up or 45% down (an unadjusted
   corporate action).

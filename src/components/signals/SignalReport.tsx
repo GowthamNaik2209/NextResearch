@@ -8,7 +8,9 @@ import { SCHEME_SHORT } from "@/lib/baskets/strategy";
 import { REBALANCE_BUTTON } from "@/components/baskets/labels";
 import { fmtDay, NA, signedPct } from "@/lib/format";
 import type { Hindsight } from "@/lib/signals/hindsight";
+import { yearRows } from "@/lib/signals/years";
 import { heldUp, NO_PRIOR } from "./HindsightNote";
+import { KIND, yearDates, YEARS_PRINT } from "./YearTable";
 import { REASON, num, type Answer } from "./ui";
 
 // The Strategy tester's results as a short report for paper or PDF ("Download PDF" opens the
@@ -20,6 +22,8 @@ import { REASON, num, type Answer } from "./ui";
 
 /** Trades listed in the report, newest first; the rest are counted. */
 export const REPORT_TRADES = 25;
+/** Fewer when the yearly table is printed too, so the report stays at two pages. */
+export const REPORT_TRADES_WITH_YEARS = 18;
 /** Stocks listed under "What the rules hold now", largest slot first; the rest are counted. */
 export const REPORT_HELD = 24;
 
@@ -81,8 +85,8 @@ function gridSteps(lo: number, hi: number, n = 4): number[] {
 }
 
 /** Growth of ₹100 drawn as SVG: one shared day axis (the first line's), a labelled grid and each line's last value. */
-function GrowthChart({ lines }: { lines: Line[] }) {
-  const W = 720, H = 250, L = 34, R = 96, T = 8, B = 20;
+function GrowthChart({ lines, height: H = 250 }: { lines: Line[]; height?: number }) {
+  const W = 720, L = 34, R = 96, T = 8, B = 20;
   const days = lines[0].points.map((p) => p.t);
   const at = new Map(days.map((t, i) => [t, i]));
   const all = lines.flatMap((l) => l.points.map((p) => p.v));
@@ -163,13 +167,14 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl, search }: Rep
     ...(nifty.length === r.curve.length ? [{ label: "Nifty 50", color: "#8a6d1a", width: 1, dash: "4 3", points: nifty }] : []),
   ];
   const trades: (Trade & { ticker?: string })[] = [...r.trades].sort((a, b) => (b.exitT ?? "9999").localeCompare(a.exitT ?? "9999") || b.entryT.localeCompare(a.entryT));
-  const shown = trades.slice(0, REPORT_TRADES);
   const inNow = basket ? basket.result.stocks.filter((s) => s.in).sort((a, b) => b.shareNow - a.shareNow) : [];
   const target = new Map(basket?.result.weights.map((w) => [w.ticker, w.share]));
   const heldRows = inNow.slice(0, REPORT_HELD);
   const half = Math.ceil(heldRows.length / 2);
   const pending = basket ? basket.result.stocks.filter((s) => s.pending) : [];
   const stock = answer.kind === "stock" ? answer : null;
+  const years = stock && strategy.found ? yearRows(stock.result, strategy.found, strategy.range) : null;
+  const shown = trades.slice(0, years ? REPORT_TRADES_WITH_YEARS : REPORT_TRADES);
   const subject = basket ? basket.name : `${stock!.name} (${stock!.ticker})`;
 
   const heldTable = (rows: typeof heldRows) => (
@@ -334,8 +339,49 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl, search }: Rep
 
       <div className="sr-keep">
         <h2>Growth of ₹100 · {fmtDay(r.from)} to {fmtDay(r.to)}</h2>
-        <GrowthChart lines={lines} />
+        <GrowthChart lines={lines} height={years ? 205 : 250} />
       </div>
+
+      {years && (
+        <div className="sr-keep">
+          <h2>Year by year</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th />
+                <th className="r">The rules</th>
+                <th className="r">{held}</th>
+                <th className="r">Nifty 50</th>
+                <th className="r">Trades</th>
+              </tr>
+            </thead>
+            <tbody>
+              {years.rows.map((x) => (
+                <tr key={x.from}>
+                  <td>{yearDates(x)}</td>
+                  <td>{x.kind === "earlier" ? KIND.earlier : <b>{KIND[x.kind]}</b>}</td>
+                  <td className={cls(x.rules)}>{signedPct(x.rules, 1)}</td>
+                  <td className={cls(x.hold)}>{signedPct(x.hold, 1)}</td>
+                  <td className={cls(x.nifty)}>{signedPct(x.nifty, 1)}</td>
+                  <td className="r">{x.trades}</td>
+                </tr>
+              ))}
+              <tr style={{ fontWeight: 600 }}>
+                <td>Whole range</td>
+                <td />
+                <td className={cls(years.total.rules)}>{signedPct(years.total.rules, 1)}</td>
+                <td className={cls(years.total.hold)}>{signedPct(years.total.hold, 1)}</td>
+                <td className={cls(years.total.nifty)}>{signedPct(years.total.nifty, 1)}</td>
+                <td className="r">{years.total.trades}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="sr-soft" style={{ marginTop: "4pt" }}>
+            {YEARS_PRINT}
+          </p>
+        </div>
+      )}
 
       <div className="sr-keep">
         <h2>What the rules hold now · {fmtDay(answer.lastDay)} close</h2>
