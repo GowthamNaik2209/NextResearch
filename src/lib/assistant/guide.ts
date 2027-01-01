@@ -142,10 +142,22 @@ export const GUIDE: GuideTopic[] = [
     facts: ["Connected companies lists the listed companies that show up in more than one industry or policy supply chain, with every layer each one supplies."],
   },
   {
+    id: "protables",
+    title: "Pro tables",
+    href: "/pro-tables",
+    keywords: ["pro table", "table", "compare companies", "compare stocks", "column", "excel"],
+    asks: ["How do I compare an industry's companies?"],
+    facts: [
+      "Pro tables puts every listed covered company of one industry, policy or index side by side, with the fundamentals, returns, technical readings, projections and shareholding you choose as columns. Sort by any column.",
+      "Chart tests (the ⏷ chips, such as a price above its 200-day average) keep only the companies that pass. Tick companies to open them as a new basket, or download the table to Excel.",
+      "Open it from Pro tables in the top row (the menu on a phone), or from any industry page.",
+    ],
+  },
+  {
     id: "industrytools",
-    title: "Heatmaps, industry pools and Pro tables",
+    title: "Heatmaps and industry pools",
     href: "/docs",
-    keywords: ["heatmap", "pool", "pro table", "table", "compare companies", "column"],
+    keywords: ["heatmap", "pool"],
     asks: ["What is on an industry page?"],
     facts: [
       "Each industry page has a stock heatmap, industry pools (which layers hold the revenue, profit and market value) and Pro tables: every listed covered company with the fundamentals, returns, technical readings, projections and shareholding you choose, sortable.",
@@ -204,7 +216,7 @@ export const GUIDE: GuideTopic[] = [
   {
     id: "data",
     title: "Where the figures come from",
-    href: "/#how",
+    href: "/about#numbers",
     keywords: ["data", "source", "figures", "updated", "update", "as of", "accurate", "where from", "financials"],
     asks: ["Where do your figures come from?", "How often is the data updated?"],
     facts: [

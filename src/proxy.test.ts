@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
-import { config, isProtectedPath } from "./proxy";
+import { config, needsLogin } from "./proxy";
 
 const runs = (url: string) => unstable_doesMiddlewareMatch({ config, url });
 
 test("the session check skips the public cached pages and public APIs", () => {
-  for (const url of ["/company/bel", "/sector/defence", "/sector/defence/explore", "/companies", "/connections", "/docs/methodology", "/baskets/industry/defence", "/signals/indicators", "/api/stock/BEL.NS/projection", "/api/episodes?sector=nifty50&w=a", "/robots.txt", "/sitemap.xml", "/llms.txt", "/icon.svg", "/_next/static/x.js"]) {
+  for (const url of ["/company/bel", "/sector/defence", "/sector/defence/explore", "/companies", "/connections", "/pro-tables", "/docs/methodology", "/baskets/industry/defence", "/signals/indicators", "/api/stock/BEL.NS/projection", "/api/episodes?sector=nifty50&w=a", "/robots.txt", "/sitemap.xml", "/llms.txt", "/icon.svg", "/_next/static/x.js"]) {
     assert.equal(runs(url), false, url);
   }
 });
@@ -17,7 +17,8 @@ test("the session check still runs where the server reads the user", () => {
   }
 });
 
-test("signed-out visitors are sent to log in only from the watchlist and the Signals lab", () => {
-  for (const path of ["/watchlist", "/watchlist/alerts", "/signals"]) assert.equal(isProtectedPath(path), true, path);
-  for (const path of ["/", "/account", "/signals/indicators", "/signals/unsubscribe", "/baskets", "/login"]) assert.equal(isProtectedPath(path), false, path);
+test("signed-out visitors are sent to log in only from the watchlist and a strategy tester link that carries a stock, basket or rules", () => {
+  const asks = (path: string) => needsLogin(new URL(path, "https://x.test"));
+  for (const path of ["/watchlist", "/watchlist/alerts", "/signals?t=BEL", "/signals?b=industry%3Apower", "/signals?s=abc", "/signals?from=%2Fbaskets"]) assert.equal(asks(path), true, path);
+  for (const path of ["/", "/account", "/signals", "/signals?utm_source=x", "/signals?t=", "/signals/indicators", "/signals/unsubscribe", "/baskets", "/login"]) assert.equal(asks(path), false, path);
 });

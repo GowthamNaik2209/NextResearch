@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { listSectors } from "@/lib/sector-content";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ReadingList } from "@/components/research/ReadingList";
@@ -10,7 +9,7 @@ import { Hero } from "@/components/landing/Hero";
 import { FeaturedNote } from "@/components/landing/FeaturedNote";
 import { featuredNote } from "@/lib/landing/note";
 import { listPosts, postLength } from "@/lib/blog/posts";
-import { HowPeopleUseIt } from "@/components/landing/HowPeopleUseIt";
+import { WhatYouCanDo } from "@/components/landing/WhatYouCanDo";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { ensureFinancials } from "@/lib/financials/load";
 import { MarketPulse } from "@/components/landing/MarketPulse";
@@ -31,8 +30,6 @@ export const revalidate = 900;
 // from the sector content, the price store and the latest Daily edition; nothing on it is typed by hand.
 export default async function HomePage() {
   await ensureFinancials();
-  // Every live industry and policy (the indices are not counted).
-  const themes = listSectors().filter((s) => !s.muted && (s.category ?? "sector") !== "index").length;
   const [post] = listPosts();
   const note = featuredNote(post, post ? postLength(post) : null);
   const daily = dailyEnabled();
@@ -46,6 +43,7 @@ export default async function HomePage() {
       <IndustrySheetProvider items={sheetIndustries()}>
         <main className="flex-1">
           <Hero slug="datacenter" />
+          <WhatYouCanDo daily={daily} />
 
           {/* The market by industry: the tiles render now, the figures stream in (promises, read in the browser with use()). */}
           <MarketPulse tiles={marketTiles()} figures={getMarketFigures()} stocks={getMarketStocks()} />
@@ -86,7 +84,6 @@ export default async function HomePage() {
               <DailyCard />
             </Suspense>
           )}
-          <HowPeopleUseIt themes={themes} />
           <FaqSection />
         </main>
       </IndustrySheetProvider>

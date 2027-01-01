@@ -7,6 +7,7 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { decodeStrategy, DEFAULT_STRATEGY } from "@/lib/signals/strategy";
 import { listSaved, type SavedSignal } from "@/lib/signals/saved";
 import { listTargets, resolveTarget, type Scope } from "@/lib/signals/targets";
+import { SignupLink } from "@/components/SignupLink";
 import { ProTag } from "@/components/ProTag";
 import { KeptStrategies } from "@/components/signals/KeptStrategies";
 import { SignalLab } from "@/components/signals/SignalLab";
@@ -16,13 +17,15 @@ import { accessOf } from "@/lib/plan";
 import { SITE_URL } from "@/lib/site";
 
 // Signal backtests (docs/SIGNALS.md): entry and exit rules from technical indicators, backtested on a
-// covered stock or a basket. Signed-in only, and tablets and computers only (SignalsGate). `?t=` picks
+// covered stock or a basket. Signed-in only (signed out, the bare page says what it is; a link to a stock,
+// basket or rules goes to the log-in page and back), and tablets and computers only (SignalsGate). `?t=` picks
 // a stock, `?b=` a basket (an industry "industry:<slug>" or the user's own basket id), `?s=` carries
 // the rules (strategy.ts). With neither, it opens the user's most recently saved signal where they
 // left it; a stock or basket with saved rules opens with them unless the link carries rules.
 // `?from=` (a same-site path, the stock pop-up's or basket page's) means it was opened for that one
 // stock or basket: no Stock/Basket switch or picker, and Back returns there. A basket runs at its
 // saved weighting (lib/signals/targets.ts), never rebalanced, unless the rules carry other choices.
+// Kept out of search: it is a signed-in tool, and the indicators guide (/signals/indicators) is the page for searchers.
 export const metadata = { title: "Strategy tester", robots: { index: false, follow: false } };
 
 const DEFAULT_TICKER = "BEL";
@@ -31,6 +34,7 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
   const { t, b, s, from } = await searchParams;
   const user = await getCurrentUser();
   if (!user) {
+    if (!t && !b && !s && !from) return <SignedOut />;
     const q = new URLSearchParams(Object.entries({ t, b, from }).filter((e): e is [string, string] => !!e[1]));
     redirect(`/login?next=${encodeURIComponent(`/signals${q.size ? `?${q}` : ""}`)}`);
   }
@@ -76,6 +80,43 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
         <SignalsGate>
           <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} siteUrl={SITE_URL} />
         </SignalsGate>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+/** The page for a signed-out visitor who came from the top row: what the tester does, and the way in. */
+function SignedOut() {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-page flex-1 flex-col gap-8 px-5 pt-8 pb-14 sm:pt-11 sm:pb-[72px]">
+        <header className="flex max-w-[760px] flex-col gap-2.5">
+          <p className="flex items-center gap-2 font-semibold text-accent">
+            Strategy tester <ProTag what="Strategy tester" />
+          </p>
+          <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance text-ink sm:text-5xl">Select a stock or basket and test your strategy</h1>
+          <p className="text-pretty text-[17px] leading-normal text-ink-soft sm:text-[19px]">See how entry and exit rules would have done on past prices, against simply holding.</p>
+        </header>
+        <div className="flex max-w-[680px] flex-col gap-3 border-t border-ink pt-6 text-[17px] leading-relaxed text-ink">
+          <p>Choose a covered stock, an industry or your own basket. Start from a ready-made idea or set your own rules, such as getting in when the price crosses above its 200-day average.</p>
+          <p>You see every trade, the largest fall and how the rules compared with holding. Save them, and turn on email alerts to hear when they are met.</p>
+          <p className="text-[15px] text-ink-soft">
+            Past results don&rsquo;t say what comes next. This is for research, not investment advice.<span className="sm:hidden"> The tester works on a tablet or computer for now.</span>
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <SignupLink from="tester" href="/signup?next=%2Fsignals" className="btn btn-solid">
+              Sign up free
+            </SignupLink>
+            <Link href="/login?next=%2Fsignals" className="btn">
+              Log in
+            </Link>
+            <Link href="/signals/indicators" className="tap-y font-semibold text-ink underline underline-offset-4 hover:text-accent">
+              Read the indicators guide
+            </Link>
+          </div>
+        </div>
       </main>
       <SiteFooter />
     </>

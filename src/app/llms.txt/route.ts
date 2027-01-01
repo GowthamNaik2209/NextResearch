@@ -117,6 +117,7 @@ export async function GET() {
     "",
     `- [Analysis: every industry, policy and IPO deep dive, report and basket chart](${SITE_URL}/docs)`,
     `- [All companies A-Z](${SITE_URL}/companies)`,
+    `- [Pro tables](${SITE_URL}/pro-tables): pick an industry, policy or index and compare its listed covered companies on chosen fundamentals, returns, technical readings, projections and shareholding.`,
     `- [Companies in several supply chains](${SITE_URL}/connections)`,
     `- [Stock baskets, with past performance against the Nifty 50](${SITE_URL}/baskets)`,
     `- [Upcoming IPO prospectus summaries](${SITE_URL}/ipos)`,

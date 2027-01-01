@@ -13,6 +13,8 @@ const ROUTES: Record<string, string> = {
   KeyH: "/",
   KeyA: "/docs",
   KeyB: "/baskets",
+  KeyT: "/pro-tables",
+  KeyS: "/signals",
   KeyC: "/connections",
   KeyU: "/updates",
   KeyD: "/daily",

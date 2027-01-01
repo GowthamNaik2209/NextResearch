@@ -183,7 +183,8 @@ forecast or a recommendation: the word "best" isn't used for it anywhere.
 
 ## 5. Access and wording
 
-- Signed-in only: the page sends a signed-out visitor to sign in, and `POST /api/signals` answers 401.
+- Signed-in only: signed out, `/signals` says what the tool does and offers a sign-up; a link with a stock,
+  basket or rules goes to the log-in page and back (`needsLogin`, `src/proxy.ts`). `POST /api/signals` answers 401.
 - Tablets and computers only for now: under 640 px the Signals button is hidden and the page shows a
   short note instead of the tool (`SignalsGate`), which isn't mounted, so no backtest runs.
 - Every result carries: past prices only, no taxes, dividends not added, costs as set; a research

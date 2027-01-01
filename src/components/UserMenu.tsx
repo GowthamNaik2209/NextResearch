@@ -86,7 +86,7 @@ export function UserMenu({ email, displayName }: Props) {
               <span className="text-[13px] font-semibold text-ink">Appearance</span>
               <ThemeToggle />
             </div>
-            <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+            <ShortcutLink href="/#how" shortcut="/" label="What you can do here" onClick={() => setOpen(false)} className={ITEM} />
             <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
               Blog
             </Link>
@@ -178,7 +178,7 @@ export function UserMenu({ email, displayName }: Props) {
               <Link href="/baskets" onClick={() => setOpen(false)} className={ITEM}>
                 My baskets
               </Link>
-              <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
+              <ShortcutLink href="/#how" shortcut="/" label="What you can do here" onClick={() => setOpen(false)} className={ITEM} />
               <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
                 Blog
               </Link>

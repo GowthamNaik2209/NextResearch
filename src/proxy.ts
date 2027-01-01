@@ -3,11 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { stagingSkipLogin } from "@/lib/staging-user";
 
 const PROTECTED_PREFIXES = ["/watchlist"];
-// The Signals lab itself needs a sign-in; its indicator guide and unsubscribe page don't.
-const PROTECTED_EXACT = ["/signals"];
+// The strategy tester (/signals): opened on a stock, a basket or rules it needs a sign-in; on its own
+// (the top row's tab) a signed-out visitor gets its page saying what it is.
+const TESTER_PARAMS = ["t", "b", "s", "from"];
 
-/** Pages a signed-out visitor is sent to /login from. */
-export const isProtectedPath = (path: string) => PROTECTED_EXACT.includes(path) || PROTECTED_PREFIXES.some((p) => path.startsWith(p));
+/** Whether a signed-out visitor is sent to /login from this address. */
+export function needsLogin({ pathname, searchParams }: { pathname: string; searchParams: URLSearchParams }) {
+  if (pathname === "/signals") return TESTER_PARAMS.some((p) => searchParams.get(p));
+  return PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
+}
 
 export async function proxy(request: NextRequest) {
   // Staging test mode: everyone is the test user, so there's no session to refresh or check.
@@ -44,8 +48,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims?.sub ? data.claims : null;
 
-  const path = request.nextUrl.pathname;
-  if (isProtectedPath(path) && !user) {
+  if (needsLogin(request.nextUrl) && !user) {
     const loginUrl = new URL("/login", request.url);
     // The whole path with its query, so a deep link (a stock's signals, a watchlist tab) survives the sign-in.
     loginUrl.searchParams.set("next", request.nextUrl.pathname + request.nextUrl.search);
@@ -61,6 +64,6 @@ export async function proxy(request: NextRequest) {
 // page. Every other page and API still runs it, so sessions stay fresh where the server reads them.
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|company/|sector/|companies(?:/|$)|connections(?:/|$)|docs/|baskets/industry/|signals/indicators|api/stock/|api/episodes|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|company/|sector/|companies(?:/|$)|connections(?:/|$)|pro-tables(?:/|$)|docs/|baskets/industry/|signals/indicators|api/stock/|api/episodes|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };
