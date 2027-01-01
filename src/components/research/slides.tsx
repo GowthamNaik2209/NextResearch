@@ -288,7 +288,9 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
   const gaps = cols.filter((c): c is Extract<BarCol, { kind: "gap" }> => c.kind === "gap").map((c) => c.label);
   return (
     <figure className="min-w-0">
-      <div className="flex h-44 items-end gap-1.5 sm:h-52 sm:gap-2.5" role="img" aria-label={points.map((p) => `${p.label}: ${p.value} ${unit}`).join(", ") + (gaps.length ? `; no data shown for ${gaps.join(", ")}` : "")}>
+      {/* The top padding holds the label above the tallest bar, and the bars never shrink: sharing the bar's box,
+          the label squeezed only the longest bars, so they drew out of scale with the rest. */}
+      <div className="flex h-48 items-end gap-1.5 pt-6 sm:h-56 sm:gap-2.5" role="img" aria-label={points.map((p) => `${p.label}: ${p.value} ${unit}`).join(", ") + (gaps.length ? `; no data shown for ${gaps.join(", ")}` : "")}>
         {cols.map((c) =>
           c.kind === "gap" ? (
             <div key={"gap-" + c.label} className="flex h-full w-3 flex-none items-end justify-center pb-0.5" title={`${c.label}: no data shown`}>
@@ -299,12 +301,12 @@ export function BarChart({ points, unit }: { points: SeriesPoint[]; unit: string
               <span className="num mb-1 text-xs font-semibold text-ink sm:text-[13px]">{inr(c.p.value, c.p.value < 1000 && dec ? 1 : 0)}</span>
               <div
                 className={
-                  "w-full max-w-[56px] transition-opacity group-hover:opacity-80 " +
+                  "w-full max-w-[56px] flex-none transition-opacity group-hover:opacity-80 " +
                   (c.p.projected ? "border border-dashed border-chart bg-[repeating-linear-gradient(135deg,transparent_0_4px,color-mix(in_srgb,var(--chart)_35%,transparent)_4px_6px)]" : "bg-chart")
                 }
-                style={{ height: `${Math.max(2, (c.p.value / max) * 100)}%` }}
+                style={{ height: `${(c.p.value / max) * 100}%`, minHeight: 2 }}
               />
-              <span className="pointer-events-none absolute -top-8 z-10 hidden whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
+              <span className="pointer-events-none absolute -top-14 z-10 hidden whitespace-nowrap rounded-sm border border-btn bg-bg px-2 py-1 text-[13px] text-ink group-hover:block">
                 {c.p.label}: {inr(c.p.value, 1)} {unit}
                 {c.p.projected ? " (projected)" : ""}
               </span>

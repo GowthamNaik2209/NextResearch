@@ -22,9 +22,29 @@ export function revenueGrowth(d: IpoDeck) {
   return rate == null ? null : { a, b, cagr: rate * 100 };
 }
 
+/**
+ * An all-fresh issue whose rupee size isn't set yet (the offer document gives shares only): freshCr is
+ * null, not 0, and there is no offer for sale. Not to be read as "no fresh money".
+ */
+export const freshUnsized = (i: Pick<IpoDeck["issue"], "totalCr" | "freshCr" | "ofsCr"> & { ofsShares?: string | null }) =>
+  i.totalCr == null && i.freshCr == null && i.ofsCr === 0 && !i.ofsShares;
+
+/** The fresh issue in ₹ Cr. With no offer for sale the whole issue is fresh, so a total set before the split still counts. */
+export const freshCrOf = (i: Pick<IpoDeck["issue"], "totalCr" | "freshCr" | "ofsCr"> & { ofsShares?: string | null }) =>
+  i.freshCr ?? (i.ofsCr === 0 && !i.ofsShares ? i.totalCr : null);
+
+/** The issue size on a card, from the numeric fields. */
+export function issueSizeShort(i: Pick<IpoDeck["issue"], "totalCr" | "freshCr" | "ofsCr">): string {
+  if (i.totalCr != null) return fmtCr(i.totalCr);
+  if (i.freshCr) return `${fmtCr(i.freshCr)} +\u00a0OFS`;
+  if (freshUnsized(i)) return "Fresh only";
+  return i.ofsCr ? `${fmtCr(i.ofsCr)} OFS` : "OFS only";
+}
+
 export function issueTitle(d: IpoDeck) {
-  const { freshCr, ofsCr, totalCr, ofsShares } = d.issue;
-  if (freshCr && !ofsCr && !ofsShares) return `An all-fresh issue: every rupee raised goes into ${d.name}, none to selling shareholders`;
+  const { ofsCr, totalCr, ofsShares } = d.issue;
+  const freshCr = freshCrOf(d.issue);
+  if (freshUnsized(d.issue) || (freshCr && !ofsCr && !ofsShares)) return `An all-fresh issue: every rupee raised goes into ${d.name}, none to selling shareholders`;
   if (!freshCr && (ofsCr || ofsShares)) return `A pure offer for sale: existing shareholders sell, and ${d.name} raises no new money`;
   if (freshCr && ofsCr && totalCr) return `${Math.round((freshCr / totalCr) * 100)}% of the ${fmtCr(totalCr)} issue is fresh capital; the rest lets existing investors sell down`;
   if (freshCr) return `A ${fmtCr(freshCr)} fresh issue alongside an offer for sale by existing investors`;
@@ -56,8 +76,10 @@ export function financialsTitle(d: IpoDeck) {
 
 export function proceedsTitle(d: IpoDeck) {
   const top = d.useOfProceeds[0];
-  if (!top || !d.issue.freshCr) return `No fresh money: the offer only changes who owns ${d.name}`;
-  const pct = Math.round((top.valueCr / d.issue.freshCr) * 100);
+  const fresh = freshCrOf(d.issue);
+  if (freshUnsized(d.issue)) return `All the money raised goes into ${d.name}; the amount comes with the price band`;
+  if (!top || !fresh) return `No fresh money: the offer only changes who owns ${d.name}`;
+  const pct = Math.round((top.valueCr / fresh) * 100);
   // Objects are usually written as verbs ("Repay borrowings of ..."); read them as "to repay ...".
   const what = lcFirst(top.label);
   const verb = /^(re|pre)?pay|^fund|^invest|^acquire|^purchase|^set up|^expand/i.test(top.label);
