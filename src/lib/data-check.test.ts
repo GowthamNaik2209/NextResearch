@@ -12,6 +12,7 @@ const deps = (o: Partial<Parameters<typeof checkData>[0]> = {}) => {
       checkData({
         figures: { shown: async () => "a", stored: async () => "a" },
         ipos: { shown: async () => "x", stored: async () => "x" },
+        firstRun: async () => false,
         expire: (tag) => void expired.push(tag),
         ...o,
       }),
@@ -43,4 +44,15 @@ test("a read that fails expires nothing, is reported, and doesn't stop the other
   });
   assert.deepEqual(await d.run(), { figures: "unread", ipos: "expired" });
   assert.deepEqual(d.expired, [IPO_LIVE_TAG]);
+});
+
+test("the first check of a new release expires everything: its pages were built before it went live", async () => {
+  const d = deps({ firstRun: async () => true });
+  assert.deepEqual(await d.run(), { figures: "expired", ipos: "expired" });
+  assert.deepEqual(d.expired, [FINANCIALS_TAG, IPO_LIVE_TAG]);
+});
+
+test("not knowing whether the release is new leaves the comparison to decide", async () => {
+  const d = deps({ firstRun: async () => { throw new Error("cache"); } });
+  assert.deepEqual(await d.run(), { figures: "same", ipos: "same" });
 });

@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // One site, one address: crawlers were reading every page again on the old ones. The API and a
-      // page's own files stay, so a page already open there keeps working.
+      // page's own files stay, so a page already open there still shows its figures.
       ...OLD_HOSTS.map((value) => ({
         source: "/:path((?!api/|_next/).*)",
         has: [{ type: "host" as const, value }],

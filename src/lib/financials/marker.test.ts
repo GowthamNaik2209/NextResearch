@@ -3,7 +3,7 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { loadDue, readTableMarker } from "./marker";
+import { loadDue, readTableMarker, shownMark } from "./marker";
 
 const at = 1_000_000;
 const installed = { installed: true, marker: "a", installedMarker: "a", checkedAt: at, recheckMs: 60_000 };
@@ -20,6 +20,12 @@ test("figures published a second ago are loaded at once, not when the minute is 
 test("a marker that couldn't be read leaves the minute's rule; a server with no figures always loads", () => {
   assert.equal(loadDue({ ...installed, marker: null, now: at + 1_000 }), false);
   assert.equal(loadDue({ ...installed, installed: false, now: at + 1_000 }), true);
+});
+
+test("figures kept with another marker than the site's never count as the current ones", () => {
+  assert.equal(shownMark("a", "a"), "a");
+  assert.notEqual(shownMark("b", "a"), "b");
+  assert.notEqual(shownMark("b", "a"), "a");
 });
 
 // Read-only, on the real database: the statement runs, and the same figures give the same marker.

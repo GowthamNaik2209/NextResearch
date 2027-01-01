@@ -180,7 +180,11 @@ server time, transfer and a cache write, and there are about 1,500 pages.
 - The jobs that write figures expire the `financials` tag (prices, company refresh).
 - `/api/data/check` (every 15 minutes, `src/lib/data-check.ts`) compares the database with what the
   site is showing and expires `financials` or `ipo-live` when they differ: figures corrected by a
-  script, the nightly IPO facts. Scripts need do nothing.
+  script, the nightly IPO facts. Scripts need do nothing. Its first run on a new release expires both,
+  since that release's pages were built before it went live; the build itself starts without the
+  figures an earlier build kept (`npm run build`).
+- The table, its marker and the IPO facts are kept with `cachedByName()` (`src/lib/backstop.ts`), not
+  plain `unstable_cache`, whose key differs from route to route: the check must see the pages' copy.
 - The pages' own clock (`export const revalidate = 43200`, `src/lib/backstop.ts`) is a 12-hour
   backstop. A page that shows something the clock itself changes (the day's edition, IPO status) keeps
   900; `src/app/page-timers.test.ts` lists them.

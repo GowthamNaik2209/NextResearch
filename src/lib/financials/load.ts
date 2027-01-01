@@ -19,7 +19,6 @@
 //
 // A request mid-render when a new table is installed can show a mix of old and new figures; that
 // only happens at the switch, and the next view is consistent.
-import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { SupplierFinancials } from "@/lib/sector-content";
 import { FINANCIALS_TAG, maybeScheduleRefresh } from "./auto";
@@ -27,28 +26,33 @@ import { readPublishedTable } from "./query";
 import { forDisplay } from "./kinds";
 import { installFinancials, missingTickers } from "./store";
 import { ensureIpoLive } from "@/lib/ipo-content/live-load";
-import { BACKSTOP_SECONDS, rebuildSoon } from "@/lib/backstop";
-import { loadDue, readTableMarker } from "./marker";
+import { BACKSTOP_SECONDS, cachedByName, rebuildSoon } from "@/lib/backstop";
+import { loadDue, readTableMarker, shownMark } from "./marker";
 
 // The jobs and the data check run on production only: staging and previews, on the same database, are
 // never told of a change, so they re-read every 15 minutes.
 export const FINANCIALS_REVALIDATE_SECONDS = process.env.VERCEL_ENV === "production" ? BACKSTOP_SECONDS : 900;
 
 // `published` is an ISO date (the data cache stores JSON): the run the table is held to, or null.
-type Table = { loadedAt: number; published: string | null; byTicker: Record<string, SupplierFinancials> };
+// `marker`: these figures' own (./marker.ts), read just before them.
+type Table = { loadedAt: number; marker: string; published: string | null; byTicker: Record<string, SupplierFinancials> };
 
-const loadTable = unstable_cache(
+const loadTable = cachedByName(
   async (): Promise<Table> => {
+    const marker = await readTableMarker(prisma);
     const { byTicker, published } = await readPublishedTable(prisma);
     if (!Object.keys(byTicker).length) throw new Error("The company table is empty - run scripts/refresh-financials.ts against this database");
-    return { loadedAt: Date.now(), published: published?.toISOString() ?? null, byTicker };
+    return { loadedAt: Date.now(), marker, published: published?.toISOString() ?? null, byTicker };
   },
-  ["company-financials-v8"],
+  "company-financials-v9",
   { revalidate: FINANCIALS_REVALIDATE_SECONDS, tags: [FINANCIALS_TAG] },
 );
 
-/** The marker of the figures the site is showing: read from the database once per change, then kept. */
-export const shownTableMarker = unstable_cache(() => readTableMarker(prisma), ["company-financials-marker-v1"], { revalidate: FINANCIALS_REVALIDATE_SECONDS, tags: [FINANCIALS_TAG] });
+// The marker every page reads: taken from the database once per change, then kept.
+const tableMarker = cachedByName(() => readTableMarker(prisma), "company-financials-marker-v1", { revalidate: FINANCIALS_REVALIDATE_SECONDS, tags: [FINANCIALS_TAG] });
+
+/** For the data check: the mark of the figures the site is showing. */
+export const shownTableMarker = async () => shownMark((await loadTable()).marker, await tableMarker());
 
 let installedAt: number | null = null;
 let installedMarker: string | null = null;
@@ -72,7 +76,7 @@ async function ensureCompanyTable(opts: { scheduleRefresh?: boolean }): Promise<
   const schedule = opts.scheduleRefresh !== false;
   if (installedAt !== null && schedule) maybeScheduleRefresh(installedPublished);
   // Read before the table, so a marker is never newer than the figures installed with it.
-  const marker = await shownTableMarker().catch((e: unknown) => {
+  const marker = await tableMarker().catch((e: unknown) => {
     console.error("company table: marker not read", e);
     return null;
   });

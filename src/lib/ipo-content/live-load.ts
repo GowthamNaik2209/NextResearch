@@ -6,8 +6,7 @@
 // daily-check write shows up within about half an hour.
 // It never throws: if the table cannot be read (before its migration, say), the decks show their
 // authored values (or the last installed facts), the error is logged and the read is retried a minute later.
-import { unstable_cache } from "next/cache";
-import { BACKSTOP_SECONDS } from "@/lib/backstop";
+import { BACKSTOP_SECONDS, cachedByName } from "@/lib/backstop";
 import { prisma } from "@/lib/prisma";
 import { installIpoLive, type IpoLivePatch } from "./live-store";
 
@@ -18,12 +17,12 @@ const RECHECK_MS = 60_000;
 
 const readRows = () => prisma.ipoLive.findMany({ select: { slug: true, data: true }, orderBy: { slug: "asc" } });
 
-const loadRows = unstable_cache(
+const loadRows = cachedByName(
   async () => {
     const rows = await readRows();
     return { loadedAt: Date.now(), rows: Object.fromEntries(rows.map((r) => [r.slug, r.data as IpoLivePatch])) };
   },
-  ["ipo-live-v1"],
+  "ipo-live-v2",
   { revalidate: REVALIDATE_SECONDS, tags: [IPO_LIVE_TAG] },
 );
 
