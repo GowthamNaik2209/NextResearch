@@ -83,6 +83,10 @@ test("every year marked complete has a full holiday list, all on weekdays", () =
   }
 });
 
-test("Republic Day 2027 is not a trading day", () => {
-  assert.equal(isTradingDay(day("2027-01-26")), false); // Tuesday
+test("2027 follows NSE's circular: ten weekday holidays, and the days around them trade", () => {
+  assert.equal([...NSE_HOLIDAYS].filter((d) => d.startsWith("2027-")).length, 10);
+  for (const d of ["2027-01-26", "2027-03-22", "2027-03-26", "2027-04-15", "2027-10-29"]) assert.equal(isTradingDay(day(d)), false, d);
+  for (const d of ["2027-01-01", "2027-03-23", "2027-04-16", "2027-10-28", "2027-11-01"]) assert.equal(isTradingDay(day(d)), true, d);
+  // 14 and 15 April are both holidays: the evening of the 15th still looks back to the 13th.
+  assert.equal(iso(latestDueTradingDay(ist("2027-04-15T20:00:00"))), "2027-04-13");
 });
