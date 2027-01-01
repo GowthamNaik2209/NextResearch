@@ -12,8 +12,9 @@ import { NOT_FOUND_METADATA, SITE_URL, metaDescription, midSentence, shareMeta }
 import { ensureFinancials } from "@/lib/financials/load";
 import { JsonLd, breadcrumbLd, webPageLd } from "@/components/JsonLd";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 export async function generateStaticParams() {
   await ensureFinancials();

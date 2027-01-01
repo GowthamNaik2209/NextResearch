@@ -6,7 +6,7 @@ import { SESSION_COOKIE } from "@/lib/auth-hint";
 
 // Who is signed in, as the header, footer and explorer bar show it. Read in the browser, not on the
 // server: a server read (cookies()) would make every page render per request, and the content pages
-// are cached as 15-minute static pages. Server code that acts for the user (watchlist, baskets,
+// are cached static pages. Server code that acts for the user (watchlist, baskets,
 // signals) still checks the session itself with getCurrentUser().
 //
 // "unknown" is the server HTML and the first client render: the account slot shows a neutral

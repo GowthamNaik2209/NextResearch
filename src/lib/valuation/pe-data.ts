@@ -3,6 +3,7 @@
 // company table (read fresh, so they move with each published refresh). Callers await
 // ensureFinancials() first.
 import { basketChart, StoreUnreadable } from "@/lib/prices/store";
+import { rebuildSoon } from "@/lib/backstop";
 import { companyFinancials, getSector } from "@/lib/sector-content";
 import { companySlug, getCompanyPage, primaryIndustry } from "@/lib/sector-content/companies";
 import { basketStock, getIndustryBasket, listBasketUniverse } from "@/lib/baskets/industry";
@@ -36,16 +37,23 @@ async function readHistory(ticker: string, mcapCr: number, np: (number | null)[]
 // that couldn't be read just now is asked again sooner: its pause after a slow read lasts a minute.
 const MISS_RETRY_MS = 5 * 60 * 1000;
 const UNREADABLE_RETRY_MS = 60 * 1000;
-const missedUntil = new Map<string, number>();
+const missedUntil = new Map<string, { at: number; unreadable: boolean }>();
 
 async function historyFor(ticker: string, mcapCr: number, np: (number | null)[], price: number | null): Promise<PeHistory | null> {
-  if ((missedUntil.get(ticker) ?? 0) > Date.now()) return null;
+  const missed = missedUntil.get(ticker);
+  if (missed && missed.at > Date.now()) {
+    if (missed.unreadable) await rebuildSoon();
+    return null;
+  }
   try {
     const got = await readHistory(ticker, mcapCr, np, price);
     missedUntil.delete(ticker);
     return got;
   } catch (e) {
-    missedUntil.set(ticker, Date.now() + (e instanceof StoreUnreadable ? UNREADABLE_RETRY_MS : MISS_RETRY_MS));
+    const unreadable = e instanceof StoreUnreadable;
+    missedUntil.set(ticker, { at: Date.now() + (unreadable ? UNREADABLE_RETRY_MS : MISS_RETRY_MS), unreadable });
+    // A company page built without it isn't kept until the next figures.
+    if (unreadable) await rebuildSoon();
     return null;
   }
 }

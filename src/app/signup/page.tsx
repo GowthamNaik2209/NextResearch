@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signup, loginWithGoogle } from "@/app/auth/actions";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PolicyConsent } from "@/components/PolicyConsent";
 import { redirect } from "next/navigation";
 import { safeNext } from "@/lib/safe-next";
 import { authErrorMessage } from "@/app/auth/helpers";
@@ -92,6 +93,8 @@ export default async function SignupPage({
             Continue with Google
           </button>
         </form>
+
+        <PolicyConsent />
 
         <p className="mt-6 border-t border-line pt-4 text-sm text-ink-soft">
           Already have an account?{" "}

@@ -7,8 +7,9 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { croreShort, pct } from "@/lib/format";
 import { croreFromLabel } from "@/components/stock/merge";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 export const alt = "Company supply-chain profile on NextResearch";
 export const size = OG_SIZE;

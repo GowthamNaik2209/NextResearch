@@ -5,6 +5,8 @@ import { MARKET } from "@/lib/baskets/projection";
 import { ensureFinancials } from "@/lib/financials/load";
 import { PanelPending, loadStock } from "@/lib/signals/data";
 import { basketAnswer } from "@/lib/signals/answer";
+import { accessOf } from "@/lib/plan";
+import { proNeeded } from "@/lib/plans";
 import { StoreUnreadable } from "@/lib/prices/store";
 import { METRIC_BY_ID } from "@/lib/signals/metrics";
 import { runSignals } from "@/lib/signals/engine";
@@ -29,6 +31,7 @@ const fail = (status: number, error: string) => NextResponse.json({ error }, { s
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return fail(401, "Sign in to use the strategy tester");
+  if (!(await accessOf(user.id)).pro) return fail(403, proNeeded("The strategy tester is"));
   const body = (await req.json().catch(() => null)) as { scope?: unknown; target?: unknown; ticker?: unknown; strategy?: unknown } | null;
   await ensureFinancials();
   const scope = isScope(body?.scope) ? body.scope : "stock";

@@ -9,9 +9,9 @@ import { ensureFinancials, financialsFor } from "@/lib/financials/load";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { listScenarioSections, listScenarios } from "@/lib/sector-content/scenarios";
 
-// Cached like the sector overview: the figures are the database snapshot, re-read every 15 minutes.
+// Cached like the sector overview: rebuilt when the figures change, with a 12-hour backstop.
 // The account button fills itself in the browser, so nothing here reads the request.
-export const revalidate = 900;
+export const revalidate = 43200;
 
 export async function generateStaticParams() {
   await ensureFinancials();

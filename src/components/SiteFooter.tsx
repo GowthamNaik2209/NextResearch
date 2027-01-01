@@ -44,6 +44,8 @@ export function SiteFooter() {
             <Link href="/about#numbers" className={LINK}>How the numbers are made</Link>
             <Link href="/about#sources" className={LINK}>Sources</Link>
             <Link href="/about#corrections" className={LINK}>Corrections</Link>
+            <Link href="/privacy" className={LINK}>Privacy policy</Link>
+            <Link href="/terms" className={LINK}>Terms of use</Link>
           </nav>
           <nav aria-label="Site" className="flex flex-col items-start gap-1">
             <span className={HEAD}>Site</span>
@@ -57,6 +59,7 @@ export function SiteFooter() {
               <Link href="/blog" className={LINK}>Blog</Link>
               <Link href="/companies" className={LINK}>Companies A-Z</Link>
               <Link href="/watchlist" className={LINK}>Watchlist</Link>
+              <Link href="/pricing" className={LINK}>Pricing</Link>
               {/* Signed in, the Watchlist and Baskets links above are the account's pages; "Log in" was a dead end. */}
               <FooterLoginLink staging={stagingSessionUser()} className={LINK} />
             </div>

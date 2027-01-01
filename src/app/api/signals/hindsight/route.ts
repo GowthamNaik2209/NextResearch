@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureFinancials } from "@/lib/financials/load";
+import { accessOf } from "@/lib/plan";
+import { proNeeded } from "@/lib/plans";
 import { StoreUnreadable } from "@/lib/prices/store";
 import { PanelPending } from "@/lib/signals/data";
 import { hindsightFor } from "@/lib/signals/hindsight-data";
@@ -18,6 +20,7 @@ const fail = (status: number, error: string) => NextResponse.json({ error }, { s
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return fail(401, "Sign in to use the strategy tester");
+  if (!(await accessOf(user.id)).pro) return fail(403, proNeeded("The strategy tester is"));
   const body = (await req.json().catch(() => null)) as { target?: unknown } | null;
   await ensureFinancials();
   const target = typeof body?.target === "string" && body.target ? await resolveTarget("stock", body.target, user.id).catch(() => null) : null;

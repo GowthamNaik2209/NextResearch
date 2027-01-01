@@ -4,10 +4,11 @@ import { aiConfigured, sendTo } from "@/lib/assistant/claude";
 import { ownOf } from "@/lib/assistant/own";
 import { readAskBody } from "@/lib/assistant/request";
 import type { AskEvent, AskStatus } from "@/lib/assistant/types";
-import { DAILY_LIMIT } from "@/lib/assistant/types";
 import { giveBack, takeQuestion } from "@/lib/assistant/usage";
 import { getCurrentUser } from "@/lib/auth";
 import { ensureFinancials } from "@/lib/financials/load";
+import { accessOf } from "@/lib/plan";
+import { limitsFor, PRO_LIMITS } from "@/lib/plans";
 import { ensureProfile } from "@/lib/profile";
 
 // A typed question to NextResearch Intel (signed-in readers). The answer streams as lines of JSON: a step
@@ -35,8 +36,10 @@ export async function POST(req: NextRequest) {
   const BUSY = "AI answers aren't available right now. These pages cover your question.";
   if (!aiConfigured()) return only(BUSY);
   if (user.email) await ensureProfile(user.id, user.email).catch(() => {});
-  const slot = await takeQuestion(user.id);
-  const FULL = { limit: `You've asked ${DAILY_LIMIT} questions today, the daily limit. It resets at midnight. These pages cover this one.`, site: "NextResearch Intel Beta has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
+  const access = await accessOf(user.id);
+  const limit = limitsFor(access).questions;
+  const slot = await takeQuestion(user.id, limit);
+  const FULL = { limit: `You've reached today's limit of ${limit} questions${access.pro ? "" : ` on the Free plan (Pro has ${PRO_LIMITS.questions})`}. It resets at midnight. These pages cover this one.`, site: "NextResearch Intel Beta has answered all it can today and starts again at midnight. These pages cover your question.", unreadable: BUSY };
   if (!slot.ok) return only(FULL[slot.why]);
 
   const stop = AbortSignal.any([req.signal, AbortSignal.timeout(GIVE_UP_MS)]);

@@ -7,6 +7,8 @@ import { logout, updateDisplayName } from "@/app/auth/actions";
 import { forgetFollows } from "@/components/FollowIndustryButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { ACCOUNT_MENU_EVENT, ShortcutLink, useShortcutHint, withHint } from "./KeyboardShortcuts";
+import { fetchAccess } from "@/lib/plan-client";
+import { limitsOn, planLine, type Access } from "@/lib/plans";
 import { markSignedOut, patchDisplayName, refreshSession } from "@/lib/auth-session";
 
 type Props = {
@@ -17,6 +19,7 @@ type Props = {
 export function UserMenu({ email, displayName }: Props) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [access, setAccess] = useState<Access | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   // The name sits beside the avatar only on the landing page, and not on phones; everywhere else
   // the account button is the bare avatar (the name is still in the dropdown).
@@ -32,6 +35,16 @@ export function UserMenu({ email, displayName }: Props) {
     window.addEventListener(ACCOUNT_MENU_EVENT, toggle);
     return () => window.removeEventListener(ACCOUNT_MENU_EVENT, toggle);
   }, []);
+
+  // Once the plan limits are on, the menu names the account's own plan, read each time it opens.
+  useEffect(() => {
+    if (!open || !email || !limitsOn()) return;
+    let on = true;
+    void fetchAccess().then((a) => on && setAccess(a));
+    return () => {
+      on = false;
+    };
+  }, [open, email]);
 
   // Close on an outside click/tap, Escape, or page scroll (the dropdown hangs off a sticky
   // header, so scrolling the page under it left it floating over unrelated content).
@@ -76,6 +89,9 @@ export function UserMenu({ email, displayName }: Props) {
             <ShortcutLink href="/#how" shortcut="/" label="How it works" onClick={() => setOpen(false)} className={ITEM} />
             <Link href="/blog" onClick={() => setOpen(false)} className={ITEM}>
               Blog
+            </Link>
+            <Link href="/pricing" onClick={() => setOpen(false)} className={ITEM}>
+              Pricing
             </Link>
             <Link href="/login" onClick={() => setOpen(false)} className="btn btn-solid btn-sm w-full">
               Log in
@@ -145,6 +161,9 @@ export function UserMenu({ email, displayName }: Props) {
               <div className="border-b border-line pb-2">
                 <div className="truncate text-[15px] font-semibold text-ink">{label}</div>
                 <div className="truncate text-[13px] text-ink-soft">{email}</div>
+                <Link href="/pricing" onClick={() => setOpen(false)} className="tap-y mt-1 inline-block text-[13px] font-semibold text-ink underline decoration-1 underline-offset-4 hover:text-accent">
+                  {planLine(access)}
+                </Link>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13px] font-semibold text-ink">Appearance</span>

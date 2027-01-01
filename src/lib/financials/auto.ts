@@ -92,8 +92,8 @@ export function runFinancialsChunk(budgetMs: number): Promise<ChunkResult> {
         // as they are while the new ones build (stale-while-revalidate), so no visitor waits.
         revalidateTag(IDEAS_TAG, "max");
       } catch (e) {
-        // From inside a prerender Next refuses; the table's 15-minute clock picks the run up instead.
-        console.warn("financials refresh: published, cache will refresh on its 15-minute clock", String(e).slice(0, 120));
+        // From inside a prerender Next refuses; the data check (src/lib/data-check.ts) expires it instead.
+        console.warn("financials refresh: published, the data check will refresh the cache within 15 minutes", String(e).slice(0, 120));
       }
     },
   });

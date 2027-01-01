@@ -10,7 +10,7 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 import { listJoin } from "@/lib/faq";
 import { dailyEnabled } from "@/lib/daily/enabled";
 import { BLUME_WEIGHT, IC, MARKET, MIN_YEARS, VOL_FLOOR, Z_MAX } from "@/lib/baskets/projection";
-import { ACCOUNT_NEEDS } from "@/lib/landing/account";
+import { accountNeeds } from "@/lib/landing/account";
 import { CONTACT_EMAIL, INSTAGRAM_URL, SITE_URL, shareMeta } from "@/lib/site";
 
 // The trust page: what NextResearch is, how each kind of figure is made, the sources it reads,
@@ -19,8 +19,8 @@ import { CONTACT_EMAIL, INSTAGRAM_URL, SITE_URL, shareMeta } from "@/lib/site";
 // change the matching line here. It names only sources the site already names beside its figures.
 // The projection constants are read from the model itself, so the formulas cannot drift from a basket's figures.
 
-// The coverage line reads the company table; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// The coverage line reads the company table: rebuilt when the figures change, with a 12-hour backstop.
+export const revalidate = 43200;
 
 const PATH = "/about";
 const TITLE = "About NextResearch";
@@ -138,7 +138,7 @@ export default async function AboutPage() {
                 </P>
               )}
               <P>
-                {ACCOUNT_NEEDS}
+                {accountNeeds()}
               </P>
             </Section>
 

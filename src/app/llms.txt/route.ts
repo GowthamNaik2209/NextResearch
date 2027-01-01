@@ -5,6 +5,7 @@ import { dataAsOf } from "@/lib/sector-content/insights";
 import { ensureFinancials } from "@/lib/financials/load";
 import { companyWhere, listJoin, sentence } from "@/lib/faq";
 import { ideaCatalog } from "@/lib/baskets/ideas";
+import { limitsOn, proPriceLine } from "@/lib/plans";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { listEditions } from "@/lib/daily/read";
 import { dailyEnabled } from "@/lib/daily/enabled";
@@ -64,6 +65,9 @@ export async function GET() {
     "## About and trust",
     "",
     `- [About NextResearch](${SITE_URL}/about): what the site is, how each kind of figure is made and how often it updates, the public sources behind the figures, why it is research and not investment advice (NextResearch is not registered with SEBI as a research analyst or investment adviser), and how to report a wrong figure.`,
+    `- [Pricing](${SITE_URL}/pricing): the Free, Pro and Firms plans and what each includes. ${proPriceLine()}`,
+    `- [Privacy policy](${SITE_URL}/privacy): what the site collects, which services handle it, how long it is kept, and how to see, correct or delete it.`,
+    `- [Terms of use](${SITE_URL}/terms): research and not investment advice, what readers may do with the content, accounts, comments and liability.`,
   );
   out.push("", "## Stock baskets", "");
   out.push(`- [Build a basket](${SITE_URL}/baskets): mix stocks from any covered industry or policy, with past performance against the Nifty 50 and Bear, Base and Bull projections.`);
@@ -119,7 +123,7 @@ export async function GET() {
     `- [Industry and company news](${SITE_URL}/updates)`,
     `- [Corporate filings](${SITE_URL}/updates?view=filings): the latest material NSE announcements from covered companies (results, order wins, acquisitions and stake changes, dividends and buybacks, credit ratings, management changes), by industry.`,
     `- [FII and DII flows](${SITE_URL}/updates?view=flows): daily foreign and domestic institutional cash flows, FII index-futures positioning, sector flows, quarterly stake changes and bulk and block deals.`,
-    `- [Strategy tester](${SITE_URL}/signals) (free account, tablet or computer): test entry and exit rules from technical indicators on any covered stock or a saved basket, save them as a strategy and get an email when it fires.`,
+    `- [Strategy tester](${SITE_URL}/signals) (${limitsOn() ? "NextResearch Pro" : "free account"}, tablet or computer): test entry and exit rules from technical indicators on any covered stock or a saved basket, save them as a strategy and get an email when it fires.`,
     "",
   );
   return new Response(out.join("\n"), { headers: { "Content-Type": "text/plain; charset=utf-8" } });

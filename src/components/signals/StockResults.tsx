@@ -13,6 +13,8 @@ import { useSiteTheme } from "@/lib/theme";
 import { SignalChart, type ChartLine, type ChartMark } from "./SignalChart";
 import { REASON, Tile, fmtValue, num, tone, type StockAnswer } from "./ui";
 import { ResultHeader } from "./ResultHeader";
+import { yearRows } from "@/lib/signals/years";
+import { YearTable } from "./YearTable";
 
 // A range under MIN_CAGR_YEARS has no yearly figure: the tile shows the plain return over the range.
 const rangeReturn = (f: { cagr: number | null; ret?: number | null }) => f.cagr ?? f.ret ?? null;
@@ -133,12 +135,13 @@ export function StockResults({ answer, strategy, busy, stale = false }: { answer
   useEffect(() => {
     if (pick) whyRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [pick]);
+  const years = useMemo(() => (strategy.found ? yearRows(r, strategy.found, strategy.range) : null), [r, strategy.found, strategy.range]);
   const last = r.curve[r.curve.length - 1];
   const rangeLabel = `${fmtDay(r.from)} to ${fmtDay(r.to)}`;
 
   return (
     <div className={"flex min-w-0 flex-col gap-3 " + (busy || stale ? "opacity-60" : "")} aria-busy={busy} data-stale={stale || undefined}>
-      <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} hindsight={!!strategy.found} />
+      <ResultHeader rules={last.rules} hold={last.hold} figures={{ rules: r.rules, hold: r.hold }} closed={r.stats.closed} split={r.split} hindsight={!!strategy.found} years={years} />
       <div className="grid grid-cols-2 overflow-hidden border-t border-ink border-b border-b-line sm:grid-cols-4">
         <Tile
           label={r.rules.cagr != null ? "Rules · CAGR" : "Rules · return"}
@@ -204,6 +207,8 @@ export function StockResults({ answer, strategy, busy, stale = false }: { answer
         <SignalChart label="Growth of 100 rupees" lines={growth} height={200} />
         <SplitRow split={r.split} />
       </Panel>
+
+      {years && <YearTable years={years} />}
 
       <Panel title={`Trades · ${r.stats.closed} closed${r.trades.length > r.stats.closed ? " + 1 open" : ""}`} info="Click a trade to see why it got in and out." bodyClassName="overflow-x-auto">
         {r.trades.length ? (

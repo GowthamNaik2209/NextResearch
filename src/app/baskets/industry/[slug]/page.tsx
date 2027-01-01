@@ -16,7 +16,8 @@ import { companySlug } from "@/lib/sector-content/companies";
 import { isoDay } from "@/lib/financials/rows";
 import { dataAsOf } from "@/lib/sector-content/insights";
 
-// A cached page, re-rendered at most every 15 minutes like the sector and company pages: the stock
+// A cached page, re-rendered at most every 15 minutes (it can go out before the day's price
+// statistics are in, so it keeps the short clock): the stock
 // list and figures are the database snapshot. "Signed in?" is read in the browser.
 export const revalidate = 900;
 // A first visit on a fresh server can wait up to 25 s for the price statistics (below).

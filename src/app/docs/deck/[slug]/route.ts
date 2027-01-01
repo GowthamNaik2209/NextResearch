@@ -9,6 +9,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params;
   const deck = buildDeck(slug);
   if (!deck) return NextResponse.json({ error: "unknown report" }, { status: 404 });
-  // Figures follow the company table, which refreshes on a 15-minute clock (financials/load.ts).
+  // Figures follow the company table, which moves when the figures change (financials/load.ts).
   return NextResponse.json(deck, { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } });
 }

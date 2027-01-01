@@ -578,7 +578,7 @@ export function SignalLab({ choices, initial, initialStrategy, initialSaved, not
           </button>,
           tools,
         )}
-      {ran && fresh && <SignalReport answer={ran.answer} strategy={ran.strategy} printedOn={printedOn} siteUrl={siteUrl} />}
+      {ran && fresh && <SignalReport answer={ran.answer} strategy={ran.strategy} printedOn={printedOn} siteUrl={siteUrl} search={foundBy} />}
 
       <ConfirmDialog open={!!deleting} title="Delete saved strategy?" confirmLabel="Delete" danger onConfirm={() => void remove()} onCancel={() => setDeleting(null)}>
         The saved rules for {deleting?.name} and their email alert are removed. This can&rsquo;t be undone.

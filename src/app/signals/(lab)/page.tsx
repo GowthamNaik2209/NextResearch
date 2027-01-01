@@ -7,9 +7,12 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { decodeStrategy, DEFAULT_STRATEGY } from "@/lib/signals/strategy";
 import { listSaved, type SavedSignal } from "@/lib/signals/saved";
 import { listTargets, resolveTarget, type Scope } from "@/lib/signals/targets";
+import { ProTag } from "@/components/ProTag";
+import { KeptStrategies } from "@/components/signals/KeptStrategies";
 import { SignalLab } from "@/components/signals/SignalLab";
 import { SignalsGate } from "@/components/signals/SignalsGate";
 import { safeNext } from "@/lib/safe-next";
+import { accessOf } from "@/lib/plan";
 import { SITE_URL } from "@/lib/site";
 
 // Signal backtests (docs/SIGNALS.md): entry and exit rules from technical indicators, backtested on a
@@ -32,6 +35,7 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
     redirect(`/login?next=${encodeURIComponent(`/signals${q.size ? `?${q}` : ""}`)}`);
   }
   const back = from ? safeNext(from, "") : "";
+  if (!(await accessOf(user.id)).pro) return <NeedsPro saved={(await listSaved(user.id).catch((): SavedSignal[] => [])).map(({ id, name }) => ({ id, name }))} />;
   await ensureFinancials();
   // Saved signals are a nice-to-have on this page: if they can't load, it still works without them.
   const [choices, saved] = await Promise.all([listTargets(user.id), listSaved(user.id).catch((e): SavedSignal[] => (console.error("signals: saved read failed", e), []))]);
@@ -60,7 +64,10 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
         </nav>
         <header className="flex flex-col gap-1">
           <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
+            <div className="flex items-center gap-3">
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
+              <ProTag what="Strategy tester" />
+            </div>
             {/* The tester puts its Download PDF button here once it is running (SignalLab). */}
             <div id="signal-tools" className="flex min-h-8 items-center gap-2 sm:pt-1.5" />
           </div>
@@ -69,6 +76,29 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
         <SignalsGate>
           <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} siteUrl={SITE_URL} />
         </SignalsGate>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
+
+/** The page for someone on the Free plan, once the plan limits are on. */
+function NeedsPro({ saved }: { saved: { id: string; name: string }[] }) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-start gap-3 px-4 pt-8 pb-14 sm:px-5">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">Strategy tester</h1>
+        <p className="max-w-3xl text-base text-ink-soft">The strategy tester, saved strategies and their email alerts are part of NextResearch Pro.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Link href="/pricing" className="btn btn-solid">
+            See Pro
+          </Link>
+          <Link href="/baskets" className="btn">
+            Go to Baskets
+          </Link>
+        </div>
+        <KeptStrategies initial={saved} />
       </main>
       <SiteFooter />
     </>

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +30,10 @@ async function siteUrl() {
   return origin;
 }
 
+// refresh() below re-reads the reader's own view after the session changes. It leaves the site's cached
+// pages alone: none holds anything about the reader, and expiring them (revalidatePath) would have
+// every page rendered again for everyone.
+
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
@@ -43,7 +47,7 @@ export async function login(formData: FormData) {
   }
   if (data.user?.email) await ensureProfile(data.user.id, data.user.email, metadataDisplayName(data.user.user_metadata?.display_name));
 
-  revalidatePath("/", "layout");
+  refresh();
   redirect(next);
 }
 
@@ -71,7 +75,7 @@ export async function signup(formData: FormData) {
     // the project's Auth settings. If it's on, data.session is undefined and
     // we fall through to the checkEmail branch below instead.
     await ensureProfile(data.user.id, data.user.email);
-    revalidatePath("/", "layout");
+    refresh();
     redirect(next);
   }
 
@@ -96,7 +100,7 @@ export async function loginWithGoogle(formData: FormData) {
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  revalidatePath("/", "layout");
+  refresh();
   redirect("/");
 }
 
@@ -110,5 +114,5 @@ export async function updateDisplayName(formData: FormData) {
   const { data } = await supabase.auth.updateUser({ data: { display_name: name } });
   // Blog comments show this name, read from our own Profile table.
   if (data.user) await setDisplayName(data.user.id, name);
-  revalidatePath("/", "layout");
+  refresh();
 }

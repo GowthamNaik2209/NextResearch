@@ -5,6 +5,7 @@
 import { DEFAULT_BAND } from "../baskets/strategy";
 import { GROWTH_FADE, IC, LONG_RUN_GROWTH, MARKET, VOL_FLOOR } from "../baskets/projection";
 import { MAX_BASKET_STOCKS } from "../baskets/limits";
+import { FREE_LIMITS, PRICES, PRO_LIMITS, proPriceLine, rupees } from "../plans";
 
 export type GuideTopic = {
   id: string;
@@ -183,6 +184,22 @@ export const GUIDE: GuideTopic[] = [
       "Each big upcoming IPO has a 10-slide deck from its offer document: the issue, business, industry, financials, KPIs, use of proceeds and shareholding, peer valuation, strengths and risks, and the outlook with sources.",
       "Status labels: Filed (draft prospectus with SEBI), SEBI approved (cleared; 'on hold' or 'paused' means no dates yet), Upcoming (dates set), Open (you can apply), Closed (bidding ended, lists on the date shown), Listed (recently started trading).",
     ],
+  },
+  {
+    id: "pricing",
+    title: "Plans and pricing",
+    href: "/pricing",
+    // Whole phrases only: "pricing power" and "retail subscription" are questions about companies and IPOs.
+    keywords: ["pricing page", "pricing plan", "subscription plan", "subscribe to nextresearch", "nextresearch subscription", "nextresearch pricing", "nextresearch pro", "nextresearch cost", "nextresearch free", "paid plan", "free plan", "pro plan"],
+    asks: ["What does NextResearch Pro cost?"],
+    // Read at each answer: the status changes with the date.
+    get facts() {
+      return [
+      proPriceLine(),
+      `The Free plan has every map, company page and report, a watchlist, up to ${FREE_LIMITS.baskets} baskets and ${FREE_LIMITS.questions} typed questions a day. Pro has up to ${PRO_LIMITS.baskets} baskets, ${PRO_LIMITS.questions} typed questions a day, Excel downloads, and the strategy tester with email alerts.`,
+      `Firms pay ${rupees(PRICES.firm.launch)} a seat a month at the launch price. No payments are taken on the site yet, and nobody is moved to a paid plan automatically.`,
+      ];
+    },
   },
   {
     id: "data",

@@ -3,8 +3,9 @@ import { getSector, listSectorSlugs, tickerForSupplier } from "@/lib/sector-cont
 import { OG_CONTENT_TYPE, OG_SIZE, countLabel, renderOgCard } from "@/lib/og";
 import { ensureFinancials } from "@/lib/financials/load";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 export const alt = "Industry supply-chain map on NextResearch";
 export const size = OG_SIZE;

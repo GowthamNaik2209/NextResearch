@@ -4,8 +4,9 @@ import { SITE_HEADLINE, SITE_NAME } from "@/lib/site";
 import { ensureFinancials } from "@/lib/financials/load";
 import { listCompanyPages } from "@/lib/sector-content/companies";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 export const alt = `${SITE_NAME}: ${SITE_HEADLINE}`;
 export const size = OG_SIZE;

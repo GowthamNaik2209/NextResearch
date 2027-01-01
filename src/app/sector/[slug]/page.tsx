@@ -40,8 +40,9 @@ import { MAP_PICTURES } from "./maps";
 import { StepsTable } from "@/components/industry/StepsTable";
 import { SHORT_LIST, bottleneckSplit, hasMore, headerStats, inShort, listedRows, sharedYear, stepGroups, stepPool, tableLayout, type ListedRow, type TableLayout } from "./industry-page";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 export async function generateStaticParams() {
   await ensureFinancials();

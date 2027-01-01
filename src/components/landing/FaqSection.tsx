@@ -1,10 +1,11 @@
 import { JsonLd } from "@/components/JsonLd";
 import { faqJsonLd } from "@/lib/faq";
-import { ACCOUNT_NEEDS } from "@/lib/landing/account";
+import { accountNeeds } from "@/lib/landing/account";
+import { proPriceLine } from "@/lib/plans";
 
 // Keep these answers accurate - they are the site's plain-language statement of what it is
 // (information, not advice) and where its data comes from.
-const FAQ = [
+const faq = () => [
   {
     q: "Is NextResearch giving buy or sell recommendations?",
     a: "No. NextResearch maps industries and the companies in them so you can see where the opportunity and the risks sit. Everything here is for information and research only. It is not investment advice, and NextResearch is not registered with SEBI as a research analyst or investment adviser. Do your own diligence or consult a registered adviser before investing.",
@@ -19,11 +20,16 @@ const FAQ = [
   },
   {
     q: "Do I need an account?",
-    a: ACCOUNT_NEEDS,
+    a: accountNeeds(),
+  },
+  {
+    q: "What does it cost?",
+    a: proPriceLine(),
   },
 ];
 
 export function FaqSection() {
+  const FAQ = faq();
   return (
     <section aria-labelledby="faq-h" className="border-t border-line">
       <div className="mx-auto grid max-w-page grid-cols-1 gap-x-12 gap-y-6 px-5 pt-12 pb-14 sm:pt-14 sm:pb-16 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
