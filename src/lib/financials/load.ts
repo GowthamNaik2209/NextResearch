@@ -4,11 +4,14 @@
 //
 // The table is the PUBLISHED one (./query.ts): every company's snapshot on or before the latest
 // published refresh run, so all companies share one date even while a run is writing. It is kept in
-// Next's data cache (tag "financials"), shared by every server instance. When the automatic refresh
-// (./auto.ts) publishes a run it expires the tag, so the next request reads the new table; otherwise
-// it is re-read in the background 15 minutes after it was loaded (that is how a hand-run
-// scripts/refresh-financials.ts shows up, within about half an hour). Prerendered pages revalidate
-// on the same clock.
+// Next's data cache (tag "financials"), shared by every server instance, until the figures change: the
+// price and company jobs expire the tag as they write, and the data check (src/lib/data-check.ts)
+// does within 15 minutes for anything else, a hand-run scripts/refresh-financials.ts included.
+//
+// A cached page is rebuilt when the tag expires only if its own render read something carrying it. A
+// server that already holds the table reads nothing more, so every call reads the table's marker
+// (./marker.ts), a few bytes under the same tag: it links the page to the figures, and tells a server
+// holding the last ones to load again at once rather than build a page that would then stand.
 //
 // Each call also checks, in memory, whether the published date is behind the latest NSE trading
 // day and if so schedules a refresh chunk after the response (./auto.ts); it never blocks or throws.
@@ -24,8 +27,12 @@ import { readPublishedTable } from "./query";
 import { forDisplay } from "./kinds";
 import { installFinancials, missingTickers } from "./store";
 import { ensureIpoLive } from "@/lib/ipo-content/live-load";
+import { BACKSTOP_SECONDS, rebuildSoon } from "@/lib/backstop";
+import { loadDue, readTableMarker } from "./marker";
 
-export const FINANCIALS_REVALIDATE_SECONDS = 900;
+// The jobs and the data check run on production only: staging and previews, on the same database, are
+// never told of a change, so they re-read every 15 minutes.
+export const FINANCIALS_REVALIDATE_SECONDS = process.env.VERCEL_ENV === "production" ? BACKSTOP_SECONDS : 900;
 
 // `published` is an ISO date (the data cache stores JSON): the run the table is held to, or null.
 type Table = { loadedAt: number; published: string | null; byTicker: Record<string, SupplierFinancials> };
@@ -40,11 +47,15 @@ const loadTable = unstable_cache(
   { revalidate: FINANCIALS_REVALIDATE_SECONDS, tags: [FINANCIALS_TAG] },
 );
 
+/** The marker of the figures the site is showing: read from the database once per change, then kept. */
+export const shownTableMarker = unstable_cache(() => readTableMarker(prisma), ["company-financials-marker-v1"], { revalidate: FINANCIALS_REVALIDATE_SECONDS, tags: [FINANCIALS_TAG] });
+
 let installedAt: number | null = null;
+let installedMarker: string | null = null;
 let installedPublished: Date | null = null;
 let checkedAt = 0;
 // A page calls this from generateMetadata and the page body: within this window the installed
-// table is used as is, without asking the data cache again.
+// table is used as is, without asking the data cache for it again, unless its marker has changed.
 const RECHECK_MS = 60_000;
 
 /**
@@ -60,17 +71,25 @@ export async function ensureFinancials(opts: { scheduleRefresh?: boolean } = {})
 async function ensureCompanyTable(opts: { scheduleRefresh?: boolean }): Promise<void> {
   const schedule = opts.scheduleRefresh !== false;
   if (installedAt !== null && schedule) maybeScheduleRefresh(installedPublished);
-  if (installedAt !== null && Date.now() - checkedAt < RECHECK_MS) return;
+  // Read before the table, so a marker is never newer than the figures installed with it.
+  const marker = await shownTableMarker().catch((e: unknown) => {
+    console.error("company table: marker not read", e);
+    return null;
+  });
+  if (marker === null) await rebuildSoon();
+  if (!loadDue({ installed: installedAt !== null, marker, installedMarker, checkedAt, now: Date.now(), recheckMs: RECHECK_MS })) return;
   let table: Table;
   try {
     table = await loadTable();
   } catch (e) {
+    await rebuildSoon();
     if (installedAt === null) throw e;
     console.error("company table: read failed, serving the installed copy", e);
     checkedAt = Date.now();
     return;
   }
   checkedAt = Date.now();
+  installedMarker = marker;
   if (table.loadedAt === installedAt) return;
   const missing = missingTickers(table.byTicker);
   if (missing.length) console.error(`company table: no figures for ${missing.join(", ")} - add with scripts/refresh-financials.ts --add=${missing.join(",")}`);

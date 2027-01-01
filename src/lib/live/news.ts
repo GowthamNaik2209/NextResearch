@@ -951,6 +951,24 @@ const rivals = () =>
     return [...out.values()];
   })());
 
+// Every other-company phrase by its first word. A phrase can only occur in a headline that has that
+// word, so a headline is looked up by its own words instead of scanned for every phrase (~3,000).
+type Look = { phrase: string; ticker: string | null; name: string | null };
+let lookCache: Map<string, Look[]> | null = null;
+const lookAlikes = () =>
+  (lookCache ??= (() => {
+    const out = new Map<string, Look[]>();
+    const add = (l: Look) => {
+      const first = l.phrase.split(" ")[0];
+      const list = out.get(first);
+      if (list) list.push(l);
+      else out.set(first, [l]);
+    };
+    for (const r of rivals()) for (const phrase of r.phrases) add({ phrase, ticker: r.ticker, name: r.name });
+    for (const phrase of OTHER_COMPANIES) add({ phrase, ticker: null, name: null });
+    return out;
+  })());
+
 /** Every [start, end) span in `h` where the phrase occurs as whole words. */
 function spans(h: string, phrase: string): [number, number][] {
   const out: [number, number][] = [];
@@ -977,8 +995,10 @@ export function isAbout(headline: string, company: { name: string; ticker: strin
   // A company named after an everyday word: the bare word is no evidence on its own (see aboutWordName).
   const word = WORD_NAMES[company.ticker];
   const keys = [openingOf(words), ticker, ...distinctive, ...(ALIASES[company.ticker] ?? [])].filter((k) => k.length >= 3 && k !== word);
-  const otherNames = [...rivals().filter((r) => r.ticker !== company.ticker && r.name !== own).flatMap((r) => r.phrases), ...OTHER_COMPANIES];
-  const covering = otherNames.filter((p) => !` ${own} `.includes(` ${p} `)).flatMap((p) => spans(h, p));
+  const covering = [...new Set(h.split(" "))]
+    .flatMap((w) => lookAlikes().get(w) ?? [])
+    .filter((l) => l.ticker !== company.ticker && l.name !== own && !` ${own} `.includes(` ${l.phrase} `))
+    .flatMap((l) => spans(h, l.phrase));
   const uncovered = (k: string) => spans(h, k).some(([s, e]) => !covering.some(([cs, ce]) => cs <= s && ce >= e && ce - cs > e - s));
   if (keys.some(uncovered)) return true;
   // The word must also stand outside other names ("Jupiter Wagons" is not "Jupiter Life Line").
@@ -1259,9 +1279,17 @@ const dedupe = (items: NewsItem[]) => {
   return kept;
 };
 
-export async function liveForCompany(c: CompanyMetrics): Promise<NewsItem[]> {
-  const headlines = await cached(`news:${c.ticker}`, REVALIDATE_S * 1000, () => fetchHeadlines(c.name));
-  return (headlines ?? []).filter((h) => isAbout(h.headline, c) && !isStaleHeadline(h.headline, h.ts, c.ticker)).map((h) => toItem(h, c));
+/**
+ * A company's headlines, newest fetch first checked and then kept: matching a headline against every
+ * company's names is the slow part, so the list held in memory is the checked one. (Keyed by ticker:
+ * what depends on the asker, its industry and centrality, is added on each call by toItem.)
+ */
+export async function liveForCompany(c: CompanyMetrics, about = isAbout): Promise<NewsItem[]> {
+  const headlines = await cached(`news:${c.ticker}`, REVALIDATE_S * 1000, async () =>
+    // null is a failed fetch, held only a minute (cached); an empty list is a fetch with nothing about the company.
+    (await fetchHeadlines(c.name))?.filter((h) => about(h.headline, c) && !isStaleHeadline(h.headline, h.ts, c.ticker)) ?? null,
+  );
+  return (headlines ?? []).map((h) => toItem(h, c));
 }
 
 export type NewsResult = { items: NewsItem[]; live: boolean };

@@ -7,8 +7,9 @@ import { ensureFinancials } from "@/lib/financials/load";
 import { shareMeta } from "@/lib/site";
 import { JsonLd, itemListLd, webPageLd } from "@/components/JsonLd";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 // A-Z hub of every company page - gives crawlers (and people) one page that links to all
 // of them, rather than leaving the company pages discoverable only through sector pages.

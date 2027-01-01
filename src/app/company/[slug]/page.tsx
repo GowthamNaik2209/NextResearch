@@ -30,8 +30,9 @@ import { companyKind, notMeaningfulNote } from "@/lib/financials/kinds";
 import { LenderBlock } from "@/components/stock/LenderBlock";
 import { InsurerBlock } from "@/components/stock/InsurerBlock";
 
-// Figures come from the database; re-render on the same clock as the cached table (load.ts).
-export const revalidate = 900;
+// Rebuilt when the figures change (ensureFinancials links the page to them); this clock, 12 hours, is
+// only the backstop (src/lib/backstop.ts).
+export const revalidate = 43200;
 
 // One indexable, server-rendered page per listed company: where it sits in each sector's
 // supply chain, who it sits next to, and the seed financials. The live numbers stay in the

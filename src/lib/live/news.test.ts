@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, afterEach, test } from "node:test";
-import { NOISE_TITLE, cleanSource, isStoryHeadline, feedCompanies, formatNewsDate, getCompanyNews, getLatestNews, isAbout, isCompanyHeadline, isListHeadline, parseGoogleNewsRss } from "./news";
+import { NOISE_TITLE, cleanSource, isStoryHeadline, feedCompanies, formatNewsDate, getCompanyNews, getLatestNews, isAbout, isCompanyHeadline, isListHeadline, liveForCompany, parseGoogleNewsRss } from "./news";
 import { newsAgeLabel } from "./news-date";
 import { listCompanyMetrics } from "@/lib/sector-content/insights";
 import { installFinancialsFromDatabase } from "@/lib/financials/test-db";
@@ -2273,4 +2273,21 @@ test("GST's input tax credit (ITC) is not ITC the company", () => {
   ])
     assert.ok(!isAbout(h, itc), h);
   for (const h of ["ITC Q2 profit rises 4% on cigarette volumes", "ITC claims top spot in packaged foods", "ITC gets GST demand of Rs 50 crore", "ITC to acquire stake in a frozen foods maker"]) assert.ok(isAbout(h, itc), h);
+});
+
+test("a company's headlines are matched against its name once per fetch, not on every read", async () => {
+  const now = new Date().toUTCString();
+  globalThis.fetch = (async () => ({ ok: true, text: async () => rss(item("Thermax wins boiler order - Mint", "Mint", now), item("Markets close flat - Mint", "Mint", now)) }) as Response) as typeof fetch;
+  const c = listCompanyMetrics().find((m) => m.ticker === "THERMAX")!;
+  let checks = 0;
+  const about: typeof isAbout = (h, co) => (checks++, isAbout(h, co));
+  const first = await liveForCompany(c, about);
+  const after = checks;
+  assert.ok(after > 0, "the first read checks the headlines");
+  // The same ticker under another industry: the kept headlines carry the asker's own industry.
+  const second = await liveForCompany({ ...c, sectorSlug: "elsewhere" }, about);
+  assert.equal(checks, after, "the second read checks nothing again");
+  assert.deepEqual(second.map((n) => n.headline), first.map((n) => n.headline));
+  assert.deepEqual(first.map((n) => n.headline), ["Thermax wins boiler order"]);
+  assert.equal(second[0].sectorSlug, "elsewhere");
 });

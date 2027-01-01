@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// The project's own Vercel addresses, which serve this same site. Named one by one: staging, previews
+// and each deployment's own address (the scheduled jobs call that one) also end in vercel.app.
+const LIVE = "https://nextresearchapp.in";
+const OLD_HOSTS = ["next-research-blue.vercel.app", "next-research-next-research.vercel.app"];
+
 const nextConfig: NextConfig = {
   // AVIF first (smaller than WebP for the map pictures), WebP for browsers without it.
   images: { formats: ["image/avif", "image/webp"] },
@@ -13,6 +18,14 @@ const nextConfig: NextConfig = {
   // the business over (railways keyAliases), so old search results and links still land.
   async redirects() {
     return [
+      // One site, one address: crawlers were reading every page again on the old ones. The API and a
+      // page's own files stay, so a page already open there keeps working.
+      ...OLD_HOSTS.map((value) => ({
+        source: "/:path((?!api/|_next/).*)",
+        has: [{ type: "host" as const, value }],
+        destination: `${LIVE}/:path`,
+        permanent: true,
+      })),
       { source: "/company/stoneindia/:rest*", destination: "/company/jwl", permanent: true },
       // Renamed or re-listed: LTIMindtree is LTM, Tata Motors' cars are TMPV after the demerger,
       // Barbeque-Nation is United Foodbrands (UFBL), and Orkla India trades as ORKLAINDIA.

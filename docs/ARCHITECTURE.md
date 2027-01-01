@@ -158,8 +158,10 @@ Trendlyne ids), its `KpiSnapshot`s (one per refresh day) and its `FinancialSnaps
   before the first run; with no runs at all, the latest). `rows.ts` converts rows <->
   `SupplierFinancials`; `trading-day.ts` holds the pure date rules (tested).
 - `load.ts` (server) - `ensureFinancials()` reads that published table through `unstable_cache`
-  (tag `financials`, shared by all instances, re-read in the background after 15 minutes) and
-  installs it. A ticker the content names but the table lacks stays blank and is logged (and fails
+  (tag `financials`, shared by all instances, kept until the figures change) and installs it. Every
+  call also reads the table's *marker* (`marker.ts`, a hash of what the query reads) under the same
+  tag: that links a cached page to the figures even on a server that already holds them, and makes a
+  server holding the last ones load again at once. See "When cached pages are rebuilt" below. A ticker the content names but the table lacks stays blank and is logged (and fails
   `financials.test.ts`), rather than taking pages down. **Every page, route handler, OG image and
   the sitemap awaits it first**, including `generateMetadata` / `generateStaticParams` that read
   sectors. Inside the Next server, `listSectors()`, `getSector()` and `findSupplierByTicker()`
@@ -172,6 +174,21 @@ Trendlyne ids), its `KpiSnapshot`s (one per refresh day) and its `FinancialSnaps
   refresh; `auto.ts` (app only) triggers it; `write.ts` writes one company in one transaction
   (retried whole on a dropped connection), so a crash never leaves half a company.
 - Tests that check real figures read the table from `DATABASE_URL` (`test-db.ts`), read-only.
+
+**When cached pages are rebuilt.** When their data changes, not on a short clock: each rebuild costs
+server time, transfer and a cache write, and there are about 1,500 pages.
+- The jobs that write figures expire the `financials` tag (prices, company refresh).
+- `/api/data/check` (every 15 minutes, `src/lib/data-check.ts`) compares the database with what the
+  site is showing and expires `financials` or `ipo-live` when they differ: figures corrected by a
+  script, the nightly IPO facts. Scripts need do nothing.
+- The pages' own clock (`export const revalidate = 43200`, `src/lib/backstop.ts`) is a 12-hour
+  backstop. A page that shows something the clock itself changes (the day's edition, IPO status) keeps
+  900; `src/app/page-timers.test.ts` lists them.
+- A page that goes out with something missing because a read failed calls `rebuildSoon()`, so it is
+  rebuilt in 15 minutes instead of standing until the next change.
+- Crons run on production only, so staging and previews re-read the tables every 15 minutes.
+- Never call `revalidatePath("/", "layout")` for a change to one reader: it rebuilds every page for
+  everyone. Use `refresh()` in the server action.
 
 **Automatic refresh (since 23 Oct 2026).** Figures for NSE trading day D are due from 18:30 IST on
 D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's list each December).
@@ -195,7 +212,7 @@ D (weekends and the NSE holidays in `trading-day.ts` skipped; add next year's li
   again moves behind the mark; the mark is dropped when the run is decided.
 - *Publish:* when every company has been tried and the retry pass is done, the run is marked
   `PUBLISHED` and the `financials` tag is expired, so the whole site moves to D in one step (from a
-  prerender, where Next refuses that, the 15-minute clock picks it up). A company Screener could not
+  prerender, where Next refuses that, the data check expires it within 15 minutes). A company Screener could not
   read (DIGIFIBRE) keeps its previous snapshot and its own date. More than max(5, 5%) misses and the
   run is marked `FAILED` instead: the site stays on the last published date and the next day retries.
 - *Check before publishing* (`sanity.ts`): the run's key ratios against the last published run's. A
@@ -368,6 +385,7 @@ Vercel Cron runs on production deployments only, on UTC schedules (IST = UTC+5:3
 | --- | --- | --- | --- |
 | 07:30 | 02:00 | `/api/brief/build` | the morning brief's market part for the latest close |
 | 08:00, 08:15 | 02:30, 02:45 | `/api/brief/send` | sends it; the second run retries anyone left out |
+| every 15 min, every day | :08 :23 :39 :53 | `/api/data/check` | expires cached pages whose figures or IPO facts changed in the database |
 | 09:00 | 03:30 | `/api/ops/health` | data health check (below) |
 | 15:45, 15:55, 16:05 | 10:15, 10:25, 10:35 | `/api/prices/indices` | the indices' close into the price store, ahead of the stocks |
 | 16:02-20:02 every 30 min, 21:02, 23:02 | 10:32-14:32, 15:32, 17:32 | `/api/flows/refresh` | FII/DII cash, OI, deals, NSDL reports |
@@ -479,6 +497,7 @@ after checking no watchlist references it (children cascade).
 | `/api/watchlist` | route | GET (returns `signedIn`, always 200) / POST / DELETE; the heart checks GET first so signed-out taps show the prompt without a 401 |
 | `/api/landing/refresh` | route | Vercel Cron (CRON_SECRET), 17:15 IST weekdays (backup 20:15): works out the landing page's per-stock figures (top movers, the watchlist strip; `lib/landing/market-data.ts`) so the day's first visitor gets them at once. `LANDING_AUTO_REFRESH=0` turns it off |
 | `/api/flows/refresh` | route | Vercel Cron (CRON_SECRET): collects the day's FII/DII cash, participant OI, bulk/block deals and new NSDL fortnights |
+| `/api/data/check` | route | Vercel Cron (CRON_SECRET), every 15 minutes: expires the cached pages whose data changed (see Company figures) |
 | `/api/ops/health` | route | Vercel Cron (CRON_SECRET), 09:00 and 21:30 IST weekdays: data freshness check, 503 and an email to `OPS_ALERT_EMAIL` when stale (see Cron jobs) |
 
 ## Frontend structure

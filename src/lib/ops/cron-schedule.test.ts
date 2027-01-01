@@ -67,6 +67,14 @@ test("flows: every half hour from 16:02 to 20:02 IST, then 21:02 and 23:02 (two 
   assert.equal(slots.filter((s) => s >= 16 * 60 && s <= 20 * 60 + 2).length, 9);
 });
 
+test("the data check runs about every 15 minutes, day and night, every day", () => {
+  const slots = istSlots("/api/data/check");
+  const gaps = slots.map((s, i) => (slots[(i + 1) % slots.length] - s + 1440) % 1440);
+  assert.equal(slots.length, 96);
+  assert.ok(Math.max(...gaps) <= 16, String(Math.max(...gaps)));
+  assert.ok(crons.filter((c) => c.path === "/api/data/check").every((c) => c.schedule.endsWith("* * *")));
+});
+
 test("no two jobs start on the same minute", () => {
   const seen = new Map<string, string>();
   for (const c of crons) {

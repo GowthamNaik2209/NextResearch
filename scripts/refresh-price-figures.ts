@@ -8,7 +8,7 @@
 //                                                              one whose price run isn't finished yet
 //
 // Writes go to DATABASE_URL (.env); the run prints which database first. The site's company table
-// picks the new day up within its 15-minute refresh (a cron run expires it at once).
+// picks the new day up within about 15 minutes (the data check; a cron run expires it at once).
 import "dotenv/config";
 import { figuresDay, refreshPriceFigures } from "../src/lib/prices/figures-refresh";
 import { databaseLabel, scriptPrisma } from "./db";
