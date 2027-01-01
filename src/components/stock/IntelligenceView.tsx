@@ -234,7 +234,7 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
   return (
     <Panel
       title="Who's buying"
-      info="Foreign (FII) and domestic institutional (DII) holdings, the promoters' stake and the public's (retail and others) from each quarter's shareholding filing, with the change from the quarter before. Below: this stock's FII and DII bulk and block deals in the last year. NSE doesn't say who a client is, so the side is read from the fund's name."
+      info="Foreign (FII) and domestic institutional (DII) holdings, the promoters' stake and the public's (retail and others) from each quarter's shareholding filing, with the change from the quarter before. Below: this stock's FII and DII bulk and block deals on NSE in the last year, of ₹1 crore or more. NSE lists a client's trades as a bulk deal when they pass 0.5% of the company's shares in a day. New shares issued to investors never show there, and they lower everyone else's percentage without anyone selling. NSE doesn't say who a client is, so the side is read from the fund's name."
     >
       {stakes && (
         <>
@@ -254,7 +254,11 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
       <div className={stakes ? "mt-4 border-t border-line pt-3" : ""}>
         <h4 className="mb-1.5 text-sm font-semibold text-ink">Bulk and block deals, last 12 months</h4>
         {deals.length === 0 ? (
-          <p className="text-sm text-ink-soft">No FII or DII bulk or block deals in this stock in the last year.</p>
+          <p className="text-sm text-ink-soft">
+            NSE lists no FII or DII bulk or block deals in this stock in the last year.
+            {/* The stakes above can move a lot with nothing here, which reads as missing data (owner, 1 Jan 2027). */}
+            {stakes && " The holdings above can still change without one: when the company issues new shares to investors, or through purchases too small for NSE to list."}
+          </p>
         ) : (
           <>
             <ul className="divide-y divide-line">

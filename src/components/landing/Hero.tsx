@@ -10,7 +10,8 @@ const rise = (delay: string) => ({ "--op-d": delay }) as CSSProperties;
 
 /**
  * The top of the home page, on the deep green band: the question, what the site does in one line, the
- * way in, the search box (names, or a question for NextResearch Intel Beta) and a look at a 3D map. `slug` is the industry "Explore an industry" opens.
+ * way in, the search box (names, or a question for NextResearch Intel Beta) and, from tablets up, a look at a 3D map
+ * (phones go straight on to "What you can do here", which shows the same kind of picture). `slug` is the industry "Explore an industry" opens.
  */
 export function Hero({ slug }: { slug: string }) {
   return (
@@ -46,7 +47,7 @@ export function Hero({ slug }: { slug: string }) {
             <HeroSearch onDeep />
           </div>
         </div>
-        <div style={rise(".25s")} className={`${OPENING_RISE} min-w-0`}>
+        <div style={rise(".25s")} className={`${OPENING_RISE} min-w-0 max-md:hidden`}>
           <HeroMaps />
         </div>
       </div>

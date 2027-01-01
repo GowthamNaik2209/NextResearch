@@ -10,6 +10,7 @@ import { cached, peekCached } from "@/lib/live/cache";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
 import { classifyParty } from "./parties";
 import { monthsBefore, periodMonths, periodStart, type Period } from "./periods";
+import { symbolsFor, underTickers } from "./symbols";
 import type { DealKind, DealSide, PartyType } from "./types";
 
 const TTL_MS = 10 * 60_000;
@@ -467,12 +468,7 @@ export function institutionalDeals(rows: StoredDealRow[]): DealView[] {
 
 async function loadDeals(): Promise<DealView[] | null> {
   const tickers = listCompanyMetrics().map((c) => c.ticker);
-  const rows = await prisma.bulkDeal.findMany({
-    where: { day: { gte: new Date(Date.now() - (5 * 366 + 10) * DAY_MS) }, symbol: { in: tickers } },
-    orderBy: DEAL_ORDER,
-    select: DEAL_SELECT,
-  });
-  return institutionalDeals(rows);
+  return dealsOf(tickers, new Date(Date.now() - (5 * 366 + 10) * DAY_MS));
 }
 
 /** One stock's FII / DII deals since `from`, newest first, read for it alone (the stock pop-up's Intelligence tab). */
@@ -480,11 +476,11 @@ export const dealsFor = (ticker: string, from: Date): Promise<DealView[]> => dea
 
 async function dealsOf(tickers: string[], from: Date): Promise<DealView[]> {
   const rows = await prisma.bulkDeal.findMany({
-    where: { symbol: { in: tickers }, day: { gte: from } },
+    where: { symbol: { in: symbolsFor(tickers) }, day: { gte: from } },
     orderBy: DEAL_ORDER,
     select: DEAL_SELECT,
   });
-  return institutionalDeals(rows);
+  return institutionalDeals(underTickers(rows, tickers));
 }
 
 // NSE sometimes ends a name with a stray full stop ("KOTAK MAHINDRA MUTUAL FUND ."); an abbreviation's
@@ -501,7 +497,7 @@ const sharedDeals = unstable_cache(
     if (!all) throw new Error("flows: no deals stored");
     return all.map((d) => [d.day.toISOString(), d.kind, d.ticker, d.client, d.party, d.side, d.quantity, d.price, d.valueCr]);
   },
-  ["flows-deals-v1"],
+  ["flows-deals-v2"],
   { revalidate: 60 * 60, tags: [FLOWS_TAG] },
 );
 const readDeals = (): Promise<DealView[] | null> =>
@@ -510,7 +506,7 @@ const readDeals = (): Promise<DealView[] | null> =>
     (e: unknown) => (noNextCache(e) ? loadDeals() : Promise.reject(e)),
   );
 
-const DEALS_KEY = "flows:deals:v4";
+const DEALS_KEY = "flows:deals:v5";
 const deals = () => cached(DEALS_KEY, TTL_MS, readDeals);
 
 /** Every stored FII / DII bulk and block deal in covered companies, newest first (the morning brief's watchlist deals), or null. */
