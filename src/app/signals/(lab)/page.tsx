@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ensureFinancials } from "@/lib/financials/load";
+import { isMixTarget, mixOf, picksOf, whereOf } from "@/lib/mix/mix";
 import { decodeStrategy, DEFAULT_STRATEGY } from "@/lib/signals/strategy";
 import { listSaved, type SavedSignal } from "@/lib/signals/saved";
 import { listTargets, resolveTarget, type Scope } from "@/lib/signals/targets";
@@ -30,8 +31,10 @@ export const metadata = { title: "Strategy tester", robots: { index: false, foll
 
 const DEFAULT_TICKER = "BEL";
 
-export default async function SignalsPage({ searchParams }: { searchParams: Promise<{ t?: string; b?: string; s?: string; from?: string }> }) {
-  const { t, b, s, from } = await searchParams;
+export default async function SignalsPage({ searchParams }: { searchParams: Promise<Record<"t" | "b" | "s" | "from", string | string[] | undefined>> }) {
+  // A parameter given twice counts once.
+  const sp = await searchParams;
+  const [t, b, s, from] = [sp.t, sp.b, sp.s, sp.from].map((v) => (Array.isArray(v) ? v[0] : v));
   const user = await getCurrentUser();
   if (!user) {
     if (!t && !b && !s && !from) return <SignedOut />;
@@ -44,8 +47,13 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
   // Saved signals are a nice-to-have on this page: if they can't load, it still works without them.
   const [choices, saved] = await Promise.all([listTargets(user.id), listSaved(user.id).catch((e): SavedSignal[] => (console.error("signals: saved read failed", e), []))]);
 
-  const asked: { scope: Scope; target: string } | null = t ? { scope: "stock", target: t } : b ? { scope: "basket", target: b } : null;
-  const target = asked ? await resolveTarget(asked.scope, asked.target, user.id).catch(() => null) : null;
+  // A mix's link ("b=mix:...") with one pick left opens as that pick where the menus have it. One that
+  // can't run (over 75 stocks together, or a basket that is gone) still opens, so the picks can be taken
+  // off: the run says what is wrong.
+  const mix = !t && b && isMixTarget(b) ? whereOf(picksOf({ scope: "basket", target: b })) : null;
+  const asked: { scope: Scope; target: string } | null = t ? { scope: "stock", target: t } : b ? (mix ?? { scope: "basket", target: b }) : null;
+  const plain = asked && !isMixTarget(asked.target) ? await resolveTarget(asked.scope, asked.target, user.id).catch(() => null) : null;
+  const target = plain ?? (mix ? { scope: "basket" as const, target: isMixTarget(mix.target) ? mix.target : mixOf(picksOf(mix)).target } : null);
   const resume = !target && !asked ? (saved[0] ?? null) : null;
   const where = target ? { scope: target.scope, target: target.target } : resume ? { scope: resume.scope, target: resume.target } : { scope: "stock" as const, target: choices.stocks.find((x) => x.ticker === DEFAULT_TICKER)?.ticker ?? choices.stocks[0].ticker };
   const mine = saved.find((x) => x.scope === where.scope && x.target === where.target);
@@ -75,10 +83,10 @@ export default async function SignalsPage({ searchParams }: { searchParams: Prom
             {/* The tester puts its Download PDF button here once it is running (SignalLab). */}
             <div id="signal-tools" className="flex min-h-8 items-center gap-2 sm:pt-1.5" />
           </div>
-          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock or a basket.</p>
+          <p className="max-w-3xl text-base text-ink-soft">Test entry and exit rules on a stock, a basket, or several put together.</p>
         </header>
         <SignalsGate>
-          <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target} siteUrl={SITE_URL} />
+          <SignalLab key={`${where.scope}:${where.target}:${back}`} choices={choices} initial={where} initialStrategy={strategy} initialSaved={saved} notFound={asked && !target ? asked.target : null} locked={!!back && !!target && !isMixTarget(where.target)} siteUrl={SITE_URL} />
         </SignalsGate>
       </main>
       <SiteFooter />
@@ -100,7 +108,7 @@ function SignedOut() {
           <p className="text-pretty text-[17px] leading-normal text-ink-soft sm:text-[19px]">See how entry and exit rules would have done on past prices, against simply holding.</p>
         </header>
         <div className="flex max-w-[680px] flex-col gap-3 border-t border-ink pt-6 text-[17px] leading-relaxed text-ink">
-          <p>Choose a covered stock, an industry or your own basket. Start from a ready-made idea or set your own rules, such as getting in when the price crosses above its 200-day average.</p>
+          <p>Choose a covered stock, an industry or your own basket, or add them together in one test. Start from a ready-made idea or set your own rules, such as getting in when the price crosses above its 200-day average.</p>
           <p>You see every trade, the largest fall and how the rules compared with holding. Save them, and turn on email alerts to hear when they are met.</p>
           <p className="text-[15px] text-ink-soft">
             Past results don&rsquo;t say what comes next. This is for research, not investment advice.<span className="sm:hidden"> The tester works on a tablet or computer for now.</span>

@@ -40,6 +40,8 @@ export type EventParams = {
   pro_table_export: { sector: string; rows: number; cols: number };
   /** Stocks ticked in a Pro table opened as a new basket. */
   pro_table_basket: { sector: string; stocks: number };
+  /** Something put beside what a Pro table or the Strategy tester is open on ("+ Add"): `kind` industry, stock, basket or watchlist; `picks` how many are together then. */
+  mix_add: { tool: "pro" | "test"; kind: string; picks: number };
   open_report: { sector: string };
   open_ipo_deck: { ipo: string };
   /** The stock pop-up opened (any page). */

@@ -360,6 +360,11 @@ migration and the data copy together: with `tracked` rows missing, the table rea
   table built from the company table, the price store, the signals engine's readings and
   shareholding, cached per industry per trading day; each user's picked columns and sort are kept in
   `ProTablePref`.
+- **Mixes** (`src/lib/mix/`, `src/components/mix/`): "+ Add" in Pro tables and the Strategy tester puts
+  industries, policies, indices, single stocks, the reader's baskets and their watchlist together. The
+  picks live in the link only (`/pro-tables/compare?mix=...`, `/signals?b=mix:...`). `/api/pro-tables/mix`
+  joins the industries' own tables with the other companies, each once, read as its main industry has it
+  (`lib/protables/mix.ts`), up to 150. `/api/picks/covered` and `/api/picks/mine` fill the picker.
 - **Follows** (`src/lib/follows.ts`, `/api/follows`): the industries, policies and indices a user
   follows (`IndustryFollow`); their headlines show on `/watchlist` beside the saved stocks' news.
 - **NextResearch Intel** (shown as "NextResearch Intel Beta" while in testing; the stock pop-up's Intel tab is stored data, not this; `src/lib/assistant/`, `components/assistant/`, `/api/assistant`): each page has
@@ -492,7 +497,8 @@ after checking no watchlist references it (children cascade).
 | `/company/[slug]`, `/companies` | server | One indexable page per listed company; A-Z list |
 | `/updates`, `/docs`, `/docs/[slug]` | server | Live news feed with tone lights (industry dropdown `?sector=`, tone filter `?tone=pos\|neg\|neu`) and the FII / DII view (`?view=flows`); Analysis (nav label; route stays `/docs`): Reports view = 10-slide research deck per sector in a pop-up (`?report=<slug>` opens one); Charts view = `IndustryChartsView` (the industry basket's `BasketDetail`: its stocks vs the industry index and Nifty 50, rebased to % change; loaded only when opened) (`?view=charts&sector=<slug>`) |
 | `/ipos` | server | Upcoming-IPO decks (`?ipo=<slug>` opens one; also works on `/` and `/docs`) |
-| `/pro-tables` | server | Picks an industry, policy or index and opens its Pro table over that industry's page (`components/protables/IndustryFinder`, list from `lib/protables/finder.ts`) |
+| `/pro-tables` | server | Picks an industry, policy or index and opens its Pro table over that industry's page (`components/protables/IndustryFinder`, list from `lib/protables/finder.ts`); a stock or one of the reader's baskets opens on the page below |
+| `/pro-tables/compare` | static | One Pro table over several picks (`?mix=`), read in the browser; kept out of search |
 | `/connections` | server | Companies present in 2+ supply chains, ranked by footprint (`sector-content/exposure.ts`) |
 | `/watchlist` | server | Auth required; rows open the stock pop-up |
 | `/login`, `/signup`, `/auth/callback` | server | Supabase auth |

@@ -5,7 +5,7 @@
 // so those metric ids are absent here. Needs `await ensureFinancials()` and `await ensureRiskStats()`
 // first (the caller's job).
 import { EXPOSURE_STRENGTH_LABEL, EXPOSURE_TYPE_LABEL, getSector, parseCrore, type SupplierFinancials } from "@/lib/sector-content";
-import { sectorCompanies } from "@/lib/sector-content/companies";
+import { companySlug, getCompanyPage, primaryIndustry, sectorCompanies } from "@/lib/sector-content/companies";
 import { companyRoceMeaningful } from "@/lib/sector-content/insights";
 import { isReit } from "@/components/stock/merge";
 import { memoByFinancials } from "@/lib/financials/store";
@@ -315,3 +315,39 @@ export function proTableCompanies(slug: string): ProRow[] | null {
   return out;
 }
 
+/** The page that best describes a company: its main industry, or the policy or index it is covered through. */
+export function mainSector(ticker: string): ReturnType<typeof getSector> {
+  const page = getCompanyPage(companySlug(ticker));
+  return page ? getSector(primaryIndustry(page).sectorSlug) : null;
+}
+
+/**
+ * Companies picked one by one or from several pages (a mix, ./mix.ts), each as a row from its own main
+ * industry: that industry's name in `industry`, and the layer, exposure and strength it has there. A
+ * company covered only through a policy or an index has no industry. Unknown tickers are left out.
+ */
+export function homeRows(tickers: string[]): ProRow[] {
+  const idx = indexByTicker();
+  const bySector = new Map<string, Map<string, ReturnType<typeof sectorCompanies>[number]>>();
+  const out: ProRow[] = [];
+  for (const t of tickers) {
+    const sector = mainSector(t);
+    if (!sector) continue;
+    let here = bySector.get(sector.slug);
+    if (!here) {
+      here = new Map();
+      for (const c of sectorCompanies(sector)) {
+        const ticker = c.supplier.listed ? c.supplier.f?.ticker : undefined;
+        if (ticker && !here.has(ticker)) here.set(ticker, c);
+      }
+      bySector.set(sector.slug, here);
+    }
+    const c = here.get(t);
+    if (!c?.supplier.f) continue;
+    const row = buildRow(c, c.supplier.f, idx.get(t));
+    row.values.industry = sector.category ? null : sector.name;
+    if (sector.category) row.why.industry = "Covered through a policy or an index only";
+    out.push(row);
+  }
+  return out;
+}

@@ -3,6 +3,7 @@
 // weighting, never rebalanced), with each stock's key readings for the heatmap. Server only: it
 // reads the price store. Throws PanelPending or StoreUnreadable for the route to word.
 import { basketStock } from "@/lib/baskets/industry";
+import type { MixPick } from "@/lib/mix/note";
 import { MARKET } from "@/lib/baskets/projection";
 import { loadBasket } from "./data";
 import { METRIC_BY_ID } from "./metrics";
@@ -28,6 +29,8 @@ export type BasketAnswer = {
   heat: { ticker: string; readings: Reading[] }[];
   skipped: { ticker: string; why: string }[];
   missing: string[];
+  /** A mix: what each of its picks turned out to be (the route adds it). */
+  picks?: MixPick[];
 };
 
 export async function basketAnswer(target: Target, strategy: Strategy): Promise<{ ok: true; body: BasketAnswer } | { ok: false; status: number; error: string }> {

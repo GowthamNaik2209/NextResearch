@@ -3,6 +3,7 @@
 import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ProTablesView } from "@/components/protables/ProTablesView";
 import { viewUrl } from "@/components/charts/industry-view-url";
+import { headerHeight, subscribeResize } from "@/lib/header-height";
 
 // The industry page's listed companies. The table itself is drawn on the server (`children`): its
 // first rows show, the rest carry data-extra and stay hidden until "See all". "See all" swaps the
@@ -10,13 +11,6 @@ import { viewUrl } from "@/components/charts/industry-view-url";
 // sortable), which is only loaded then. An industry with no Pro table shows every row of the same
 // table instead. From tablet width the Pro table sits in a box of its own height that scrolls both
 // ways; on a phone it runs down the page, its heading row stopping under the site header.
-
-// The site header's height: where the phone table's heading row stops.
-function subscribeResize(onChange: () => void) {
-  window.addEventListener("resize", onChange);
-  return () => window.removeEventListener("resize", onChange);
-}
-const headerHeight = () => document.querySelector<HTMLElement>("header[data-hue]")?.offsetHeight ?? 0;
 
 const H2 = "font-display text-[28px] leading-[1.1] font-semibold tracking-tight text-ink sm:text-[38px]";
 const LINK = "min-h-11 font-semibold underline decoration-1 underline-offset-4 hover:text-accent";

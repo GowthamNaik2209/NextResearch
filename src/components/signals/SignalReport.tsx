@@ -1,5 +1,6 @@
 "use client";
 
+import { isMixTarget } from "@/lib/mix/mix";
 import { createPortal } from "react-dom";
 import { FEW_TRADES, type Figures, type Trade } from "@/lib/signals/engine";
 import { describeStrategy, verdict } from "@/lib/signals/describe";
@@ -237,7 +238,7 @@ export function ReportBody({ answer, strategy, printedOn, siteUrl, search }: Rep
                     <td className="sr-key">Weighting</td>
                     <td>
                       {SCHEME_SHORT[basket.weighting]}
-                      {basket.weighting === basket.savedWeighting ? (basket.target.startsWith("industry:") ? " (the industry basket's)" : " (saved with the basket)") : ""}
+                      {basket.weighting === basket.savedWeighting && !isMixTarget(basket.target) ? (basket.target.startsWith("industry:") ? " (the industry basket's)" : " (saved with the basket)") : ""}
                     </td>
                   </tr>
                   <tr>

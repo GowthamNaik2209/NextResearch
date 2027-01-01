@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logout, updateDisplayName } from "@/app/auth/actions";
 import { forgetFollows } from "@/components/FollowIndustryButton";
+import { forgetReader } from "@/lib/on-sign-out";
 import { ThemeToggle } from "./ThemeToggle";
 import { ACCOUNT_MENU_EVENT, ShortcutLink, useShortcutHint, withHint } from "./KeyboardShortcuts";
 import { fetchAccess } from "@/lib/plan-client";
@@ -224,6 +225,7 @@ async function saveName(formData: FormData) {
 
 function signOut() {
   forgetFollows();
+  forgetReader();
   // After the submit has dispatched the action: this swaps the menu (and its form) for the
   // signed-out one. The server clears the cookie and sends the visitor home.
   window.setTimeout(markSignedOut, 0);

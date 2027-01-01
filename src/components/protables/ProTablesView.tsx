@@ -2,19 +2,25 @@
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { track } from "@/lib/analytics";
 import { MAX_BASKET_STOCKS } from "@/lib/baskets/limits";
 import { ProTag } from "@/components/ProTag";
 import { mayUsePro } from "@/lib/plan-client";
 import { proNeeded } from "@/lib/plans";
 import { buildXlsx } from "@/lib/xlsx";
-import { PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
-import { DEFAULT_PREF, applyTable, layerRows, nextProSort, phonePref, type ProPref, type ProTableData } from "@/lib/protables/state";
+import { formatMix, isPersonal, mixHref } from "@/lib/mix/mix";
+import { AddPicks, MixBar } from "@/components/mix/AddPicks";
+import { sortRows } from "@/lib/sort-rows";
+import { INDUSTRY_COLUMN, PRO_GROUPS, PRO_METRICS, PRO_METRIC_BY_ID, type ProMetric } from "@/lib/protables/catalogue";
+import { DEFAULT_PREF, applyTable, layerRows, nextProSort, phonePref, type ProPref, type ProSort, type ProTableData } from "@/lib/protables/state";
 import { formatCell } from "@/lib/protables/format";
 import { asOfLine, hasProjection, proTableFileName, proTableSheets } from "@/lib/protables/workbook";
 import { useProPref } from "@/lib/protables/pref-store";
 import { PROJECTION_DISCLAIMER } from "@/components/baskets/projection-view";
 import { StockLink } from "@/components/stock/StockLink";
+import { onSignOut } from "@/lib/on-sign-out";
+import { pickNotes, type MixPick } from "@/lib/mix/note";
 import { ProChips } from "./ProChips";
 import { ProMetricPicker } from "./ProMetricPicker";
 import { ProPhoneTable } from "./ProPhoneTable";
@@ -27,6 +33,9 @@ import { ProPhoneTable } from "./ProPhoneTable";
 // price statistics can still be in the works for a few minutes) it keeps asking once a minute, for up to 15 minutes. Chips and
 // sort are the visitor's one set (pref-store), so switching industry keeps them. With `layer` (the 3D
 // map's Compare companies) the table holds only that layer's companies, with their exposure there.
+// With `mix` (the picks put together with "+ Add", lib/mix; the page /pro-tables/compare) it holds the
+// companies of every pick from /api/pro-tables/mix, with an Industry column first; picks are added and
+// taken off above the table, and while the new table is read the last one stays, dimmed.
 // On a phone the same table is laid out for a narrow screen (ProPhoneTable): the page scrolls up and
 // down, the columns scroll sideways, the chips sit behind a Columns button, and a reader who has not
 // changed their set starts with four columns (phonePref).
@@ -39,25 +48,42 @@ function subscribePhone(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-const cache = new Map<string, ProTableData>();
+type Table = ProTableData & { picks?: MixPick[] };
+/** What is asked for: its key in the cache and its address. fresh: ask again even when a whole answer is held (the reader's own basket may have changed). */
+type Source = { key: string; url: string; fresh: boolean };
+
+const cache = new Map<string, Table>();
+// A mix can hold the reader's own baskets or watchlist: dropped at log-out, with any answer still on its way.
+let visit = 0;
+onSignOut(() => {
+  visit++;
+  for (const key of [...cache.keys()]) if (key.startsWith("mix|")) cache.delete(key);
+});
 const RETRY_MS = 10_000;
 const MAX_FLAT = 3;
 // Past MAX_FLAT asks with nothing new: once a minute, up to 15 more asks.
 const SLOW_RETRY_MS = 60_000;
 const MAX_SLOW = 15;
 
-type Fail = "missing" | "failed";
-type Got = { slug: string; reload: number; data: ProTableData | null; fail: Fail | null; asking: boolean };
+/** TooMany: the picks hold more companies than a table of several takes. */
+type TooMany = { error: string; picks: MixPick[] };
+type Fail = "missing" | "failed" | TooMany;
+type Got = { key: string; reload: number; data: Table | null; fail: Fail | null; asking: boolean };
 
-async function fetchPro(slug: string, attempt: number): Promise<ProTableData | Fail> {
+const isTable = (d: Table | Fail): d is Table => typeof d === "object" && "rows" in d;
+
+async function fetchPro({ key, url }: Source, attempt: number): Promise<Table | Fail> {
+  const asked = visit;
   try {
     // A retry carries its count so a shared cache's copy of the part-loaded answer isn't served again.
-    const r = await fetch(`/api/industry/${encodeURIComponent(slug)}/pro${attempt ? `?try=${attempt}` : ""}`);
+    const r = await fetch(attempt ? `${url}${url.includes("?") ? "&" : "?"}try=${attempt}` : url);
     if (r.status === 404) return "missing";
+    if (r.status === 422) return (await r.json()) as TooMany;
     if (!r.ok) return "failed";
-    const d = (await r.json()) as ProTableData;
+    const d = (await r.json()) as Table;
     if (!d || !Array.isArray(d.rows) || !Array.isArray(d.pending)) return "failed";
-    cache.set(slug, d);
+    if (asked !== visit) return "failed";
+    cache.set(key, d);
     return d;
   } catch {
     return "failed";
@@ -70,42 +96,43 @@ const progressOf = (d: ProTableData) => ({
   blanks: d.rows.reduce((n, r) => n + Object.values(r.values).filter((v) => v == null).length, 0),
 });
 
-function useProTable(slug: string, reload: number): Got {
+function useProTable(source: Source, reload: number): Got {
+  const { key, url, fresh } = source;
   const [got, setGot] = useState<Got | null>(null);
   useEffect(() => {
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const cached = cache.get(slug);
-    if (cached && !cached.partial) return;
+    const cached = cache.get(key);
+    if (cached && !cached.partial && !fresh) return;
     let last = cached ? progressOf(cached) : null;
     let flat = 0;
     const ask = (attempt: number) => {
-      void fetchPro(slug, attempt).then((d) => {
+      void fetchPro({ key, url, fresh }, attempt).then((d) => {
         if (!live) return;
-        if (typeof d === "string") {
-          if (!cache.has(slug)) return setGot({ slug, reload, data: null, fail: d, asking: false });
+        if (!isTable(d)) {
+          if (!cache.has(key) || typeof d === "object") return setGot({ key, reload, data: null, fail: d, asking: false });
           flat++;
         } else {
           const p = progressOf(d);
           flat = last && p.pending >= last.pending && p.blanks >= last.blanks ? flat + 1 : 0;
           last = p;
         }
-        const data = cache.get(slug)!;
+        const data = cache.get(key)!;
         const asking = data.partial && flat < MAX_FLAT + MAX_SLOW;
-        setGot({ slug, reload, data, fail: null, asking });
+        setGot({ key, reload, data, fail: null, asking });
         if (asking) timer = setTimeout(() => ask(attempt + 1), flat < MAX_FLAT ? RETRY_MS : SLOW_RETRY_MS);
       });
     };
-    ask(cached ? 1 : 0);
+    ask(cached?.partial ? 1 : 0);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [slug, reload]);
-  // Until this industry's (or this try's) first answer: what the page visit already holds, if anything.
-  if (got?.slug === slug && got.reload === reload) return got;
-  const data = cache.get(slug) ?? null;
-  return { slug, reload, data, fail: null, asking: !data || data.partial };
+  }, [key, url, fresh, reload]);
+  // Until this table's (or this try's) first answer: what the page visit already holds, if anything.
+  if (got?.key === key && got.reload === reload) return got;
+  const data = cache.get(key) ?? null;
+  return { key, reload, data, fail: null, asking: !data || data.partial };
 }
 
 /** Metrics with no figure for any company here. Only from a complete answer: while part-loaded every metric stays pickable. */
@@ -132,6 +159,8 @@ export function ProTablesView({
   onWholeIndustry,
   allFirst = false,
   stickyTop = 0,
+  mix,
+  onMix,
 }: {
   slug: string;
   name: string;
@@ -141,13 +170,27 @@ export function ProTablesView({
   allFirst?: boolean;
   /** Phones: where the heading row stops as the page scrolls (the site header's height; 0 in the full-screen view). */
   stickyTop?: number;
+  /** The picks shown together, in place of one industry (`slug` is then "mix"), and what changing them does. */
+  mix?: string[];
+  onMix?: (picks: string[]) => void;
 }) {
   const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(PHONE_QUERY).matches, () => false);
   const [chipsOpen, setChipsOpen] = useState(false);
   const [saved, savePref] = useProPref();
   const [unfiltered, setUnfiltered] = useState(allFirst);
   const [reload, setReload] = useState(0);
-  const { data, fail, asking } = useProTable(slug, reload);
+  const router = useRouter();
+  const mixed = mix != null;
+  const key = mixed ? `mix|${formatMix(mix)}` : slug;
+  const url = mixed ? `/api/pro-tables/mix?${new URLSearchParams({ mix: formatMix(mix) })}` : `/api/industry/${encodeURIComponent(slug)}/pro`;
+  const now = useProTable({ key, url, fresh: mixed && isPersonal(mix) }, reload);
+  const { fail } = now;
+  // A pick added or taken off: the table that was showing stays until the new one is in.
+  const [held, setHeld] = useState<Table | null>(null);
+  if (mixed && now.data && now.data !== held) setHeld(now.data);
+  const waitingMix = mixed && !now.data && !fail && held != null;
+  const data = now.data ?? (waitingMix ? held : null);
+  const asking = now.asking && !waitingMix;
   // Until the reader changes something, a phone shows its own shorter starting set.
   const pref = useMemo(() => (phone && saved === DEFAULT_PREF ? phonePref(data?.rows ?? []) : saved), [phone, saved, data]);
   const setPref = (p: ProPref) => {
@@ -163,23 +206,32 @@ export function ProTablesView({
     const all = applyTable(inLayer.rows, { chips: pref.chips.filter((c) => !PRO_METRIC_BY_ID.get(c.id)?.pass), sort: pref.sort });
     return { ...t, rows: all.rows, leftOut: 0, noReading: 0, filters: [], waiting: t.filters };
   }, [inLayer, pref, unfiltered]);
-  const { rows, columns, filters, leftOut, noReading, waiting } = table;
+  const { columns: chosen, filters, leftOut, noReading, waiting } = table;
+  // A mix's Industry column isn't one of the reader's metrics, so sorting by it is kept here, not in their saved set.
+  const [byIndustry, setByIndustry] = useState<ProSort | null>(null);
+  const sort = mixed && byIndustry ? byIndustry : pref.sort;
+  const columns = useMemo(() => (mixed ? [INDUSTRY_COLUMN, ...chosen] : chosen), [mixed, chosen]);
+  const rows = useMemo(() => (sort.id === INDUSTRY_COLUMN.id ? sortRows(table.rows, sort, (r) => r.values.industry as string | null) : table.rows), [table, sort]);
   const [exporting, setExporting] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   // Create basket: tick boxes beside the names, then the new-basket page opens with the ticked stocks
   // (nothing is saved here; that page saves it). Kept per industry, so switching industry starts clean.
   const [pick, setPick] = useState<{ slug: string; tickers: string[] } | null>(null);
   const picking = pick?.slug === slug;
-  const picked = useMemo(() => new Set(picking ? pick!.tickers : []), [picking, pick]);
+  // In a mix the ticks outlive a change of picks, less the companies that went with one.
+  const picked = useMemo(() => {
+    const here = mixed ? new Set(inLayer.rows.map((r) => r.ticker)) : null;
+    return new Set(picking ? pick!.tickers.filter((t) => !here || here.has(t)) : []);
+  }, [picking, pick, mixed, inLayer]);
   const full = picked.size >= MAX_BASKET_STOCKS;
   const togglePick = (ticker: string) => {
     if (!picking) return;
-    if (picked.has(ticker)) setPick({ slug, tickers: pick!.tickers.filter((t) => t !== ticker) });
-    else if (!full) setPick({ slug, tickers: [...pick!.tickers, ticker] });
+    if (picked.has(ticker)) setPick({ slug, tickers: [...picked].filter((t) => t !== ticker) });
+    else if (!full) setPick({ slug, tickers: [...picked, ticker] });
   };
   // Every row showing, in the table's order, up to what a basket holds.
-  const pickShown = () => setPick({ slug, tickers: [...new Set([...(picking ? pick!.tickers : []), ...rows.map((r) => r.ticker)])].slice(0, MAX_BASKET_STOCKS) });
-  const basketHref = `/baskets/new?from=${encodeURIComponent(`pick:${[...picked].join(",")}`)}&src=${encodeURIComponent(slug)}`;
+  const pickShown = () => setPick({ slug, tickers: [...new Set([...picked, ...rows.map((r) => r.ticker)])].slice(0, MAX_BASKET_STOCKS) });
+  const basketHref = `/baskets/new?from=${encodeURIComponent(`pick:${[...picked].join(",")}`)}&src=${encodeURIComponent(mixed ? `mix:${formatMix(mix)}` : slug)}`;
 
   const download = async () => {
     if (!data || exporting) return;
@@ -205,11 +257,15 @@ export function ProTablesView({
     }
   };
 
-  const sortBy = (id: string) => setPref({ chips: pref.chips, sort: nextProSort(pref.sort, id) });
+  const sortBy = (id: string) => {
+    if (id === INDUSTRY_COLUMN.id) return setByIndustry(nextProSort(sort, id));
+    setByIndustry(null);
+    setPref({ chips: pref.chips, sort: nextProSort(sort, id) });
+  };
   const head = (id: string, label: string, opts: { m?: ProMetric; left?: boolean; sticky?: boolean }) => {
     // The arrow only on the column the rows are actually sorted by (none when it isn't shown).
-    const on = pref.sort.id === id;
-    const dir = pref.sort.desc ? "descending" : "ascending";
+    const on = sort.id === id;
+    const dir = sort.desc ? "descending" : "ascending";
     return (
       <th
         key={id}
@@ -229,15 +285,20 @@ export function ProTablesView({
           className={"block min-h-11 w-full px-3 py-1.5 leading-tight hover:text-ink " + (opts.left ? "text-left" : "text-right")}
         >
           {label}
-          {on && <span aria-hidden>{pref.sort.desc ? " ▼" : " ▲"}</span>}
-          {opts.m && <span className="block text-[13px] font-normal text-ink-soft">{GROUP_NAME.get(opts.m.group)}</span>}
+          {on && <span aria-hidden>{sort.desc ? " ▼" : " ▲"}</span>}
+          {opts.m && opts.m !== INDUSTRY_COLUMN && <span className="block text-[13px] font-normal text-ink-soft">{GROUP_NAME.get(opts.m.group)}</span>}
         </button>
       </th>
     );
   };
 
   const total = inLayer.rows.length;
-  const still = data?.partial
+  const tooMany = typeof fail === "object" ? fail : null;
+  const picks = (tooMany?.picks ?? now.data?.picks ?? held?.picks ?? []) as MixPick[];
+  const notes = pickNotes(tooMany?.picks ?? now.data?.picks ?? []);
+  const still = waitingMix
+    ? "Updating the table…"
+    : data?.partial
     ? asking
       ? data.pending.length
         ? `Still loading prices for ${plural(data.pending.length, "company", "companies")}…`
@@ -250,14 +311,32 @@ export function ProTablesView({
     // box takes the height left over, at least 260 px, and scrolls both ways itself, which keeps the
     // header row and the company column fixed.
     <div className={phone ? "flex flex-col gap-3" : "flex min-h-0 flex-1 flex-col gap-3"}>
+      {mixed && (
+        <div className="flex flex-col gap-1.5">
+          <MixBar tool="pro" lead="Comparing" picks={mix} names={new Map(picks.map((p) => [p.id, p.name]))} known={now.data?.rows.map((r) => r.ticker)} onChange={(p) => onMix?.(p)} />
+          {notes.map((n) => (
+            <p key={n} role="status" className="text-[13px] leading-snug text-ink-soft">
+              {n}
+            </p>
+          ))}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <ProMetricPicker pref={pref} onChange={setPref} none={none} className={BTN} />
         {phone && (
           <button type="button" aria-expanded={chipsOpen} aria-controls="pro-chips" onClick={() => setChipsOpen((o) => !o)} className={BTN}>
-            Columns ({columns.length})
+            Columns ({chosen.length})
           </button>
         )}
-        <button type="button" onClick={() => setPref(DEFAULT_PREF)} title="Back to the starting set of columns and sort" className={BTN}>
+        <button
+          type="button"
+          onClick={() => {
+            setByIndustry(null);
+            setPref(DEFAULT_PREF);
+          }}
+          title="Back to the starting set of columns and sort"
+          className={BTN}
+        >
           Reset
         </button>
         <span className="inline-flex items-center gap-1.5">
@@ -270,6 +349,9 @@ export function ProTablesView({
           <button type="button" onClick={() => setPick({ slug, tickers: [] })} title="Tick companies in the table, then open them as a new basket" className={BTN}>
             Create basket
           </button>
+        )}
+        {!mixed && !layer && data && total > 0 && (
+          <AddPicks tool="pro" current={[`industry:${slug}`]} known={data.rows.map((r) => r.ticker)} onAdd={(id) => router.push(mixHref([`industry:${slug}`, id]))} label="+ Add industry or stock" className={BTN} />
         )}
         {layer && onWholeIndustry && (
           <button type="button" onClick={onWholeIndustry} title={`Every listed covered company in ${name}`} className={BTN}>
@@ -369,7 +451,7 @@ export function ProTablesView({
             key={slug}
             rows={rows}
             columns={columns}
-            sort={pref.sort}
+            sort={sort}
             onSort={sortBy}
             stickyTop={stickyTop}
             pick={picking ? { picked, toggle: togglePick, full } : undefined}
@@ -379,10 +461,12 @@ export function ProTablesView({
       )}
       {/* Keyed by industry, so switching starts the box at the top left. */}
       {!(phone && data && total > 0) && (
-      <div key={slug} className={"relative border-b border-line bg-bg " + (phone ? "" : "min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain")}>
+      <div key={slug} aria-busy={waitingMix || undefined} className={(waitingMix ? "opacity-60 " : "") + "relative border-b border-line bg-bg " + (phone ? "" : "min-h-[260px] flex-1 basis-0 overflow-auto overscroll-contain")}>
         {!data ? (
           <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 p-6 text-center text-sm text-ink-soft">
-            {fail === "missing" ? (
+            {tooMany ? (
+              tooMany.error
+            ) : fail === "missing" ? (
               "There is no Pro table for this page."
             ) : fail ? (
               <>
@@ -392,12 +476,12 @@ export function ProTablesView({
                 </button>
               </>
             ) : (
-              `Loading ${name}’s covered companies…`
+              (mixed ? "Loading the companies…" : `Loading ${name}’s covered companies…`)
             )}
           </div>
         ) : total === 0 ? (
           <p className="p-6 text-center text-sm text-ink-soft">
-            {layer ? "No listed covered companies in this layer. Whole industry shows the rest." : "No listed covered companies in this industry yet."}
+            {mixed ? "None of these picks has a company to show. Add another above." : layer ? "No listed covered companies in this layer. Whole industry shows the rest." : "No listed covered companies in this industry yet."}
           </p>
         ) : (
           <table className="min-w-full border-separate border-spacing-0 text-sm">
@@ -441,8 +525,8 @@ export function ProTablesView({
                     return (
                       <td
                         key={m.id}
-                        title={v == null ? r.why[m.id] ?? "No figure" : flag ? `Note: ${flag}` : undefined}
-                        className={TD + (m.format === "text" ? "text-left " : "num text-right ") + (c.tone ? TONE[c.tone] : "")}
+                        title={v == null ? r.why[m.id] ?? "No figure" : flag ? `Note: ${flag}` : m === INDUSTRY_COLUMN ? String(v) : undefined}
+                        className={TD + (m.format === "text" ? "text-left " : "num text-right ") + (m === INDUSTRY_COLUMN ? "max-w-[220px] truncate " : "") + (c.tone ? TONE[c.tone] : "")}
                       >
                         {flag && (
                           <span aria-hidden className="mr-1 text-amber-ink">

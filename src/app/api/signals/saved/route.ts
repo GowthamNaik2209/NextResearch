@@ -5,6 +5,7 @@ import { accessOf } from "@/lib/plan";
 import { proNeeded } from "@/lib/plans";
 import { deleteSaved, isHindsight, listSaved, MAX_SAVED, saveSignal, setAlerts } from "@/lib/signals/saved";
 import { parseStrategy, tidyStrategy } from "@/lib/signals/strategy";
+import { isMixTarget } from "@/lib/mix/mix";
 import { isScope, resolveTarget } from "@/lib/signals/targets";
 
 // A user's saved signals (docs/SIGNALS.md section 6). GET: all of them, newest first. PUT { scope,
@@ -39,6 +40,8 @@ export async function PUT(req: Request) {
   const parsed = parseStrategy(body.strategy);
   if (!parsed.ok) return fail(400, parsed.error);
   if (parsed.strategy.found && body.alerts === true) return fail(400, NO_ALERTS);
+  // A mix is only ever in the page's link: rules and their emails are kept for a stock or a saved basket.
+  if (isMixTarget(body.target)) return fail(400, "Save this mix as a basket first, then save the rules for it.");
   await ensureFinancials();
   try {
     const target = await resolveTarget(body.scope, body.target, user.id);

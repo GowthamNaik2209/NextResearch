@@ -119,6 +119,7 @@ export const GUIDE: GuideTopic[] = [
     asks: ["How do I test a trading rule?"],
     facts: [
       "The strategy tester runs a rule built from technical indicators over a stock's or a basket's past daily prices and shows how it would have done. Saved rules can send email alerts.",
+      "+ Add puts other industries, stocks or your baskets in the same test, up to 75 stocks, as one equal-weight basket. Save the mix as a basket to get emails for it.",
       "It works on tablets and computers, not on phones yet. The indicators guide explains what each indicator measures and where it misleads.",
     ],
   },
@@ -145,11 +146,12 @@ export const GUIDE: GuideTopic[] = [
     id: "protables",
     title: "Pro tables",
     href: "/pro-tables",
-    keywords: ["pro table", "table", "compare companies", "compare stocks", "column", "excel"],
+    keywords: ["pro table", "table", "compare companies", "compare stocks", "compare industries", "two industries", "column", "excel"],
     asks: ["How do I compare an industry's companies?"],
     facts: [
       "Pro tables puts every listed covered company of one industry, policy or index side by side, with the fundamentals, returns, technical readings, projections and shareholding you choose as columns. Sort by any column.",
       "Chart tests (the ⏷ chips, such as a price above its 200-day average) keep only the companies that pass. Tick companies to open them as a new basket, or download the table to Excel.",
+      "+ Add puts other industries, single stocks, your baskets or your watchlist in the same table, up to 150 companies, with a column for each company's industry.",
       "Open it from Pro tables in the top row (the menu on a phone), or from any industry page.",
     ],
   },

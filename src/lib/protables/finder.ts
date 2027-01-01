@@ -46,11 +46,11 @@ const ALSO: Record<string, string> = {
   pliacc: "ev cell lithium",
 };
 
-/** Companies in a sector's Pro table: one per listed ticker, as proTableCompanies counts them. */
-function tableSize(slug: string): number {
+/** The companies in a sector's Pro table: one per listed ticker, as proTableCompanies lists them. */
+export function tableTickers(slug: string): string[] {
   const sector = getSector(slug);
-  if (!sector) return 0;
-  return new Set(sectorCompanies(sector).flatMap((c) => (c.supplier.listed && c.supplier.f?.ticker ? [c.supplier.f.ticker] : []))).size;
+  if (!sector) return [];
+  return [...new Set(sectorCompanies(sector).flatMap((c) => (c.supplier.listed && c.supplier.f?.ticker ? [c.supplier.f.ticker] : [])))];
 }
 
 /** Industries, policies, then indices, each A to Z; only those with a Pro table. */
@@ -58,6 +58,6 @@ export const proTableGroups = memoByFinancials((): FinderGroup[] => {
   const options = industryViewOptions().filter((o) => o.pro);
   return LABELS.map(([id, label]) => ({
     label,
-    items: options.filter((o) => o.group === id).map((o) => ({ slug: o.slug, name: o.name, count: tableSize(o.slug), also: ALSO[o.slug] })),
+    items: options.filter((o) => o.group === id).map((o) => ({ slug: o.slug, name: o.name, count: tableTickers(o.slug).length, also: ALSO[o.slug] })),
   })).filter((g) => g.items.length > 0);
 });
