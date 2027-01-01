@@ -336,14 +336,14 @@ function DealsCard({ deals, period, range, sectorName, failed }: { deals: FlowsD
   return (
     <FlowCard
       title="Bulk and block deals"
-      info="Named large trades by foreign (FII) and domestic (DII) institutions in covered companies: bulk deals (one client trading over 0.5% of the company's shares in a day) and block deals (big negotiated trades), tagged from the client's name. Brokers' own desks, individuals and trades under ₹1 crore are left out. Tap a heading to sort."
+      info="Named large trades by foreign (FII) and domestic (DII) institutions in covered companies: bulk deals (one client trading over 0.5% of the company's shares in a day) and block deals (big negotiated trades), tagged from the client's name. Brokers' own desks, individuals, trades under ₹1 crore, and shares that iShares and some other fund houses moved between their own accounts are left out. Tap a heading to sort."
       source={["NSE bulk and block deals", range, "₹ crore", "FII and DII only", sectorName]}
     >
       {!deals ? (
         failed ? <LoadFailed /> : <NotYet>Collected each trading day from NSE; the first deals appear after the next update.</NotYet>
       ) : deals.length === 0 ? (
         <NotYet>
-          No FII or DII bulk or block deals{sectorName ? ` in ${sectorName}` : ""} in the last {PERIOD_LABEL[period]}.
+          We found no FII or DII bulk or block deals{sectorName ? ` in ${sectorName}` : ""} in the last {PERIOD_LABEL[period]}.
         </NotYet>
       ) : (
         <DealsTable deals={deals} />

@@ -234,7 +234,7 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
   return (
     <Panel
       title="Who's buying"
-      info="Foreign (FII) and domestic institutional (DII) holdings, the promoters' stake and the public's (retail and others) from each quarter's shareholding filing, with the change from the quarter before. Below: this stock's FII and DII bulk and block deals on NSE in the last year, of ₹1 crore or more. NSE lists a client's trades as a bulk deal when they pass 0.5% of the company's shares in a day. NSE doesn't say who a client is, so the side is read from the fund's name."
+      info="Foreign (FII) and domestic institutional (DII) holdings, the promoters' stake and the public's (retail and others) from each quarter's shareholding filing, with the change from the quarter before. Below: this stock's FII and DII bulk and block deals on NSE in the last year, of ₹1 crore or more. NSE lists a client's trades as a bulk deal when they pass 0.5% of the company's shares in a day. NSE doesn't say who a client is, so the side is read from the fund's name. Shares that iShares and some other fund houses moved between their own accounts are left out."
     >
       {stakes && (
         <>
@@ -256,7 +256,7 @@ function WhoIsBuying({ stakes, deals }: { stakes: StakeTrend | null; deals: Deal
         {deals.length === 0 ? (
           <p className="text-sm text-ink-soft">
             {/* Ours to say, not NSE's: a fund whose name we don't recognise (flows/parties.ts) is left out. */}
-            We found no bulk or block deals on NSE in the last year that we could match to an FII or DII by name.
+            We found no FII or DII deal of ₹1 crore or more, matched by name, in NSE&rsquo;s bulk and block deals of the last year. Some fund houses&rsquo; moves between their own accounts aren&rsquo;t counted.
             {/* The stakes above can move a lot with nothing here, which reads as missing data (owner, 1 Jan 2027). */}
             {stakes && " The holdings above can still change without one: when the company issues new shares to investors, or when funds trade in smaller amounts or on BSE."}
           </p>

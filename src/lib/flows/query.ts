@@ -8,7 +8,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { cached, peekCached } from "@/lib/live/cache";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
-import { classifyParty } from "./parties";
+import { classifyParty, sameHouse } from "./parties";
 import { monthsBefore, periodMonths, periodStart, type Period } from "./periods";
 import { symbolsFor, underTickers } from "./symbols";
 import type { DealKind, DealSide, PartyType } from "./types";
@@ -437,10 +437,16 @@ export function institutionalDeals(rows: StoredDealRow[]): DealView[] {
   const key = (r: StoredDealRow) => [r.day.getTime(), r.symbol, clientName(r.clientName), r.side, r.quantity].join("|");
   const blocks = new Set(rows.filter((r) => r.kind === "BLOCK").map(key));
   const seen = new Set<string>();
+  // A fund house handing shares from one of its accounts to another: both sides are its own, so neither shows.
+  const trade = (r: StoredDealRow, side: DealSide) => [r.day.getTime(), r.symbol, r.quantity, r.price, side].join("|");
+  const names = new Map<string, string[]>();
+  for (const r of rows) names.set(trade(r, r.side), [...(names.get(trade(r, r.side)) ?? []), r.clientName]);
+  const moved = (r: StoredDealRow) => names.get(trade(r, r.side === "BUY" ? "SELL" : "BUY"))?.some((other) => sameHouse(r.clientName, other)) ?? false;
   // Only institutions: most bulk deals are brokers' own desks and individuals trading in and out the
   // same day, which says nothing about where FII or DII money is going.
   return rows
     .filter((r) => r.kind === "BLOCK" || !blocks.has(key(r)))
+    .filter((r) => !moved(r))
     .filter((r) => {
       const k = `${r.kind}|${key(r)}`;
       if (seen.has(k)) return false;
@@ -497,7 +503,7 @@ const sharedDeals = unstable_cache(
     if (!all) throw new Error("flows: no deals stored");
     return all.map((d) => [d.day.toISOString(), d.kind, d.ticker, d.client, d.party, d.side, d.quantity, d.price, d.valueCr]);
   },
-  ["flows-deals-v2"],
+  ["flows-deals-v3"],
   { revalidate: 60 * 60, tags: [FLOWS_TAG] },
 );
 const readDeals = (): Promise<DealView[] | null> =>
@@ -506,7 +512,7 @@ const readDeals = (): Promise<DealView[] | null> =>
     (e: unknown) => (noNextCache(e) ? loadDeals() : Promise.reject(e)),
   );
 
-const DEALS_KEY = "flows:deals:v5";
+const DEALS_KEY = "flows:deals:v6";
 const deals = () => cached(DEALS_KEY, TTL_MS, readDeals);
 
 /** Every stored FII / DII bulk and block deal in covered companies, newest first (the morning brief's watchlist deals), or null. */
