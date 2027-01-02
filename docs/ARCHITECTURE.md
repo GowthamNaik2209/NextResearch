@@ -334,7 +334,7 @@ published by an exchange or depository; there is no public per-stock daily FII/D
   with the last one at least the period back (quarterly for 12 quarters, March filings back to 2017). A block that can't be read (table empty or
   not created) shows a "collected from ..." note in place; the others still show.
 - *Industry filter:* only stake changes and deals (exact, per company); every other block is market-wide.
-- *Deal clients* are tagged FII / DII / other from their names (`flows/parties.ts`); unsure is "other".
+- *Deal clients* are tagged FII / DII / other from their names (`flows/parties.ts`); unsure is "other". When a fund house listed in `sameHouse` moves shares between its own accounts (same day, stock, quantity and price), neither side shows: iShares moved about ₹52,000 crore that way in 2022.
 - *Collection:* Vercel Cron calls `/api/flows/refresh` hourly 16:00-21:00 IST and at 23:00 IST on
   weekdays (`CRON_SECRET`; `FLOWS_AUTO_REFRESH=0` turns it off); a source that could not be read at
   all answers 503. By hand: `npx tsx scripts/refresh-flows.ts` (dry run),

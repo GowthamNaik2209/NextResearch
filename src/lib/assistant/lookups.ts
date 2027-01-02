@@ -636,7 +636,7 @@ async function stockFlows(period: Period, stocks: Saved[], company: AskLink | nu
     facts.push(...perStock.map(dealLine));
     for (const r of rows) if (r.deals.length > (company ? 7 : 2)) facts.push(`${r.name}: ${r.deals.length} bulk and block deals, ${since}; its latest and its largest are given.`);
   }
-  else facts.push(d.failed.includes("deals") ? "Bulk and block deals could not be read just now." : `No FII or DII bulk or block deal in ${company ? company.title : "these stocks"}, ${since}.`);
+  else facts.push(d.failed.includes("deals") ? "Bulk and block deals could not be read just now." : `No FII or DII bulk or block deal found by name in ${company ? company.title : "these stocks"}, ${since}.`);
   const deal = (r: (typeof rows)[number]) => {
     const [x, ...more] = r.deals;
     return x ? `${x.side === "BUY" ? "Bought" : "Sold"} ${croreShort(x.valueCr)}, ${fmtDay(x.day)}${more.length ? ` +${more.length} more` : ""}` : NA;
