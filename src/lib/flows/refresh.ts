@@ -84,9 +84,10 @@ export async function writeSectorFortnight(prisma: PrismaClient, f: SectorFortni
 type DealRow = { day: Date; kind: DealKind; symbol: string; securityName: string; clientName: string; side: Deal["side"]; quantity: bigint; price: number };
 
 /**
- * The rows stored for one day and kind: the deals of that day and kind, each trade once. NSE sometimes
- * lists one trade twice; the stored key (day, kind, symbol, client, side, quantity, price) is unique
- * (prisma/schema.prisma BulkDeal), as the deals view already showed each such trade once. Pure.
+ * The rows stored for one day and kind: the deals of that day and kind, fully identical rows once, as the
+ * stored key (day, kind, symbol, client, side, quantity, price) is unique (prisma/schema.prisma BulkDeal).
+ * That loses a trade now and then: an order split into two equal halves prints as two identical rows, and
+ * on a few block-list days the buys or sells fall short by exactly one such row. Pure.
  */
 export function dealRows(day: Date, kind: DealKind, deals: readonly Deal[]): DealRow[] {
   const seen = new Set<string>();

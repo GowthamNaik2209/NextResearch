@@ -8,7 +8,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { cached, peekCached } from "@/lib/live/cache";
 import { CORE_CENTRALITY, listCompanyMetrics, sectorCompanyMetrics, type CompanyMetrics } from "@/lib/sector-content/insights";
-import { classifyParty, sameHouse } from "./parties";
+import { classifyParty, dealHouse, sameHouse } from "./parties";
 import { monthsBefore, periodMonths, periodStart, type Period } from "./periods";
 import { symbolsFor, underTickers } from "./symbols";
 import type { DealKind, DealSide, PartyType } from "./types";
@@ -430,29 +430,59 @@ type StoredDealRow = { day: Date; kind: DealKind; symbol: string; clientName: st
 const DEAL_ORDER = [{ day: "desc" as const }, { quantity: "desc" as const }, { clientName: "asc" as const }];
 const DEAL_SELECT = { day: true, kind: true, symbol: true, clientName: true, side: true, quantity: true, price: true } as const;
 
+/**
+ * The bulk rows that print a block deal again. NSE's bulk list takes in the day's block deals at the same
+ * price, mostly as they stand but sometimes under another of the house's names, added up, scheme by scheme,
+ * or only the larger part. So at one price, a house's bulk rows are repeats until they pass what its block rows hold.
+ * Rows of one list are never repeats, however alike: on days a block list's buys equal its sells, they only
+ * do so with every row counted (an order is often split between two sellers).
+ */
+function printedAgain(rows: StoredDealRow[]): Set<StoredDealRow> {
+  const out = new Set<StoredDealRow>();
+  const at = (r: StoredDealRow) => [r.day.getTime(), r.symbol, r.side, r.price].join("|");
+  const days = new Map<string, { block: StoredDealRow[]; bulk: StoredDealRow[] }>();
+  for (const r of rows) {
+    const d = days.get(at(r)) ?? { block: [], bulk: [] };
+    d[r.kind === "BLOCK" ? "block" : "bulk"].push(r);
+    days.set(at(r), d);
+  }
+  const shares = (xs: StoredDealRow[]) => sum(xs.map((r) => Number(r.quantity)));
+  const house = (r: StoredDealRow) => dealHouse(r.clientName);
+  for (const { block, bulk } of days.values()) {
+    // One block row accounts for one bulk row of its client and size; what is left is added up by house.
+    const left = new Set(block);
+    for (const r of bulk) {
+      const twin = [...left].find((b) => b.quantity === r.quantity && clientName(b.clientName) === clientName(r.clientName));
+      if (!twin) continue;
+      left.delete(twin);
+      out.add(r);
+    }
+    for (const h of new Set([...left].map(house))) {
+      const again = bulk.filter((r) => !out.has(r) && house(r) === h);
+      if (shares(again) <= shares([...left].filter((b) => house(b) === h))) again.forEach((r) => out.add(r));
+    }
+  }
+  return out;
+}
+
 /** Stored bulk/block rows (newest first) -> the FII / DII deals worth showing. Pure. */
 export function institutionalDeals(rows: StoredDealRow[]): DealView[] {
-  // NSE lists a block deal again among the day's bulk deals (the block row is kept), and sometimes the
-  // same trade twice under slightly different spellings of the client ("KOTAK MAHINDRA MUTUAL FUND .").
-  const key = (r: StoredDealRow) => [r.day.getTime(), r.symbol, clientName(r.clientName), r.side, r.quantity].join("|");
-  const blocks = new Set(rows.filter((r) => r.kind === "BLOCK").map(key));
-  const seen = new Set<string>();
-  // A fund house handing shares from one of its accounts to another: both sides are its own, so neither shows.
-  const trade = (r: StoredDealRow, side: DealSide) => [r.day.getTime(), r.symbol, r.quantity, r.price, side].join("|");
-  const names = new Map<string, string[]>();
-  for (const r of rows) names.set(trade(r, r.side), [...(names.get(trade(r, r.side)) ?? []), r.clientName]);
-  const moved = (r: StoredDealRow) => names.get(trade(r, r.side === "BUY" ? "SELL" : "BUY"))?.some((other) => sameHouse(r.clientName, other)) ?? false;
+  // A house handing shares from one of its accounts to another: both sides are its own, so neither shows.
+  // Under one name the two sizes can be a few shares apart.
+  const trade = (r: StoredDealRow, side: DealSide) => [r.day.getTime(), r.symbol, r.price, side].join("|");
+  const sides = new Map<string, StoredDealRow[]>();
+  for (const r of rows) sides.set(trade(r, r.side), [...(sides.get(trade(r, r.side)) ?? []), r]);
+  const moved = (r: StoredDealRow) =>
+    (sides.get(trade(r, r.side === "BUY" ? "SELL" : "BUY")) ?? []).some((o) =>
+      clientName(o.clientName) === clientName(r.clientName)
+        ? Math.abs(Number(o.quantity) / Number(r.quantity) - 1) <= 0.01
+        : o.quantity === r.quantity && sameHouse(r.clientName, o.clientName),
+    );
+  const again = printedAgain(rows);
   // Only institutions: most bulk deals are brokers' own desks and individuals trading in and out the
   // same day, which says nothing about where FII or DII money is going.
   return rows
-    .filter((r) => r.kind === "BLOCK" || !blocks.has(key(r)))
-    .filter((r) => !moved(r))
-    .filter((r) => {
-      const k = `${r.kind}|${key(r)}`;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    })
+    .filter((r) => !again.has(r) && !moved(r))
     .map((r) => {
       const quantity = Number(r.quantity);
       return {
@@ -503,7 +533,7 @@ const sharedDeals = unstable_cache(
     if (!all) throw new Error("flows: no deals stored");
     return all.map((d) => [d.day.toISOString(), d.kind, d.ticker, d.client, d.party, d.side, d.quantity, d.price, d.valueCr]);
   },
-  ["flows-deals-v3"],
+  ["flows-deals-v6"],
   { revalidate: 60 * 60, tags: [FLOWS_TAG] },
 );
 const readDeals = (): Promise<DealView[] | null> =>
@@ -512,7 +542,7 @@ const readDeals = (): Promise<DealView[] | null> =>
     (e: unknown) => (noNextCache(e) ? loadDeals() : Promise.reject(e)),
   );
 
-const DEALS_KEY = "flows:deals:v6";
+const DEALS_KEY = "flows:deals:v9";
 const deals = () => cached(DEALS_KEY, TTL_MS, readDeals);
 
 /** Every stored FII / DII bulk and block deal in covered companies, newest first (the morning brief's watchlist deals), or null. */
